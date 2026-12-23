@@ -12,6 +12,80 @@ Open `PROGRESS.html` from a local checkout for the interactive history.
 The [benchmark report](benchmarks/results/goal/README.md) also works
 directly on GitHub.
 
+## Try SQL in a minute
+
+From this checkout, start the prompt on [five orders](examples/orders.sql).
+The setup script verifies the ZeroLang 0.14.1 packer and downloads it if
+missing. Use Bash and either GitHub CLI or curl. On glibc Linux ARM64 the
+reader runs directly. Other supported hosts need a running Docker with
+Linux ARM64 support. The first run may pull the container image.
+
+```sh
+bash examples/setup.sh
+./zeroduck
+```
+
+```text
+zeroduck> SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;
+3,100
+zeroduck> SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id = 1050;
+1,NULL
+zeroduck> SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id > 1200;
+0,NULL
+zeroduck> .quit
+```
+
+The first number counts matching rows. The second sums non-NULL amounts.
+Customer 1050 has a row with a missing amount. Both an empty input to SUM
+and an all-NULL input give NULL. Use the up arrow to recall a query,
+`.help` to see the template and `.quit` or Ctrl-D to exit.
+
+To send one SQL string or bind multiple trusted files to table `t`, run
+
+```sh
+./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;'
+# 3,100
+./zeroduck -q 'SELECT COUNT(*), SUM(amount) FROM t WHERE amount >= 50' sample.parquet
+# 2,131
+./zeroduck examples/orders.parquet examples/orders.parquet
+# At the prompt the first query above now returns 6,200.
+```
+
+Use a glob such as `./zeroduck data/orders/*.parquet` for compatible
+shards. Every file argument contributes once, including duplicates.
+Supply paths on the command line. SQL cannot open a path or change the
+table binding. With no file arguments, the launcher uses the bundled orders.
+
+**SQL is a single template.** Keep the capitalization, spacing and literal
+`FROM t` above. Substitute simple, case-sensitive integer column names,
+one comparison (`=`, `<>`, `<`, `<=`, `>`, `>=`) and a signed decimal
+integer. The compact sum must fit in signed 64 bits. Submit one statement
+per line. A final semicolon is optional. An invalid query prints an error
+and leaves the prompt open. When piping lines to `./zeroduck`, check its
+exit status. A rejected line gives status 2 even if later lines succeed.
+
+Bash handles the prompt, line framing and file mounts. The [ZeroLang
+parser](engine/table.hex#L3025) and query engine run in a fresh v47
+process per line. Docker starts once per prompt. There is no DuckDB
+fallback. For string filters, multiple predicates, grouping, DISTINCT
+and ranking, use [the positional commands](#query-one-sharded-table).
+The performance figures use those commands. The [experimental session
+reader](#several-requests-in-one-process) has a separate protocol.
+Use trusted files only. See [what the proofs cover](verification/README.md).
+
+### Extract the test files from Git
+
+`git archive` reads a local commit, so this also works offline after
+cloning. The small Parquet fixtures are regular Git blobs. No benchmark
+dataset or Git LFS download is required.
+
+```sh
+fixtures=$(mktemp -d)
+git archive HEAD examples/orders.parquet sample.parquet | tar -x -C "$fixtures"
+./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000' "$fixtures/examples/orders.parquet"
+# 3,100
+```
+
 ## Which reader to use
 
 **Start with `./table` (v47).** The installed reader reached 2.13×
@@ -789,6 +863,10 @@ bytes. The CLI provides the input and emulates the leaf on macOS.
 
 ## Tests
 
+With the [test dependencies](#recreate-the-local-tools) installed, run
+`.venv/bin/python tests/check_repl.py` to compare SQL answers with DuckDB,
+check the v47 digest and exercise rejected queries and recovery.
+
 The [ZeroLang proof suite](verification/README.md) checks the two complete
 kernels and selected instruction ranges in the frozen readers. It uses
 ZeroLang 0.17.0 in a separate tools directory. After its one-time setup,
@@ -834,12 +912,11 @@ See [PLAN.md](PLAN.md) for milestones and acceptance tests.
 
 ## Recreate the local tools
 
-Requires uv and GitHub CLI. The source checkout is optional for reference.
+For the Python tests, add uv and the pinned dependencies. The SQL prompt
+and positional reader only need the first command.
 
 ```sh
-mkdir -p .tools
-gh release download v0.14.1 -R vercel-labs/zerolang -p zero-darwin-arm64 -D .tools
-(cd .tools && echo '1e5abd9acce99bffdf68bba3534daf2b4dbf4c4887ecf45c4e5f5bda410c0d7f  zero-darwin-arm64' | shasum -a 256 -c - && chmod +x zero-darwin-arm64 && ln -s zero-darwin-arm64 zero)
+bash examples/setup.sh
 uv venv
 uv pip install -r tests/requirements.txt
 ```

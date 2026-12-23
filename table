@@ -17,11 +17,16 @@ while [[ ${1:-} == --and || ${1:-} == --or ]]; do
   args+=("$1" "$2" "$3" "$4")
   shift 4
 done
-if [[ ${1:-} == --sql && $# -ge 3 ]]; then
+repl=0
+if [[ ${1:-} == --repl ]]; then
+  (( ${#args[@]} == 0 && $# >= 2 )) || exit 2
+  repl=1
+  shift
+elif [[ ${1:-} == --sql && $# -ge 3 ]]; then
   (( ${#args[@]} == 0 )) || exit 2
   set -- "$1" "$2" "" "" "${@:3}"
 fi
-if (( $# < 5 )); then
+if (( !repl && $# < 5 )); then
   echo 'Usage: ./table [--also MEASURE2] [--by KEY] [--and|--or COL OP VALUE]... FILTER OP VALUE MEASURE [MODE] FILE...' >&2
   exit 2
 fi
@@ -34,29 +39,50 @@ case ${ZEROLANG_READER:-default} in
   *) echo 'ZEROLANG_READER must be default or direct-index-next' >&2; exit 2 ;;
 esac
 if [[ ! -x $bin || "$source_hex" -nt $bin ]]; then
+  [[ -x $root/.tools/zero ]] || {
+    echo 'Missing .tools/zero. Run bash examples/setup.sh from the project root.' >&2
+    exit 2
+  }
   mkdir -p "$root/.build"
-  "$root/.tools/zero" pack --file "$source_hex" --out "$bin" --executable >&2
+  # A second client must never run a partially packed image.
+  tmp=$(mktemp -d "$root/.build/pack.XXXXXXXX")
+  trap 'rm -f "$tmp/reader"; rmdir "$tmp"' EXIT
+  "$root/.tools/zero" pack --file "$source_hex" --out "$tmp/reader" --executable >&2
+  mv -f "$tmp/reader" "$bin"
+  rmdir "$tmp"
+  trap - EXIT
 fi
-args+=("$1" "$2" "$3" "$4")
-shift 4
-case "$1" in '@'|'#'*|'+'|'+@'|'+#'*|'^'|'^@'|'^#'*) args+=("$1"); shift ;; esac
+if (( !repl )); then
+  args+=("$1" "$2" "$3" "$4")
+  shift 4
+  case "$1" in '@'|'#'*|'+'|'+@'|'+#'*|'^'|'^@'|'^#'*) args+=("$1"); shift ;; esac
+fi
 (( $# )) || { echo 'Missing input files' >&2; exit 2; }
 native=$(uname -sm)
 mounts=(-v "$bin:/table:ro")
 i=0
 for path in "$@"; do
   [[ -f $path && -r $path ]] || { echo "Cannot read $path" >&2; exit 2; }
+  [[ $path == /* ]] || path="$PWD/$path"
   path="$(cd "$(dirname "$path")" && pwd)/$(basename "$path")"
   if [[ $native == 'Linux aarch64' ]]; then
     args+=("$path")
   else
+    [[ $path != *:* ]] || { echo 'Docker bind paths cannot contain a colon.' >&2; exit 2; }
     mounts+=(-v "$path:/part$i:ro")
     args+=("/part$i")
     ((i+=1))
   fi
 done
 if [[ $native == 'Linux aarch64' ]]; then
+  if (( repl )); then exec /bin/bash "$root/engine/repl.sh" "$bin" "${args[@]}"; fi
   exec "$bin" "${args[@]}"
 fi
+command=(/table)
+if (( repl )); then
+  mounts+=(-i -v "$root/engine/repl.sh:/repl.sh:ro")
+  if [[ -t 0 && -t 1 && -t 2 ]]; then mounts+=(-t); fi
+  command=(/bin/bash /repl.sh /table)
+fi
 exec docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
-  --user 65534:65534 --platform linux/arm64 "${mounts[@]}" rust:1.90-slim-bookworm /table "${args[@]}"
+  --user 65534:65534 --platform linux/arm64 "${mounts[@]}" rust:1.90-slim-bookworm "${command[@]}" "${args[@]}"
