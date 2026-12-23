@@ -1,0 +1,105 @@
+{
+  "host": "darwin-arm64",
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "results": {
+    "datapage_v1-snappy-compressed-checksum.parquet": {
+      "sha256": "f06df378ad412ace763d129f317c52236230b2fb24073c32d2c2d5fc1ef9d697",
+      "unfiltered": [
+        5120,
+        43118090240,
+        5120
+      ],
+      "filtered": [
+        0,
+        null,
+        0
+      ],
+      "materialized": [
+        5120,
+        43118090240,
+        5120
+      ],
+      "pushdown disabled": [
+        5120,
+        43118090240,
+        5120
+      ],
+      "index": [
+        {
+          "path_in_schema": "a",
+          "page_id": 0,
+          "num_rows": 2560,
+          "null_page": true,
+          "null_count": -1
+        },
+        {
+          "path_in_schema": "a",
+          "page_id": 1,
+          "num_rows": 2560,
+          "null_page": true,
+          "null_count": -1
+        }
+      ],
+      "page index disabled": [
+        5120,
+        43118090240,
+        5120
+      ],
+      "pyarrow_crc": [
+        5120,
+        43118090240,
+        5120
+      ]
+    },
+    "datapage_v1-uncompressed-checksum.parquet": {
+      "sha256": "b1d664eaba82d89b4107a2dc2b953ec33566b3bb4f902b79ed6ced7b9fff5664",
+      "unfiltered": [
+        5120,
+        43118090240,
+        5120
+      ],
+      "filtered": [
+        0,
+        null,
+        0
+      ],
+      "materialized": [
+        5120,
+        43118090240,
+        5120
+      ],
+      "pushdown disabled": [
+        5120,
+        43118090240,
+        5120
+      ],
+      "index": [
+        {
+          "path_in_schema": "a",
+          "page_id": 0,
+          "num_rows": 2560,
+          "null_page": true,
+          "null_count": -1
+        },
+        {
+          "path_in_schema": "a",
+          "page_id": 1,
+          "num_rows": 2560,
+          "null_page": true,
+          "null_count": -1
+        }
+      ],
+      "page index disabled": [
+        5120,
+        43118090240,
+        5120
+      ],
+      "pyarrow_crc": [
+        5120,
+        43118090240,
+        5120
+      ]
+    }
+  }
+}

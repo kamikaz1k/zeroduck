@@ -124,7 +124,8 @@ or materializing the projection first produced 5,120 rows and sum
 alone still returned zero. This isolates the observed behavior to the
 pushed-down path on these inputs. The Apache oracle now materializes all
 integer projections before filtering. All performance runs retain the
-ordinary DuckDB optimizer.
+ordinary DuckDB optimizer. A [later check](../../../BUGS.md) isolated
+the discrepancy to contradictory all-NULL flags in the page indexes.
 
 ## Reproduction
 
