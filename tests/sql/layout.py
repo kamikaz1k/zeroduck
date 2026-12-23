@@ -17,12 +17,13 @@ WORDS = (ENTRY - BASE) // 4
 V47 = "28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e"
 # The only redirections allowed in the shared reader body. All are unconditional.
 HOOKS = {1013: 32, 1506: 1648, 2045: 1988, 2159: 1736, 5310: 1728,
-         5478: 1880, 11957: 1972}
+         5478: 1880, 9696: 2001, 9723: 1984, 11957: 1972}
 TO_READER = {
     7: 973, 31: 1581, 34: 7463, 497: 76, 536: 8519, 1562: 76,
     1592: 8519, 1645: 888, 1717: 1507, 1732: 2114, 1733: 6028,
     1742: 6028, 1743: 5316, 1897: 5479, 1898: 5488, 1901: 7863,
-    1982: 11958, 1983: 11981, 1999: 2046, 2000: 1907,
+    1982: 11958, 1983: 11981, 1987: 9724, 1999: 2046, 2000: 1907,
+    2006: 11515, 2007: 9698,
 }
 
 
@@ -76,6 +77,10 @@ def layout(code):
         1648:"ldr x9, [sp, #0x808]", 1674:"cmp x6, #0x60",
         1880:"ldr x2, [sp, #0x808]", 1911:"add x24, x27, x26, lsl #5",
         1976:"ldr x4, [sp, #0x298]", 1994:"ldr x2, [sp, #0x298]",
+        1984:"ldr x11, [sp, #0x270]", 1985:"sub x10, x11, x10",
+        1986:"add x10, x9, x10", 2001:"sub x9, x9, x10",
+        2002:"and x10, x9, #0xf", 2003:"cmp x9, #0xf0",
+        2004:"ccmp x10, #0, #0, ls", 2005:"cset x9, eq",
     }.items():
         actual = code[pc].mnemonic + " " + code[pc].op_str
         assert line == actual, (pc, actual)
@@ -117,6 +122,21 @@ def check(path):
         assert instruction.mnemonic == "b"
         changed[pc] = instruction.operands[0].imm//4 - WORDS
     assert changed == HOOKS, changed
+    # The proof fragments assume complete frame copies and matching end
+    # addresses. The primary array and the saved end lie within this copy.
+    for pc, expected in {
+        9692:"ldr x9, [sp, #0x270]", 9693:"add x10, sp, #0x290",
+        9694:"cmp x9, x10", 9716:"sub x1, x9, #0x800",
+        9717:"mov x10, sp", 9718:"mov x11, x1", 9719:"ldp q0, q1, [x10], #0x20",
+        9720:"stp q0, q1, [x11], #0x20", 9721:"cmp x11, x9",
+        9724:"str x10, [x1, #0x270]",
+    }.items():
+        i, = cs.disasm(raw[BASE+4*pc:BASE+4*pc+4], 4*pc)
+        assert i.mnemonic+" "+i.op_str == expected, pc
+    for pc, (op,dest) in {9695:("b.eq",11515),9722:("b.ne",9719),9725:("b",10934)}.items():
+        i, = cs.disasm(raw[BASE+4*pc:BASE+4*pc+4], 4*pc)
+        assert i.mnemonic==op and i.operands[-1].imm==4*dest
+    assert 0x270+8<=0x280 and 0x280+16*16==0x380<0x800 and 0x800%32==0
     assert [i.mnemonic for i in cs.disasm(raw[BASE+4*n:ENTRY], 0)] == ["nop"]*5
     instructions, syscalls, outbound, addresses = {}, {}, {}, {}
     for a, b in ((0, 64), (256, 1816), (1824, (len(raw)-ENTRY)//4)):

@@ -10354,7 +10354,7 @@ e93b41f9
 ea430a91
 3f010aeb
 80e30054
-1f2003d5
+71110014 ; 9696 s2001 checks all remaining legal ends in the primary term block.
 1f2003d5
 ; 9698 Existing process-private clone is the fallback.
 2b070014
@@ -10376,7 +10376,7 @@ c4040014
 481c80d2
 010000d4
 e0fdffb5
-; 9716 Copy 2048 bytes and relocate the sole term end. File paths,
+; 9716 Copy 2048 bytes and relocate the primary term end. File paths,
 ; canonical schema and argument strings remain read-only.
 210120d1
 ea030091
@@ -10385,7 +10385,7 @@ eb0301aa
 600581ac
 7f0109eb
 a1ffff54
-2a400a91
+45110014 ; 9723 s1984 preserves the number of primary comparisons in every copy.
 2a3801f9
 b9040014
 020080d2

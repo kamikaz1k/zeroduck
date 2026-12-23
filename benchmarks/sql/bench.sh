@@ -21,6 +21,10 @@ case $design in
     engines=(sql duck v47)
     plan=(120 201 012 021 210 102)
     [[ $design != cross-lists ]] || list=1 ;;
+  change)
+    cp /binset/sql-proof "$tmp/base"
+    engines=(sql duck base)
+    plan=(120 201 012 021 210 102) ;;
   neutral)
     # Diagnostic only. The two v47 calls differ in NULL treatment. Their
     # answers coincide on this input. Both must match the SQL result.
@@ -47,6 +51,7 @@ done < /scripts/sql/cases.tsv
 if [[ -n ${ONLY:-} ]]; then read -ra cases <<<"$ONLY"; fi
 echo "SQL $source_mode $design $direction $rounds | ${engines[*]} | ${plan[*]}" >&2
 sha256sum "$tmp/sql" "$tmp/v47" ./duckdb /scripts/sql/cases.tsv >&2
+if [[ $design == change ]]; then sha256sum "$tmp/base" >&2; fi
 ./duckdb --version >&2
 clock_start
 setup_case() {
@@ -62,7 +67,7 @@ setup_case() {
   case $source_mode in
     bound) sql=${query[$item]} ;;
     paths) sql=${query[$item]/ FROM t/ FROM $relation} ;;
-    archive) ;; # SQL from the positional campaign, for a separate control
+    archive) ;; # Identical original SQL on both engines
   esac
   if [[ -z ${seen[$item]:-} ]]; then
     seen[$item]=1
@@ -95,7 +100,7 @@ measure() {
   clock_now
   start=$stamp
   case $engine in
-    sql) "$tmp/sql" --sql "$sql" '' '' "${files[@]}" >"$tmp/actual" ;;
+    sql|base) "$tmp/$engine" --sql "$sql" '' '' "${files[@]}" >"$tmp/actual" ;;
     duck)
       printf '.once %s/actual\n%s\n.print DONE\n' "$tmp" "$sql" >&"$input"
       IFS= read -r -t 180 line <&"$output"

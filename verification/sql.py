@@ -10,7 +10,7 @@ from cases import Case, words, U64
 from images import LEAF_ABI, digest, invoke, require, write
 from proofs import command, evaluate, stage
 from receipts import check_receipt
-from specs import (TARGET, obligation, buf, integer, param, result, eq, le, band, bor, shr,
+from specs import (TARGET, obligation, buf, integer, param, result, eq, le, band, bor, shr, add, sub,
                    choose, all_of, any_of, load)
 from toolchain import ROOT, ZERO_VERSION, zero, proof_env
 
@@ -57,6 +57,30 @@ def token():
                       bounds=(464,469), image="sql")
 
 
+def worker_gate():
+    """The copy is eligible exactly at one of 16 possible array endpoints."""
+    end, first = param("end"), param("first")
+    allowed = any_of(*(eq(end,add(first,i*16)) for i in range(16)))
+    return obligation("worker_gate",[(integer("end"),"x9"),(integer("first"),"x10")],
+                      {"eligible":"x9"},[eq(result("eligible"),choose(allowed,1,0))],
+                      bounds=(2001,2006), exits=(2006,), image="sql")
+
+
+def relocate():
+    """The worker will see the same complete prefix at its own stack address."""
+    old,new,end=map(param,("old","new","end"))
+    src,dst=sub(old,2048),sub(new,2048)
+    actual=result("copied")
+    offset=sub(end,src)
+    return obligation("relocate",[(integer("old"),"x10"),(integer("new"),"x9"),(integer("end"),"x11")],
+                      {"copied":"x10"},
+                      [eq(sub(actual,dst),offset),le(add(dst,0x290),actual),le(actual,add(dst,0x380)),
+                       eq(band(sub(actual,dst),15),0)],
+                      requires=[le(2048,old),le(2048,new),le(0x290,offset),le(offset,0x380),
+                                eq(band(offset,15),0)],
+                      bounds=(1985,1987),exits=(1987,),image="sql")
+
+
 def examples(name):
     if name == "ascii_class":
         for ch in range(256):
@@ -68,7 +92,18 @@ def examples(name):
                 text = U64-tag
                 yield Case(dict(cursor=words(tag,text),wanted=wanted),
                            dict(kind=tag,text=text,moved=int((tag^wanted)&0xffffffff == 0)*16))
+    elif name == "worker_gate":
+        for first in (0,0x290,0x100290,U64-15):
+            for d in (-1,0,1,15,16,17,32,128,239,240,241,256):
+                yield Case(dict(first=first,end=(first+d)&U64),
+                           dict(eligible=int(d in range(0,241,16))))
+    elif name == "relocate":
+        for old,new in ((2048,4096),(0x100000,2048),(0x800000,U64-15),(U64-15,0x8000)):
+            for offset in range(0x290,0x381,16):
+                yield Case(dict(old=old,new=new,end=old-2048+offset),
+                           dict(copied=new-2048+offset))
     else:
+        assert name in ("neutral_x4","neutral_x2")
         for mask in (0,7,8,16,23,24,32,39,40,0x100000018,U64):
             for first in (0,1):
                 for which in range(3):
@@ -136,7 +171,8 @@ def main():
     subprocess.run([ROOT/".venv/bin/python", "tests/sql/layout.py",image],cwd=ROOT,check=True)
     raw=image.read_bytes()
     probe=elf_probe(z,folder,raw)
-    records = [prove(z,folder,raw,env,o) for o in (neutral(1977,"x4"), neutral(1995,"x2"), classify(), token())]
+    records = [prove(z,folder,raw,env,o) for o in (neutral(1977,"x4"), neutral(1995,"x2"),
+                                                  classify(), token(), worker_gate(), relocate())]
     negatives = [prove(z,folder,raw,env,neutral(pc,reg,True),reject=True)
                  for pc,reg in ((1977,"x4"),(1995,"x2"))]
     report=dict(zerolang=ZERO_VERSION,sha256=sha256(raw).hexdigest(),elf=probe,proofs=records,

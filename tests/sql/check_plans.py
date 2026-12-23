@@ -8,21 +8,25 @@ import tempfile
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from machine import PlanMachine, READER, REGISTER, ROOT, SQL, STACK, uc
+from machine import PlanMachine, READER, REGISTER, ROOT, SQL, STACK, arm, uc
 
 IMAGE = ROOT / ".build/zeroduck-sql"
 
 
 class Worker(PlanMachine):
     """Observe one fork child. No emulation of scheduling, parent merge or output."""
-    def __init__(self, query, path):
+    def __init__(self, query, path, *, zero_stack=False, fail_stack=False):
         super().__init__(query, path, executable=IMAGE)
+        if zero_stack:
+            self.m.mem_write(STACK-0x100000, bytes(0x100000))
+        self.fail_stack = fail_stack
+        self.flags = []
         self.mappings = []
         self.counters = Counter()
         self.pages = []
         self.children = 0
         self.m.hook_add(uc.UC_HOOK_MEM_READ_UNMAPPED | uc.UC_HOOK_MEM_WRITE_UNMAPPED, self.lazy)
-        for pc in (11957, 11986, 2045, 2046, 1907, 12160+1976, 12160+1994):
+        for pc in (1013,11957,11986,2045,2046,1907,9696,9723,12160+1976,12160+1994):
             addr = READER+4*pc
             self.m.hook_add(uc.UC_HOOK_CODE, self.observe, begin=addr, end=addr)
 
@@ -51,6 +55,9 @@ class Worker(PlanMachine):
     def syscall(self, m, cause, data):
         nr = self.x(8)
         if nr == 222:
+            if self.fail_stack and self.x(1)==2<<20 and self.x(2)==0:
+                m.reg_write(REGISTER[0],2**64-12)
+                return
             start = self.start
             length = (self.x(1)+4095)&~4095
             self.start += length+4096
@@ -66,8 +73,23 @@ class Worker(PlanMachine):
             m.reg_write(REGISTER[0],0)
         elif nr == 80:
             m.reg_write(REGISTER[0],2**64-38)  # fstat unavailable, conservative path
+        elif nr == 226:
+            lo,hi,backed=self.mappings[-1]
+            assert not backed and self.x(0)==lo+65536 and self.x(1)==hi-self.x(0) and self.x(2)==3
+            self.mappings[-1]=(self.x(0),hi,False)
+            m.reg_write(REGISTER[0],0)
         elif nr == 220:
             self.children += 1
+            self.flags.append(self.x(0))
+            if self.x(0) == 0x111:
+                child=self.x(1)
+                delta=self.u64(self.sp+0x270)-self.sp
+                assert delta in range(0x290,0x381,16)
+                assert self.u64(child+0x270)==child+delta
+                assert m.mem_read(child+0x280,0x100)==m.mem_read(self.sp+0x280,0x100)
+                m.reg_write(arm.UC_ARM64_REG_SP,child)
+            else:
+                assert self.x(0)==17 and not self.x(1)
             m.reg_write(REGISTER[0],0)  # only the child's clone return
         else:
             super().syscall(m,cause,data)
@@ -97,7 +119,11 @@ def page_gate(root, real):
     for where,masks in (("",[7,24]), (f" WHERE {key} IS NOT NULL",[7])):
         sql=(f"SELECT {key},count(DISTINCT {measure}) n FROM t{where} "
              f"GROUP BY 1 ORDER BY n DESC LIMIT 10")
-        worker=Worker(sql,src).check()
+        worker=Worker(sql,src,zero_stack=True).check()
+        assert worker.flags == [0x111] and worker.counters[9723]==1
+        assert worker.counters[9696]==int(not where)
+        # Only the bootstrap and bind passes may use original argv slots.
+        assert worker.counters[1013]==2
         assert worker.pages == [(n,total,masks) for n,total in sizes],worker.pages
         # The fast dictionary route is allowed on both fully defined pages.
         assert worker.counters[11986]==2
@@ -106,6 +132,9 @@ def page_gate(root, real):
             assert worker.counters[2045]==1
             assert worker.counters[1907]==int(not where)
             assert worker.counters[2046]==int(bool(where))
+            for options in (dict(zero_stack=True,fail_stack=True),dict(zero_stack=False)):
+                private=Worker(sql,src,**options).check()
+                assert private.flags==[17] and private.pages==worker.pages
         print(src.name, "defined / logical / masks", worker.pages)
 
 

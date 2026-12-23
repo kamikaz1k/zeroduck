@@ -611,10 +611,16 @@
  40010054 a5400091 9f0005eb 01010054
  e44f41f9 9f9c00f1 841858fa e4179f9a
  640000b4 1f2003d5 78f7ff17 8ef7ff17
- 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ ; s1984. Copy loop finished. x10 and x9 are the parent and child frame
+ ; ends. Carry the validated end's distance from the top into the copy.
+ eb3b41f9 6a010acb 2a010a8b b9eeff17
  ; s1988. Reader 2045. Same reduction for grouped physical values.
  60010054 7f0118eb 41010054 42400091
  bf0002eb e1000054 e24f41f9 5f9c00f1
  441858fa e2179f9a 420000b4 afd0ff17
- 23d0ff17 1f2003d5 1f2003d5 1f2003d5
- 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 23d0ff17
+ ; s2001. An eligible worker may copy any complete primary term array
+ ; ending at SP+0x290 through SP+0x380. Unaligned or out-of-block ends
+ ; take the original private process route. Other guards are unchanged.
+ 29010acb 2a0d4092 3fc103f1 409940fa
+ e9179f9a a9b4feb5 8beeff17
