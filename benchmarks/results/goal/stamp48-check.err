@@ -1,0 +1,72 @@
+bytes  v47
+bytes  reduce-index
+bytes  stamp-index
+bytes  stamp-clear
+bytes  stamp-clash
+bytes  stamp-small
+bytes  stamp-poison
+bytes  stamp-shaped
+bytes  stamp-unclear
+bytes  stamp-reuse
+bytes  stamp-spill
+bytes  stamp-grow
+bytes + v47
+bytes + reduce-index
+bytes + stamp-index
+bytes + stamp-clear
+bytes + stamp-clash
+bytes + stamp-small
+bytes + stamp-poison
+bytes + stamp-shaped
+bytes + stamp-unclear
+bytes + stamp-reuse
+bytes + stamp-spill
+bytes + stamp-grow
+bytes ^ v47
+bytes ^ reduce-index
+bytes ^ stamp-index
+bytes ^ stamp-clear
+bytes ^ stamp-clash
+bytes ^ stamp-small
+bytes ^ stamp-poison
+bytes ^ stamp-shaped
+bytes ^ stamp-unclear
+bytes ^ stamp-reuse
+bytes ^ stamp-spill
+bytes ^ stamp-grow
+ints  v47
+ints  reduce-index
+ints  stamp-index
+ints  stamp-clear
+ints  stamp-clash
+ints  stamp-small
+ints  stamp-poison
+ints  stamp-shaped
+ints  stamp-unclear
+ints  stamp-reuse
+ints  stamp-spill
+ints  stamp-grow
+ints + v47
+ints + reduce-index
+ints + stamp-index
+ints + stamp-clear
+ints + stamp-clash
+ints + stamp-small
+ints + stamp-poison
+ints + stamp-shaped
+ints + stamp-unclear
+ints + stamp-reuse
+ints + stamp-spill
+ints + stamp-grow
+ints ^ v47
+ints ^ reduce-index
+ints ^ stamp-index
+ints ^ stamp-clear
+ints ^ stamp-clash
+ints ^ stamp-small
+ints ^ stamp-poison
+ints ^ stamp-shaped
+ints ^ stamp-unclear
+ints ^ stamp-reuse
+ints ^ stamp-spill
+ints ^ stamp-grow

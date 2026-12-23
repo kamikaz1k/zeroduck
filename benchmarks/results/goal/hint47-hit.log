@@ -1,0 +1,10 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+f72af5be5a8ade0e799717025856759ceeafb77ccb70e2ff0de5c96bb629a1b8  /tmp/tmp.reJnl9Z66K/log-hint-fail
+6983185056eae2b42bbb78de36cc870d8475902c0024d78213beef4d5ba114d1  /tmp/tmp.reJnl9Z66K/log-hint-hit
+8e8fd499637e92fa036ede13d8a13d44e299008c5c7ac688a5111a2684a22ffd  /tmp/tmp.reJnl9Z66K/log-hint64
+report-Q9-8 + successful hint, forced EINVAL matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 ^ successful hint, forced EINVAL matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+pairs-taxi + successful hint, forced EINVAL matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi ^ successful hint, forced EINVAL matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-shuffled + successful hint, forced EINVAL matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ successful hint, forced EINVAL matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -

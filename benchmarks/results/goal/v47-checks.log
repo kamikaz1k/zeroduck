@@ -1,0 +1,45 @@
+v47 rank_check
+v47 ^# matched all 27 keys and 3024 selected rows
+v47 short_check
+collisions 97 distinct, both schedules, all groups matched 64ce86fc7dd63b2cd75fa44ddb05ff35bc7f60935fbd4525278a5550f8b4d8c2  -
+v47 set_check
+big s starts_with 1171 distinct values, serial and both schedules
+v47 int_check
+64 late invalid IDs rejected
+v47 masked_check
+64 24 c10 both schedules and eight corrupt lanes verified
+v47 page_check
+damaged ^# 10 clean rejections
+v47 page_order_check
+v2 matches all three predicates under all three schedules
+v47 cover_check
+v47 batch 4, 225 keys, all counts and full groups match DuckDB and construction 703e55778deb30782fde80a7a7879f75c60747c852613d74bc8b8d204189090e
+v47 reservation_check
+composite matched construction and DuckDB 49cc88d1dbac2ea612c60459f3b518300335eb23d36c34126c519a290097267f
+v47 id_check
+560 full outputs matched and 24 malformed inputs rejected
+v47 balance_check
+00000000000010372001700006747 ^# 12 successful runs and late rejections, 146 groups c01bf294f476b8857df1a3797e5a54721c23566f1007b9fbfd8e7e3684556575  -
+v47 chain_check
+long ^# 5 matches and late rejections 620 groups 80c4426ee8b42cba2bc73b6325180ded7f53a3513bdc4b9033ff21a58990e434  -
+v47 device_check
+9 clean late rejections
+v47 reducer_check
+users8 /host/hits ^@ 16 matches and late rejections
+v47 fanout_check
+sparse users ^#d 10714 groups · 1 matches and late rejections d6b18f5330fbbb9e83d2c729b759bd6a59f8d20a31b8096efe9d3820a7c8dce1  -
+v47 arena_check
+exact-URL-8 ^ v47 3 matches, late truncation rejected
+v47 span_check
+composite 64 both schedules 4f8048b56064f7a157aa1000b829d5954028a0a9c285fcd5317e3a52e32e3ae3  -
+v47 large_check
+large-28-group ^ v47 rejected full record arena cleanly
+v47 scan_groups
+Q38,42155,660343,78655fe51f103657251e9c23e2adb76e215ab8055e5f1911c7b75f818cdff3f7
+v47 key_check
+Q13,6019102,13172392,dc58eb8c92a19d7061671d15418792d240254a11a8a474a70562bac43abdc3d6
+v47 pair_check
+Q14-100,6019102,10681408,f0182878ed338c6e5ea70551679ceae513fcff72df76f40c3e163fb318a51616
+v47 rank_real
+report-Q15-100 64 matched both schedules, additional cutoff ties 0
+v47 28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e passed all guest checks

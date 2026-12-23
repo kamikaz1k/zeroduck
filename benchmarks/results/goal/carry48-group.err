@@ -1,0 +1,15 @@
+d813154d1e7efd765b327bcd3f481c4f9699b5e13ba9326793c56c50dae40f51  ./pair-check.e7H8At2R/carry-hash
+5fd0a04610c6a57af6d0e04cefdafa98944c4ea4dfc5c886648c54c471c4625b  ./pair-check.e7H8At2R/carry-plain
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 100 carry-hash +#d
+Q9 100 carry-hash ^#d
+Q9 100 carry-plain +#d
+Q9 100 carry-plain ^#d
+Q11 100 carry-hash +#d
+Q11 100 carry-hash ^#d
+Q11 100 carry-plain +#d
+Q11 100 carry-plain ^#d
+Q14 100 carry-hash +#d
+Q14 100 carry-hash ^#d
+Q14 100 carry-plain +#d
+Q14 100 carry-plain ^#d

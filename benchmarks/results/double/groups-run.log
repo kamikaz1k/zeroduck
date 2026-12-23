@@ -1,0 +1,53 @@
+Writing to benchmarks/results/double
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table.hex",
+  "out": ".build/table",
+  "bytes": 30552,
+  "gaps": 0,
+  "sha256": "sha256:9e4076952ae497a5d4fc1ef27a766bc43045e094ce42ab7f037a3a77c1a8a3e7",
+  "executable": true
+}
+.build/table: 9 disjoint regions in 262144 bytes, balanced save/restore
+Historical v6 correctly rejected: overlap: weight_fse [65536,67588) and literals [32768,163840), weights [86016,86272) and literals [32768,163840), huffman [98304,102400) and literals [32768,163840)
+String dispatch, value bounds, match exits and Snappy vector guards verified
+IN cache sizing, predicate separation, bounded reads and exact fallback verified
+Column descriptors, comparison records, scan transitions and mask operations verified
+Shared key space, allocation, publication, word tails and frequency ordering verified
+Private combining, reference bounds, scalar sets and grouped distinct publication verified
+Decimal metadata, checked scaling and integer and fixed-point formatting verified
+INT32 DATE conversion and measure exclusion verified
+Page-local distinct reuse, hash partitions, child status and final publication verified
+Tagged pair offsets and full equality fallback verified
+Frequency partition binding, bounded copies, K restoration and global ranking verified
+Two scalar measures, alternate chunk, frame, worker slots and formatting verified
+Fractional literal bounds, both predicate scales and signed overflow guards verified
+Page-bounded mask skips and optional physical cursor advances verified
+| Case-workers | ZeroLang ms | DuckDB ms | DuckDB / ZeroLang |
+|---|---:|---:|---:|
+| Q11-8m-8 | 55.10 | 27.60 | 0.64× |
+| Q14-8m-8 | 543.27 | 152.43 | 0.35× |
+
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+Q11-8m-8,107947,90184,9,5
+Q14-8m-8,224569,86080,9,14
+| Case-workers | ZeroLang ms | DuckDB ms | DuckDB / ZeroLang |
+|---|---:|---:|---:|
+| Q11-8m-8-p2 | 55.36 | 24.36 | 0.43× |
+| Q14-8m-8-p2 | 335.90 | 148.58 | 0.45× |
+
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+Q11-8m-8-p2,72928,45096,10,6
+Q14-8m-8-p2,168942,67614,10,19
+| Case-workers | ZeroLang ms | DuckDB ms | DuckDB / ZeroLang |
+|---|---:|---:|---:|
+| Q11-8m-8-p4 | 105.79 | 27.32 | 0.25× |
+| Q14-8m-8-p4 | 583.97 | 145.59 | 0.25× |
+
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+Q11-8m-8-p4,104114,71708,10,10
+Q14-8m-8-p4,145260,84048,10,37
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+Q11-8m-8,186096,157100,1,22
+Q14-8m-8,411216,381768,1,21

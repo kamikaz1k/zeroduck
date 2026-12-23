@@ -1,0 +1,4 @@
+/host/hits/0.parquet fuseblk 65735546
+hits/0.parquet ext2/ext3 ef53
+Filesystem       1B-blocks        Used   Available Use% Mounted on
+/dev/vdc       42275946496 21285433344 20973735936  51% /store

@@ -1,0 +1,34 @@
+e04c134f603a5b1b47ef74960ea8aba4afd25347d3596b81dedc3901efae6630  /tmp/tmp.MzIjNLAVWr/channel-badlog
+0fafd14dc332d1b4c87b25ba5e11eb23429bba83077ebbf59fca3efa3a2ce835  /tmp/tmp.MzIjNLAVWr/channel-deniedlog
+299c459e713e61b61ef5a56b0795745a9c44a97db599ef1d001c5063a116ecaa  /tmp/tmp.MzIjNLAVWr/channel-fallbacklog
+62a30b825b89376f7834fcfb7f0694510c490efc54050f39dbf43e5f2be03892  /tmp/tmp.MzIjNLAVWr/channel-forklog
+acc6064d0f030814bf96ae6f0082e5743d4f9f80de5e94ffdbf6cec0401328b8  /tmp/tmp.MzIjNLAVWr/channel-hitlog
+94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0  /tmp/tmp.MzIjNLAVWr/channel-idle
+12e828ab2503231b2609bc073eb4d5315ed7885645a3543d56f75b4e385db128  /tmp/tmp.MzIjNLAVWr/channel-log
+9d94d72f7f2f573095197d9a644dea0282ef35c74e778e9534be7550c3c068fb  /tmp/tmp.MzIjNLAVWr/channel-nolog
+ff033e5d73b99181c3444fb0425c10237d4650c8e5da362f9c4249e2225b2031  /tmp/tmp.MzIjNLAVWr/channel-poison
+376482249532325e1cf84dbbabb612f7fe13dd00c6c7e378f41d2d2be2d84e07  /tmp/tmp.MzIjNLAVWr/channel-punch
+eed7e5788b6ed4f5b048c9a900ae76df6653a03b25efe8bc62e011f8ccdec9f8  /tmp/tmp.MzIjNLAVWr/channel-tightlog
+7ebd31c5418f50310e77a06b899746302c7421289fce4501272808c1ed449c55  /tmp/tmp.MzIjNLAVWr/channel-wipe
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+oracle hot b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f 244
+oracle wide 20e7b8827d95a85aaa55ad9b9ace07c2eb588df9e9fa329bb0541085e64bc9c5 38
+oracle spike b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f 244
+oracle check-os 76abf679523c800b609ac40c9dca94ab9b9e931fad3eff9a4db9255e85611cca 77
+oracle check-agent 9356c7d0943ffead6c979e0d27548851cc8f7a175a6112bd4b11201f9fbead65 44
+oracle check-language 23df27cfacd1bfd9ff869a58a7192e6eefeeb79bbc05386a5973cb8eb512da47 62
+oracle check-source d06e675b92b046646baaadb2ef42a8087c2a27b32e0a7bfefc343e9c69114ddf 73
+oracle check-campaign 5ff4a39a9a23fd80dc2c1197fc5f705fe5549340b84b4e57c019cd80bffe3480 1
+oracle report-Q9-100 4a2a9c522583e6236a40be3e994940e2c73b55727c801f966f5dfd4d68c89004 10
+channel-hitlog stopped without acknowledgement
+channel-badlog stopped without acknowledgement
+channel-idle 24 matched, then stopped on damage
+channel-wipe 24 matched, then stopped on damage
+channel-punch 24 matched, then stopped on damage
+channel-log 24 matched, then stopped on damage
+channel-nolog 20 matched, then stopped on damage
+channel-fallbacklog 20 matched, then stopped on damage
+channel-tightlog 20 matched, then stopped on damage
+channel-forklog 20 matched, then stopped on damage
+channel-deniedlog 20 matched, then stopped on damage
+channel-poison 24 matched, then stopped on damage

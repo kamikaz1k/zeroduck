@@ -1,0 +1,14 @@
+f836aaf7da6cf6ca2d40e67b42da15fc1c653b59061e8850b084a3c3c93f5f13  /bench/join
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+a18f2c7df0e5b82e0a7f8890c44cca201b0e8cd0ca8fd8f7946034dded457776  /bench/control-v14
+fa134fe101e68324e0de851146fda69624f5cbb707d387141d1c2a88a219a16d  hits/0.parquet
+MobilePhoneModel @ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet('hits/0.parquet') WHERE MobilePhoneModel = 'iPad'::BLOB;
+22e2c6ba8f919ca685064f9f3ebeb68432facf92e1d1cc20a940067979071ab7  /tmp/ref
+UTMSource @ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet('hits/0.parquet') WHERE UTMSource = 'ad_cpamarketin'::BLOB;
+8e0901bf8a9a9d522dee86d4245efafb9c2e1edbe7f4b4dcb347d8bce16e617e  /tmp/ref
+SearchPhrase @ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet('hits/0.parquet') WHERE SearchPhrase <> ''::BLOB;
+d1ae7314ede6f65bac490e8e001b7a21bbb49c05d61529db89c47193ef4c5973  /tmp/ref
+URL @ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet('hits/0.parquet') WHERE URL = ''::BLOB;
+35c05aca84eb4715574f1afc284b57249139fa7c5a900035e75009bb8fb76834  /tmp/ref
+Title @ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet('hits/0.parquet') WHERE Title <> ''::BLOB;
+308ab55425bff47ab5da7445a430f4a5e01681d3ddc89938c0dcde9e55ca338d  /tmp/ref

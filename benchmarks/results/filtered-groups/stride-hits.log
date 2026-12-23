@@ -1,0 +1,16 @@
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+7d0e37d2ee3b8d780240c14cf9ab2bb6cbc920ffa58a36472e72eedb01afbc5c  /bench/filtered-cache
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /bench/filtered-stride
+Title-refresh-0-files +#1 SELECT '0x'||hex(Title),n FROM (SELECT Title,count(*) n FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet']) WHERE IsRefresh=0 AND Title<>'' GROUP BY 1 ORDER BY n DESC LIMIT 1);
+9c78589bd5720a05fcc8f6c8c21aac62f04160cb5a5538cbf6975eb9495bf077  /tmp/ref
+102228
+Title-refresh-1-files +#1 SELECT '0x'||hex(Title),n FROM (SELECT Title,count(*) n FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet']) WHERE IsRefresh=1 AND Title<>'' GROUP BY 1 ORDER BY n DESC LIMIT 1);
+d2d7db8c09992741bc620908eaa12362514b4487967d89b9f5b7dbfd5b11a840  /tmp/ref
+11728
+URL-refresh-0-files +#1 SELECT '0x'||hex(URL),n FROM (SELECT URL,count(*) n FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet']) WHERE IsRefresh=0 AND URL<>'' GROUP BY 1 ORDER BY n DESC LIMIT 1);
+6eb58c8fe95bffb579f022d6be0a7eef75999d147eb3f58065a95cde3d5fe0f6  /tmp/ref
+85646
+URL-refresh-1-files +#1 SELECT '0x'||hex(URL),n FROM (SELECT URL,count(*) n FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet']) WHERE IsRefresh=1 AND URL<>'' GROUP BY 1 ORDER BY n DESC LIMIT 1);
+febf036d9941ec0d54fdd14e6cb700d07c7057c52f6637c2cd03d972c18e6c41  /tmp/ref
+5632

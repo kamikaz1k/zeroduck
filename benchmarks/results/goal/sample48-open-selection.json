@@ -1,0 +1,118 @@
+{
+  "selection": "sample48-selection.json",
+  "selection_hash": "be3afd0eac67796dc7a1891d7e9f1ea027585a17876e8ff4844d7e901f1d41e1",
+  "reader": "channel-idle",
+  "executable": "94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0",
+  "drivers": "aec9ddaa942960dc67d058a925ccbfdf3572d363b87a12f8b6ab364d7218b7a3  benchmarks/vm/sample_open.py\n5d53e7bfa5c0afb62fb0122d7387df1c9e0ce8597ddde5b91fa290689f08f216  tests/check_sample_open.py\n7557cc09e7de0dcdaf569d052afc3ffa1417acd695ce9a34f5d0a4f6642f85da  tests/check_connected.py\n16cd1c44d435a5d3d71585685325f2d6a06fee3726253fdcda040051fb5d88c2  benchmarks/vm/connected.py\n13f4014fc67e06dad60577baf6bc73798848eb8997cba116698846345d5ea964  benchmarks/vm/connected.sh\nebdf4061a4afcea72211a4d3d9f22a34d476b876846a3b6477ba455159c75842  benchmarks/vm/alternate_cases.sh\n909ed6a7001a12fd7457ef7c54875a816acac92501aef6755dd74109513716af  benchmarks/vm/channel_client.sh\nb67ec1b8d65868a87e9ccc3f9d5f62f8dda4102d7d2aea7a2d4f04c8a4730cec  benchmarks/vm/paired_lists.py\nb715fd5737da4031c52853029408de0f61e3b6f0440bd5c3fddeb3363454d679  benchmarks/vm/workload_sweep.py\n69cc97b80fb8bd2031e7d469480541bf4020202c15cffe5a1e188283c352ca3f  benchmarks/vm/workload_sweep.sh\n9beeb7316824983bb1c28754aacab877cd8ef538762204d2a4564a7313053841  benchmarks/vm/scan_cases.sh\n7f0b308ba00fde1cf17864b24d4fa564e4df224a9e538e5c597d14d6ef0ebe44  benchmarks/vm/clock.sh\ne21bb908954a24efccc38b065cb9315f33358ee87f1b46aac8d464ae7afdb0ac  benchmarks/vm/host_trace.py\n2ac5bf23c5386ee21c227f528cf38845c0f053dfb5e1306df953a703acf2bffb  benchmarks/vm/host_memory.py\n9afbab20b2eeba1a6038dcafd1fdc9b5354fb25f54bbc27cda25c57a67117009  benchmarks/vm/guests.sh\n4a5092779970129ed0d52fa776dd6bdde4afe93d02bb5d4113a6fec8e4319365  benchmarks/vm/goal_io.py\nc3175eab78ead448e2cbbe7db21adc81174dd2fcd97fe7cebf2bed056a6262b6  benchmarks/vm/goal_report.py\n95f58ee4d5030a2372907bb7350a3f9f19c7a45a2f5ffda9c8bfa0c1ee7c936b  benchmarks/vm/trial_orders.py\ne0993142dd53fbdda350fe8d57b1b984698e1a778f744ca72a1667fe6767e06f  benchmarks/runtime_cases.sh\n9299f71a4b50721e8d307ad038d5ac3f6c7833cbdcba714ab18dde5c016e73c0  benchmarks/vm/sample_cases.sh\ncec9e5359c908ada4a68f93fdc519c5015bffbbcbd02ca547930a154d7f29a02  benchmarks/vm/sample_lists.sh\nb5e752649adf9b13957c2a373059b6734d47a93f810ddf55fc6e2630a097fd90  benchmarks/vm/sample_lists.py\n10fd6278b33b4a36af51f962a18e13dc61af5f5818fe4113e19c763fc2e8c9d2  benchmarks/vm/paired_lists.sh\na285f4dc17a75d99bab50d6f27367e98e02248e43ec67af123a9ccdba8de6241  tests/check_sample_lists.py\n",
+  "schedules": {
+    "a": [
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ]
+    ],
+    "b": [
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "channel-idle",
+        "duck"
+      ],
+      [
+        "duck",
+        "channel-idle"
+      ]
+    ]
+  },
+  "when": "2026-12-23T19:14:41.497366+00:00"
+}

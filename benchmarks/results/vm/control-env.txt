@@ -1,0 +1,62 @@
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+Linux 0074e35c92f9 6.10.14-linuxkit #1 SMP Wed Sep 10 06:47:45 UTC 2025 aarch64 GNU/Linux
+/
+Filesystem     Type     Size  Used Avail Use% Mounted on
+overlay        overlay   59G   43G   14G  76% /
+/dev/vda1      ext4      59G   43G   14G  76% /tmp
+8
+0-9
+processor	: 0
+BogoMIPS	: 48.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 asimddp sha512 asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp flagm2 frint
+CPU implementer	: 0x61
+CPU architecture: 8
+CPU variant	: 0x0
+CPU part	: 0x000
+Seccomp:	2
+Seccomp_filters:	1
+Cpus_allowed_list:	0-7
+[always] madvise never
+800000 100000
+usage_usec 12119282
+user_usec 188209
+system_usec 11931072
+nr_periods 138
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+5368709120
+4096
+-r--r--r-- 1 nobody nogroup 0 Dec 22 04:26 /proc/self/schedstat
+allocator_background_threads,false
+allocator_bulk_deallocation_flush_threshold,512.0 MiB
+allocator_flush_threshold,134217728B
+async_threads,32
+block_allocator_memory,0 bytes
+cache_local_files,false
+disable_parquet_prefetching,false
+enable_external_file_cache,true
+enable_geoparquet_conversion,true
+enable_http_metadata_cache,false
+external_file_cache_local_max_block_size,16384
+external_file_cache_remote_max_block_size,2097152
+external_file_cache_remote_min_block_size,4096
+external_file_cache_request_sizing,AUTO
+external_file_cache_spill,false
+external_threads,1
+max_streaming_buffer_size,10.0 MiB
+memory_limit,4.0 GiB
+operator_memory_limit,NULL
+parquet_can_have_nan,false
+parquet_metadata_cache,false
+parquet_prefetch_column_gap,NULL
+parquet_use_page_index,true
+pin_threads,auto
+prefetch_all_parquet_files,false
+storage_block_prefetch,REMOTE_ONLY
+streaming_buffer_size,10.0 MiB
+threads,8
+validate_external_file_cache,VALIDATE_ALL
+worker_threads,8
+write_buffer_row_group_memory_limit,91.0 MiB

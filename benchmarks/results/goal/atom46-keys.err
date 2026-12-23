@@ -1,0 +1,15 @@
+2e2535d994f0982e8e3aa699f73f30c25eb795582b40833291137ededb0980c0  ./pair-check.lAWSvJKO/atom-byte
+5ed58718f21af09edb4e1d7dccc37748d8a0221a462ed285e3fbf0fbde64d4cb  ./pair-check.lAWSvJKO/atom-pair
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 atom-byte +#d
+Q9 8 atom-byte ^#d
+Q9 8 atom-pair +#d
+Q9 8 atom-pair ^#d
+Q11 8 atom-byte +#d
+Q11 8 atom-byte ^#d
+Q11 8 atom-pair +#d
+Q11 8 atom-pair ^#d
+Q14 8 atom-byte +#d
+Q14 8 atom-byte ^#d
+Q14 8 atom-pair +#d
+Q14 8 atom-pair ^#d

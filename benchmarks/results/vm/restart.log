@@ -1,0 +1,9 @@
+/store/parquet
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+260 manifest
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vdc       ext4   40G   20G   20G  51% /store
+v2.0.1 (Cyanoptera) 8d78114e90
+/tmp/pages

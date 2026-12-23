@@ -1,0 +1,14 @@
+d63c5de23a76c21ce862514cb1229903510f0439c7998a49653b25e0fb2459ba  ./pair-check.6z4mRUCk/direct-index-quiet
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 direct-index-quiet +#d
+Q9 8 direct-index-quiet ^#d
+Q11 8 direct-index-quiet +#d
+Q11 8 direct-index-quiet ^#d
+Q14 8 direct-index-quiet +#d
+Q14 8 direct-index-quiet ^#d
+Q9 100 direct-index-quiet +#d
+Q9 100 direct-index-quiet ^#d
+Q11 100 direct-index-quiet +#d
+Q11 100 direct-index-quiet ^#d
+Q14 100 direct-index-quiet +#d
+Q14 100 direct-index-quiet ^#d

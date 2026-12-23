@@ -1,0 +1,31 @@
+4d654dbce06cd02345347f31fffebc14d9cee53194e232c33df4d71e3d3cbc0d  /tmp/tmp.ezN6xN0Pi0/rank-head
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+original37 4096 oracle rows
+original37 1 matched both schedules, additional cutoff ties 0
+original37 10 matched both schedules, additional cutoff ties 0
+original37 63 matched both schedules, additional cutoff ties 0
+original37 64 matched both schedules, additional cutoff ties 0
+original37 65 matched both schedules, additional cutoff ties 0
+original38 4096 oracle rows
+original38 1 matched both schedules, additional cutoff ties 0
+original38 10 matched both schedules, additional cutoff ties 0
+original38 63 matched both schedules, additional cutoff ties 0
+original38 64 matched both schedules, additional cutoff ties 1
+original38 65 matched both schedules, additional cutoff ties 0
+top100 4096 oracle rows
+top100 1 matched both schedules, additional cutoff ties 0
+top100 10 matched both schedules, additional cutoff ties 0
+top100 63 matched both schedules, additional cutoff ties 0
+top100 64 matched both schedules, additional cutoff ties 0
+top100 65 matched both schedules, additional cutoff ties 0
+report-Q14-100 4096 oracle rows
+report-Q14-100 1 matched both schedules, additional cutoff ties 0
+report-Q14-100 10 matched both schedules, additional cutoff ties 0
+report-Q14-100 63 matched both schedules, additional cutoff ties 0
+report-Q14-100 64 matched both schedules, additional cutoff ties 0
+report-Q14-100 65 matched both schedules, additional cutoff ties 0
+report-Q15-100 4096 oracle rows
+report-Q15-100 1 matched both schedules, additional cutoff ties 0
+report-Q15-100 10 matched both schedules, additional cutoff ties 0
+report-Q15-100 63 matched both schedules, additional cutoff ties 0
+report-Q15-100 64 matched both schedules, additional cutoff ties 0

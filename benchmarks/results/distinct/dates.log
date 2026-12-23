@@ -1,0 +1,10 @@
+b8e982b5a6e256098050f33d3f093c6af915b289ebabd13686d3aefa9f25caef  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+tpch-date-1 @ SELECT count(*),sum(l_extendedprice),count(l_extendedprice),min(l_extendedprice),max(l_extendedprice),sum(l_extendedprice)::VARCHAR||'/'||count(l_extendedprice)::VARCHAR FROM read_parquet('decimal/shipdate.parquet') WHERE l_shipdate>=DATE '1995-01-01' AND l_shipdate<DATE '1996-01-01';
+bf3fda978ac9878c317e3cc6bc57a40d39690ec4b808d75877232fddb0d11302  /tmp/ref
+taxi-date-1 @ SELECT count(*),sum(passenger_count),count(passenger_count),min(passenger_count),max(passenger_count),sum(passenger_count)::VARCHAR||'/'||count(passenger_count)::VARCHAR FROM read_parquet('yellow/01.parquet') WHERE tpep_pickup_datetime>=TIMESTAMP '2024-01-15' AND tpep_pickup_datetime<TIMESTAMP '2024-01-22';
+58cddb10d896eaff883b1256535dc1226250b8087a999a7bd88d3e90e8c6495e  /tmp/ref
+tpch-date-8 ^@ SELECT count(*),sum(l_extendedprice),count(l_extendedprice),min(l_extendedprice),max(l_extendedprice),sum(l_extendedprice)::VARCHAR||'/'||count(l_extendedprice)::VARCHAR FROM read_parquet('decimal/shipdate.parquet') WHERE l_shipdate>=DATE '1995-01-01' AND l_shipdate<DATE '1996-01-01';
+bf3fda978ac9878c317e3cc6bc57a40d39690ec4b808d75877232fddb0d11302  /tmp/ref
+taxi-date-8 ^@ SELECT count(*),sum(passenger_count),count(passenger_count),min(passenger_count),max(passenger_count),sum(passenger_count)::VARCHAR||'/'||count(passenger_count)::VARCHAR FROM read_parquet('yellow/01.parquet') WHERE tpep_pickup_datetime>=TIMESTAMP '2024-01-15' AND tpep_pickup_datetime<TIMESTAMP '2024-01-22';
+58cddb10d896eaff883b1256535dc1226250b8087a999a7bd88d3e90e8c6495e  /tmp/ref

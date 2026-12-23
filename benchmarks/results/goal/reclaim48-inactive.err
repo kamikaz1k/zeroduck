@@ -1,0 +1,20 @@
+683921cc7001178c4b38852ba9f483fa0539d1e05b897d8897b604379779baf6  /tmp/tmp.63rfEmFd6Q/channel-err
+1e3c1e0771726ca1fc41d1e3c770bdff9cd6c3dbe59b34663c063ac2a7316e18  /tmp/tmp.63rfEmFd6Q/channel-free
+fe4e528ea6c9b9e35fbdae0f0ec429fad14470610f4a62cfca83341c08e43c0e  /tmp/tmp.63rfEmFd6Q/channel-fresh
+b55dcaac0e5da6472ce6de783d1baae2161589fc4fb1bfe8270dfd9aa2f445b3  /tmp/tmp.63rfEmFd6Q/channel-hard
+d16cbfb9b9cf89607bd28b9797b77e9cbd233686917d28f95e62db860172683f  /tmp/tmp.63rfEmFd6Q/channel-keys
+14a16aee04c9601cd4fa356a908e29622e1499418a6f59318f91057d9032a795  /tmp/tmp.63rfEmFd6Q/channel-miss
+719e8d2c97d5cfe43165bd76a550d101ae3ad9b9b1c21905640689238e10e65e  /tmp/tmp.63rfEmFd6Q/channel-seen
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+5ff4a39a9a23fd80dc2c1197fc5f705fe5549340b84b4e57c019cd80bffe3480  /tmp/tmp.63rfEmFd6Q/check-campaign
+d2e2a6a70a8c9a2ecfc6dd04a700fdf42dce09251482368b24221c73bd532116  /tmp/tmp.63rfEmFd6Q/check-titles
+e7a20b4d2fe20a4bf59fa7ac08745771a530d5dee58def84c1f2fbe8a6c1031a  /tmp/tmp.63rfEmFd6Q/check-original
+cbeb882ff3f7abf0eb6b939f924cd0a07d6d8b2f3e602a9b53671939fecf1383  /tmp/tmp.63rfEmFd6Q/check-ip
+7f470a91aa0fdbea14f27270e7a5a2e69078025105a5ea968a98878bda4993d2  /tmp/tmp.63rfEmFd6Q/check-prefix
+channel-seen reached the expected advice result
+channel-err reached the expected advice result
+channel-fresh 12 responses checked against DuckDB
+channel-keys 12 responses checked against DuckDB
+channel-free 12 responses checked against DuckDB
+channel-hard 12 responses checked against DuckDB
+channel-miss 12 responses checked against DuckDB

@@ -1,0 +1,49 @@
+pairs-runs 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + log-dense 1 matches, late truncation rejected
+pairs-runs + dense-bounds 1 matches, late truncation rejected
+pairs-runs + log-adapt 1 matches, late truncation rejected
+pairs-runs ^ log-dense 1 matches, late truncation rejected
+pairs-runs ^ dense-bounds 1 matches, late truncation rejected
+pairs-runs ^ log-adapt 1 matches, late truncation rejected
+pairs-shuffled 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + log-dense 1 matches, late truncation rejected
+pairs-shuffled + dense-bounds 1 matches, late truncation rejected
+pairs-shuffled + log-adapt 1 matches, late truncation rejected
+pairs-shuffled ^ log-dense 1 matches, late truncation rejected
+pairs-shuffled ^ dense-bounds 1 matches, late truncation rejected
+pairs-shuffled ^ log-adapt 1 matches, late truncation rejected
+pairs-engine 887b4285891c2ab3222696bd52abe8554ef141810e9e6da91e8bf69b13b50a2b  -
+pairs-engine + log-dense 1 matches, late truncation rejected
+pairs-engine + dense-bounds 1 matches, late truncation rejected
+pairs-engine + log-adapt 1 matches, late truncation rejected
+pairs-engine ^ log-dense 1 matches, late truncation rejected
+pairs-engine ^ dense-bounds 1 matches, late truncation rejected
+pairs-engine ^ log-adapt 1 matches, late truncation rejected
+pairs-regions 057e426ae7fe53edb91eaf6d0217be691f6452baba72145e08f889571fb26531  -
+pairs-regions + log-dense 1 matches, late truncation rejected
+pairs-regions + dense-bounds 1 matches, late truncation rejected
+pairs-regions + log-adapt 1 matches, late truncation rejected
+pairs-regions ^ log-dense 1 matches, late truncation rejected
+pairs-regions ^ dense-bounds 1 matches, late truncation rejected
+pairs-regions ^ log-adapt 1 matches, late truncation rejected
+pairs-counter 8afdb93c69ba9644e380ff83639958f92f72786487789ff57eb19e6181c4e6b9  -
+pairs-counter + log-dense 1 matches, late truncation rejected
+pairs-counter + dense-bounds 1 matches, late truncation rejected
+pairs-counter + log-adapt 1 matches, late truncation rejected
+pairs-counter ^ log-dense 1 matches, late truncation rejected
+pairs-counter ^ dense-bounds 1 matches, late truncation rejected
+pairs-counter ^ log-adapt 1 matches, late truncation rejected
+pairs-refresh 4354525e331ed4163315f56de14e472cdf6ad3b904bd98bf5d212fff9e9035d5  -
+pairs-refresh + log-dense 1 matches, late truncation rejected
+pairs-refresh + dense-bounds 1 matches, late truncation rejected
+pairs-refresh + log-adapt 1 matches, late truncation rejected
+pairs-refresh ^ log-dense 1 matches, late truncation rejected
+pairs-refresh ^ dense-bounds 1 matches, late truncation rejected
+pairs-refresh ^ log-adapt 1 matches, late truncation rejected
+pairs-taxi 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + log-dense 1 matches, late truncation rejected
+pairs-taxi + dense-bounds 1 matches, late truncation rejected
+pairs-taxi + log-adapt 1 matches, late truncation rejected
+pairs-taxi ^ log-dense 1 matches, late truncation rejected
+pairs-taxi ^ dense-bounds 1 matches, late truncation rejected
+pairs-taxi ^ log-adapt 1 matches, late truncation rejected

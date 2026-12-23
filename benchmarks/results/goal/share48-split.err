@@ -1,0 +1,438 @@
+tiny #d v47 
+tiny #d v47 +
+tiny #d v47 ^
+tiny #d share-one 
+tiny #d share-one +
+tiny #d share-one ^
+tiny #d share-groups 
+tiny #d share-groups +
+tiny #d share-groups ^
+tiny #d share-soon 
+tiny #d share-soon +
+tiny #d share-soon ^
+tiny #d share-fail 
+tiny #d share-fail +
+tiny #d share-fail ^
+tiny #d start stop attempt 1
+tiny #d child pass attempt 1
+tiny #c64 v47 
+tiny #c64 v47 +
+tiny #c64 v47 ^
+tiny #c64 share-one 
+tiny #c64 share-one +
+tiny #c64 share-one ^
+tiny #c64 share-groups 
+tiny #c64 share-groups +
+tiny #c64 share-groups ^
+tiny #c64 share-soon 
+tiny #c64 share-soon +
+tiny #c64 share-soon ^
+tiny #c64 share-fail 
+tiny #c64 share-fail +
+tiny #c64 share-fail ^
+tiny #c64 start stop attempt 1
+tiny #c64 child pass attempt 1
+plain #d v47 
+plain #d v47 +
+plain #d v47 ^
+plain #d share-one 
+plain #d share-one +
+plain #d share-one ^
+plain #d share-groups 
+plain #d share-groups +
+plain #d share-groups ^
+plain #d share-soon 
+plain #d share-soon +
+plain #d share-soon ^
+plain #d share-fail 
+plain #d share-fail +
+plain #d share-fail ^
+plain #d start stop attempt 1
+plain #d child stop attempt 1
+plain #d write stop attempt 1
+plain #d loser pass attempt 1
+plain #d stale stop attempt 1
+plain #c64 v47 
+plain #c64 v47 +
+plain #c64 v47 ^
+plain #c64 share-one 
+plain #c64 share-one +
+plain #c64 share-one ^
+plain #c64 share-groups 
+plain #c64 share-groups +
+plain #c64 share-groups ^
+plain #c64 share-soon 
+plain #c64 share-soon +
+plain #c64 share-soon ^
+plain #c64 share-fail 
+plain #c64 share-fail +
+plain #c64 share-fail ^
+plain #c64 start stop attempt 1
+plain #c64 child stop attempt 1
+plain #c64 write stop attempt 1
+plain #c64 drop wrong attempt 1
+plain #c64 loser pass attempt 1
+plain #c64 stale stop attempt 1
+sparse #d v47 
+sparse #d v47 +
+sparse #d v47 ^
+sparse #d share-one 
+sparse #d share-one +
+sparse #d share-one ^
+sparse #d share-groups 
+sparse #d share-groups +
+sparse #d share-groups ^
+sparse #d share-soon 
+sparse #d share-soon +
+sparse #d share-soon ^
+sparse #d share-fail 
+sparse #d share-fail +
+sparse #d share-fail ^
+sparse #d write stop attempt 1
+sparse #c64 v47 
+sparse #c64 v47 +
+sparse #c64 v47 ^
+sparse #c64 share-one 
+sparse #c64 share-one +
+sparse #c64 share-one ^
+sparse #c64 share-groups 
+sparse #c64 share-groups +
+sparse #c64 share-groups ^
+sparse #c64 share-soon 
+sparse #c64 share-soon +
+sparse #c64 share-soon ^
+sparse #c64 share-fail 
+sparse #c64 share-fail +
+sparse #c64 share-fail ^
+sparse #c64 write stop attempt 1
+sparse #c64 drop wrong attempt 1
+checked #d v47 
+checked #d v47 +
+checked #d v47 ^
+checked #d share-one 
+checked #d share-one +
+checked #d share-one ^
+checked #d share-groups 
+checked #d share-groups +
+checked #d share-groups ^
+checked #d share-soon 
+checked #d share-soon +
+checked #d share-soon ^
+checked #d share-fail 
+checked #d share-fail +
+checked #d share-fail ^
+checked #d write stop attempt 1
+checked #d loser pass attempt 1
+checked #d stale stop attempt 1
+checked #c64 v47 
+checked #c64 v47 +
+checked #c64 v47 ^
+checked #c64 share-one 
+checked #c64 share-one +
+checked #c64 share-one ^
+checked #c64 share-groups 
+checked #c64 share-groups +
+checked #c64 share-groups ^
+checked #c64 share-soon 
+checked #c64 share-soon +
+checked #c64 share-soon ^
+checked #c64 share-fail 
+checked #c64 share-fail +
+checked #c64 share-fail ^
+checked #c64 write stop attempt 1
+checked #c64 loser pass attempt 1
+checked #c64 stale stop attempt 1
+dict #d v47 
+dict #d v47 +
+dict #d v47 ^
+dict #d share-one 
+dict #d share-one +
+dict #d share-one ^
+dict #d share-groups 
+dict #d share-groups +
+dict #d share-groups ^
+dict #d share-soon 
+dict #d share-soon +
+dict #d share-soon ^
+dict #d share-fail 
+dict #d share-fail +
+dict #d share-fail ^
+dict #d start pass attempt 1
+dict #d write pass attempt 1
+dict #c64 v47 
+dict #c64 v47 +
+dict #c64 v47 ^
+dict #c64 share-one 
+dict #c64 share-one +
+dict #c64 share-one ^
+dict #c64 share-groups 
+dict #c64 share-groups +
+dict #c64 share-groups ^
+dict #c64 share-soon 
+dict #c64 share-soon +
+dict #c64 share-soon ^
+dict #c64 share-fail 
+dict #c64 share-fail +
+dict #c64 share-fail ^
+dict #c64 start pass attempt 1
+dict #c64 write pass attempt 1
+first #d v47 
+first #d v47 +
+first #d v47 ^
+first #d share-one 
+first #d share-one +
+first #d share-one ^
+first #d share-groups 
+first #d share-groups +
+first #d share-groups ^
+first #d share-soon 
+first #d share-soon +
+first #d share-soon ^
+first #d share-fail 
+first #d share-fail +
+first #d share-fail ^
+first #d write stop attempt 1
+first #c64 v47 
+first #c64 v47 +
+first #c64 v47 ^
+first #c64 share-one 
+first #c64 share-one +
+first #c64 share-one ^
+first #c64 share-groups 
+first #c64 share-groups +
+first #c64 share-groups ^
+first #c64 share-soon 
+first #c64 share-soon +
+first #c64 share-soon ^
+first #c64 share-fail 
+first #c64 share-fail +
+first #c64 share-fail ^
+first #c64 write stop attempt 1
+middle #d v47 
+middle #d v47 +
+middle #d v47 ^
+middle #d share-one 
+middle #d share-one +
+middle #d share-one ^
+middle #d share-groups 
+middle #d share-groups +
+middle #d share-groups ^
+middle #d share-soon 
+middle #d share-soon +
+middle #d share-soon ^
+middle #d share-fail 
+middle #d share-fail +
+middle #d share-fail ^
+middle #d write stop attempt 1
+middle #d loser pass attempt 1
+middle #d stale stop attempt 1
+middle #c64 v47 
+middle #c64 v47 +
+middle #c64 v47 ^
+middle #c64 share-one 
+middle #c64 share-one +
+middle #c64 share-one ^
+middle #c64 share-groups 
+middle #c64 share-groups +
+middle #c64 share-groups ^
+middle #c64 share-soon 
+middle #c64 share-soon +
+middle #c64 share-soon ^
+middle #c64 share-fail 
+middle #c64 share-fail +
+middle #c64 share-fail ^
+middle #c64 write stop attempt 1
+middle #c64 loser pass attempt 1
+middle #c64 stale stop attempt 1
+last #d v47 
+last #d v47 +
+last #d v47 ^
+last #d share-one 
+last #d share-one +
+last #d share-one ^
+last #d share-groups 
+last #d share-groups +
+last #d share-groups ^
+last #d share-soon 
+last #d share-soon +
+last #d share-soon ^
+last #d share-fail 
+last #d share-fail +
+last #d share-fail ^
+last #d write stop attempt 1
+last #c64 v47 
+last #c64 v47 +
+last #c64 v47 ^
+last #c64 share-one 
+last #c64 share-one +
+last #c64 share-one ^
+last #c64 share-groups 
+last #c64 share-groups +
+last #c64 share-groups ^
+last #c64 share-soon 
+last #c64 share-soon +
+last #c64 share-soon ^
+last #c64 share-fail 
+last #c64 share-fail +
+last #c64 share-fail ^
+last #c64 write stop attempt 1
+v2 #d v47 
+v2 #d v47 +
+v2 #d v47 ^
+v2 #d share-one 
+v2 #d share-one +
+v2 #d share-one ^
+v2 #d share-groups 
+v2 #d share-groups +
+v2 #d share-groups ^
+v2 #d share-soon 
+v2 #d share-soon +
+v2 #d share-soon ^
+v2 #d share-fail 
+v2 #d share-fail +
+v2 #d share-fail ^
+v2 #d start pass attempt 1
+v2 #d write pass attempt 1
+v2 #c64 v47 
+v2 #c64 v47 +
+v2 #c64 v47 ^
+v2 #c64 share-one 
+v2 #c64 share-one +
+v2 #c64 share-one ^
+v2 #c64 share-groups 
+v2 #c64 share-groups +
+v2 #c64 share-groups ^
+v2 #c64 share-soon 
+v2 #c64 share-soon +
+v2 #c64 share-soon ^
+v2 #c64 share-fail 
+v2 #c64 share-fail +
+v2 #c64 share-fail ^
+v2 #c64 start pass attempt 1
+v2 #c64 write pass attempt 1
+raw #d v47 
+raw #d v47 +
+raw #d v47 ^
+raw #d share-one 
+raw #d share-one +
+raw #d share-one ^
+raw #d share-groups 
+raw #d share-groups +
+raw #d share-groups ^
+raw #d share-soon 
+raw #d share-soon +
+raw #d share-soon ^
+raw #d share-fail 
+raw #d share-fail +
+raw #d share-fail ^
+raw #d start pass attempt 1
+raw #d write pass attempt 1
+raw #c64 v47 
+raw #c64 v47 +
+raw #c64 v47 ^
+raw #c64 share-one 
+raw #c64 share-one +
+raw #c64 share-one ^
+raw #c64 share-groups 
+raw #c64 share-groups +
+raw #c64 share-groups ^
+raw #c64 share-soon 
+raw #c64 share-soon +
+raw #c64 share-soon ^
+raw #c64 share-fail 
+raw #c64 share-fail +
+raw #c64 share-fail ^
+raw #c64 start pass attempt 1
+raw #c64 write pass attempt 1
+many #d v47 
+many #d v47 +
+many #d v47 ^
+many #d share-one 
+many #d share-one +
+many #d share-one ^
+many #d share-groups 
+many #d share-groups +
+many #d share-groups ^
+many #d share-soon 
+many #d share-soon +
+many #d share-soon ^
+many #d share-fail 
+many #d share-fail +
+many #d share-fail ^
+many #d write stop attempt 1
+many #c64 v47 
+many #c64 v47 +
+many #c64 v47 ^
+many #c64 share-one 
+many #c64 share-one +
+many #c64 share-one ^
+many #c64 share-groups 
+many #c64 share-groups +
+many #c64 share-groups ^
+many #c64 share-soon 
+many #c64 share-soon +
+many #c64 share-soon ^
+many #c64 share-fail 
+many #c64 share-fail +
+many #c64 share-fail ^
+many #c64 write stop attempt 1
+chain #d v47 
+chain #d v47 +
+chain #d v47 ^
+chain #d share-one 
+chain #d share-one +
+chain #d share-one ^
+chain #d share-groups 
+chain #d share-groups +
+chain #d share-groups ^
+chain #d share-soon 
+chain #d share-soon +
+chain #d share-soon ^
+chain #d share-fail 
+chain #d share-fail +
+chain #d share-fail ^
+chain #c64 v47 
+chain #c64 v47 +
+chain #c64 v47 ^
+chain #c64 share-one 
+chain #c64 share-one +
+chain #c64 share-one ^
+chain #c64 share-groups 
+chain #c64 share-groups +
+chain #c64 share-groups ^
+chain #c64 share-soon 
+chain #c64 share-soon +
+chain #c64 share-soon ^
+chain #c64 share-fail 
+chain #c64 share-fail +
+chain #c64 share-fail ^
+reverse #d v47 
+reverse #d v47 +
+reverse #d v47 ^
+reverse #d share-one 
+reverse #d share-one +
+reverse #d share-one ^
+reverse #d share-groups 
+reverse #d share-groups +
+reverse #d share-groups ^
+reverse #d share-soon 
+reverse #d share-soon +
+reverse #d share-soon ^
+reverse #d share-fail 
+reverse #d share-fail +
+reverse #d share-fail ^
+reverse #c64 v47 
+reverse #c64 v47 +
+reverse #c64 v47 ^
+reverse #c64 share-one 
+reverse #c64 share-one +
+reverse #c64 share-one ^
+reverse #c64 share-groups 
+reverse #c64 share-groups +
+reverse #c64 share-groups ^
+reverse #c64 share-soon 
+reverse #c64 share-soon +
+reverse #c64 share-soon ^
+reverse #c64 share-fail 
+reverse #c64 share-fail +
+reverse #c64 share-fail ^

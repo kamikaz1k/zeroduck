@@ -1,0 +1,11 @@
+419037ee0d7a03b92d2a5e0686462a08d083aec2f2b2411b5f4bd6a3c9c1e76f  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+06a3adbdf5c3f5e4180bb9306c52c060a0314ffe1a56834cff7922d5f2f722cc  /bench/length
+URL-8m-8 +#10 SELECT '0x'||hex(URL),c FROM (SELECT URL,count(*) AS c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE true GROUP BY URL ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+846378f4841cf7fb14a9c96e49f03d3f237fc6b1227ff6d11f09671bdbe296e4  /tmp/ref
+Title-8m-8 +#10 SELECT '0x'||hex(Title),c FROM (SELECT Title,count(*) AS c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE true GROUP BY Title ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+93d8e0a05f2e84f821ad98482f7bd0965bf4f427949f88f38484d4cd0222a372  /tmp/ref
+Referer-8m-8 +#10 SELECT '0x'||hex(Referer),c FROM (SELECT Referer,count(*) AS c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE true GROUP BY Referer ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+47b1e85a2f0de665db87bd43c0a2ab54a06a312b350cbcb3ddbe7cb59fea97ab  /tmp/ref
+SearchPhrase-8m-8 +#10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(*) AS c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE SearchPhrase<>'' GROUP BY SearchPhrase ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  /tmp/ref

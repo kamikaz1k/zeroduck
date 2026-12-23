@@ -1,0 +1,28 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+2fac38187e602476e5d190bf9e0f5d793a99182a2b3f0b384b37e0db088e67ca  /tmp/tmp.kEJkTU1ShY/direct-next
+large-1-exact DuckDB and construction matched 9385c7b8f2630265415bc0687939a280c60d5a4a1274850df53a072821fd1513  -
+large-1-exact + direct-next matched
+large-1-exact ^ direct-next matched
+large-1-group DuckDB and construction matched 518a57cc94cecb5b14843b0a1f59db08decb03cb27edfe5d0f8c277c907c522e  -
+large-1-group + direct-next matched
+large-1-group ^ direct-next matched
+large-17-exact DuckDB and construction matched ec0ffb7a28badcc61391ef2abe19083bcb8a3f2efc43c4d8ed645d1017dd505d  -
+large-17-exact + direct-next matched
+large-17-exact ^ direct-next matched
+large-17-group DuckDB and construction matched 735741857cdf30a932ce6e62b1eca7d3da379830dfe35117f044cfe7b0bfd3bd  -
+large-17-group + direct-next matched
+large-17 full sort + direct-next rejected both ranking overflows cleanly
+large-17-group ^ direct-next matched
+large-17 full sort ^ direct-next rejected both ranking overflows cleanly
+large-27-exact DuckDB and construction matched 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+large-27-exact + direct-next matched
+large-27-exact ^ direct-next matched
+large-27-group DuckDB and construction matched 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-group + direct-next matched
+large-27-group ^ direct-next matched
+large-28-exact DuckDB and construction matched 280dcfd236a388419462e36c4e3ece1bbe40db2bf63375528031ac6da6128c02  -
+large-28-exact + direct-next rejected full record arena cleanly
+large-28-exact ^ direct-next rejected full record arena cleanly
+large-28-group DuckDB and construction matched deb4b081a917e0a31f3a278be3ed1ac38fee6416e35fd7ecc81c5ad5285f5416  -
+large-28-group + direct-next rejected full record arena cleanly
+large-28-group ^ direct-next rejected full record arena cleanly

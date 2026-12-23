@@ -1,0 +1,108 @@
+report-Q9-8 badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 + reuse-prepare 2 matches, late truncation rejected
+report-Q9-8 + reuse-reg 2 matches, late truncation rejected
+report-Q9-8 + reuse-bit 2 matches, late truncation rejected
+report-Q9-8 + reuse-both 2 matches, late truncation rejected
+report-Q9-8 ^ reuse-prepare 2 matches, late truncation rejected
+report-Q9-8 ^ reuse-reg 2 matches, late truncation rejected
+report-Q9-8 ^ reuse-bit 2 matches, late truncation rejected
+report-Q9-8 ^ reuse-both 2 matches, late truncation rejected
+report-Q11-8 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 + reuse-prepare 2 matches, late truncation rejected
+report-Q11-8 + reuse-reg 2 matches, late truncation rejected
+report-Q11-8 + reuse-bit 2 matches, late truncation rejected
+report-Q11-8 + reuse-both 2 matches, late truncation rejected
+report-Q11-8 ^ reuse-prepare 2 matches, late truncation rejected
+report-Q11-8 ^ reuse-reg 2 matches, late truncation rejected
+report-Q11-8 ^ reuse-bit 2 matches, late truncation rejected
+report-Q11-8 ^ reuse-both 2 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + reuse-prepare 2 matches, late truncation rejected
+report-Q14-8 + reuse-reg 2 matches, late truncation rejected
+report-Q14-8 + reuse-bit 2 matches, late truncation rejected
+report-Q14-8 + reuse-both 2 matches, late truncation rejected
+report-Q14-8 ^ reuse-prepare 2 matches, late truncation rejected
+report-Q14-8 ^ reuse-reg 2 matches, late truncation rejected
+report-Q14-8 ^ reuse-bit 2 matches, late truncation rejected
+report-Q14-8 ^ reuse-both 2 matches, late truncation rejected
+pairs-taxi 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + reuse-prepare 2 matches, late truncation rejected
+pairs-taxi + reuse-reg 2 matches, late truncation rejected
+pairs-taxi + reuse-bit 2 matches, late truncation rejected
+pairs-taxi + reuse-both 2 matches, late truncation rejected
+pairs-taxi ^ reuse-prepare 2 matches, late truncation rejected
+pairs-taxi ^ reuse-reg 2 matches, late truncation rejected
+pairs-taxi ^ reuse-bit 2 matches, late truncation rejected
+pairs-taxi ^ reuse-both 2 matches, late truncation rejected
+pairs-shuffled 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + reuse-prepare 2 matches, late truncation rejected
+pairs-shuffled + reuse-reg 2 matches, late truncation rejected
+pairs-shuffled + reuse-bit 2 matches, late truncation rejected
+pairs-shuffled + reuse-both 2 matches, late truncation rejected
+pairs-shuffled ^ reuse-prepare 2 matches, late truncation rejected
+pairs-shuffled ^ reuse-reg 2 matches, late truncation rejected
+pairs-shuffled ^ reuse-bit 2 matches, late truncation rejected
+pairs-shuffled ^ reuse-both 2 matches, late truncation rejected
+pairs-runs 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + reuse-prepare 2 matches, late truncation rejected
+pairs-runs + reuse-reg 2 matches, late truncation rejected
+pairs-runs + reuse-bit 2 matches, late truncation rejected
+pairs-runs + reuse-both 2 matches, late truncation rejected
+pairs-runs ^ reuse-prepare 2 matches, late truncation rejected
+pairs-runs ^ reuse-reg 2 matches, late truncation rejected
+pairs-runs ^ reuse-bit 2 matches, late truncation rejected
+pairs-runs ^ reuse-both 2 matches, late truncation rejected
+users8 4c26753c6e34a785d445a0faac6fd3fd67e1734cecc273f765fcd4f176388f63  -
+users8 + reuse-prepare 2 matches, late truncation rejected
+users8 + reuse-reg 2 matches, late truncation rejected
+users8 + reuse-bit 2 matches, late truncation rejected
+users8 + reuse-both 2 matches, late truncation rejected
+users8 ^ reuse-prepare 2 matches, late truncation rejected
+users8 ^ reuse-reg 2 matches, late truncation rejected
+users8 ^ reuse-bit 2 matches, late truncation rejected
+users8 ^ reuse-both 2 matches, late truncation rejected
+bin-collide 7e2759c681b597bddaa39aac4e5dbf87f76d7839b620d7eaaf580a416d98a4a6  -
+bin-collide + reuse-prepare 2 matches, late truncation rejected
+bin-collide + reuse-reg 2 matches, late truncation rejected
+bin-collide + reuse-bit 2 matches, late truncation rejected
+bin-collide + reuse-both 2 matches, late truncation rejected
+bin-collide ^ reuse-prepare 2 matches, late truncation rejected
+bin-collide ^ reuse-reg 2 matches, late truncation rejected
+bin-collide ^ reuse-bit 2 matches, late truncation rejected
+bin-collide ^ reuse-both 2 matches, late truncation rejected
+bin-chain 7e2759c681b597bddaa39aac4e5dbf87f76d7839b620d7eaaf580a416d98a4a6  -
+bin-chain + reuse-prepare 2 matches, late truncation rejected
+bin-chain + reuse-reg 2 matches, late truncation rejected
+bin-chain + reuse-bit 2 matches, late truncation rejected
+bin-chain + reuse-both 2 matches, late truncation rejected
+bin-chain ^ reuse-prepare 2 matches, late truncation rejected
+bin-chain ^ reuse-reg 2 matches, late truncation rejected
+bin-chain ^ reuse-bit 2 matches, late truncation rejected
+bin-chain ^ reuse-both 2 matches, late truncation rejected
+bin-mixed cd1fd0a3b7bf58ec235590c858a0b40c4c4bfc52b22f297241216890ad75c41f  -
+bin-mixed + reuse-prepare 2 matches, late truncation rejected
+bin-mixed + reuse-reg 2 matches, late truncation rejected
+bin-mixed + reuse-bit 2 matches, late truncation rejected
+bin-mixed + reuse-both 2 matches, late truncation rejected
+bin-mixed ^ reuse-prepare 2 matches, late truncation rejected
+bin-mixed ^ reuse-reg 2 matches, late truncation rejected
+bin-mixed ^ reuse-bit 2 matches, late truncation rejected
+bin-mixed ^ reuse-both 2 matches, late truncation rejected
+bin-skew-33 de33640a0eb4eaa5ecd485dccb29eab8e5af8268c84edd0794b4c6a4acae7607  -
+bin-skew-33 + reuse-prepare 2 matches, late truncation rejected
+bin-skew-33 + reuse-reg 2 matches, late truncation rejected
+bin-skew-33 + reuse-bit 2 matches, late truncation rejected
+bin-skew-33 + reuse-both 2 matches, late truncation rejected
+bin-skew-33 ^ reuse-prepare 2 matches, late truncation rejected
+bin-skew-33 ^ reuse-reg 2 matches, late truncation rejected
+bin-skew-33 ^ reuse-bit 2 matches, late truncation rejected
+bin-skew-33 ^ reuse-both 2 matches, late truncation rejected
+bin-same-65 5440f3936d137fc27002647fb11f3dde2b750b88851a0efc7b6d74b6cb6e1964  -
+bin-same-65 + reuse-prepare 2 matches, late truncation rejected
+bin-same-65 + reuse-reg 2 matches, late truncation rejected
+bin-same-65 + reuse-bit 2 matches, late truncation rejected
+bin-same-65 + reuse-both 2 matches, late truncation rejected
+bin-same-65 ^ reuse-prepare 2 matches, late truncation rejected
+bin-same-65 ^ reuse-reg 2 matches, late truncation rejected
+bin-same-65 ^ reuse-bit 2 matches, late truncation rejected
+bin-same-65 ^ reuse-both 2 matches, late truncation rejected

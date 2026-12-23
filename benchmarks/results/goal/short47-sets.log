@@ -1,0 +1,19 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+ddffcfeb3ba7c1c6284a99b99616e4e903c1d5d69121af03d7ee771f38544c86  /tmp/tmp.lNub5NTDVc/inline-noalloc
+e97678f669d61768eb035062eaf20dec3a53b388ab8de9e4cdc6c54554b3b5be  /tmp/tmp.lNub5NTDVc/inline-seven
+short single ne 256 distinct values, serial and both schedules
+short single starts_with 257 distinct values, serial and both schedules
+short collisions ne 97 distinct values, serial and both schedules
+short collisions starts_with 98 distinct values, serial and both schedules
+short be7 ne 16387 distinct values, serial and both schedules
+short be7 starts_with 16388 distinct values, serial and both schedules
+short le3 ne 16387 distinct values, serial and both schedules
+short le3 starts_with 16388 distinct values, serial and both schedules
+short letters ne 16387 distinct values, serial and both schedules
+short letters starts_with 16388 distinct values, serial and both schedules
+short utf8 ne 16387 distinct values, serial and both schedules
+short utf8 starts_with 16388 distinct values, serial and both schedules
+short variable ne 16387 distinct values, serial and both schedules
+short variable starts_with 16388 distinct values, serial and both schedules
+big s ne 1170 distinct values, serial and both schedules
+big s starts_with 1171 distinct values, serial and both schedules

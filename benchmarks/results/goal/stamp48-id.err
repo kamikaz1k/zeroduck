@@ -1,0 +1,784 @@
+Checking width1 starts_with d
+width1 stamp-index #d
+width1 stamp-clear #d
+width1 stamp-index +#d
+width1 stamp-clear +#d
+width1 stamp-index ^#d
+width1 stamp-clear ^#d
+Checking width1 starts_with c64
+width1 stamp-index #c64
+width1 stamp-clear #c64
+width1 stamp-index +#c64
+width1 stamp-clear +#c64
+width1 stamp-index ^#c64
+width1 stamp-clear ^#c64
+Checking width1 ne d
+width1 stamp-index #d
+width1 stamp-clear #d
+width1 stamp-index +#d
+width1 stamp-clear +#d
+width1 stamp-index ^#d
+width1 stamp-clear ^#d
+Checking width1 ne c64
+width1 stamp-index #c64
+width1 stamp-clear #c64
+width1 stamp-index +#c64
+width1 stamp-clear +#c64
+width1 stamp-index ^#c64
+width1 stamp-clear ^#c64
+Checking width2 starts_with d
+width2 stamp-index #d
+width2 stamp-clear #d
+width2 stamp-index +#d
+width2 stamp-clear +#d
+width2 stamp-index ^#d
+width2 stamp-clear ^#d
+Checking width2 starts_with c64
+width2 stamp-index #c64
+width2 stamp-clear #c64
+width2 stamp-index +#c64
+width2 stamp-clear +#c64
+width2 stamp-index ^#c64
+width2 stamp-clear ^#c64
+Checking width2 ne d
+width2 stamp-index #d
+width2 stamp-clear #d
+width2 stamp-index +#d
+width2 stamp-clear +#d
+width2 stamp-index ^#d
+width2 stamp-clear ^#d
+Checking width2 ne c64
+width2 stamp-index #c64
+width2 stamp-clear #c64
+width2 stamp-index +#c64
+width2 stamp-clear +#c64
+width2 stamp-index ^#c64
+width2 stamp-clear ^#c64
+Checking width3 starts_with d
+width3 stamp-index #d
+width3 stamp-clear #d
+width3 stamp-index +#d
+width3 stamp-clear +#d
+width3 stamp-index ^#d
+width3 stamp-clear ^#d
+Checking width3 starts_with c64
+width3 stamp-index #c64
+width3 stamp-clear #c64
+width3 stamp-index +#c64
+width3 stamp-clear +#c64
+width3 stamp-index ^#c64
+width3 stamp-clear ^#c64
+Checking width3 ne d
+width3 stamp-index #d
+width3 stamp-clear #d
+width3 stamp-index +#d
+width3 stamp-clear +#d
+width3 stamp-index ^#d
+width3 stamp-clear ^#d
+Checking width3 ne c64
+width3 stamp-index #c64
+width3 stamp-clear #c64
+width3 stamp-index +#c64
+width3 stamp-clear +#c64
+width3 stamp-index ^#c64
+width3 stamp-clear ^#c64
+Checking width4 starts_with d
+width4 stamp-index #d
+width4 stamp-clear #d
+width4 stamp-index +#d
+width4 stamp-clear +#d
+width4 stamp-index ^#d
+width4 stamp-clear ^#d
+Checking width4 starts_with c64
+width4 stamp-index #c64
+width4 stamp-clear #c64
+width4 stamp-index +#c64
+width4 stamp-clear +#c64
+width4 stamp-index ^#c64
+width4 stamp-clear ^#c64
+Checking width4 ne d
+width4 stamp-index #d
+width4 stamp-clear #d
+width4 stamp-index +#d
+width4 stamp-clear +#d
+width4 stamp-index ^#d
+width4 stamp-clear ^#d
+Checking width4 ne c64
+width4 stamp-index #c64
+width4 stamp-clear #c64
+width4 stamp-index +#c64
+width4 stamp-clear +#c64
+width4 stamp-index ^#c64
+width4 stamp-clear ^#c64
+Checking width5 starts_with d
+width5 stamp-index #d
+width5 stamp-clear #d
+width5 stamp-index +#d
+width5 stamp-clear +#d
+width5 stamp-index ^#d
+width5 stamp-clear ^#d
+Checking width5 starts_with c64
+width5 stamp-index #c64
+width5 stamp-clear #c64
+width5 stamp-index +#c64
+width5 stamp-clear +#c64
+width5 stamp-index ^#c64
+width5 stamp-clear ^#c64
+Checking width5 ne d
+width5 stamp-index #d
+width5 stamp-clear #d
+width5 stamp-index +#d
+width5 stamp-clear +#d
+width5 stamp-index ^#d
+width5 stamp-clear ^#d
+Checking width5 ne c64
+width5 stamp-index #c64
+width5 stamp-clear #c64
+width5 stamp-index +#c64
+width5 stamp-clear +#c64
+width5 stamp-index ^#c64
+width5 stamp-clear ^#c64
+Checking width6 starts_with d
+width6 stamp-index #d
+width6 stamp-clear #d
+width6 stamp-index +#d
+width6 stamp-clear +#d
+width6 stamp-index ^#d
+width6 stamp-clear ^#d
+Checking width6 starts_with c64
+width6 stamp-index #c64
+width6 stamp-clear #c64
+width6 stamp-index +#c64
+width6 stamp-clear +#c64
+width6 stamp-index ^#c64
+width6 stamp-clear ^#c64
+Checking width6 ne d
+width6 stamp-index #d
+width6 stamp-clear #d
+width6 stamp-index +#d
+width6 stamp-clear +#d
+width6 stamp-index ^#d
+width6 stamp-clear ^#d
+Checking width6 ne c64
+width6 stamp-index #c64
+width6 stamp-clear #c64
+width6 stamp-index +#c64
+width6 stamp-clear +#c64
+width6 stamp-index ^#c64
+width6 stamp-clear ^#c64
+Checking width7 starts_with d
+width7 stamp-index #d
+width7 stamp-clear #d
+width7 stamp-index +#d
+width7 stamp-clear +#d
+width7 stamp-index ^#d
+width7 stamp-clear ^#d
+Checking width7 starts_with c64
+width7 stamp-index #c64
+width7 stamp-clear #c64
+width7 stamp-index +#c64
+width7 stamp-clear +#c64
+width7 stamp-index ^#c64
+width7 stamp-clear ^#c64
+Checking width7 ne d
+width7 stamp-index #d
+width7 stamp-clear #d
+width7 stamp-index +#d
+width7 stamp-clear +#d
+width7 stamp-index ^#d
+width7 stamp-clear ^#d
+Checking width7 ne c64
+width7 stamp-index #c64
+width7 stamp-clear #c64
+width7 stamp-index +#c64
+width7 stamp-clear +#c64
+width7 stamp-index ^#c64
+width7 stamp-clear ^#c64
+Checking width8 starts_with d
+width8 stamp-index #d
+width8 stamp-clear #d
+width8 stamp-index +#d
+width8 stamp-clear +#d
+width8 stamp-index ^#d
+width8 stamp-clear ^#d
+Checking width8 starts_with c64
+width8 stamp-index #c64
+width8 stamp-clear #c64
+width8 stamp-index +#c64
+width8 stamp-clear +#c64
+width8 stamp-index ^#c64
+width8 stamp-clear ^#c64
+Checking width8 ne d
+width8 stamp-index #d
+width8 stamp-clear #d
+width8 stamp-index +#d
+width8 stamp-clear +#d
+width8 stamp-index ^#d
+width8 stamp-clear ^#d
+Checking width8 ne c64
+width8 stamp-index #c64
+width8 stamp-clear #c64
+width8 stamp-index +#c64
+width8 stamp-clear +#c64
+width8 stamp-index ^#c64
+width8 stamp-clear ^#c64
+Checking width9 starts_with d
+width9 stamp-index #d
+width9 stamp-clear #d
+width9 stamp-index +#d
+width9 stamp-clear +#d
+width9 stamp-index ^#d
+width9 stamp-clear ^#d
+Checking width9 starts_with c64
+width9 stamp-index #c64
+width9 stamp-clear #c64
+width9 stamp-index +#c64
+width9 stamp-clear +#c64
+width9 stamp-index ^#c64
+width9 stamp-clear ^#c64
+Checking width9 ne d
+width9 stamp-index #d
+width9 stamp-clear #d
+width9 stamp-index +#d
+width9 stamp-clear +#d
+width9 stamp-index ^#d
+width9 stamp-clear ^#d
+Checking width9 ne c64
+width9 stamp-index #c64
+width9 stamp-clear #c64
+width9 stamp-index +#c64
+width9 stamp-clear +#c64
+width9 stamp-index ^#c64
+width9 stamp-clear ^#c64
+Checking width10 starts_with d
+width10 stamp-index #d
+width10 stamp-clear #d
+width10 stamp-index +#d
+width10 stamp-clear +#d
+width10 stamp-index ^#d
+width10 stamp-clear ^#d
+Checking width10 starts_with c64
+width10 stamp-index #c64
+width10 stamp-clear #c64
+width10 stamp-index +#c64
+width10 stamp-clear +#c64
+width10 stamp-index ^#c64
+width10 stamp-clear ^#c64
+Checking width10 ne d
+width10 stamp-index #d
+width10 stamp-clear #d
+width10 stamp-index +#d
+width10 stamp-clear +#d
+width10 stamp-index ^#d
+width10 stamp-clear ^#d
+Checking width10 ne c64
+width10 stamp-index #c64
+width10 stamp-clear #c64
+width10 stamp-index +#c64
+width10 stamp-clear +#c64
+width10 stamp-index ^#c64
+width10 stamp-clear ^#c64
+Checking width11 starts_with d
+width11 stamp-index #d
+width11 stamp-clear #d
+width11 stamp-index +#d
+width11 stamp-clear +#d
+width11 stamp-index ^#d
+width11 stamp-clear ^#d
+Checking width11 starts_with c64
+width11 stamp-index #c64
+width11 stamp-clear #c64
+width11 stamp-index +#c64
+width11 stamp-clear +#c64
+width11 stamp-index ^#c64
+width11 stamp-clear ^#c64
+Checking width11 ne d
+width11 stamp-index #d
+width11 stamp-clear #d
+width11 stamp-index +#d
+width11 stamp-clear +#d
+width11 stamp-index ^#d
+width11 stamp-clear ^#d
+Checking width11 ne c64
+width11 stamp-index #c64
+width11 stamp-clear #c64
+width11 stamp-index +#c64
+width11 stamp-clear +#c64
+width11 stamp-index ^#c64
+width11 stamp-clear ^#c64
+Checking width12 starts_with d
+width12 stamp-index #d
+width12 stamp-clear #d
+width12 stamp-index +#d
+width12 stamp-clear +#d
+width12 stamp-index ^#d
+width12 stamp-clear ^#d
+Checking width12 starts_with c64
+width12 stamp-index #c64
+width12 stamp-clear #c64
+width12 stamp-index +#c64
+width12 stamp-clear +#c64
+width12 stamp-index ^#c64
+width12 stamp-clear ^#c64
+Checking width12 ne d
+width12 stamp-index #d
+width12 stamp-clear #d
+width12 stamp-index +#d
+width12 stamp-clear +#d
+width12 stamp-index ^#d
+width12 stamp-clear ^#d
+Checking width12 ne c64
+width12 stamp-index #c64
+width12 stamp-clear #c64
+width12 stamp-index +#c64
+width12 stamp-clear +#c64
+width12 stamp-index ^#c64
+width12 stamp-clear ^#c64
+Checking width13 starts_with d
+width13 stamp-index #d
+width13 stamp-clear #d
+width13 stamp-index +#d
+width13 stamp-clear +#d
+width13 stamp-index ^#d
+width13 stamp-clear ^#d
+Checking width13 starts_with c64
+width13 stamp-index #c64
+width13 stamp-clear #c64
+width13 stamp-index +#c64
+width13 stamp-clear +#c64
+width13 stamp-index ^#c64
+width13 stamp-clear ^#c64
+Checking width13 ne d
+width13 stamp-index #d
+width13 stamp-clear #d
+width13 stamp-index +#d
+width13 stamp-clear +#d
+width13 stamp-index ^#d
+width13 stamp-clear ^#d
+Checking width13 ne c64
+width13 stamp-index #c64
+width13 stamp-clear #c64
+width13 stamp-index +#c64
+width13 stamp-clear +#c64
+width13 stamp-index ^#c64
+width13 stamp-clear ^#c64
+Checking width14 starts_with d
+width14 stamp-index #d
+width14 stamp-clear #d
+width14 stamp-index +#d
+width14 stamp-clear +#d
+width14 stamp-index ^#d
+width14 stamp-clear ^#d
+Checking width14 starts_with c64
+width14 stamp-index #c64
+width14 stamp-clear #c64
+width14 stamp-index +#c64
+width14 stamp-clear +#c64
+width14 stamp-index ^#c64
+width14 stamp-clear ^#c64
+Checking width14 ne d
+width14 stamp-index #d
+width14 stamp-clear #d
+width14 stamp-index +#d
+width14 stamp-clear +#d
+width14 stamp-index ^#d
+width14 stamp-clear ^#d
+Checking width14 ne c64
+width14 stamp-index #c64
+width14 stamp-clear #c64
+width14 stamp-index +#c64
+width14 stamp-clear +#c64
+width14 stamp-index ^#c64
+width14 stamp-clear ^#c64
+Checking width15 starts_with d
+width15 stamp-index #d
+width15 stamp-clear #d
+width15 stamp-index +#d
+width15 stamp-clear +#d
+width15 stamp-index ^#d
+width15 stamp-clear ^#d
+Checking width15 starts_with c64
+width15 stamp-index #c64
+width15 stamp-clear #c64
+width15 stamp-index +#c64
+width15 stamp-clear +#c64
+width15 stamp-index ^#c64
+width15 stamp-clear ^#c64
+Checking width15 ne d
+width15 stamp-index #d
+width15 stamp-clear #d
+width15 stamp-index +#d
+width15 stamp-clear +#d
+width15 stamp-index ^#d
+width15 stamp-clear ^#d
+Checking width15 ne c64
+width15 stamp-index #c64
+width15 stamp-clear #c64
+width15 stamp-index +#c64
+width15 stamp-clear +#c64
+width15 stamp-index ^#c64
+width15 stamp-clear ^#c64
+Checking width16 starts_with d
+width16 stamp-index #d
+width16 stamp-clear #d
+width16 stamp-index +#d
+width16 stamp-clear +#d
+width16 stamp-index ^#d
+width16 stamp-clear ^#d
+Checking width16 starts_with c64
+width16 stamp-index #c64
+width16 stamp-clear #c64
+width16 stamp-index +#c64
+width16 stamp-clear +#c64
+width16 stamp-index ^#c64
+width16 stamp-clear ^#c64
+Checking width16 ne d
+width16 stamp-index #d
+width16 stamp-clear #d
+width16 stamp-index +#d
+width16 stamp-clear +#d
+width16 stamp-index ^#d
+width16 stamp-clear ^#d
+Checking width16 ne c64
+width16 stamp-index #c64
+width16 stamp-clear #c64
+width16 stamp-index +#c64
+width16 stamp-clear +#c64
+width16 stamp-index ^#c64
+width16 stamp-clear ^#c64
+Checking width17 starts_with d
+width17 stamp-index #d
+width17 stamp-clear #d
+width17 stamp-index +#d
+width17 stamp-clear +#d
+width17 stamp-index ^#d
+width17 stamp-clear ^#d
+Checking width17 starts_with c64
+width17 stamp-index #c64
+width17 stamp-clear #c64
+width17 stamp-index +#c64
+width17 stamp-clear +#c64
+width17 stamp-index ^#c64
+width17 stamp-clear ^#c64
+Checking width17 ne d
+width17 stamp-index #d
+width17 stamp-clear #d
+width17 stamp-index +#d
+width17 stamp-clear +#d
+width17 stamp-index ^#d
+width17 stamp-clear ^#d
+Checking width17 ne c64
+width17 stamp-index #c64
+width17 stamp-clear #c64
+width17 stamp-index +#c64
+width17 stamp-clear +#c64
+width17 stamp-index ^#c64
+width17 stamp-clear ^#c64
+Checking width18 starts_with d
+width18 stamp-index #d
+width18 stamp-clear #d
+width18 stamp-index +#d
+width18 stamp-clear +#d
+width18 stamp-index ^#d
+width18 stamp-clear ^#d
+Checking width18 starts_with c64
+width18 stamp-index #c64
+width18 stamp-clear #c64
+width18 stamp-index +#c64
+width18 stamp-clear +#c64
+width18 stamp-index ^#c64
+width18 stamp-clear ^#c64
+Checking width18 ne d
+width18 stamp-index #d
+width18 stamp-clear #d
+width18 stamp-index +#d
+width18 stamp-clear +#d
+width18 stamp-index ^#d
+width18 stamp-clear ^#d
+Checking width18 ne c64
+width18 stamp-index #c64
+width18 stamp-clear #c64
+width18 stamp-index +#c64
+width18 stamp-clear +#c64
+width18 stamp-index ^#c64
+width18 stamp-clear ^#c64
+Checking width19 starts_with d
+width19 stamp-index #d
+width19 stamp-clear #d
+width19 stamp-index +#d
+width19 stamp-clear +#d
+width19 stamp-index ^#d
+width19 stamp-clear ^#d
+Checking width19 starts_with c64
+width19 stamp-index #c64
+width19 stamp-clear #c64
+width19 stamp-index +#c64
+width19 stamp-clear +#c64
+width19 stamp-index ^#c64
+width19 stamp-clear ^#c64
+Checking width19 ne d
+width19 stamp-index #d
+width19 stamp-clear #d
+width19 stamp-index +#d
+width19 stamp-clear +#d
+width19 stamp-index ^#d
+width19 stamp-clear ^#d
+Checking width19 ne c64
+width19 stamp-index #c64
+width19 stamp-clear #c64
+width19 stamp-index +#c64
+width19 stamp-clear +#c64
+width19 stamp-index ^#c64
+width19 stamp-clear ^#c64
+Checking width20 starts_with d
+width20 stamp-index #d
+width20 stamp-clear #d
+width20 stamp-index +#d
+width20 stamp-clear +#d
+width20 stamp-index ^#d
+width20 stamp-clear ^#d
+Checking width20 starts_with c64
+width20 stamp-index #c64
+width20 stamp-clear #c64
+width20 stamp-index +#c64
+width20 stamp-clear +#c64
+width20 stamp-index ^#c64
+width20 stamp-clear ^#c64
+Checking width20 ne d
+width20 stamp-index #d
+width20 stamp-clear #d
+width20 stamp-index +#d
+width20 stamp-clear +#d
+width20 stamp-index ^#d
+width20 stamp-clear ^#d
+Checking width20 ne c64
+width20 stamp-index #c64
+width20 stamp-clear #c64
+width20 stamp-index +#c64
+width20 stamp-clear +#c64
+width20 stamp-index ^#c64
+width20 stamp-clear ^#c64
+Checking width21 starts_with d
+width21 stamp-index #d
+width21 stamp-clear #d
+width21 stamp-index +#d
+width21 stamp-clear +#d
+width21 stamp-index ^#d
+width21 stamp-clear ^#d
+Checking width21 starts_with c64
+width21 stamp-index #c64
+width21 stamp-clear #c64
+width21 stamp-index +#c64
+width21 stamp-clear +#c64
+width21 stamp-index ^#c64
+width21 stamp-clear ^#c64
+Checking width21 ne d
+width21 stamp-index #d
+width21 stamp-clear #d
+width21 stamp-index +#d
+width21 stamp-clear +#d
+width21 stamp-index ^#d
+width21 stamp-clear ^#d
+Checking width21 ne c64
+width21 stamp-index #c64
+width21 stamp-clear #c64
+width21 stamp-index +#c64
+width21 stamp-clear +#c64
+width21 stamp-index ^#c64
+width21 stamp-clear ^#c64
+Checking width22 starts_with d
+width22 stamp-index #d
+width22 stamp-clear #d
+width22 stamp-index +#d
+width22 stamp-clear +#d
+width22 stamp-index ^#d
+width22 stamp-clear ^#d
+Checking width22 starts_with c64
+width22 stamp-index #c64
+width22 stamp-clear #c64
+width22 stamp-index +#c64
+width22 stamp-clear +#c64
+width22 stamp-index ^#c64
+width22 stamp-clear ^#c64
+Checking width22 ne d
+width22 stamp-index #d
+width22 stamp-clear #d
+width22 stamp-index +#d
+width22 stamp-clear +#d
+width22 stamp-index ^#d
+width22 stamp-clear ^#d
+Checking width22 ne c64
+width22 stamp-index #c64
+width22 stamp-clear #c64
+width22 stamp-index +#c64
+width22 stamp-clear +#c64
+width22 stamp-index ^#c64
+width22 stamp-clear ^#c64
+Checking width23 starts_with d
+width23 stamp-index #d
+width23 stamp-clear #d
+width23 stamp-index +#d
+width23 stamp-clear +#d
+width23 stamp-index ^#d
+width23 stamp-clear ^#d
+Checking width23 starts_with c64
+width23 stamp-index #c64
+width23 stamp-clear #c64
+width23 stamp-index +#c64
+width23 stamp-clear +#c64
+width23 stamp-index ^#c64
+width23 stamp-clear ^#c64
+Checking width23 ne d
+width23 stamp-index #d
+width23 stamp-clear #d
+width23 stamp-index +#d
+width23 stamp-clear +#d
+width23 stamp-index ^#d
+width23 stamp-clear ^#d
+Checking width23 ne c64
+width23 stamp-index #c64
+width23 stamp-clear #c64
+width23 stamp-index +#c64
+width23 stamp-clear +#c64
+width23 stamp-index ^#c64
+width23 stamp-clear ^#c64
+Checking width24 starts_with d
+width24 stamp-index #d
+width24 stamp-clear #d
+width24 stamp-index +#d
+width24 stamp-clear +#d
+width24 stamp-index ^#d
+width24 stamp-clear ^#d
+Checking width24 starts_with c64
+width24 stamp-index #c64
+width24 stamp-clear #c64
+width24 stamp-index +#c64
+width24 stamp-clear +#c64
+width24 stamp-index ^#c64
+width24 stamp-clear ^#c64
+Checking width24 ne d
+width24 stamp-index #d
+width24 stamp-clear #d
+width24 stamp-index +#d
+width24 stamp-clear +#d
+width24 stamp-index ^#d
+width24 stamp-clear ^#d
+Checking width24 ne c64
+width24 stamp-index #c64
+width24 stamp-clear #c64
+width24 stamp-index +#c64
+width24 stamp-clear +#c64
+width24 stamp-index ^#c64
+width24 stamp-clear ^#c64
+Checking sparse starts_with d
+sparse stamp-index #d
+sparse stamp-clear #d
+sparse stamp-index +#d
+sparse stamp-clear +#d
+sparse stamp-index ^#d
+sparse stamp-clear ^#d
+Checking sparse starts_with c64
+sparse stamp-index #c64
+sparse stamp-clear #c64
+sparse stamp-index +#c64
+sparse stamp-clear +#c64
+sparse stamp-index ^#c64
+sparse stamp-clear ^#c64
+Checking sparse ne d
+sparse stamp-index #d
+sparse stamp-clear #d
+sparse stamp-index +#d
+sparse stamp-clear +#d
+sparse stamp-index ^#d
+sparse stamp-clear ^#d
+Checking sparse ne c64
+sparse stamp-index #c64
+sparse stamp-clear #c64
+sparse stamp-index +#c64
+sparse stamp-clear +#c64
+sparse stamp-index ^#c64
+sparse stamp-clear ^#c64
+Checking high starts_with d
+high stamp-index #d
+high stamp-clear #d
+high stamp-index +#d
+high stamp-clear +#d
+high stamp-index ^#d
+high stamp-clear ^#d
+Checking high starts_with c64
+high stamp-index #c64
+high stamp-clear #c64
+high stamp-index +#c64
+high stamp-clear +#c64
+high stamp-index ^#c64
+high stamp-clear ^#c64
+Checking high ne d
+high stamp-index #d
+high stamp-clear #d
+high stamp-index +#d
+high stamp-clear +#d
+high stamp-index ^#d
+high stamp-clear ^#d
+Checking high ne c64
+high stamp-index #c64
+high stamp-clear #c64
+high stamp-index +#c64
+high stamp-clear +#c64
+high stamp-index ^#c64
+high stamp-clear ^#c64
+Checking mixed starts_with d
+mixed stamp-index #d
+mixed stamp-clear #d
+mixed stamp-index +#d
+mixed stamp-clear +#d
+mixed stamp-index ^#d
+mixed stamp-clear ^#d
+Checking mixed starts_with c64
+mixed stamp-index #c64
+mixed stamp-clear #c64
+mixed stamp-index +#c64
+mixed stamp-clear +#c64
+mixed stamp-index ^#c64
+mixed stamp-clear ^#c64
+Checking mixed ne d
+mixed stamp-index #d
+mixed stamp-clear #d
+mixed stamp-index +#d
+mixed stamp-clear +#d
+mixed stamp-index ^#d
+mixed stamp-clear ^#d
+Checking mixed ne c64
+mixed stamp-index #c64
+mixed stamp-clear #c64
+mixed stamp-index +#c64
+mixed stamp-clear +#c64
+mixed stamp-index ^#c64
+mixed stamp-clear ^#c64
+Checking null starts_with d
+null stamp-index #d
+null stamp-clear #d
+null stamp-index +#d
+null stamp-clear +#d
+null stamp-index ^#d
+null stamp-clear ^#d
+Checking null starts_with c64
+null stamp-index #c64
+null stamp-clear #c64
+null stamp-index +#c64
+null stamp-clear +#c64
+null stamp-index ^#c64
+null stamp-clear ^#c64
+Checking null ne d
+null stamp-index #d
+null stamp-clear #d
+null stamp-index +#d
+null stamp-clear +#d
+null stamp-index ^#d
+null stamp-clear ^#d
+Checking null ne c64
+null stamp-index #c64
+null stamp-clear #c64
+null stamp-index +#c64
+null stamp-clear +#c64
+null stamp-index ^#c64
+null stamp-clear ^#c64

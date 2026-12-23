@@ -1,0 +1,9 @@
+spans k nn #d v47
+spans k nn #d pair-raw
+spans k nn #d pair-span
+spans k nn #d active-cache
+spans k nn #d active-span
+spans k nn #d active-small
+spans k nn #d active-shared
+spans k nn #d active-nomap
+spans k nn #d active-batch

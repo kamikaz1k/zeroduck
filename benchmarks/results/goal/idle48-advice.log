@@ -1,0 +1,3 @@
+036bbd2525e702920665875d766370256d6fbf79f79cdc96f7912aca861f5908  /bench/runtime-bin/channel-advice
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-advice 330 consecutive matches and 301 clean failures after a valid request

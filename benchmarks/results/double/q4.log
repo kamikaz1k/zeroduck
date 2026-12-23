@@ -1,0 +1,8 @@
+9e4076952ae497a5d4fc1ef27a766bc43045e094ce42ab7f037a3a77c1a8a3e7  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+9e4076952ae497a5d4fc1ef27a766bc43045e094ce42ab7f037a3a77c1a8a3e7  /bench/table
+v2.0.1 (Cyanoptera) 8d78114e90
+Q11-8m-8-p4 +#d4:10 SELECT '0x'||hex(MobilePhoneModel),c FROM (SELECT MobilePhoneModel,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE MobilePhoneModel<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+1e55292fdb13295e18085d945ec115fad5841731996c50f83da20fb04a06e8aa  /tmp/ref
+Q14-8m-8-p4 +#d4:10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+b0d22717c6e71d9500a7b6444a552d0630c2de518f7b4991020f20c615f21d90  /tmp/ref

@@ -1,0 +1,10 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T19:30:50+00:00,sample48-live-adjacent-a,start,0.00,10,10.01,17.62,20.22
+2026-12-23T19:30:55+00:00,sample48-live-adjacent-a,active,5.02,10,10.09,17.51,20.17
+2026-12-23T19:31:00+00:00,sample48-live-adjacent-a,active,10.03,10,10.88,17.55,20.17
+2026-12-23T19:31:05+00:00,sample48-live-adjacent-a,active,15.04,10,10.65,17.39,20.09
+2026-12-23T19:31:10+00:00,sample48-live-adjacent-a,active,20.04,10,10.20,17.19,20.01
+2026-12-23T19:31:15+00:00,sample48-live-adjacent-a,active,25.05,10,10.50,17.13,19.97
+2026-12-23T19:31:20+00:00,sample48-live-adjacent-a,active,30.05,10,10.22,16.96,19.89
+2026-12-23T19:31:25+00:00,sample48-live-adjacent-a,active,35.06,10,10.45,16.90,19.85
+2026-12-23T19:31:27+00:00,sample48-live-adjacent-a,finish,36.13,10,10.45,16.90,19.85

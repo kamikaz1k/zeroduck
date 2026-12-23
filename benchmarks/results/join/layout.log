@@ -1,0 +1,2 @@
+.build/join: 9 disjoint regions in 262144 bytes, balanced save/restore
+Join v14 reuse, frame separation, hash bounds and count guards verified

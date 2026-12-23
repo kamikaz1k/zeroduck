@@ -1,0 +1,13 @@
+workload,reader,attempts,retries,successful_updates
+spread-0,direct,8000002,2,8000000
+spread-0,batched,2698939,115,2698824
+spread-1,direct,8009473,9473,8000000
+spread-1,batched,1625999,2898,1623101
+hot-0,direct,8000002,2,8000000
+hot-0,batched,690926,9,690917
+hot-1,direct,10606156,2606156,8000000
+hot-1,batched,638380,4665,633715
+model,direct,329040,54967,274073
+model,batched,651,35,616
+phrase,direct,1198353,36046,1162307
+phrase,batched,976503,35314,941189

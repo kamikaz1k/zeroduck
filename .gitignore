@@ -1,0 +1,14 @@
+.tools/
+.venv/
+__pycache__/
+.build/
+/output/
+.DS_Store
+*.py[cod]
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.ruff_cache/
+*.pem
+*.key

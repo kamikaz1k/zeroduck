@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table.hex",
+  "out": ".build/table",
+  "bytes": 16392,
+  "gaps": 0,
+  "sha256": "sha256:a0a05dd8c213451b4881e66fb0f461ca1d26fcb1b979a899f99d1690e94c78ad",
+  "executable": true
+}
+168 cases with DuckDB 2.0.1
+PyArrow 26.0.1
+533 total table cases
+168 passed, 0 failed
+533 table checks passed, 0 failed
+9 SQL checks passed
+Damage probes: 342 rejected, 270 accepted mutations, 0 unexpected outcomes

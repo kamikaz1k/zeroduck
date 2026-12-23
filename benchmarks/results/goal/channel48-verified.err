@@ -1,0 +1,77 @@
+channel-fresh a distinct +
+channel-fresh a multi +
+channel-fresh a count +
+channel-fresh a sum +
+channel-fresh a pairs +
+channel-fresh a distinct ^
+channel-fresh a multi ^
+channel-fresh a count ^
+channel-fresh a sum ^
+channel-fresh a pairs ^
+channel-fresh a distinct 
+channel-fresh a multi 
+channel-fresh a count 
+channel-fresh a sum 
+channel-fresh a pairs 
+channel-fresh b distinct +
+channel-fresh b multi +
+channel-fresh b count +
+channel-fresh b sum +
+channel-fresh b pairs +
+channel-fresh b distinct ^
+channel-fresh b multi ^
+channel-fresh b count ^
+channel-fresh b sum ^
+channel-fresh b pairs ^
+channel-fresh b distinct 
+channel-fresh b multi 
+channel-fresh b count 
+channel-fresh b sum 
+channel-fresh b pairs 
+channel-fresh a distinct +
+channel-fresh a multi +
+channel-fresh a count +
+channel-fresh a sum +
+channel-fresh a pairs +
+channel-fresh a distinct ^
+channel-fresh a multi ^
+channel-fresh a count ^
+channel-fresh a sum ^
+channel-fresh a pairs ^
+channel-fresh a distinct 
+channel-fresh a multi 
+channel-fresh a count 
+channel-fresh a sum 
+channel-fresh a pairs 
+channel-fresh a distinct +
+channel-fresh a multi +
+channel-fresh a count +
+channel-fresh a sum +
+channel-fresh a pairs +
+channel-fresh a distinct ^
+channel-fresh a multi ^
+channel-fresh a count ^
+channel-fresh a sum ^
+channel-fresh a pairs ^
+channel-fresh a distinct 
+channel-fresh a multi 
+channel-fresh a count 
+channel-fresh a sum 
+channel-fresh a pairs 
+channel-fresh b distinct +
+channel-fresh b multi +
+channel-fresh b count +
+channel-fresh b sum +
+channel-fresh b pairs +
+channel-fresh b distinct ^
+channel-fresh b multi ^
+channel-fresh b count ^
+channel-fresh b sum ^
+channel-fresh b pairs ^
+channel-fresh b distinct 
+channel-fresh b multi 
+channel-fresh b count 
+channel-fresh b sum 
+channel-fresh b pairs 
+channel-keys a distinct +
+cp: cannot create regular file '/tmp/tmp.t7bTMRTb0T/maps': Permission denied

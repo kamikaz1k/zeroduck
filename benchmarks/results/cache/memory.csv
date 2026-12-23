@@ -1,0 +1,13 @@
+case,engine,round,max_anon_kib,samples
+taxi,control-v12,1,24780,93
+taxi,table,1,20672,98
+taxi,control-v12,2,24784,103
+taxi,table,2,20680,106
+taxi,control-v12,3,24776,97
+taxi,table,3,20672,104
+hits,control-v12,1,18464,22
+hits,table,1,16416,21
+hits,control-v12,2,18464,23
+hits,table,2,16420,22
+hits,control-v12,3,18464,23
+hits,table,3,16416,23

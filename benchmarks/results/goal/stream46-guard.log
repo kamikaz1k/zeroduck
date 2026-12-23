@@ -1,0 +1,63 @@
+pairs-runs 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + span-adaptive 1 matches, late truncation rejected
+pairs-runs + span-stream 1 matches, late truncation rejected
+pairs-runs + span-stream4 1 matches, late truncation rejected
+pairs-runs ^ span-adaptive 1 matches, late truncation rejected
+pairs-runs ^ span-stream 1 matches, late truncation rejected
+pairs-runs ^ span-stream4 1 matches, late truncation rejected
+pairs-shuffled 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + span-adaptive 1 matches, late truncation rejected
+pairs-shuffled + span-stream 1 matches, late truncation rejected
+pairs-shuffled + span-stream4 1 matches, late truncation rejected
+pairs-shuffled ^ span-adaptive 1 matches, late truncation rejected
+pairs-shuffled ^ span-stream 1 matches, late truncation rejected
+pairs-shuffled ^ span-stream4 1 matches, late truncation rejected
+pairs-taxi 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + span-adaptive 1 matches, late truncation rejected
+pairs-taxi + span-stream 1 matches, late truncation rejected
+pairs-taxi + span-stream4 1 matches, late truncation rejected
+pairs-taxi ^ span-adaptive 1 matches, late truncation rejected
+pairs-taxi ^ span-stream 1 matches, late truncation rejected
+pairs-taxi ^ span-stream4 1 matches, late truncation rejected
+pairs-engine 887b4285891c2ab3222696bd52abe8554ef141810e9e6da91e8bf69b13b50a2b  -
+pairs-engine + span-adaptive 1 matches, late truncation rejected
+pairs-engine + span-stream 1 matches, late truncation rejected
+pairs-engine + span-stream4 1 matches, late truncation rejected
+pairs-engine ^ span-adaptive 1 matches, late truncation rejected
+pairs-engine ^ span-stream 1 matches, late truncation rejected
+pairs-engine ^ span-stream4 1 matches, late truncation rejected
+pairs-regions 057e426ae7fe53edb91eaf6d0217be691f6452baba72145e08f889571fb26531  -
+pairs-regions + span-adaptive 1 matches, late truncation rejected
+pairs-regions + span-stream 1 matches, late truncation rejected
+pairs-regions + span-stream4 1 matches, late truncation rejected
+pairs-regions ^ span-adaptive 1 matches, late truncation rejected
+pairs-regions ^ span-stream 1 matches, late truncation rejected
+pairs-regions ^ span-stream4 1 matches, late truncation rejected
+pairs-counter 8afdb93c69ba9644e380ff83639958f92f72786487789ff57eb19e6181c4e6b9  -
+pairs-counter + span-adaptive 1 matches, late truncation rejected
+pairs-counter + span-stream 1 matches, late truncation rejected
+pairs-counter + span-stream4 1 matches, late truncation rejected
+pairs-counter ^ span-adaptive 1 matches, late truncation rejected
+pairs-counter ^ span-stream 1 matches, late truncation rejected
+pairs-counter ^ span-stream4 1 matches, late truncation rejected
+pairs-refresh 4354525e331ed4163315f56de14e472cdf6ad3b904bd98bf5d212fff9e9035d5  -
+pairs-refresh + span-adaptive 1 matches, late truncation rejected
+pairs-refresh + span-stream 1 matches, late truncation rejected
+pairs-refresh + span-stream4 1 matches, late truncation rejected
+pairs-refresh ^ span-adaptive 1 matches, late truncation rejected
+pairs-refresh ^ span-stream 1 matches, late truncation rejected
+pairs-refresh ^ span-stream4 1 matches, late truncation rejected
+pairs-quantity 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity + span-adaptive 1 matches, late truncation rejected
+pairs-quantity + span-stream 1 matches, late truncation rejected
+pairs-quantity + span-stream4 1 matches, late truncation rejected
+pairs-quantity ^ span-adaptive 1 matches, late truncation rejected
+pairs-quantity ^ span-stream 1 matches, late truncation rejected
+pairs-quantity ^ span-stream4 1 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + span-adaptive 1 matches, late truncation rejected
+report-Q14-8 + span-stream 1 matches, late truncation rejected
+report-Q14-8 + span-stream4 1 matches, late truncation rejected
+report-Q14-8 ^ span-adaptive 1 matches, late truncation rejected
+report-Q14-8 ^ span-stream 1 matches, late truncation rejected
+report-Q14-8 ^ span-stream4 1 matches, late truncation rejected

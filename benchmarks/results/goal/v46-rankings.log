@@ -1,0 +1,43 @@
+7e7876df1180c2fbcbea3c636b233386bf34d3b61d0431749de8f9d2b67022e7  /tmp/tmp.xpZbkoXKDi/v46
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+original37 4096 oracle rows
+original37 1 matched both schedules, additional cutoff ties 0
+original37 10 matched both schedules, additional cutoff ties 0
+original37 63 matched both schedules, additional cutoff ties 0
+original37 64 matched both schedules, additional cutoff ties 0
+original37 65 matched both schedules, additional cutoff ties 0
+original38 4096 oracle rows
+original38 1 matched both schedules, additional cutoff ties 0
+original38 10 matched both schedules, additional cutoff ties 0
+original38 63 matched both schedules, additional cutoff ties 0
+original38 64 matched both schedules, additional cutoff ties 1
+original38 65 matched both schedules, additional cutoff ties 0
+top100 4096 oracle rows
+top100 1 matched both schedules, additional cutoff ties 0
+top100 10 matched both schedules, additional cutoff ties 0
+top100 63 matched both schedules, additional cutoff ties 0
+top100 64 matched both schedules, additional cutoff ties 0
+top100 65 matched both schedules, additional cutoff ties 0
+report-Q9-100 4096 oracle rows
+report-Q9-100 1 matched both schedules, additional cutoff ties 0
+report-Q9-100 10 matched both schedules, additional cutoff ties 0
+report-Q9-100 63 matched both schedules, additional cutoff ties 0
+report-Q9-100 64 matched both schedules, additional cutoff ties 0
+report-Q9-100 65 matched both schedules, additional cutoff ties 0
+report-Q11-100 165 oracle rows
+report-Q11-100 1 matched both schedules, additional cutoff ties 0
+report-Q11-100 10 matched both schedules, additional cutoff ties 0
+report-Q11-100 63 matched both schedules, additional cutoff ties 0
+report-Q11-100 64 matched both schedules, additional cutoff ties 2
+report-Q11-100 65 matched both schedules, additional cutoff ties 1
+report-Q14-100 4096 oracle rows
+report-Q14-100 1 matched both schedules, additional cutoff ties 0
+report-Q14-100 10 matched both schedules, additional cutoff ties 0
+report-Q14-100 63 matched both schedules, additional cutoff ties 0
+report-Q14-100 64 matched both schedules, additional cutoff ties 0
+report-Q14-100 65 matched both schedules, additional cutoff ties 0
+report-Q15-100 4096 oracle rows
+report-Q15-100 1 matched both schedules, additional cutoff ties 0
+report-Q15-100 10 matched both schedules, additional cutoff ties 0
+report-Q15-100 63 matched both schedules, additional cutoff ties 0
+report-Q15-100 64 matched both schedules, additional cutoff ties 0

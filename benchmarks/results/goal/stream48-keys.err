@@ -1,0 +1,19 @@
+f24e3a7fc2fff44f80329ca68dec71657d41f30c3a3ee932c9b5222a6b94a04b  ./pair-check.mL1uSEmS/stream-direct
+0806c2b6f91e965e50f5d4f1f8d48d5b3d0132439d9b051f6efa710ea87805ac  ./pair-check.mL1uSEmS/stream-runs
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q11 8 stream-direct +#d
+Q11 8 stream-direct ^#d
+Q11 8 stream-runs +#d
+Q11 8 stream-runs ^#d
+Q14 8 stream-direct +#d
+Q14 8 stream-direct ^#d
+Q14 8 stream-runs +#d
+Q14 8 stream-runs ^#d
+Q11 100 stream-direct +#d
+Q11 100 stream-direct ^#d
+Q11 100 stream-runs +#d
+Q11 100 stream-runs ^#d
+Q14 100 stream-direct +#d
+Q14 100 stream-direct ^#d
+Q14 100 stream-runs +#d
+Q14 100 stream-runs ^#d

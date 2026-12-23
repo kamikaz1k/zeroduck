@@ -1,0 +1,22 @@
+a00218f6236da750d7383b68b67a5a00b257e13c1ee1cc336bbcae7f6b73a4c5  ./pair-check.ztPy1BPw/tier-16
+2d316aea52b965d4c809a56b07e3795dd804213dac8a63195e8d432e2d1f218d  ./pair-check.ztPy1BPw/tier-32
+cdafa265d57fe5a14ecc0533943483019527b789dc5a0cab07826e7633aedc3f  ./pair-check.ztPy1BPw/tier-4
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 tier-4 +#d
+Q9 8 tier-4 ^#d
+Q9 8 tier-16 +#d
+Q9 8 tier-16 ^#d
+Q9 8 tier-32 +#d
+Q9 8 tier-32 ^#d
+Q11 8 tier-4 +#d
+Q11 8 tier-4 ^#d
+Q11 8 tier-16 +#d
+Q11 8 tier-16 ^#d
+Q11 8 tier-32 +#d
+Q11 8 tier-32 ^#d
+Q14 8 tier-4 +#d
+Q14 8 tier-4 ^#d
+Q14 8 tier-16 +#d
+Q14 8 tier-16 ^#d
+Q14 8 tier-32 +#d
+Q14 8 tier-32 ^#d

@@ -1,0 +1,22 @@
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.0J6J0FfrnY/v47
+d90177cc10c295052c67cb32605fd65eb5f4bba51f65cb3e763d34c7729f4094  /tmp/tmp.0J6J0FfrnY/counter-wide
+ef1c40f0b4a59f35f7b70b364620f2b513ed6656fc4ed1d13367f7af66021fa7  /tmp/tmp.0J6J0FfrnY/counter-half
+43741686f0ba3367a9136c727c72611b3d4eb4e45c625d4367fbce488f612452  /tmp/tmp.0J6J0FfrnY/counter-two
+f9489f6c2454a95f9e8b18dc7d2589bfc31b190eef2b340038367629026d1418  /tmp/tmp.0J6J0FfrnY/counter-clash
+60b5dc8f9b5be60187f794f39b5f28177c01c4e89be595175e913781580797c6  /tmp/tmp.0J6J0FfrnY/counter-hit
+50422d997b1815f02490ddba3b734bb974418222658171a38acc3f132475a0cb  /tmp/tmp.0J6J0FfrnY/counter-spill
+fae59819a5ed9b2668b2371c8cd50c60f881160fbdad9552bbcb1063f034b9af  /tmp/tmp.0J6J0FfrnY/counter-lost
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+71dcb06cb57bbec829aec911f9c9dbfb0915ab76d79b6f071f8d3174c77fed7d  /tmp/tmp.0J6J0FfrnY/expected
+one matched 4097 occurrences of 1 pairs
+two matched 4135 occurrences of 2 pairs
+three matched 10245 occurrences of 3 pairs
+pages matched 15360 occurrences of 3 pairs
+permuted matched 28655 occurrences of 49 pairs
+skew matched 257462 occurrences of 49 pairs
+reverse matched 1858 occurrences of 49 pairs
+tail matched 7 occurrences of 3 pairs
+all matched 321819 occurrences of 49 pairs
+back matched 321819 occurrences of 49 pairs
+same matched 229240 occurrences of 49 pairs
+502 exact outputs, 3 controlled exits and 2 detected missing increments

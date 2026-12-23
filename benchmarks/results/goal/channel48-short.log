@@ -1,0 +1,3 @@
+378ca0c760896f112393ca8dbdd1526b92f8694103b62cd7e0a3f6dcc1aabf0b  /bench/runtime-bin/channel-small
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-small 330 consecutive matches and 301 clean failures after a valid request

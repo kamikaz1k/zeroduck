@@ -1,0 +1,34 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.c2j6W1yNpn/v47
+large-4-exact DuckDB and construction matched 7c3bf8fb76a1a94894f23ac801fbf6234879b845bf65c71afdce97a68119b6be  -
+large-4-exact + v47 matched
+large-4-exact ^ v47 matched
+large-4-group DuckDB and construction matched b821a8ebc42f71a0a28b18e8290d18cf5f16b05f3de27ac68297fe2be0e1ed09  -
+large-4-group + v47 matched
+large-4-group ^ v47 matched
+large-12-exact DuckDB and construction matched 404c23b3b78dc5b19345434c442c6fd35ece5ae698c236a03d7432caee44f5a1  -
+large-12-exact + v47 matched
+large-12-exact ^ v47 matched
+large-12-group DuckDB and construction matched 15fcb474eaf040231f76083e8484b997180bac183b8cd003e869956189d04c29  -
+large-12-group + v47 matched
+large-12-group ^ v47 matched
+large-17-exact DuckDB and construction matched ec0ffb7a28badcc61391ef2abe19083bcb8a3f2efc43c4d8ed645d1017dd505d  -
+large-17-exact + v47 matched
+large-17-exact ^ v47 matched
+large-17-group DuckDB and construction matched 735741857cdf30a932ce6e62b1eca7d3da379830dfe35117f044cfe7b0bfd3bd  -
+large-17-group + v47 matched
+large-17 full sort + v47 rejected both ranking overflows cleanly
+large-17-group ^ v47 matched
+large-17 full sort ^ v47 rejected both ranking overflows cleanly
+large-27-exact DuckDB and construction matched 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+large-27-exact + v47 matched
+large-27-exact ^ v47 matched
+large-27-group DuckDB and construction matched 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-group + v47 matched
+large-27-group ^ v47 matched
+large-28-exact DuckDB and construction matched 280dcfd236a388419462e36c4e3ece1bbe40db2bf63375528031ac6da6128c02  -
+large-28-exact + v47 rejected full record arena cleanly
+large-28-exact ^ v47 rejected full record arena cleanly
+large-28-group DuckDB and construction matched deb4b081a917e0a31f3a278be3ed1ac38fee6416e35fd7ecc81c5ad5285f5416  -
+large-28-group + v47 rejected full record arena cleanly
+large-28-group ^ v47 rejected full record arena cleanly

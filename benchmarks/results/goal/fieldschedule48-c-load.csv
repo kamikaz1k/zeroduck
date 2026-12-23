@@ -1,0 +1,7 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T13:08:53+00:00,fieldschedule48-c,start,0.00,10,13.83,17.26,17.89
+2026-12-23T13:08:58+00:00,fieldschedule48-c,active,5.00,10,15.04,17.45,17.95
+2026-12-23T13:09:03+00:00,fieldschedule48-c,active,10.01,10,15.68,17.54,17.98
+2026-12-23T13:09:08+00:00,fieldschedule48-c,active,15.02,10,17.06,17.80,18.07
+2026-12-23T13:09:13+00:00,fieldschedule48-c,active,20.03,10,15.94,17.55,17.98
+2026-12-23T13:09:14+00:00,fieldschedule48-c,finish,21.21,10,15.94,17.55,17.98

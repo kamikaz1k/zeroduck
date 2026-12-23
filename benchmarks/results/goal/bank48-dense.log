@@ -1,0 +1,39 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+389e028d90c716ec16fc1d5ff64df63700ccd683705c0c7a062be2829ad887a6  /tmp/tmp.pXRuzfT6l7/bank-fold
+6e87009b566b34b8dd69283932ee5ac318ff317514882672d8466acb0d384b4f  /tmp/tmp.pXRuzfT6l7/bank-four
+62c9df063a5246bb8cd8c9cffbbdf1ca05eff9fe0505c56250dc9d2bd5a19650  /tmp/tmp.pXRuzfT6l7/bank-peek
+large-8-exact DuckDB and construction matched 82863d5ca29315c3307129804851caf5b1f4763a9ffd3f2835f683d66b2192e6  -
+large-8-exact + bank-four matched
+large-8-exact + bank-peek matched
+large-8-exact + bank-fold matched
+large-8-group DuckDB and construction matched 8bf9dad6639058c7194e7f53cbe1ea0acdf67ef93479106b6149f4ae39a3959c  -
+large-8-group + bank-four matched
+large-8-group + bank-peek matched
+large-8-group + bank-fold matched
+large-17-exact DuckDB and construction matched ec0ffb7a28badcc61391ef2abe19083bcb8a3f2efc43c4d8ed645d1017dd505d  -
+large-17-exact + bank-four matched
+large-17-exact + bank-peek matched
+large-17-exact + bank-fold matched
+large-17-group DuckDB and construction matched 735741857cdf30a932ce6e62b1eca7d3da379830dfe35117f044cfe7b0bfd3bd  -
+large-17-group + bank-four matched
+large-17 full sort + bank-four rejected both ranking overflows cleanly
+large-17-group + bank-peek matched
+large-17 full sort + bank-peek rejected both ranking overflows cleanly
+large-17-group + bank-fold matched
+large-17 full sort + bank-fold rejected both ranking overflows cleanly
+large-27-exact DuckDB and construction matched 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+large-27-exact + bank-four matched
+large-27-exact + bank-peek matched
+large-27-exact + bank-fold matched
+large-27-group DuckDB and construction matched 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-group + bank-four matched
+large-27-group + bank-peek matched
+large-27-group + bank-fold matched
+large-28-exact DuckDB and construction matched 280dcfd236a388419462e36c4e3ece1bbe40db2bf63375528031ac6da6128c02  -
+large-28-exact + bank-four rejected full record arena cleanly
+large-28-exact + bank-peek rejected full record arena cleanly
+large-28-exact + bank-fold rejected full record arena cleanly
+large-28-group DuckDB and construction matched deb4b081a917e0a31f3a278be3ed1ac38fee6416e35fd7ecc81c5ad5285f5416  -
+large-28-group + bank-four rejected full record arena cleanly
+large-28-group + bank-peek rejected full record arena cleanly
+large-28-group + bank-fold rejected full record arena cleanly

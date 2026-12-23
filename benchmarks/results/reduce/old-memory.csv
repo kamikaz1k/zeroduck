@@ -1,0 +1,13 @@
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+global-random-256,91451,72330,9,3
+global-random-32768,139703,125493,9,5
+global-random-131072,206539,196245,9,9
+global-ordered-131072,148167,136752,8,9
+global-hot-131072,193386,182136,9,7
+global-miss-131072,219648,211532,9,10
+grouped-random-256,87861,72569,9,2
+grouped-random-32768,157660,141875,9,5
+grouped-random-131072,208007,193026,9,10
+grouped-ordered-131072,240798,205634,9,10
+grouped-hot-131072,130887,128379,9,7
+grouped-miss-131072,225523,200644,8,8

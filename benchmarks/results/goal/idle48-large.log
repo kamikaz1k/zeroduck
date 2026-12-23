@@ -1,0 +1,21 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+036bbd2525e702920665875d766370256d6fbf79f79cdc96f7912aca861f5908  /tmp/tmp.LrF8lYX3SD/channel-advice
+3d8d6af53fca87b32d1380613d3e0a9de23d12273bc9406d269ede800633a813  /tmp/tmp.LrF8lYX3SD/channel-denied
+94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0  /tmp/tmp.LrF8lYX3SD/channel-idle
+b2de283a063f6960ea30395e5123f80069add07ecedbf8234d7f828f6455a3bf  /tmp/tmp.LrF8lYX3SD/channel-unavailable
+large-1-group 518a57cc94cecb5b14843b0a1f59db08decb03cb27edfe5d0f8c277c907c522e  -
+large-1-exact 9385c7b8f2630265415bc0687939a280c60d5a4a1274850df53a072821fd1513  -
+large-4-group b821a8ebc42f71a0a28b18e8290d18cf5f16b05f3de27ac68297fe2be0e1ed09  -
+large-4-exact 7c3bf8fb76a1a94894f23ac801fbf6234879b845bf65c71afdce97a68119b6be  -
+large-8-group 8bf9dad6639058c7194e7f53cbe1ea0acdf67ef93479106b6149f4ae39a3959c  -
+large-8-exact 82863d5ca29315c3307129804851caf5b1f4763a9ffd3f2835f683d66b2192e6  -
+large-27-group 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-exact 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+channel-idle + eight mixed responses before capacity failure matched
+channel-idle ^ eight mixed responses before capacity failure matched
+channel-denied + eight mixed responses before capacity failure matched
+channel-denied ^ eight mixed responses before capacity failure matched
+channel-unavailable + eight mixed responses before capacity failure matched
+channel-unavailable ^ eight mixed responses before capacity failure matched
+channel-advice + eight mixed responses before capacity failure matched
+channel-advice ^ eight mixed responses before capacity failure matched

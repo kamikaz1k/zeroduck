@@ -1,0 +1,52 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+7bb56ec56fb679a3c491c4c86502e8e92308f5dee397da2f97bd3d36f89519bb  /tmp/tmp.Mrn0wjwcZS/reduce-index
+1a83b0ade78aa4fb22fd14e9f38fe58f018f46514a75ac0d0220a5b8dd56f001  /tmp/tmp.Mrn0wjwcZS/reduce-index-clash
+7dec50bb3e5fa0081888a593ce9b61da4427cbb06ad00e98264abca76b16676d  /tmp/tmp.Mrn0wjwcZS/reduce-offset
+382091fb9d4256d846f1761dec2d0f30f5d96d0ab8cd0d8bbdcc6432512208e4  /tmp/tmp.Mrn0wjwcZS/reduce-offset-clash
+63bdc43a053a48c44d8290738173ba90266ddcd01ed8eb568a9c05a3cd02ea46  /tmp/tmp.Mrn0wjwcZS/reduce-small
+9f75a34a2063e069aac06762b62fe543886b1586ae6c70e3795e8188dc756aa9  /tmp/tmp.Mrn0wjwcZS/reduce-spill
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.Mrn0wjwcZS/v47
+515401 distinct pairs
+pairs-runs v47 #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-index #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-offset #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-index-clash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-offset-clash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-small #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-spill #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs v47 +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-index +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-offset +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-index-clash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-offset-clash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-small +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + detected 128-probe overflow
+pairs-runs v47 ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-index ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-offset ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-index-clash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-offset-clash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs reduce-small ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ detected 128-probe overflow
+515401 distinct pairs
+pairs-shuffled v47 #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-index #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-offset #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-index-clash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-offset-clash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-small #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-spill #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled v47 +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-index +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-offset +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-index-clash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-offset-clash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-small +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + detected 128-probe overflow
+pairs-shuffled v47 ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-index ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-offset ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-index-clash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-offset-clash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled reduce-small ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ detected 128-probe overflow

@@ -1,0 +1,12 @@
+53231f0b3cacccc1193dde6379af073484ce37f67e0975919dc07e1570e62854  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+8114fc878c0ffe72fdfdba21b0500f33a5206f331d1d4fb1b68211c1cafb47fd  /bench/v23
+53231f0b3cacccc1193dde6379af073484ce37f67e0975919dc07e1570e62854  /bench/table
+runs-users +@ SELECT count(DISTINCT u) FROM read_parquet(['reuse/runs-0.parquet','reuse/runs-1.parquet','reuse/runs-2.parquet','reuse/runs-3.parquet','reuse/runs-4.parquet','reuse/runs-5.parquet','reuse/runs-6.parquet','reuse/runs-7.parquet']);
+39bbc5d27b0d61626adb88ec3e9260f0fe400952faab4af5d25b5131ff96fcb7  /tmp/ref
+runs-pairs +#d SELECT k,count(DISTINCT u) c FROM read_parquet(['reuse/runs-0.parquet','reuse/runs-1.parquet','reuse/runs-2.parquet','reuse/runs-3.parquet','reuse/runs-4.parquet','reuse/runs-5.parquet','reuse/runs-6.parquet','reuse/runs-7.parquet']) GROUP BY k ORDER BY c DESC;
+274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  /tmp/ref
+shuffled-users +@ SELECT count(DISTINCT u) FROM read_parquet(['reuse/shuffled-0.parquet','reuse/shuffled-1.parquet','reuse/shuffled-2.parquet','reuse/shuffled-3.parquet','reuse/shuffled-4.parquet','reuse/shuffled-5.parquet','reuse/shuffled-6.parquet','reuse/shuffled-7.parquet']);
+39bbc5d27b0d61626adb88ec3e9260f0fe400952faab4af5d25b5131ff96fcb7  /tmp/ref
+shuffled-pairs +#d SELECT k,count(DISTINCT u) c FROM read_parquet(['reuse/shuffled-0.parquet','reuse/shuffled-1.parquet','reuse/shuffled-2.parquet','reuse/shuffled-3.parquet','reuse/shuffled-4.parquet','reuse/shuffled-5.parquet','reuse/shuffled-6.parquet','reuse/shuffled-7.parquet']) GROUP BY k ORDER BY c DESC;
+274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  /tmp/ref

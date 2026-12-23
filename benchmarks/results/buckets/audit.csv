@@ -1,0 +1,15 @@
+case,cutoff,proof_retry,capacity_retry,mask,ordinal,reserved_bytes
+bound,3,0,0,48,0,0
+bound,3,0,0,48,1,16141528
+retry,4,0,0,48,0,0
+retry,4,1,0,48,1,21456424
+retry,4,1,0,7,0,3018336
+retry,4,1,0,7,1,3018336
+retry,4,1,0,7,2,2887104
+retry,4,1,0,7,3,2821480
+retry,4,1,0,7,4,3018328
+retry,4,1,0,7,5,2821488
+retry,4,1,0,7,6,2887104
+retry,4,1,0,7,7,3083952
+urls,1525,0,0,48,0,0
+urls,1525,0,0,48,1,4814920

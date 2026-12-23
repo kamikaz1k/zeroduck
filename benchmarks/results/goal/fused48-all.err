@@ -1,0 +1,27 @@
+45a21cf3dfc194ab4be5323098ad0d78c25820e85080537b9a2a10212e165db0  ./pair-check.Kaj28ZJS/fused-once
+14730e50104bb8777c56d671a7e602bf2153689b12efb824d66fbd34f91e2232  ./pair-check.Kaj28ZJS/fused-sign
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 fused-sign +#d
+Q9 8 fused-sign ^#d
+Q9 8 fused-once +#d
+Q9 8 fused-once ^#d
+Q11 8 fused-sign +#d
+Q11 8 fused-sign ^#d
+Q11 8 fused-once +#d
+Q11 8 fused-once ^#d
+Q14 8 fused-sign +#d
+Q14 8 fused-sign ^#d
+Q14 8 fused-once +#d
+Q14 8 fused-once ^#d
+Q9 100 fused-sign +#d
+Q9 100 fused-sign ^#d
+Q9 100 fused-once +#d
+Q9 100 fused-once ^#d
+Q11 100 fused-sign +#d
+Q11 100 fused-sign ^#d
+Q11 100 fused-once +#d
+Q11 100 fused-once ^#d
+Q14 100 fused-sign +#d
+Q14 100 fused-sign ^#d
+Q14 100 fused-once +#d
+Q14 100 fused-once ^#d

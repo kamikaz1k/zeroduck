@@ -1,0 +1,46 @@
+v46 expanded, 8 rounds per order, log in .build/record-v46-expanded.kIUWRw
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.47×**. The candidate won 18 of 18 paired medians and reached 2× on 12. The ratio of summed per-query medians was 1.99× (5,339.8 ms for DuckDB and 2,686.7 ms for the candidate).
+v46 apple, 10 rounds per order, log in .build/record-v46-direct.tzqoCL
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.77×**. The candidate won 14 of 14 paired medians and reached 2× on 11. The ratio of summed per-query medians was 2.30× (3,238.0 ms for DuckDB and 1,409.7 ms for the candidate).
+v46 docker, 6 rounds per order, log in .build/record-v46-docker.agkmMh
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.64×** (1.25× for v32). The candidate won 14 of 14 paired medians and reached 2× on 10. The ratio of summed per-query medians was 1.81× (5,410.0 ms for DuckDB and 2,983.9 ms for the candidate).
+v46 apple-host, 4 rounds per order, log in .build/record-v46-mounted.OpL5M2
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.02×**. The candidate won 14 of 14 paired medians and reached 2× on 7. The ratio of summed per-query medians was 1.43× (3,930.0 ms for DuckDB and 2,752.6 ms for the candidate).
+v46 cold, 4 rounds per order, log in .build/record-v46-cold.KV5t7K
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+| Q6 distinct phrases | 413.10 | 308.48 | 1.43× | 7/8 |
+| Q13 phrase ranking | 452.00 | 341.76 | 1.31× | 8/8 |
+| Q21 URL contains | 1798.11 | 785.65 | 2.60× | 8/8 |
+
+[v46-cold-a](v46-cold-a.csv) · [v46-cold-b](v46-cold-b.csv)
+
+## Reproduction checks for v46
+
+Forward and reverse orders are audited separately. Each row uses the same reader, DuckDB build and monotonic timer. The original 14 queries, eight cold controls and 18-query expansion each have separate scores. No timings are pooled across rows.
+
+| Panel | Cases | Paired rounds per case | Faster | At least 2× | Geometric | Forward / reverse | Sum ratio | Forward / reverse |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Apple expanded | 18 | 16 | 18 | 12 | 2.47× | 2.44 / 2.47 | 1.99× | 2.06 / 1.99 |
+| Apple local | 14 | 20 | 14 | 11 | 2.77× | 2.75 / 2.74 | 2.30× | 2.27 / 2.47 |
+| Docker host files with v32 | 14 | 12 | 14 | 10 | 2.64× | 2.63 / 2.58 | 1.81× | 1.74 / 1.96 |
+| Apple host files | 14 | 8 | 14 | 7 | 2.02× | 2.05 / 1.96 | 1.43× | 1.53 / 1.23 |
+| Apple cold files | 8 | 8 | 8 | 5 | 2.08× | 2.08 / 2.09 | 1.94× | 2.02 / 1.98 |

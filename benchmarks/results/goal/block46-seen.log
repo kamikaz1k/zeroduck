@@ -1,0 +1,11 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+8928ace78feea5e219b72263189d6e2ff898b7f7fccbba104ab535a377000411  /tmp/tmp.U82OPJQKrX/block-detected
+3782921153d97a14ca28d6d0da1718a924bb4cdd43ad865ef36f5a6c275f438e  /tmp/tmp.U82OPJQKrX/block-resume
+d18e8f0a3a375d509950e555fa2ddbefd1b3b81d2d77f1132568ffc2abe97ffe  /tmp/tmp.U82OPJQKrX/block-skipped
+3b3989a072e32a574e55855a3a9932328dcd4c0bcdf27eaf83947c663c886926  /tmp/tmp.U82OPJQKrX/span-block
+pairs-taxi + detected observed, reference matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi ^ detected observed, reference matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-runs + skipped observed, reference matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ skipped observed, reference matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-quantity + resume observed, reference matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity ^ resume observed, reference matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -

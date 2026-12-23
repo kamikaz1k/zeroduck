@@ -1,0 +1,29 @@
+f72af5be5a8ade0e799717025856759ceeafb77ccb70e2ff0de5c96bb629a1b8  ./pair-check.g4HC2z2Q/log-hint-fail
+824090057ac80ed1f005e4d8d6c74597b72fe141ef7a43a9f3d3ce397f82d9d8  ./pair-check.g4HC2z2Q/log-hint16
+04dd331ffac14f3fdc2ca699aea469ceb0c525d4a5eccddea673e0c49bd2740e  ./pair-check.g4HC2z2Q/log-hint256
+8e8fd499637e92fa036ede13d8a13d44e299008c5c7ac688a5111a2684a22ffd  ./pair-check.g4HC2z2Q/log-hint64
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 log-hint16 +#d
+Q9 8 log-hint16 ^#d
+Q9 8 log-hint64 +#d
+Q9 8 log-hint64 ^#d
+Q9 8 log-hint256 +#d
+Q9 8 log-hint256 ^#d
+Q9 8 log-hint-fail +#d
+Q9 8 log-hint-fail ^#d
+Q11 8 log-hint16 +#d
+Q11 8 log-hint16 ^#d
+Q11 8 log-hint64 +#d
+Q11 8 log-hint64 ^#d
+Q11 8 log-hint256 +#d
+Q11 8 log-hint256 ^#d
+Q11 8 log-hint-fail +#d
+Q11 8 log-hint-fail ^#d
+Q14 8 log-hint16 +#d
+Q14 8 log-hint16 ^#d
+Q14 8 log-hint64 +#d
+Q14 8 log-hint64 ^#d
+Q14 8 log-hint256 +#d
+Q14 8 log-hint256 ^#d
+Q14 8 log-hint-fail +#d
+Q14 8 log-hint-fail ^#d

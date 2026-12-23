@@ -1,0 +1,75 @@
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.xtn7oCGtSA/v47
+c5c6dd1280d3edbeae9f6b6cca135ebe38e1e5b48d7a66c43ac5aa65f0a2cc9d  /tmp/tmp.xtn7oCGtSA/share-one
+934b6927cb86ae4d34b5fe4e290be631942006b9731619dc45525b64112f501d  /tmp/tmp.xtn7oCGtSA/share-groups
+b8b04e6afa14d18a55940ea96cc4f1809e8e6938d9238187c8e08d50598f8ab6  /tmp/tmp.xtn7oCGtSA/share-soon
+22c3f907908059ffea8a13efdb36e6dfc0dd6054600a8c1ffefcf1e812b9b4d5  /tmp/tmp.xtn7oCGtSA/share-fail
+93a9b4e35a50c3592fc0aff1336a53350dee05c1a74a9fa25642470a94c3ad82  /tmp/tmp.xtn7oCGtSA/share-start
+9157171c3091488260ded1258eece9ba812c31726475edc9875a07a8af2f4a72  /tmp/tmp.xtn7oCGtSA/share-child
+6b1fa81aac51a4315c98ba89d06213632acc67e62fc010eb53bcd5e52b9dae36  /tmp/tmp.xtn7oCGtSA/share-write
+437d2912ad766676b6fc2c6a0968d3050c56155aa6a7fe0e405f0d4f02c47524  /tmp/tmp.xtn7oCGtSA/share-drop
+2f13ddd71e6f744106394031debf7999702b781ab5d682bc7450ef3b70f1911e  /tmp/tmp.xtn7oCGtSA/share-loser
+3ae24e9cc3d74e9ecf37a76c10af08add04148718826d0cfa0e9ea9a6d1df733  /tmp/tmp.xtn7oCGtSA/share-stale
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+71cc5f03fb1dbdf30600d4472db0405a8adcd3fbea9cc5f1da1c46e940e641ba  /tmp/tmp.xtn7oCGtSA/expected
+tiny #d start stop on attempt 1
+tiny #d child pass on attempt 1
+tiny #c64 start stop on attempt 1
+tiny #c64 child pass on attempt 1
+tiny passed 12 full distinct groups, 30 pairs and 58 selected rows
+plain #d start stop on attempt 1
+plain #d child stop on attempt 1
+plain #d write stop on attempt 1
+plain #d loser pass on attempt 1
+plain #d stale stop on attempt 1
+plain #c64 start stop on attempt 1
+plain #c64 child stop on attempt 1
+plain #c64 write stop on attempt 1
+plain #c64 drop wrong on attempt 1
+plain #c64 loser pass on attempt 1
+plain #c64 stale stop on attempt 1
+plain passed 13 full distinct groups, 49 pairs and 3333 selected rows
+sparse #d write stop on attempt 1
+sparse #c64 write stop on attempt 1
+sparse #c64 drop wrong on attempt 1
+sparse passed 13 full distinct groups, 49 pairs and 3679 selected rows
+checked #d write stop on attempt 1
+checked #d loser pass on attempt 1
+checked #d stale stop on attempt 1
+checked #c64 write stop on attempt 1
+checked #c64 loser pass on attempt 1
+checked #c64 stale stop on attempt 1
+checked passed 13 full distinct groups, 49 pairs and 2688 selected rows
+dict #d start pass on attempt 1
+dict #d write pass on attempt 1
+dict #c64 start pass on attempt 1
+dict #c64 write pass on attempt 1
+dict passed 13 full distinct groups, 49 pairs and 2688 selected rows
+first #d write stop on attempt 1
+first #c64 write stop on attempt 1
+first passed 13 full distinct groups, 49 pairs and 2688 selected rows
+middle #d write stop on attempt 1
+middle #d loser pass on attempt 1
+middle #d stale stop on attempt 1
+middle #c64 write stop on attempt 1
+middle #c64 loser pass on attempt 1
+middle #c64 stale stop on attempt 1
+middle passed 13 full distinct groups, 49 pairs and 2688 selected rows
+last #d write stop on attempt 1
+last #c64 write stop on attempt 1
+last passed 13 full distinct groups, 52 pairs and 2688 selected rows
+v2 #d start pass on attempt 1
+v2 #d write pass on attempt 1
+v2 #c64 start pass on attempt 1
+v2 #c64 write pass on attempt 1
+v2 passed 13 full distinct groups, 49 pairs and 2688 selected rows
+raw #d start pass on attempt 1
+raw #d write pass on attempt 1
+raw #c64 start pass on attempt 1
+raw #c64 write pass on attempt 1
+raw passed 13 full distinct groups, 49 pairs and 2688 selected rows
+many #d write stop on attempt 1
+many #c64 write stop on attempt 1
+many passed 13 full distinct groups, 49 pairs and 6953 selected rows
+chain passed 13 full distinct groups, 52 pairs and 25241 selected rows
+reverse passed 13 full distinct groups, 52 pairs and 25241 selected rows
+410 correct, 56 expected exits, 2 missing contributions detected

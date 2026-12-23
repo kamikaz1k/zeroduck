@@ -1,0 +1,22 @@
+5f9453b8fa95f2fefeb15f1842b78d1c5473c184d3ac1688f6f985b5e572bf41  ./pair-check.AJgppRH6/parts-fail
+0669c0cdfe29a75b870a037e081d3f2b392a3539a35f1ed0cf6ed6ecd42fb1e2  ./pair-check.AJgppRH6/parts-shared
+a8cb61787b38809ca0ac2654490366bd535629a611e946c0bc2ef0ff9fa844a9  ./pair-check.AJgppRH6/parts-small
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 parts-small +#d
+Q9 8 parts-small ^#d
+Q9 8 parts-shared +#d
+Q9 8 parts-shared ^#d
+Q9 8 parts-fail +#d
+Q9 8 parts-fail ^#d
+Q11 8 parts-small +#d
+Q11 8 parts-small ^#d
+Q11 8 parts-shared +#d
+Q11 8 parts-shared ^#d
+Q11 8 parts-fail +#d
+Q11 8 parts-fail ^#d
+Q14 8 parts-small +#d
+Q14 8 parts-small ^#d
+Q14 8 parts-shared +#d
+Q14 8 parts-shared ^#d
+Q14 8 parts-fail +#d
+Q14 8 parts-fail ^#d

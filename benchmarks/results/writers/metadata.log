@@ -1,0 +1,14 @@
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+arrow-normal +@ SELECT count(*) FROM read_parquet(['writer/arrow-normal-0.parquet','writer/arrow-normal-1.parquet','writer/arrow-normal-2.parquet','writer/arrow-normal-3.parquet','writer/arrow-normal-4.parquet','writer/arrow-normal-5.parquet','writer/arrow-normal-6.parquet','writer/arrow-normal-7.parquet']) WHERE s<>'' AND k>=3;
+dfd144ddd7c8d90faf42087a64ebc76a30ae623a915a15538600491d6369a92b  /tmp/ref
+1347376
+arrow-reordered +@ SELECT count(*) FROM read_parquet(['writer/arrow-reordered-0.parquet','writer/arrow-reordered-1.parquet','writer/arrow-reordered-2.parquet','writer/arrow-reordered-3.parquet','writer/arrow-reordered-4.parquet','writer/arrow-reordered-5.parquet','writer/arrow-reordered-6.parquet','writer/arrow-reordered-7.parquet']) WHERE s<>'' AND k>=3;
+dfd144ddd7c8d90faf42087a64ebc76a30ae623a915a15538600491d6369a92b  /tmp/ref
+1347376
+duck-normal +@ SELECT count(*) FROM read_parquet(['writer/duck-normal-0.parquet','writer/duck-normal-1.parquet','writer/duck-normal-2.parquet','writer/duck-normal-3.parquet','writer/duck-normal-4.parquet','writer/duck-normal-5.parquet','writer/duck-normal-6.parquet','writer/duck-normal-7.parquet']) WHERE s<>'' AND k>=3;
+dfd144ddd7c8d90faf42087a64ebc76a30ae623a915a15538600491d6369a92b  /tmp/ref
+1347376
+duck-reordered +@ SELECT count(*) FROM read_parquet(['writer/duck-reordered-0.parquet','writer/duck-reordered-1.parquet','writer/duck-reordered-2.parquet','writer/duck-reordered-3.parquet','writer/duck-reordered-4.parquet','writer/duck-reordered-5.parquet','writer/duck-reordered-6.parquet','writer/duck-reordered-7.parquet']) WHERE s<>'' AND k>=3;
+dfd144ddd7c8d90faf42087a64ebc76a30ae623a915a15538600491d6369a92b  /tmp/ref
+1347376

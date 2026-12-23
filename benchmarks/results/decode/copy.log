@@ -1,0 +1,28 @@
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+3f730033ede2b1aaafaf42f4ed42fbeab2de932b18af88552a1d8846c9d189de  /bench/snappy-copy
+spread-dense-SNAPPY-count +@ SELECT count(*) FROM read_parquet(['decode/spread-SNAPPY-0.parquet','decode/spread-SNAPPY-1.parquet','decode/spread-SNAPPY-2.parquet','decode/spread-SNAPPY-3.parquet','decode/spread-SNAPPY-4.parquet','decode/spread-SNAPPY-5.parquet','decode/spread-SNAPPY-6.parquet','decode/spread-SNAPPY-7.parquet']) WHERE gate<90 AND k<>'';
+ee67015a39debe68a7c57eb220fed3ca0a665dfd8accbae58a9d2aed3c900230  /tmp/ref
+spread-dense-SNAPPY-count ee67015a39debe68a7c57eb220fed3ca0a665dfd8accbae58a9d2aed3c900230  /tmp/ref
+spread-sparse-SNAPPY-count +@ SELECT count(*) FROM read_parquet(['decode/spread-SNAPPY-0.parquet','decode/spread-SNAPPY-1.parquet','decode/spread-SNAPPY-2.parquet','decode/spread-SNAPPY-3.parquet','decode/spread-SNAPPY-4.parquet','decode/spread-SNAPPY-5.parquet','decode/spread-SNAPPY-6.parquet','decode/spread-SNAPPY-7.parquet']) WHERE gate<10 AND k<>'';
+1a2adc69b43451fc7a4eb480111fb09ce6c13ff0def8423a0795e975297d2bd0  /tmp/ref
+spread-sparse-SNAPPY-count 1a2adc69b43451fc7a4eb480111fb09ce6c13ff0def8423a0795e975297d2bd0  /tmp/ref
+many-dense-SNAPPY-count +@ SELECT count(*) FROM read_parquet(['decode/many-SNAPPY-0.parquet','decode/many-SNAPPY-1.parquet','decode/many-SNAPPY-2.parquet','decode/many-SNAPPY-3.parquet','decode/many-SNAPPY-4.parquet','decode/many-SNAPPY-5.parquet','decode/many-SNAPPY-6.parquet','decode/many-SNAPPY-7.parquet']) WHERE gate<90 AND k<>'';
+ee67015a39debe68a7c57eb220fed3ca0a665dfd8accbae58a9d2aed3c900230  /tmp/ref
+many-dense-SNAPPY-count ee67015a39debe68a7c57eb220fed3ca0a665dfd8accbae58a9d2aed3c900230  /tmp/ref
+many-sparse-SNAPPY-count +@ SELECT count(*) FROM read_parquet(['decode/many-SNAPPY-0.parquet','decode/many-SNAPPY-1.parquet','decode/many-SNAPPY-2.parquet','decode/many-SNAPPY-3.parquet','decode/many-SNAPPY-4.parquet','decode/many-SNAPPY-5.parquet','decode/many-SNAPPY-6.parquet','decode/many-SNAPPY-7.parquet']) WHERE gate<10 AND k<>'';
+1a2adc69b43451fc7a4eb480111fb09ce6c13ff0def8423a0795e975297d2bd0  /tmp/ref
+many-sparse-SNAPPY-count 1a2adc69b43451fc7a4eb480111fb09ce6c13ff0def8423a0795e975297d2bd0  /tmp/ref
+URL-dense-SNAPPY-count +@ SELECT count(*) FROM read_parquet(['decode/URL-SNAPPY-0.parquet','decode/URL-SNAPPY-1.parquet','decode/URL-SNAPPY-2.parquet','decode/URL-SNAPPY-3.parquet']) WHERE gate=0 AND k<>'';
+7be6e210ccefca624406eb2b8b6fca5e08da6dbda6d10610dc1a01ffa522c53b  /tmp/ref
+URL-dense-SNAPPY-count 7be6e210ccefca624406eb2b8b6fca5e08da6dbda6d10610dc1a01ffa522c53b  /tmp/ref
+URL-sparse-SNAPPY-count +@ SELECT count(*) FROM read_parquet(['decode/URL-SNAPPY-0.parquet','decode/URL-SNAPPY-1.parquet','decode/URL-SNAPPY-2.parquet','decode/URL-SNAPPY-3.parquet']) WHERE gate=1 AND k<>'';
+c052c33b720c4a330b1c410911dd85b3ab8c657ec50649e2ba0787e25ce1f0bb  /tmp/ref
+URL-sparse-SNAPPY-count c052c33b720c4a330b1c410911dd85b3ab8c657ec50649e2ba0787e25ce1f0bb  /tmp/ref
+Title-dense-SNAPPY-count +@ SELECT count(*) FROM read_parquet(['decode/Title-SNAPPY-0.parquet','decode/Title-SNAPPY-1.parquet','decode/Title-SNAPPY-2.parquet','decode/Title-SNAPPY-3.parquet']) WHERE gate=0 AND k<>'';
+6aeec696d5a75bcd45f5ab64c40770c3b2c007ccd7174784074e6a4eaaba56f6  /tmp/ref
+Title-dense-SNAPPY-count 6aeec696d5a75bcd45f5ab64c40770c3b2c007ccd7174784074e6a4eaaba56f6  /tmp/ref
+Title-sparse-SNAPPY-count +@ SELECT count(*) FROM read_parquet(['decode/Title-SNAPPY-0.parquet','decode/Title-SNAPPY-1.parquet','decode/Title-SNAPPY-2.parquet','decode/Title-SNAPPY-3.parquet']) WHERE gate=1 AND k<>'';
+386e183ae4ef637b7b5fb600ebb385199ea97536181df256031b13385ff53231  /tmp/ref
+Title-sparse-SNAPPY-count 386e183ae4ef637b7b5fb600ebb385199ea97536181df256031b13385ff53231  /tmp/ref

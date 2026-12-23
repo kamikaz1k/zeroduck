@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23153e3c'/%3E%3Cpath d='M6 24V17H11V24ZM13.5 24V12H18.5V24ZM21 24V7H26V24Z' fill='%23d2ec72'/%3E%3C/svg%3E">
+<title>ZeroLang · Parquet performance log</title>
+<style>
+:root{--ink:#152e32;--muted:#52676a;--quiet:#657476;--page:#f6f6f1;--card:#fffefa;--line:#dce1db;--green:#007364;--blue:#315dc0;--rust:#a74015;--lime:#d2ec72;--mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:24px}body{margin:0;font:15px/1.5 "Avenir Next",Avenir,"Helvetica Neue","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--page)}
+main,nav,footer{max-width:1296px;padding:0 48px;margin:auto}a{color:var(--green);text-decoration-color:#94bbb0;text-underline-offset:4px}a:hover{text-decoration-color:currentColor}button,select{font:inherit;color:inherit;cursor:pointer}button{background:transparent;border:0;padding:0}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,#plot:focus-visible{outline:3px solid #3474b8;outline-offset:4px}
+nav,.navlinks,.stamp,.brand,.head,.panelline,.metric-top,.keys,.eyebrow,.meta,.actions,.bottom,.segment,.inline,.controls{display:flex;align-items:center}
+nav,.head,.panelline,.metric-top,.bottom{justify-content:space-between}nav{height:72px}header{border-bottom:1px solid var(--line)}.brand{gap:10px;letter-spacing:-.75px;font-size:20px;font-weight:680}.brand small{border-left:1px solid #c7ceca;padding-left:13px;margin-left:4px;font:11px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.navlinks{gap:25px}.navlinks a{color:var(--ink);font-size:14px;text-decoration:none}.navlinks a:hover{text-decoration:underline}
+.head{gap:22px;margin:36px 0 25px;align-items:end}.head h1{font:normal clamp(35px,4.4vw,60px)/1.12 var(--serif);letter-spacing:-.045em;margin:0 0 8px}.head h1 em{font-size:.72em;color:var(--green);font-weight:400;letter-spacing:-.06em}.head p{margin:0;color:var(--muted)}
+.stamp,.eyebrow,.meta,.caption,.tag,th,summary,.tiny{font:11px/1.5 var(--mono);letter-spacing:.045em}.stamp{gap:8px;white-space:nowrap;color:var(--muted)}.stamp svg{width:13px}.goal{background:var(--ink);color:white;border-radius:5px;font-weight:550;padding:6px 11px;margin-bottom:10px;display:inline-block;font-size:13px}.goal b{color:var(--lime)}.asof{text-align:right}.eyebrow,th,summary{text-transform:uppercase;letter-spacing:.09em}.eyebrow{gap:9px;color:var(--muted);font-weight:550}.eyebrow b{color:var(--green)}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}.metric{border-radius:12px;padding:22px 26px;min-width:0;border:1px solid var(--line);background:var(--card)}
+.metric:first-child{background:#123c3c;color:white;border-color:#123c3c}.metric:first-child a,.metric:first-child .caption,.metric:first-child .eyebrow,.metric:first-child .meta{color:#c2d9d6}.metric:first-child .good{color:var(--lime)}.metric:first-child .warn{color:#ffbd96}
+.metric-top{gap:8px}.metric-top h2{font-size:19px;letter-spacing:-.45px;font-weight:600;margin:0}.metric-top a{font:12px var(--mono)}.data{display:flex;gap:30px;justify-content:space-between;margin:14px 0 18px}.num{font-size:clamp(24px,3.1vw,43px);line-height:1.14;font-weight:550;letter-spacing:-.055em}.num i{font-weight:400;font-size:.78em;font-style:normal;margin-left:2px}.good{color:var(--green)}.warn{color:var(--rust)}.caption{display:block;color:var(--muted);letter-spacing:0;margin-top:4px}.strip{display:flex;gap:4px}.strip span{height:6px;flex:1;border-radius:2px;background:#c3cbc9}.strip .met{background:var(--green)}.strip .lost{background:#ca6038}.metric:first-child .met{background:var(--lime)}.metric:first-child .lost{background:#ff9567}.metric:first-child .mid{background:#76a9a6}.meta{color:var(--muted);letter-spacing:0;gap:9px;flex-wrap:wrap;justify-content:space-between;margin-top:10px}
+.content{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr);gap:28px;margin-top:22px;align-items:start}
+.board{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:0;padding:24px 25px}.panelline{gap:10px;flex-wrap:wrap}.panelline h2,.sectiontitle{font-size:22px;font-weight:600;letter-spacing:-.7px;line-height:1.3;margin:0}.sectiontitle{font-size:25px}.controls,.keys{gap:8px;flex-wrap:wrap}.controls select{padding:7px 8px;border-radius:6px;border:1px solid #ccd4ce;font-size:13px;background:var(--card);max-width:100%}.keys{gap:7px 17px;margin:14px 0 0}.keys button{display:flex;gap:7px;align-items:center;font-size:13px;min-height:26px}.keys button[aria-pressed=false]{color:var(--quiet);text-decoration:line-through}.keys button[aria-pressed=false] i{background:transparent!important}.keys i{width:10px;height:10px;border:2px solid;border-radius:100%}
+#plot{height:243px;margin-top:8px;position:relative;outline-offset:1px}#plot svg{width:100%;height:100%;overflow:visible}#plot text{font:11px var(--mono);fill:#516366}.hit{cursor:crosshair;fill:transparent}.tip{pointer-events:none;position:absolute;top:3px;max-width:94%;padding:11px 14px;background:#132e32;color:white;border-radius:7px;font-size:12px;box-shadow:0 4px 20px #20383720;z-index:2}.tip strong{font:500 12px var(--mono);display:block;color:var(--lime);margin-bottom:4px}.tip div{display:flex;align-items:center;gap:13px;justify-content:space-between}.tip small{display:block;color:#cbdbdc;margin-top:5px}
+#footnote,.explain{color:var(--muted);font-size:13px;line-height:1.55;margin:0}#footnote{margin-top:5px;border-top:1px solid var(--line);padding-top:13px}#footnote b{color:var(--ink)}
+aside{padding:15px 0 0 0}.spot{position:relative;margin-top:20px;padding:0 0 20px 19px;border-bottom:1px solid var(--line)}.spot:before{content:'';position:absolute;left:0;top:5px;width:8px;height:8px;border-radius:100%;background:#008976;box-shadow:0 0 0 4px #deece4}
+.spot h3,.entry h3{font-size:17px;letter-spacing:-.35px;line-height:1.3;margin:8px 0 6px;font-weight:600}.spot p,.entry p{font-size:14px;color:var(--muted);margin:0 0 8px}.tiny{color:var(--muted);letter-spacing:0}.spot .tiny,.entry .proof{font-size:12px}.inline{gap:10px;flex-wrap:wrap}.tag{font-weight:550;color:var(--green);letter-spacing:.04em;text-transform:uppercase}.tag.Testing,.tag.Next{color:var(--blue)}.tag.Finding{color:var(--rust)}
+#trials{margin-top:17px}.trialRow{display:grid;align-items:center;grid-template-columns:1fr auto auto;gap:10px;margin-top:8px;font-size:13px}.trialRow a{font-size:11px;color:var(--muted)}.trialRow b{font:550 13px var(--mono)}.trialRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note{color:var(--muted);font-size:12px;margin:12px 0 0}.eyebrow a{margin-left:auto;text-transform:none;letter-spacing:0}
+section.lower{margin-top:42px}.segment{border:1px solid #ccd6d0;border-radius:7px;padding:3px;gap:2px}.segment button{border-radius:5px;padding:6px 12px;font-size:13px}.segment [aria-pressed=true]{background:var(--ink);color:#fff}.tablewrap{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}table{border-collapse:collapse;width:100%;text-align:right}td,th{padding:12px 18px}th{font-size:11px;color:var(--muted);white-space:nowrap;background:#f0f2ec}th button{text-transform:inherit;letter-spacing:inherit}th button:hover,td button:hover{color:var(--green);text-decoration:underline}td{border-top:1px solid #e7e9e3;font:13px var(--mono)}th:first-child,td:first-child{text-align:left}td:first-child,td:first-child button{font:500 14px/1.35 "Avenir Next",Avenir,sans-serif;text-align:left}tbody tr:hover{background:#f4f8f4}.track{width:30%;padding-right:28px}.bar{height:8px;position:relative;background:#edf0ea;border-radius:2px}.bar i{display:block;border-radius:2px;height:100%;background:var(--green)}.bar i.fail{background:#bb4f26}.bar i.partial{background:#82a8a2}.bar em{position:absolute;top:-3px;height:14px;border-left:1px solid #536a67}.bar em:last-child{border-left:1px dashed #8b461d}
+td .jump{margin-left:7px;color:#537e76;font-size:12px}td.val{font-weight:600}.bottom{gap:12px;margin-top:12px;font-size:13px;flex-wrap:wrap}.bottom a{font-size:12px}
+.entries{margin:20px 0;border-top:1px solid #d3dbd4}.entry{display:grid;grid-template-columns:174px 106px minmax(0,1fr) 95px;gap:20px;padding:22px 0;border-bottom:1px solid #d3dbd4;align-items:start}.entry h3{margin-top:0}.entry p{margin:0}.entry .proof{text-align:right}.entry .tiny{font-size:12px}.more{padding:8px 16px;border:1px solid #a1b1aa;border-radius:6px;font-size:13px}.more:hover{background:white}
+details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summary{cursor:pointer}details p{color:var(--muted);font-size:14px;max-width:870px}footer{padding-bottom:35px;color:var(--muted);font-size:12px}footer a{margin-right:16px}
+@media(max-width:1040px){main,nav,footer{padding-left:26px;padding-right:26px}.content{gap:18px}.metric{padding:18px}.data{gap:8px}.caption{font-size:10px}.track{width:23%}.head h1{font-size:46px}.entry{grid-template-columns:130px 90px minmax(0,1fr) 68px;gap:14px}}
+@media(max-width:840px){.content{grid-template-columns:100%}.head{display:block;margin-top:24px}.asof{margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.goal{margin:0}aside{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;padding:0}aside .panelline{grid-column:1/-1}.spot,#trials{margin-top:4px}.spot{border:0}.caption{font-size:10px}.track{display:none}.brand small{display:none}.data{margin-top:10px}.panels{gap:12px}.entry{grid-template-columns:140px 1fr 64px}.entry>div{grid-column:2;grid-row:1 / span 2}.entry .tag{grid-row:2;grid-column:1}.metric-top h2{font-size:17px}td,th{padding:11px 13px}}
+@media(max-width:680px){main,nav,footer{padding-left:16px;padding-right:16px}.brand{font-size:18px}.navlinks{gap:14px}.navlinks a{font-size:13px}.navlinks a:last-child{display:none}nav{height:56px}.head h1{font-size:38px}.head p{font-size:13px}.panels{grid-template-columns:100%}.num{font-size:30px}.board{padding:18px 14px}.head{margin-bottom:18px}.stamp{font-size:10px}.asof{gap:8px}.data{margin:8px 0 12px}.keys button{font-size:12px}#plot{height:217px}.content{margin-top:14px}.panelline h2,.sectiontitle{font-size:20px}aside{display:block}.spot{margin-top:16px;padding-bottom:8px}.metric{padding:16px}#trials{margin-top:12px}section.lower{margin-top:30px}td,th{padding:10px 7px;font-size:11px}.wins{display:none}td:first-child,td:first-child button{font-size:12px}th{font-size:9px;letter-spacing:0}td .jump{display:none}.entry{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;padding:16px 0}.entry .proof{margin-left:0}.entry .tiny{font-size:11px}.entry h3{font-size:16px}.meta{font-size:10px}.segment button{padding:6px 9px}.goal{font-size:12px}.navlinks{gap:12px}#queryHint{margin-top:8px}.metric .caption{font-size:10.5px}.controls{width:100%}#mode{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.navlinks,.controls,.segment,.jump,.more{display:none}.metric:first-child{background:#fff;color:#152e32}.metric:first-child *{color:#152e32!important}body{background:white}main,nav,footer{padding:0}.entry,.board,tr{break-inside:avoid}.entry[hidden]{display:grid}}
+.budget{font-size:13px;line-height:1.45;border-top:1px solid #dce2db;margin-top:14px;padding-top:11px}.metric:first-child .budget{border-color:#406160;color:#d7ece5}.budget b{font-weight:650}.budget button{font-weight:550;text-decoration:underline;text-underline-offset:3px;margin-left:8px}.controls,.keys,.trialRow,.entry>div{min-width:0}.keys button{text-align:left}.controls select{min-width:0}
+.cost{white-space:nowrap}.cost.over{color:#914419}.cost.under{color:#00695e}
+@media(max-width:1060px){.track{display:none}}
+@media(max-width:740px){.cost{display:none}}
+.replay{padding-top:12px}.replay[hidden]{display:none}.replaystrip{display:flex;gap:10px;align-items:center}.replaystrip input{min-width:0;flex:1;accent-color:#00695e;cursor:pointer;margin:0}.replaystrip button{font-size:17px;background:#fffefa;border:1px solid var(--line);border-radius:6px;min-width:32px;min-height:30px}.replaystrip button:disabled{color:var(--quiet);opacity:.45}.playreadout{padding:14px 16px;margin-top:10px;background:#eef3eb;border-radius:9px;min-height:112px}.playreadout .stamp{font-size:10px}.playreadout h3{margin:5px 0 6px;letter-spacing:-.35px;font-size:16px}.playreadout p{font-size:13px;line-height:1.5;margin:5px 0 0;color:#3c5451}.playreadout p.times{font-variant-numeric:tabular-nums;color:var(--ink)}.playreadout .panelline{gap:8px}.playreadout a{font-size:12px}.replay strong{font:600 13px var(--mono);min-width:35px}#oldest{font-size:13px;padding:7px 10px;white-space:nowrap}.tag.Milestone{color:#395461;background:#e2edf0}
+.playreadout a{white-space:nowrap}
+#compareQuery,#querySource{margin-top:12px;max-width:100%}
+#scoreHelp{margin:0;padding:12px 0 0;border:0;font-size:14px}
+#scoreHelp summary,#scoreHelp button{color:var(--green);font-weight:600}
+#scoreHelp button{text-decoration:underline;text-underline-offset:3px}
+#scoreHelp p{line-height:1.52;margin:8px 0}
+#coverage{margin:18px 0 4px;padding:15px 0;border-block:1px solid var(--line);max-width:900px}
+#coverage h3{font-size:16px;margin:0 0 10px}
+#coverage label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#coverage input{accent-color:var(--green);cursor:pointer;max-width:100%}
+#coverage .controls{gap:10px 22px}
+#coverageOutput{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#coverageOutput div{padding:8px 12px;background:var(--card);border-left:3px solid #599189;line-height:1.4}
+#coverageOutput b,#coverageOutput small{display:block}
+#coverageOutput small{color:var(--muted);font-size:12px;margin-top:2px}
+#coverage p{font-size:13px}
+.mobileCost,#sortGap{display:none}
+.board>.controls:has(select:not([hidden])){margin-top:8px}
+@media(max-width:740px){
+ .mobileCost{font:10.5px/1.4 var(--mono);display:block;margin-top:3px;color:var(--muted)}
+ .mobileCost.over{color:#914419}
+ #sortGap{display:inline;color:var(--green);font-weight:600}
+}
+@media(max-width:540px){#coverageOutput{grid-template-columns:100%}}
+#mixed{margin:16px 0 3px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;font-size:14px;line-height:1.5}
+#mixed span{color:var(--muted)}
+#mixed button{color:var(--green);font-weight:600}
+#mixed button:hover{text-decoration:underline}
+#passDetail{margin:12px 0 6px;gap:8px 14px;flex-wrap:wrap;font-size:14px}
+#passDetail[hidden]{display:none}
+#passDetail b{font-weight:600}
+#passBudget .hostRun{color:var(--muted);font-size:13px;font-weight:400;line-height:1.65}
+@media(max-width:400px){#panel button{padding-left:6px;padding-right:6px}}
+.playreadout .engineTime{display:inline-block;margin-right:16px}
+#resetTrend{margin-top:10px;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.playreadout{padding:12px}.playreadout .stamp{letter-spacing:0}.replaystrip{gap:6px}.playreadout p{font-size:12px}.board #mode{max-width:100%}#plot text{font-size:10px}#log .controls{gap:5px}}
+#reuse .eyebrow{color:var(--green);margin-bottom:6px}
+#connections{margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+#connections h3{margin:0;font:normal 25px/1.2 var(--serif)}
+.openTrial{display:grid;grid-template-columns:minmax(160px,1.6fr) 1fr 1fr 1fr 1.2fr minmax(184px,2fr);gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.openTrial strong{font-size:17px;font-weight:600}.openTrial small{display:block;color:var(--muted);font-size:12px}
+.openTrial .atGoal{color:var(--green)}.openTrial .shortfall{color:var(--rust)}
+.openTrial svg{display:block;width:100%;height:52px}
+#connections .panelline{margin-bottom:12px}#liveStudy{max-width:100%}
+#liveTotals{font-variant-numeric:tabular-nums}
+#validation{padding-top:22px;border-top:1px solid var(--line)}
+#validation .explain{margin:9px 0;max-width:960px}
+#fileChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:16px 0}
+#fileChecks h3{margin:0;font-size:15px}
+#fileChecks .tablewrap{margin-top:8px}
+#fileChecks td,#fileChecks th{padding:10px 12px}
+#fileChecks th{text-transform:none;letter-spacing:0}
+#fileChecks .hit{color:var(--green);font-weight:600}
+@media(max-width:970px){#fileChecks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#fileChecks td,#fileChecks th{padding:9px 5px}}
+@media(max-width:920px){.openTrial{grid-template-columns:1fr 1fr 1fr;gap:14px}.openTrial>div:first-child{grid-column:1/3}.openTrial>div:last-child{grid-column:1/-1;grid-row:3}.openTrial svg{max-width:490px}.openTrial small{font-size:12px}}
+@media(max-width:510px){.openTrial{gap:8px;grid-template-columns:.92fr .92fr 1.2fr}.openTrial strong{font-size:14px}.openTrial small{font-size:11px}}
+#moreChecks{display:flex;flex-wrap:wrap;gap:4px 15px;margin:0 0 10px;font-size:14px;line-height:1.55}
+#moreChecks button{font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+#poolBar{margin-top:20px;gap:8px;font-size:15px}
+#poolView{font-family:inherit;font-size:13px;min-width:0;max-width:100%;color:var(--green)}
+#poolBar[hidden]{display:none}
+#pooled{margin-top:4px;font-variant-numeric:tabular-nums}
+#pooled .comment{color:var(--muted);font-size:13px;margin:8px 0 0;line-height:1.48}
+#pooled .trialRow{background:#ecf3ed}
+#pooled .trialRow button{color:var(--ink)}
+#allComparisons{margin-left:5px}
+@media(max-width:440px){
+ #poolBar{align-items:flex-start;flex-direction:column}
+ #poolView{width:100%}
+}
+@media(max-width:370px){
+ .metric .metric-top{flex-direction:column;align-items:flex-start;gap:4px}
+ .metric .num{font-size:26px}
+ .metric .caption{font-size:10px}
+ .metric a{font-size:10px}
+ .metric .data{gap:6px}
+}
+#pooled .pool{display:grid;grid-template-columns:1.85fr .94fr .8fr 1fr 1fr 1.15fr 1fr;align-items:baseline;gap:4px 12px;padding:6px 0;text-align:right;border-bottom:1px solid var(--line)}
+#pooled .pool>*:first-child{text-align:left}
+#pooled .pool>b{font-size:14px;letter-spacing:-.2px;color:var(--ink)}
+#pooled .pool>span{font-size:15px}
+#pooled .pool>span strong{font-weight:650;color:var(--ink)}
+#pooled .pool small{display:none}
+#pooled .guide{color:var(--muted);font-size:12px}
+#pooled button{font-size:14px;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#pooled .need{color:var(--rust);font-weight:600}
+#pooled .met{color:var(--green)}
+@media(max-width:760px){
+ #pooled .pool{grid-template-columns:repeat(3,minmax(0,1fr));text-align:left;gap:5px 10px;padding:8px 0}
+ #pooled .guide{display:block}
+ #pooled .guide>span{display:none}
+ #pooled .pool small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+ #pooled button{grid-column:1/-1}
+ #pooled .pool>span{font-size:14px}
+}
+#matchedDetails{margin:18px 0 12px;line-height:1.5;font-size:14px}
+#matchedDetails .controls{flex-wrap:wrap;gap:6px 12px;margin-bottom:10px}
+#matchedDetails select{max-width:100%;min-width:0}
+#matchedDetails .layouts{margin:10px 0}
+#matchedDetails .trackRow i{box-shadow:none}
+#matchedDetails .trackRow i.restart{box-shadow:-2px 0 var(--card),-3px 0 #a6b5b3}
+#matchedDetails p{margin:5px 0}
+#repeatRuns{border:1px solid var(--line);padding:18px 22px;border-radius:10px;background:var(--card);margin-top:16px}
+#repeatRuns h3{font-size:18px;margin:0}
+#repeatRuns .controls{flex-wrap:wrap;gap:8px}
+#repeatRuns select{min-width:0;max-width:100%}
+#repeatRuns .compareRow{display:grid;grid-template-columns:minmax(180px,1.3fr) 68px minmax(145px,2fr) 68px 116px;gap:16px;align-items:center;padding:12px 0;width:100%;border-bottom:1px solid var(--line)}
+#repeatRuns .compareRow:last-child{border-bottom:0}
+#repeatRuns .compareRow>span:not(:first-child){text-align:center}
+#repeatRuns .compareRow small{display:block;color:var(--muted);font-size:12px}
+#repeatRuns .compareRow button{text-align:left;line-height:1.3}
+#repeatRuns .compareRow .first{color:var(--blue)}
+#repeatRuns .scale{position:relative;display:block;height:26px}
+#repeatRuns .scale:after,#repeatRuns .scale:before,#repeatRuns .range,#repeatRuns .mark{content:"";position:absolute}
+#repeatRuns .scale:before{left:0;right:0;top:12px;height:2px;background:#e6ebe7;border-radius:3px}
+#repeatRuns .scale:after{left:50%;top:-6px;bottom:-6px;border-left:1px dashed #859791}
+#repeatRuns .range{height:3px;top:11px;background:#88a09d}
+#repeatRuns .mark{top:7px;transform:translateX(-50%);height:12px;width:12px;z-index:1;border-radius:50%;border:2px solid var(--card);background:var(--green)}
+#repeatRuns .mark.first{top:5px;width:16px;height:16px;background:var(--card);border:2px solid var(--blue)}
+#repeatRuns .under{color:var(--rust)}
+#repeatRuns .above{color:var(--green)}
+#repeatRuns .mark.under{background:var(--rust)}
+#repeatRuns .repeatHead{font-size:11px;color:var(--muted);padding:5px 0}
+#repeatRuns .axis{display:flex;justify-content:space-between}
+#repeatRuns .axis b{color:var(--ink)}
+#repeatRuns .compareRow strong{font-size:15px}
+#repeatRuns .legend{color:var(--muted);font-size:13px}
+@media(max-width:770px){
+ #repeatRuns{padding:14px}
+ #repeatRuns .compareRow{grid-template-columns:50px minmax(48px,1fr) 50px;column-gap:8px;row-gap:6px}
+ #repeatRuns .compareRow>span:first-child{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+ #repeatRuns .compareRow>span:last-child{grid-column:1/-1;color:var(--muted);font-size:12px}
+ #repeatRuns .repeatHead>span:first-child,#repeatRuns .repeatHead>span:last-child{display:none}
+ #repeatRuns .compareRow .scale:after{top:0;bottom:0}
+ #repeatRuns .compareRow>span:last-child:before{content:"Passes at 2× · "}
+ #repeatRuns .repeatHead .axis small{display:none}
+ #repeatRuns .repeatHead .axis{justify-content:center}
+}
+@media(max-width:550px){#panel{display:grid;grid-template-columns:1fr 1fr;width:100%}#panel button{padding-block:8px}}
+#reuse .explain{margin:10px 0;max-width:945px}
+#reuse [aria-live]{color:var(--ink);line-height:1.45}
+#reuse select{max-width:100%;min-width:0}
+#reuse .choices{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#reuse .panelline{flex-wrap:wrap;gap:10px}
+#reuse .choices select{font-size:13px}
+#sessionTotals{margin:12px 0 24px;border-block:1px solid var(--line);padding:14px 0}
+#sessionTotals .who{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:14px}
+#sessionTotals .cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 36px;margin-top:10px}
+#sessionTotals h3{font-size:14px;margin:0 0 6px}
+#sessionTotals p{font-variant-numeric:tabular-nums;margin:5px 0;color:var(--muted);font-size:14px;line-height:1.5}
+#sessionTotals .strip{display:flex;height:8px;gap:1px;margin-top:8px}
+#sessionTotals i{flex:1;background:#becdcf}
+#sessionTotals i:nth-child(24n+1):not(:first-child){margin-left:4px}
+#sessionTotals .fast{background:var(--green)}
+#sessionTotals .tiny{margin-top:12px;color:var(--muted);letter-spacing:.02em}
+@media(max-width:680px){#sessionTotals .cases{grid-template-columns:1fr}}
+#workspaceSummary a{white-space:nowrap}
+@media(max-width:620px){#reuse .choices,#reuse select{width:100%}}
+.layouts{border-block:1px solid #d2dad6;margin:18px 0 10px}
+.layout{display:grid;grid-template-columns:minmax(160px,1.2fr) repeat(4,minmax(90px,.7fr)) minmax(200px,2fr);gap:12px;align-items:center;padding:13px 0;font-size:14px}
+.layout+.layout{border-top:1px solid var(--line)}
+.layout b{font-weight:600}.layout .val{text-align:right}
+.layout small{display:block;color:var(--muted);line-height:1.4;font-size:12px}
+.trackRow{display:grid;gap:2px;grid-template-columns:repeat(24,1fr);align-items:end;height:34px;position:relative}
+.trackRow:after{content:'';position:absolute;left:0;right:0;bottom:50%;border-top:1px dashed #33565599;pointer-events:none}
+.trackRow i{position:relative;display:block;background:#91aaad;border-radius:2px 2px 0 0}
+.trackRow .reached{background:var(--green)}.trackRow .trailed{background:var(--rust)}
+.trackRow i:nth-child(13){box-shadow:-2px 0 var(--card),-3px 0 #a6b5b3}
+.layout .mobile{display:none}
+@media(max-width:930px){
+ .layout{grid-template-columns:minmax(138px,1fr) repeat(4,minmax(75px,.7fr));gap:6px}
+ .trackRow{grid-column:1/-1;height:29px;gap:3px}
+ .layout.heading{display:none}
+ .layout .mobile{display:block;font-size:11px}
+}
+@media(max-width:600px){
+ .layout{grid-template-columns:repeat(4,1fr);padding-block:14px}
+ .layout .who{grid-column:1/-1;margin-bottom:1px}
+ .layout .who small{display:inline;margin-left:6px}
+ .layout .val{text-align:left}
+ .layout .mobile{line-height:1.4}
+ #reuse .bottom{font-size:12px}
+}
+#outlook{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 18px;padding:15px 0 17px;border-top:1px solid #c4d3cc;font-size:15px}
+#outlook p{margin:0;text-wrap:pretty}
+#outlook .trial{font-size:14px;color:var(--muted)}
+#outlook strong{white-space:nowrap}
+#outlook .met{color:var(--green)}
+#outlook .pending{color:var(--rust)}
+#outlook button{grid-column:2;grid-row:1/3;color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#outlook .stay{grid-column:1/-1}
+#outlook a{font-weight:600;white-space:nowrap}
+@media(max-width:1060px){#outlook{grid-template-columns:1fr;gap:6px}#outlook button{grid-area:auto;justify-self:start;padding:2px 0}}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="Document">
+<div class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#153e3c"/><path d="M6 24V17H11V24ZM13.5 24V12H18.5V24ZM21 24V7H26V24Z" fill="#d2ec72"/><path d="M6 8H15" stroke="#fff" stroke-width="2"/></svg>ZeroLang <small>Parquet / Lab notes</small></div>
+<div class="navlinks"><a href="#progress">Progress</a><a href="#queries">Queries</a><a href="#log">Log</a><a href="#method">Method</a></div>
+</nav>
+</header>
+<main>
+<div class="head">
+  <div><h1>ZeroLang <em>vs.</em> DuckDB</h1>
+  <p>Direct Parquet reads · DuckDB 2.0.1 · Apple VM · 8 vCPUs · Local files after warmup</p></div>
+  <div class="asof"><span class="goal">Target <b>2×</b> faster</span>
+  <div class="stamp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 3v5l3 2"/></svg><span id="updated"></span></div></div>
+</div>
+<div id="outlook" aria-label="Progress toward 2×" role="group"></div>
+<div id="summary" class="panels" aria-label="Queries timed individually"></div>
+<div id="poolBar" class="panelline controls">
+  <label for="poolView"><strong>Complete passes</strong></label>
+  <select id="poolView" aria-controls="pooled repeatRuns">
+    <option value="">Installed v47 · all three-engine runs</option>
+  </select>
+</div>
+<section id="pooled" aria-label="Speedup across complete runs" aria-live="polite"></section>
+<details id="scoreHelp">
+  <summary>How close are we to 2×, and why do the scores differ?</summary>
+  <p><b>Geometric mean</b> gives each query equal weight. Two speedups of 4× and 1× have a geometric mean of 2×, the square root of 4 × 1. For each query we use the median speedup of paired rounds.</p>
+  <p><b>Summed time</b> asks how much faster one run of every query would be, using each engine’s median times. If DuckDB takes 4 ms and 100 ms, and ZeroLang takes 1 ms and 100 ms, the totals are 104 and 101 ms. That’s only 1.03× overall. A long query matters more here.</p>
+  <p><b>Summed gap</b> compares ZeroLang’s summed time with half of DuckDB’s. A positive number is time still to save. A negative one is the margin below that budget.</p>
+  <p><b>Median pass</b> compares the actual total times when each engine runs the entire list once. The median cut is the percentage the reader would need to save to reach 2× at the median, with DuckDB fixed. The other 14 use different columns on the last eight ClickBench shards.</p>
+  <p><b>Which runs count?</b> The cards use consecutive repetitions of each query, pooled across the indicated runs before taking medians. Complete passes use full lists. The default includes v47 once per round in every complete three-engine comparison. Trial vs v47 includes that reader, v47 and DuckDB in the same rounds after two independent comparisons on each workload. Standalone compares each reader to its own DuckDB runs in separate studies. Order and cache state can change the result.</p>
+  <p id="splitSummary"></p>
+  <button id="sameRun">Compare the 14 and the added 4 in the same run ↘</button>
+  <section id="repeatRuns" aria-labelledby="repeatTitle">
+    <div class="panelline">
+      <h3 id="repeatTitle">How often did v47 reach 2×?</h3>
+      <div class="controls">
+        <select id="repeatSet" aria-label="Complete query list"><option value="expanded">Expanded 18</option><option value="other">Other 14</option></select>
+        <select id="repeatMetric" aria-label="Compare speedups by"><option value="r">Median pass</option><option value="s">Summed time</option><option value="g">Geometric mean</option></select>
+      </div>
+    </div>
+    <p id="repeatCount" aria-live="polite"></p>
+    <div id="repeatGrid"></div>
+    <p class="legend">Each row compares two readers with DuckDB in the same run. The blue ring is v47. The filled dot is the trial. The dashed line marks 2×. The last column counts actual passes at 2× for v47 and the trial. Select a trial for its query times.</p>
+  </section>
+  <div id="moreChecks"></div>
+  <div id="coverage">
+    <h3>What would it take in the two earlier 12-pass tests?</h3>
+    <div id="mixed"></div>
+    <div class="controls">
+      <label>Reduce time on <select id="scope"><option value="all">All 18 queries</option><option value="phrases">Q6, Q13, Q14 and Q15</option><option value="extra">The four added reports</option></select></label>
+      <label>Reach 2× in <strong id="passGoal"></strong> <input type="range" id="coverageGoal" min="1" step="1" aria-label="Desired number of passes at 2×"></label>
+    </div>
+    <div aria-live="polite" id="coverageOutput"></div>
+    <p>These earlier tests ran v47 and DuckDB alone. The estimate applies the same percentage cut to the selected ZeroLang times in each recorded pass. All other times stay fixed. <a href="benchmarks/results/goal/pass-budget47.md">See the v47 calculation ↗</a></p>
+  </div>
+</details>
+<div class="content">
+  <section class="board" id="progress" aria-labelledby="chartTitle">
+    <div class="panelline"><h2 id="chartTitle">Speedup over time</h2>
+      <div class="controls"><select id="mode" aria-label="Select evaluation or query"></select>
+        <select id="axis" aria-label="Space points by version or by save time">
+          <option value="build">By version</option>
+          <option value="date">By date</option>
+        </select></div></div>
+    <div class="controls">
+      <select id="campaign" aria-label="Complete pass experiment" hidden></select>
+      <select id="passLine" aria-label="Compare all queries or a single query by pass" hidden>
+        <option value="">All 18 and both subsets</option>
+      </select>
+      <select hidden id="compareQuery" aria-label="Compare both engines on one query"></select>
+      <select hidden id="querySource" aria-label="Query history and units">
+        <option value="speed">All replays · speedup</option>
+        <option value="times">All replays · both engines (ms)</option>
+        <option value="panel">Release panels · speedup</option>
+      </select>
+    </div>
+    <div class="keys" id="legend" aria-label="Toggle chart lines"></div>
+    <div id="plot" aria-label="Speedup chart. Use left and right arrows to inspect each run." role="group" tabindex="0"></div>
+    <div id="footnote"></div>
+    <button id="resetTrend" class="tiny" hidden>← Full history from v1</button>
+    <div class="replay" id="replay" hidden>
+      <div class="replaystrip">
+        <button id="earlier" aria-label="Previous version">←</button>
+        <strong id="edition"></strong>
+        <input type="range" id="version" aria-label="Inspect a build" min="1" step="1">
+        <button id="later" aria-label="Next version">→</button>
+      </div>
+      <div class="playreadout" id="buildInfo" aria-live="polite"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="panelline"><h2>Latest update</h2><a class="tiny" href="#log">Full log ↓</a></div>
+    <div class="spot" id="latest"></div>
+    <div id="trials"></div>
+  </aside>
+</div>
+<section id="queries" class="lower" aria-labelledby="resultsTitle">
+  <div class="panelline">
+    <h2 class="sectiontitle" id="resultsTitle">Query results</h2>
+    <div class="segment" id="panel"><button data-view="fixed">Core 14</button><button data-view="expanded">Expanded 18</button><button data-view="sweeps">In sequence</button><button data-view="matched">More tests</button></div>
+  </div>
+  <div id="passDetail" class="controls" hidden>
+    <select id="passCampaign" aria-label="Query table experiment"></select>
+    <select id="passQuery" aria-label="Inspect a complete pass"></select>
+    <span id="passBudget" aria-live="polite"></span>
+  </div>
+  <div id="matchedDetails" hidden>
+    <div class="controls">
+      <select id="matchedStudy" aria-label="Comparison on complete query lists"></select>
+      <select id="matchedReader" aria-label="Reader for query results"></select>
+    </div>
+    <p class="explain" id="matchedContext"></p>
+    <div id="matchedStats" class="layouts"></div>
+    <p id="matchedChange" aria-live="polite"></p>
+    <p class="explain" id="matchedBudget"></p>
+  </div>
+  <div class="bottom"><p class="explain" id="queryHint"></p>
+    <button id="sortGap">Sort by gap to 2×</button>
+    <div class="segment" id="filter"><button data-view="all">All</button><button data-view="below">Below 2×</button><button data-view="lost">Behind DuckDB</button></div>
+  </div>
+  <div class="tablewrap"><table aria-label="Per-query times and speedups"><thead><tr>
+    <th><button data-sort="key">Query</button></th>
+    <th><button data-sort="d">DuckDB</button></th>
+    <th><button data-sort="z">ZeroLang</button></th>
+    <th><button data-sort="r">Speedup</button></th>
+    <th class="cost"><button data-sort="gap" title="ZeroLang time minus half of DuckDB time, in milliseconds">Gap to 2×</button></th>
+    <th class="track">1× &nbsp; / &nbsp; 2× target</th>
+    <th class="wins"><button data-sort="w">Wins</button></th>
+  </tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="bottom"><div id="sumline"></div><div id="raw"></div></div>
+</section>
+<section id="reuse" class="lower" aria-labelledby="reuseTitle" hidden>
+  <div class="eyebrow">Separate experiments · Changing queries</div>
+  <h2 id="reuseTitle" class="sectiontitle">Does reusing memory help?</h2>
+  <div id="sessionTotals" hidden></div>
+  <div class="panelline">
+    <b>Individual experiments</b>
+    <div class="choices">
+      <select id="workspaceStudy" aria-label="Memory reuse experiment and workload"></select>
+      <select id="workspaceQuery" aria-label="Memory reuse experiment query"></select>
+    </div>
+  </div>
+  <p class="explain">Each reader runs two complete lists per block. The v47 command line starts a process per query. The other ZeroLang readers stay open for both lists. Every query reads its files again. DuckDB stays open for each direction.</p>
+  <p class="explain" id="workspaceMethod"></p>
+  <div class="layouts" id="workspaceRows"></div>
+  <p class="explain" aria-live="polite" id="workspaceSummary"></p>
+  <div class="bottom">
+    <span>24 paired measurements · Forward then reverse · Dashed line at 2× · Bars capped at 4×</span>
+    <span id="workspaceSource"></span>
+  </div>
+  <p class="explain">Ratios are medians of paired times. Green reaches 2× DuckDB. Rust trails DuckDB. Memory is the highest resident size observed after a reply. The command line has already exited at that point. Retained memory can contain old input bytes. These trials assume one trusted caller.</p>
+</section>
+<section id="connections" aria-labelledby="connectionTitle" hidden>
+  <div class="panelline">
+    <h3 id="connectionTitle">When both engines stay open</h3>
+    <select id="liveStudy" aria-label="Workload for long-lived processes"></select>
+  </div>
+  <p class="explain">One ZeroLang reader and one DuckDB process stay open together for each direction. Both reread the files. Each row uses its own DuckDB timings. Setup, one warmup and shutdown are separate.</p>
+  <div id="liveRows"></div>
+  <p class="explain" id="liveTotals" aria-live="polite"></p>
+  <p class="explain">Each bar shows a complete pass. The vertical divider separates forward and reverse. Green reaches the dashed 2× line. Memory is the largest resident size observed after a reply. Open a reader name for the raw timings.</p>
+</section>
+<section id="validation" class="lower" aria-labelledby="validationTitle" hidden>
+  <div class="panelline"><h2 class="sectiontitle" id="validationTitle">Do the gains carry over to other files?</h2>
+    <a href="benchmarks/results/goal/README.md">Decision and evidence ↗</a></div>
+  <p class="explain">We fixed the readers before testing the other 14 queries on two more sets of eight ClickBench shards. Neither set overlaps shards 92–99. All three come from the same dataset on one Apple VM. These results stay separate from the main scores.</p>
+  <div id="fileChecks"></div>
+  <p class="explain">v47 and the opt-in CLI start a process per query in the same test. The session reader retains key storage in a separate test with both engines open. Each row uses its own paired DuckDB timings. The last column counts complete passes at or above 2×.</p>
+  <p class="explain"><b>Why stop here?</b> On the 18 queries, <a href="benchmarks/results/goal/controllists47.md">two byte-identical copies of v47</a> scored 1.94× and 2.08× summed against the same DuckDB timings. A small gain on this Mac needs an independent check.</p>
+</section>
+<section id="log" class="lower" aria-labelledby="logtitle">
+  <div class="panelline"><h2 class="sectiontitle" id="logtitle">Research log</h2>
+    <div class="controls"><button class="more" id="oldest">From the beginning ↑</button><select id="type" aria-label="Filter the research log"><option>All updates</option></select></div>
+  </div>
+  <div class="entries" id="entries"></div>
+  <button class="more" id="more">Show older updates ↓</button>
+</section>
+<details id="method"><summary>How to read the numbers</summary>
+<p><b>Host load.</b> Each panel shows the range of the Mac’s one-minute load sampled during the two orders. This includes the benchmark VM. Load can exceed the number of cores and is separate from CPU utilization. Inspect both query orders when the host is busy.</p>
+<p><b>Both engines.</b> Each checkpoint plots the two median times on the same logarithmic axis. The shaded bands show the 25th to 75th percentile of measured times for each engine, calculated with linear interpolation. They describe run-to-run variation. A paired speedup uses each round’s ratio and may differ from the ratio of the two plotted times.</p>
+<p><b>Gap to 2×.</b> Subtract half the DuckDB median from the ZeroLang median. Positive values show how many milliseconds a query needs to save. Negative values show the time it contributes toward the overall goal. The gaps sum to the panel’s time over or under the target, before rounding.</p>
+<p><b>2× means half the time.</b> Each measured round pairs the two engines on the same input. The per-query speedup is the median of DuckDB time divided by ZeroLang time in each pair. This can differ from dividing the two displayed medians. Wins count the individual rounds in which ZeroLang finished first.</p>
+<p><b>Two ways to summarize the same runs.</b> The geometric mean weights each query equally. Summed speedup divides the sum of DuckDB’s per-query median times by the equivalent sum for ZeroLang. A long query has more influence on that measure. The headline numbers use all the queries in their respective panels, even when the table is filtered.</p>
+<p><b>Two panels.</b> Core covers filtered taxi and lineitem aggregates, a regions projection, nonempty string counts and eight ClickBench queries. Expanded adds Q9, Q11, Q14 and Q15 on all 100 shards. The two panels were timed separately. Trial comparisons use individual experimental builds and can be noisy. The grouped reports check descending counts and all ten key and count combinations. The order of ties may vary.</p>
+<p><b>Timing.</b> Linux ARM64 on a persistent Apple VM, eight virtual CPUs and 5 GiB of RAM. Each timing starts a fresh reader or uses a running stock DuckDB CLI. Output is included. A monotonic clock measures both engines. Each case excludes a warmup and rotates engine order. Result comparisons run outside the timer. Warm runs may still incur disk reads. The Mac has other workloads, so small shifts deserve a repeat.</p>
+<p><b>Full history.</b> By version gives each build equal space. By date uses each file’s original save time in your time zone. Timings come from later replays with the same clock, VM and DuckDB build in both directions. NYC taxi counts rows, sums cents and counts defined amounts for pickup IDs below 100 across twelve monthly files. v1 and v2 are serial. From v3 the reader can use eight workers. DuckDB has eight threads throughout. v6 failed its memory-layout check. The eight-shard series for Q5, Q6 and Q13 start at v20. They count distinct users, count distinct phrases and rank the ten most frequent nonempty phrases. Missing observations stay blank. <a href="benchmarks/results/goal/history.md">Replay notes and raw runs ↗</a></p>
+<p><b>100-shard history.</b> These views compare queries on all 99,997,497 rows. Each series begins with its first matched build. The version slider moves between measured builds. Refreshing the tab keeps the chart and spacing when the browser allows it, and opens the latest version.</p>
+<p><b>Complete passes.</b> The two-engine studies run the full list of 18 or 14 queries before switching. The starting engine alternates each pass. Each point divides DuckDB’s elapsed time in that pass by ZeroLang’s. The headline panels use consecutive repetitions of each query to estimate its median time.</p>
+<p><b>Panel history.</b> The 14-query chart begins with v32 and v36 in one three-engine rotation. Later core results combine forward and reverse query order. The 18-query chart begins at v43. Only complete comparisons count. Replays, early measurements with a different timer, cold reads, mounted files, native storage and synthetic stress tests stay outside these summaries.</p>
+</details>
+<noscript>This local dashboard uses inline JavaScript. <a href="benchmarks/results/goal/README.md">Open the benchmark notes</a>.</noscript>
+</main>
+<footer><div class="bottom"><div><a href="PLAN.md">Plan ↗</a><a href="benchmarks/results/goal/README.md">Benchmarks ↗</a><a href="BUGS.md">DuckDB notes ↗</a></div><span>Refresh this file to see the latest saved update.</span></div></footer>
+<script id="measurements" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('measurements').textContent);
+const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const link=(src,label)=>'<a href="benchmarks/results/goal/'+esc(src)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>';
+const time=stamp=>new Date(stamp).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZoneName:'short'});
+function speedText(x){
+ const normal=x.toFixed(2);
+ if(x>=2||normal!=='2.00')return normal;
+ const closer=x.toFixed(3);
+ return closer==='2.000'?'<2.00':closer;
+}
+const ratio=x=>speedText(x)+'×', fmt=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const status=x=>x>=2?'good':x<=1?'warn':'';
+const latest=key=>data[key][data[key].length-1];
+const title=key=>key==='fixed'?'Core 14':'Expanded 18';
+const paints=['#007364','#315dc0','#a84b19','#823b76','#606d25'];
+const queryKeys=Object.keys(data.labels), extra=queryKeys.filter(k=>!latest('fixed').cases[k]);
+$('updated').textContent='Updated '+time(data.updated);
+function head(key){
+ const run=latest(key), hit=run.hit, diff=run.won-hit;
+ const gap=run.z-run.d/2;
+ const host=run.host?'<div class="meta">'+link(run.host.source,'Host load '+run.host.low.toFixed(1)+'–'+run.host.high.toFixed(1))+'<span>'+run.host.cpus+' host CPUs</span></div>':'';
+ const saving=gap>0?' · '+(100*gap/run.z).toFixed(1)+'% less time needed':'';
+ const budget='<div class="budget"><b>'+Math.abs(gap).toLocaleString('en-US',{maximumFractionDigits:0})+' ms '+(gap>0?'over':'under')+'</b> the 2× target'+saving+'<button data-overview="'+key+'">See trend ↘</button></div>';
+ const parts=Object.entries(run.cases).sort((a,b)=>b[1].r-a[1].r).map(([id,v])=>
+  '<span title="'+esc(data.labels[id])+' · '+ratio(v.r)+'" class="'+(v.r>=2?'met':v.r>1?'mid':'lost')+'"></span>').join('');
+ const stat=(x,n)=>'<div><div class="num '+status(x)+'">'+speedText(x)+'<i>×</i></div><span class="caption">'+n+'</span></div>';
+ const initial=run.campaigns?'<div class="meta releaseRuns"><span>Summed by run</span>'+run.campaigns.map((r,i)=>link(r.source,ratio(r.s))).join('')+'</div><div class="meta">'+link(run.overview,'All three runs and host load')+'</div>':
+   run.first?'<div class="meta">'+link(run.first.source,'First run · '+ratio(run.first.g)+' geometric · '+ratio(run.first.s)+' summed')+'</div>':'';
+ const studyLabel=run.name+(run.campaigns?' · 3 runs':run.first?' repeat':'')+' · '+run.n+' rounds';
+ return '<article class="metric"><div class="metric-top"><h2>'+title(key)+'</h2>'+link(run.source,studyLabel)+'</div>'+
+ '<div class="data">'+stat(run.g,'Geometric mean')+stat(run.s,'Summed time')+'<div><div class="num">'+hit+'<i> / '+run.count+'</i></div><span class="caption">At least 2×</span></div></div>'+
+ '<div class="strip" aria-hidden="true">'+parts+'</div><div class="meta"><span>'+run.won+' faster · '+(run.count-run.won)+' behind or tied</span><span>'+diff+' between 1× and 2×</span></div>'+budget+host+initial+'</article>';
+}
+$('summary').innerHTML=head('fixed')+head('expanded');
+let mixed=data.sweeps;
+const passResult=p=>ratio(p.r)+' median · '+p.hit+'/'+p.runs.length+' at 2×';
+$('mixed').innerHTML='<b>All 18 in sequence · '+esc(mixed.reader)+'</b><span>'+passResult(mixed)+'</span><button id="showMixed">See each pass ↘</button>'+
+ '<span>With counters · '+passResult(data.pressure)+'</span><button id="showPressure">Inspect ↘</button>';
+const broadLatest=latest('expanded');
+const coverageGoal=$('coverageGoal'),scope=$('scope');
+for(const k of queryKeys)scope.add(new Option(data.labels[k],k));
+const available=Math.min(data.sweeps.runs.length,data.pressure.runs.length);
+coverageGoal.max=available;
+coverageGoal.value=Math.ceil(available*.75);
+function coverage(){
+ const n=Number(coverageGoal.value);
+ const selected=({all:queryKeys,phrases:['phrases100','top100','report-Q14-100','report-Q15-100'],extra})[scope.value]||[scope.value];
+ const goal=n+' of '+available+' passes';
+ $('passGoal').textContent=goal;
+ coverageGoal.setAttribute('aria-valuetext',goal);
+ $('coverageOutput').innerHTML=[[data.sweeps,'Standard run'],[data.pressure,'With counters']].map(([p,label])=>{
+    const cuts=p.runs.map(r=>{
+      const v=r.details;
+      const budget=selected.reduce((t,k)=>t+v.cases[k].z,0);
+      return Math.max(0,(v.z-v.d/2)/budget);
+    }).sort((a,b)=>a-b);
+    const need=cuts[n-1];
+    const result=need<=0?'Already reached':need>=1?'More queries would need to improve':'About '+(need*100).toFixed(1)+'% less time';
+    return '<div><b>'+result+'</b><small>'+label+' · '+p.hit+' of '+p.runs.length+' observed at 2×</small></div>';
+ }).join('');
+}
+coverageGoal.oninput=scope.onchange=coverage;
+coverage();
+$('splitSummary').textContent='The two headline panels run separately. In the '+broadLatest.name+' expanded run alone, the original 14 queries reached '+ratio(broadLatest.shared.s)+' summed and the four added reports reached '+ratio(broadLatest.added.s)+'. Together, ZeroLang took '+(broadLatest.z/1000).toFixed(2)+' s and DuckDB took '+(broadLatest.d/1000).toFixed(2)+' s. At 2× the time budget is '+(broadLatest.d/2000).toFixed(2)+' s.';
+function showWorkspaces(original){
+ const labels={
+  v47:['Command line','New process each call'],
+  'channel-fresh':['Fresh session','Release query memory'],
+  'channel-keys':['Records','Reuse record pages'],
+  'channel-small':['Records + 16 MiB','Keep primary slots'],
+  'channel-all':['Records + 128 MiB','Keep all slots'],
+  'channel-hard':['Discard','Release record pages'],
+  'channel-free':['Reclaimable','Kernel may free idle pages'],
+  'channel-advice':['Inherit','Keep records in child processes'],
+  'channel-idle':['Exclude','Skip idle pages in child processes'],
+  'channel-reset':['Reset','Discard scratch contents'],
+  'channel-brief':['Small pool','Keep up to 24 MiB'],
+  'channel-pool':['Larger pool','Keep up to 96 MiB'],
+  'channel-lend':['One helper','Grouping and idle memory reuse'],
+  'channel-pages':['Up to three','Grouping and idle memory reuse'],
+  'channel-wipe':['Clear on use','New log, clear each block'],
+  'channel-punch':['Release log','Discard after each query'],
+  'channel-log':['Retain log','Reuse up to 512 MiB'],
+  'channel-busy':['Grouping + inherit','Direct offsets, retain pages'],
+  'channel-next':['Grouping + exclude','Direct offsets, skip idle pages']
+ };
+ const descriptions={
+  mixed:'Compare which record pages and hash slots the reader retains between queries.',
+  reclaim:'Compare keeping records, discarding them and allowing Linux to reclaim them under pressure.',
+  idle:'Inherit and Exclude make the same number of system calls. Only Exclude keeps unused records out of child processes with a private address space.',
+  pool:'Three readers reserve 5,248 MiB of virtual space for decoder buffers. Each discards key records after every query.',
+  borrow:'All four sessions keep record pages out of private forks while idle. The last three use direct offsets and a smaller reducer. The last two also let idle workers help on scalar string DISTINCT.',
+  log:'All four sessions reuse byte records. Grouped DISTINCT can also reuse the blocks holding group and value pairs. The last three readers clear every block before writing.',
+  resident:'Both grouping variants build offsets directly and use smaller indexes. Each pair differs only in whether private child processes inherit idle records.'
+ };
+ const studies={...data.requests,mixed47:original}, study=$('workspaceStudy');
+ for(const [id,item] of Object.entries(studies)){
+   const count=Object.keys(item.labels||data.labels).length;
+   study.add(new Option((count===18?'Expanded 18':'Other 14')+' · '+(item.study||'Retained slots'),id));
+ }
+ const med=items=>{const sorted=items.slice().sort((a,b)=>a-b), h=sorted.length/2;return (sorted[h-1]+sorted[h])/2;};
+ const choice=$('workspaceQuery');
+ function selectStudy(){
+  const w=studies[study.value], labelsByKey=w.labels||data.labels, previous=choice.value;
+  choice.replaceChildren(new Option('All '+Object.keys(labelsByKey).length+' · total time per pass','all'));
+  for(const [key,title] of Object.entries(labelsByKey))choice.add(new Option(title,key));
+  choice.value=Object.hasOwn(labelsByKey,previous)?previous:'all';
+  $('workspaceSource').innerHTML=link(w.source,'Timing and memory')+' · '+w.files.map((f,i)=>link(f,i?'Reverse':'Forward')).join(' · ');
+  $('workspaceMethod').textContent=descriptions[study.value.match(/^[a-z]+/)[0]];
+  if(w.warning)$('workspaceMethod').insertAdjacentHTML('beforeend',' <b class="warn">'+esc(w.warning)+'</b>');
+  draw();
+ }
+ const columns=['vs DuckDB','vs CLI','At 2×','Peak MiB'];
+ const header='<div class="layout heading tiny"><span>Reader</span>'+columns.map(v=>'<span class="val">'+v+'</span>').join('')+'<span>Speedup by pass</span></div>';
+ function draw(){
+  const w=studies[study.value],names=w.engines.slice(1),passes=Object.entries(w.passes);
+  const key=choice.value, whole=key==='all';
+  const times=passes.map(([id,run])=>Object.fromEntries(w.engines.map(e=>{
+   const t=run[e],cells=whole?Object.values(t.calls):[t.calls[key]];
+   return [e,{us:cells.reduce((s,r)=>s+r[0],whole?t.stop:0),rss:Math.max(...cells.map(r=>r[1]))}];
+  })));
+  const row=e=>{
+   const scores=times.map(r=>r.duck.us/r[e].us), hits=scores.filter(s=>s>=2).length;
+   const peak=Math.max(...times.map(r=>r[e].rss))/1024;
+   const vals=[ratio(med(scores)),e==='v47'?'1.00×':ratio(med(times.map(t=>t.v47.us/t[e].us))),hits+'/24',e==='v47'?'Exited':peak.toFixed(1)];
+   const bars=scores.map((s,i)=>'<i class="'+(s>=2?'reached':s<1?'trailed':'')+'" title="'+passes[i][0]+' · '+ratio(s)+' · '+fmt(times[i][e].us/1000)+' ms" style="height:'+Math.max(2,Math.min(100,25*s))+'%"></i>').join('');
+   return '<div class="layout" data-layout="'+esc(e)+'"><div class="who"><b>'+labels[e][0]+'</b><small>'+labels[e][1]+'</small></div>'+
+     vals.map((v,i)=>'<div class="val"><small class="mobile">'+columns[i]+'</small><b>'+v+'</b></div>').join('')+
+     '<div class="trackRow" role="img" aria-label="'+hits+' of 24 reached twice DuckDB speed">'+bars+'</div></div>';
+  };
+  $('workspaceRows').innerHTML=header+names.map(row).join('');
+  const context=whole?'Each pass sums all calls, including launch on the first list and shutdown on the second.':'Per-query time includes any launch and excludes final shutdown.';
+  $('workspaceSummary').textContent=context+' Median time was '+fmt(med(times.map(t=>t.v47.us))/1000)+' ms for the CLI and '+fmt(med(times.map(t=>t.duck.us))/1000)+' ms for DuckDB.';
+ }
+ study.onchange=selectStudy;
+ choice.onchange=draw;
+ $('mixed').insertAdjacentHTML('beforeend','<a href="#reuse">Compare memory reuse ↓</a>');
+ $('reuse').hidden=false;
+ selectStudy();
+}
+if(data.workspaces)showWorkspaces(data.workspaces);
+function showOpenTrials(studies){
+ if(!studies?.length)return;
+ const selector=$('liveStudy');
+ const label={'channel-fresh':'Release pages','channel-idle':'Reuse records','channel-next':'Grouping + reuse','channel-pool':'Decoder reuse','channel-busy':'Grouping + inherit','channel-reset':'Reset buffers','channel-keys':'Keep records','channel-brief':'Small decoder pool','channel-lend':'One helper + reuse','channel-pages':'Three helpers + reuse','channel-log':'Shared pair log','channel-punch':'Discard pair log'};
+ for(const [key,title] of [['expanded','Expanded 18'],['other','Other 14']]){
+   if(studies.some(t=>t.panel===key))selector.add(new Option(title,key));
+ }
+ function paint(){
+   const rows=studies.filter(t=>t.panel===selector.value);
+   const top=Math.max(2.5,...rows.flatMap(t=>t.totals.map(([z,d])=>d/z)));
+   const y=v=>51-48*v/top;
+   const cell=(value,name,cls='')=>'<div><strong class="'+cls+'">'+value+'</strong><small>'+name+'</small></div>';
+   const metric=(value,name)=>cell(ratio(value),name,value>=2?'atGoal':'shortfall');
+   $('liveRows').innerHTML=rows.map(t=>{
+     const title=label[t.reader]||t.reader, size=t.totals.length, width=size*10;
+     const bars=t.totals.map(([z,d],i)=>{
+       const speed=d/z, side=(i<size/2?'A':'B')+(1+i%(size/2));
+       return '<rect x="'+(10*i+1)+'" y="'+y(speed)+'" width="8" height="'+(51-y(speed))+'" fill="'+(speed>=2?'var(--green)':'#92a6a7')+'"><title>'+side+' · '+ratio(speed)+' · '+fmt(z/1000)+' vs '+fmt(d/1000)+' ms</title></rect>';
+     }).join('');
+     const plot='<div><svg role="img" aria-label="'+t.hits+' of '+size+' passes reached 2×" viewBox="0 0 '+width+' 52" preserveAspectRatio="none">'+bars+
+       '<path d="M0 '+y(2)+'h'+width+'" stroke="var(--ink)" stroke-dasharray="3 3"/><path d="M'+(width/2)+' 0V52" stroke="var(--ink)"/></svg></div>';
+     return '<div class="openTrial" data-live="'+esc(t.tag)+'">'+cell(link(t.source,title),esc(t.reader))+metric(t.median,'Median pass')+
+       metric(t.summed,'Summed time')+cell(t.hits+' / '+size,'Passes at 2×')+
+       cell(t.rss.map(v=>(v/1024).toFixed(v<1024?2:0)).join(' / '),'MiB · Zero / Duck')+plot+'</div>';
+   }).join('');
+   $('liveTotals').textContent=rows.map(t=>(label[t.reader]||t.reader)+' summed to '+fmt(t.zero/1000)+' ms against '+fmt(t.duck/1000)+' ms for DuckDB.').join(' ');
+ }
+ selector.onchange=paint;
+ $('connections').hidden=false;
+ $('mixed').insertAdjacentHTML('beforeend','<a href="#connections">Both engines open ↓</a>');
+ paint();
+}
+showOpenTrials(data.connected);
+if(data.fileChecks?.length){
+ const names={'table':'v47 CLI','direct-index-next':'Opt-in CLI','channel-idle':'Session'};
+ const cell=x=>'<td class="'+(x>=2?'hit':'')+'">'+esc(ratio(x))+'</td>';
+ $('fileChecks').innerHTML=data.fileChecks.map(({name,shards,entries})=>{
+   const title=(name==='adjacent'?'Adjacent':'Spaced')+' · '+shards.join(', ');
+   const rows=entries.map(r=>'<tr><td>'+link(r.source,names[r.reader])+'</td>'+cell(r.s)+cell(r.r)+'<td>'+r.hit+'/'+r.n+'</td></tr>').join('');
+   return '<div><h3>'+esc(title)+'</h3><div class="tablewrap"><table aria-label="'+esc(title)+'">'+
+     '<thead><tr><th>Reader</th><th>Summed</th><th>Median pass</th><th>At 2×</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ }).join('');
+ $('validation').hidden=false;
+}
+function renderNote(n,spot){
+ const meta='<span class="tag '+esc(n.kind)+'">'+esc(n.kind)+'</span>', stamp='<time class="tiny" datetime="'+esc(n.time)+'">'+time(n.time)+'</time>';
+ const copy='<div><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p></div>';
+ const proof=n.source?'<span class="proof">'+link(n.source,'Evidence')+'</span>':'';
+ return spot?'<div class="inline">'+meta+stamp+'</div>'+copy+proof:'<article class="entry">'+stamp+meta+copy+proof+'</article>';
+}
+$('latest').innerHTML=renderNote(data.notes[0],true);
+$('trials').innerHTML='<div class="eyebrow">Latest grouped trials <a href="#progress" id="inspect">Chart ↑</a></div>'+
+ extra.map(k=>{const t=data.trials.slice().reverse().find(run=>run.cases[k]), r=t.cases[k].r;
+ return '<div class="trialRow"><span>'+esc(data.labels[k])+'</span>'+link(t.source,t.n+' pairs')+'<b class="'+status(r)+'">'+ratio(r)+'</b></div>';}).join('')+
+ '<p class="note">Latest run for each report on 100 shards. The headline scores use complete panels only.</p>';
+let show=6, oldestFirst=false;
+[...new Set(data.notes.map(n=>n.kind))].sort().forEach(k=>$('type').add(new Option(k,k)));
+function log(){
+ const list=data.notes.filter(n=>!$('type').selectedIndex||n.kind===$('type').value);
+ if(oldestFirst)list.reverse();
+ $('oldest').textContent=oldestFirst?'Newest first ↓':'From the beginning ↑';
+ $('entries').innerHTML=list.slice(0,show).map(n=>renderNote(n,false)).join('');
+ $('more').hidden=show>=list.length;
+ $('more').textContent='Show '+(list.length-show)+(oldestFirst?' newer':' older')+' updates ↓';
+}
+$('type').onchange=()=>{show=6;log()};$('more').onclick=()=>{show=Infinity;log()};log();
+$('oldest').onclick=()=>{oldestFirst=!oldestFirst;show=6;log()};
+
+const replays={'archive-taxi':'NYC taxi',users8:'Q5 · Users',phrases8:'Q6 · Phrases',top8:'Q13 · Ranking'};
+const replayKeys=Object.keys(replays).filter(k=>data.history.some(r=>r.cases[k]));
+const allKeys=['users100','phrases100','top100'];
+const checkpoints=data.history.filter(r=>allKeys.every(k=>r.cases[k]));
+Object.assign(replays,{users100:replays.users8,phrases100:replays.phrases8,top100:replays.top8});
+const groupedKeys=n=>['Q9','Q11','Q14','Q15'].map(q=>'report-'+q+'-'+n);
+const projectedKeys=['URL','Title','MobilePhoneModel'];
+function timeline(keys){
+ const first=data.history.findIndex(run=>keys.some(k=>run.cases[k]));
+ if(first===-1)return [];
+ return data.history.filter((run,i)=>keys.some(k=>run.cases[k])||(run.name==='v6'&&i>first));
+}
+function inputSize(k){
+ const labels={'archive-taxi':'12 files',taxi:'12 files',regions:'projection',lineitem:'SF10'};
+ return labels[k]|| (projectedKeys.includes(k)?'8 projected shards':replayKeys.includes(k)||groupedKeys(8).includes(k)?'8 shards':'100 shards');
+}
+const addedHistory=[
+ ['groups8','Groups · 8 shards',groupedKeys(8),'Distinct users by region, model and phrase from v20. Engine and phrase counts from v27.'],
+ ['groups100','Groups · 100 shards',groupedKeys(100),'Selected full-input checkpoints. Q9, Q11 and Q14 start at v20. Q15 starts at v27.'],
+ ['rankings100','Filters · 100 shards',['original37','original38'],'URL and Title rankings with five filters from v29, when chained predicates first became available.'],
+ ['measures','Filtered aggregates',['taxi','regions','lineitem'],'Row count, sum, defined count, minimum, maximum and the exact average as a fraction. Each line starts at its first measured build.'],
+ ['advertising','Q2 & Q8 · 100 shards',['adcount','adgroups'],'Count rows with a nonzero advertising engine and group them by engine.'],
+ ['search','Q21 · URL search',['google100'],'Count URLs containing “google” across all 100 original shards. The chart uses selected versions starting at v18.'],
+ ['projected','Nonempty strings',projectedKeys,'Count nonempty values on eight projected Snappy files per build.']
+];
+for(const n of [8,100])groupedKeys(n).forEach((k,i)=>replays[k]=['Q9 · Region','Q11 · Model','Q14 · Phrase','Q15 · Engine + phrase'][i]);
+Object.assign(replays,{original37:'Q37 · URL',original38:'Q38 · Title',
+ taxi:'NYC taxi · extended',regions:'Regions',lineitem:'Lineitem',adcount:'Q2 · Count',
+ adgroups:'Q8 · Groups',URL:'URL',Title:'Title',MobilePhoneModel:'Model',google100:'Q21 · Contains'});
+const archiveViews=new Map(), pairKeys=[...replayKeys,...(checkpoints.length>1?allKeys:[])];
+const views=[
+ ['history','Full history · v1 to '+data.history.at(-1).name,replayKeys],
+ ['elapsed','ZeroLang time · v1 to '+data.history.at(-1).name,replayKeys],
+ ['compare','Both engines · time (ms)',[]],
+ ['panels','Both panels · geometric',['coreMean','expandedMean']],
+ ['sameRun','Same run · summed time',['shared','added','all']],
+ ['sweeps','Complete passes',['all','shared','added']],
+ ['core','Core · overview',['g','s']],
+ ['broad','Expanded · overview',['g','s']],
+ ['release-groups','Expanded · grouping',extra],
+ ['keys','Distinct & rank',['users100','phrases100','top100']],
+ ['urls','Search & grouping',['original37','original38','google100']],
+ ['aggs','Filtered aggregates',['taxi','regions','lineitem']],
+ ['reports','Grouped trials',extra],
+ ['key-trials','Phrase & URL trials',['phrases100','top100','google100']],
+ ['rank-trials','Filtered ranking trials',['original37','original38']]
+];
+if(checkpoints.length>1)views.splice(2,0,
+ ['fullSpeed','100 shards · speedup',allKeys],['fullTime','100 shards · time (ms)',allKeys]);
+for(const [id,title,keys,note] of addedHistory){
+ const runs=timeline(keys);
+ if(runs.length<2||!keys.every(k=>runs.some(run=>run.cases[k])))continue;
+ pairKeys.push(...keys);
+ for(const [suffix,unit] of [['Speed','speedup'],['Time','ms']]){
+   archiveViews.set(id+suffix,{runs,note,elapsed:suffix==='Time'});
+   views.splice(views.findIndex(([key])=>key==='compare'),0,[id+suffix,title+' · '+unit,keys]);
+ }
+}
+const mode=$('mode'), individual=document.createElement('optgroup');
+const compareQuery=$('compareQuery'), querySource=$('querySource');
+for(const k of pairKeys){
+ compareQuery.add(new Option(replays[k]+' · '+inputSize(k),k));
+}
+const archived=document.createElement('optgroup'),scores=document.createElement('optgroup');
+archived.label='Replayed builds';scores.label='Release scores and trials';
+let section=archived;
+for(const [id,label] of views){
+ if(id==='panels')section=scores;
+ section.appendChild(new Option(label,id));
+}
+mode.append(archived,scores);
+individual.label='Individual queries';
+queryKeys.forEach(k=>individual.appendChild(new Option(data.labels[k],k)));
+mode.append(individual);
+let hidden=new Set(), highlight=0;
+const selection=new Map();
+const passLine=$('passLine');
+const passLabels=()=>mixed.labels||data.labels;
+passLine.onchange=()=>select('sweeps');
+function controls(){
+ const v=mode.value, single=queryKeys.includes(v)&&pairKeys.includes(v);
+ querySource.hidden=!single;
+ if(v==='sweeps'){
+   if(passLine.value){
+     const k=passLine.value,runs=mixed.runs.map(run=>({...run,cases:run.details.cases}));
+     return {runs,series:[{id:k,name:passLabels()[k],color:paints[0],values:runs.map(r=>r.cases[k].r)}]};
+   }
+   const runs=mixed.runs;
+   if(mixed.alternate)return {runs,series:[{id:'all',name:'Other 14',color:paints[0],values:runs.map(r=>r.cases.all.r)}]};
+   const series=['all','shared','added'].map((id,i)=>({id,name:['All 18','Original 14','Added 4'][i],
+     color:paints[i],values:runs.map(r=>r.cases[id].r)}));
+   return {series,runs};
+ }
+ if(v==='sameRun'){
+   const runs=data.expanded;
+   const series=['shared','added','all'].map((id,i)=>({id,name:['Original 14','Added 4','All 18'][i],
+     color:paints[i],values:runs.map(r=>(id==='all'?r:r[id]).s)}));
+   return {series,runs};
+ }
+ if(v==='compare'||(single&&querySource.value==='times')){
+   const pair=single?v:compareQuery.value;
+   const runs=timeline([pair]);
+   const series=['z','d'].map((id,i)=>({id,name:i?'DuckDB':'ZeroLang',color:paints[i],
+     values:runs.map(run=>run.cases[pair]?.[id]),
+     bounds:runs.map(run=>run.cases[pair]?.spread[id])}));
+   return {series,runs,history:true,elapsed:true,pair};
+ }
+ const archive=single&&querySource.value==='speed'?{
+   runs:timeline([v]),
+   note:'Matched replays · '+inputSize(v)+'. Select release panels for the original campaign results.'
+ }:archiveViews.get(v);
+ const full=v==='fullSpeed'||v==='fullTime', elapsed=v==='elapsed'||v==='fullTime'||!!archive?.elapsed, grouped=v==='reports'||v.endsWith('-trials'), overview=['core','broad'].includes(v), history=v==='history'||elapsed||full||!!archive, panels=v==='panels';
+ const broad=v==='broad'||v==='release-groups'||extra.includes(v)||(queryKeys.includes(v)&&panel!=='fixed');
+ const keys=(views.find(i=>i[0]===v)||[null,null,[v]])[2];
+ const runs=archive?archive.runs:full?checkpoints:history?data.history:panels?data.history.filter(r=>[...data.fixed,...data.expanded].some(p=>p.name===r.name)):grouped?data.trials.filter(run=>keys.some(k=>run.cases[k])):broad?data.expanded:data.fixed;
+ const suites={coreMean:data.fixed,expandedMean:data.expanded};
+ const series=keys.map((k,i)=>({id:k, name:history&&!single?replays[k]:k==='coreMean'?'Core 14':k==='expandedMean'?'Expanded 18':k==='g'?'Geometric mean':k==='s'?'Summed time':data.labels[k],
+    color:paints[(full||v==='keys')?i+1:i], values:runs.map(run=>panels?suites[k].find(p=>p.name===run.name)?.g:overview?run[k]:elapsed?run.cases[k]?.z:run.cases[k]?.r)}));
+ return {series,runs,overview,grouped,history,panels,elapsed,full,archive};
+}
+function chart(){
+ const {series,runs,overview,grouped,history,panels,elapsed,full,pair,archive}=controls(), shown=series.filter(s=>!hidden.has(s.id));
+ const selectionKey=runs.map(run=>run.name).join(',');
+ compareQuery.hidden=mode.value!=='compare';
+ $('campaign').hidden=mode.value!=='sweeps';
+ passLine.hidden=mode.value!=='sweeps';
+ let chosen=selection.get(selectionKey)??runs.length-1;
+ const reading=v=>elapsed?fmt(v)+' ms':ratio(v);
+ $('replay').hidden=!history;
+ $('resetTrend').hidden=mode.value==='history';
+ $('axis').hidden=!history;
+ const dated=history&&$('axis').value==='date';
+ $('chartTitle').textContent=pair?'Time by engine (ms)':elapsed?'ZeroLang time (ms)':history&&!dated?'Speedup by version':'Speedup over time';
+ if(mode.value==='sweeps')$('chartTitle').textContent='Speedup by pass';
+ $('legend').innerHTML=series.map(s=>'<button data-id="'+s.id+'" aria-pressed="'+(!hidden.has(s.id))+'"><i style="border-color:'+s.color+';background:'+s.color+'"></i>'+esc(s.name)+'</button>').join('');
+ all('#legend button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;
+  if(hidden.has(id))hidden.delete(id);else if(shown.length>1)hidden.add(id);else hidden.clear();
+  chart();all('#legend button').find(el=>el.dataset.id===id)?.focus({preventScroll:true});});
+ const plot=$('plot'), w=plot.clientWidth,h=plot.clientHeight,l=w<440?32:39,r=w-24,t=history?31:15,b=h-31;
+ const values=shown.flatMap(s=>pair?s.bounds.flat():s.values).filter(Number.isFinite);
+ const peak=Math.max(2.15,...values);
+ const step=peak<=3.5?.5:peak<=7?1:peak<=14?2:5*Math.ceil(peak/35), max=Math.ceil(peak*1.05/step)*step;
+ const low=elapsed?Math.floor(Math.log2(Math.min(...values)*.95)):0;
+ const high=elapsed?Math.max(low+2,Math.ceil(Math.log2(Math.max(...values)*1.05))):max;
+ const dates=history?runs.map(run=>Date.parse(run.time)):[];
+ const atDate=ms=>l+(ms-dates[0])*(r-l)/(dates.at(-1)-dates[0]);
+ const x=i=>runs.length===1?(r+l)/2:dated?atDate(dates[i]):l+i*(r-l)/(runs.length-1);
+ const y=a=>b-(b-t)*(elapsed?(Math.log2(a)-low)/(high-low):a/max);
+ const path=(coords,color,width,other='')=>'<path fill="none" stroke="'+color+'" stroke-width="'+width+'" d="'+coords+'" '+other+'/>';
+ const line=(a,c,i,j,clr,size,other='')=>path('M'+a+','+c+'L'+i+','+j,clr,size,other);
+ const label=(a,c,str,anchor='end',style='')=>'<text x="'+a+'" y="'+c+'" text-anchor="'+anchor+'" style="'+style+'">'+esc(str)+'</text>';
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+(elapsed?'Median time in milliseconds, lower is faster':'Speedup relative to DuckDB')+'">';
+ if(history){
+   const day=run=>new Date(run.time).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+   let dayRight=-Infinity;
+   runs.forEach((run,i)=>{
+     if(i&&day(run)===day(runs[i-1]))return;
+     const where=i?(dated?atDate(new Date(dates[i]).setHours(0,0,0,0)):(x(i-1)+x(i))/2):l;
+     if(i)svg+=line(where,5,where,b,'#cbd5cb',1,'stroke-dasharray="3 3"');
+     const start=Math.min(where+4,w-52);
+     if(start>dayRight){svg+=label(start,14,day(run),'start','font-size:11px;font-weight:600');dayRight=start+50}
+   });
+ }
+ const ticks=new Set(elapsed?[]:[1,2]);
+ for(let j=low;j<=high;j+=elapsed?1:step)ticks.add(elapsed?2**j:j);
+ if(!elapsed&&y(1)-y(2)<16)ticks.delete(1);
+ if(!elapsed&&y(0)-y(2)<16)ticks.delete(0);
+ for(const n of ticks){
+   const target=!elapsed&&n===2;
+   svg+=line(l,y(n),r,y(n),target?'#ae562e':!elapsed&&n===1?'#839a98':'#e2e6de',target?1.25:1,target?'stroke-dasharray="5 4"':'');
+   svg+=label(l-7,y(n)+4,n+(elapsed?'':'×'),'end',target?'fill:#a74015;font-weight:600':'');
+ }
+ if(!elapsed&&w>440&&mode.value!=='sweeps')svg+=label(l+3,y(2)-6,'TARGET','start','fill:#a74015;font-size:10px;letter-spacing:.07em');
+ const names=runs.map(run=>grouped&&!/^v\d+$/.test(run.name)?'T'+data.trials.indexOf(run):run.name);
+ if(mode.value==='sweeps')runs.forEach((run,i)=>{
+   if(i&&run.file!==runs[i-1].file)svg+=line(x(i-.5),t,x(i-.5),b,'#a3aea8',1.1,'stroke-dasharray="3 3"');
+ });
+ if(dated){
+   const hour=3600000, span=(dates.at(-1)-dates[0])/hour;
+   const stride=[1,2,3,4,6,8,12,24,48,96].find(n=>n*(r-l)/span>=54)||168;
+   const tick=new Date(dates[0]);tick.setHours(Math.ceil((tick.getHours()+tick.getMinutes()/60)/stride)*stride,0,0,0);
+   for(let ms=+tick;ms<=dates.at(-1);ms+=stride*hour){
+     const d=new Date(ms);
+     const name=stride<24?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+     svg+=line(atDate(ms),b,atDate(ms),b+5,'#839a98',1)+label(atDate(ms),b+21,name,'middle');
+   }
+ }else{
+   const spacing=Math.max(1,Math.ceil(37*(runs.length-1)/(r-l)));
+   runs.forEach((run,i)=>{if(i===runs.length-1||(i%spacing===0&&i<=runs.length-1-spacing))
+      svg+=label(x(i),b+21,names[i],'middle');});
+ }
+ if(pair){
+   // Each connecting band requires two real observations. Keep v6 blank.
+   for(const s of shown)s.bounds.forEach((bounds,i)=>{
+     const prev=s.bounds[i-1];
+     if(!prev||!bounds)return;
+     const area='M'+x(i-1)+','+y(prev[0])+'L'+x(i)+','+y(bounds[0])+
+       'L'+x(i)+','+y(bounds[1])+'L'+x(i-1)+','+y(prev[1])+'Z';
+     svg+='<path class="spread" d="'+area+'" fill="'+s.color+'" opacity=".13"/>';
+   });
+ }
+ for(const s of shown){
+   let last=-1;
+   s.values.forEach((v,i)=>{
+    if(!Number.isFinite(v))return;
+    if(mode.value==='sweeps'&&i&&runs[i-1].file!==runs[i].file)last=-1;
+    if(last>=0&&!(history&&runs.slice(last+1,i).some(run=>run.name==='v6')))svg+=line(x(last),y(s.values[last]),x(i),y(v),s.color,2.5,i===last+1?'':'stroke-dasharray="3 4" opacity=".72"');
+    last=i;
+   });
+   s.values.forEach((v,i)=>{if(Number.isFinite(v)){
+     svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===last?4.6:history&&w<440?2.3:3.3)+'" fill="'+s.color+'" stroke="#fffefa" stroke-width="'+(history&&w<440 ? .8 : 1.6)+'"/>';
+     if(runs.length===1)svg+=label(x(i)+12,y(v)+4,ratio(v),'start','fill:'+s.color+';font-weight:600');
+   }});
+ }
+ if(history)svg+='<path id="picked" stroke="#637c73" stroke-width="1.2" fill="none"/>';
+ svg+='<path id="guideline" stroke="#567a79" stroke-dasharray="3 3" fill="none"/>';
+ runs.forEach((run,i)=>{const left=i?(x(i-1)+x(i))/2:l-10, right=i<runs.length-1?(x(i+1)+x(i))/2:r+10;
+   svg+='<rect class="hit" data-num="'+i+'" x="'+left+'" y="0" width="'+(right-left)+'" height="'+h+'"/>';});
+ plot.innerHTML=svg+'</svg><div class="tip" hidden role="status" id="tip"></div>';
+ const tip=$('tip'),guide=$('guideline');highlight=history?chosen:runs.length-1;
+ function pick(i){
+   chosen=highlight=Math.max(0,Math.min(runs.length-1,i));
+   selection.set(selectionKey,chosen);
+   const run=runs[chosen], slider=$('version');
+   slider.max=runs.length;slider.value=chosen+1;
+   slider.setAttribute('aria-valuetext',run.name+' · '+run.label);
+   $('earlier').disabled=chosen===0;$('later').disabled=chosen===runs.length-1;
+   $('edition').textContent=run.name;
+   $('picked').setAttribute('d','M'+x(chosen)+','+t+'V'+b);
+   const observed=run.cases[pair];
+   const rows=pair?(observed?['<p class="times">'+shown.map(s=>{
+      const [lo,hi]=observed.spread[s.id];
+      return '<span class="engineTime"><b style="color:'+s.color+'">'+s.name+' · '+reading(observed[s.id])+'</b><br>Middle 50% · '+fmt(lo)+'–'+fmt(hi)+' ms</span>';
+   }).join('')+'</p><p class="times">'+ratio(observed.r)+' paired · '+observed.w+'/'+observed.n+' ZeroLang wins · '+
+     observed.files.map((f,j)=>link(f,j?'Reverse':'Forward')).join(' &nbsp; ')+'</p>']:[]):shown.flatMap(s=>{
+     const c=run.cases[s.id];
+     if(!c)return [];
+     const first=runs.find(r=>r.cases[s.id]);
+     const summary=elapsed?fmt(c.z)+' ms':ratio(c.r);
+     const comparison=elapsed?(first===run?'First replay':ratio(first.cases[s.id].z/c.z)+' vs '+first.name):fmt(c.z)+' vs '+fmt(c.d)+' ms';
+     return ['<p class="times"><b style="color:'+s.color+'">'+esc(s.name)+' · '+summary+'</b> &nbsp; '+comparison+' · '+c.n+' pairs · '+c.files.map((f,j)=>link(f,j?'Reverse':'Forward')).join(' &nbsp; ')+'</p>'];
+   });
+   $('buildInfo').innerHTML='<div class="panelline"><span class="stamp">'+esc(time(run.time))+' · '+(run.name==='v6'?'Excluded':['v1','v2'].includes(run.name)?'1 worker':'Up to 8 workers')+'</span>'+link(run.source,'Original record')+'</div><h3>'+run.name+' · '+esc(run.label)+'</h3><p>'+esc(run.body)+'</p>'+
+     (rows.join('')||'<p>No replay for this selection.</p>');
+ }
+ if(history){
+   pick(chosen);
+   $('earlier').onclick=()=>pick(chosen-1);$('later').onclick=()=>pick(chosen+1);
+   $('version').oninput=e=>pick(+e.target.value-1);
+ }
+ function details(i){
+   highlight=i;const run=runs[i];
+   tip.innerHTML='<strong>'+esc(names[i]+' · '+run.label)+'</strong>'+shown.map(s=>{
+     const value=s.values[i];const c=mode.value==='sameRun'?(s.id==='all'?run:run[s.id]):run.cases[s.id];
+     if((history||panels)&&!Number.isFinite(value))return '';
+     return '<div>'+esc(s.name)+'<b>'+(Number.isFinite(value)?reading(value):'—')+'</b></div>'+
+       (c&&shown.length===1?'<small>'+fmt(c.z)+' ms vs '+fmt(c.d)+' ms for DuckDB</small>':'');
+   }).join('')+'<small>'+(mode.value==='sweeps'?'One complete pass per engine':pair&&run.cases[pair]?ratio(run.cases[pair].r)+' · '+run.cases[pair].n+' paired runs':history?(run.name==='v6'?'Excluded · memory layout':shown.some(s=>run.cases[s.id])?'Select for times and sources':'No replay at this version'):panels?'Complete panels only':run.n+' measured pairs per query')+'</small>';
+   tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x(i)+(x(i)>w/2?-tip.offsetWidth-13:13)))+'px';
+   guide.setAttribute('d','M'+x(i)+','+t+'V'+b);
+ }
+ const hide=()=>{tip.hidden=true;guide.removeAttribute('d');};
+ function inspect(i){
+   details(i);
+   if(history)pick(i);
+   if(mode.value==='sweeps'){
+     passQuery.value=runs[i].name;
+     panel='sweeps';filter='all';renderTable();rememberTrend();
+     $('passJump').textContent='Inspect pass '+runs[i].name+' ↓';
+   }
+ }
+ all('.hit').forEach(node=>{node.onpointerenter=()=>details(+node.dataset.num);node.onclick=()=>inspect(+node.dataset.num)});
+ plot.onpointerleave=hide;plot.onblur=hide;
+ plot.onkeydown=e=>{
+   if(e.key==='Escape')hide();
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();details(Math.max(0,Math.min(runs.length-1,highlight+(e.key==='ArrowLeft'?-1:1))));if(history)pick(highlight)}
+   if(e.key==='Enter'){e.preventDefault();inspect(highlight)}
+ };
+ plot.setAttribute('aria-label',shown.map(s=>s.name+'. '+s.values.map((a,i)=>Number.isFinite(a)?names[i]+' '+reading(a):'').filter(Boolean).join(', ')).join('. ')+'. Use arrow keys for details.');
+ const a=runs[0],z=runs.at(-1);
+ if(mode.value==='sweeps'){
+   const detail=mixed.alternate?'Different questions on the last eight ClickBench shards. ':mixed===data.pressure?'This separate run collected CPU and memory counters around each call. ':'';
+   const direction=mixed.directions?'A and B are the first study, C and D the second. A and C run forward ('+ratio(mixed.directions[0].s)+' summed), B and D in reverse ('+ratio(mixed.directions[1].s)+' summed). ':'A runs the queries forward. B reverses them. ';
+   const k=passLine.value;
+   const full=mixed.alternate?'the other 14':'all 18';
+   const title=k?ratio(mixed.details.cases[k].r)+' median for '+esc(passLabels()[k]):ratio(mixed.r)+' median for '+full;
+   const context=k?'Each point compares one query. '+(mixed.directions?'The summed figures cover '+full+'. ':''):mixed.alternate?'Choose a query to see its trend. ':'Isolate a line to see the two totals. ';
+   const jump=passQuery.value==='all'?'Inspect the queries ↓':'Inspect pass '+passQuery.value+' ↓';
+   $('footnote').innerHTML='<b>'+esc(trialName(mixed))+' · '+title+'.</b> '+detail+direction+'Engines alternate who goes first. '+context+'Select a point to update the table. <a id="passJump" href="#queries">'+jump+'</a> · '+link(mixed.source,'Pass report');
+   $('passJump').onclick=()=>{panel='sweeps';filter='all';renderTable();rememberTrend();};
+   return;
+ }
+ if(pair){
+   $('footnote').innerHTML='<b>'+a.name+' → '+z.name+' · Lower is faster.</b> Each step doubles the time. Lines show median times for both engines. Shading covers the middle 50% of runs.'+
+     (dated?' Dates show when each build was saved.':'')+(runs.some(r=>r.name==='v6')?' The v6 gap marks a failed build.':'');
+   return;
+ }
+ const scaleNote='<b>'+runs.filter(r=>r.name!=='v6').length+' checkpoints · '+a.name+' → '+z.name+'.</b> '+(archive?.note||'All 100 original ClickBench shards for Q5, Q6 and Q13. The full history chart uses eight shards and includes every eligible build.')+' '+(elapsed?'Lower is faster. Each horizontal grid step doubles the time.':'Higher is faster. The dashed line marks 2×.')+(runs.some(r=>r.name==='v6')?' v6 failed validation.':'');
+ $('footnote').innerHTML=(dated?'<b>Local save times.</b> Replays were measured later. Use the arrows to step through closely spaced builds. ':'')+(full||archive?scaleNote:elapsed?'<b>Lower is faster.</b> Each horizontal grid step doubles the time. Compare median times with each query’s first replay. Taxi starts at v1 and the eight-shard ClickBench runs start at v20. The gap at v6 marks a failed build.':
+ history?'<b>v1 → '+z.name+' · Matched replays.</b> Twelve taxi files from v1.'+(replayKeys.length>1?' Eight ClickBench shards from v20.':'')+' v3 added parallelism. v6 failed validation. Select a version for timings and the original record.':
+ mode.value==='sameRun'?'<b>One campaign per version.</b> Each point uses that version’s 18-query run. The added four are Q9, Q11, Q14 and Q15. Isolate a line for the two totals in milliseconds. The headline Core 14 was timed separately.':
+ panels?'<b>Complete panels only.</b> The 14-query comparison starts at v32. Four more reports joined at v43. Each line shows the geometric mean for its own fixed set.':
+ grouped?'<b>Selected experiments.</b> T marks a trial, v a full release run. Dashed segments span missing runs. Select a point for build details.':
+ runs.length===1?'<b>First complete run.</b> Further runs will extend this chart.':
+ '<b>'+(runs===data.expanded?'Expanded 18':'Core 14')+' · '+a.name+' → '+z.name+'.</b> '+(shown.length===1?ratio(shown[0].values[0])+' → '+ratio(shown[0].values.at(-1))+'. ':'')+'Above 1× favors ZeroLang. The dashed line marks 2×. Select a point to inspect a run.');
+}
+// Keep the chart choice on refresh without changing the file URL or
+// saving data outside this tab. Always start the slider at the last build.
+function rememberTrend(){
+ try {
+   const trend={mode:mode.value,axis:$('axis').value,panel,campaign:$('campaign').value,pass:$('passQuery').value,query:compareQuery.value,source:querySource.value,study:$('matchedStudy').value,reader:$('matchedReader').value};
+   trend.pool=$('poolView').value;
+   trend.line=passLine.value;
+   window.history.replaceState({...window.history.state,zeroTrend:trend},'');
+ } catch {} // A sandboxed file viewer may block history updates.
+}
+function select(id){mode.value=id;hidden.clear();chart();rememberTrend();}
+mode.onchange=()=>select(mode.value);
+compareQuery.onchange=()=>select('compare');
+querySource.onchange=()=>select(mode.value);
+$('axis').onchange=()=>{chart();rememberTrend();};
+$('resetTrend').onclick=()=>{select('history');mode.focus({preventScroll:true});};
+$('inspect').onclick=()=>select('reports');
+for(const [id,view] of [['sameRun','sameRun'],['showMixed','sweeps'],['showPressure','sweeps']]){
+ $(id).onclick=()=>{
+   if(view==='sweeps'){passLine.value='';setCampaign(id==='showPressure'?'pressure':'sweeps');renderTable();}
+   select(view);$('progress').scrollIntoView({block:'center'});mode.focus({preventScroll:true});
+ };
+}
+let frame=0;window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(chart)});
+let panel='expanded', filter='all', order='r', direction=1;
+const matchedStudy=$('matchedStudy'),matchedReader=$('matchedReader');
+const studyFor=()=>data.matched.find(item=>item.tag===matchedStudy.value)||data.matched[0];
+function trialName(item){
+ const display={'control-copy':'Identical copy','channel-fresh':'Fresh session','direct-index':'Offsets + smaller index',
+   'direct-index-next':'Offsets, index + prefetch','direct-index-quiet':'Prefetch disabled',
+   'direct-lend':'Grouping + one helper','direct-pages':'Grouping + up to three helpers',
+   'counter-two':'Two counter slots','neighbor-all':'Adjacent key reuse','publish-sign':'First credit + presence bit',
+   'fused-sign':'Combined + presence bit','fused-once':'Combined + first credit','lanes-pair':'Two hash accumulators'};
+ return display[item.reader]||item.reader;
+}
+const studyTime=item=>item.started.slice(5,10)+' · '+item.started.slice(11,16)+' UTC';
+for(const item of data.matched){
+ const repeat=data.matched.filter(other=>other.reader===item.reader&&other.alternate===item.alternate).length>1;
+ const detail=repeat?' · '+studyTime(item):'';
+ matchedStudy.add(new Option((item.alternate?'Other 14':'Expanded 18')+' · '+trialName(item)+detail,item.tag));
+}
+function setReader(id='baseline'){
+ matchedReader.replaceChildren(new Option('Query times · v47','baseline'),new Option('Query times · '+trialName(studyFor()),'trial'));
+ matchedReader.value=id==='trial'?'trial':'baseline';
+}
+setReader();
+matchedStudy.onchange=()=>{setReader(studyFor().reader==='control-copy'?'baseline':'trial');renderTable();rememberTrend();};
+matchedReader.onchange=()=>{renderTable();rememberTrend();};
+const initialCheck=data.matched[0].baseline;
+$('moreChecks').innerHTML='<b>First control on the other 14</b><span>'+ratio(initialCheck.s)+' summed · '+initialCheck.hit+'/'+initialCheck.actual.length+' passes at 2×</span><button id="inspectChecks">Compare both copies ↘</button>';
+function inspectStudy(item){
+ matchedStudy.value=item.tag;setReader(item.reader==='control-copy'?'baseline':'trial');panel='matched';filter='all';renderTable();rememberTrend();
+ $('queries').scrollIntoView({block:'start'});matchedStudy.focus({preventScroll:true});
+}
+$('inspectChecks').onclick=()=>inspectStudy(data.matched[0]);
+const repeatSet=$('repeatSet'),repeatMetric=$('repeatMetric');
+const poolView=$('poolView');
+for(const reader of Object.keys(data.repeated)){
+ poolView.add(new Option('Trial vs v47 · '+trialName({reader}),reader));
+}
+poolView.add(new Option('Standalone · one reader at a time','standalone'));
+poolView.value='';
+poolView.onchange=()=>{poolSummary();repeatChart();rememberTrend();};
+function showOutlook(){
+ const {expanded,other}=data.pooled;
+ const release=latest('expanded');
+ if(!expanded||!other)return;
+ const highlight=x=>'<strong class="'+(x>=2?'met':'pending')+'">'+esc(ratio(x))+'</strong>';
+ const label=(a,b)=>highlight(a.r)+' on the 18 and '+highlight(b.r)+' on the other 14';
+ const individual='<b>Installed '+esc(release.name)+'</b> reaches '+highlight(release.s)+' summed across 18 queries timed individually.';
+ const sequence=' Back to back, the median is '+label(expanded,other)+'.';
+ const decision=data.fileChecks?.length?'<b>Local study complete. The 2× result depends on the workload.</b> <a href="#validation">Final checks ↓</a><br>':'';
+ $('outlook').innerHTML='<p>'+decision+individual+sequence+'</p>';
+ // Follow the reader under independent evaluation. Never pick the highest score.
+ const reader=data.standalone.soloTrial.reader,paired=data.repeated[reader];
+ if(!paired)return;
+ const a=paired.expanded.trial,b=paired.other.trial;
+ const missing=[a,b].filter(row=>row.r<2);
+ const gap=missing.length===1?' The '+(a.r<2?'18':'other 14')+' still need '+
+   (missing[0].need<.0005?'&lt;0.1':(100*missing[0].need).toFixed(1))+'% less runtime to reach 2×.':'';
+ $('outlook').insertAdjacentHTML('beforeend','<p class="trial"><b>Experimental reader</b> · '+label(a,b)+' in matched back-to-back tests.'+gap+'</p>'+
+  '<button id="inspectTrial">Compare matched runs ↓</button>');
+ const held=showSessionTotals();
+ if(held)$('outlook').insertAdjacentHTML('beforeend','<p class="trial stay"><b>Two-pass sessions</b> · Reusing key storage reached '+label(...held)+' at the median. <a href="#reuse">See sessions ↓</a></p>');
+ $('inspectTrial').onclick=()=>{
+   poolView.value=reader;repeatSet.value=a.r<=b.r?'expanded':'other';repeatMetric.value='r';
+   poolView.onchange();$('scoreHelp').open=true;
+   $('poolBar').scrollIntoView({block:'start'});poolView.focus({preventScroll:true});
+ };
+}
+function showSessionTotals(){
+ const engine='channel-idle';
+ const middle=values=>{const ordered=values.slice().sort((a,b)=>a-b),n=ordered.length/2;return (ordered[n-1]+ordered[n])/2;};
+ const groups=[18,14].map(n=>Object.entries(data.requests).filter(([,s])=>s.engines.includes(engine)&&Object.keys(s.labels).length===n));
+ if(groups.some(items=>!items.length))return;
+ function analyze(items){
+   const cells=items.sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([name,s])=>Object.entries(s.passes).map(([id,p])=>{
+     const total=e=>Object.values(p[e].calls).reduce((sum,c)=>sum+c[0],p[e].stop);
+     return {name,id,open:total('duck')/total(engine),cli:total('duck')/total('v47')};
+   }));
+   const r=middle(cells.map(c=>c.open)),cli=middle(cells.map(c=>c.cli));
+   const hits=cells.filter(c=>c.open>=2).length;
+   return {r,cli,hits,cells};
+ }
+ const summaries=groups.map(analyze);
+ const area=$('sessionTotals');
+ area.hidden=false;
+ area.innerHTML='<div class="who"><b>All two-pass experiments with key storage reuse</b>'+link('session-pool48.md','Timings and sensitivity')+'</div><div class="cases">'+summaries.map(({r,cli,hits,cells},i)=>{
+   const title=i?'Other 14':'Expanded 18';
+   const strip=cells.map(c=>'<i class="'+(c.open>=2?'fast':'')+'" title="'+esc(c.name+' · '+c.id+' · '+ratio(c.open))+'"></i>').join('');
+   return '<div><h3>'+title+' · '+hits+' of '+cells.length+' passes at 2×</h3><p>Median pass <b>'+ratio(r)+'</b> with reuse and <b>'+ratio(cli)+'</b> for the CLI in the same tests.</p>'+
+     '<div class="strip" role="img" aria-label="'+title+', '+hits+' out of '+cells.length+' at 2×">'+strip+'</div></div>';
+ }).join('')+'</div><div class="tiny">One mark per pass · Green reaches 2× DuckDB · Each block is a separate 24-pass study</div>';
+ return summaries;
+}
+showOutlook();
+function poolSummary(){
+ const paired=data.repeated[poolView.value];
+ const solo=poolView.value==='standalone';
+ const metricLabels=['Geometric','Summed','Median pass','Passes at 2×','Summed gap','Median cut'];
+ const header='<div class="pool guide"><b>'+(paired||solo?'Workload · reader':'Workload')+'</b>'+metricLabels.map(title=>'<span>'+title+'</span>').join('')+'</div>';
+ function row(key,v,trial){
+   const expanded=key==='expanded';
+   const title=(expanded?'Expanded 18':v.repeat?'Other 14b':'Other 14')+(paired||solo?(trial?' · trial':' · v47'):'');
+   const gap=v.gap===0?'On target':(v.gap>0?'+':'−')+(Math.abs(v.gap)<0.05?'&lt;0.1':Math.abs(v.gap).toFixed(1))+' ms';
+   const cut=v.need===0?'Reached':(100*v.need<.05?'&lt;0.1':(v.need*100).toFixed(1))+'%';
+   const contents=[ratio(v.g),ratio(v.s),'<strong>'+ratio(v.r)+'</strong>',v.hit+'/'+v.n,gap,cut];
+   return '<div class="pool'+(trial?' trialRow':'')+'" data-pool="'+key+'"><button id="'+(expanded?'compareRuns':v.repeat?'compareRepeat':'compareOther')+(trial?'Trial':'')+'" aria-label="Compare complete passes for '+title+'">'+title+' ↘</button>'+
+     contents.map((value,i)=>'<span class="'+(i>=4?((i===4?v.gap:v.need)>0?'need':'met'):'')+'"><small>'+metricLabels[i]+'</small>'+value+'</span>').join('')+'</div>';
+ }
+ const {soloBase,soloTrial,otherBase,otherTrial,otherRepeatBase,otherRepeatTrial}=data.standalone;
+ const extra=solo&&otherRepeatTrial?[row('otherRepeat',otherRepeatBase,false),row('otherRepeat',otherRepeatTrial,true)]:[];
+ const rows=solo?[row('expanded',soloBase,false),row('expanded',soloTrial,true),
+     row('other',otherBase,false),row('other',otherTrial,true),...extra]:Object.keys(data.pooled).map(key=>paired?
+    row(key,paired[key].baseline,false)+row(key,paired[key].trial,true):row(key,data.pooled[key],false));
+ const more=otherRepeatTrial?' '+link(otherRepeatTrial.source,'Other 14b')+' repeats the same 14 queries in a separate series.':'';
+ const comment=solo?'<p class="comment">Each row combines two studies with their own DuckDB timings. The trial is '+esc(trialName(soloTrial))+'. Select a row to inspect 32 passes or read the reports for '+link(soloTrial.source,'Expanded 18')+' and '+link(otherTrial.source,'Other 14')+'.'+more+'</p>':
+   paired?'<p class="comment">Both readers ran in the same rounds against DuckDB. The trial is experimental. Run order and file caching can affect these results.</p>':'';
+ const guide='<p class="comment">A positive gap is time still to save on the summed workload. The median cut applies to whole passes.</p>';
+ $('pooled').innerHTML=header+rows.join('')+guide+comment;
+ for(const row of $('pooled').querySelectorAll('[data-pool]')){
+   row.querySelector('button').onclick=()=>{
+     if(solo){
+       panel='sweeps';filter='all';passLine.value='';
+       setCampaign((row.dataset.pool==='expanded'?'solo':row.dataset.pool)+(row.classList.contains('trialRow')?'Trial':'Base'));
+       renderTable();select('sweeps');
+       $('progress').scrollIntoView({block:'start'});mode.focus({preventScroll:true});
+       return;
+     }
+     repeatSet.value=row.dataset.pool;repeatMetric.value='r';repeatChart();
+     $('scoreHelp').open=true;
+     $('repeatRuns').scrollIntoView({block:'start'});repeatSet.focus({preventScroll:true});
+   };
+ }
+}
+poolSummary();
+repeatSet.options[0].disabled=!data.matched.some(item=>!item.alternate);
+if(repeatSet.options[0].disabled)repeatSet.value='other';
+function repeatChart(){
+ $('repeatRuns').hidden=poolView.value==='standalone';
+ if($('repeatRuns').hidden)return;
+ const metric=repeatMetric.value,other=repeatSet.value==='other';
+ const paired=data.repeated[poolView.value]?.[repeatSet.value];
+ const studies=data.matched.filter(item=>item.alternate===other&&(!paired||paired.tags.includes(item.tag)));
+ const pooled=paired?paired.baseline:data.pooled[repeatSet.value];
+ $('repeatTitle').textContent=paired?'How often did each reader reach 2×?':'How often did v47 reach 2×?';
+ const {hit:hits,n,pass_gap:gap,r:typical}=pooled;
+ const saving=100*pooled.need;
+ const readings=studies.flatMap(item=>[item.baseline[metric],item.trial[metric]]);
+ const span=Math.max(1,Math.ceil(2*Math.max(...readings.map(v=>Math.abs(v-2))))/2);
+ const pos=v=>50+50*(v-2)/span;
+ const label=v=>Number(v.toFixed(1))+'×';
+ $('repeatCount').innerHTML='<b>'+hits+' of '+n+' v47 passes met the goal</b> across '+studies.length+' three-engine '+(studies.length===1?'comparison':'comparisons')+
+   '. Median speedup was <b>'+ratio(typical)+'</b>. '+(saving>0?'Reaching 2× at that speed would take <b>'+saving.toFixed(1)+'% less time</b> with DuckDB unchanged. ':'')+
+   'The median gap was '+fmt(Math.abs(gap))+' ms '+(gap>0?'over':gap===0?'at':'under')+' the budget. '+
+   (paired?'<b>'+paired.trial.hit+' of '+n+' trial passes met the goal</b> with a median of <b>'+ratio(paired.trial.r)+'</b>. <button type="button" id="allComparisons">Show all comparisons ↗</button>':'Each comparison contributes one v47 series. '+link('distance48.md','Per-query gaps'));
+ if(paired)$('allComparisons').onclick=()=>{poolView.value='';poolView.onchange();repeatSet.focus({preventScroll:true});};
+ const axis='<span class="axis"><small>'+label(2-span)+'</small><b>2×</b><small>'+label(2+span)+'</small></span>';
+ const header='<div class="compareRow repeatHead"><span>Experiment · UTC</span><span>v47</span>'+axis+'<span>Trial</span><span>At 2× · v47 → trial</span></div>';
+ const rows=studies.map(item=>{
+   const a=item.baseline,b=item.trial,left=pos(a[metric]),right=pos(b[metric]),tone=b[metric]>=2?'above':'under';
+   const name=esc(trialName(item)),stamp=studyTime(item);
+   return '<div class="compareRow" data-study="'+esc(item.tag)+'"><span><button type="button" title="'+esc(item.reader)+'" data-compare="'+esc(item.tag)+'">'+name+' ↘</button><small>'+stamp+'</small></span>'+
+     '<span class="first"><strong>'+ratio(a[metric])+'</strong></span><span class="scale" aria-hidden="true">'+
+     '<i class="range" style="left:'+Math.min(left,right)+'%;width:'+Math.abs(left-right)+'%"></i>'+
+     '<i class="mark first" style="left:'+left+'%"></i><i class="mark '+tone+'" style="left:'+right+'%"></i></span>'+
+     '<span class="'+tone+'"><strong>'+ratio(b[metric])+'</strong></span><span>'+a.hit+'/'+a.actual.length+' → '+b.hit+'/'+b.actual.length+'</span></div>';
+ });
+ $('repeatGrid').innerHTML=header+rows.join('');
+ for(const button of $('repeatGrid').querySelectorAll('button'))button.onclick=()=>inspectStudy(studies.find(item=>item.tag===button.dataset.compare));
+}
+repeatSet.onchange=repeatMetric.onchange=repeatChart;
+repeatChart();
+function reportMatched(item,run){
+ const columns=['Geometric','Summed','Median pass','At 2×'];
+ const header='<div class="layout heading tiny"><span>Reader</span>'+columns.map(v=>'<span class="val">'+v+'</span>').join('')+'<span>Speedup by pass</span></div>';
+ const row=(r,title)=>{
+   const n=r.actual.length,values=[ratio(r.g),ratio(r.s),ratio(r.r),r.hit+'/'+n];
+   const bars=r.actual.map(({r,z,d},i)=>{
+     const tip=(i<n/2?'A':'B')+((i%(n/2))+1)+' · '+ratio(r)+' · '+fmt(z)+' ms vs '+fmt(d)+' ms';
+     return '<i title="'+esc(tip)+'" class="'+(r>=2?'reached':r<=1?'trailed':'')+(i===n/2?' restart':'')+'" style="height:'+Math.min(100,r*25)+'%"></i>';
+   }).join('');
+   return '<div class="layout"><b class="who">'+esc(title)+'</b>'+values.map((v,i)=>'<span class="val"><small class="mobile">'+columns[i]+'</small>'+v+'</span>').join('')+
+    '<div class="trackRow" style="grid-template-columns:repeat('+n+',1fr)">'+bars+'</div></div>';
+ };
+ const n=item.trial.actual.length,identity=item.reader==='control-copy',gap=run.z-run.d/2;
+ const setup=item.reader==='channel-fresh'?'The trial starts one process per pass and frees its working memory after each query. Launch, request transfer and shutdown are timed. v47 starts a process for each query. ':
+    item.reader==='direct-index-quiet'?'The trial calculates the second address with the extra prefetch disabled. ':'';
+ $('matchedContext').textContent=studyTime(item)+' · '+(item.alternate?'Separate test on 7,997,497 rows from ClickBench files 92–99. The columns and questions differ. These rows also appear in the full dataset. ':'Each engine runs all 18 queries in sequence. ')+setup+
+   'Each bar is a pass. The query order reverses halfway through. Green reaches 2× DuckDB. The dashed line marks 2× and bars stop at 4×.';
+ $('matchedStats').innerHTML=header+row(item.baseline,'v47')+row(item.trial,trialName(item));
+ $('matchedChange').textContent=(identity?'Both copies of v47 are byte-identical. Differences reflect run variation. ':'')+
+   trialName(item)+' beat v47 in '+item.wins+' of '+n+' passes. The median paired speedup was '+ratio(item.relative)+'.';
+ $('matchedBudget').innerHTML='<b>'+esc(run===item.baseline?'v47':trialName(item))+'</b> · '+fmt(Math.abs(gap))+' ms '+(gap>0?'over':'under')+' the summed 2× target'+(gap>0?' · '+(100*gap/run.z).toFixed(1)+'% less time needed':'')+' · '+link(item.source,'Full comparison');
+}
+const passQuery=$('passQuery');
+const campaigns=[$('campaign'),$('passCampaign')];
+for(const box of campaigns){
+ box.add(new Option('Standard run','sweeps'));
+ box.add(new Option('With CPU and memory counters','pressure'));
+ for(const [key,item] of Object.entries(data.standalone)){
+   box.add(new Option((item.repeat?'Other 14b':item.alternate?'Other 14':'Expanded 18')+' · '+trialName(item),key));
+ }
+ box.onchange=()=>{setCampaign(box.value);renderTable();select('sweeps');};
+}
+function setCampaign(key){
+ for(const box of campaigns)box.value=key;
+ mixed=data.standalone[key]||data[key];
+ const previous=passLine.value;
+ passLine.replaceChildren(new Option(mixed.alternate?'All 14 queries':'All 18 and both subsets',''));
+ for(const [name,title] of Object.entries(passLabels()))passLine.add(new Option(title,name));
+ if(Object.hasOwn(passLabels(),previous))passLine.value=previous;
+ passQuery.replaceChildren(new Option('All '+mixed.runs.length+' passes · medians','all'));
+ for(const run of mixed.runs){
+   passQuery.add(new Option(run.name+' · '+run.label+' · '+ratio(run.cases.all.r),run.name));
+ }
+}
+setCampaign('sweeps');
+passQuery.onchange=()=>{renderTable();if(mode.value==='sweeps')chart();rememberTrend();};
+let saved;
+try {saved=window.history.state?.zeroTrend;} catch {}
+if(saved && Array.from(mode.options).some(o=>o.value===saved.mode)){
+ panel=['fixed','expanded','sweeps','matched'].includes(saved.panel)?saved.panel:'expanded';
+ if(data.matched.some(s=>s.tag===saved.study)){matchedStudy.value=saved.study;setReader(saved.reader);}
+ if(Array.from(poolView.options).some(o=>o.value===saved.pool)){
+   poolView.value=saved.pool;poolSummary();repeatChart();
+ }
+ if(Array.from(campaigns[0].options).some(o=>o.value===saved.campaign))setCampaign(saved.campaign);
+ if(mixed.runs.some(run=>run.name===saved.pass))passQuery.value=saved.pass;
+ if(Object.hasOwn(passLabels(),saved.line))passLine.value=saved.line;
+ if(Array.from(compareQuery.options).some(o=>o.value===saved.query))compareQuery.value=saved.query;
+ if(Array.from(querySource.options).some(o=>o.value===saved.source))querySource.value=saved.source;
+ $('axis').value=saved.axis==='date'?'date':'build';
+ select(saved.mode);
+}else select('history');
+all('[data-overview]').forEach(btn=>btn.onclick=()=>{
+ panel=btn.dataset.overview;renderTable();select(panel==='expanded'?'broad':'core');
+ $('progress').scrollIntoView({block:'center'});mode.focus({preventScroll:true});
+});
+function renderTable(){
+ const sequence=panel==='sweeps', pass=sequence&&mixed.runs.find(r=>r.name===passQuery.value);
+ const study=panel==='matched'?studyFor():null;
+ const run=study?study[matchedReader.value]:sequence?(pass||mixed).details:latest(panel);
+ const labels=study?study.labels:sequence?passLabels():data.labels;
+ $('matchedDetails').hidden=!study;
+ if(study)reportMatched(study,run);
+ const rows=Object.entries(run.cases).filter(([k,v])=>filter==='all'||(filter==='below'?v.r<2:v.r<=1));
+ $('passDetail').hidden=!sequence;
+ if(sequence){
+   const gap=run.z-run.d/2;
+   $('passBudget').innerHTML='<b>'+ratio(run.s)+(pass?' for this pass':' summed')+'</b> · '+ratio(run.g)+' geometric · '+fmt(Math.abs(gap))+' ms '+(gap>0?'over':'under')+' the 2× target';
+   if(pass&&pass.host){
+     const h=pass.host;
+     const date=new Date(h.start).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+     $('passBudget').innerHTML+='<br><span class="hostRun">Order started '+esc(date)+' · '+link(h.file,'Host load '+h.low.toFixed(1)+'–'+h.high.toFixed(1))+' · '+h.cpus+' CPUs · 1-minute averages for the whole order</span>';
+   }
+ }
+ rows.sort(([k,a],[j,b])=>direction*(order==='key'?labels[k].localeCompare(labels[j]):a[order]-b[order]));
+ const cap=Math.max(3,Math.ceil(Math.max(...Object.values(run.cases).map(c=>c.r))));
+ for(const [id,v] of [['panel',panel],['filter',filter]]){
+   all('#'+id+' button').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.view===v));
+ }
+ all('th button').forEach(b=>{
+   const active=b.dataset.sort===order;
+   b.textContent=b.textContent.replace(/ [↑↓]$/,'')+(active?direction===1?' ↑':' ↓':'');
+   b.parentNode.setAttribute('aria-sort',active?direction===1?'ascending':'descending':'none');
+ });
+ $('rows').innerHTML=rows.map(([k,c])=>{
+  const bar='<div class="bar"><i class="'+(c.r>=2?'':c.r>1?'partial':'fail')+'" style="width:'+100*c.r/cap+'%"></i><em style="left:'+100/cap+'%"></em><em style="left:'+200/cap+'%"></em></div>';
+  const mobile='<span class="mobileCost '+(c.gap>0?'over':'')+'">'+fmt(Math.abs(c.gap))+' ms '+(c.gap>0?'over':'under')+' target</span>';
+  const name=study?esc(labels[k]):'<button data-key="'+k+'" title="Show trend for '+esc(labels[k])+'">'+esc(labels[k])+'<span class="jump">↗</span></button>';
+  return '<tr><td>'+name+mobile+'</td>'+
+   '<td>'+fmt(c.d)+'</td><td>'+fmt(c.z)+'</td><td class="val '+status(c.r)+'">'+ratio(c.r)+'</td>'+
+   '<td class="cost '+(c.gap>0?'over':'under')+'">'+(c.gap>0?'+':'')+fmt(c.gap)+'</td>'+
+   '<td class="track">'+bar+'</td><td class="wins">'+c.w+'/'+c.n+'</td></tr>';
+ }).join('')||'<tr><td colspan="7">No queries match this filter.</td></tr>';
+ $('queryHint').textContent=(study&&run===study.trial?trialName(study):sequence?trialName(mixed):run.name)+(pass?' · '+pass.name+' times in ms':' · Median times in ms')+' · '+rows.length+' of '+run.count+' shown.'+(study?'':' Select a query for its trend.');
+ $('sumline').textContent='All '+run.count+(pass?' queries':' medians')+' · ZeroLang '+fmt(run.z)+' ms · DuckDB '+fmt(run.d)+' ms';
+ $('raw').innerHTML=run.files.map((file,index)=>link(file,'CSV '+(index+1))).join(' · ');
+ all('#rows button').forEach(btn=>btn.onclick=()=>{
+   querySource.value='speed';
+   if(sequence){passLine.value=btn.dataset.key;select('sweeps');}
+   else select(btn.dataset.key);
+   $('progress').scrollIntoView({block:'center'});mode.focus({preventScroll:true});
+ });
+}
+all('#panel button').forEach(btn=>btn.onclick=()=>{panel=btn.dataset.view;renderTable();if(panel==='matched')rememberTrend();else select(({expanded:'broad',fixed:'core',sweeps:'sweeps'})[panel]);});
+all('#filter button').forEach(btn=>btn.onclick=()=>{filter=btn.dataset.view;renderTable();});
+all('th button').forEach(btn=>btn.onclick=()=>{const next=btn.dataset.sort;direction=next===order?-direction:next==='gap'?-1:1;order=next;renderTable();});
+$('sortGap').onclick=()=>document.querySelector('button[data-sort=gap]').click();
+renderTable();
+function method(){if(location.hash==='#method')$('method').open=true;}
+window.addEventListener('hashchange',()=>{method();rememberTrend();});method();
+</script>
+</body>
+</html>

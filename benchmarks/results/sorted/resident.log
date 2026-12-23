@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/scan.hex",
+  "out": ".build/scan",
+  "bytes": 1984,
+  "gaps": 0,
+  "sha256": "sha256:fea54d9f18daa1fc6b329828d3e581b237d11be6985c26eab04ebe80c9cc70ae",
+  "executable": true
+}
+v2.0.1 (Cyanoptera) 8d78114e90
+fea54d9f18daa1fc6b329828d3e581b237d11be6985c26eab04ebe80c9cc70ae  scan
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+resident rows=10076160 threads=1
+1
+1007616,507644497920
+Run Time (s): real 0.009 user 0.008266 sys 0.004629
+1007616,507644497920
+Run Time (s): real 0.009 user 0.007119 sys 0.006435
+1007616,507644497920
+Run Time (s): real 0.009 user 0.008969 sys 0.003575
+1007616,507644497920
+Run Time (s): real 0.008 user 0.008223 sys 0.003133
+1007616,507644497920
+Run Time (s): real 0.012 user 0.011371 sys 0.005649
+1007616,507644497920
+Run Time (s): real 0.009 user 0.009098 sys 0.002513
+1007616,507644497920
+Run Time (s): real 0.010 user 0.010741 sys 0.003304
+1007616,507644497920
+Run Time (s): real 0.008 user 0.004924 sys 0.006571
+1007616,507644497920
+Run Time (s): real 0.010 user 0.009414 sys 0.003689
+1007616,507644497920
+Run Time (s): real 0.009 user 0.011269 sys 0.001552
+resident rows=10076160 threads=default
+10
+1007616,507644497920
+Run Time (s): real 0.005 user 0.012543 sys 0.009283
+1007616,507644497920
+Run Time (s): real 0.007 user 0.013459 sys 0.011645
+1007616,507644497920
+Run Time (s): real 0.003 user 0.011294 sys 0.004004
+1007616,507644497920
+Run Time (s): real 0.006 user 0.017447 sys 0.009855
+1007616,507644497920
+Run Time (s): real 0.005 user 0.015701 sys 0.008769
+1007616,507644497920
+Run Time (s): real 0.005 user 0.013513 sys 0.007728
+1007616,507644497920
+Run Time (s): real 0.004 user 0.012499 sys 0.004694
+1007616,507644497920
+Run Time (s): real 0.006 user 0.014182 sys 0.013758
+1007616,507644497920
+Run Time (s): real 0.005 user 0.017780 sys 0.008380
+1007616,507644497920
+Run Time (s): real 0.005 user 0.018107 sys 0.008018
+resident rows=100638720 threads=1
+1
+10063872,50640754784256
+Run Time (s): real 0.056 user 0.056690 sys 0.015810
+10063872,50640754784256
+Run Time (s): real 0.056 user 0.057667 sys 0.014164
+10063872,50640754784256
+Run Time (s): real 0.058 user 0.061051 sys 0.015262
+10063872,50640754784256
+Run Time (s): real 0.058 user 0.059418 sys 0.017129
+10063872,50640754784256
+Run Time (s): real 0.058 user 0.055682 sys 0.021136
+10063872,50640754784256
+Run Time (s): real 0.056 user 0.052765 sys 0.020217
+10063872,50640754784256
+Run Time (s): real 0.098 user 0.099247 sys 0.042087
+10063872,50640754784256
+Run Time (s): real 0.322 user 0.294139 sys 0.085584
+10063872,50640754784256
+Run Time (s): real 0.085 user 0.085528 sys 0.026473
+10063872,50640754784256
+Run Time (s): real 0.060 user 0.062021 sys 0.016762
+resident rows=100638720 threads=default
+10
+10063872,50640754784256
+Run Time (s): real 0.044 user 0.120221 sys 0.076743
+10063872,50640754784256
+Run Time (s): real 0.021 user 0.075972 sys 0.059634
+10063872,50640754784256
+Run Time (s): real 0.023 user 0.099098 sys 0.049853
+10063872,50640754784256
+Run Time (s): real 0.018 user 0.083760 sys 0.037249
+10063872,50640754784256
+Run Time (s): real 0.020 user 0.093028 sys 0.052263
+10063872,50640754784256
+Run Time (s): real 0.021 user 0.080965 sys 0.051581
+10063872,50640754784256
+Run Time (s): real 0.018 user 0.083462 sys 0.045484
+10063872,50640754784256
+Run Time (s): real 0.018 user 0.078881 sys 0.047651
+10063872,50640754784256
+Run Time (s): real 0.019 user 0.079619 sys 0.047752
+10063872,50640754784256
+Run Time (s): real 0.016 user 0.078158 sys 0.031931
+Standalone scan checks passed
+Dynamic page and null checks passed
+Malformed metadata, unsupported layouts and overflow checks passed
+Footer mutations and relocated chunk passed
+Negative-only pruning and zero boundary passed

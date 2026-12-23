@@ -1,0 +1,696 @@
+small  fused 1 v47
+small  fused 1 rank-head
+small  fused 1 head-alloc
+small  fused 1 head-parent
+small  fused 10 v47
+small  fused 10 rank-head
+small  fused 10 head-alloc
+small  fused 10 head-parent
+small  fused 64 v47
+small  fused 64 rank-head
+small  fused 64 head-alloc
+small  fused 64 head-parent
+small  nullable 1 v47
+small  nullable 1 rank-head
+small  nullable 1 head-alloc
+small  nullable 1 head-parent
+small  nullable 10 v47
+small  nullable 10 rank-head
+small  nullable 10 head-alloc
+small  nullable 10 head-parent
+small  nullable 64 v47
+small  nullable 64 rank-head
+small  nullable 64 head-alloc
+small  nullable 64 head-parent
+small  two 1 v47
+small  two 1 rank-head
+small  two 1 head-alloc
+small  two 1 head-parent
+small  two 10 v47
+small  two 10 rank-head
+small  two 10 head-alloc
+small  two 10 head-parent
+small  two 64 v47
+small  two 64 rank-head
+small  two 64 head-alloc
+small  two 64 head-parent
+small  four 1 v47
+small  four 1 rank-head
+small  four 1 head-alloc
+small  four 1 head-parent
+small  four 10 v47
+small  four 10 rank-head
+small  four 10 head-alloc
+small  four 10 head-parent
+small  four 64 v47
+small  four 64 rank-head
+small  four 64 head-alloc
+small  four 64 head-parent
+small  eight 1 v47
+small  eight 1 rank-head
+small  eight 1 head-alloc
+small  eight 1 head-parent
+small  eight 10 v47
+small  eight 10 rank-head
+small  eight 10 head-alloc
+small  eight 10 head-parent
+small  eight 64 v47
+small  eight 64 rank-head
+small  eight 64 head-alloc
+small  eight 64 head-parent
+small  adaptive 1 v47
+small  adaptive 1 rank-head
+small  adaptive 1 head-alloc
+small  adaptive 1 head-parent
+small  adaptive 10 v47
+small  adaptive 10 rank-head
+small  adaptive 10 head-alloc
+small  adaptive 10 head-parent
+small  adaptive 64 v47
+small  adaptive 64 rank-head
+small  adaptive 64 head-alloc
+small  adaptive 64 head-parent
+small  long 65 v47
+small  long 65 rank-head
+small  long 65 head-alloc
+small  long 65 head-parent
+small  long 96 v47
+small  long 96 rank-head
+small  long 96 head-alloc
+small  long 96 head-parent
+small  all  v47
+small  all  rank-head
+small  all  head-alloc
+small  all  head-parent
+small  distinct 1 v47
+small  distinct 1 rank-head
+small  distinct 1 head-alloc
+small  distinct 1 head-parent
+small  distinct 10 v47
+small  distinct 10 rank-head
+small  distinct 10 head-alloc
+small  distinct 10 head-parent
+small  distinct 64 v47
+small  distinct 64 rank-head
+small  distinct 64 head-alloc
+small  distinct 64 head-parent
+small  composite 1 v47
+small  composite 1 rank-head
+small  composite 1 head-alloc
+small  composite 1 head-parent
+small  composite 10 v47
+small  composite 10 rank-head
+small  composite 10 head-alloc
+small  composite 10 head-parent
+small  composite 64 v47
+small  composite 64 rank-head
+small  composite 64 head-alloc
+small  composite 64 head-parent
+small  measure 1 v47
+small  measure 1 rank-head
+small  measure 1 head-alloc
+small  measure 1 head-parent
+small  measure 64 v47
+small  measure 64 rank-head
+small  measure 64 head-alloc
+small  measure 64 head-parent
+small + fused 1 v47
+small + fused 1 rank-head
+small + fused 1 head-alloc
+small + fused 1 head-parent
+small + fused 10 v47
+small + fused 10 rank-head
+small + fused 10 head-alloc
+small + fused 10 head-parent
+small + fused 64 v47
+small + fused 64 rank-head
+small + fused 64 head-alloc
+small + fused 64 head-parent
+small + nullable 1 v47
+small + nullable 1 rank-head
+small + nullable 1 head-alloc
+small + nullable 1 head-parent
+small + nullable 10 v47
+small + nullable 10 rank-head
+small + nullable 10 head-alloc
+small + nullable 10 head-parent
+small + nullable 64 v47
+small + nullable 64 rank-head
+small + nullable 64 head-alloc
+small + nullable 64 head-parent
+small + two 1 v47
+small + two 1 rank-head
+small + two 1 head-alloc
+small + two 1 head-parent
+small + two 10 v47
+small + two 10 rank-head
+small + two 10 head-alloc
+small + two 10 head-parent
+small + two 64 v47
+small + two 64 rank-head
+small + two 64 head-alloc
+small + two 64 head-parent
+small + four 1 v47
+small + four 1 rank-head
+small + four 1 head-alloc
+small + four 1 head-parent
+small + four 10 v47
+small + four 10 rank-head
+small + four 10 head-alloc
+small + four 10 head-parent
+small + four 64 v47
+small + four 64 rank-head
+small + four 64 head-alloc
+small + four 64 head-parent
+small + eight 1 v47
+small + eight 1 rank-head
+small + eight 1 head-alloc
+small + eight 1 head-parent
+small + eight 10 v47
+small + eight 10 rank-head
+small + eight 10 head-alloc
+small + eight 10 head-parent
+small + eight 64 v47
+small + eight 64 rank-head
+small + eight 64 head-alloc
+small + eight 64 head-parent
+small + adaptive 1 v47
+small + adaptive 1 rank-head
+small + adaptive 1 head-alloc
+small + adaptive 1 head-parent
+small + adaptive 10 v47
+small + adaptive 10 rank-head
+small + adaptive 10 head-alloc
+small + adaptive 10 head-parent
+small + adaptive 64 v47
+small + adaptive 64 rank-head
+small + adaptive 64 head-alloc
+small + adaptive 64 head-parent
+small + long 65 v47
+small + long 65 rank-head
+small + long 65 head-alloc
+small + long 65 head-parent
+small + long 96 v47
+small + long 96 rank-head
+small + long 96 head-alloc
+small + long 96 head-parent
+small + all  v47
+small + all  rank-head
+small + all  head-alloc
+small + all  head-parent
+small + distinct 1 v47
+small + distinct 1 rank-head
+small + distinct 1 head-alloc
+small + distinct 1 head-parent
+small + distinct 10 v47
+small + distinct 10 rank-head
+small + distinct 10 head-alloc
+small + distinct 10 head-parent
+small + distinct 64 v47
+small + distinct 64 rank-head
+small + distinct 64 head-alloc
+small + distinct 64 head-parent
+small + composite 1 v47
+small + composite 1 rank-head
+small + composite 1 head-alloc
+small + composite 1 head-parent
+small + composite 10 v47
+small + composite 10 rank-head
+small + composite 10 head-alloc
+small + composite 10 head-parent
+small + composite 64 v47
+small + composite 64 rank-head
+small + composite 64 head-alloc
+small + composite 64 head-parent
+small + measure 1 v47
+small + measure 1 rank-head
+small + measure 1 head-alloc
+small + measure 1 head-parent
+small + measure 64 v47
+small + measure 64 rank-head
+small + measure 64 head-alloc
+small + measure 64 head-parent
+small ^ fused 1 v47
+small ^ fused 1 rank-head
+small ^ fused 1 head-alloc
+small ^ fused 1 head-parent
+small ^ fused 10 v47
+small ^ fused 10 rank-head
+small ^ fused 10 head-alloc
+small ^ fused 10 head-parent
+small ^ fused 64 v47
+small ^ fused 64 rank-head
+small ^ fused 64 head-alloc
+small ^ fused 64 head-parent
+small ^ nullable 1 v47
+small ^ nullable 1 rank-head
+small ^ nullable 1 head-alloc
+small ^ nullable 1 head-parent
+small ^ nullable 10 v47
+small ^ nullable 10 rank-head
+small ^ nullable 10 head-alloc
+small ^ nullable 10 head-parent
+small ^ nullable 64 v47
+small ^ nullable 64 rank-head
+small ^ nullable 64 head-alloc
+small ^ nullable 64 head-parent
+small ^ two 1 v47
+small ^ two 1 rank-head
+small ^ two 1 head-alloc
+small ^ two 1 head-parent
+small ^ two 10 v47
+small ^ two 10 rank-head
+small ^ two 10 head-alloc
+small ^ two 10 head-parent
+small ^ two 64 v47
+small ^ two 64 rank-head
+small ^ two 64 head-alloc
+small ^ two 64 head-parent
+small ^ four 1 v47
+small ^ four 1 rank-head
+small ^ four 1 head-alloc
+small ^ four 1 head-parent
+small ^ four 10 v47
+small ^ four 10 rank-head
+small ^ four 10 head-alloc
+small ^ four 10 head-parent
+small ^ four 64 v47
+small ^ four 64 rank-head
+small ^ four 64 head-alloc
+small ^ four 64 head-parent
+small ^ eight 1 v47
+small ^ eight 1 rank-head
+small ^ eight 1 head-alloc
+small ^ eight 1 head-parent
+small ^ eight 10 v47
+small ^ eight 10 rank-head
+small ^ eight 10 head-alloc
+small ^ eight 10 head-parent
+small ^ eight 64 v47
+small ^ eight 64 rank-head
+small ^ eight 64 head-alloc
+small ^ eight 64 head-parent
+small ^ adaptive 1 v47
+small ^ adaptive 1 rank-head
+small ^ adaptive 1 head-alloc
+small ^ adaptive 1 head-parent
+small ^ adaptive 10 v47
+small ^ adaptive 10 rank-head
+small ^ adaptive 10 head-alloc
+small ^ adaptive 10 head-parent
+small ^ adaptive 64 v47
+small ^ adaptive 64 rank-head
+small ^ adaptive 64 head-alloc
+small ^ adaptive 64 head-parent
+small ^ long 65 v47
+small ^ long 65 rank-head
+small ^ long 65 head-alloc
+small ^ long 65 head-parent
+small ^ long 96 v47
+small ^ long 96 rank-head
+small ^ long 96 head-alloc
+small ^ long 96 head-parent
+small ^ all  v47
+small ^ all  rank-head
+small ^ all  head-alloc
+small ^ all  head-parent
+small ^ distinct 1 v47
+small ^ distinct 1 rank-head
+small ^ distinct 1 head-alloc
+small ^ distinct 1 head-parent
+small ^ distinct 10 v47
+small ^ distinct 10 rank-head
+small ^ distinct 10 head-alloc
+small ^ distinct 10 head-parent
+small ^ distinct 64 v47
+small ^ distinct 64 rank-head
+small ^ distinct 64 head-alloc
+small ^ distinct 64 head-parent
+small ^ composite 1 v47
+small ^ composite 1 rank-head
+small ^ composite 1 head-alloc
+small ^ composite 1 head-parent
+small ^ composite 10 v47
+small ^ composite 10 rank-head
+small ^ composite 10 head-alloc
+small ^ composite 10 head-parent
+small ^ composite 64 v47
+small ^ composite 64 rank-head
+small ^ composite 64 head-alloc
+small ^ composite 64 head-parent
+small ^ measure 1 v47
+small ^ measure 1 rank-head
+small ^ measure 1 head-alloc
+small ^ measure 1 head-parent
+small ^ measure 64 v47
+small ^ measure 64 rank-head
+small ^ measure 64 head-alloc
+small ^ measure 64 head-parent
+ties  fused 1 v47
+ties  fused 1 rank-head
+ties  fused 1 head-alloc
+ties  fused 1 head-parent
+ties  fused 10 v47
+ties  fused 10 rank-head
+ties  fused 10 head-alloc
+ties  fused 10 head-parent
+ties  fused 64 v47
+ties  fused 64 rank-head
+ties  fused 64 head-alloc
+ties  fused 64 head-parent
+ties  nullable 1 v47
+ties  nullable 1 rank-head
+ties  nullable 1 head-alloc
+ties  nullable 1 head-parent
+ties  nullable 10 v47
+ties  nullable 10 rank-head
+ties  nullable 10 head-alloc
+ties  nullable 10 head-parent
+ties  nullable 64 v47
+ties  nullable 64 rank-head
+ties  nullable 64 head-alloc
+ties  nullable 64 head-parent
+ties  two 1 v47
+ties  two 1 rank-head
+ties  two 1 head-alloc
+ties  two 1 head-parent
+ties  two 10 v47
+ties  two 10 rank-head
+ties  two 10 head-alloc
+ties  two 10 head-parent
+ties  two 64 v47
+ties  two 64 rank-head
+ties  two 64 head-alloc
+ties  two 64 head-parent
+ties  four 1 v47
+ties  four 1 rank-head
+ties  four 1 head-alloc
+ties  four 1 head-parent
+ties  four 10 v47
+ties  four 10 rank-head
+ties  four 10 head-alloc
+ties  four 10 head-parent
+ties  four 64 v47
+ties  four 64 rank-head
+ties  four 64 head-alloc
+ties  four 64 head-parent
+ties  eight 1 v47
+ties  eight 1 rank-head
+ties  eight 1 head-alloc
+ties  eight 1 head-parent
+ties  eight 10 v47
+ties  eight 10 rank-head
+ties  eight 10 head-alloc
+ties  eight 10 head-parent
+ties  eight 64 v47
+ties  eight 64 rank-head
+ties  eight 64 head-alloc
+ties  eight 64 head-parent
+ties  adaptive 1 v47
+ties  adaptive 1 rank-head
+ties  adaptive 1 head-alloc
+ties  adaptive 1 head-parent
+ties  adaptive 10 v47
+ties  adaptive 10 rank-head
+ties  adaptive 10 head-alloc
+ties  adaptive 10 head-parent
+ties  adaptive 64 v47
+ties  adaptive 64 rank-head
+ties  adaptive 64 head-alloc
+ties  adaptive 64 head-parent
+ties  long 65 v47
+ties  long 65 rank-head
+ties  long 65 head-alloc
+ties  long 65 head-parent
+ties  long 96 v47
+ties  long 96 rank-head
+ties  long 96 head-alloc
+ties  long 96 head-parent
+ties  all  v47
+ties  all  rank-head
+ties  all  head-alloc
+ties  all  head-parent
+ties  distinct 1 v47
+ties  distinct 1 rank-head
+ties  distinct 1 head-alloc
+ties  distinct 1 head-parent
+ties  distinct 10 v47
+ties  distinct 10 rank-head
+ties  distinct 10 head-alloc
+ties  distinct 10 head-parent
+ties  distinct 64 v47
+ties  distinct 64 rank-head
+ties  distinct 64 head-alloc
+ties  distinct 64 head-parent
+ties  composite 1 v47
+ties  composite 1 rank-head
+ties  composite 1 head-alloc
+ties  composite 1 head-parent
+ties  composite 10 v47
+ties  composite 10 rank-head
+ties  composite 10 head-alloc
+ties  composite 10 head-parent
+ties  composite 64 v47
+ties  composite 64 rank-head
+ties  composite 64 head-alloc
+ties  composite 64 head-parent
+ties  measure 1 v47
+ties  measure 1 rank-head
+ties  measure 1 head-alloc
+ties  measure 1 head-parent
+ties  measure 64 v47
+ties  measure 64 rank-head
+ties  measure 64 head-alloc
+ties  measure 64 head-parent
+ties + fused 1 v47
+ties + fused 1 rank-head
+ties + fused 1 head-alloc
+ties + fused 1 head-parent
+ties + fused 10 v47
+ties + fused 10 rank-head
+ties + fused 10 head-alloc
+ties + fused 10 head-parent
+ties + fused 64 v47
+ties + fused 64 rank-head
+ties + fused 64 head-alloc
+ties + fused 64 head-parent
+ties + nullable 1 v47
+ties + nullable 1 rank-head
+ties + nullable 1 head-alloc
+ties + nullable 1 head-parent
+ties + nullable 10 v47
+ties + nullable 10 rank-head
+ties + nullable 10 head-alloc
+ties + nullable 10 head-parent
+ties + nullable 64 v47
+ties + nullable 64 rank-head
+ties + nullable 64 head-alloc
+ties + nullable 64 head-parent
+ties + two 1 v47
+ties + two 1 rank-head
+ties + two 1 head-alloc
+ties + two 1 head-parent
+ties + two 10 v47
+ties + two 10 rank-head
+ties + two 10 head-alloc
+ties + two 10 head-parent
+ties + two 64 v47
+ties + two 64 rank-head
+ties + two 64 head-alloc
+ties + two 64 head-parent
+ties + four 1 v47
+ties + four 1 rank-head
+ties + four 1 head-alloc
+ties + four 1 head-parent
+ties + four 10 v47
+ties + four 10 rank-head
+ties + four 10 head-alloc
+ties + four 10 head-parent
+ties + four 64 v47
+ties + four 64 rank-head
+ties + four 64 head-alloc
+ties + four 64 head-parent
+ties + eight 1 v47
+ties + eight 1 rank-head
+ties + eight 1 head-alloc
+ties + eight 1 head-parent
+ties + eight 10 v47
+ties + eight 10 rank-head
+ties + eight 10 head-alloc
+ties + eight 10 head-parent
+ties + eight 64 v47
+ties + eight 64 rank-head
+ties + eight 64 head-alloc
+ties + eight 64 head-parent
+ties + adaptive 1 v47
+ties + adaptive 1 rank-head
+ties + adaptive 1 head-alloc
+ties + adaptive 1 head-parent
+ties + adaptive 10 v47
+ties + adaptive 10 rank-head
+ties + adaptive 10 head-alloc
+ties + adaptive 10 head-parent
+ties + adaptive 64 v47
+ties + adaptive 64 rank-head
+ties + adaptive 64 head-alloc
+ties + adaptive 64 head-parent
+ties + long 65 v47
+ties + long 65 rank-head
+ties + long 65 head-alloc
+ties + long 65 head-parent
+ties + long 96 v47
+ties + long 96 rank-head
+ties + long 96 head-alloc
+ties + long 96 head-parent
+ties + all  v47
+ties + all  rank-head
+ties + all  head-alloc
+ties + all  head-parent
+ties + distinct 1 v47
+ties + distinct 1 rank-head
+ties + distinct 1 head-alloc
+ties + distinct 1 head-parent
+ties + distinct 10 v47
+ties + distinct 10 rank-head
+ties + distinct 10 head-alloc
+ties + distinct 10 head-parent
+ties + distinct 64 v47
+ties + distinct 64 rank-head
+ties + distinct 64 head-alloc
+ties + distinct 64 head-parent
+ties + composite 1 v47
+ties + composite 1 rank-head
+ties + composite 1 head-alloc
+ties + composite 1 head-parent
+ties + composite 10 v47
+ties + composite 10 rank-head
+ties + composite 10 head-alloc
+ties + composite 10 head-parent
+ties + composite 64 v47
+ties + composite 64 rank-head
+ties + composite 64 head-alloc
+ties + composite 64 head-parent
+ties + measure 1 v47
+ties + measure 1 rank-head
+ties + measure 1 head-alloc
+ties + measure 1 head-parent
+ties + measure 64 v47
+ties + measure 64 rank-head
+ties + measure 64 head-alloc
+ties + measure 64 head-parent
+ties ^ fused 1 v47
+ties ^ fused 1 rank-head
+ties ^ fused 1 head-alloc
+ties ^ fused 1 head-parent
+ties ^ fused 10 v47
+ties ^ fused 10 rank-head
+ties ^ fused 10 head-alloc
+ties ^ fused 10 head-parent
+ties ^ fused 64 v47
+ties ^ fused 64 rank-head
+ties ^ fused 64 head-alloc
+ties ^ fused 64 head-parent
+ties ^ nullable 1 v47
+ties ^ nullable 1 rank-head
+ties ^ nullable 1 head-alloc
+ties ^ nullable 1 head-parent
+ties ^ nullable 10 v47
+ties ^ nullable 10 rank-head
+ties ^ nullable 10 head-alloc
+ties ^ nullable 10 head-parent
+ties ^ nullable 64 v47
+ties ^ nullable 64 rank-head
+ties ^ nullable 64 head-alloc
+ties ^ nullable 64 head-parent
+ties ^ two 1 v47
+ties ^ two 1 rank-head
+ties ^ two 1 head-alloc
+ties ^ two 1 head-parent
+ties ^ two 10 v47
+ties ^ two 10 rank-head
+ties ^ two 10 head-alloc
+ties ^ two 10 head-parent
+ties ^ two 64 v47
+ties ^ two 64 rank-head
+ties ^ two 64 head-alloc
+ties ^ two 64 head-parent
+ties ^ four 1 v47
+ties ^ four 1 rank-head
+ties ^ four 1 head-alloc
+ties ^ four 1 head-parent
+ties ^ four 10 v47
+ties ^ four 10 rank-head
+ties ^ four 10 head-alloc
+ties ^ four 10 head-parent
+ties ^ four 64 v47
+ties ^ four 64 rank-head
+ties ^ four 64 head-alloc
+ties ^ four 64 head-parent
+ties ^ eight 1 v47
+ties ^ eight 1 rank-head
+ties ^ eight 1 head-alloc
+ties ^ eight 1 head-parent
+ties ^ eight 10 v47
+ties ^ eight 10 rank-head
+ties ^ eight 10 head-alloc
+ties ^ eight 10 head-parent
+ties ^ eight 64 v47
+ties ^ eight 64 rank-head
+ties ^ eight 64 head-alloc
+ties ^ eight 64 head-parent
+ties ^ adaptive 1 v47
+ties ^ adaptive 1 rank-head
+ties ^ adaptive 1 head-alloc
+ties ^ adaptive 1 head-parent
+ties ^ adaptive 10 v47
+ties ^ adaptive 10 rank-head
+ties ^ adaptive 10 head-alloc
+ties ^ adaptive 10 head-parent
+ties ^ adaptive 64 v47
+ties ^ adaptive 64 rank-head
+ties ^ adaptive 64 head-alloc
+ties ^ adaptive 64 head-parent
+ties ^ long 65 v47
+ties ^ long 65 rank-head
+ties ^ long 65 head-alloc
+ties ^ long 65 head-parent
+ties ^ long 96 v47
+ties ^ long 96 rank-head
+ties ^ long 96 head-alloc
+ties ^ long 96 head-parent
+ties ^ all  v47
+ties ^ all  rank-head
+ties ^ all  head-alloc
+ties ^ all  head-parent
+ties ^ distinct 1 v47
+ties ^ distinct 1 rank-head
+ties ^ distinct 1 head-alloc
+ties ^ distinct 1 head-parent
+ties ^ distinct 10 v47
+ties ^ distinct 10 rank-head
+ties ^ distinct 10 head-alloc
+ties ^ distinct 10 head-parent
+ties ^ distinct 64 v47
+ties ^ distinct 64 rank-head
+ties ^ distinct 64 head-alloc
+ties ^ distinct 64 head-parent
+ties ^ composite 1 v47
+ties ^ composite 1 rank-head
+ties ^ composite 1 head-alloc
+ties ^ composite 1 head-parent
+ties ^ composite 10 v47
+ties ^ composite 10 rank-head
+ties ^ composite 10 head-alloc
+ties ^ composite 10 head-parent
+ties ^ composite 64 v47
+ties ^ composite 64 rank-head
+ties ^ composite 64 head-alloc
+ties ^ composite 64 head-parent
+ties ^ measure 1 v47
+ties ^ measure 1 rank-head
+ties ^ measure 1 head-alloc
+ties ^ measure 1 head-parent
+ties ^ measure 64 v47
+ties ^ measure 64 rank-head
+ties ^ measure 64 head-alloc
+ties ^ measure 64 head-parent

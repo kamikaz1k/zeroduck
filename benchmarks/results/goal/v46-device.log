@@ -1,0 +1,19 @@
+259ada332a75c767832b55a8c94826889153f667aa82f2d4f57561e0aa267475  /tmp/tmp.xYwxmcmops/device-failed
+8eb46006c0e7bc6f3224af97a877e5fe8be20143178bed79c48ea011e2880a9b  /tmp/tmp.xYwxmcmops/normal-failed
+7e7876df1180c2fbcbea3c636b233386bf34d3b61d0431749de8f9d2b67022e7  /tmp/tmp.xYwxmcmops/v46
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+hits/0.parquet dev=fe20 major=254 minor=32 block=4096
+/host/hits/0.parquet dev=1b major=0 minor=27 block=4096
+small @ 3 matched 208594
+contains @ 3 matched 930
+distinct @ 3 matched 887561
+filter @ 3 matched 7533088
+small +@ 3 matched 208594
+contains +@ 3 matched 930
+distinct +@ 3 matched 887561
+filter +@ 3 matched 7533088
+small ^@ 3 matched 208594
+contains ^@ 3 matched 930
+distinct ^@ 3 matched 887561
+filter ^@ 3 matched 7533088
+9 clean late rejections

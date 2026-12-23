@@ -1,0 +1,4 @@
+ZeroLang extended output
+2319046,43035538.9200000017,2319046,-70,2500,18.5574322027247404
+count_star(),sum(fare_amount),fsum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount)
+2319046,43035538.920003496,43035538.92,2319046,-70.0,2500.0,18.55743220272625

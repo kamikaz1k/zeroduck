@@ -1,0 +1,3 @@
+6047ef7395e101981682f636fff6f7b1ef1ca54780666a27f97c663763cfd82d  /bench/runtime-bin/channel-clash
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-clash 330 consecutive matches and 301 clean failures after a valid request

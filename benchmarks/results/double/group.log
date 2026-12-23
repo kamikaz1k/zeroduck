@@ -1,0 +1,23 @@
+e7a5e5f337c43b4671e5531cc863a76c30632a832c05a70963da29345e2947b5  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+v2.0.1 (Cyanoptera) 8d78114e90
+fare-8 +@ SELECT count(*),sum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE payment_type=1;
+4efc4ac1c8a0bc628a37af23718d1568e5b1388d6be3554719235cefc534238d  /tmp/ref
+pair-8 +@ SELECT count(*),sum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount),sum(tip_amount),count(tip_amount),min(tip_amount),max(tip_amount),avg(tip_amount) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE payment_type=1;
+883e8c7b8eb22eb1f5417092301287333d84ba2728beb7ff011e1608b966cfb8  /tmp/ref
+distance-8 +@ SELECT count(*),sum(trip_distance),count(trip_distance),min(trip_distance),max(trip_distance),avg(trip_distance) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE PULocationID=132;
+ced7028fc6daded046049998bc5735db558a70cd97fed4bfee138aeac05d0036  /tmp/ref
+grouped-8 +# SELECT PULocationID,count(*),sum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE payment_type=1 GROUP BY 1 ORDER BY 1 NULLS LAST;
+4a67dedcaa99088884e287647dcb4c6260a14a1d68ba430dc28c04f34ecde3e7  /tmp/ref
+grouped-pair-8 +# SELECT PULocationID,count(*),sum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount),sum(tip_amount),count(tip_amount),min(tip_amount),max(tip_amount),avg(tip_amount) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE payment_type=1 GROUP BY 1 ORDER BY 1 NULLS LAST;
+df3abac9b9b0667d6fcd4191674aa03808c84af7e9c98302c10ab07e5d24bb3b  /tmp/ref
+fare-1 @ SELECT count(*),sum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE payment_type=1;
+4efc4ac1c8a0bc628a37af23718d1568e5b1388d6be3554719235cefc534238d  /tmp/ref
+pair-1 @ SELECT count(*),sum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount),sum(tip_amount),count(tip_amount),min(tip_amount),max(tip_amount),avg(tip_amount) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE payment_type=1;
+883e8c7b8eb22eb1f5417092301287333d84ba2728beb7ff011e1608b966cfb8  /tmp/ref
+distance-1 @ SELECT count(*),sum(trip_distance),count(trip_distance),min(trip_distance),max(trip_distance),avg(trip_distance) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE PULocationID=132;
+ced7028fc6daded046049998bc5735db558a70cd97fed4bfee138aeac05d0036  /tmp/ref
+grouped-1 # SELECT PULocationID,count(*),sum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE payment_type=1 GROUP BY 1 ORDER BY 1 NULLS LAST;
+4a67dedcaa99088884e287647dcb4c6260a14a1d68ba430dc28c04f34ecde3e7  /tmp/ref
+grouped-pair-1 # SELECT PULocationID,count(*),sum(fare_amount),count(fare_amount),min(fare_amount),max(fare_amount),avg(fare_amount),sum(tip_amount),count(tip_amount),min(tip_amount),max(tip_amount),avg(tip_amount) FROM read_parquet(['yellow/01.parquet','yellow/02.parquet','yellow/03.parquet','yellow/04.parquet','yellow/05.parquet','yellow/06.parquet','yellow/07.parquet','yellow/08.parquet']) WHERE payment_type=1 GROUP BY 1 ORDER BY 1 NULLS LAST;
+df3abac9b9b0667d6fcd4191674aa03808c84af7e9c98302c10ab07e5d24bb3b  /tmp/ref

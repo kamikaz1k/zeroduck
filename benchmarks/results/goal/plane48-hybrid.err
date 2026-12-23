@@ -1,0 +1,1026 @@
+DuckDB i32-w1
+v47 i32-w1 
+integer-plane i32-w1 
+integer-batch i32-w1 
+integer-half i32-w1 
+integer-enter i32-w1 
+integer-burst i32-w1 
+v47 i32-w1 +
+integer-plane i32-w1 +
+integer-batch i32-w1 +
+integer-half i32-w1 +
+integer-enter i32-w1 +
+integer-burst i32-w1 +
+v47 i32-w1 ^
+integer-plane i32-w1 ^
+integer-batch i32-w1 ^
+integer-half i32-w1 ^
+integer-enter i32-w1 ^
+integer-burst i32-w1 ^
+DuckDB i32-w2
+v47 i32-w2 
+integer-plane i32-w2 
+integer-batch i32-w2 
+integer-half i32-w2 
+integer-enter i32-w2 
+integer-burst i32-w2 
+v47 i32-w2 +
+integer-plane i32-w2 +
+integer-batch i32-w2 +
+integer-half i32-w2 +
+integer-enter i32-w2 +
+integer-burst i32-w2 +
+v47 i32-w2 ^
+integer-plane i32-w2 ^
+integer-batch i32-w2 ^
+integer-half i32-w2 ^
+integer-enter i32-w2 ^
+integer-burst i32-w2 ^
+DuckDB i32-w3
+v47 i32-w3 
+integer-plane i32-w3 
+integer-batch i32-w3 
+integer-half i32-w3 
+integer-enter i32-w3 
+integer-burst i32-w3 
+v47 i32-w3 +
+integer-plane i32-w3 +
+integer-batch i32-w3 +
+integer-half i32-w3 +
+integer-enter i32-w3 +
+integer-burst i32-w3 +
+v47 i32-w3 ^
+integer-plane i32-w3 ^
+integer-batch i32-w3 ^
+integer-half i32-w3 ^
+integer-enter i32-w3 ^
+integer-burst i32-w3 ^
+DuckDB i32-w4
+v47 i32-w4 
+integer-plane i32-w4 
+integer-batch i32-w4 
+integer-half i32-w4 
+integer-enter i32-w4 
+integer-burst i32-w4 
+v47 i32-w4 +
+integer-plane i32-w4 +
+integer-batch i32-w4 +
+integer-half i32-w4 +
+integer-enter i32-w4 +
+integer-burst i32-w4 +
+v47 i32-w4 ^
+integer-plane i32-w4 ^
+integer-batch i32-w4 ^
+integer-half i32-w4 ^
+integer-enter i32-w4 ^
+integer-burst i32-w4 ^
+DuckDB i32-w5
+v47 i32-w5 
+integer-plane i32-w5 
+integer-batch i32-w5 
+integer-half i32-w5 
+integer-enter i32-w5 
+integer-burst i32-w5 
+v47 i32-w5 +
+integer-plane i32-w5 +
+integer-batch i32-w5 +
+integer-half i32-w5 +
+integer-enter i32-w5 +
+integer-burst i32-w5 +
+v47 i32-w5 ^
+integer-plane i32-w5 ^
+integer-batch i32-w5 ^
+integer-half i32-w5 ^
+integer-enter i32-w5 ^
+integer-burst i32-w5 ^
+DuckDB i32-w6
+v47 i32-w6 
+integer-plane i32-w6 
+integer-batch i32-w6 
+integer-half i32-w6 
+integer-enter i32-w6 
+integer-burst i32-w6 
+v47 i32-w6 +
+integer-plane i32-w6 +
+integer-batch i32-w6 +
+integer-half i32-w6 +
+integer-enter i32-w6 +
+integer-burst i32-w6 +
+v47 i32-w6 ^
+integer-plane i32-w6 ^
+integer-batch i32-w6 ^
+integer-half i32-w6 ^
+integer-enter i32-w6 ^
+integer-burst i32-w6 ^
+DuckDB i32-w7
+v47 i32-w7 
+integer-plane i32-w7 
+integer-batch i32-w7 
+integer-half i32-w7 
+integer-enter i32-w7 
+integer-burst i32-w7 
+v47 i32-w7 +
+integer-plane i32-w7 +
+integer-batch i32-w7 +
+integer-half i32-w7 +
+integer-enter i32-w7 +
+integer-burst i32-w7 +
+v47 i32-w7 ^
+integer-plane i32-w7 ^
+integer-batch i32-w7 ^
+integer-half i32-w7 ^
+integer-enter i32-w7 ^
+integer-burst i32-w7 ^
+DuckDB i32-w8
+v47 i32-w8 
+integer-plane i32-w8 
+integer-batch i32-w8 
+integer-half i32-w8 
+integer-enter i32-w8 
+integer-burst i32-w8 
+v47 i32-w8 +
+integer-plane i32-w8 +
+integer-batch i32-w8 +
+integer-half i32-w8 +
+integer-enter i32-w8 +
+integer-burst i32-w8 +
+v47 i32-w8 ^
+integer-plane i32-w8 ^
+integer-batch i32-w8 ^
+integer-half i32-w8 ^
+integer-enter i32-w8 ^
+integer-burst i32-w8 ^
+DuckDB i32-w9
+v47 i32-w9 
+integer-plane i32-w9 
+integer-batch i32-w9 
+integer-half i32-w9 
+integer-enter i32-w9 
+integer-burst i32-w9 
+v47 i32-w9 +
+integer-plane i32-w9 +
+integer-batch i32-w9 +
+integer-half i32-w9 +
+integer-enter i32-w9 +
+integer-burst i32-w9 +
+v47 i32-w9 ^
+integer-plane i32-w9 ^
+integer-batch i32-w9 ^
+integer-half i32-w9 ^
+integer-enter i32-w9 ^
+integer-burst i32-w9 ^
+DuckDB i32-w10
+v47 i32-w10 
+integer-plane i32-w10 
+integer-batch i32-w10 
+integer-half i32-w10 
+integer-enter i32-w10 
+integer-burst i32-w10 
+v47 i32-w10 +
+integer-plane i32-w10 +
+integer-batch i32-w10 +
+integer-half i32-w10 +
+integer-enter i32-w10 +
+integer-burst i32-w10 +
+v47 i32-w10 ^
+integer-plane i32-w10 ^
+integer-batch i32-w10 ^
+integer-half i32-w10 ^
+integer-enter i32-w10 ^
+integer-burst i32-w10 ^
+DuckDB i32-w11
+v47 i32-w11 
+integer-plane i32-w11 
+integer-batch i32-w11 
+integer-half i32-w11 
+integer-enter i32-w11 
+integer-burst i32-w11 
+v47 i32-w11 +
+integer-plane i32-w11 +
+integer-batch i32-w11 +
+integer-half i32-w11 +
+integer-enter i32-w11 +
+integer-burst i32-w11 +
+v47 i32-w11 ^
+integer-plane i32-w11 ^
+integer-batch i32-w11 ^
+integer-half i32-w11 ^
+integer-enter i32-w11 ^
+integer-burst i32-w11 ^
+DuckDB i32-w12
+v47 i32-w12 
+integer-plane i32-w12 
+integer-batch i32-w12 
+integer-half i32-w12 
+integer-enter i32-w12 
+integer-burst i32-w12 
+v47 i32-w12 +
+integer-plane i32-w12 +
+integer-batch i32-w12 +
+integer-half i32-w12 +
+integer-enter i32-w12 +
+integer-burst i32-w12 +
+v47 i32-w12 ^
+integer-plane i32-w12 ^
+integer-batch i32-w12 ^
+integer-half i32-w12 ^
+integer-enter i32-w12 ^
+integer-burst i32-w12 ^
+DuckDB i32-w13
+v47 i32-w13 
+integer-plane i32-w13 
+integer-batch i32-w13 
+integer-half i32-w13 
+integer-enter i32-w13 
+integer-burst i32-w13 
+v47 i32-w13 +
+integer-plane i32-w13 +
+integer-batch i32-w13 +
+integer-half i32-w13 +
+integer-enter i32-w13 +
+integer-burst i32-w13 +
+v47 i32-w13 ^
+integer-plane i32-w13 ^
+integer-batch i32-w13 ^
+integer-half i32-w13 ^
+integer-enter i32-w13 ^
+integer-burst i32-w13 ^
+DuckDB i32-w14
+v47 i32-w14 
+integer-plane i32-w14 
+integer-batch i32-w14 
+integer-half i32-w14 
+integer-enter i32-w14 
+integer-burst i32-w14 
+v47 i32-w14 +
+integer-plane i32-w14 +
+integer-batch i32-w14 +
+integer-half i32-w14 +
+integer-enter i32-w14 +
+integer-burst i32-w14 +
+v47 i32-w14 ^
+integer-plane i32-w14 ^
+integer-batch i32-w14 ^
+integer-half i32-w14 ^
+integer-enter i32-w14 ^
+integer-burst i32-w14 ^
+DuckDB i32-w15
+v47 i32-w15 
+integer-plane i32-w15 
+integer-batch i32-w15 
+integer-half i32-w15 
+integer-enter i32-w15 
+integer-burst i32-w15 
+v47 i32-w15 +
+integer-plane i32-w15 +
+integer-batch i32-w15 +
+integer-half i32-w15 +
+integer-enter i32-w15 +
+integer-burst i32-w15 +
+v47 i32-w15 ^
+integer-plane i32-w15 ^
+integer-batch i32-w15 ^
+integer-half i32-w15 ^
+integer-enter i32-w15 ^
+integer-burst i32-w15 ^
+DuckDB i32-w16
+v47 i32-w16 
+integer-plane i32-w16 
+integer-batch i32-w16 
+integer-half i32-w16 
+integer-enter i32-w16 
+integer-burst i32-w16 
+v47 i32-w16 +
+integer-plane i32-w16 +
+integer-batch i32-w16 +
+integer-half i32-w16 +
+integer-enter i32-w16 +
+integer-burst i32-w16 +
+v47 i32-w16 ^
+integer-plane i32-w16 ^
+integer-batch i32-w16 ^
+integer-half i32-w16 ^
+integer-enter i32-w16 ^
+integer-burst i32-w16 ^
+DuckDB i32-w17
+v47 i32-w17 
+integer-plane i32-w17 
+integer-batch i32-w17 
+integer-half i32-w17 
+integer-enter i32-w17 
+integer-burst i32-w17 
+v47 i32-w17 +
+integer-plane i32-w17 +
+integer-batch i32-w17 +
+integer-half i32-w17 +
+integer-enter i32-w17 +
+integer-burst i32-w17 +
+v47 i32-w17 ^
+integer-plane i32-w17 ^
+integer-batch i32-w17 ^
+integer-half i32-w17 ^
+integer-enter i32-w17 ^
+integer-burst i32-w17 ^
+DuckDB i32-w18
+v47 i32-w18 
+integer-plane i32-w18 
+integer-batch i32-w18 
+integer-half i32-w18 
+integer-enter i32-w18 
+integer-burst i32-w18 
+v47 i32-w18 +
+integer-plane i32-w18 +
+integer-batch i32-w18 +
+integer-half i32-w18 +
+integer-enter i32-w18 +
+integer-burst i32-w18 +
+v47 i32-w18 ^
+integer-plane i32-w18 ^
+integer-batch i32-w18 ^
+integer-half i32-w18 ^
+integer-enter i32-w18 ^
+integer-burst i32-w18 ^
+DuckDB i32-w19
+v47 i32-w19 
+integer-plane i32-w19 
+integer-batch i32-w19 
+integer-half i32-w19 
+integer-enter i32-w19 
+integer-burst i32-w19 
+v47 i32-w19 +
+integer-plane i32-w19 +
+integer-batch i32-w19 +
+integer-half i32-w19 +
+integer-enter i32-w19 +
+integer-burst i32-w19 +
+v47 i32-w19 ^
+integer-plane i32-w19 ^
+integer-batch i32-w19 ^
+integer-half i32-w19 ^
+integer-enter i32-w19 ^
+integer-burst i32-w19 ^
+DuckDB i32-w20
+v47 i32-w20 
+integer-plane i32-w20 
+integer-batch i32-w20 
+integer-half i32-w20 
+integer-enter i32-w20 
+integer-burst i32-w20 
+v47 i32-w20 +
+integer-plane i32-w20 +
+integer-batch i32-w20 +
+integer-half i32-w20 +
+integer-enter i32-w20 +
+integer-burst i32-w20 +
+v47 i32-w20 ^
+integer-plane i32-w20 ^
+integer-batch i32-w20 ^
+integer-half i32-w20 ^
+integer-enter i32-w20 ^
+integer-burst i32-w20 ^
+DuckDB i32-w21
+v47 i32-w21 
+integer-plane i32-w21 
+integer-batch i32-w21 
+integer-half i32-w21 
+integer-enter i32-w21 
+integer-burst i32-w21 
+v47 i32-w21 +
+integer-plane i32-w21 +
+integer-batch i32-w21 +
+integer-half i32-w21 +
+integer-enter i32-w21 +
+integer-burst i32-w21 +
+v47 i32-w21 ^
+integer-plane i32-w21 ^
+integer-batch i32-w21 ^
+integer-half i32-w21 ^
+integer-enter i32-w21 ^
+integer-burst i32-w21 ^
+DuckDB i32-w22
+v47 i32-w22 
+integer-plane i32-w22 
+integer-batch i32-w22 
+integer-half i32-w22 
+integer-enter i32-w22 
+integer-burst i32-w22 
+v47 i32-w22 +
+integer-plane i32-w22 +
+integer-batch i32-w22 +
+integer-half i32-w22 +
+integer-enter i32-w22 +
+integer-burst i32-w22 +
+v47 i32-w22 ^
+integer-plane i32-w22 ^
+integer-batch i32-w22 ^
+integer-half i32-w22 ^
+integer-enter i32-w22 ^
+integer-burst i32-w22 ^
+DuckDB i32-w23
+v47 i32-w23 
+integer-plane i32-w23 
+integer-batch i32-w23 
+integer-half i32-w23 
+integer-enter i32-w23 
+integer-burst i32-w23 
+v47 i32-w23 +
+integer-plane i32-w23 +
+integer-batch i32-w23 +
+integer-half i32-w23 +
+integer-enter i32-w23 +
+integer-burst i32-w23 +
+v47 i32-w23 ^
+integer-plane i32-w23 ^
+integer-batch i32-w23 ^
+integer-half i32-w23 ^
+integer-enter i32-w23 ^
+integer-burst i32-w23 ^
+DuckDB i32-w24
+v47 i32-w24 
+integer-plane i32-w24 
+integer-batch i32-w24 
+integer-half i32-w24 
+integer-enter i32-w24 
+integer-burst i32-w24 
+v47 i32-w24 +
+integer-plane i32-w24 +
+integer-batch i32-w24 +
+integer-half i32-w24 +
+integer-enter i32-w24 +
+integer-burst i32-w24 +
+v47 i32-w24 ^
+integer-plane i32-w24 ^
+integer-batch i32-w24 ^
+integer-half i32-w24 ^
+integer-enter i32-w24 ^
+integer-burst i32-w24 ^
+DuckDB i32-full
+v47 i32-full 
+integer-plane i32-full 
+integer-batch i32-full 
+integer-half i32-full 
+integer-enter i32-full 
+integer-burst i32-full 
+v47 i32-full +
+integer-plane i32-full +
+integer-batch i32-full +
+integer-half i32-full +
+integer-enter i32-full +
+integer-burst i32-full +
+v47 i32-full ^
+integer-plane i32-full ^
+integer-batch i32-full ^
+integer-half i32-full ^
+integer-enter i32-full ^
+integer-burst i32-full ^
+DuckDB i32-sparse
+v47 i32-sparse 
+integer-plane i32-sparse 
+integer-batch i32-sparse 
+integer-half i32-sparse 
+integer-enter i32-sparse 
+integer-burst i32-sparse 
+v47 i32-sparse +
+integer-plane i32-sparse +
+integer-batch i32-sparse +
+integer-half i32-sparse +
+integer-enter i32-sparse +
+integer-burst i32-sparse +
+v47 i32-sparse ^
+integer-plane i32-sparse ^
+integer-batch i32-sparse ^
+integer-half i32-sparse ^
+integer-enter i32-sparse ^
+integer-burst i32-sparse ^
+DuckDB i32-wide
+v47 i32-wide 
+integer-plane i32-wide 
+integer-batch i32-wide 
+integer-half i32-wide 
+integer-enter i32-wide 
+integer-burst i32-wide 
+v47 i32-wide +
+integer-plane i32-wide +
+integer-batch i32-wide +
+integer-half i32-wide +
+integer-enter i32-wide +
+integer-burst i32-wide +
+v47 i32-wide ^
+integer-plane i32-wide ^
+integer-batch i32-wide ^
+integer-half i32-wide ^
+integer-enter i32-wide ^
+integer-burst i32-wide ^
+DuckDB i64-w1
+v47 i64-w1 
+integer-plane i64-w1 
+integer-batch i64-w1 
+integer-half i64-w1 
+integer-enter i64-w1 
+integer-burst i64-w1 
+v47 i64-w1 +
+integer-plane i64-w1 +
+integer-batch i64-w1 +
+integer-half i64-w1 +
+integer-enter i64-w1 +
+integer-burst i64-w1 +
+v47 i64-w1 ^
+integer-plane i64-w1 ^
+integer-batch i64-w1 ^
+integer-half i64-w1 ^
+integer-enter i64-w1 ^
+integer-burst i64-w1 ^
+DuckDB i64-w2
+v47 i64-w2 
+integer-plane i64-w2 
+integer-batch i64-w2 
+integer-half i64-w2 
+integer-enter i64-w2 
+integer-burst i64-w2 
+v47 i64-w2 +
+integer-plane i64-w2 +
+integer-batch i64-w2 +
+integer-half i64-w2 +
+integer-enter i64-w2 +
+integer-burst i64-w2 +
+v47 i64-w2 ^
+integer-plane i64-w2 ^
+integer-batch i64-w2 ^
+integer-half i64-w2 ^
+integer-enter i64-w2 ^
+integer-burst i64-w2 ^
+DuckDB i64-w3
+v47 i64-w3 
+integer-plane i64-w3 
+integer-batch i64-w3 
+integer-half i64-w3 
+integer-enter i64-w3 
+integer-burst i64-w3 
+v47 i64-w3 +
+integer-plane i64-w3 +
+integer-batch i64-w3 +
+integer-half i64-w3 +
+integer-enter i64-w3 +
+integer-burst i64-w3 +
+v47 i64-w3 ^
+integer-plane i64-w3 ^
+integer-batch i64-w3 ^
+integer-half i64-w3 ^
+integer-enter i64-w3 ^
+integer-burst i64-w3 ^
+DuckDB i64-w4
+v47 i64-w4 
+integer-plane i64-w4 
+integer-batch i64-w4 
+integer-half i64-w4 
+integer-enter i64-w4 
+integer-burst i64-w4 
+v47 i64-w4 +
+integer-plane i64-w4 +
+integer-batch i64-w4 +
+integer-half i64-w4 +
+integer-enter i64-w4 +
+integer-burst i64-w4 +
+v47 i64-w4 ^
+integer-plane i64-w4 ^
+integer-batch i64-w4 ^
+integer-half i64-w4 ^
+integer-enter i64-w4 ^
+integer-burst i64-w4 ^
+DuckDB i64-w5
+v47 i64-w5 
+integer-plane i64-w5 
+integer-batch i64-w5 
+integer-half i64-w5 
+integer-enter i64-w5 
+integer-burst i64-w5 
+v47 i64-w5 +
+integer-plane i64-w5 +
+integer-batch i64-w5 +
+integer-half i64-w5 +
+integer-enter i64-w5 +
+integer-burst i64-w5 +
+v47 i64-w5 ^
+integer-plane i64-w5 ^
+integer-batch i64-w5 ^
+integer-half i64-w5 ^
+integer-enter i64-w5 ^
+integer-burst i64-w5 ^
+DuckDB i64-w6
+v47 i64-w6 
+integer-plane i64-w6 
+integer-batch i64-w6 
+integer-half i64-w6 
+integer-enter i64-w6 
+integer-burst i64-w6 
+v47 i64-w6 +
+integer-plane i64-w6 +
+integer-batch i64-w6 +
+integer-half i64-w6 +
+integer-enter i64-w6 +
+integer-burst i64-w6 +
+v47 i64-w6 ^
+integer-plane i64-w6 ^
+integer-batch i64-w6 ^
+integer-half i64-w6 ^
+integer-enter i64-w6 ^
+integer-burst i64-w6 ^
+DuckDB i64-w7
+v47 i64-w7 
+integer-plane i64-w7 
+integer-batch i64-w7 
+integer-half i64-w7 
+integer-enter i64-w7 
+integer-burst i64-w7 
+v47 i64-w7 +
+integer-plane i64-w7 +
+integer-batch i64-w7 +
+integer-half i64-w7 +
+integer-enter i64-w7 +
+integer-burst i64-w7 +
+v47 i64-w7 ^
+integer-plane i64-w7 ^
+integer-batch i64-w7 ^
+integer-half i64-w7 ^
+integer-enter i64-w7 ^
+integer-burst i64-w7 ^
+DuckDB i64-w8
+v47 i64-w8 
+integer-plane i64-w8 
+integer-batch i64-w8 
+integer-half i64-w8 
+integer-enter i64-w8 
+integer-burst i64-w8 
+v47 i64-w8 +
+integer-plane i64-w8 +
+integer-batch i64-w8 +
+integer-half i64-w8 +
+integer-enter i64-w8 +
+integer-burst i64-w8 +
+v47 i64-w8 ^
+integer-plane i64-w8 ^
+integer-batch i64-w8 ^
+integer-half i64-w8 ^
+integer-enter i64-w8 ^
+integer-burst i64-w8 ^
+DuckDB i64-w9
+v47 i64-w9 
+integer-plane i64-w9 
+integer-batch i64-w9 
+integer-half i64-w9 
+integer-enter i64-w9 
+integer-burst i64-w9 
+v47 i64-w9 +
+integer-plane i64-w9 +
+integer-batch i64-w9 +
+integer-half i64-w9 +
+integer-enter i64-w9 +
+integer-burst i64-w9 +
+v47 i64-w9 ^
+integer-plane i64-w9 ^
+integer-batch i64-w9 ^
+integer-half i64-w9 ^
+integer-enter i64-w9 ^
+integer-burst i64-w9 ^
+DuckDB i64-w10
+v47 i64-w10 
+integer-plane i64-w10 
+integer-batch i64-w10 
+integer-half i64-w10 
+integer-enter i64-w10 
+integer-burst i64-w10 
+v47 i64-w10 +
+integer-plane i64-w10 +
+integer-batch i64-w10 +
+integer-half i64-w10 +
+integer-enter i64-w10 +
+integer-burst i64-w10 +
+v47 i64-w10 ^
+integer-plane i64-w10 ^
+integer-batch i64-w10 ^
+integer-half i64-w10 ^
+integer-enter i64-w10 ^
+integer-burst i64-w10 ^
+DuckDB i64-w11
+v47 i64-w11 
+integer-plane i64-w11 
+integer-batch i64-w11 
+integer-half i64-w11 
+integer-enter i64-w11 
+integer-burst i64-w11 
+v47 i64-w11 +
+integer-plane i64-w11 +
+integer-batch i64-w11 +
+integer-half i64-w11 +
+integer-enter i64-w11 +
+integer-burst i64-w11 +
+v47 i64-w11 ^
+integer-plane i64-w11 ^
+integer-batch i64-w11 ^
+integer-half i64-w11 ^
+integer-enter i64-w11 ^
+integer-burst i64-w11 ^
+DuckDB i64-w12
+v47 i64-w12 
+integer-plane i64-w12 
+integer-batch i64-w12 
+integer-half i64-w12 
+integer-enter i64-w12 
+integer-burst i64-w12 
+v47 i64-w12 +
+integer-plane i64-w12 +
+integer-batch i64-w12 +
+integer-half i64-w12 +
+integer-enter i64-w12 +
+integer-burst i64-w12 +
+v47 i64-w12 ^
+integer-plane i64-w12 ^
+integer-batch i64-w12 ^
+integer-half i64-w12 ^
+integer-enter i64-w12 ^
+integer-burst i64-w12 ^
+DuckDB i64-w13
+v47 i64-w13 
+integer-plane i64-w13 
+integer-batch i64-w13 
+integer-half i64-w13 
+integer-enter i64-w13 
+integer-burst i64-w13 
+v47 i64-w13 +
+integer-plane i64-w13 +
+integer-batch i64-w13 +
+integer-half i64-w13 +
+integer-enter i64-w13 +
+integer-burst i64-w13 +
+v47 i64-w13 ^
+integer-plane i64-w13 ^
+integer-batch i64-w13 ^
+integer-half i64-w13 ^
+integer-enter i64-w13 ^
+integer-burst i64-w13 ^
+DuckDB i64-w14
+v47 i64-w14 
+integer-plane i64-w14 
+integer-batch i64-w14 
+integer-half i64-w14 
+integer-enter i64-w14 
+integer-burst i64-w14 
+v47 i64-w14 +
+integer-plane i64-w14 +
+integer-batch i64-w14 +
+integer-half i64-w14 +
+integer-enter i64-w14 +
+integer-burst i64-w14 +
+v47 i64-w14 ^
+integer-plane i64-w14 ^
+integer-batch i64-w14 ^
+integer-half i64-w14 ^
+integer-enter i64-w14 ^
+integer-burst i64-w14 ^
+DuckDB i64-w15
+v47 i64-w15 
+integer-plane i64-w15 
+integer-batch i64-w15 
+integer-half i64-w15 
+integer-enter i64-w15 
+integer-burst i64-w15 
+v47 i64-w15 +
+integer-plane i64-w15 +
+integer-batch i64-w15 +
+integer-half i64-w15 +
+integer-enter i64-w15 +
+integer-burst i64-w15 +
+v47 i64-w15 ^
+integer-plane i64-w15 ^
+integer-batch i64-w15 ^
+integer-half i64-w15 ^
+integer-enter i64-w15 ^
+integer-burst i64-w15 ^
+DuckDB i64-w16
+v47 i64-w16 
+integer-plane i64-w16 
+integer-batch i64-w16 
+integer-half i64-w16 
+integer-enter i64-w16 
+integer-burst i64-w16 
+v47 i64-w16 +
+integer-plane i64-w16 +
+integer-batch i64-w16 +
+integer-half i64-w16 +
+integer-enter i64-w16 +
+integer-burst i64-w16 +
+v47 i64-w16 ^
+integer-plane i64-w16 ^
+integer-batch i64-w16 ^
+integer-half i64-w16 ^
+integer-enter i64-w16 ^
+integer-burst i64-w16 ^
+DuckDB i64-w17
+v47 i64-w17 
+integer-plane i64-w17 
+integer-batch i64-w17 
+integer-half i64-w17 
+integer-enter i64-w17 
+integer-burst i64-w17 
+v47 i64-w17 +
+integer-plane i64-w17 +
+integer-batch i64-w17 +
+integer-half i64-w17 +
+integer-enter i64-w17 +
+integer-burst i64-w17 +
+v47 i64-w17 ^
+integer-plane i64-w17 ^
+integer-batch i64-w17 ^
+integer-half i64-w17 ^
+integer-enter i64-w17 ^
+integer-burst i64-w17 ^
+DuckDB i64-w18
+v47 i64-w18 
+integer-plane i64-w18 
+integer-batch i64-w18 
+integer-half i64-w18 
+integer-enter i64-w18 
+integer-burst i64-w18 
+v47 i64-w18 +
+integer-plane i64-w18 +
+integer-batch i64-w18 +
+integer-half i64-w18 +
+integer-enter i64-w18 +
+integer-burst i64-w18 +
+v47 i64-w18 ^
+integer-plane i64-w18 ^
+integer-batch i64-w18 ^
+integer-half i64-w18 ^
+integer-enter i64-w18 ^
+integer-burst i64-w18 ^
+DuckDB i64-w19
+v47 i64-w19 
+integer-plane i64-w19 
+integer-batch i64-w19 
+integer-half i64-w19 
+integer-enter i64-w19 
+integer-burst i64-w19 
+v47 i64-w19 +
+integer-plane i64-w19 +
+integer-batch i64-w19 +
+integer-half i64-w19 +
+integer-enter i64-w19 +
+integer-burst i64-w19 +
+v47 i64-w19 ^
+integer-plane i64-w19 ^
+integer-batch i64-w19 ^
+integer-half i64-w19 ^
+integer-enter i64-w19 ^
+integer-burst i64-w19 ^
+DuckDB i64-w20
+v47 i64-w20 
+integer-plane i64-w20 
+integer-batch i64-w20 
+integer-half i64-w20 
+integer-enter i64-w20 
+integer-burst i64-w20 
+v47 i64-w20 +
+integer-plane i64-w20 +
+integer-batch i64-w20 +
+integer-half i64-w20 +
+integer-enter i64-w20 +
+integer-burst i64-w20 +
+v47 i64-w20 ^
+integer-plane i64-w20 ^
+integer-batch i64-w20 ^
+integer-half i64-w20 ^
+integer-enter i64-w20 ^
+integer-burst i64-w20 ^
+DuckDB i64-w21
+v47 i64-w21 
+integer-plane i64-w21 
+integer-batch i64-w21 
+integer-half i64-w21 
+integer-enter i64-w21 
+integer-burst i64-w21 
+v47 i64-w21 +
+integer-plane i64-w21 +
+integer-batch i64-w21 +
+integer-half i64-w21 +
+integer-enter i64-w21 +
+integer-burst i64-w21 +
+v47 i64-w21 ^
+integer-plane i64-w21 ^
+integer-batch i64-w21 ^
+integer-half i64-w21 ^
+integer-enter i64-w21 ^
+integer-burst i64-w21 ^
+DuckDB i64-w22
+v47 i64-w22 
+integer-plane i64-w22 
+integer-batch i64-w22 
+integer-half i64-w22 
+integer-enter i64-w22 
+integer-burst i64-w22 
+v47 i64-w22 +
+integer-plane i64-w22 +
+integer-batch i64-w22 +
+integer-half i64-w22 +
+integer-enter i64-w22 +
+integer-burst i64-w22 +
+v47 i64-w22 ^
+integer-plane i64-w22 ^
+integer-batch i64-w22 ^
+integer-half i64-w22 ^
+integer-enter i64-w22 ^
+integer-burst i64-w22 ^
+DuckDB i64-w23
+v47 i64-w23 
+integer-plane i64-w23 
+integer-batch i64-w23 
+integer-half i64-w23 
+integer-enter i64-w23 
+integer-burst i64-w23 
+v47 i64-w23 +
+integer-plane i64-w23 +
+integer-batch i64-w23 +
+integer-half i64-w23 +
+integer-enter i64-w23 +
+integer-burst i64-w23 +
+v47 i64-w23 ^
+integer-plane i64-w23 ^
+integer-batch i64-w23 ^
+integer-half i64-w23 ^
+integer-enter i64-w23 ^
+integer-burst i64-w23 ^
+DuckDB i64-w24
+v47 i64-w24 
+integer-plane i64-w24 
+integer-batch i64-w24 
+integer-half i64-w24 
+integer-enter i64-w24 
+integer-burst i64-w24 
+v47 i64-w24 +
+integer-plane i64-w24 +
+integer-batch i64-w24 +
+integer-half i64-w24 +
+integer-enter i64-w24 +
+integer-burst i64-w24 +
+v47 i64-w24 ^
+integer-plane i64-w24 ^
+integer-batch i64-w24 ^
+integer-half i64-w24 ^
+integer-enter i64-w24 ^
+integer-burst i64-w24 ^
+DuckDB i64-full
+v47 i64-full 
+integer-plane i64-full 
+integer-batch i64-full 
+integer-half i64-full 
+integer-enter i64-full 
+integer-burst i64-full 
+v47 i64-full +
+integer-plane i64-full +
+integer-batch i64-full +
+integer-half i64-full +
+integer-enter i64-full +
+integer-burst i64-full +
+v47 i64-full ^
+integer-plane i64-full ^
+integer-batch i64-full ^
+integer-half i64-full ^
+integer-enter i64-full ^
+integer-burst i64-full ^
+DuckDB i64-sparse
+v47 i64-sparse 
+integer-plane i64-sparse 
+integer-batch i64-sparse 
+integer-half i64-sparse 
+integer-enter i64-sparse 
+integer-burst i64-sparse 
+v47 i64-sparse +
+integer-plane i64-sparse +
+integer-batch i64-sparse +
+integer-half i64-sparse +
+integer-enter i64-sparse +
+integer-burst i64-sparse +
+v47 i64-sparse ^
+integer-plane i64-sparse ^
+integer-batch i64-sparse ^
+integer-half i64-sparse ^
+integer-enter i64-sparse ^
+integer-burst i64-sparse ^
+DuckDB i64-wide
+v47 i64-wide 
+integer-plane i64-wide 
+integer-batch i64-wide 
+integer-half i64-wide 
+integer-enter i64-wide 
+integer-burst i64-wide 
+v47 i64-wide +
+integer-plane i64-wide +
+integer-batch i64-wide +
+integer-half i64-wide +
+integer-enter i64-wide +
+integer-burst i64-wide +
+v47 i64-wide ^
+integer-plane i64-wide ^
+integer-batch i64-wide ^
+integer-half i64-wide ^
+integer-enter i64-wide ^
+integer-burst i64-wide ^

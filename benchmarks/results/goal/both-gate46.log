@@ -1,0 +1,83 @@
+85449a24533ffe71c2c9a92324cec5c251e57a0155d23dfb5d39a4e26d904390  /tmp/tmp.EOOn1SfGM8/gate-both
+6379fe7dfddc624197c6bf78f87c86791f642ee66e52a56097a89b79fabaa63b  /tmp/tmp.EOOn1SfGM8/both-required
+5cb69b11042e5ea91b579b84a5b159fb39922df3086024b516507af0caef28f2  /tmp/tmp.EOOn1SfGM8/both-mixed
+690be9625b9a75a2f7c458d57de834c53feeceae59061300efff667539222d20  /tmp/tmp.EOOn1SfGM8/both-noalloc
+1d1a5cac7c88157122a0548647a9920c8b3243d0fc3ec0b8d88251288e300829  /tmp/tmp.EOOn1SfGM8/both-timeout
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8 + gate-both 2 matches, late truncation rejected
+report-Q15-8 + both-required 2 matches, late truncation rejected
+report-Q15-8 + both-mixed 2 matches, late truncation rejected
+report-Q15-8 + both-noalloc 2 matches, late truncation rejected
+report-Q15-8 + both-timeout 2 matches, late truncation rejected
+report-Q15-8 ^ gate-both 2 matches, late truncation rejected
+report-Q15-8 ^ both-required 2 matches, late truncation rejected
+report-Q15-8 ^ both-mixed 2 matches, late truncation rejected
+report-Q15-8 ^ both-noalloc 2 matches, late truncation rejected
+report-Q15-8 ^ both-timeout 2 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + gate-both 2 matches, late truncation rejected
+report-Q14-8 + both-required 2 matches, late truncation rejected
+report-Q14-8 + both-mixed 2 matches, late truncation rejected
+report-Q14-8 + both-noalloc 2 matches, late truncation rejected
+report-Q14-8 + both-timeout 2 matches, late truncation rejected
+report-Q14-8 ^ gate-both 2 matches, late truncation rejected
+report-Q14-8 ^ both-required 2 matches, late truncation rejected
+report-Q14-8 ^ both-mixed 2 matches, late truncation rejected
+report-Q14-8 ^ both-noalloc 2 matches, late truncation rejected
+report-Q14-8 ^ both-timeout 2 matches, late truncation rejected
+report-Q11-8 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 + gate-both 2 matches, late truncation rejected
+report-Q11-8 + both-required 2 matches, late truncation rejected
+report-Q11-8 + both-mixed 2 matches, late truncation rejected
+report-Q11-8 + both-noalloc 2 matches, late truncation rejected
+report-Q11-8 + both-timeout 2 matches, late truncation rejected
+report-Q11-8 ^ gate-both 2 matches, late truncation rejected
+report-Q11-8 ^ both-required 2 matches, late truncation rejected
+report-Q11-8 ^ both-mixed 2 matches, late truncation rejected
+report-Q11-8 ^ both-noalloc 2 matches, late truncation rejected
+report-Q11-8 ^ both-timeout 2 matches, late truncation rejected
+composite-wide 2f05841c43f1fa006b8333fb629c45c0a5670cefed8ef3152ae172d6874209f9  -
+composite-wide + gate-both 2 matches, late truncation rejected
+composite-wide + both-required 2 matches, late truncation rejected
+composite-wide + both-mixed 2 matches, late truncation rejected
+composite-wide + both-noalloc 2 matches, late truncation rejected
+composite-wide + both-timeout 2 matches, late truncation rejected
+composite-wide ^ gate-both 2 matches, late truncation rejected
+composite-wide ^ both-required 2 matches, late truncation rejected
+composite-wide ^ both-mixed 2 matches, late truncation rejected
+composite-wide ^ both-noalloc 2 matches, late truncation rejected
+composite-wide ^ both-timeout 2 matches, late truncation rejected
+distinct-hot 7c1215619e9adfe935f7b6463eb667c487c11caa4d41459ba4319a992d5d7b2c  -
+distinct-hot + gate-both 2 matches, late truncation rejected
+distinct-hot + both-required 2 matches, late truncation rejected
+distinct-hot + both-mixed 2 matches, late truncation rejected
+distinct-hot + both-noalloc 2 matches, late truncation rejected
+distinct-hot + both-timeout 2 matches, late truncation rejected
+distinct-hot ^ gate-both 2 matches, late truncation rejected
+distinct-hot ^ both-required 2 matches, late truncation rejected
+distinct-hot ^ both-mixed 2 matches, late truncation rejected
+distinct-hot ^ both-noalloc 2 matches, late truncation rejected
+distinct-hot ^ both-timeout 2 matches, late truncation rejected
+top8 c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  -
+top8 + gate-both 2 matches, late truncation rejected
+top8 + both-required 2 matches, late truncation rejected
+top8 + both-mixed 2 matches, late truncation rejected
+top8 + both-noalloc 2 matches, late truncation rejected
+top8 + both-timeout 2 matches, late truncation rejected
+top8 ^ gate-both 2 matches, late truncation rejected
+top8 ^ both-required 2 matches, late truncation rejected
+top8 ^ both-mixed 2 matches, late truncation rejected
+top8 ^ both-noalloc 2 matches, late truncation rejected
+top8 ^ both-timeout 2 matches, late truncation rejected
+phrases8 86d2ac5dc0c40653578a6c1798de3b961a9a763e9d1381b30a69aebcc9798956  -
+phrases8 + gate-both 2 matches, late truncation rejected
+phrases8 + both-required 2 matches, late truncation rejected
+phrases8 + both-mixed 2 matches, late truncation rejected
+phrases8 + both-noalloc 2 matches, late truncation rejected
+phrases8 + both-timeout 2 matches, late truncation rejected
+phrases8 ^ gate-both 2 matches, late truncation rejected
+phrases8 ^ both-required 2 matches, late truncation rejected
+phrases8 ^ both-mixed 2 matches, late truncation rejected
+phrases8 ^ both-noalloc 2 matches, late truncation rejected
+phrases8 ^ both-timeout 2 matches, late truncation rejected

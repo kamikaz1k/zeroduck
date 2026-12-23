@@ -1,0 +1,14 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+45a21cf3dfc194ab4be5323098ad0d78c25820e85080537b9a2a10212e165db0  ./growth-verify.KMP5jkVd/fused-once
+14730e50104bb8777c56d671a7e602bf2153689b12efb824d66fbd34f91e2232  ./growth-verify.KMP5jkVd/fused-sign
+5df1b2c02f3600031a0f727fd1f8c862535edf701fcf5746f0c6fd51519ab9c0  ./growth-verify.KMP5jkVd/grow-early
+3145738 keys 6d57c719d4ffede88712ce9c1ce9a092fe62c2b0edaa0eb11dc9c1afc7977deb  -
+ early switch detected only on the larger input
+ fused-sign matched every group and the distinct count
+ fused-once matched every group and the distinct count
++ early switch detected only on the larger input
++ fused-sign matched every group and the distinct count
++ fused-once matched every group and the distinct count
+^ early switch detected only on the larger input
+^ fused-sign matched every group and the distinct count
+^ fused-once matched every group and the distinct count

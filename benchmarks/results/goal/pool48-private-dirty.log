@@ -1,0 +1,4 @@
+65263b3733e9c6908888177dbb9a30917bbadb0e4595463c5a738ac5055993c0  /bench/runtime-bin/channel-dirty
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-dirty 4333 consecutive matches and 1102 clean failures after a valid request
+channel-dirty mutations 342 rejected, 270 checked between two control answers

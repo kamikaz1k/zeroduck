@@ -1,0 +1,104 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0  /tmp/tmp.YpdzNYQ6LS/channel-idle
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+open duck 276
+open channel-idle 491
+threads 8 26606
+check-prefix 3e6f5c840ac44b50d81f5069887520b23c81d528c39aaee9509ca7b020280178  -
+check-referer c901a15cccafdeaf93c249e956e3cb7112fd8d827f8b42640474c0d9e00e5870  -
+check-ip c238c6ec9f32ef61098c8141f139b2bca679f81b93740d7986cc06761551d729  -
+check-campaign 1de9f7ae15d7140aa2141c9ce21518d5e86a93c2c52ed8b9576e4a34896ce09b  -
+check-titles bbb365bfa2b9d9e58352d07dbc6f922598754c98444827d9c4c7bfe56abd781a  -
+check-original 943fb28060655adf3266a891dd15a36068d34c6440e82d29064d70c656fe6861  -
+check-pages 35a9328727d4cf340cd534df858a794bc049f6c9b903fb1bfbe2fb8c21f32999  -
+check-minor e12fdb011f726f932721641aa3b8a403442e45ad305ff28e47630e28a43c2a91  -
+check-country 5b22870fddeaf126b0db0ebf8becbcd671103b50a0543fe58993e53e26775d5c  -
+check-visitors c775225fd5b6fddd99d9da55c8992900d409d963159c94b0ec6465eff801c537  -
+check-source 215a3a7decfb7679508e491c36647d77a298ea9b943f11cce8f45b9721ae76bd  -
+check-language 6dadd5f6bf0be3d5cb3181e27384bd6d76046a201bacf697d83c38518f9d1f41  -
+check-agent b3b0ad708c22ca811ff376533c0ec0b5fb35d9cf5f540cf6f0be20727eda4763  -
+check-os 167ad4f33ccd0cfb94fd23259f60e1a24484e79157de6f8bd57bfaaa6337463d  -
+close channel-idle 6309
+close duck 48351
+SAMPLE
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.YpdzNYQ6LS/table
+739e9460556b8cd924068f42047c44a28e118538a52e4333a3d6b0adf562690c  /tmp/tmp.YpdzNYQ6LS/direct-index-next
+sample spaced 8000000
+0e00d3cdf0a0f6ccb5cbc78a2b241bf226725eb9a971bf82cda20d1d6e676e2f  /store/parquet/hits/5.parquet
+a5ed9dda33744905b45f4b6b603f18f2caf586d0cdaf956faa74e8f65f11395f  /store/parquet/hits/16.parquet
+117e855dd137ed96c1981655ddd8662427e014b7eb77af020a6bd0e39f4278fa  /store/parquet/hits/27.parquet
+1dbed55cdcef00a0f84040117817b4dc99c89b90a401d24231cab6d0a9d2c0de  /store/parquet/hits/38.parquet
+4259e716a6120caaea1fbd6052f619e66422272097da6d7f7a9fd69da6120f25  /store/parquet/hits/49.parquet
+ad3885c4314042a4968bb01099eceac45bc9f34115d09a8b856dba3f5b13f231  /store/parquet/hits/60.parquet
+f1a37ad3f61a265ab93e7122dd74ae87758a05777f99c8ec342f665e057e87d1  /store/parquet/hits/71.parquet
+59a4aef919c5c187ebda90abc5f3f74ed4749dfcf7485a64e2341f4d30a79f4d  /store/parquet/hits/82.parquet
+oracle check-prefix 3e6f5c840ac44b50d81f5069887520b23c81d528c39aaee9509ca7b020280178 1 0
+verified check-prefix table +
+verified check-prefix table ^
+verified check-prefix direct-index-next +
+verified check-prefix direct-index-next ^
+oracle check-referer c901a15cccafdeaf93c249e956e3cb7112fd8d827f8b42640474c0d9e00e5870 1 0
+verified check-referer table +
+verified check-referer table ^
+verified check-referer direct-index-next +
+verified check-referer direct-index-next ^
+oracle check-ip c238c6ec9f32ef61098c8141f139b2bca679f81b93740d7986cc06761551d729 1 0
+verified check-ip table +
+verified check-ip table ^
+verified check-ip direct-index-next +
+verified check-ip direct-index-next ^
+oracle check-campaign 1de9f7ae15d7140aa2141c9ce21518d5e86a93c2c52ed8b9576e4a34896ce09b 1 0
+verified check-campaign table +
+verified check-campaign table ^
+verified check-campaign direct-index-next +
+verified check-campaign direct-index-next ^
+oracle check-titles bbb365bfa2b9d9e58352d07dbc6f922598754c98444827d9c4c7bfe56abd781a 1 0
+verified check-titles table +
+verified check-titles table ^
+verified check-titles direct-index-next +
+verified check-titles direct-index-next ^
+oracle check-original 943fb28060655adf3266a891dd15a36068d34c6440e82d29064d70c656fe6861 1 0
+verified check-original table +
+verified check-original table ^
+verified check-original direct-index-next +
+verified check-original direct-index-next ^
+oracle check-pages 35a9328727d4cf340cd534df858a794bc049f6c9b903fb1bfbe2fb8c21f32999 10 10
+verified check-pages table +
+verified check-pages table ^
+verified check-pages direct-index-next +
+verified check-pages direct-index-next ^
+oracle check-minor e12fdb011f726f932721641aa3b8a403442e45ad305ff28e47630e28a43c2a91 10 10
+verified check-minor table +
+verified check-minor table ^
+verified check-minor direct-index-next +
+verified check-minor direct-index-next ^
+oracle check-country 5b22870fddeaf126b0db0ebf8becbcd671103b50a0543fe58993e53e26775d5c 10 10
+verified check-country table +
+verified check-country table ^
+verified check-country direct-index-next +
+verified check-country direct-index-next ^
+oracle check-visitors c775225fd5b6fddd99d9da55c8992900d409d963159c94b0ec6465eff801c537 10 10
+verified check-visitors table +
+verified check-visitors table ^
+verified check-visitors direct-index-next +
+verified check-visitors direct-index-next ^
+oracle check-source 215a3a7decfb7679508e491c36647d77a298ea9b943f11cce8f45b9721ae76bd 69 0
+verified check-source table +
+verified check-source table ^
+verified check-source direct-index-next +
+verified check-source direct-index-next ^
+oracle check-language 6dadd5f6bf0be3d5cb3181e27384bd6d76046a201bacf697d83c38518f9d1f41 63 0
+verified check-language table +
+verified check-language table ^
+verified check-language direct-index-next +
+verified check-language direct-index-next ^
+oracle check-agent b3b0ad708c22ca811ff376533c0ec0b5fb35d9cf5f540cf6f0be20727eda4763 46 0
+verified check-agent table +
+verified check-agent table ^
+verified check-agent direct-index-next +
+verified check-agent direct-index-next ^
+oracle check-os 167ad4f33ccd0cfb94fd23259f60e1a24484e79157de6f8bd57bfaaa6337463d 81 0
+verified check-os table +
+verified check-os table ^
+verified check-os direct-index-next +
+verified check-os direct-index-next ^

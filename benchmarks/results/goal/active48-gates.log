@@ -1,0 +1,11 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+bf3f69fb1a022a2c6264285e5e5fb05fef4e04d4167b9fe8d663f091cdc3d635  /tmp/tmp.t9jczD7qU5/active-hit
+174418a0cb2ac97db6db8a346c5744ef2f5142c9c6eff1cdc6bec1e5b664c86c  /tmp/tmp.t9jczD7qU5/active-resume
+97b7c8d968718698a19dbcc65b746eb3c9ac1529d1f06afef21f3570034f2752  /tmp/tmp.t9jczD7qU5/active-sleep
+b5190ca2d0874be396455987644d05e89ca2af368bace8029854cc9dc2d1208e  /tmp/tmp.t9jczD7qU5/active-span
+pairs-taxi + detected observed, reference matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi ^ detected observed, reference matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-runs + skipped observed, reference matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ skipped observed, reference matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-quantity + resume observed, reference matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity ^ resume observed, reference matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -

@@ -1,0 +1,9 @@
+macOS-26.5.2-arm64-arm-64bit 2.0.1
+1 load_ms 917.56 projected_chunk_bytes 49861783 database_bytes 45625344
+[('MobilePhoneModel', 'Constant', 9), ('MobilePhoneModel', 'DICT_FSST', 9), ('ResolutionWidth', 'Constant', 9), ('ResolutionWidth', 'RLE', 9), ('SearchPhrase', 'Constant', 9), ('SearchPhrase', 'DICT_FSST', 13), ('Title', 'Constant', 9), ('Title', 'DICT_FSST', 67), ('URL', 'Constant', 9), ('URL', 'DICT_FSST', 100), ('UTMSource', 'Constant', 9), ('UTMSource', 'DICT_FSST', 9)]
+1 snappy write_ms 424.15 projected_bytes 32640507
+1 uncompressed write_ms 312.61 projected_bytes 87453302
+8 load_ms 3794.41 projected_chunk_bytes 515809483 database_bytes 703082496
+[('MobilePhoneModel', 'Constant', 70), ('MobilePhoneModel', 'DICT_FSST', 70), ('ResolutionWidth', 'BitPacking', 5), ('ResolutionWidth', 'Constant', 71), ('ResolutionWidth', 'RLE', 64), ('SearchPhrase', 'Constant', 70), ('SearchPhrase', 'DICT_FSST', 173), ('Title', 'Constant', 70), ('Title', 'DICT_FSST', 975), ('URL', 'Constant', 70), ('URL', 'DICT_FSST', 899), ('UTMSource', 'Constant', 70), ('UTMSource', 'DICT_FSST', 70)]
+8 snappy write_ms 2742.63 projected_bytes 472475724
+8 uncompressed write_ms 2374.26 projected_bytes 1443516469

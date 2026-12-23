@@ -1,0 +1,3 @@
+60af50bc0ace80efab21811dd4ebf76dcd660bc498ea0006f45b798aabb8664a  /tmp/streams
+44b77ca3a741a38d3d0d855b293f5b9d50bac8368b717087cd7e76b3abccd6f9  /lib/aarch64-linux-gnu/libc.so.6
+Features	: fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 asimddp sha512 asimdfhm dit uscat ilrcpc flagm sb dcpodp flagm2 frint

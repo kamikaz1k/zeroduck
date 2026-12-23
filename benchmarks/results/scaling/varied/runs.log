@@ -1,0 +1,43 @@
+v2.0.1 (Cyanoptera) 8d78114e90
+e86b7702b4f9ee2b82417c47d181352b211129a146d1b2010ac19965c2bfa535  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+original fhv/01.parquet exit=0
+original fhv/02.parquet exit=0
+original fhv/03.parquet exit=0
+original fhv/04.parquet exit=0
+original fhv/05.parquet exit=0
+original fhv/06.parquet exit=0
+original fhv/07.parquet exit=0
+original fhv/08.parquet exit=0
+original fhv/09.parquet exit=0
+original fhv/10.parquet exit=0
+original fhv/11.parquet exit=0
+original fhv/12.parquet exit=0
+original yellow/01.parquet exit=0
+original yellow/02.parquet exit=0
+original yellow/03.parquet exit=0
+original yellow/04.parquet exit=0
+original yellow/05.parquet exit=0
+original yellow/06.parquet exit=0
+original yellow/07.parquet exit=0
+original yellow/08.parquet exit=0
+original yellow/09.parquet exit=0
+original yellow/10.parquet exit=0
+original yellow/11.parquet exit=0
+original yellow/12.parquet exit=0
+original hits/0.parquet exit=0
+original hits/1.parquet exit=0
+original hits/2.parquet exit=0
+original hits/3.parquet exit=0
+original hits/4.parquet exit=0
+original hits/5.parquet exit=0
+original hits/6.parquet exit=0
+original hits/7.parquet exit=0
+query sparse SELECT PULocationID,count(*),sum(passenger_count),count(passenger_count),min(passenger_count),max(passenger_count),sum(passenger_count)::varchar||'/'||count(passenger_count)::varchar FROM 'yellow/*.parquet' WHERE PULocationID=132 GROUP BY 1 ORDER BY 1 NULLS LAST
+result sparse 1 132,1989994,2926965,1984503,0,9,2926965/1984503 69bd5bfd6103182ae37e1a97dc5ec0fb97f34ac8c1f60ed491bf73555a906219  /tmp/ref
+query dense SELECT PUlocationID,count(*),sum(DOlocationID),count(DOlocationID),min(DOlocationID),max(DOlocationID),sum(DOlocationID)::varchar||'/'||count(DOlocationID)::varchar FROM 'fhv/*.parquet' WHERE PUlocationID>=10 GROUP BY 1 ORDER BY 1 NULLS LAST
+result dense 253 10,13295,1904453,13211,1,265,1904453/13211 eb1498e65a2beaba73160faf9a99f4a38b93c3d8644d0fcd37ec845c84d96496  /tmp/ref
+query uneven SELECT count(*),sum(passenger_count),count(passenger_count) FROM 'yellow/0[1-5].parquet' WHERE PULocationID>=200
+result uneven 1 5812696,6967756,5248245 03943f1e13cdadd8ce1e035a195042607c16850f564790be7536c73ed11c1dc4  /tmp/ref
+query different SELECT count(*),sum(RegionID),count(RegionID) FROM 'hits/[0-7].parquet' WHERE ResolutionWidth>=1440
+result different 1 4767841,9748173119,4767841 be4cbe00e6f15f7bd82a859ee1bf21a618fbdd0f533a088d6207213e90645e8d  /tmp/ref

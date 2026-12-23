@@ -1,0 +1,8 @@
+df71a7c6d5d92226317d0cece8c2594fec2a27d2214b48abe95acd24124bd436  /bench/runtime-bin/lend-one
+317 complete matches and 301 expected rejections
+0edaa2325ab67932304118bc23f5c194b1ad1aab3273bae09ac1ade2efb6973d  /bench/runtime-bin/lend-pages
+317 complete matches and 301 expected rejections
+928db50d51d2b44b84a96a3082bc8f4e52e418b112a98a58767c64c23b9a2b81  /bench/runtime-bin/lend-soon
+317 complete matches and 301 expected rejections
+6502613608acdd9d79b6b8a1ba39837058bd7a584c2c267f61edaa4f96739747  /bench/runtime-bin/lend-fail
+317 complete matches and 301 expected rejections

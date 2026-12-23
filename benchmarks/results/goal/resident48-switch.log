@@ -1,0 +1,28 @@
+c5176aab9feab4190ba0bf8a9747c754e082aa179cd9d139b025cec12685920c  /tmp/tmp.fkIIKFnIZI/channel-all
+e55988ecd82ada07c474b1e2d59361a46e0e6955ef614167db9d0af84f686f53  /tmp/tmp.fkIIKFnIZI/channel-busy
+0419e7aab4b7c42629224bd56f8987652cf4dda526a53584adfe705f03259fdd  /tmp/tmp.fkIIKFnIZI/channel-cancel
+6047ef7395e101981682f636fff6f7b1ef1ca54780666a27f97c663763cfd82d  /tmp/tmp.fkIIKFnIZI/channel-clash
+f661fe0f2c730cc7cd12b8d7fb0a1ef132ffab8a5d48f8c3b2476a9504e999f0  /tmp/tmp.fkIIKFnIZI/channel-edge
+fe4e528ea6c9b9e35fbdae0f0ec429fad14470610f4a62cfca83341c08e43c0e  /tmp/tmp.fkIIKFnIZI/channel-fresh
+d16cbfb9b9cf89607bd28b9797b77e9cbd233686917d28f95e62db860172683f  /tmp/tmp.fkIIKFnIZI/channel-keys
+49dda4cfaf4599f8a98c58d0c11a3f3be48a67956c6b3aac090a38ba1c1844e5  /tmp/tmp.fkIIKFnIZI/channel-next
+378ca0c760896f112393ca8dbdd1526b92f8694103b62cd7e0a3f6dcc1aabf0b  /tmp/tmp.fkIIKFnIZI/channel-small
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+channel-fresh split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-keys split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-small split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-all split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-edge split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-next split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-busy split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-cancel split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-clash split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-fresh 75 mixed answers from one address space checked against DuckDB
+channel-keys 75 mixed answers from one address space checked against DuckDB
+channel-small 75 mixed answers from one address space checked against DuckDB
+channel-all 75 mixed answers from one address space checked against DuckDB
+channel-edge 75 mixed answers from one address space checked against DuckDB
+channel-next 75 mixed answers from one address space checked against DuckDB
+channel-busy 75 mixed answers from one address space checked against DuckDB
+channel-cancel 75 mixed answers from one address space checked against DuckDB
+channel-clash 75 mixed answers from one address space checked against DuckDB

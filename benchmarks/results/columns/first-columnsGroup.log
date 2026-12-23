@@ -1,0 +1,23 @@
+e309f6aa2fab75e9d4d68d8d82b7dde0a4abbc133e93d98a297afeb6213f265e  /bench/join
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+c15c8f155834174e027d6d62f00c06f18efc41880bd2b2b53ab9b7a6fbc2ae15  /bench/independent
+fa134fe101e68324e0de851146fda69624f5cbb707d387141d1c2a88a219a16d  hits/0.parquet
+04f5af123af25d9a6e65584b8fd166fb9b651da11c777ed51379a79bcd52bee3  hits/1.parquet
+089abaab27e608d1c201cdad0ef7b9e1cb8e84e662745d3e3a4372a7780d0ae0  hits/2.parquet
+c28da906c92ee840400c52e29da1d50a9fd622911c8515b9ae30823bc72f2200  hits/3.parquet
+42d8d0190a98a7b63a89461d13eec0d7cded44c34969d65c73bdb3fc3a5fc7ac  hits/4.parquet
+0e00d3cdf0a0f6ccb5cbc78a2b241bf226725eb9a971bf82cda20d1d6e676e2f  hits/5.parquet
+c96da6182478ec20035f14d67f51f4891fb6a3eb6913d5d465053aa2bf266226  hits/6.parquet
+174d3dc0374ec5b369b7346a0096b6dc6a41502d6704212463962af8e9458b46  hits/7.parquet
+prefix-8 +# SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE starts_with(decode(URL),'http://') GROUP BY RegionID ORDER BY RegionID NULLS LAST;
+f79d430faa3f3ec2df6ff45ecd4fb2ee0f54f5f22bf8a0c81827b6ed47f2c4b2  /tmp/ref
+model-8 +# SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE MobilePhoneModel IN ('iPad'::BLOB,'iPhone'::BLOB) GROUP BY RegionID ORDER BY RegionID NULLS LAST;
+7bdb11fe39d2408e7db65d9dae61de24f96083136b704162f736d9436d5ba1b1  /tmp/ref
+width-8 +# SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE ResolutionWidth>=1280 GROUP BY RegionID ORDER BY RegionID NULLS LAST;
+276e2e84fcc7df6a581748cb1bf05684e6c9be8b7cd820c4ee15193f11bf745e  /tmp/ref
+prefix-1 # SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE starts_with(decode(URL),'http://') GROUP BY RegionID ORDER BY RegionID NULLS LAST;
+f79d430faa3f3ec2df6ff45ecd4fb2ee0f54f5f22bf8a0c81827b6ed47f2c4b2  /tmp/ref
+model-1 # SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE MobilePhoneModel IN ('iPad'::BLOB,'iPhone'::BLOB) GROUP BY RegionID ORDER BY RegionID NULLS LAST;
+7bdb11fe39d2408e7db65d9dae61de24f96083136b704162f736d9436d5ba1b1  /tmp/ref
+width-1 # SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']) WHERE ResolutionWidth>=1280 GROUP BY RegionID ORDER BY RegionID NULLS LAST;
+276e2e84fcc7df6a581748cb1bf05684e6c9be8b7cd820c4ee15193f11bf745e  /tmp/ref

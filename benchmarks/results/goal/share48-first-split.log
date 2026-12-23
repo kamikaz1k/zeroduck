@@ -1,0 +1,16 @@
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.A2oPrvbZ5x/v47
+15ce7ae32732fb00a0394c57889c5f1700cc803bba7118512879cb344fb231d7  /tmp/tmp.A2oPrvbZ5x/share-one
+25cdbb3c8b63c43e06eefe293b68a5af3c594730364398d33a674362ce3a3419  /tmp/tmp.A2oPrvbZ5x/share-groups
+665b566e68fda034a310ab0ae9cfd6b3742ceaa19de5279367c9cf6dd71433b3  /tmp/tmp.A2oPrvbZ5x/share-soon
+d5af73fe05f25e8e2fb642c95d4c828207d984fca377df30b11a80aed553fee1  /tmp/tmp.A2oPrvbZ5x/share-fail
+d47f38fc11e2c10e49ac061cf3173738fc7b185ff5ed0912c004506e8b1c9a74  /tmp/tmp.A2oPrvbZ5x/share-start
+44a5f6011f21d1d3ce6e02e703c07aeb9447a360c9cab396b8bb9b716064e8d3  /tmp/tmp.A2oPrvbZ5x/share-child
+cd3eaee421675b91cf2f11c08534014243dc91726108b0b6b51a8270cc77af4a  /tmp/tmp.A2oPrvbZ5x/share-write
+8188d64dc464ca2f9e5cd32f6c2f97c2f6429924c87370a90b4a9877482d8e23  /tmp/tmp.A2oPrvbZ5x/share-drop
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+71cc5f03fb1dbdf30600d4472db0405a8adcd3fbea9cc5f1da1c46e940e641ba  /tmp/tmp.A2oPrvbZ5x/expected
+tiny #d start stop on attempt 1
+tiny #d child pass on attempt 1
+tiny #c64 start stop on attempt 1
+tiny #c64 child pass on attempt 1
+tiny passed 12 full distinct groups, 30 pairs and 58 selected rows

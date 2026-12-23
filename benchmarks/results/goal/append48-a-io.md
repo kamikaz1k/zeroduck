@@ -1,0 +1,110 @@
+### Guest resource use
+
+One warmup per engine and query. Input pages can still be evicted.
+
+Medians across measured rounds. CPU time covers the cgroup, including child processes. Disk volume comes from the guest cgroup I/O counter, in decimal MB. The last column counts individual runs with a positive read delta. Counter reads and output comparison are outside the wall timer.
+
+| Case | Engine | Wall ms | CPU ms | Read MB | Major faults | Runs with disk reads |
+|---|---|---:|---:|---:|---:|---:|
+| report-Q9-100 | DuckDB | 489.68 | 3779.0 | 0.00 | 0 | 0/20 |
+| report-Q9-100 | append-fall | 210.15 | 1407.4 | 0.00 | 0 | 0/20 |
+| report-Q9-100 | append-stream | 224.53 | 1513.7 | 0.00 | 0 | 0/20 |
+| report-Q9-100 | append-ahead | 232.81 | 1555.5 | 0.00 | 0 | 0/20 |
+| report-Q9-100 | v47 | 222.01 | 1482.3 | 0.00 | 0 | 0/20 |
+| report-Q11-100 | DuckDB | 117.09 | 875.4 | 0.00 | 0 | 1/20 |
+| report-Q11-100 | append-fall | 51.84 | 361.7 | 0.00 | 0 | 0/20 |
+| report-Q11-100 | append-stream | 51.37 | 357.3 | 0.00 | 0 | 0/20 |
+| report-Q11-100 | append-ahead | 49.68 | 354.7 | 0.00 | 0 | 0/20 |
+| report-Q11-100 | v47 | 51.08 | 368.0 | 0.00 | 0 | 0/20 |
+| report-Q14-100 | DuckDB | 1038.82 | 8042.0 | 2.90 | 0 | 14/20 |
+| report-Q14-100 | append-fall | 402.71 | 2941.6 | 0.00 | 0 | 0/20 |
+| report-Q14-100 | append-stream | 403.24 | 2916.8 | 0.00 | 0 | 1/20 |
+| report-Q14-100 | append-ahead | 379.69 | 2691.2 | 0.00 | 0 | 0/20 |
+| report-Q14-100 | v47 | 414.87 | 2996.4 | 0.00 | 0 | 1/20 |
+| report-Q9-8 | DuckDB | 37.46 | 238.0 | 0.00 | 0 | 0/20 |
+| report-Q9-8 | append-fall | 31.87 | 157.1 | 0.00 | 0 | 0/20 |
+| report-Q9-8 | append-stream | 30.76 | 152.1 | 0.00 | 0 | 0/20 |
+| report-Q9-8 | append-ahead | 28.83 | 145.5 | 0.00 | 0 | 0/20 |
+| report-Q9-8 | v47 | 29.40 | 144.5 | 0.00 | 0 | 0/20 |
+| report-Q11-8 | DuckDB | 13.84 | 69.8 | 0.00 | 0 | 0/20 |
+| report-Q11-8 | append-fall | 10.10 | 48.5 | 0.00 | 0 | 0/20 |
+| report-Q11-8 | append-stream | 9.66 | 44.9 | 0.00 | 0 | 0/20 |
+| report-Q11-8 | append-ahead | 9.57 | 46.6 | 0.00 | 0 | 0/20 |
+| report-Q11-8 | v47 | 9.16 | 44.8 | 0.00 | 0 | 0/20 |
+| report-Q14-8 | DuckDB | 79.70 | 535.2 | 0.00 | 0 | 1/20 |
+| report-Q14-8 | append-fall | 47.15 | 235.6 | 0.00 | 0 | 0/20 |
+| report-Q14-8 | append-stream | 46.57 | 245.7 | 0.00 | 0 | 0/20 |
+| report-Q14-8 | append-ahead | 48.11 | 241.5 | 0.00 | 0 | 0/20 |
+| report-Q14-8 | v47 | 47.65 | 241.3 | 0.00 | 0 | 0/20 |
+| pairs-runs | DuckDB | 17.44 | 117.8 | 0.00 | 0 | 0/20 |
+| pairs-runs | append-fall | 8.56 | 48.3 | 0.00 | 0 | 0/20 |
+| pairs-runs | append-stream | 9.51 | 49.0 | 0.00 | 0 | 0/20 |
+| pairs-runs | append-ahead | 8.51 | 44.0 | 0.00 | 0 | 0/20 |
+| pairs-runs | v47 | 8.12 | 45.0 | 0.00 | 0 | 0/20 |
+| pairs-shuffled | DuckDB | 31.88 | 224.8 | 0.00 | 0 | 0/20 |
+| pairs-shuffled | append-fall | 21.89 | 124.2 | 0.00 | 0 | 0/20 |
+| pairs-shuffled | append-stream | 21.46 | 124.7 | 0.00 | 0 | 0/20 |
+| pairs-shuffled | append-ahead | 22.86 | 131.3 | 0.00 | 0 | 0/20 |
+| pairs-shuffled | v47 | 23.25 | 133.6 | 0.00 | 0 | 0/20 |
+| pairs-taxi | DuckDB | 101.62 | 770.8 | 0.00 | 0 | 0/20 |
+| pairs-taxi | append-fall | 175.40 | 1096.3 | 0.00 | 0 | 0/20 |
+| pairs-taxi | append-stream | 184.18 | 1154.9 | 0.00 | 0 | 0/20 |
+| pairs-taxi | append-ahead | 170.05 | 1069.7 | 0.00 | 0 | 0/20 |
+| pairs-taxi | v47 | 183.80 | 1166.8 | 0.00 | 0 | 0/20 |
+| pairs-quantity | DuckDB | 612.40 | 4733.1 | 0.00 | 0 | 0/20 |
+| pairs-quantity | append-fall | 694.33 | 5148.8 | 0.00 | 0 | 0/20 |
+| pairs-quantity | append-stream | 681.05 | 5078.3 | 0.00 | 0 | 0/20 |
+| pairs-quantity | append-ahead | 599.96 | 4370.0 | 0.00 | 0 | 0/20 |
+| pairs-quantity | v47 | 596.89 | 4378.3 | 0.00 | 0 | 0/20 |
+| pairs-regions | DuckDB | 18.13 | 119.0 | 0.00 | 0 | 0/20 |
+| pairs-regions | append-fall | 23.32 | 110.9 | 0.00 | 0 | 0/20 |
+| pairs-regions | append-stream | 23.62 | 116.9 | 0.00 | 0 | 0/20 |
+| pairs-regions | append-ahead | 22.97 | 109.0 | 0.00 | 0 | 0/20 |
+| pairs-regions | v47 | 22.87 | 109.3 | 0.00 | 0 | 0/20 |
+| pairs-engine | DuckDB | 37.81 | 228.9 | 0.00 | 0 | 0/20 |
+| pairs-engine | append-fall | 22.32 | 127.6 | 0.00 | 0 | 0/20 |
+| pairs-engine | append-stream | 20.42 | 114.0 | 0.00 | 0 | 0/20 |
+| pairs-engine | append-ahead | 21.87 | 122.5 | 0.00 | 0 | 0/20 |
+| pairs-engine | v47 | 20.62 | 113.7 | 0.00 | 0 | 0/20 |
+| pairs-counter | DuckDB | 34.32 | 204.8 | 0.00 | 0 | 0/20 |
+| pairs-counter | append-fall | 18.44 | 96.0 | 0.00 | 0 | 0/20 |
+| pairs-counter | append-stream | 18.87 | 98.2 | 0.00 | 0 | 0/20 |
+| pairs-counter | append-ahead | 18.21 | 96.6 | 0.00 | 0 | 0/20 |
+| pairs-counter | v47 | 17.43 | 94.1 | 0.00 | 0 | 0/20 |
+| pairs-refresh | DuckDB | 36.18 | 224.5 | 0.00 | 0 | 0/20 |
+| pairs-refresh | append-fall | 25.70 | 142.4 | 0.00 | 0 | 0/20 |
+| pairs-refresh | append-stream | 26.67 | 147.5 | 0.00 | 0 | 0/20 |
+| pairs-refresh | append-ahead | 27.47 | 149.2 | 0.00 | 0 | 0/20 |
+| pairs-refresh | v47 | 25.40 | 144.6 | 0.00 | 0 | 0/20 |
+| distinct-wide | DuckDB | 20.15 | 119.4 | 0.00 | 0 | 3/20 |
+| distinct-wide | append-fall | 11.31 | 66.5 | 0.00 | 0 | 0/20 |
+| distinct-wide | append-stream | 11.17 | 68.9 | 0.00 | 0 | 0/20 |
+| distinct-wide | append-ahead | 11.56 | 71.8 | 0.00 | 0 | 0/20 |
+| distinct-wide | v47 | 11.26 | 65.2 | 0.00 | 0 | 0/20 |
+| distinct-sparse | DuckDB | 6.47 | 32.3 | 0.00 | 0 | 5/20 |
+| distinct-sparse | append-fall | 5.77 | 32.1 | 0.00 | 0 | 0/20 |
+| distinct-sparse | append-stream | 5.96 | 33.8 | 0.00 | 0 | 0/20 |
+| distinct-sparse | append-ahead | 5.61 | 31.6 | 0.00 | 0 | 0/20 |
+| distinct-sparse | v47 | 5.96 | 32.8 | 0.00 | 0 | 0/20 |
+| distinct-hot | DuckDB | 18.90 | 118.9 | 0.00 | 0 | 6/20 |
+| distinct-hot | append-fall | 9.10 | 53.6 | 0.00 | 0 | 0/20 |
+| distinct-hot | append-stream | 9.88 | 53.6 | 0.00 | 0 | 0/20 |
+| distinct-hot | append-ahead | 9.41 | 52.1 | 0.00 | 0 | 0/20 |
+| distinct-hot | v47 | 9.64 | 53.4 | 0.00 | 0 | 0/20 |
+| users8 | DuckDB | 24.28 | 145.0 | 0.00 | 0 | 0/20 |
+| users8 | append-fall | 9.40 | 51.2 | 0.00 | 0 | 0/20 |
+| users8 | append-stream | 9.46 | 51.2 | 0.00 | 0 | 0/20 |
+| users8 | append-ahead | 9.22 | 50.5 | 0.00 | 0 | 0/20 |
+| users8 | v47 | 9.69 | 52.2 | 0.00 | 0 | 0/20 |
+| distinct-one | DuckDB | 30.05 | 203.0 | 0.00 | 0 | 9/20 |
+| distinct-one | append-fall | 23.95 | 154.0 | 0.00 | 0 | 0/20 |
+| distinct-one | append-stream | 23.69 | 151.5 | 0.00 | 0 | 0/20 |
+| distinct-one | append-ahead | 23.19 | 147.6 | 0.00 | 0 | 0/20 |
+| distinct-one | v47 | 24.20 | 156.6 | 0.00 | 0 | 0/20 |
+| report-Q15-8 | DuckDB | 60.29 | 391.5 | 0.00 | 0 | 0/20 |
+| report-Q15-8 | append-fall | 49.31 | 244.1 | 0.00 | 0 | 0/20 |
+| report-Q15-8 | append-stream | 48.90 | 249.6 | 0.00 | 0 | 0/20 |
+| report-Q15-8 | append-ahead | 49.37 | 245.8 | 0.00 | 0 | 0/20 |
+| report-Q15-8 | v47 | 48.95 | 250.9 | 0.00 | 0 | 0/20 |
+
+[append48-a](append48-a-stats.csv)

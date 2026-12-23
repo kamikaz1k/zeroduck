@@ -1,0 +1,36 @@
+Cpus_allowed_list:	0-9
+Mems_allowed_list:	0
+/sys/fs/cgroup/cpu.max max 100000
+/sys/fs/cgroup/cpuset.cpus.effective 0-9
+/proc/sys/kernel/perf_event_paranoid 2
+cpu0 L1 Data unknown line=unknown shared=0-9
+cpu0 L1 Instruction unknown line=unknown shared=0-9
+cpu0 L2 Unified unknown line=unknown shared=0-9
+cpu1 L1 Data unknown line=unknown shared=0-9
+cpu1 L1 Instruction unknown line=unknown shared=0-9
+cpu1 L2 Unified unknown line=unknown shared=0-9
+cpu2 L1 Data unknown line=unknown shared=0-9
+cpu2 L1 Instruction unknown line=unknown shared=0-9
+cpu2 L2 Unified unknown line=unknown shared=0-9
+cpu3 L1 Data unknown line=unknown shared=0-9
+cpu3 L1 Instruction unknown line=unknown shared=0-9
+cpu3 L2 Unified unknown line=unknown shared=0-9
+cpu4 L1 Data unknown line=unknown shared=0-9
+cpu4 L1 Instruction unknown line=unknown shared=0-9
+cpu4 L2 Unified unknown line=unknown shared=0-9
+cpu5 L1 Data unknown line=unknown shared=0-9
+cpu5 L1 Instruction unknown line=unknown shared=0-9
+cpu5 L2 Unified unknown line=unknown shared=0-9
+cpu6 L1 Data unknown line=unknown shared=0-9
+cpu6 L1 Instruction unknown line=unknown shared=0-9
+cpu6 L2 Unified unknown line=unknown shared=0-9
+cpu7 L1 Data unknown line=unknown shared=0-9
+cpu7 L1 Instruction unknown line=unknown shared=0-9
+cpu7 L2 Unified unknown line=unknown shared=0-9
+cpu8 L1 Data unknown line=unknown shared=0-9
+cpu8 L1 Instruction unknown line=unknown shared=0-9
+cpu8 L2 Unified unknown line=unknown shared=0-9
+cpu9 L1 Data unknown line=unknown shared=0-9
+cpu9 L1 Instruction unknown line=unknown shared=0-9
+cpu9 L2 Unified unknown line=unknown shared=0-9
+/usr/bin/taskset

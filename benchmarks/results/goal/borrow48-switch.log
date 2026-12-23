@@ -1,0 +1,22 @@
+c5176aab9feab4190ba0bf8a9747c754e082aa179cd9d139b025cec12685920c  /tmp/tmp.CZeI1rtPdt/channel-all
+f661fe0f2c730cc7cd12b8d7fb0a1ef132ffab8a5d48f8c3b2476a9504e999f0  /tmp/tmp.CZeI1rtPdt/channel-edge
+fe4e528ea6c9b9e35fbdae0f0ec429fad14470610f4a62cfca83341c08e43c0e  /tmp/tmp.CZeI1rtPdt/channel-fresh
+d16cbfb9b9cf89607bd28b9797b77e9cbd233686917d28f95e62db860172683f  /tmp/tmp.CZeI1rtPdt/channel-keys
+6c66b2d7cf7bf86be45a5de52eebd9d4bfea97e9571c97303a43cd17c9522bb6  /tmp/tmp.CZeI1rtPdt/channel-lend
+825ab990738493d27ba614dcdbd548bfcc556e47a1874d40a42fb62c98040409  /tmp/tmp.CZeI1rtPdt/channel-pages
+378ca0c760896f112393ca8dbdd1526b92f8694103b62cd7e0a3f6dcc1aabf0b  /tmp/tmp.CZeI1rtPdt/channel-small
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+channel-fresh split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-keys split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-small split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-all split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-edge split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-lend split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-pages split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-fresh 75 mixed answers from one address space checked against DuckDB
+channel-keys 75 mixed answers from one address space checked against DuckDB
+channel-small 75 mixed answers from one address space checked against DuckDB
+channel-all 75 mixed answers from one address space checked against DuckDB
+channel-edge 75 mixed answers from one address space checked against DuckDB
+channel-lend 75 mixed answers from one address space checked against DuckDB
+channel-pages 75 mixed answers from one address space checked against DuckDB

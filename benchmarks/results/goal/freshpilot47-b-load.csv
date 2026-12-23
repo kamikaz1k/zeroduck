@@ -1,0 +1,4 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T09:28:43+00:00,freshpilot47-b,start,0.00,10,9.30,14.28,17.30
+2026-12-23T09:28:48+00:00,freshpilot47-b,active,5.01,10,9.84,14.31,17.30
+2026-12-23T09:28:49+00:00,freshpilot47-b,finish,5.72,10,9.84,14.31,17.30

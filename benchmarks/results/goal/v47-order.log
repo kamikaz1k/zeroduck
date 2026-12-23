@@ -1,0 +1,28 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+9451f1a5111cede40c5f345cbbead46878215c45374b5be8fa4435f5a76dada7  /tmp/tmp.xmKt3qfvbZ/page-early-hit
+dfd01da846fbbfed2d65eb40b1b174a6312fbf0e056397d4a7ef00e6369a1b2e  /tmp/tmp.xmKt3qfvbZ/page-early-miss
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.xmKt3qfvbZ/v47
+plain page-early-miss exit 2
+plain page-early-hit exit 2
+plain matches all three predicates under all three schedules
+mixed page-early-miss exit 0
+mixed page-early-hit exit 2
+mixed matches all three predicates under all three schedules
+checked page-early-miss exit 0
+checked page-early-hit exit 2
+checked matches all three predicates under all three schedules
+nullable page-early-miss exit 0
+nullable page-early-hit exit 2
+nullable matches all three predicates under all three schedules
+nostats page-early-miss exit 0
+nostats page-early-hit exit 0
+nostats matches all three predicates under all three schedules
+dict page-early-miss exit 0
+dict page-early-hit exit 0
+dict matches all three predicates under all three schedules
+empty page-early-miss exit 0
+empty page-early-hit exit 0
+empty matches all three predicates under all three schedules
+v2 page-early-miss exit 0
+v2 page-early-hit exit 0
+v2 matches all three predicates under all three schedules

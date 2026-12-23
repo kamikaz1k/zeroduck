@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table.hex",
+  "out": ".build/table",
+  "bytes": 22136,
+  "gaps": 0,
+  "sha256": "sha256:e2368f5eb4a01910861f020b87433b6c37dd87ab1f15100ecafca12dd81bc317",
+  "executable": true
+}
+.build/table: 9 disjoint regions in 262144 bytes, balanced save/restore
+Historical v6 correctly rejected: overlap: weight_fse [65536,67588) and literals [32768,163840), weights [86016,86272) and literals [32768,163840), huffman [98304,102400) and literals [32768,163840)
+String dispatch, value bounds, match exits and Snappy vector guards verified
+Column descriptors, comparison records, scan transitions and mask operations verified
+Shared byte-key arena, allocation bounds, publication and frequency ordering verified
+168 cases with DuckDB 2.0.1
+PyArrow 26.0.1
+1629 total table cases
+168 passed, 0 failed
+1629 table checks passed, 0 failed
+9 SQL checks passed
+Damage probes: 342 rejected, 270 accepted mutations, 0 unexpected outcomes

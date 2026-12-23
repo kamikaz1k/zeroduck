@@ -1,0 +1,45 @@
+pairs-refresh 4354525e331ed4163315f56de14e472cdf6ad3b904bd98bf5d212fff9e9035d5  -
+pairs-refresh + group-lean 1 matches, late truncation rejected
+pairs-refresh + group-four 1 matches, late truncation rejected
+pairs-refresh + compact-rot 1 matches, late truncation rejected
+pairs-refresh + gate-narrow 1 matches, late truncation rejected
+pairs-refresh ^ group-lean 1 matches, late truncation rejected
+pairs-refresh ^ group-four 1 matches, late truncation rejected
+pairs-refresh ^ compact-rot 1 matches, late truncation rejected
+pairs-refresh ^ gate-narrow 1 matches, late truncation rejected
+pairs-taxi 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + group-lean 1 matches, late truncation rejected
+pairs-taxi + group-four 1 matches, late truncation rejected
+pairs-taxi + compact-rot 1 matches, late truncation rejected
+pairs-taxi + gate-narrow 1 matches, late truncation rejected
+pairs-taxi ^ group-lean 1 matches, late truncation rejected
+pairs-taxi ^ group-four 1 matches, late truncation rejected
+pairs-taxi ^ compact-rot 1 matches, late truncation rejected
+pairs-taxi ^ gate-narrow 1 matches, late truncation rejected
+report-Q9-8 badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 + group-lean 1 matches, late truncation rejected
+report-Q9-8 + group-four 1 matches, late truncation rejected
+report-Q9-8 + compact-rot 1 matches, late truncation rejected
+report-Q9-8 + gate-narrow 1 matches, late truncation rejected
+report-Q9-8 ^ group-lean 1 matches, late truncation rejected
+report-Q9-8 ^ group-four 1 matches, late truncation rejected
+report-Q9-8 ^ compact-rot 1 matches, late truncation rejected
+report-Q9-8 ^ gate-narrow 1 matches, late truncation rejected
+self-spread-group 03cb1911a895a3df0d55d59d79fb71121f983f3dc490d7f0fb0799e7127e1b2d  -
+self-spread-group + group-lean 1 matches, late truncation rejected
+self-spread-group + group-four 1 matches, late truncation rejected
+self-spread-group + compact-rot 1 matches, late truncation rejected
+self-spread-group + gate-narrow 1 matches, late truncation rejected
+self-spread-group ^ group-lean 1 matches, late truncation rejected
+self-spread-group ^ group-four 1 matches, late truncation rejected
+self-spread-group ^ compact-rot 1 matches, late truncation rejected
+self-spread-group ^ gate-narrow 1 matches, late truncation rejected
+top8 c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  -
+top8 + group-lean 1 matches, late truncation rejected
+top8 + group-four 1 matches, late truncation rejected
+top8 + compact-rot 1 matches, late truncation rejected
+top8 + gate-narrow 1 matches, late truncation rejected
+top8 ^ group-lean 1 matches, late truncation rejected
+top8 ^ group-four 1 matches, late truncation rejected
+top8 ^ compact-rot 1 matches, late truncation rejected
+top8 ^ gate-narrow 1 matches, late truncation rejected

@@ -1,0 +1,10 @@
+kernel 6.18.15 physical 5185620 KiB swap 0 KiB overcommit 0 page 4096 B
+channel-hard            KiB total  1321168 largest charged  1315840 dontfork        0 wipeonfork    0 prefix exit 0
+channel-splitreset      KiB total  6695120 largest charged  6689792 dontfork        0 wipeonfork    0 prefix exit 2
+channel-fourpool        KiB total  4008144 largest charged  4002816 dontfork        0 wipeonfork    0 prefix exit 0
+channel-reset           KiB total  6695120 largest charged  5373952 dontfork  5373952 wipeonfork    4 prefix exit 0
+channel-poolnowipe      KiB total  1321168 largest charged  1315840 dontfork        0 wipeonfork    0 prefix exit 0
+channel-poolnohide      KiB total  1321168 largest charged  1315392 dontfork        0 wipeonfork    4 prefix exit 0
+channel-forktrace       KiB total  6695120 largest charged  6689792 dontfork        0 wipeonfork    0 prefix exit 2
+first failing syscall 220 return -12
+Both VM modes and both injected advice failures verified

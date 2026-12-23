@@ -1,0 +1,9 @@
+<temporary-directory>/v47: 9 disjoint regions in 262144 bytes, balanced save/restore
+v47 28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e
+<temporary-directory>/direct-index-next: 9 disjoint regions in 262144 bytes, balanced save/restore
+direct-index-next 739e9460556b8cd924068f42047c44a28e118538a52e4333a3d6b0adf562690c
+<temporary-directory>/channel-idle: 9 disjoint regions in 262144 bytes, balanced save/restore
+channel-idle 94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0
+default filtered aggregate, two tied distinct groups and missing column verified
+direct-index-next filtered aggregate, two tied distinct groups and missing column verified
+Default and experimental caches match the frozen binaries. Session input rejected by the CLI selector.

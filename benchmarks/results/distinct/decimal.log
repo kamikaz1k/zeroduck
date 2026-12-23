@@ -1,0 +1,8 @@
+b17ee4f6408f459909935a7a60a7ea3457458f43ca7359c6bb11c372d55484f2  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+tpch-slice-original @ SELECT count(*),sum(price),count(price),min(price),max(price),sum(price)::VARCHAR||'/'||count(price)::VARCHAR FROM read_parquet('decimal/original.parquet') WHERE q>=25;
+e7ca4e4bb6d6ddbdb54027ef50e9e72c68936ea538926d67d8bded3636c0da04  /tmp/ref
+tpch-slice-measure @ SELECT count(*),sum(price),count(price),min(price),max(price),sum(price)::VARCHAR||'/'||count(price)::VARCHAR FROM read_parquet('decimal/measure.parquet') WHERE q>=25;
+e7ca4e4bb6d6ddbdb54027ef50e9e72c68936ea538926d67d8bded3636c0da04  /tmp/ref
+tpch-slice-integer @ SELECT count(*),sum(price),count(price),min(price),max(price),sum(price)::VARCHAR||'/'||count(price)::VARCHAR FROM read_parquet('decimal/integer.parquet') WHERE q>=25;
+bc1e7b86883de0cb968c31ed9786204ffc4acf7a4b7aa735d63596290813eaa9  /tmp/ref

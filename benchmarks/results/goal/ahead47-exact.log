@@ -1,0 +1,6 @@
+3d7f62115de6a1615665e59603d6029511667ce343450c4bbb1d6b9db093bfef  /bench/runtime-bin/tag-late
+259 complete matches and 30 expected rejections
+0fd9aeff2b2185008b4b60693600c5a824bebe3ae7ef8eb40ee0df0e49eaba73  /bench/runtime-bin/tag-ahead
+259 complete matches and 30 expected rejections
+abe9cf4236dc5e19f7a6458887a66e165debc9f4a693bcf2e3930d675debfae7  /bench/runtime-bin/tag-scout
+259 complete matches and 30 expected rejections

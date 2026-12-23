@@ -1,0 +1,7 @@
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+model-8m,133448,104784,1,16
+phrase-1m-1,66300,36872,1,15
+phrase-1m-8,81124,58552,1,13
+phrase-8m-8,435606,406892,1,22
+phrase-8m-rg,413628,384476,1,21
+phrase-8m-1,220136,191260,1,59

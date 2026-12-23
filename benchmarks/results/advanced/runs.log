@@ -1,0 +1,488 @@
+v2.0.1 (Cyanoptera) 8d78114e90
+e58e1804d6ccdcfaeadfdc0c14b7ff611d37cebda2617393ea2855884531bada  /bench/advanced
+path_in_schema,encodings
+k,PLAIN_DICTIONARY
+v,PLAIN
+case 1000000 scatter 0 0,NULL,0
+resident 1000000 scatter 0 1
+1
+Run Time (s): real 0.015 user 0.009960 sys 0.007976
+Run Time (s): real 0.003 user 0.002296 sys 0.001211
+Run Time (s): real 0.006 user 0.006486 sys 0.004590
+Run Time (s): real 0.004 user 0.003743 sys 0.001527
+resident 1000000 scatter 0 default
+10
+Run Time (s): real 0.014 user 0.021288 sys 0.010948
+Run Time (s): real 0.002 user 0.006050 sys 0.001825
+Run Time (s): real 0.005 user 0.009571 sys 0.007406
+Run Time (s): real 0.003 user 0.005710 sys 0.001420
+case 1000000 scatter 1 9000,-54803120,8000
+resident 1000000 scatter 1 1
+1
+Run Time (s): real 0.069 user 0.064387 sys 0.011012
+Run Time (s): real 0.063 user 0.064293 sys 0.003915
+Run Time (s): real 0.066 user 0.067588 sys 0.002608
+Run Time (s): real 0.061 user 0.060191 sys 0.003724
+resident 1000000 scatter 1 default
+10
+Run Time (s): real 0.017 user 0.043365 sys 0.019982
+Run Time (s): real 0.023 user 0.113274 sys 0.012398
+Run Time (s): real 0.024 user 0.083158 sys 0.020824
+Run Time (s): real 0.020 user 0.083025 sys 0.027464
+case 1000000 scatter 10 90000,-548230828,80000
+resident 1000000 scatter 10 1
+1
+Run Time (s): real 0.059 user 0.057976 sys 0.005692
+Run Time (s): real 0.066 user 0.070108 sys 0.010197
+Run Time (s): real 0.058 user 0.058254 sys 0.003158
+Run Time (s): real 0.053 user 0.054079 sys 0.002541
+resident 1000000 scatter 10 default
+10
+Run Time (s): real 0.068 user 0.187823 sys 0.075616
+Run Time (s): real 0.067 user 0.215704 sys 0.031798
+Run Time (s): real 0.069 user 0.242390 sys 0.029423
+Run Time (s): real 0.027 user 0.086794 sys 0.016610
+case 1000000 scatter 50 450000,-2734154020,400000
+resident 1000000 scatter 50 1
+1
+Run Time (s): real 0.085 user 0.081934 sys 0.012834
+Run Time (s): real 0.071 user 0.071861 sys 0.003743
+Run Time (s): real 0.077 user 0.079728 sys 0.003406
+Run Time (s): real 0.088 user 0.086141 sys 0.006707
+resident 1000000 scatter 50 default
+10
+Run Time (s): real 0.035 user 0.102301 sys 0.023180
+Run Time (s): real 0.166 user 0.908780 sys 0.411701
+Run Time (s): real 0.069 user 0.185051 sys 0.008890
+Run Time (s): real 0.122 user 0.423516 sys 0.013963
+case 1000000 scatter 100 900000,-5477308163,800000
+resident 1000000 scatter 100 1
+1
+Run Time (s): real 0.071 user 0.057971 sys 0.020022
+Run Time (s): real 0.061 user 0.061211 sys 0.010236
+Run Time (s): real 0.052 user 0.054153 sys 0.006793
+Run Time (s): real 0.062 user 0.064370 sys 0.007229
+resident 1000000 scatter 100 default
+10
+Run Time (s): real 0.055 user 0.157562 sys 0.067949
+Run Time (s): real 0.035 user 0.104356 sys 0.018411
+Run Time (s): real 0.024 user 0.102137 sys 0.035400
+Run Time (s): real 0.025 user 0.088195 sys 0.021890
+case 1000000 scatter group 0,9000,-54803120,8000,-999602,999506,-54803120/8000
+resident 1000000 scatter group 1
+1
+Run Time (s): real 0.100 user 0.090689 sys 0.015230
+Run Time (s): real 0.104 user 0.105988 sys 0.016604
+Run Time (s): real 0.069 user 0.070543 sys 0.003417
+Run Time (s): real 0.088 user 0.090120 sys 0.002666
+resident 1000000 scatter group default
+10
+Run Time (s): real 0.024 user 0.065390 sys 0.009302
+Run Time (s): real 0.013 user 0.052729 sys 0.004949
+Run Time (s): real 0.012 user 0.052835 sys 0.000000
+Run Time (s): real 0.013 user 0.049529 sys 0.007964
+path_in_schema,encodings
+v,PLAIN
+k,PLAIN_DICTIONARY
+case 1000000 cluster 0 0,NULL,0
+resident 1000000 cluster 0 1
+1
+Run Time (s): real 0.017 user 0.008416 sys 0.005737
+Run Time (s): real 0.020 user 0.018746 sys 0.004778
+Run Time (s): real 0.002 user 0.002922 sys 0.000381
+Run Time (s): real 0.002 user 0.000550 sys 0.001815
+resident 1000000 cluster 0 default
+10
+Run Time (s): real 0.012 user 0.017246 sys 0.018569
+Run Time (s): real 0.006 user 0.011347 sys 0.006126
+Run Time (s): real 0.010 user 0.013435 sys 0.000101
+Run Time (s): real 0.015 user 0.025720 sys 0.005569
+case 1000000 cluster 1 9000,-41720799,8000
+resident 1000000 cluster 1 1
+1
+Run Time (s): real 0.044 user 0.037197 sys 0.013876
+Run Time (s): real 0.067 user 0.062966 sys 0.007898
+Run Time (s): real 0.070 user 0.070356 sys 0.003982
+Run Time (s): real 0.076 user 0.080898 sys 0.001146
+resident 1000000 cluster 1 default
+10
+Run Time (s): real 0.044 user 0.085770 sys 0.049201
+Run Time (s): real 0.032 user 0.094745 sys 0.035421
+Run Time (s): real 0.023 user 0.107781 sys 0.022335
+Run Time (s): real 0.029 user 0.070241 sys 0.024274
+case 1000000 cluster 10 90000,-376007972,80000
+resident 1000000 cluster 10 1
+1
+Run Time (s): real 0.064 user 0.055388 sys 0.012696
+Run Time (s): real 0.053 user 0.048645 sys 0.009553
+Run Time (s): real 0.054 user 0.053955 sys 0.005493
+Run Time (s): real 0.057 user 0.060489 sys 0.004120
+resident 1000000 cluster 10 default
+10
+Run Time (s): real 0.010 user 0.031320 sys 0.012070
+Run Time (s): real 0.015 user 0.062990 sys 0.003860
+Run Time (s): real 0.016 user 0.056305 sys 0.008616
+Run Time (s): real 0.016 user 0.052197 sys 0.016964
+case 1000000 cluster 50 450000,-1838839623,400000
+resident 1000000 cluster 50 1
+1
+Run Time (s): real 0.069 user 0.063057 sys 0.018934
+Run Time (s): real 0.060 user 0.061125 sys 0.006176
+Run Time (s): real 0.071 user 0.071744 sys 0.006572
+Run Time (s): real 0.054 user 0.056475 sys 0.005179
+resident 1000000 cluster 50 default
+10
+Run Time (s): real 0.023 user 0.065133 sys 0.022946
+Run Time (s): real 0.014 user 0.056046 sys 0.007310
+Run Time (s): real 0.013 user 0.056627 sys 0.013563
+Run Time (s): real 0.018 user 0.067155 sys 0.014432
+case 1000000 cluster 100 900000,-3664079138,800000
+resident 1000000 cluster 100 1
+1
+Run Time (s): real 0.077 user 0.071511 sys 0.019073
+Run Time (s): real 0.064 user 0.062681 sys 0.008226
+Run Time (s): real 0.051 user 0.048575 sys 0.005867
+Run Time (s): real 0.087 user 0.086862 sys 0.020089
+resident 1000000 cluster 100 default
+10
+Run Time (s): real 0.023 user 0.079656 sys 0.015580
+Run Time (s): real 0.022 user 0.067426 sys 0.008721
+Run Time (s): real 0.020 user 0.082119 sys 0.013788
+Run Time (s): real 0.020 user 0.095906 sys 0.021527
+case 1000000 cluster group 0,9000,-41720799,8000,-999602,999506,-41720799/8000
+resident 1000000 cluster group 1
+1
+Run Time (s): real 0.077 user 0.071846 sys 0.010927
+Run Time (s): real 0.082 user 0.079629 sys 0.003140
+Run Time (s): real 0.074 user 0.074336 sys 0.005191
+Run Time (s): real 0.077 user 0.075222 sys 0.006852
+resident 1000000 cluster group default
+10
+Run Time (s): real 0.050 user 0.110384 sys 0.051728
+Run Time (s): real 0.025 user 0.091705 sys 0.015484
+Run Time (s): real 0.020 user 0.088763 sys 0.011852
+Run Time (s): real 0.033 user 0.166007 sys 0.022878
+path_in_schema,encodings
+k,PLAIN_DICTIONARY
+v,PLAIN
+case 10000000 scatter 0 0,NULL,0
+resident 10000000 scatter 0 1
+1
+Run Time (s): real 0.014 user 0.010574 sys 0.007648
+Run Time (s): real 0.009 user 0.011336 sys 0.002745
+Run Time (s): real 0.006 user 0.007679 sys 0.003754
+Run Time (s): real 0.002 user 0.002225 sys 0.000260
+resident 10000000 scatter 0 default
+10
+Run Time (s): real 0.012 user 0.018466 sys 0.011745
+Run Time (s): real 0.006 user 0.008956 sys 0.008913
+Run Time (s): real 0.006 user 0.011792 sys 0.005787
+Run Time (s): real 0.008 user 0.016947 sys 0.014373
+case 10000000 scatter 1 90000,549682,80000
+resident 10000000 scatter 1 1
+1
+Run Time (s): real 0.613 user 0.604242 sys 0.055666
+Run Time (s): real 0.540 user 0.541600 sys 0.040813
+Run Time (s): real 0.512 user 0.521281 sys 0.035191
+Run Time (s): real 0.761 user 0.794206 sys 0.098273
+resident 10000000 scatter 1 default
+10
+Run Time (s): real 0.156 user 0.721524 sys 0.269795
+Run Time (s): real 0.100 user 0.685717 sys 0.101875
+Run Time (s): real 0.112 user 0.743928 sys 0.097408
+Run Time (s): real 0.111 user 0.868717 sys 0.076152
+case 10000000 scatter 10 900000,-499466,800000
+resident 10000000 scatter 10 1
+1
+Run Time (s): real 0.509 user 0.534850 sys 0.017531
+Run Time (s): real 0.519 user 0.534183 sys 0.028181
+Run Time (s): real 0.557 user 0.564489 sys 0.026664
+Run Time (s): real 0.567 user 0.541820 sys 0.058746
+resident 10000000 scatter 10 default
+10
+Run Time (s): real 0.155 user 1.053312 sys 0.166847
+Run Time (s): real 0.160 user 1.131584 sys 0.146013
+Run Time (s): real 0.138 user 1.119492 sys 0.163564
+Run Time (s): real 0.114 user 0.922042 sys 0.083456
+case 10000000 scatter 50 4500000,1503771,4000000
+resident 10000000 scatter 50 1
+1
+Run Time (s): real 0.227 user 0.225772 sys 0.018040
+Run Time (s): real 0.224 user 0.227527 sys 0.011302
+Run Time (s): real 0.226 user 0.222397 sys 0.018712
+Run Time (s): real 0.230 user 0.223749 sys 0.021485
+resident 10000000 scatter 50 default
+10
+Run Time (s): real 0.037 user 0.279103 sys 0.034653
+Run Time (s): real 0.034 user 0.278520 sys 0.021877
+Run Time (s): real 0.034 user 0.273634 sys 0.011503
+Run Time (s): real 0.035 user 0.265763 sys 0.017753
+case 10000000 scatter 100 9000000,-993559,8000000
+resident 10000000 scatter 100 1
+1
+Run Time (s): real 0.238 user 0.238512 sys 0.017020
+Run Time (s): real 0.399 user 0.405729 sys 0.026698
+Run Time (s): real 0.579 user 0.582207 sys 0.036232
+Run Time (s): real 0.458 user 0.455029 sys 0.040202
+resident 10000000 scatter 100 default
+10
+Run Time (s): real 0.054 user 0.346256 sys 0.051460
+Run Time (s): real 0.038 user 0.305568 sys 0.017458
+Run Time (s): real 0.042 user 0.342376 sys 0.036517
+Run Time (s): real 0.038 user 0.302068 sys 0.015007
+case 10000000 scatter group 0,90000,549682,80000,-999990,999993,549682/80000
+resident 10000000 scatter group 1
+1
+Run Time (s): real 0.688 user 0.688766 sys 0.042350
+Run Time (s): real 0.829 user 0.849906 sys 0.092905
+Run Time (s): real 0.990 user 1.003242 sys 0.069234
+Run Time (s): real 0.761 user 0.758826 sys 0.079127
+resident 10000000 scatter group default
+10
+Run Time (s): real 0.263 user 1.575727 sys 0.519045
+Run Time (s): real 0.309 user 2.316864 sys 0.318466
+Run Time (s): real 0.212 user 1.662767 sys 0.202755
+Run Time (s): real 0.216 user 1.702119 sys 0.131615
+path_in_schema,encodings
+k,PLAIN_DICTIONARY
+v,PLAIN
+case 10000000 cluster 0 0,NULL,0
+resident 10000000 cluster 0 1
+1
+Run Time (s): real 0.022 user 0.016993 sys 0.009920
+Run Time (s): real 0.006 user 0.006624 sys 0.000491
+Run Time (s): real 0.008 user 0.011553 sys 0.001296
+Run Time (s): real 0.009 user 0.010273 sys 0.001058
+resident 10000000 cluster 0 default
+10
+Run Time (s): real 0.015 user 0.018266 sys 0.013203
+Run Time (s): real 0.005 user 0.010591 sys 0.001436
+Run Time (s): real 0.012 user 0.018585 sys 0.020944
+Run Time (s): real 0.012 user 0.020390 sys 0.010182
+case 10000000 cluster 1 90000,-627306,80000
+resident 10000000 cluster 1 1
+1
+Run Time (s): real 0.447 user 0.442864 sys 0.039509
+Run Time (s): real 0.494 user 0.492592 sys 0.047996
+Run Time (s): real 0.326 user 0.321991 sys 0.030227
+Run Time (s): real 1.113 user 1.057689 sys 0.152724
+resident 10000000 cluster 1 default
+10
+Run Time (s): real 0.092 user 0.564558 sys 0.116704
+Run Time (s): real 0.081 user 0.642781 sys 0.078098
+Run Time (s): real 0.081 user 0.652914 sys 0.071515
+Run Time (s): real 0.121 user 0.957721 sys 0.145321
+case 10000000 cluster 10 900000,89726646,800000
+resident 10000000 cluster 10 1
+1
+Run Time (s): real 0.447 user 0.447098 sys 0.035643
+Run Time (s): real 0.464 user 0.464079 sys 0.037612
+Run Time (s): real 0.500 user 0.501430 sys 0.044865
+Run Time (s): real 0.520 user 0.524220 sys 0.058298
+resident 10000000 cluster 10 default
+10
+Run Time (s): real 0.281 user 1.279214 sys 0.391567
+Run Time (s): real 0.205 user 1.266430 sys 0.224751
+Run Time (s): real 0.233 user 1.291104 sys 0.227913
+Run Time (s): real 0.162 user 0.889879 sys 0.162912
+case 10000000 cluster 50 4500000,468635012,4000000
+resident 10000000 cluster 50 1
+1
+Run Time (s): real 0.468 user 0.466699 sys 0.050936
+Run Time (s): real 0.595 user 0.594953 sys 0.055824
+Run Time (s): real 0.894 user 0.860076 sys 0.124362
+Run Time (s): real 0.586 user 0.573202 sys 0.085718
+resident 10000000 cluster 50 default
+10
+Run Time (s): real 0.218 user 1.365398 sys 0.322384
+Run Time (s): real 0.168 user 1.197576 sys 0.169168
+Run Time (s): real 0.173 user 1.148732 sys 0.184244
+Run Time (s): real 0.149 user 0.889482 sys 0.200413
+case 10000000 cluster 100 9000000,997270990,8000000
+resident 10000000 cluster 100 1
+1
+Run Time (s): real 0.482 user 0.480037 sys 0.051874
+Run Time (s): real 0.513 user 0.519117 sys 0.035392
+Run Time (s): real 0.668 user 0.646332 sys 0.055913
+Run Time (s): real 1.153 user 1.302805 sys 0.196332
+resident 10000000 cluster 100 default
+10
+Run Time (s): real 0.096 user 0.660928 sys 0.134152
+Run Time (s): real 0.086 user 0.707501 sys 0.087218
+Run Time (s): real 0.180 user 1.259965 sys 0.168504
+Run Time (s): real 0.332 user 1.972283 sys 0.454539
+case 10000000 cluster group 0,90000,-627306,80000,-999990,999993,-627306/80000
+resident 10000000 cluster group 1
+1
+Run Time (s): real 1.140 user 1.111086 sys 0.099926
+Run Time (s): real 0.770 user 0.753982 sys 0.084434
+Run Time (s): real 0.761 user 0.775618 sys 0.041506
+Run Time (s): real 0.806 user 0.786037 sys 0.068060
+resident 10000000 cluster group default
+10
+Run Time (s): real 0.209 user 1.075681 sys 0.321376
+Run Time (s): real 0.113 user 0.901620 sys 0.086908
+Run Time (s): real 0.123 user 0.981678 sys 0.086513
+Run Time (s): real 0.104 user 0.861315 sys 0.084060
+path_in_schema,encodings
+v,PLAIN
+k,PLAIN_DICTIONARY
+case 100000000 scatter 0 0,NULL,0
+resident 100000000 scatter 0 1
+1
+Run Time (s): real 0.012 user 0.008913 sys 0.006837
+Run Time (s): real 0.009 user 0.010578 sys 0.007174
+Run Time (s): real 0.007 user 0.008577 sys 0.002843
+Run Time (s): real 0.011 user 0.013330 sys 0.003311
+resident 100000000 scatter 0 default
+10
+Run Time (s): real 0.026 user 0.042072 sys 0.042097
+Run Time (s): real 0.039 user 0.092570 sys 0.057969
+Run Time (s): real 0.021 user 0.056445 sys 0.032904
+Run Time (s): real 0.026 user 0.070197 sys 0.040727
+case 100000000 scatter 1 900000,1502727,800000
+resident 100000000 scatter 1 1
+1
+Run Time (s): real 2.627 user 2.599374 sys 0.220709
+Run Time (s): real 2.088 user 2.097954 sys 0.109651
+Run Time (s): real 2.107 user 2.112822 sys 0.118787
+Run Time (s): real 2.338 user 2.352763 sys 0.180827
+resident 100000000 scatter 1 default
+10
+Run Time (s): real 1.199 user 7.743263 sys 2.169856
+Run Time (s): real 0.820 user 6.135699 sys 0.726056
+Run Time (s): real 0.385 user 3.189311 sys 0.318982
+Run Time (s): real 0.427 user 3.535970 sys 0.366947
+case 100000000 scatter 10 9000000,-10935539,8000000
+resident 100000000 scatter 10 1
+1
+Run Time (s): real 3.266 user 3.263486 sys 0.295142
+Run Time (s): real 2.156 user 2.172856 sys 0.157820
+Run Time (s): real 2.744 user 2.779967 sys 0.224709
+Run Time (s): real 2.968 user 3.000252 sys 0.373862
+resident 100000000 scatter 10 default
+10
+Run Time (s): real 0.655 user 5.047271 sys 0.571715
+Run Time (s): real 0.482 user 3.870311 sys 0.365742
+Run Time (s): real 0.649 user 5.234725 sys 0.520053
+Run Time (s): real 0.797 user 6.264488 sys 0.769320
+case 100000000 scatter 50 45000000,-22666697,40000000
+resident 100000000 scatter 50 1
+1
+Run Time (s): real 2.725 user 2.666926 sys 0.224870
+Run Time (s): real 2.273 user 2.290219 sys 0.123517
+Run Time (s): real 2.900 user 2.901315 sys 0.224122
+Run Time (s): real 3.451 user 3.487722 sys 0.522214
+resident 100000000 scatter 50 default
+10
+Run Time (s): real 0.380 user 3.046898 sys 0.480664
+Run Time (s): real 0.536 user 3.917988 sys 0.397393
+Run Time (s): real 0.992 user 7.168029 sys 0.920619
+Run Time (s): real 0.579 user 5.031052 sys 0.527751
+case 100000000 scatter 100 90000000,-39344335,80000000
+resident 100000000 scatter 100 1
+1
+Run Time (s): real 2.822 user 2.846929 sys 0.214411
+Run Time (s): real 4.236 user 4.269063 sys 0.790250
+Run Time (s): real 2.556 user 2.541432 sys 0.230780
+Run Time (s): real 2.258 user 2.272597 sys 0.107594
+resident 100000000 scatter 100 default
+10
+Run Time (s): real 0.374 user 3.363084 sys 0.262755
+Run Time (s): real 0.346 user 3.146930 sys 0.213691
+Run Time (s): real 0.435 user 3.589154 sys 0.398375
+Run Time (s): real 0.355 user 3.106455 sys 0.291048
+case 100000000 scatter group 0,900000,1502727,800000,-999994,999993,1502727/800000
+resident 100000000 scatter group 1
+1
+Run Time (s): real 4.375 user 4.425467 sys 0.373282
+Run Time (s): real 3.917 user 3.881205 sys 0.215544
+Run Time (s): real 3.463 user 3.476858 sys 0.231163
+Run Time (s): real 3.898 user 3.933557 sys 0.209054
+resident 100000000 scatter group default
+10
+Run Time (s): real 1.468 user 11.175924 sys 1.145665
+Run Time (s): real 0.533 user 4.454651 sys 0.339696
+Run Time (s): real 0.521 user 4.660156 sys 0.318837
+Run Time (s): real 0.441 user 3.921711 sys 0.299094
+path_in_schema,encodings
+k,PLAIN_DICTIONARY
+v,PLAIN
+case 100000000 cluster 0 0,NULL,0
+resident 100000000 cluster 0 1
+1
+Run Time (s): real 0.010 user 0.004708 sys 0.006188
+Run Time (s): real 0.005 user 0.008690 sys 0.000000
+Run Time (s): real 0.005 user 0.006565 sys 0.001022
+Run Time (s): real 0.005 user 0.006748 sys 0.001051
+resident 100000000 cluster 0 default
+10
+Run Time (s): real 0.011 user 0.027398 sys 0.018376
+Run Time (s): real 0.011 user 0.035403 sys 0.019127
+Run Time (s): real 0.010 user 0.029986 sys 0.017433
+Run Time (s): real 0.008 user 0.021360 sys 0.015979
+case 100000000 cluster 1 900000,83732988,800000
+resident 100000000 cluster 1 1
+1
+Run Time (s): real 2.465 user 2.451793 sys 0.221183
+Run Time (s): real 2.296 user 2.306491 sys 0.168517
+Run Time (s): real 2.314 user 2.330276 sys 0.214952
+Run Time (s): real 2.678 user 2.689053 sys 0.428758
+resident 100000000 cluster 1 default
+10
+Run Time (s): real 0.337 user 2.624488 sys 0.436495
+Run Time (s): real 0.311 user 2.509503 sys 0.298946
+Run Time (s): real 0.361 user 2.842408 sys 0.450941
+Run Time (s): real 0.780 user 5.041614 sys 0.724790
+case 100000000 cluster 10 9000000,751325371,8000000
+resident 100000000 cluster 10 1
+1
+Run Time (s): real 5.213 user 5.184321 sys 0.417426
+Run Time (s): real 4.650 user 4.762527 sys 0.879363
+Run Time (s): real 5.067 user 5.369379 sys 0.523164
+Run Time (s): real 5.082 user 4.927613 sys 0.940320
+resident 100000000 cluster 10 default
+10
+Run Time (s): real 1.217 user 8.977711 sys 1.284065
+Run Time (s): real 1.124 user 8.217369 sys 1.377378
+Run Time (s): real 1.511 user 9.207913 sys 1.761679
+Run Time (s): real 1.634 user 9.521950 sys 1.727471
+case 100000000 cluster 50 45000000,3582644114,40000000
+resident 100000000 cluster 50 1
+1
+Run Time (s): real 2.428 user 2.436084 sys 0.187411
+Run Time (s): real 2.705 user 2.709423 sys 0.190590
+Run Time (s): real 2.030 user 2.027827 sys 0.156100
+Run Time (s): real 2.204 user 2.216759 sys 0.206180
+resident 100000000 cluster 50 default
+10
+Run Time (s): real 1.058 user 6.504200 sys 1.244690
+Run Time (s): real 0.432 user 3.705831 sys 0.486215
+Run Time (s): real 0.964 user 6.132036 sys 2.269246
+Run Time (s): real 0.521 user 3.024781 sys 0.964122
+case 100000000 cluster 100 90000000,7273297150,80000000
+resident 100000000 cluster 100 1
+1
+Run Time (s): real 1.996 user 1.996840 sys 0.122121
+Run Time (s): real 2.006 user 2.024268 sys 0.107945
+Run Time (s): real 3.303 user 3.286239 sys 0.410593
+Run Time (s): real 1.999 user 2.001998 sys 0.162365
+resident 100000000 cluster 100 default
+10
+Run Time (s): real 0.386 user 2.786655 sys 0.506437
+Run Time (s): real 0.276 user 2.356320 sys 0.244662
+Run Time (s): real 0.313 user 2.765427 sys 0.278751
+Run Time (s): real 0.440 user 3.799016 sys 0.449357
+case 100000000 cluster group 0,900000,83732988,800000,-999994,1000001,83732988/800000
+resident 100000000 cluster group 1
+1
+Run Time (s): real 3.019 user 3.024663 sys 0.215279
+Run Time (s): real 3.828 user 3.839854 sys 0.247903
+Run Time (s): real 3.295 user 3.302608 sys 0.255983
+Run Time (s): real 4.970 user 5.059432 sys 0.631027
+resident 100000000 cluster group default
+10
+Run Time (s): real 1.400 user 9.519372 sys 2.283825
+Run Time (s): real 0.424 user 4.072780 sys 0.098133
+Run Time (s): real 0.476 user 4.175308 sys 0.287445
+Run Time (s): real 0.387 user 3.572765 sys 0.229923

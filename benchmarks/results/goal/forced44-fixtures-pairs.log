@@ -1,0 +1,16 @@
+d33944d5f7e37797293e3125fe2a36b8d9da0442d8958adcd860435b505502ca  /bench/runtime-bin/pairs44-small
+75 complete matches and 33 expected rejections
+69112cac88a68867d187a5796a87f5fc1165c048ce57d3f6d021edad83365d0a  /bench/runtime-bin/pairs44-probe
+75 complete matches and 33 expected rejections
+2852ef73f45aeff497f72056bc25637db3baacb45575ede441c61a734ff0c657  /bench/runtime-bin/pairs44-replay
+75 complete matches and 33 expected rejections
+79f9229929f9ba0255a307334e1036960fefc8b128261392e94022a04f8c3e7d  /bench/runtime-bin/pairs44-private
+75 complete matches and 33 expected rejections
+c6c5bb4d3171087b2dd94f406e320941600992121bda595bf3e748a2dcc314f9  /bench/runtime-bin/pairs44-scratch
+75 complete matches and 33 expected rejections
+652b7a7cd5027b4327e22d5f195d8aaf856c36ad2cd623b81d367b56930d35d7  /bench/runtime-bin/pairs44-memory
+75 complete matches and 33 expected rejections
+9237491e715f0793ad8b222b783318622a08949360206180168201b14703bc45  /bench/runtime-bin/pairs44-first
+75 complete matches and 33 expected rejections
+0887bebccc78a4fad14b1c62d0f66754e6c5f440baf901f8882cc943b6dd8594  /bench/runtime-bin/pairs44-partial
+75 complete matches and 33 expected rejections

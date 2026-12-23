@@ -1,0 +1,67 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+25378cf4e79a4a3b661a883b39be66d0562f54952bd31ae694c593fda32a074a  /tmp/tmp.9KaMOniM7W/cycle-before
+db446344e6326799eb440fee7e4197ec6d63706cc2a2917ba1b7bcee6768933e  /tmp/tmp.9KaMOniM7W/cycle-check
+4d66a66bdf50dbd1252a5dd6b046fe8d0b8f1c79760acad44d3d1ad42bb6713d  /tmp/tmp.9KaMOniM7W/cycle-guard
+d0338378940917e037c5746e0826e2698c71b7d5a660f39d5e5c2ee844f51485  /tmp/tmp.9KaMOniM7W/cycle-prior
+def2dc4e48801cc7931dc5402a4f0b21843db6ba9e045817855682011d5ede2f  /tmp/tmp.9KaMOniM7W/cycle-ready
+d60c44f04fd218d3948c622db0b72b8c6b44d40951504c1573aa8a3cd5131af5  /tmp/tmp.9KaMOniM7W/cycle-start
+pairs-runs + cycle-before misaligned base detected before cache access
+pairs-runs + cycle-prior misaligned base detected before cache access
+pairs-runs + cycle-start aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + cycle-ready aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + cycle-check aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + cycle-guard aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ cycle-before misaligned base detected before cache access
+pairs-runs ^ cycle-prior misaligned base detected before cache access
+pairs-runs ^ cycle-start aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ cycle-ready aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ cycle-check aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ cycle-guard aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + cycle-start aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + cycle-ready aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + cycle-check aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + cycle-guard aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ cycle-start aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ cycle-ready aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ cycle-check aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ cycle-guard aligned, all output matched 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-taxi + cycle-start aligned, all output matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + cycle-ready aligned, all output matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + cycle-check aligned, all output matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + cycle-guard aligned, all output matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi ^ cycle-start aligned, all output matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi ^ cycle-ready aligned, all output matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi ^ cycle-check aligned, all output matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi ^ cycle-guard aligned, all output matched 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-quantity + cycle-start aligned, all output matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity + cycle-ready aligned, all output matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity + cycle-check aligned, all output matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity + cycle-guard aligned, all output matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity ^ cycle-start aligned, all output matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity ^ cycle-ready aligned, all output matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity ^ cycle-check aligned, all output matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+pairs-quantity ^ cycle-guard aligned, all output matched 319d9f91002917b8f67acf5cd0bf31dedb930c85e019096726f2de226b53bba9  -
+report-Q9-8 + cycle-start aligned, all output matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 + cycle-ready aligned, all output matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 + cycle-check aligned, all output matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 + cycle-guard aligned, all output matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 ^ cycle-start aligned, all output matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 ^ cycle-ready aligned, all output matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 ^ cycle-check aligned, all output matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 ^ cycle-guard aligned, all output matched badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q11-8 + cycle-start aligned, all output matched 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 + cycle-ready aligned, all output matched 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 + cycle-check aligned, all output matched 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 + cycle-guard aligned, all output matched 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 ^ cycle-start aligned, all output matched 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 ^ cycle-ready aligned, all output matched 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 ^ cycle-check aligned, all output matched 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 ^ cycle-guard aligned, all output matched 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q14-8 + cycle-start aligned, all output matched dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + cycle-ready aligned, all output matched dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + cycle-check aligned, all output matched dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + cycle-guard aligned, all output matched dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 ^ cycle-start aligned, all output matched dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 ^ cycle-ready aligned, all output matched dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 ^ cycle-check aligned, all output matched dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 ^ cycle-guard aligned, all output matched dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -

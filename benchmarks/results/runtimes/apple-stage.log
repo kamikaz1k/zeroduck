@@ -1,0 +1,14 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  table
+v2.0.1 (Cyanoptera) 8d78114e90
+Linux 6.18.15 aarch64 GNU/Linux
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+pid 400's current affinity list: 0-7
+Filesystem     Type      Size  Used Avail Use% Mounted on
+/dev/vdb       ext4      504G  860M  504G   1% /
+virtiofs       virtiofs  927G  825G  102G  89% /data/hits
+MemTotal:        5185620 kB
+SwapTotal:             0 kB
+864b134efa6c5c44d8fe190ea914c195d3d0ae9b679421b4cb2a8bc57a0d057b  /tmp/checks
+copy_us=14704271
+All 124 staged files verified

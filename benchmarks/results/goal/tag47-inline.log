@@ -1,0 +1,27 @@
+7afcdb666c22ab83bb54ebf79ae31d925c144d996f5f4e1d606e00666d05aec4  /tmp/tmp.YkQFbHYarM/tag-wide
+7e7876df1180c2fbcbea3c636b233386bf34d3b61d0431749de8f9d2b67022e7  /tmp/tmp.YkQFbHYarM/tag-four
+a9204dc2bd4a4f9439708662a70c878e1fbe7c11ce565ce40af292b91f9e3ab4  /tmp/tmp.YkQFbHYarM/tag-sixteen
+15c6eb768d2058cf3d9a1dd1b4120afbc71c166d3544cecffaff2fe1f4154779  /tmp/tmp.YkQFbHYarM/tag-eight
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+all @ 3379 matched 2 times per reader, damaged tail rejected
+all +@ 3379 matched 2 times per reader, damaged tail rejected
+all ^@ 3379 matched 2 times per reader, damaged tail rejected
+nonempty @ 3378 matched 2 times per reader, damaged tail rejected
+nonempty +@ 3378 matched 2 times per reader, damaged tail rejected
+nonempty ^@ 3378 matched 2 times per reader, damaged tail rejected
+empty @ 1 matched 2 times per reader, damaged tail rejected
+empty +@ 1 matched 2 times per reader, damaged tail rejected
+empty ^@ 1 matched 2 times per reader, damaged tail rejected
+prefix @ 48 matched 2 times per reader, damaged tail rejected
+prefix +@ 48 matched 2 times per reader, damaged tail rejected
+prefix ^@ 48 matched 2 times per reader, damaged tail rejected
+eq @ 1 matched 2 times per reader, damaged tail rejected
+eq +@ 1 matched 2 times per reader, damaged tail rejected
+eq ^@ 1 matched 2 times per reader, damaged tail rejected
+contains @ 148 matched 2 times per reader, damaged tail rejected
+contains +@ 148 matched 2 times per reader, damaged tail rejected
+contains ^@ 148 matched 2 times per reader, damaged tail rejected
+132 keys +@ matched, including the expected result of each control
+132 keys ^@ matched, including the expected result of each control
+133 keys +@ matched, including the expected result of each control
+133 keys ^@ matched, including the expected result of each control

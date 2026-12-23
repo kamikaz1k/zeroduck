@@ -1,0 +1,3 @@
+22b6cfb236bc247376ce74fa93265653d482bd54eafa948503b5f24f19b4400e  /bench/runtime-bin/channel-nomap
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-nomap 330 consecutive matches and 301 clean failures after a valid request

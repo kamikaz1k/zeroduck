@@ -1,0 +1,140 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/scan.hex",
+  "out": ".build/scan",
+  "bytes": 1984,
+  "gaps": 0,
+  "sha256": "sha256:fea54d9f18daa1fc6b329828d3e581b237d11be6985c26eab04ebe80c9cc70ae",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/orders.hex",
+  "out": ".build/orders",
+  "bytes": 2552,
+  "gaps": 0,
+  "sha256": "sha256:cb407ed7b7b8d5365d4ae60e9894af944b9f706aa463395d182cb4e638029983",
+  "executable": true
+}
+v2.0.1 (Cyanoptera) 8d78114e90
+cb407ed7b7b8d5365d4ae60e9894af944b9f706aa463395d182cb4e638029983  orders
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+passed 0 rows: 0,0,0
+passed 3 rows: 2,-1,2
+passed 2001 rows: 2001,0,0
+passed 5000 rows: 0,0,0
+passed 10003 rows: 6002,18013288,5145
+passed 200000 rows: 79202,-3945938900,77906
+passed 100003 rows: 90002,2217015000,45000
+path_in_schema,row_group_id,num_values,encoding_stats
+customer_id,0,100003,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 12}]"
+amount,0,100003,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 7}]"
+passed 2500001 rows: 2271819,-1419319317819,1135909
+path_in_schema,row_group_id,num_values,encoding_stats
+customer_id,0,2500001,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 1}]"
+amount,0,2500001,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 1}]"
+path_in_schema,encodings
+customer_id,PLAIN
+amount,PLAIN_DICTIONARY
+Overflow, reversed columns and dictionary encoding rejected
+layout=orders
+rows=10000000 bytes=160022711
+path_in_schema,encodings,nulls
+amount,PLAIN,0
+customer_id,PLAIN,0
+matches,sum,defined=5000000,36225166,5000000
+resident rows=10000000 threads=1
+1
+5000000,36225166
+Run Time (s): real 0.086 user 0.085245 sys 0.044625
+5000000,36225166
+Run Time (s): real 0.085 user 0.085556 sys 0.042265
+5000000,36225166
+Run Time (s): real 0.082 user 0.088295 sys 0.033592
+5000000,36225166
+Run Time (s): real 0.084 user 0.086414 sys 0.042682
+5000000,36225166
+Run Time (s): real 0.084 user 0.088500 sys 0.040100
+5000000,36225166
+Run Time (s): real 0.081 user 0.081383 sys 0.040211
+5000000,36225166
+Run Time (s): real 0.084 user 0.084481 sys 0.042306
+5000000,36225166
+Run Time (s): real 0.095 user 0.089459 sys 0.057892
+5000000,36225166
+Run Time (s): real 0.086 user 0.079223 sys 0.056439
+5000000,36225166
+Run Time (s): real 0.086 user 0.089962 sys 0.036619
+resident rows=10000000 threads=default
+10
+5000000,36225166
+Run Time (s): real 0.026 user 0.110621 sys 0.085315
+5000000,36225166
+Run Time (s): real 0.024 user 0.113740 sys 0.075439
+5000000,36225166
+Run Time (s): real 0.021 user 0.094828 sys 0.063557
+5000000,36225166
+Run Time (s): real 0.023 user 0.101320 sys 0.067259
+5000000,36225166
+Run Time (s): real 0.033 user 0.143173 sys 0.084096
+5000000,36225166
+Run Time (s): real 0.024 user 0.104750 sys 0.084611
+5000000,36225166
+Run Time (s): real 0.021 user 0.097265 sys 0.057659
+5000000,36225166
+Run Time (s): real 0.022 user 0.096500 sys 0.068098
+5000000,36225166
+Run Time (s): real 0.018 user 0.096803 sys 0.057369
+5000000,36225166
+Run Time (s): real 0.019 user 0.090630 sys 0.056321
+rows=100000000 bytes=1600226210
+path_in_schema,encodings,nulls
+amount,PLAIN,0
+customer_id,PLAIN,0
+matches,sum,defined=50000126,72286516,50000126
+resident rows=100000000 threads=1
+1
+50000126,72286516
+Run Time (s): real 0.806 user 0.826525 sys 0.359853
+50000126,72286516
+Run Time (s): real 0.827 user 0.847726 sys 0.413707
+50000126,72286516
+Run Time (s): real 0.825 user 0.833333 sys 0.375773
+50000126,72286516
+Run Time (s): real 0.816 user 0.808670 sys 0.395213
+50000126,72286516
+Run Time (s): real 0.867 user 0.878740 sys 0.405032
+50000126,72286516
+Run Time (s): real 0.907 user 0.929604 sys 0.547337
+50000126,72286516
+Run Time (s): real 0.846 user 0.877135 sys 0.405207
+50000126,72286516
+Run Time (s): real 0.850 user 0.878036 sys 0.404357
+50000126,72286516
+Run Time (s): real 0.848 user 0.855739 sys 0.423996
+50000126,72286516
+Run Time (s): real 0.942 user 0.947262 sys 0.431351
+resident rows=100000000 threads=default
+10
+50000126,72286516
+Run Time (s): real 0.251 user 1.101582 sys 1.003328
+50000126,72286516
+Run Time (s): real 0.205 user 1.122436 sys 0.747655
+50000126,72286516
+Run Time (s): real 0.210 user 1.094310 sys 0.678675
+50000126,72286516
+Run Time (s): real 0.207 user 1.136612 sys 0.717129
+50000126,72286516
+Run Time (s): real 0.275 user 1.290224 sys 0.911204
+50000126,72286516
+Run Time (s): real 0.220 user 1.156153 sys 0.839724
+50000126,72286516
+Run Time (s): real 0.253 user 1.297214 sys 0.983262
+50000126,72286516
+Run Time (s): real 0.186 user 1.018755 sys 0.657676
+50000126,72286516
+Run Time (s): real 0.236 user 1.121562 sys 0.798035
+50000126,72286516
+Run Time (s): real 0.205 user 1.040665 sys 0.677755

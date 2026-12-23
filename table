@@ -1,0 +1,62 @@
+#!/bin/bash
+# Only transports argv and input paths. All query processing is in the ELF.
+set -eu
+args=()
+if [[ ${1:-} == --also ]]; then
+  (( $# >= 2 )) || exit 2
+  args+=("$1" "$2")
+  shift 2
+fi
+if [[ ${1:-} == --by ]]; then
+  (( $# >= 2 )) || exit 2
+  args+=("$1" "$2")
+  shift 2
+fi
+while [[ ${1:-} == --and || ${1:-} == --or ]]; do
+  (( $# >= 4 )) || exit 2
+  args+=("$1" "$2" "$3" "$4")
+  shift 4
+done
+if [[ ${1:-} == --sql && $# -ge 3 ]]; then
+  (( ${#args[@]} == 0 )) || exit 2
+  set -- "$1" "$2" "" "" "${@:3}"
+fi
+if (( $# < 5 )); then
+  echo 'Usage: ./table [--also MEASURE2] [--by KEY] [--and|--or COL OP VALUE]... FILTER OP VALUE MEASURE [MODE] FILE...' >&2
+  exit 2
+fi
+root=$(cd "$(dirname "$0")" && pwd)
+case ${ZEROLANG_READER:-default} in
+  default) source_hex="$root/engine/table.hex"; bin="$root/.build/table" ;;
+  direct-index-next)
+    source_hex="$root/experiments/direct-index-next.hex"
+    bin="$root/.build/table-direct-index-next" ;;
+  *) echo 'ZEROLANG_READER must be default or direct-index-next' >&2; exit 2 ;;
+esac
+if [[ ! -x $bin || "$source_hex" -nt $bin ]]; then
+  mkdir -p "$root/.build"
+  "$root/.tools/zero" pack --file "$source_hex" --out "$bin" --executable >&2
+fi
+args+=("$1" "$2" "$3" "$4")
+shift 4
+case "$1" in '@'|'#'*|'+'|'+@'|'+#'*|'^'|'^@'|'^#'*) args+=("$1"); shift ;; esac
+(( $# )) || { echo 'Missing input files' >&2; exit 2; }
+native=$(uname -sm)
+mounts=(-v "$bin:/table:ro")
+i=0
+for path in "$@"; do
+  [[ -f $path && -r $path ]] || { echo "Cannot read $path" >&2; exit 2; }
+  path="$(cd "$(dirname "$path")" && pwd)/$(basename "$path")"
+  if [[ $native == 'Linux aarch64' ]]; then
+    args+=("$path")
+  else
+    mounts+=(-v "$path:/part$i:ro")
+    args+=("/part$i")
+    ((i+=1))
+  fi
+done
+if [[ $native == 'Linux aarch64' ]]; then
+  exec "$bin" "${args[@]}"
+fi
+exec docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  --user 65534:65534 --platform linux/arm64 "${mounts[@]}" rust:1.90-slim-bookworm /table "${args[@]}"

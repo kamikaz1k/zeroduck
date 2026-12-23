@@ -1,0 +1,10 @@
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+global-serial,53288,47120,1,17
+global-selective,27089,27047,3,4
+global-dynamic,220255,219180,9,6
+grouped-serial,57124,51216,1,25
+grouped-selective,97792,77903,9,5
+grouped-dynamic,212072,208970,9,6
+duplicate,133694,125726,9,5
+wide,170166,164215,9,7
+unique,193765,180367,9,16

@@ -1,0 +1,10 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+d63c5de23a76c21ce862514cb1229903510f0439c7998a49653b25e0fb2459ba  ./growth-verify.L8q5x4uB/direct-index-quiet
+5df1b2c02f3600031a0f727fd1f8c862535edf701fcf5746f0c6fd51519ab9c0  ./growth-verify.L8q5x4uB/grow-early
+3145738 keys 6d57c719d4ffede88712ce9c1ce9a092fe62c2b0edaa0eb11dc9c1afc7977deb  -
+ early switch detected only on the larger input
+ direct-index-quiet matched every group and the distinct count
++ early switch detected only on the larger input
++ direct-index-quiet matched every group and the distinct count
+^ early switch detected only on the larger input
+^ direct-index-quiet matched every group and the distinct count

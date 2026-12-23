@@ -1,0 +1,129 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/scan.hex",
+  "out": ".build/scan",
+  "bytes": 1984,
+  "gaps": 0,
+  "sha256": "sha256:fea54d9f18daa1fc6b329828d3e581b237d11be6985c26eab04ebe80c9cc70ae",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/orders.hex",
+  "out": ".build/orders",
+  "bytes": 2552,
+  "gaps": 0,
+  "sha256": "sha256:cb407ed7b7b8d5365d4ae60e9894af944b9f706aa463395d182cb4e638029983",
+  "executable": true
+}
+v2.0.1 (Cyanoptera) 8d78114e90
+cb407ed7b7b8d5365d4ae60e9894af944b9f706aa463395d182cb4e638029983  orders
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+passed 0 rows: 0,0,0
+passed 3 rows: 2,-1,2
+passed 2001 rows: 2001,0,0
+passed 5000 rows: 0,0,0
+passed 10003 rows: 6002,18013288,5145
+passed 200000 rows: 79202,-3945938900,77906
+passed 100003 rows: 90002,2217015000,45000
+path_in_schema,row_group_id,num_values,encoding_stats
+customer_id,0,100003,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 12}]"
+amount,0,100003,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 7}]"
+passed 2500001 rows: 2271819,-1419319317819,1135909
+path_in_schema,row_group_id,num_values,encoding_stats
+customer_id,0,2500001,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 1}]"
+amount,0,2500001,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 1}]"
+path_in_schema,encodings
+customer_id,PLAIN
+amount,PLAIN_DICTIONARY
+Overflow, reversed columns and dictionary encoding rejected
+resident rows=10000000 threads=1
+1
+5000000,36225166
+Run Time (s): real 0.172 user 0.180855 sys 0.079963
+5000000,36225166
+Run Time (s): real 0.149 user 0.152366 sys 0.073042
+5000000,36225166
+Run Time (s): real 0.095 user 0.099951 sys 0.053493
+5000000,36225166
+Run Time (s): real 0.086 user 0.086396 sys 0.058250
+5000000,36225166
+Run Time (s): real 0.082 user 0.086134 sys 0.049213
+5000000,36225166
+Run Time (s): real 0.082 user 0.078887 sys 0.057267
+5000000,36225166
+Run Time (s): real 0.081 user 0.078612 sys 0.061016
+5000000,36225166
+Run Time (s): real 0.079 user 0.080350 sys 0.036088
+5000000,36225166
+Run Time (s): real 0.081 user 0.076962 sys 0.044294
+5000000,36225166
+Run Time (s): real 0.079 user 0.079299 sys 0.036117
+resident rows=10000000 threads=default
+10
+5000000,36225166
+Run Time (s): real 0.022 user 0.090671 sys 0.055691
+5000000,36225166
+Run Time (s): real 0.022 user 0.094196 sys 0.073303
+5000000,36225166
+Run Time (s): real 0.020 user 0.092848 sys 0.063547
+5000000,36225166
+Run Time (s): real 0.020 user 0.085313 sys 0.067471
+5000000,36225166
+Run Time (s): real 0.020 user 0.098819 sys 0.072516
+5000000,36225166
+Run Time (s): real 0.019 user 0.091351 sys 0.062523
+5000000,36225166
+Run Time (s): real 0.021 user 0.107561 sys 0.064686
+5000000,36225166
+Run Time (s): real 0.020 user 0.099267 sys 0.060464
+5000000,36225166
+Run Time (s): real 0.020 user 0.093433 sys 0.067435
+5000000,36225166
+Run Time (s): real 0.020 user 0.098974 sys 0.061590
+resident rows=100000000 threads=1
+1
+50000126,72286516
+Run Time (s): real 1.149 user 1.211062 sys 0.698555
+50000126,72286516
+Run Time (s): real 1.086 user 1.112934 sys 0.562434
+50000126,72286516
+Run Time (s): real 0.849 user 0.856113 sys 0.499550
+50000126,72286516
+Run Time (s): real 1.204 user 1.210646 sys 0.680860
+50000126,72286516
+Run Time (s): real 1.116 user 1.143336 sys 0.589458
+50000126,72286516
+Run Time (s): real 1.368 user 1.403971 sys 0.712753
+50000126,72286516
+Run Time (s): real 1.765 user 1.756823 sys 1.058678
+50000126,72286516
+Run Time (s): real 1.413 user 1.463910 sys 0.712769
+50000126,72286516
+Run Time (s): real 1.081 user 1.113991 sys 0.531063
+50000126,72286516
+Run Time (s): real 0.994 user 1.026788 sys 0.550160
+resident rows=100000000 threads=default
+10
+50000126,72286516
+Run Time (s): real 0.264 user 1.115521 sys 1.045742
+50000126,72286516
+Run Time (s): real 0.162 user 0.940139 sys 0.601038
+50000126,72286516
+Run Time (s): real 0.159 user 0.921590 sys 0.594519
+50000126,72286516
+Run Time (s): real 0.175 user 1.004402 sys 0.603393
+50000126,72286516
+Run Time (s): real 0.174 user 0.962762 sys 0.637585
+50000126,72286516
+Run Time (s): real 0.361 user 1.749032 sys 1.233821
+50000126,72286516
+Run Time (s): real 0.328 user 1.716017 sys 1.157704
+50000126,72286516
+Run Time (s): real 0.273 user 1.435793 sys 0.981453
+50000126,72286516
+Run Time (s): real 0.377 user 1.944408 sys 1.459238
+50000126,72286516
+Run Time (s): real 0.218 user 1.221149 sys 0.852974

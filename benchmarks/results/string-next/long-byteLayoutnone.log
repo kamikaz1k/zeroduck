@@ -1,0 +1,31 @@
+ee056dc06dad108ff20ccad169dd491c5cfc1918aee67908860ee558cce915f0  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+fa134fe101e68324e0de851146fda69624f5cbb707d387141d1c2a88a219a16d  hits/0.parquet
+04f5af123af25d9a6e65584b8fd166fb9b651da11c777ed51379a79bcd52bee3  hits/1.parquet
+089abaab27e608d1c201cdad0ef7b9e1cb8e84e662745d3e3a4372a7780d0ae0  hits/2.parquet
+c28da906c92ee840400c52e29da1d50a9fd622911c8515b9ae30823bc72f2200  hits/3.parquet
+42d8d0190a98a7b63a89461d13eec0d7cded44c34969d65c73bdb3fc3a5fc7ac  hits/4.parquet
+0e00d3cdf0a0f6ccb5cbc78a2b241bf226725eb9a971bf82cda20d1d6e676e2f  hits/5.parquet
+c96da6182478ec20035f14d67f51f4891fb6a3eb6913d5d465053aa2bf266226  hits/6.parquet
+174d3dc0374ec5b369b7346a0096b6dc6a41502d6704212463962af8e9458b46  hits/7.parquet
+ee056dc06dad108ff20ccad169dd491c5cfc1918aee67908860ee558cce915f0  /bench/table
+01d1adc224bba9d07ed090a70104d17fba2dfae35272347eae6032acb7a1873e  projected-none/0.parquet
+6ad6462a9b0f0e3b7f17e19ed95189ae96e98921d4ba30910227aad60d89a637  projected-none/1.parquet
+6f23a86793e5c773aa1c0ad5ac658a4ac170fd2b824bc8dcf9be0eda999f7735  projected-none/2.parquet
+f00613a154c14d2e481d34af198776078aa397b995f8cfff626d603d3e5cfa36  projected-none/3.parquet
+515d7b0ad2a0cd4715e8dff1dff83fc7614679473434fa5681cced30de164ef3  projected-none/4.parquet
+3932bac0dfa45ca6ab545e7b93b64c1330bf4a228b83fe0dae0c172fcc25166e  projected-none/5.parquet
+5c62787225f0f6084d255f0b12d0c27dd06f5d5949494c8955c4dea2b3964ea3  projected-none/6.parquet
+088d7b53f145329c4d74c4b00f2541ecce2a75f0b1cd14f9cf19b539f88141be  projected-none/7.parquet
+URL-empty +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['projected-none/0.parquet','projected-none/1.parquet','projected-none/2.parquet','projected-none/3.parquet','projected-none/4.parquet','projected-none/5.parquet','projected-none/6.parquet','projected-none/7.parquet']) WHERE URL=''::BLOB;
+c08c826664803289148a86100196ef28720e0e1ba33a3998fe5d80c3bb78c7df  /tmp/ref
+URL-present +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['projected-none/0.parquet','projected-none/1.parquet','projected-none/2.parquet','projected-none/3.parquet','projected-none/4.parquet','projected-none/5.parquet','projected-none/6.parquet','projected-none/7.parquet']) WHERE URL<>''::BLOB;
+01d51d9a01a9b748018d1ef0f7ca918a8d779d45c22d474faec49b7ae9f1c0f6  /tmp/ref
+Title-empty +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['projected-none/0.parquet','projected-none/1.parquet','projected-none/2.parquet','projected-none/3.parquet','projected-none/4.parquet','projected-none/5.parquet','projected-none/6.parquet','projected-none/7.parquet']) WHERE Title=''::BLOB;
+886b086a517e02b6e7fc719c17a599871b71c7f48e5f4fc58964ed21031c5c28  /tmp/ref
+prefix +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['projected-none/0.parquet','projected-none/1.parquet','projected-none/2.parquet','projected-none/3.parquet','projected-none/4.parquet','projected-none/5.parquet','projected-none/6.parquet','projected-none/7.parquet']) WHERE starts_with(decode(URL),'http://');
+cb5005c2f09add29e760cf87994ecf7ad2297b912dffe117898739756256aa8d  /tmp/ref
+membership +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['projected-none/0.parquet','projected-none/1.parquet','projected-none/2.parquet','projected-none/3.parquet','projected-none/4.parquet','projected-none/5.parquet','projected-none/6.parquet','projected-none/7.parquet']) WHERE MobilePhoneModel IN ('iPad'::BLOB,'iPhone'::BLOB);
+bf689028d9451a25e155953bed6b2479d0a703f2970df764f540237438ca0a63  /tmp/ref
+substring +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['projected-none/0.parquet','projected-none/1.parquet','projected-none/2.parquet','projected-none/3.parquet','projected-none/4.parquet','projected-none/5.parquet','projected-none/6.parquet','projected-none/7.parquet']) WHERE contains(decode(URL),'news');
+bf9a977425f0aaafdcc07054ed76db82c9fb3dd2822bf89decc91f74e1406802  /tmp/ref

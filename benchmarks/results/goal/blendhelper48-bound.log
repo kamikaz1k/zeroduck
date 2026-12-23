@@ -1,0 +1,14 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+1b0eb289372c654db4464f7ddb1bf0d32f773a7ea75335c1db80f5ada552593b  ./growth-verify.oso2fxPG/direct-lend
+3afa68eb9117e5fb854bac7400dc57187a693c2626b3d6eb30aad234aaf831bc  ./growth-verify.oso2fxPG/direct-pages
+5df1b2c02f3600031a0f727fd1f8c862535edf701fcf5746f0c6fd51519ab9c0  ./growth-verify.oso2fxPG/grow-early
+3145738 keys 6d57c719d4ffede88712ce9c1ce9a092fe62c2b0edaa0eb11dc9c1afc7977deb  -
+ early switch detected only on the larger input
+ direct-lend matched every group and the distinct count
+ direct-pages matched every group and the distinct count
++ early switch detected only on the larger input
++ direct-lend matched every group and the distinct count
++ direct-pages matched every group and the distinct count
+^ early switch detected only on the larger input
+^ direct-lend matched every group and the distinct count
+^ direct-pages matched every group and the distinct count

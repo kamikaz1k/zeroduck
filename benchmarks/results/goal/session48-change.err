@@ -1,0 +1,52 @@
+Testing distinct + session-keys bad
+Testing distinct + session-poison eof
+Testing distinct + session-slots token
+Testing distinct ^ session-keys bad
+Testing distinct ^ session-poison eof
+Testing distinct ^ session-slots token
+Testing distinct + session-fresh eof
+Testing distinct + session-drop eof
+Testing distinct + session-mixed eof
+Testing distinct + session-failed eof
+Testing distinct + session-race eof
+Testing distinct  session-decline eof
+Testing distinct + session-hit eof
+Testing count + session-keys bad
+Testing count + session-poison eof
+Testing count + session-slots token
+Testing count ^ session-keys bad
+Testing count ^ session-poison eof
+Testing count ^ session-slots token
+Testing count + session-fresh eof
+Testing count + session-drop eof
+Testing count + session-mixed eof
+Testing count + session-failed eof
+Testing count + session-race eof
+Testing count  session-decline eof
+Testing count + session-hit eof
+Testing pairs + session-keys bad
+Testing pairs + session-poison eof
+Testing pairs + session-slots token
+Testing pairs ^ session-keys bad
+Testing pairs ^ session-poison eof
+Testing pairs ^ session-slots token
+Testing pairs + session-fresh eof
+Testing pairs + session-drop eof
+Testing pairs + session-mixed eof
+Testing pairs + session-failed eof
+Testing pairs + session-race eof
+Testing pairs  session-decline eof
+Testing pairs + session-hit eof
+Testing multi + session-keys bad
+Testing multi + session-poison eof
+Testing multi + session-slots token
+Testing multi ^ session-keys bad
+Testing multi ^ session-poison eof
+Testing multi ^ session-slots token
+Testing multi + session-fresh eof
+Testing multi + session-drop eof
+Testing multi + session-mixed eof
+Testing multi + session-failed eof
+Testing multi + session-race eof
+Testing multi  session-decline eof
+Testing multi + session-hit eof

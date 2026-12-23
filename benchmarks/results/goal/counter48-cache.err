@@ -1,0 +1,495 @@
+one v47  1
+one v47  7
+one v47  64
+one v47 + 1
+one v47 + 7
+one v47 + 64
+one v47 ^ 1
+one v47 ^ 7
+one v47 ^ 64
+one counter-wide  1
+one counter-wide  7
+one counter-wide  64
+one counter-wide + 1
+one counter-wide + 7
+one counter-wide + 64
+one counter-wide ^ 1
+one counter-wide ^ 7
+one counter-wide ^ 64
+one counter-half  1
+one counter-half  7
+one counter-half  64
+one counter-half + 1
+one counter-half + 7
+one counter-half + 64
+one counter-half ^ 1
+one counter-half ^ 7
+one counter-half ^ 64
+one counter-two  1
+one counter-two  7
+one counter-two  64
+one counter-two + 1
+one counter-two + 7
+one counter-two + 64
+one counter-two ^ 1
+one counter-two ^ 7
+one counter-two ^ 64
+one counter-clash  1
+one counter-clash  7
+one counter-clash  64
+one counter-clash + 1
+one counter-clash + 7
+one counter-clash + 64
+one counter-clash ^ 1
+one counter-clash ^ 7
+one counter-clash ^ 64
+two v47  1
+two v47  7
+two v47  64
+two v47 + 1
+two v47 + 7
+two v47 + 64
+two v47 ^ 1
+two v47 ^ 7
+two v47 ^ 64
+two counter-wide  1
+two counter-wide  7
+two counter-wide  64
+two counter-wide + 1
+two counter-wide + 7
+two counter-wide + 64
+two counter-wide ^ 1
+two counter-wide ^ 7
+two counter-wide ^ 64
+two counter-half  1
+two counter-half  7
+two counter-half  64
+two counter-half + 1
+two counter-half + 7
+two counter-half + 64
+two counter-half ^ 1
+two counter-half ^ 7
+two counter-half ^ 64
+two counter-two  1
+two counter-two  7
+two counter-two  64
+two counter-two + 1
+two counter-two + 7
+two counter-two + 64
+two counter-two ^ 1
+two counter-two ^ 7
+two counter-two ^ 64
+two counter-clash  1
+two counter-clash  7
+two counter-clash  64
+two counter-clash + 1
+two counter-clash + 7
+two counter-clash + 64
+two counter-clash ^ 1
+two counter-clash ^ 7
+two counter-clash ^ 64
+three v47  1
+three v47  7
+three v47  64
+three v47 + 1
+three v47 + 7
+three v47 + 64
+three v47 ^ 1
+three v47 ^ 7
+three v47 ^ 64
+three counter-wide  1
+three counter-wide  7
+three counter-wide  64
+three counter-wide + 1
+three counter-wide + 7
+three counter-wide + 64
+three counter-wide ^ 1
+three counter-wide ^ 7
+three counter-wide ^ 64
+three counter-half  1
+three counter-half  7
+three counter-half  64
+three counter-half + 1
+three counter-half + 7
+three counter-half + 64
+three counter-half ^ 1
+three counter-half ^ 7
+three counter-half ^ 64
+three counter-two  1
+three counter-two  7
+three counter-two  64
+three counter-two + 1
+three counter-two + 7
+three counter-two + 64
+three counter-two ^ 1
+three counter-two ^ 7
+three counter-two ^ 64
+three counter-clash  1
+three counter-clash  7
+three counter-clash  64
+three counter-clash + 1
+three counter-clash + 7
+three counter-clash + 64
+three counter-clash ^ 1
+three counter-clash ^ 7
+three counter-clash ^ 64
+pages v47  1
+pages v47  7
+pages v47  64
+pages v47 + 1
+pages v47 + 7
+pages v47 + 64
+pages v47 ^ 1
+pages v47 ^ 7
+pages v47 ^ 64
+pages counter-wide  1
+pages counter-wide  7
+pages counter-wide  64
+pages counter-wide + 1
+pages counter-wide + 7
+pages counter-wide + 64
+pages counter-wide ^ 1
+pages counter-wide ^ 7
+pages counter-wide ^ 64
+pages counter-half  1
+pages counter-half  7
+pages counter-half  64
+pages counter-half + 1
+pages counter-half + 7
+pages counter-half + 64
+pages counter-half ^ 1
+pages counter-half ^ 7
+pages counter-half ^ 64
+pages counter-two  1
+pages counter-two  7
+pages counter-two  64
+pages counter-two + 1
+pages counter-two + 7
+pages counter-two + 64
+pages counter-two ^ 1
+pages counter-two ^ 7
+pages counter-two ^ 64
+pages counter-clash  1
+pages counter-clash  7
+pages counter-clash  64
+pages counter-clash + 1
+pages counter-clash + 7
+pages counter-clash + 64
+pages counter-clash ^ 1
+pages counter-clash ^ 7
+pages counter-clash ^ 64
+permuted v47  1
+permuted v47  7
+permuted v47  64
+permuted v47 + 1
+permuted v47 + 7
+permuted v47 + 64
+permuted v47 ^ 1
+permuted v47 ^ 7
+permuted v47 ^ 64
+permuted counter-wide  1
+permuted counter-wide  7
+permuted counter-wide  64
+permuted counter-wide + 1
+permuted counter-wide + 7
+permuted counter-wide + 64
+permuted counter-wide ^ 1
+permuted counter-wide ^ 7
+permuted counter-wide ^ 64
+permuted counter-half  1
+permuted counter-half  7
+permuted counter-half  64
+permuted counter-half + 1
+permuted counter-half + 7
+permuted counter-half + 64
+permuted counter-half ^ 1
+permuted counter-half ^ 7
+permuted counter-half ^ 64
+permuted counter-two  1
+permuted counter-two  7
+permuted counter-two  64
+permuted counter-two + 1
+permuted counter-two + 7
+permuted counter-two + 64
+permuted counter-two ^ 1
+permuted counter-two ^ 7
+permuted counter-two ^ 64
+permuted counter-clash  1
+permuted counter-clash  7
+permuted counter-clash  64
+permuted counter-clash + 1
+permuted counter-clash + 7
+permuted counter-clash + 64
+permuted counter-clash ^ 1
+permuted counter-clash ^ 7
+permuted counter-clash ^ 64
+skew v47  1
+skew v47  7
+skew v47  64
+skew v47 + 1
+skew v47 + 7
+skew v47 + 64
+skew v47 ^ 1
+skew v47 ^ 7
+skew v47 ^ 64
+skew counter-wide  1
+skew counter-wide  7
+skew counter-wide  64
+skew counter-wide + 1
+skew counter-wide + 7
+skew counter-wide + 64
+skew counter-wide ^ 1
+skew counter-wide ^ 7
+skew counter-wide ^ 64
+skew counter-half  1
+skew counter-half  7
+skew counter-half  64
+skew counter-half + 1
+skew counter-half + 7
+skew counter-half + 64
+skew counter-half ^ 1
+skew counter-half ^ 7
+skew counter-half ^ 64
+skew counter-two  1
+skew counter-two  7
+skew counter-two  64
+skew counter-two + 1
+skew counter-two + 7
+skew counter-two + 64
+skew counter-two ^ 1
+skew counter-two ^ 7
+skew counter-two ^ 64
+skew counter-clash  1
+skew counter-clash  7
+skew counter-clash  64
+skew counter-clash + 1
+skew counter-clash + 7
+skew counter-clash + 64
+skew counter-clash ^ 1
+skew counter-clash ^ 7
+skew counter-clash ^ 64
+reverse v47  1
+reverse v47  7
+reverse v47  64
+reverse v47 + 1
+reverse v47 + 7
+reverse v47 + 64
+reverse v47 ^ 1
+reverse v47 ^ 7
+reverse v47 ^ 64
+reverse counter-wide  1
+reverse counter-wide  7
+reverse counter-wide  64
+reverse counter-wide + 1
+reverse counter-wide + 7
+reverse counter-wide + 64
+reverse counter-wide ^ 1
+reverse counter-wide ^ 7
+reverse counter-wide ^ 64
+reverse counter-half  1
+reverse counter-half  7
+reverse counter-half  64
+reverse counter-half + 1
+reverse counter-half + 7
+reverse counter-half + 64
+reverse counter-half ^ 1
+reverse counter-half ^ 7
+reverse counter-half ^ 64
+reverse counter-two  1
+reverse counter-two  7
+reverse counter-two  64
+reverse counter-two + 1
+reverse counter-two + 7
+reverse counter-two + 64
+reverse counter-two ^ 1
+reverse counter-two ^ 7
+reverse counter-two ^ 64
+reverse counter-clash  1
+reverse counter-clash  7
+reverse counter-clash  64
+reverse counter-clash + 1
+reverse counter-clash + 7
+reverse counter-clash + 64
+reverse counter-clash ^ 1
+reverse counter-clash ^ 7
+reverse counter-clash ^ 64
+tail v47  1
+tail v47  7
+tail v47  64
+tail v47 + 1
+tail v47 + 7
+tail v47 + 64
+tail v47 ^ 1
+tail v47 ^ 7
+tail v47 ^ 64
+tail counter-wide  1
+tail counter-wide  7
+tail counter-wide  64
+tail counter-wide + 1
+tail counter-wide + 7
+tail counter-wide + 64
+tail counter-wide ^ 1
+tail counter-wide ^ 7
+tail counter-wide ^ 64
+tail counter-half  1
+tail counter-half  7
+tail counter-half  64
+tail counter-half + 1
+tail counter-half + 7
+tail counter-half + 64
+tail counter-half ^ 1
+tail counter-half ^ 7
+tail counter-half ^ 64
+tail counter-two  1
+tail counter-two  7
+tail counter-two  64
+tail counter-two + 1
+tail counter-two + 7
+tail counter-two + 64
+tail counter-two ^ 1
+tail counter-two ^ 7
+tail counter-two ^ 64
+tail counter-clash  1
+tail counter-clash  7
+tail counter-clash  64
+tail counter-clash + 1
+tail counter-clash + 7
+tail counter-clash + 64
+tail counter-clash ^ 1
+tail counter-clash ^ 7
+tail counter-clash ^ 64
+all v47  1
+all v47  7
+all v47  64
+all v47 + 1
+all v47 + 7
+all v47 + 64
+all v47 ^ 1
+all v47 ^ 7
+all v47 ^ 64
+all counter-wide  1
+all counter-wide  7
+all counter-wide  64
+all counter-wide + 1
+all counter-wide + 7
+all counter-wide + 64
+all counter-wide ^ 1
+all counter-wide ^ 7
+all counter-wide ^ 64
+all counter-half  1
+all counter-half  7
+all counter-half  64
+all counter-half + 1
+all counter-half + 7
+all counter-half + 64
+all counter-half ^ 1
+all counter-half ^ 7
+all counter-half ^ 64
+all counter-two  1
+all counter-two  7
+all counter-two  64
+all counter-two + 1
+all counter-two + 7
+all counter-two + 64
+all counter-two ^ 1
+all counter-two ^ 7
+all counter-two ^ 64
+all counter-clash  1
+all counter-clash  7
+all counter-clash  64
+all counter-clash + 1
+all counter-clash + 7
+all counter-clash + 64
+all counter-clash ^ 1
+all counter-clash ^ 7
+all counter-clash ^ 64
+back v47  1
+back v47  7
+back v47  64
+back v47 + 1
+back v47 + 7
+back v47 + 64
+back v47 ^ 1
+back v47 ^ 7
+back v47 ^ 64
+back counter-wide  1
+back counter-wide  7
+back counter-wide  64
+back counter-wide + 1
+back counter-wide + 7
+back counter-wide + 64
+back counter-wide ^ 1
+back counter-wide ^ 7
+back counter-wide ^ 64
+back counter-half  1
+back counter-half  7
+back counter-half  64
+back counter-half + 1
+back counter-half + 7
+back counter-half + 64
+back counter-half ^ 1
+back counter-half ^ 7
+back counter-half ^ 64
+back counter-two  1
+back counter-two  7
+back counter-two  64
+back counter-two + 1
+back counter-two + 7
+back counter-two + 64
+back counter-two ^ 1
+back counter-two ^ 7
+back counter-two ^ 64
+back counter-clash  1
+back counter-clash  7
+back counter-clash  64
+back counter-clash + 1
+back counter-clash + 7
+back counter-clash + 64
+back counter-clash ^ 1
+back counter-clash ^ 7
+back counter-clash ^ 64
+same v47  1
+same v47  7
+same v47  64
+same v47 + 1
+same v47 + 7
+same v47 + 64
+same v47 ^ 1
+same v47 ^ 7
+same v47 ^ 64
+same counter-wide  1
+same counter-wide  7
+same counter-wide  64
+same counter-wide + 1
+same counter-wide + 7
+same counter-wide + 64
+same counter-wide ^ 1
+same counter-wide ^ 7
+same counter-wide ^ 64
+same counter-half  1
+same counter-half  7
+same counter-half  64
+same counter-half + 1
+same counter-half + 7
+same counter-half + 64
+same counter-half ^ 1
+same counter-half ^ 7
+same counter-half ^ 64
+same counter-two  1
+same counter-two  7
+same counter-two  64
+same counter-two + 1
+same counter-two + 7
+same counter-two + 64
+same counter-two ^ 1
+same counter-two ^ 7
+same counter-two ^ 64
+same counter-clash  1
+same counter-clash  7
+same counter-clash  64
+same counter-clash + 1
+same counter-clash + 7
+same counter-clash + 64
+same counter-clash ^ 1
+same counter-clash ^ 7
+same counter-clash ^ 64

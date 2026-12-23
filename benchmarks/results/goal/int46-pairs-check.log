@@ -1,0 +1,12 @@
+e970aea7b39a34784ab2cc6bf2a5190a1c87957318a9c8b0f8b6bb2dde52d51d  /bench/runtime-bin/group-pass
+123 complete matches and 33 expected rejections
+05ecc3c7bc682f0e8c5e0d390753b14f0978f9f429fd6cbf2bb8a266ea6f840a  /bench/runtime-bin/group-neighbor
+123 complete matches and 33 expected rejections
+215500e3234eb3600438b4d2e1dbb91ac05f9be994ffc8c32ee17fe769f9e458  /bench/runtime-bin/counter-quick
+2336 p +#d status 0
+0x70726566777811,17
+0x70726566717810,16
+0x7072656672780F,15
+0x70726566697812,18
+0x70726566697811,17
+0x70726566697810,16

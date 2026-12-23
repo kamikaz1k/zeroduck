@@ -1,0 +1,4 @@
+d16cbfb9b9cf89607bd28b9797b77e9cbd233686917d28f95e62db860172683f  /bench/runtime-bin/channel-keys
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-keys 4333 consecutive matches and 1102 clean failures after a valid request
+channel-keys mutations 342 rejected, 270 checked between two control answers

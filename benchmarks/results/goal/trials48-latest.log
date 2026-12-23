@@ -1,0 +1,8 @@
+Verified six events, all bank bounds, unmodified retry and producer trace range
+Verified three fixed-run readers, all candidate acquires, exact overflow and miss states
+Verified 64-byte string comparisons, collision control and prefix coverage through 1 MiB
+Verified direct offsets, register lifetimes, four-empty bounds, queue and route controls
+Verified four and eight byte pair slots, exact comparison, collisions and replay bounds
+Checked advisory reads, offsets, failure injection, 4 KiB alignment and saved cursors
+Verified one, two and four probes, both queues, secondary hints and wraparound
+Verified all four pair paths, page bounds, full measure comparisons and seven controls

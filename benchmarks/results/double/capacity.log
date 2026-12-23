@@ -1,0 +1,4 @@
+Single pass exited 2 and produced 0 bytes
+#d2:10 returned all ten winners in order, counts 11 down to 2
++#d2:10 returned all ten winners in order, counts 11 down to 2
+^#d2:10 returned all ten winners in order, counts 11 down to 2

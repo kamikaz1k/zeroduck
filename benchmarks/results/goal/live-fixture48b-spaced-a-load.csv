@@ -1,0 +1,3 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T19:09:11+00:00,live-fixture48b-spaced-a,start,0.00,10,7.45,14.88,18.65
+2026-12-23T19:09:15+00:00,live-fixture48b-spaced-a,finish,4.11,10,7.25,14.72,18.57

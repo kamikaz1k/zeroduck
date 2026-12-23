@@ -1,0 +1,19 @@
+389e028d90c716ec16fc1d5ff64df63700ccd683705c0c7a062be2829ad887a6  /tmp/tmp.E9DIFkfYmn/bank-fold
+6e87009b566b34b8dd69283932ee5ac318ff317514882672d8466acb0d384b4f  /tmp/tmp.E9DIFkfYmn/bank-four
+62c9df063a5246bb8cd8c9cffbbdf1ca05eff9fe0505c56250dc9d2bd5a19650  /tmp/tmp.E9DIFkfYmn/bank-peek
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+bank-four batch 0, 560 keys, all counts and full groups match DuckDB and construction c7e6821b10cb00f82c30119b850adda58ac699baeb177e723f8c4332e630992b
+bank-peek batch 0, 560 keys, all counts and full groups match DuckDB and construction c7e6821b10cb00f82c30119b850adda58ac699baeb177e723f8c4332e630992b
+bank-fold batch 0, 560 keys, all counts and full groups match DuckDB and construction c7e6821b10cb00f82c30119b850adda58ac699baeb177e723f8c4332e630992b
+bank-four batch 1, 1584 keys, all counts and full groups match DuckDB and construction 85504aa752b9511f5d1069cbd5c806fc667e15a1c9dd9f238c499bb2da594a9f
+bank-peek batch 1, 1584 keys, all counts and full groups match DuckDB and construction 85504aa752b9511f5d1069cbd5c806fc667e15a1c9dd9f238c499bb2da594a9f
+bank-fold batch 1, 1584 keys, all counts and full groups match DuckDB and construction 85504aa752b9511f5d1069cbd5c806fc667e15a1c9dd9f238c499bb2da594a9f
+bank-four batch 2, 2608 keys, all counts and full groups match DuckDB and construction 40dec2dc3b41173299635b5070df695e16eb9e5320319d50c068410b345c39cb
+bank-peek batch 2, 2608 keys, all counts and full groups match DuckDB and construction 40dec2dc3b41173299635b5070df695e16eb9e5320319d50c068410b345c39cb
+bank-fold batch 2, 2608 keys, all counts and full groups match DuckDB and construction 40dec2dc3b41173299635b5070df695e16eb9e5320319d50c068410b345c39cb
+bank-four batch 3, 3762 keys, all counts and full groups match DuckDB and construction b21927f3b2a7f659965e091a471342bb0c9534aa1ae9f9975b9ece1b82dc9767
+bank-peek batch 3, 3762 keys, all counts and full groups match DuckDB and construction b21927f3b2a7f659965e091a471342bb0c9534aa1ae9f9975b9ece1b82dc9767
+bank-fold batch 3, 3762 keys, all counts and full groups match DuckDB and construction b21927f3b2a7f659965e091a471342bb0c9534aa1ae9f9975b9ece1b82dc9767
+bank-four batch 4, 225 keys, all counts and full groups match DuckDB and construction 703e55778deb30782fde80a7a7879f75c60747c852613d74bc8b8d204189090e
+bank-peek batch 4, 225 keys, all counts and full groups match DuckDB and construction 703e55778deb30782fde80a7a7879f75c60747c852613d74bc8b8d204189090e
+bank-fold batch 4, 225 keys, all counts and full groups match DuckDB and construction 703e55778deb30782fde80a7a7879f75c60747c852613d74bc8b8d204189090e

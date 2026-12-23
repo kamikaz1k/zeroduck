@@ -1,0 +1,4 @@
+168 passed, 0 failed
+3432 k nn 0 % +@ exit=2 got=
+3442 k nn 0 % ^@ exit=2 got=
+3731 table checks passed, 2 failed

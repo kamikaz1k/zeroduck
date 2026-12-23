@@ -1,0 +1,110 @@
+### Guest resource use
+
+One warmup per engine and query. Input pages can still be evicted.
+
+Medians across measured rounds. CPU time covers the cgroup, including child processes. Disk volume comes from the guest cgroup I/O counter, in decimal MB. The last column counts individual runs with a positive read delta. Counter reads and output comparison are outside the wall timer.
+
+| Case | Engine | Wall ms | CPU ms | Read MB | Major faults | Runs with disk reads |
+|---|---|---:|---:|---:|---:|---:|
+| report-Q9-100 | DuckDB | 460.16 | 3535.5 | 0.00 | 0 | 0/40 |
+| report-Q9-100 | reduce-index | 221.35 | 1468.7 | 0.00 | 0 | 0/40 |
+| report-Q9-100 | stamp-index | 224.81 | 1515.7 | 0.00 | 0 | 0/40 |
+| report-Q9-100 | stamp-clear | 249.63 | 1669.9 | 0.00 | 0 | 1/40 |
+| report-Q9-100 | v47 | 247.36 | 1652.1 | 0.00 | 0 | 0/40 |
+| report-Q11-100 | DuckDB | 117.02 | 879.4 | 0.00 | 0 | 1/40 |
+| report-Q11-100 | reduce-index | 50.12 | 354.1 | 0.00 | 0 | 0/40 |
+| report-Q11-100 | stamp-index | 51.33 | 358.6 | 0.00 | 0 | 0/40 |
+| report-Q11-100 | stamp-clear | 52.16 | 357.7 | 0.00 | 0 | 0/40 |
+| report-Q11-100 | v47 | 51.35 | 366.7 | 0.00 | 0 | 0/40 |
+| report-Q14-100 | DuckDB | 1121.55 | 8636.3 | 8.41 | 0 | 30/40 |
+| report-Q14-100 | reduce-index | 421.65 | 3072.5 | 0.00 | 0 | 3/40 |
+| report-Q14-100 | stamp-index | 426.74 | 3073.5 | 0.00 | 0 | 3/40 |
+| report-Q14-100 | stamp-clear | 437.09 | 3168.4 | 0.00 | 0 | 5/40 |
+| report-Q14-100 | v47 | 421.24 | 3045.7 | 0.00 | 0 | 2/40 |
+| report-Q9-8 | DuckDB | 35.59 | 214.2 | 0.00 | 0 | 0/40 |
+| report-Q9-8 | reduce-index | 26.92 | 134.1 | 0.00 | 0 | 0/40 |
+| report-Q9-8 | stamp-index | 29.83 | 145.9 | 0.00 | 0 | 0/40 |
+| report-Q9-8 | stamp-clear | 27.65 | 136.6 | 0.00 | 0 | 0/40 |
+| report-Q9-8 | v47 | 27.71 | 133.9 | 0.00 | 0 | 0/40 |
+| report-Q11-8 | DuckDB | 13.58 | 70.5 | 0.00 | 0 | 0/40 |
+| report-Q11-8 | reduce-index | 9.78 | 47.0 | 0.00 | 0 | 0/40 |
+| report-Q11-8 | stamp-index | 9.27 | 45.1 | 0.00 | 0 | 0/40 |
+| report-Q11-8 | stamp-clear | 9.67 | 46.2 | 0.00 | 0 | 0/40 |
+| report-Q11-8 | v47 | 10.01 | 49.4 | 0.00 | 0 | 0/40 |
+| report-Q14-8 | DuckDB | 79.96 | 543.9 | 0.00 | 0 | 1/40 |
+| report-Q14-8 | reduce-index | 47.32 | 244.2 | 0.00 | 0 | 0/40 |
+| report-Q14-8 | stamp-index | 47.43 | 253.6 | 0.00 | 0 | 0/40 |
+| report-Q14-8 | stamp-clear | 46.90 | 240.0 | 0.00 | 0 | 0/40 |
+| report-Q14-8 | v47 | 46.84 | 242.6 | 0.00 | 0 | 0/40 |
+| pairs-runs | DuckDB | 17.28 | 114.4 | 0.00 | 0 | 0/40 |
+| pairs-runs | reduce-index | 7.65 | 43.5 | 0.00 | 0 | 0/40 |
+| pairs-runs | stamp-index | 7.82 | 44.1 | 0.00 | 0 | 0/40 |
+| pairs-runs | stamp-clear | 7.78 | 43.9 | 0.00 | 0 | 0/40 |
+| pairs-runs | v47 | 7.80 | 43.8 | 0.00 | 0 | 0/40 |
+| pairs-shuffled | DuckDB | 36.55 | 252.9 | 0.00 | 0 | 0/40 |
+| pairs-shuffled | reduce-index | 21.17 | 128.3 | 0.00 | 0 | 0/40 |
+| pairs-shuffled | stamp-index | 21.57 | 127.1 | 0.00 | 0 | 0/40 |
+| pairs-shuffled | stamp-clear | 22.42 | 135.7 | 0.00 | 0 | 0/40 |
+| pairs-shuffled | v47 | 24.16 | 143.0 | 0.00 | 0 | 0/40 |
+| pairs-taxi | DuckDB | 104.57 | 785.6 | 0.00 | 0 | 0/40 |
+| pairs-taxi | reduce-index | 168.44 | 1056.2 | 0.00 | 0 | 0/40 |
+| pairs-taxi | stamp-index | 170.47 | 1082.3 | 0.00 | 0 | 0/40 |
+| pairs-taxi | stamp-clear | 167.33 | 1077.2 | 0.00 | 0 | 0/40 |
+| pairs-taxi | v47 | 175.14 | 1103.4 | 0.00 | 0 | 0/40 |
+| pairs-quantity | DuckDB | 607.69 | 4707.4 | 0.00 | 0 | 0/40 |
+| pairs-quantity | reduce-index | 594.24 | 4367.9 | 0.00 | 0 | 0/40 |
+| pairs-quantity | stamp-index | 599.97 | 4430.6 | 0.00 | 0 | 0/40 |
+| pairs-quantity | stamp-clear | 607.61 | 4511.6 | 0.00 | 0 | 0/40 |
+| pairs-quantity | v47 | 621.80 | 4641.6 | 0.00 | 0 | 0/40 |
+| pairs-regions | DuckDB | 19.56 | 126.1 | 0.00 | 0 | 0/40 |
+| pairs-regions | reduce-index | 21.25 | 102.4 | 0.00 | 0 | 0/40 |
+| pairs-regions | stamp-index | 21.40 | 103.5 | 0.00 | 0 | 0/40 |
+| pairs-regions | stamp-clear | 21.73 | 107.0 | 0.00 | 0 | 0/40 |
+| pairs-regions | v47 | 22.29 | 107.8 | 0.00 | 0 | 0/40 |
+| pairs-engine | DuckDB | 36.83 | 228.0 | 0.00 | 0 | 0/40 |
+| pairs-engine | reduce-index | 19.65 | 110.5 | 0.00 | 0 | 0/40 |
+| pairs-engine | stamp-index | 19.75 | 111.0 | 0.00 | 0 | 0/40 |
+| pairs-engine | stamp-clear | 19.92 | 110.1 | 0.00 | 0 | 0/40 |
+| pairs-engine | v47 | 20.96 | 115.0 | 0.00 | 0 | 0/40 |
+| pairs-counter | DuckDB | 32.09 | 196.5 | 0.00 | 0 | 0/40 |
+| pairs-counter | reduce-index | 15.35 | 82.7 | 0.00 | 0 | 0/40 |
+| pairs-counter | stamp-index | 15.66 | 83.6 | 0.00 | 0 | 0/40 |
+| pairs-counter | stamp-clear | 15.37 | 83.2 | 0.00 | 0 | 0/40 |
+| pairs-counter | v47 | 15.86 | 84.9 | 0.00 | 0 | 0/40 |
+| pairs-refresh | DuckDB | 36.47 | 226.2 | 0.00 | 0 | 0/40 |
+| pairs-refresh | reduce-index | 24.59 | 137.0 | 0.00 | 0 | 0/40 |
+| pairs-refresh | stamp-index | 24.74 | 138.2 | 0.00 | 0 | 0/40 |
+| pairs-refresh | stamp-clear | 25.14 | 137.9 | 0.00 | 0 | 0/40 |
+| pairs-refresh | v47 | 25.20 | 144.0 | 0.00 | 0 | 0/40 |
+| distinct-wide | DuckDB | 16.91 | 108.9 | 0.00 | 0 | 4/40 |
+| distinct-wide | reduce-index | 8.64 | 49.4 | 0.00 | 0 | 0/40 |
+| distinct-wide | stamp-index | 9.07 | 52.3 | 0.00 | 0 | 0/40 |
+| distinct-wide | stamp-clear | 9.18 | 54.2 | 0.00 | 0 | 0/40 |
+| distinct-wide | v47 | 10.06 | 61.2 | 0.00 | 0 | 0/40 |
+| distinct-sparse | DuckDB | 6.77 | 33.6 | 0.00 | 0 | 5/40 |
+| distinct-sparse | reduce-index | 6.05 | 33.3 | 0.00 | 0 | 0/40 |
+| distinct-sparse | stamp-index | 5.92 | 33.3 | 0.00 | 0 | 0/40 |
+| distinct-sparse | stamp-clear | 6.04 | 33.1 | 0.00 | 0 | 0/40 |
+| distinct-sparse | v47 | 5.96 | 33.2 | 0.00 | 0 | 0/40 |
+| distinct-hot | DuckDB | 18.59 | 114.4 | 0.00 | 0 | 8/40 |
+| distinct-hot | reduce-index | 8.95 | 51.1 | 0.00 | 0 | 0/40 |
+| distinct-hot | stamp-index | 9.10 | 52.8 | 0.00 | 0 | 0/40 |
+| distinct-hot | stamp-clear | 9.03 | 54.0 | 0.00 | 0 | 0/40 |
+| distinct-hot | v47 | 9.51 | 53.0 | 0.00 | 0 | 0/40 |
+| users8 | DuckDB | 24.14 | 144.3 | 0.00 | 0 | 0/40 |
+| users8 | reduce-index | 9.36 | 51.7 | 0.00 | 0 | 0/40 |
+| users8 | stamp-index | 9.52 | 52.0 | 0.00 | 0 | 0/40 |
+| users8 | stamp-clear | 9.53 | 52.1 | 0.00 | 0 | 0/40 |
+| users8 | v47 | 9.60 | 51.7 | 0.00 | 0 | 0/40 |
+| distinct-one | DuckDB | 30.13 | 193.0 | 0.00 | 0 | 7/40 |
+| distinct-one | reduce-index | 24.13 | 153.5 | 0.00 | 0 | 0/40 |
+| distinct-one | stamp-index | 24.12 | 151.3 | 0.00 | 0 | 0/40 |
+| distinct-one | stamp-clear | 25.05 | 157.9 | 0.00 | 0 | 0/40 |
+| distinct-one | v47 | 24.01 | 148.1 | 0.00 | 0 | 0/40 |
+| report-Q15-8 | DuckDB | 58.99 | 384.7 | 0.00 | 0 | 0/40 |
+| report-Q15-8 | reduce-index | 48.76 | 246.4 | 0.00 | 0 | 0/40 |
+| report-Q15-8 | stamp-index | 48.58 | 247.3 | 0.00 | 0 | 0/40 |
+| report-Q15-8 | stamp-clear | 48.77 | 251.5 | 0.00 | 0 | 0/40 |
+| report-Q15-8 | v47 | 48.78 | 250.3 | 0.00 | 0 | 0/40 |
+
+[stamp48-a](stamp48-a-stats.csv) · [stamp48-b](stamp48-b-stats.csv)

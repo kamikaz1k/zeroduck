@@ -1,0 +1,14 @@
+kernel 6.18.15
+MemTotal:        5185620 kB
+SwapTotal:             0 kB
+CommitLimit:     2592808 kB
+HugePages_Total:       0
+overcommit_memory 0
+initial virtual limit KiB unlimited
+channel-maperr mmap errno 12
+channel-quaderr mmap errno 0
+channel-bulkhit checkout status 0 output bytes 9
+channel-hitpool checkout status 2 output bytes 0
+channel-pool startup at 4 GiB status 0
+channel-partial startup at 4 GiB status 0
+channel-unwind startup at 4 GiB status 2

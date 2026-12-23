@@ -1,0 +1,27 @@
+e475519d486249d629961735947caa7b425b131de80b9b048b37c48c1d0e30eb  /tmp/tmp.HsijyEVGuD/launch-cli
+16010e7493fad59752afa946d40fb5d3dfa5aaa94100dc3707aa240b01d63a6c  /tmp/tmp.HsijyEVGuD/launch-frame
+882b9e92ea40adaf453fbb5dde51fed1a8ec96bff17bb5f15982a547523cfbe8  /tmp/tmp.HsijyEVGuD/launch-child
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.HsijyEVGuD/v47
+fe4e528ea6c9b9e35fbdae0f0ec429fad14470610f4a62cfca83341c08e43c0e  /tmp/tmp.HsijyEVGuD/channel-fresh
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+401008f6381e5ddf18dce54a4418e5135c6bd88728450fa3f33c7dc2a64cced6  /inputs/counter.sha256
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+answer tail-count 7
+answer tail-empty 0
+answer tail-x 6
+answer tail-values 2
+answer tail-nonneg 4
+answer tail-users 2
+answer one-count 4097
+answer one-empty 0
+answer one-x 4097
+answer one-values 1
+answer one-nonneg 4097
+answer one-users 1
+answer reverse-count 1858
+answer reverse-empty 259
+answer reverse-x 304
+answer reverse-values 7
+answer reverse-nonneg 1184
+answer reverse-users 6
+Verified all three no-query controls and small Parquet answers

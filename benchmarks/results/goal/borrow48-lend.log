@@ -1,0 +1,4 @@
+6c66b2d7cf7bf86be45a5de52eebd9d4bfea97e9571c97303a43cd17c9522bb6  /bench/runtime-bin/channel-lend
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-lend 4333 consecutive matches and 1102 clean failures after a valid request
+channel-lend mutations 342 rejected, 270 checked between two control answers

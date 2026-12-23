@@ -1,0 +1,18 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+1e3c1e0771726ca1fc41d1e3c770bdff9cd6c3dbe59b34663c063ac2a7316e18  /tmp/tmp.WzyGysNbVJ/channel-free
+b55dcaac0e5da6472ce6de783d1baae2161589fc4fb1bfe8270dfd9aa2f445b3  /tmp/tmp.WzyGysNbVJ/channel-hard
+14a16aee04c9601cd4fa356a908e29622e1499418a6f59318f91057d9032a795  /tmp/tmp.WzyGysNbVJ/channel-miss
+large-1-group 518a57cc94cecb5b14843b0a1f59db08decb03cb27edfe5d0f8c277c907c522e  -
+large-1-exact 9385c7b8f2630265415bc0687939a280c60d5a4a1274850df53a072821fd1513  -
+large-4-group b821a8ebc42f71a0a28b18e8290d18cf5f16b05f3de27ac68297fe2be0e1ed09  -
+large-4-exact 7c3bf8fb76a1a94894f23ac801fbf6234879b845bf65c71afdce97a68119b6be  -
+large-8-group 8bf9dad6639058c7194e7f53cbe1ea0acdf67ef93479106b6149f4ae39a3959c  -
+large-8-exact 82863d5ca29315c3307129804851caf5b1f4763a9ffd3f2835f683d66b2192e6  -
+large-27-group 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-exact 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+channel-free + eight mixed responses before capacity failure matched
+channel-free ^ eight mixed responses before capacity failure matched
+channel-hard + eight mixed responses before capacity failure matched
+channel-hard ^ eight mixed responses before capacity failure matched
+channel-miss + eight mixed responses before capacity failure matched
+channel-miss ^ eight mixed responses before capacity failure matched

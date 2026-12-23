@@ -1,0 +1,12 @@
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /bench/table
+v2.0.1 (Cyanoptera) 8d78114e90
+Q5-8m-8 +@ SELECT count(DISTINCT UserID) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']);
+4c26753c6e34a785d445a0faac6fd3fd67e1734cecc273f765fcd4f176388f63  /tmp/ref
+Q6-8m-8 +@ SELECT count(DISTINCT SearchPhrase) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']);
+86d2ac5dc0c40653578a6c1798de3b961a9a763e9d1381b30a69aebcc9798956  /tmp/ref
+Q5-8m-1 @ SELECT count(DISTINCT UserID) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']);
+4c26753c6e34a785d445a0faac6fd3fd67e1734cecc273f765fcd4f176388f63  /tmp/ref
+Q6-8m-1 @ SELECT count(DISTINCT SearchPhrase) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']);
+86d2ac5dc0c40653578a6c1798de3b961a9a763e9d1381b30a69aebcc9798956  /tmp/ref

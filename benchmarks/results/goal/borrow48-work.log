@@ -1,0 +1,17 @@
+05b5c1f4a8947dbb571b9fbc297c2509eae03e747d0a902a6508af52f14e6686  /tmp/tmp.z29vllXkq9/channel-hitlend
+d6cef2a98527bc8ebb97800278c1d41989c9cd69cf48f511d95478af7f552176  /tmp/tmp.z29vllXkq9/channel-hitpages
+94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0  /tmp/tmp.z29vllXkq9/channel-idle
+6c66b2d7cf7bf86be45a5de52eebd9d4bfea97e9571c97303a43cd17c9522bb6  /tmp/tmp.z29vllXkq9/channel-lend
+49dda4cfaf4599f8a98c58d0c11a3f3be48a67956c6b3aac090a38ba1c1844e5  /tmp/tmp.z29vllXkq9/channel-next
+825ab990738493d27ba614dcdbd548bfcc556e47a1874d40a42fb62c98040409  /tmp/tmp.z29vllXkq9/channel-pages
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+04265f3171cea95e984e1da1e829f4408a1a2e3f045d848850247e00feb85467  /tmp/tmp.z29vllXkq9/expected
+channel-idle 198 complete replies and 6 terminal failures verified
+channel-next 198 complete replies and 6 terminal failures verified
+channel-lend 198 complete replies and 6 terminal failures verified
+channel-pages 198 complete replies and 6 terminal failures verified
+channel-hitlend + proved a helper contribution on attempt 1
+channel-hitlend ^ proved a helper contribution on attempt 1
+channel-hitpages + proved a helper contribution on attempt 1
+channel-hitpages ^ proved a helper contribution on attempt 1
+792 replies, 24 terminal failures and 4 helper contributions checked

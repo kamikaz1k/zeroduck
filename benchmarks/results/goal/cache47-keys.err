@@ -1,0 +1,50 @@
+c17c4985fa7522762d76be7dd4542b537add0ec8e5b50350a561f04aaaef0704  ./pair-check.zNXyQFVq/reuse-bit
+f9fd6e040f2948c7174a4160053015c14bbd81e036a928900365925eed014212  ./pair-check.zNXyQFVq/reuse-both
+947e5a05e7abb2c3a92632d83ade8c6a26dabbbc96f095a04cd7eca4f06b9cd1  ./pair-check.zNXyQFVq/reuse-no-map
+954627c1423f03d1f63a8c5765ae8cb0ddab6b1e7f9838a887fb016b5217fc0b  ./pair-check.zNXyQFVq/reuse-prepare
+6108191ca18b41a196c826a7f6a4ebd31f300324e2789a9bbdeda478f9682c18  ./pair-check.zNXyQFVq/reuse-reg
+b86245d78abc244b0b042c8eb85ddb61c683ec05313860ab34faf1402729ce78  ./pair-check.zNXyQFVq/reuse-shared
+d4ce85fa8382b606d2f18d7b6a0c62b1fb62f224cc3c1225680c0ca6fdbabf5e  ./pair-check.zNXyQFVq/reuse-small
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 reuse-prepare +#d
+Q9 8 reuse-prepare ^#d
+Q9 8 reuse-reg +#d
+Q9 8 reuse-reg ^#d
+Q9 8 reuse-bit +#d
+Q9 8 reuse-bit ^#d
+Q9 8 reuse-both +#d
+Q9 8 reuse-both ^#d
+Q9 8 reuse-small +#d
+Q9 8 reuse-small ^#d
+Q9 8 reuse-shared +#d
+Q9 8 reuse-shared ^#d
+Q9 8 reuse-no-map +#d
+Q9 8 reuse-no-map ^#d
+Q11 8 reuse-prepare +#d
+Q11 8 reuse-prepare ^#d
+Q11 8 reuse-reg +#d
+Q11 8 reuse-reg ^#d
+Q11 8 reuse-bit +#d
+Q11 8 reuse-bit ^#d
+Q11 8 reuse-both +#d
+Q11 8 reuse-both ^#d
+Q11 8 reuse-small +#d
+Q11 8 reuse-small ^#d
+Q11 8 reuse-shared +#d
+Q11 8 reuse-shared ^#d
+Q11 8 reuse-no-map +#d
+Q11 8 reuse-no-map ^#d
+Q14 8 reuse-prepare +#d
+Q14 8 reuse-prepare ^#d
+Q14 8 reuse-reg +#d
+Q14 8 reuse-reg ^#d
+Q14 8 reuse-bit +#d
+Q14 8 reuse-bit ^#d
+Q14 8 reuse-both +#d
+Q14 8 reuse-both ^#d
+Q14 8 reuse-small +#d
+Q14 8 reuse-small ^#d
+Q14 8 reuse-shared +#d
+Q14 8 reuse-shared ^#d
+Q14 8 reuse-no-map +#d
+Q14 8 reuse-no-map ^#d

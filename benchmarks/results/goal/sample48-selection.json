@@ -1,0 +1,66 @@
+{
+  "reader": "direct-index-next",
+  "binary": "739e9460556b8cd924068f42047c44a28e118538a52e4333a3d6b0adf562690c",
+  "v47": "28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e",
+  "duckdb": "d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627",
+  "clock": "925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0",
+  "samples": {
+    "adjacent": [
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68
+    ],
+    "spaced": [
+      5,
+      16,
+      27,
+      38,
+      49,
+      60,
+      71,
+      82
+    ]
+  },
+  "directions": {
+    "a": [
+      "120",
+      "201",
+      "012",
+      "021",
+      "210",
+      "102"
+    ],
+    "b": [
+      "021",
+      "210",
+      "102",
+      "120",
+      "201",
+      "012"
+    ]
+  },
+  "cases": [
+    "check-os",
+    "check-agent",
+    "check-language",
+    "check-source",
+    "check-visitors",
+    "check-country",
+    "check-minor",
+    "check-pages",
+    "check-original",
+    "check-titles",
+    "check-campaign",
+    "check-ip",
+    "check-referer",
+    "check-prefix"
+  ],
+  "rounds": 12,
+  "drivers": "b715fd5737da4031c52853029408de0f61e3b6f0440bd5c3fddeb3363454d679  benchmarks/vm/workload_sweep.py\n69cc97b80fb8bd2031e7d469480541bf4020202c15cffe5a1e188283c352ca3f  benchmarks/vm/workload_sweep.sh\n9beeb7316824983bb1c28754aacab877cd8ef538762204d2a4564a7313053841  benchmarks/vm/scan_cases.sh\n7f0b308ba00fde1cf17864b24d4fa564e4df224a9e538e5c597d14d6ef0ebe44  benchmarks/vm/clock.sh\ne21bb908954a24efccc38b065cb9315f33358ee87f1b46aac8d464ae7afdb0ac  benchmarks/vm/host_trace.py\n2ac5bf23c5386ee21c227f528cf38845c0f053dfb5e1306df953a703acf2bffb  benchmarks/vm/host_memory.py\n9afbab20b2eeba1a6038dcafd1fdc9b5354fb25f54bbc27cda25c57a67117009  benchmarks/vm/guests.sh\n4a5092779970129ed0d52fa776dd6bdde4afe93d02bb5d4113a6fec8e4319365  benchmarks/vm/goal_io.py\nc3175eab78ead448e2cbbe7db21adc81174dd2fcd97fe7cebf2bed056a6262b6  benchmarks/vm/goal_report.py\n95f58ee4d5030a2372907bb7350a3f9f19c7a45a2f5ffda9c8bfa0c1ee7c936b  benchmarks/vm/trial_orders.py\ne0993142dd53fbdda350fe8d57b1b984698e1a778f744ca72a1667fe6767e06f  benchmarks/runtime_cases.sh\n9299f71a4b50721e8d307ad038d5ac3f6c7833cbdcba714ab18dde5c016e73c0  benchmarks/vm/sample_cases.sh\ncec9e5359c908ada4a68f93fdc519c5015bffbbcbd02ca547930a154d7f29a02  benchmarks/vm/sample_lists.sh\nb5e752649adf9b13957c2a373059b6734d47a93f810ddf55fc6e2630a097fd90  benchmarks/vm/sample_lists.py\nb67ec1b8d65868a87e9ccc3f9d5f62f8dda4102d7d2aea7a2d4f04c8a4730cec  benchmarks/vm/paired_lists.py\n10fd6278b33b4a36af51f962a18e13dc61af5f5818fe4113e19c763fc2e8c9d2  benchmarks/vm/paired_lists.sh\nebdf4061a4afcea72211a4d3d9f22a34d476b876846a3b6477ba455159c75842  benchmarks/vm/alternate_cases.sh\n909ed6a7001a12fd7457ef7c54875a816acac92501aef6755dd74109513716af  benchmarks/vm/channel_client.sh\na285f4dc17a75d99bab50d6f27367e98e02248e43ec67af123a9ccdba8de6241  tests/check_sample_lists.py\n",
+  "when": "2026-12-23T19:14:41.114232+00:00"
+}

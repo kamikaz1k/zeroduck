@@ -1,0 +1,3 @@
+9d94d72f7f2f573095197d9a644dea0282ef35c74e778e9534be7550c3c068fb  /bench/runtime-bin/channel-nolog
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-nolog 330 consecutive matches and 301 clean failures after a valid request

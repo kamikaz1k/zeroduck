@@ -1,0 +1,31 @@
+#!/bin/bash
+# Launcher only. File parsing, argument interpretation and CSV output are in the ELF.
+set -eu
+if [[ $# != 5 ]]; then
+  echo 'Usage: ./query FILE FILTER_COLUMN {eq|ne|lt|le|gt|ge} INTEGER SUM_COLUMN' >&2
+  echo 'CSV output: count(*),sum(column),count(column)' >&2
+  exit 2
+fi
+root=$(cd "$(dirname "$0")" && pwd)
+file=$1
+shift
+[[ -f $file && -r $file ]] || { echo "Cannot read file: $file" >&2; exit 2; }
+bin="$root/.build/query"
+if [[ ! -x $bin || "$root/engine/query.hex" -nt $bin ]]; then
+  mkdir -p "$root/.build"
+  "$root/.tools/zero" pack --file "$root/engine/query.hex" --out "$bin" --executable >&2
+fi
+case $(uname -sm) in
+  'Linux aarch64') "$bin" "$@" < "$file" && exit 0; status=$? ;;
+  *)
+    file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
+    docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+      --user 65534:65534 --platform linux/arm64 \
+      -v "$bin:/query:ro" -v "$file:/input.parquet:ro" rust:1.90-slim-bookworm \
+      /bin/sh -c 'exec /query "$@" </input.parquet' query "$@" && exit 0
+    status=$? ;;
+esac
+if [[ $status == 2 ]]; then
+  echo 'Query rejected. Check exact column names, operator, signed integer, file format and overflow.' >&2
+fi
+exit "$status"

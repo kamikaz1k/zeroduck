@@ -1,0 +1,19 @@
+c0dd2ac13a1ded6e72d60ddba7529eb5e08210baa1917e199dd8010c50ba489b  /tmp/tmp.jT7Js7Y86s/gap-fast
+daa88f304a4acf23eca100d1e57f85af8c63feb19e3ab3516f2e85f57c825e50  /tmp/tmp.jT7Js7Y86s/gap-flush
+a4cb5b7c7ee464c695f28fef7dbc1d5c34a8143c507cdce00fdd841199d87826  /tmp/tmp.jT7Js7Y86s/gap-index
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+gap-index batch 0, 560 keys, all counts and full groups match DuckDB and construction c7e6821b10cb00f82c30119b850adda58ac699baeb177e723f8c4332e630992b
+gap-fast batch 0, 560 keys, all counts and full groups match DuckDB and construction c7e6821b10cb00f82c30119b850adda58ac699baeb177e723f8c4332e630992b
+gap-flush batch 0, 560 keys, all counts and full groups match DuckDB and construction c7e6821b10cb00f82c30119b850adda58ac699baeb177e723f8c4332e630992b
+gap-index batch 1, 1584 keys, all counts and full groups match DuckDB and construction 85504aa752b9511f5d1069cbd5c806fc667e15a1c9dd9f238c499bb2da594a9f
+gap-fast batch 1, 1584 keys, all counts and full groups match DuckDB and construction 85504aa752b9511f5d1069cbd5c806fc667e15a1c9dd9f238c499bb2da594a9f
+gap-flush batch 1, 1584 keys, all counts and full groups match DuckDB and construction 85504aa752b9511f5d1069cbd5c806fc667e15a1c9dd9f238c499bb2da594a9f
+gap-index batch 2, 2608 keys, all counts and full groups match DuckDB and construction 40dec2dc3b41173299635b5070df695e16eb9e5320319d50c068410b345c39cb
+gap-fast batch 2, 2608 keys, all counts and full groups match DuckDB and construction 40dec2dc3b41173299635b5070df695e16eb9e5320319d50c068410b345c39cb
+gap-flush batch 2, 2608 keys, all counts and full groups match DuckDB and construction 40dec2dc3b41173299635b5070df695e16eb9e5320319d50c068410b345c39cb
+gap-index batch 3, 3762 keys, all counts and full groups match DuckDB and construction b21927f3b2a7f659965e091a471342bb0c9534aa1ae9f9975b9ece1b82dc9767
+gap-fast batch 3, 3762 keys, all counts and full groups match DuckDB and construction b21927f3b2a7f659965e091a471342bb0c9534aa1ae9f9975b9ece1b82dc9767
+gap-flush batch 3, 3762 keys, all counts and full groups match DuckDB and construction b21927f3b2a7f659965e091a471342bb0c9534aa1ae9f9975b9ece1b82dc9767
+gap-index batch 4, 225 keys, all counts and full groups match DuckDB and construction 703e55778deb30782fde80a7a7879f75c60747c852613d74bc8b8d204189090e
+gap-fast batch 4, 225 keys, all counts and full groups match DuckDB and construction 703e55778deb30782fde80a7a7879f75c60747c852613d74bc8b8d204189090e
+gap-flush batch 4, 225 keys, all counts and full groups match DuckDB and construction 703e55778deb30782fde80a7a7879f75c60747c852613d74bc8b8d204189090e

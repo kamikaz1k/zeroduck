@@ -1,0 +1,845 @@
+# ZeroDuck
+
+ZeroDuck is an experimental Linux ARM64 reader for analytical queries on
+trusted Parquet files. The query path is hand-authored machine code in
+[ZeroLang](https://github.com/vercel-labs/zerolang). It supports a subset
+of filtered aggregates, grouping, exact distinct counts and ranking.
+It is an independent research project with no affiliation to DuckDB.
+
+[Performance dashboard and research log](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
+
+Open `PROGRESS.html` from a local checkout for the interactive history.
+The [benchmark report](benchmarks/results/goal/README.md) also works
+directly on GitHub.
+
+## Which reader to use
+
+**Start with `./table` (v47).** The installed reader reached 2.13×
+DuckDB by summed time on 18 individually repeated queries. For the same
+queries run back to back its median speedup was 1.98×, falling to 1.71×
+on 14 other queries. See the [local decision and validation](benchmarks/results/goal/README.md)
+before choosing a reader. These commands run all three choices on the
+bundled example from the repository root.
+
+```sh
+./table region starts_with :C amount @ examples/orders.parquet
+ZEROLANG_READER=direct-index-next ./table region starts_with :C amount @ examples/orders.parquet
+bash examples/session.sh
+```
+
+The first two commands both return `3,200,2,80,120,200/2`. The second
+selects the [experimental CLI](experiments/direct-index-next.hex) with
+direct group offsets, a smaller DISTINCT index and prefetch. It uses a
+separate executable cache. The third demonstrates [multiple requests](#several-requests-in-one-process)
+from a single trusted client. It reuses key storage and does not cache
+answers. Linux ARM64 runs the executable directly. The examples use
+Docker on macOS. The reported timings come from inside the running
+Apple Linux VM, excluding container startup.
+
+## Reading the dashboard
+
+Open the dashboard directly and refresh to see new results. **Full
+history** starts with v1. **By date** uses each build’s original save
+time. Choose **Both engines · time (ms)** to compare median run times
+and their middle 50% on a single query. The
+[archive study](benchmarks/results/goal/history.md) explains which
+queries work on older readers and why v6 is blank.
+
+**See each pass** shows a separate test in which each engine runs
+all 18 queries before switching. The median of these complete passes
+measures the typical speedup for that workload. **Summed time** compares
+totals built from each query's median time, so expensive queries have
+more weight. **Geometric mean** gives the same weight to each query's
+speedup. **v47 · Complete passes** pools the installed reader across
+the three-engine repeats. Choose **Expanded 18** or **Other 14** in
+that table to compare individual tests. The other 14 queries use
+different columns from the final eight ClickBench shards. Select a
+query in the detailed results for its own history.
+
+[Both engines open](PROGRESS.html#connections) compares releasing pages
+and retaining key storage in a long-lived process. [Final checks](PROGRESS.html#validation)
+uses the same 14 other queries on two additional sets of files. Those
+results are separate from reader selection and the main chart.
+
+The engine is hand-authored AArch64 machine code. This includes file I/O,
+metadata parsing, decoding, filtering, aggregation, memory management and
+output. Use only directly authored hex or unchanged verified ZeroLang catalog
+routines. No compiler, assembler, generated instructions or foreign runtime
+in the query path. Test drivers, fixture writers and oracles live separately.
+
+The [direct Parquet benchmark](benchmarks/results/goal/README.md) tracks
+the 2× objective across 14 analytical queries, including all 100 original
+ClickBench shards on the largest cases. A second panel adds full Q9,
+Q11, Q14 and Q15 to the same 14 cases. It reports per-query results,
+summed latency, profiles, correctness checks and the remaining gaps.
+
+The [grouping study](benchmarks/results/rank/README.md) measures worker
+imbalance, hash probes and ranking time on the full ClickBench input.
+The [v32 string study](benchmarks/results/arm-scan/README.md) covers the
+new Snappy byte-array loop and full-result verification against DuckDB.
+Run `bash benchmarks/vm/apple.sh` to benchmark Q37 and Q38 on all 100
+original ClickBench shards in the [persistent Apple VM](benchmarks/vm/README.md).
+See [the DuckDB performance investigation](benchmarks/results/vm/README.md)
+for the stock results and independent decoder experiment.
+
+[Apple Container and Docker benchmarks](benchmarks/results/runtimes/README.md) compare
+host-mounted files and Linux-local storage for both engines.
+[Footer compatibility](benchmarks/results/writers/README.md) and
+[Snappy and string lookup costs](benchmarks/results/decode/README.md) cover the current reader.
+[Filtered string grouping, worker profiles and benchmarks](benchmarks/results/filtered-groups/README.md) cover v30.
+[Predicate chains and full ClickBench Q37/Q38 results](benchmarks/results/predicates/README.md) cover v29.
+[Exact two-pass ranking, narrow integers and page-view baselines](benchmarks/results/buckets/README.md) cover v28.
+[Floating-point filters, Q14 profiling, Q15 composite keys and Q34 URLs](benchmarks/results/numeric/README.md) cover v27.
+[DOUBLE, paired groups and grouped distinct rescans](benchmarks/results/double/README.md) cover v26.
+[Shared scans, fractional filters and sparse selections](benchmarks/results/measures/README.md) cover v25.
+[Distinct profiling and partitioned counts](benchmarks/results/probes/README.md) cover the previous reader.
+[Exact distinct, counters and long IN lists](benchmarks/results/distinct/README.md) cover the earlier implementation.
+[High-cardinality Q13 results](benchmarks/results/phrases/README.md) cover the earlier single-pass reader.
+[Earlier ClickBench query coverage and results](benchmarks/results/click-reads/README.md)
+cover frequency ranking, string keys and filtered counts.
+[Independent grouping and two-column filters](benchmarks/results/columns/README.md)
+cover the previous reader and matched DuckDB comparisons.
+[Fixed-size string benchmarks](benchmarks/results/string-next/README.md) cover the earlier reader,
+Snappy copy loops and projected Parquet.
+[String filtering and storage results](benchmarks/results/strings/README.md)
+cover the previous Linux reader, URL profiles and DuckDB native storage.
+[V14 single-table results](benchmarks/results/prejoin/README.md) cover native
+Apple Silicon, Linux ARM64, TPC-H projections and Apache compatibility.
+
+## Filtered inner join
+
+Use `./join [--by ATTRIBUTE] DIM DKEY DOP DVALUE FKEY FOP FVALUE MEASURE MODE FACT...`.
+The first path is a single dimension Parquet file. Each key has its own
+[integer predicate](#query-one-sharded-table). The measure comes from
+the fact files. For example, this self-join uses two copies of the fact
+file to make the duplicate and NULL handling visible.
+
+```sh
+./join examples/orders.parquet customer_id nn 0 customer_id ge 1000 amount '+#' \
+  examples/orders.parquet examples/orders.parquet
+# 6,200,4,-20,120,200/4
+```
+
+The result is one CSV row with COUNT(*), SUM, COUNT(measure), MIN, MAX
+and exact AVG as an unreduced fraction. NULL keys never match, even
+under IS NULL. Duplicate keys on either side contribute all matching
+pairs. A matched row with a NULL measure contributes only to COUNT(*).
+With no matches the output is `0,NULL,0,NULL,NULL,NULL`.
+
+Choose `'#'` for serial execution, `'+#'` for parallel fact files or
+`'^#'` for shared row groups across uneven files. These modes use grouped
+state internally. Without `--by` they return one aggregate row. The build scan is
+serial. Workers inherit the dimension hash table and use private fact
+groups. Each worker returns one aggregate or one partial result per output
+attribute. The limit is 131,072 distinct non-NULL dimension keys after
+filtering. Unmatched fact keys do not allocate groups. The reader rejects
+overflow of the unsigned 64-bit joined row count and uses a signed
+128-bit sum. The same trusted-input restrictions as `./table` apply.
+The join supports equality on signed integer keys and returns aggregates only.
+
+Run `benchmarks/join.sh` for validation. See the [join report](benchmarks/results/join/README.md)
+for DuckDB comparisons and the [memory map](engine/MEMORY.md) for layout.
+
+### Group by a dimension attribute
+
+Add `--by ATTRIBUTE` before the dimension path. The attribute is a signed
+INT32 or INT64 column from that file. The join keys and fact measure are
+independent of it. This example groups by the dimension's amount and
+sums the fact's amount, using two copies of the fact file.
+
+```sh
+./join --by amount examples/orders.parquet customer_id nn 0 \
+  customer_id ge 1000 amount '+#' examples/orders.parquet examples/orders.parquet
+# -20,2,-40,2,-20,-20,-40/2
+# 120,2,240,2,120,120,240/2
+# NULL,2,NULL,0,NULL,NULL,NULL
+```
+
+Each output row starts with the attribute followed by the six aggregates.
+Groups sort ascending with NULL last. With no matches there are no rows.
+Duplicate dimension keys with different attributes contribute to each
+corresponding group. Repeated identical attributes also retain multiplicity.
+All three execution modes work. In grouped mode the build side permits up
+to 1,048,576 selected rows with non-NULL keys and up to 131,072 distinct
+non-NULL output attributes. An exceeded limit returns status 2.
+
+[Large-dimension benchmarks](benchmarks/results/join-scale/README.md)
+compare one and eight workers and ordered, random, hot and missing keys.
+The [worker reduction study](benchmarks/results/reduce/README.md) compares
+the previous reader with its predecessor and DuckDB across output sizes.
+The [build and probe study](benchmarks/results/probe/README.md) covers the
+compact dimension hash and Linux page preparation. The current reader
+[checks the fact predicate before preparing memory](benchmarks/results/selective/README.md).
+When fewer than 16,384 keys could match according to its upper bound,
+the worker leaves its 16 MiB hash demand-paged.
+
+## Query one sharded table
+
+Run from this directory. The examples repeat a small shard to make the
+cross-file result easy to verify. In practice pass a shell glob such as
+`data/orders/*.parquet`. Every path contributes once, including duplicates.
+
+```sh
+./table customer_id ge 1000 amount + examples/orders.parquet examples/orders.parquet
+# 6,200,4
+
+./table customer_id ge '1000&lt1200' amount @ examples/orders.parquet
+# 2,120,1,120,120,120/1
+
+./table customer_id nn '0|nu0' amount '+#' examples/orders.parquet
+# 999,1,99,1,99,99,99/1
+# 1000,1,120,1,120,120,120/1
+# 1050,1,NULL,0,NULL,NULL,NULL
+# 1200,1,-20,1,-20,-20,-20/1
+# NULL,1,80,1,80,80,80/1
+
+./table region eq :CA amount @ examples/orders.parquet
+# 3,200,2,80,120,200/2
+
+./table region starts_with :C amount @ examples/orders.parquet
+./table region in ':CA,US' amount @ examples/orders.parquet
+./table region contains :A amount @ examples/orders.parquet
+
+./table --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000' examples/orders.parquet
+# 3,100
+```
+
+Use `./table [--also MEASURE2] [--by KEY] [--and COL OP VALUE | --or COL OP VALUE]... FILTER OP VALUE MEASURE [MODE] FILE...`.
+The executable accepts
+the same positional arguments. It opens files, checks the flat schema across
+shards and workers, projects columns and produces CSV. The launcher packs
+and mounts files for Docker on macOS. It pads SQL argv with two empty
+arguments for the native parser. Docker startup and individual bind mounts
+can dominate small reads. Use an already running Linux ARM64 environment
+for interactive timing. The benchmark scripts run inside that environment.
+
+| Mode | Result |
+|---|---|
+| omitted, `+` or `^` | COUNT(*), SUM(measure), COUNT(measure) |
+| `@`, `+@` or `^@` | Same three, followed by MIN, MAX and AVG |
+| `'#'`, `'+#'` or `'^#'` | Selected group key, then the six extended aggregates, sorted ascending with NULL last |
+| `'#10'`, `'+#10'`, `'^#10'` | First ten groups after merging and sorting. Positive limit up to 131072 |
+
+Use `+` for ordinary sharded reads. For uneven files with many row groups,
+try `^` to share row groups across the entire file list. Each of eight workers
+walks every footer, so this can slow down balanced inputs. Floating-point reductions can vary slightly with worker order. For example, `./table customer_id ge 1000 amount
+'^#' examples/orders.parquet examples/orders.parquet` groups two inputs.
+
+The plus prefix uses eight Linux workers. With fewer than eight files,
+workers share row groups. Otherwise each takes a file from a shared
+queue, reserves its first group, then publishes the remaining groups.
+After the queue empties, workers can help with unfinished files.
+With fewer than eight groups, some workers only process metadata.
+Eligible grouped counts share address translations. Each worker has
+private stacks, predicate records and decode scratch. The reader can
+fall back to separate address spaces. See [worker ownership](engine/MEMORY.md#scan-frame-and-parallel-ownership).
+Keep inputs unchanged throughout the scan. The parent waits for every
+worker before emitting results. The compact output uses checked signed
+64-bit sums. Extended and grouped integer and DECIMAL reads use signed 128-bit sums.
+An empty sum, minimum, maximum or average prints NULL. The exact average
+is deliberately unreduced. General grouping supports 131072 distinct non-null
+integer or byte keys plus NULL. Byte-key COUNT(*) can exceed this bound. By default the group key is the integer filter column.
+
+### Several requests in one process
+
+Run `bash examples/session.sh` to try the experimental
+[session reader](experiments/channel-idle.hex). The [example](examples/session.sh)
+sends four requests using the five rows in [orders.parquet](examples/orders.parquet).
+The first and last use the same integer filter. In between, one query
+selects regions beginning with C and one counts distinct customer IDs by
+region. Both CA and US have two distinct IDs. Their order can vary.
+The shell frames the arguments. The ZeroLang executable reads the files
+and computes every answer anew. On macOS the example starts one Docker
+container for the entire sequence.
+
+For an existing Linux ARM64 process, [the frame writer](benchmarks/vm/channel_client.sh)
+uses `LC_ALL=C` and sends an eight-digit ASCII byte length followed by
+NUL-terminated arguments, including the last path. Each reply ends with
+a line containing just `.`. Wait for that line before accepting an answer.
+An incomplete reply must be discarded. Close stdin between requests to
+end the session. A malformed request or query failure ends the process.
+Use one trusted client and trusted files. Retained memory can contain
+bytes from earlier queries. See the [limits and cleanup rules](engine/MEMORY.md#experimental-mixed-requests).
+The single-query `./table` command and the benchmark for running a list
+of queries in one process have separate timing results.
+
+### Two measures with a shared filter
+
+```sh
+./table --also customer_id region eq :CA amount @ examples/orders.parquet
+# 3,200,2,80,120,200/2,2050,2,1000,1050,2050/2
+./table --also quantity --and tax lt 0.03 discount ge '0.05&le0.07' price '+@' .build/real/measure-decimal/*.parquet
+```
+
+Pass `--also` first. Both measures use the same selection and independent
+NULL counts. A scalar result starts with COUNT(*), followed by SUM, COUNT,
+MIN, MAX and AVG for the positional measure and the same five fields for
+the additional measure. An all-NULL measure produces `NULL,0,NULL,NULL,NULL`.
+An empty scalar selection still returns one row. Use `@`, `+@` or `^@`.
+For grouped reads, add `--by KEY` after `--also MEASURE2` and use a `#`
+mode. Each output row starts with its group key, followed by the same
+eleven fields. An empty selection returns no groups. Integer and byte
+keys work. Repeated measures work. Compact output, distinct and SQL
+exclude `--also`.
+
+### FLOAT and DOUBLE measures
+
+```sh
+./table payment_type eq 1 fare_amount +@ .build/real/yellow/0[1-8].parquet
+./table --also tip_amount --by PULocationID payment_type eq 1 fare_amount '+#' .build/real/yellow/0[1-8].parquet
+```
+
+Use a Parquet FLOAT or DOUBLE as either measure in extended or grouped
+output. FLOAT values widen to binary64 before aggregation. Both may be
+paired with another floating-point value, a signed integer or a supported
+DECIMAL. Floating-point group keys, distinct values, compact measures
+and joins remain unsupported.
+
+SUM uses a compensated binary64 accumulator. AVG divides the compensated
+sum by the number of defined values and prints a floating-point number.
+Integer and DECIMAL averages keep their exact fractions. Finite output
+uses up to 18 significant digits, sometimes with a base-ten exponent.
+An input NaN counts as defined and sorts above other values for extrema.
+Special results print as `NaN`, `inf` and `-inf`. Intermediate overflow can
+produce infinity, and combining opposite infinities produces NaN.
+Cancellation, overflow and reduction order can affect results. The taxi
+tests compare exact keys, counts and parsed extrema and allow an error of
+`1e-10 * (1 + abs(reference))` for finite sums and means. That tolerance
+is a validation criterion for this dataset. For exact money totals use
+a supported DECIMAL or integer cents.
+
+### Floating-point filters
+
+```sh
+./table trip_distance ge 5.25 fare_amount +@ .build/real/yellow/0[1-8].parquet
+./table --and fare_amount lt 30.75 trip_distance ge 5.25 tip_amount +@ .build/real/yellow/0[1-8].parquet
+./table --by PULocationID trip_distance ge '5.25&lt12.5' fare_amount '+#' .build/real/yellow/0[1-8].parquet
+```
+
+Each predicate may use FLOAT or DOUBLE. Numeric comparisons, ranges,
+IN lists and `nu 0` or `nn 0` work. For grouped reads, name a separate
+integer or byte key. A simple filter can aggregate its own column directly.
+Use lowercase `inf`, `-inf` and `nan`. The two zeros compare equal. All
+NaNs compare equal to each other and above positive infinity. NULL
+remains a missing value.
+
+Use ordinary signed decimal notation, with digits on both sides of a
+decimal point when present. Scientific notation is unsupported on input.
+Whole numbers must fit signed INT64. A fractional literal permits at
+most 18 places and an absolute coefficient up to 2^53 after removing
+the decimal point. Division uses binary64. FLOAT thresholds round to
+binary32 before comparison. Use DECIMAL for exact decimal comparisons.
+
+### Counts and byte keys
+
+Use a quoted `'*'` in the measure position for COUNT(*) alone. This skips
+the measure scan. Grouped counts emit key and count in descending frequency
+order. To use a byte key, always name it with `--by`. Byte keys also sort by
+frequency with a named numeric measure. Integer grouping with a named measure
+retains key order. Ties in frequency have no guaranteed order.
+
+```sh
+./table URL contains :google '*' +@ .build/real/hits/[0-7].parquet
+./table --by MobilePhoneModel MobilePhoneModel ne : '*' '+#10' .build/real/hits/[0-7].parquet
+./table --by SearchPhrase SearchPhrase ne : '*' '^#10' .build/real/hits/[0-7].parquet
+./table --by region customer_id ge 1 amount '+#2' examples/orders.parquet
+```
+
+Binary keys use `0x` followed by uppercase hex so arbitrary bytes are safe
+in CSV. Empty is `0x`, NULL is `NULL`, and `0x4341` means CA. A key can be
+at most 1 MiB. Explicit grouping reserves 1,284 MiB of shared virtual memory.
+Byte-key COUNT(*) uses a shared frequency table. On large pages workers
+combine repeated counts locally before updating the shared table.
+Key records occupy the larger of 32 bytes and the eight-byte-aligned
+size of a 20-byte header plus the key. When the last AND
+condition filters the grouping key, the reader filters and counts in one
+key pass. All-present PLAIN pages can skip hashing rejected rows.
+Dictionary entries, nullable pages and concurrent reservations can still
+consume space for unselected keys. Capacity depends on key sizes, padding
+and available table slots. Byte grouping with a named numeric measure
+retains the general group limit. Exhaustion returns status 2. There is no
+disk spill. LIMIT up to 64 reduces ranking work. All groups must still fit.
+Larger limits and unlimited frequency output require a full sort and
+can hold at most 16,777,216 result pointers, including a NULL group.
+The smaller top-K path can rank more groups if records fit.
+When all workers share an address space, the reader can reserve one
+additional anonymous virtual arena.
+See the [memory map](engine/MEMORY.md#shared-byte-grouping) and
+[eight-shard ClickBench Q13 results](benchmarks/results/phrases/README.md).
+
+### Exact COUNT(DISTINCT)
+
+Use `%` as the measure to count distinct non-NULL values of the
+filter column. Use one comparison. For all values use `nn 0` on integers
+or an empty prefix on bytes. Empty strings and integer zero count.
+For grouped distinct use a signed integer measure with `#d` and an optional
+positive limit. Results are key and cardinality, highest first. A selected
+group with only NULL measures returns zero.
+
+```sh
+./table UserID nn 0 '%' +@ .build/real/hits/*.parquet
+./table SearchPhrase starts_with : '%' +@ .build/real/hits/*.parquet
+./table RegionID nn 0 UserID '+#d10' .build/real/hits/[0-7].parquet
+./table --by MobilePhoneModel MobilePhoneModel ne : UserID '+#d10' .build/real/hits/[0-7].parquet
+./table --by SearchPhrase SearchPhrase ne : UserID '^#d10' .build/real/hits/[0-7].parquet
+```
+
+These are positional queries. Scalar distinct cannot be combined with
+`--by`, a second filter or a compound integer expression. Grouped distinct
+counts each (key, measure) once across all files. The single byte filter
+on the group key can exceed the ordinary 131,072-group limit. Each
+distinct set reserves 1 GiB of virtual memory. Parallel single-pass
+grouped distinct can also reserve 520 MiB for exact partitioning.
+An unavailable mapping falls back to the shared table. Exhausting record
+space or the integer probe bound returns status 2. There is no spill.
+See [limits and ownership](engine/MEMORY.md#exact-distinct) and the
+[DuckDB comparisons](benchmarks/results/distinct/README.md).
+
+### Composite frequency ranking
+
+```sh
+./table --by SearchPhrase SearchPhrase ne : SearchEngineID '+#c10' .build/real/hits/*.parquet
+```
+
+Use `#cK`, `+#cK` or `^#cK` with K from 1 to 64. Supply a single
+byte predicate on the explicit byte key. The measure argument names
+the second key, a signed integer. Each output row contains that integer,
+the hex-encoded byte key and COUNT(*), in descending frequency order.
+A NULL integer forms its own group. Every matching row contributes,
+including duplicates across files. Ties are unordered. The query must
+fit the byte arena and the exact pair table even for a small K. One
+integer can live in the byte record itself, with additional values and
+NULLs in the pair table. See the [memory layout](engine/MEMORY.md#grouped-distinct-and-composite-keys).
+
+### Adaptive top-K byte counts
+
+```sh
+./table --by URL URL starts_with : '*a' '+#10' .build/real/hits/*.parquet
+```
+
+Use the reserved measure `*a` to rank 1–64 byte keys when the set of
+distinct keys may exceed memory and some keys occur frequently. It
+requires one byte predicate on the explicit grouping key. The example
+includes empty strings and excludes NULLs. Use `ne :` to exclude empty
+strings too. Keep the files unchanged for the whole query.
+
+The first scan counts hash buckets in 32 MiB. The second counts exact
+keys in the busiest buckets. A skipped key cannot have more occurrences
+than its entire bucket. The reader checks this bound against the Kth
+count before returning any rows. A failed check or candidate space
+exhaustion triggers eight regular partitions, for up to ten scans total.
+The final counts are exact. Ties have no secondary order. Each fallback
+partition must fit. The ordinary `*` form still does one scan and is a
+better starting point for small sets.
+
+### Partitioned counts
+
+For a set that exceeds the single-pass capacity, use `%2`, `%4` or `%8`
+to split a scalar distinct count across that many scans. For the top
+1–64 byte keys by frequency, use `*2`, `*4` or `*8` with `--by` and
+one byte predicate on that same key. These six measure names are reserved.
+
+```sh
+./table SearchPhrase starts_with : '%2' +@ .build/real/hits/*.parquet
+./table --by SearchPhrase SearchPhrase ne : '*2' '+#10' .build/real/hits/*.parquet
+./table --by URL URL starts_with : '*8' '+#10' .build/real/hits/*.parquet
+```
+
+For exact distinct counts per byte key, use a signed integer measure and
+`#dP:K`. P is 2, 4 or 8 and K is 1–64. The sole predicate must use the
+explicit byte grouping key. For example, this ranks search phrases by
+distinct users over two scans.
+
+```sh
+./table --by SearchPhrase SearchPhrase ne : UserID '+#d2:10' .build/real/hits/*.parquet
+```
+
+Each pass reads the same files and owns a disjoint subset of values.
+Keep all files unchanged throughout the query. The reader releases the
+pass's set before starting the next one, then sums cardinalities or ranks
+the local winners together. Equal counts can return in any order.
+There are no temporary files. Every partition must still fit, so skewed
+keys can exhaust the set even with eight passes. An unsuccessful pass
+fails the query without publishing the partial result. Use the ordinary
+`%` and `*` forms for one scan. For grouped distinct, `#d10` still means one scan and ten results.
+
+### Fixed-point decimals
+
+The table reader supports DuckDB-style DECIMAL annotations on INT32
+(precision up to 9) and INT64 (up to 18) for both measures and both
+filters. Enter cutoffs in logical units. For example
+`./table q ge 25 price @ lineitem.parquet` compares a DECIMAL(15,2) q
+against 25.00. SUM, MIN and MAX retain trailing zeros. AVG remains an
+exact fraction with a fixed-point numerator and non-NULL row denominator.
+Use `ge '-0.25&lt1.5'` for a half-open interval or `in '0.01,0.2,1'`
+for membership. Each literal needs digits before and after any decimal
+point. Excess fractional places are rejected, including trailing zeros.
+The engine also rejects exponents, scaled signed 64-bit overflow and
+fractional literals on non-decimal columns.
+Decimal grouping keys, other writer annotations and fixed-length byte
+decimals remain open.
+The primary decimal predicate supports explicit grouping by another key.
+The reader expects trusted files that respect the declared precision.
+
+### Independent grouping and predicate chains
+
+```sh
+./table --by customer_id --and amount ge 0 region starts_with :C amount '#' examples/orders.parquet
+# 1000,1,120,1,120,120,120/1
+# NULL,1,80,1,80,80,80/1
+
+./table --or region eq :CA amount lt 0 amount @ examples/orders.parquet
+# 4,180,3,-20,120,180/3
+```
+
+For grouped output with multiple predicates, specify `--by KEY` before
+the filters. The positional predicate runs first. Then the reader applies
+each `--and` or `--or` in the order written, left to right. For example,
+`--or y eq 7 --and s eq :red k ge 0` means `(k >= 0 OR y = 7) AND s = 'red'`.
+There is no implicit AND precedence or nested expression syntax. A comparison
+with NULL does not select a row. A later OR can select it. Use `nu` and
+`nn` for explicit numeric NULL tests.
+
+Repeat the flags as needed within argv and memory limits. Each clause
+uses one column and accepts the existing numeric or byte expressions.
+Multiple clauses can name the same column. The per-expression limit of
+16 numeric terms still applies. The order affects work performed, so put
+a selective cheap filter in the positional slot. These options apply to
+the positional table reader. The SQL template, joins and specialized
+distinct and partition modes retain their own restrictions.
+
+#### ClickBench page views
+
+Run Q37 with `URL` and Q38 with `Title`. The day range covers July 2013
+in the original Parquet files. The empty byte literal is `:`.
+
+```sh
+for key in URL Title; do
+  ./table --by "$key" --and EventDate ge '15887&lt15918' \
+    --and DontCountHits eq 0 --and IsRefresh eq 0 --and "$key" ne : \
+    CounterID eq 62 '*' '+#10' .build/real/hits/*.parquet
+done
+```
+
+Use `bash benchmarks/predicates.sh timings` for the [DuckDB comparison](benchmarks/results/predicates/README.md).
+It compares all groups as well as the ten highest counts.
+
+### Predicates
+
+- Integer comparisons use `eq ne lt le gt ge`. Cutoffs are signed decimal.
+  Converted INT32 DATE uses signed days since 1970-01-01. INT64
+  TIMESTAMP_MICROS uses signed epoch microseconds. For example,
+  `l_shipdate ge '9131&lt9496'` selects 1995, excluding 1996-01-01.
+  Neither temporal type can serve as a numeric measure. A UINT16 day
+  number is an ordinary integer. For example, use
+  `--and EventDate ge '15887&lt15918' CounterID eq 62` for July 2013 in
+  the ClickBench Parquet files.
+- Signed integer min/max statistics can rule out a row group for
+  multiple comparisons on a column, including a range or IN list.
+  A pure AND chain can reject a group using any eligible filter column.
+  For a repeated column the reader uses one clause for this check.
+  Any `--or` disables this independent rejection.
+- Use `in '1,3,5'`, `nu 0` for IS NULL or `nn 0` for IS NOT NULL.
+  Combine up to 16 terms on one column with `&` and `|`, evaluated from
+  left to right. For example `ge '10&lt20|eq42'` means (10 ≤ x < 20) OR x = 42.
+  Quote the expression to protect it from the shell.
+- For a flat BYTE_ARRAY filter, prefix the literal once with a colon.
+  The positional reader accepts `eq`, `ne`, `lt`, `le`, `gt`, `ge`,
+  `starts_with`, `contains` and `in`. Use `starts_with ':https://'`,
+  `contains ':news'` or `in ':red,blue,green'`. Matches are case-sensitive
+  bytes, with no normalization or wildcards. An empty prefix or substring
+  (`:`) matches every non-NULL value. Empty IN members match the empty
+  string. Commas separate IN members, with no escaping or trimming.
+  Embedded NULs in argv are unsupported. For two or more members each
+  worker builds a [private index](engine/MEMORY.md#string-membership)
+  per active IN predicate. It uses 64 KiB plus eight bytes and 24 bytes
+  per member. Each candidate still requires exact equality.
+  A standalone COUNT(*) using a comparison or prefix can resolve some
+  Snappy V1 PLAIN pages directly from the page statistics. This requires
+  trusted byte ordering, usable bounds and an explicit null count.
+  See [the checked conditions](engine/MEMORY.md#byte-page-bounds).
+  A possible match always gets a full byte comparison. Use one byte comparison per
+  clause. String joins and string SQL syntax
+  remain outside this interface.
+- SQL mode recognizes the exact uppercase template shown above with one
+  comparison from `= <> < <= > >=`, a signed integer, unquoted simple
+  names and fixed spacing. Supply files separately. The table name is `t`.
+  Use positional mode for the full set of features.
+
+**Trusted data only.** Tested with DuckDB 2.0.1 and PyArrow 26.0.1, flat
+schemas tested from 1 through 16,384 fields, required and optional signed INT32/INT64,
+including signed and unsigned 8- and 16-bit annotations stored in INT32, FLOAT, DOUBLE,
+V1 and V2, PLAIN, PLAIN_DICTIONARY, RLE_DICTIONARY and dictionary fallback.
+V14 handles numeric field IDs immediately after the name, per-column
+key/value metadata before the data offset, and empty V1/V2 data pages
+with both lengths zero. On pages it visits, the current reader checks a
+present PageHeader CRC over the stored payload before decompression.
+Checksummed pages require the ARM CRC32 instructions. Pruned chunks may
+remain unchecked. A fully masked Snappy V1 page or a scalar count
+settled by trusted byte statistics can skip decompression
+after header, CRC and length-prefix checks. Malformed commands or IDs
+inside skipped bodies may go undetected. This is separate from the Zstandard
+frame checksum. Supported codecs are uncompressed, Snappy and a subset of Zstandard.
+The native Zstandard decoder handles ordinary frames with raw, RLE and
+compressed blocks, including Huffman literals and FSE sequences. It reserves
+256 KiB of stack workspace and allows up to 128 KiB of literals per block.
+Dictionary IDs, checksummed frames and skippable frames are unsupported.
+Parquet dictionary encoding is independent of Zstandard dictionary IDs.
+Column descriptors are allocated from the footer count. There is no
+fixed engine limit on the number of flat fields. The file format, available
+memory and supported schema encodings still constrain input size.
+Shards may reorder flat columns or change the root label. The reader checks
+each leaf definition against the first file, including unselected columns.
+Use unique column names. The table reader normalizes reordered Compact
+Protocol fields and explicit tags in supported footers, including schema,
+row-group, chunk and statistics structs. This does not reorder page headers.
+The normalization path accepts positive field IDs through 31, sorted gaps
+up to 15 and nesting up to 16. A changed Parquet field ID, annotation,
+physical type, optionality or other leaf content can still cause rejection.
+The parser supports a subset of logical annotations and metadata types. It trusts
+writer statistics for pruning and skips unused payloads. There is no general
+validation guarantee for malformed input. Nested schemas, external dictionaries,
+and arbitrary SQL are outside this contract. Row groups and decoded blocks
+retain the limits below. The new reader reserves 656 MiB of virtual scratch
+per worker and uses additional shared storage in parallel modes. See measured
+resident usage in [the benchmark report](benchmarks/README.md).
+
+The [native Apple Silicon study](benchmarks/results/native/README.md)
+compares v13, direct dictionary filtering and DuckDB. The Mac test host
+runs trusted, hash-checked images on fixed public files in child processes.
+Process isolation alone does not protect files or limit every resource.
+
+The [cache and CPU placement study](benchmarks/results/cache/README.md)
+compares the default unpinned reader with experimental batch and affinity
+builds. Run `benchmarks/cache.sh` after both public suites on Linux ARM64
+with guest CPUs 0–7 available to Docker.
+
+Run `tests/layout.sh` to check the [Zstandard memory map](engine/MEMORY.md)
+against the packed executable and the archived overlapping layout.
+`benchmarks/table.sh` runs this check before regression tests.
+See [public dataset results](benchmarks/README.md) or run `benchmarks/public.sh`.
+Run `benchmarks/public.sh full` for the full ClickBench shard set. This
+downloads the original 100 files on first use. The two queries are custom.
+Run `benchmarks/public.sh varied` for alternate predicates and projections.
+Use `benchmarks/profile.sh` after fetching NYC files to compare CPU profiles.
+Use `benchmarks/profile.sh varied` for the v10/v12 cross-dataset comparison.
+Use `benchmarks/scaling.sh` for interleaved comparisons and the skew test.
+Reproduce synthetic timings with
+`benchmarks/table.sh parallel`, `benchmarks/table.sh codecs` or
+`benchmarks/table.sh current`.
+The [milestone log](PLAN.md) records coverage gaps. The earlier entry
+points below remain available for comparison.
+
+## Earlier single-file filtered aggregate
+
+```sh
+./query examples/orders.parquet customer_id ge 1000 amount   # 3,100,2
+./query examples/orders.parquet amount lt 100 customer_id    # 3,2199,2
+./query sample.parquet amount ge 50 amount                  # 2,131,2
+```
+
+Use `./query FILE FILTER_COLUMN OP INTEGER SUM_COLUMN`. Choose `eq`, `ne`,
+`lt`, `le`, `gt` or `ge`. Names are case-sensitive. Quote names containing
+spaces. The cutoff is a signed 64-bit decimal integer with an optional minus.
+The first example is equivalent to
+
+```sql
+SELECT count(*), sum(amount), count(amount)
+FROM 'examples/orders.parquet' WHERE customer_id >= 1000;
+```
+
+The [five example rows](examples/orders.sql) include three matching customers.
+Their amounts are 120, NULL and -20. The CSV therefore reports three matches,
+a sum of 100 and two non-null amounts. A null filter value never matches.
+A sum with no contributing values prints `NULL`, including `0,NULL,0` for
+no matches. The same column can serve both roles.
+
+[query](query) packs [engine/query.hex](engine/query.hex) on demand with the
+local Zero tool (setup below). It launches the ELF directly on Linux ARM64
+or uses Docker on this Mac. Docker needs read access to the file and execute
+access to the binary as UID 65534. On Linux ARM64 the packed equivalent is
+`.build/query customer_id ge 1000 amount < examples/orders.parquet`.
+Supply seekable input. All argument parsing, matching, decoding and CSV
+formatting run in the ELF. A rejected query exits 2.
+
+**Input contract.** Use trusted flat DuckDB 2.0.1 Parquet files with the
+tested V1 metadata layout, 1–13 columns, uncompressed or Snappy pages,
+PLAIN or PLAIN_DICTIONARY, and required or optional signed INT32 or INT64
+for both selected columns. The reader binds names in either order, parses
+chunk metadata and skips unrelated payloads, including tested text and
+double columns. It reads the filter first and aligns the sum by logical row.
+Selecting one column twice currently scans it twice. Other writers, arbitrary
+metadata layouts and malformed files may fail or give incorrect answers.
+The standalone binary has no whole-program verification.
+
+One comparison and the three output aggregates are supported. Intermediate
+signed 64-bit sum overflow rejects the query. The row-group limit is
+16,777,216 rows. The reader maps the file and reserves 416 MiB of virtual
+scratch, including two 128 MiB Snappy buffers for dictionary and data.
+Resident memory is unmeasured.
+
+Run `benchmarks/query.sh` for the differential suite or
+`benchmarks/query.sh --benchmark` for tests followed by timing.
+See [results and methodology](benchmarks/README.md) and [PLAN.md](PLAN.md).
+The sections below describe earlier fixed-query binaries.
+
+## Two-column orders scan
+
+[engine/orders.hex](engine/orders.hex) is a second standalone Linux ARM64
+program for this fixed query.
+
+```sql
+SELECT COUNT(*), SUM(amount) FROM 'orders.parquet' WHERE customer_id >= 1000;
+```
+
+```sh
+# Rebuild and run the differential suite and benchmarks on Docker ARM64
+LAYOUT=orders benchmarks/run.sh
+# Same values with ~10% missing customer IDs and ~20% missing amounts
+LAYOUT=orders_nullable benchmarks/run.sh
+# Identical values written with and without amount dictionaries
+LAYOUT=dictionary benchmarks/run.sh
+python3 benchmarks/dictionary_summary.py
+# Paired four-layout comparison of original, scalar, and ARM NEON readers
+LAYOUT=matrix benchmarks/run.sh
+# Summarize the archived matrix
+python3 benchmarks/matrix_summary.py
+# Direct execution on Linux ARM64
+set -o pipefail
+.build/orders < orders.parquet | od -An -t d8 -w24
+```
+
+The three little-endian 64-bit words are COUNT(*), the signed sum and
+COUNT(amount). A zero third word means the SQL sum is NULL. This matters
+when all matching amounts are absent. Exit 2 means rejection, including
+signed 64-bit intermediate overflow. Use a seekable file.
+
+The schema must contain exactly two nullable BIGINT columns in the order
+`customer_id`, `amount`. Use DuckDB 2.0.1 uncompressed V1 pages
+and the supported metadata order. Each chunk can use PLAIN or
+PLAIN_DICTIONARY. The latter requires a PLAIN INT64 dictionary and 1–24 bit
+IDs. RLE and bit-packed runs can coexist. Only present values consume IDs.
+The reader checks the dictionary size against the first data offset and
+rejects IDs outside the dictionary. It accounts for trailing Bloom filters
+without querying them. A later group can switch back to PLAIN. Switching
+encodings within a chunk, RLE_DICTIONARY, reversed columns and groups over
+16,777,216 rows remain unsupported.
+
+The reader reserves 160 MiB of virtual scratch space plus the mapped file.
+Up to 128 MiB holds one decoded page of INT64 values, used only for dictionary
+pages. This reservation is not a measurement of resident memory. For each group,
+it writes one selection byte per logical row, then consumes those bytes while
+scanning amount pages. A second scratch region holds page validity. A single
+all-present run avoids filling that region. Mixed pages use ARM NEON to
+expand each complete byte of packed definition levels into eight validity
+bytes and count present rows. Short tails use scalar code. The nullable
+loops advance by eight bytes per present value. Absent rows reuse an
+in-bounds word immediately before the cursor and mask it out. The validated
+page header precedes even an empty value stream. Both chunks are scanned, with
+no group pruning in this variant. This is a specialized reader for trusted
+inputs, not a general SQL interface.
+
+## Single-column filtered scan
+
+[engine/scan.hex](engine/scan.hex) is a standalone Linux ARM64 executable
+in hex. It computes `COUNT(*), SUM(n) WHERE n >= 0` on the sole column of a
+supported file. It accepts variable-size pages, uneven groups and nullable
+INT64 values. The column name can vary. There is no SQL parser yet.
+
+```sh
+mkdir -p .build
+.tools/zero pack --file engine/scan.hex --out .build/scan --executable
+# On Linux ARM64, supply a regular file, not a pipe
+.build/scan < input.parquet | od -An -t d8
+```
+
+The two signed words are the count and sum. Treat a zero count as SQL NULL
+for the sum. Check exit status before consuming output (use pipefail for the
+pipeline). Exit 2 indicates rejected input, overflow or an I/O error.
+
+**Input contract** — DuckDB 2.0.1 files with one optional BIGINT, uncompressed
+V1 PLAIN pages, the supported schema prefix and DuckDB's metadata field order.
+The reader walks the row-group list and checks the column path, codec, offsets,
+byte lengths and row counts. Chunks must be ordered and non-overlapping.
+Padding before a chunk is allowed. The last chunk must end at the footer.
+Scanned pages must agree with their declared counts and payload sizes.
+The reader decodes RLE and bit-packed definition levels.
+
+For the fixed predicate, a negative exact maximum lets the engine skip an
+entire chunk. It requires matching old and new maximum values in the supported
+statistics layout. This assumes truthful writer statistics. Skipped pages
+are not validated. Files outside the contract could be rejected or misread.
+Only the new configurable reader handles the compressed sample.
+
+Run `benchmarks/run.sh` on this Mac with Docker to build and run the native
+comparison and differential tests. See [benchmark results](benchmarks/README.md).
+
+## Run the first reader probe
+
+```sh
+.tools/zero run-leaf --target linux-aarch64 \
+  --code-hex "$(tr -d '\n' < kernels/footer.hex)" --stdin sample.parquet
+```
+
+Look for `"resultDec":"172"`. The 230-byte sample's metadata occupies bytes
+[50, 222). This leaf checks both PAR1 markers and bounds the little-endian
+metadata length against the file size. Zero means invalid or empty. It does
+not parse the metadata or decode any rows. The full input must fit in 4096
+bytes. The CLI provides the input and emulates the leaf on macOS.
+
+## Tests
+
+The [ZeroLang proof suite](verification/README.md) checks the two complete
+kernels and selected instruction ranges in the frozen readers. It uses
+ZeroLang 0.17.0 in a separate tools directory. After its one-time setup,
+run `bash tests/verify.sh`. Add `--with-emulation` for the independent
+ARM64 tests. The three readers still fail whole-file verification because
+their ELF headers omit `PT_GNU_STACK`. Keep using trusted input files.
+
+Check the selected readers and their examples with the local tools and
+Python environment below. Both tests use Docker on macOS. They need only
+the small bundled file.
+
+```sh
+.venv/bin/python tests/check_selected.py
+.venv/bin/python tests/check_session_example.py
+```
+
+The first checks the packed binaries against the recorded digests and
+memory layouts. It also exercises both CLI caches, tie handling, missing
+columns and the reader selector. The second compares four complete replies
+against DuckDB. For the release build and historical layout checks run
+`bash tests/layout.sh`. The [evidence checks](benchmarks/results/goal/README.md)
+use the existing local benchmark files and binaries.
+
+For the original probes and optional native leaf benchmark, run
+
+```sh
+python3 -m unittest discover -s tests
+python3 tests/native_count.py
+```
+
+The second command is an Apple Silicon hardware benchmark requiring about
+800 MB. It verifies and pins the exact count leaf before calling it on
+200,000 records of 500 signed integers each. Each record begins with an
+i64 cutoff. Python times calls and adds partial counts. It does not read
+Parquet. The native test runs outside the ZeroLang emulator's isolation.
+Timing includes Python calls and excludes buffer construction.
+
+The old Python/DuckDB prototype lives under `experiments/duckdb/`. Run
+`.venv/bin/python experiments/duckdb/query.py sample.parquet amount --gte 50`
+to reproduce its answer of 2. The experiments, differential suite and benchmarks use DuckDB.
+
+See [PLAN.md](PLAN.md) for milestones and acceptance tests.
+
+## Recreate the local tools
+
+Requires uv and GitHub CLI. The source checkout is optional for reference.
+
+```sh
+mkdir -p .tools
+gh release download v0.14.1 -R vercel-labs/zerolang -p zero-darwin-arm64 -D .tools
+(cd .tools && echo '1e5abd9acce99bffdf68bba3534daf2b4dbf4c4887ecf45c4e5f5bda410c0d7f  zero-darwin-arm64' | shasum -a 256 -c - && chmod +x zero-darwin-arm64 && ln -s zero-darwin-arm64 zero)
+uv venv
+uv pip install -r tests/requirements.txt
+```

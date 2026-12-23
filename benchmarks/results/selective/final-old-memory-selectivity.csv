@@ -1,0 +1,9 @@
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+global-limit-10,226083,207065,9,3
+global-limit-4096,90311,79722,4,3
+global-limit-16384,220279,202790,9,2
+global-limit-262144,236773,206922,9,5
+grouped-limit-10,209264,197181,9,3
+grouped-limit-4096,185746,172841,8,3
+grouped-limit-16384,194425,186445,9,4
+grouped-limit-262144,217593,196697,9,5

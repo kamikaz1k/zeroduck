@@ -1,0 +1,8 @@
+2026-12-22T04:29:20Z apple-original-1 CASES=original37:8 original38:8 ROUNDS=7 23:29  up 162 days,  9:52, 2 users, load averages: 9.00 9.22 8.13
+2026-12-22T04:29:26Z control-default-1  23:29  up 162 days,  9:52, 2 users, load averages: 12.45 9.93 8.39
+2026-12-22T04:29:42Z control-small-1 DUCK_ONLY=1 23:29  up 162 days,  9:53, 2 users, load averages: 11.63 9.85 8.39
+2026-12-22T04:29:49Z apple-default-1  23:29  up 162 days,  9:53, 2 users, load averages: 12.69 10.15 8.51
+2026-12-22T04:29:59Z apple-default-2  23:29  up 162 days,  9:53, 2 users, load averages: 17.50 11.25 8.92
+2026-12-22T04:30:08Z control-small-2 DUCK_ONLY=1 23:30  up 162 days,  9:53, 2 users, load averages: 15.65 11.06 8.88
+2026-12-22T04:30:16Z control-default-2  23:30  up 162 days,  9:53, 2 users, load averages: 14.79 10.96 8.85
+2026-12-22T04:30:28Z apple-original-2 CASES=original38:8 original37:8 ROUNDS=7 23:30  up 162 days,  9:53, 2 users, load averages: 15.55 11.23 8.97

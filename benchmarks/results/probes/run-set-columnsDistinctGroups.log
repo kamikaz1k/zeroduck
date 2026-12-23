@@ -1,0 +1,9 @@
+8114fc878c0ffe72fdfdba21b0500f33a5206f331d1d4fb1b68211c1cafb47fd  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+8114fc878c0ffe72fdfdba21b0500f33a5206f331d1d4fb1b68211c1cafb47fd  /bench/v23
+402234b8fce2297f06f4152e9b9509ac36ff703405c111605752382433393c99  /bench/run-set
+v2.0.1 (Cyanoptera) 8d78114e90
+Q9-8m-8 +#d10 SELECT RegionID,c FROM (SELECT RegionID,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE true GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+653db43e2d7e47d8de3129270de69f38e3c7017f08c3e7c901fc0c69ca1b9899  /tmp/ref
+Q9-8m-1 #d10 SELECT RegionID,c FROM (SELECT RegionID,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE true GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+653db43e2d7e47d8de3129270de69f38e3c7017f08c3e7c901fc0c69ca1b9899  /tmp/ref

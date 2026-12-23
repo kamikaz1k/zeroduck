@@ -1,0 +1,38 @@
+#!/bin/bash
+# Only pack and transport arguments. The binary does both scans and the join.
+set -eu
+reader=join
+prefix=()
+if [[ ${1:-} == --by ]]; then
+  [[ -n ${2:-} ]] || { echo 'Missing dimension attribute' >&2; exit 2; }
+  prefix=(--by "$2")
+  reader=join-by
+  shift 2
+fi
+if (( $# < 10 )); then
+  echo "Usage: ./join [--by ATTRIBUTE] DIM DKEY DOP DVALUE FKEY FOP FVALUE MEASURE '#|+#|^#' FACT..." >&2
+  exit 2
+fi
+root=$(cd "$(dirname "$0")" && pwd)
+bin="$root/.build/$reader"
+if [[ ! -x $bin || "$root/engine/$reader.hex" -nt $bin ]]; then
+  mkdir -p "$root/.build"
+  "$root/.tools/zero" pack --file "$root/engine/$reader.hex" --out "$bin" --executable >&2
+fi
+if [[ $(uname -sm) == 'Linux aarch64' ]]; then
+  if [[ $reader == join-by ]]; then set -- "${prefix[@]}" "$@"; fi
+  exec "$bin" "$@"
+fi
+args=(/part0 "${@:2:8}")
+paths=("$1" "${@:10}")
+mounts=(-v "$bin:/join:ro")
+for i in "${!paths[@]}"; do
+  path=${paths[i]}
+  [[ -f $path && -r $path ]] || { echo "Cannot read $path" >&2; exit 2; }
+  path="$(cd "$(dirname "$path")" && pwd)/$(basename "$path")"
+  mounts+=(-v "$path:/part$i:ro")
+  if ((i)); then args+=("/part$i"); fi
+done
+if [[ $reader == join-by ]]; then args=("${prefix[@]}" "${args[@]}"); fi
+exec docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  --user 65534:65534 --platform linux/arm64 "${mounts[@]}" rust:1.90-slim-bookworm /join "${args[@]}"

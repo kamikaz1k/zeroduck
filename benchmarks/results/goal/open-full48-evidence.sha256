@@ -1,0 +1,13 @@
+a251cf71d710bafd59fb8e82c21d537d3d53c7ea75c0cc6ab15513c848543f13  benchmarks/results/goal/open-full48-drivers.sha256
+51a283cf27c6a2e99536d815c04fea21f4b2be66dd64cac4e7839d00859de66e  benchmarks/results/goal/open-full48-connected.txt
+e3de7c0b7e0b35e18ea0f4e1368df4690b93b5fe2d9a74482c9ded83be0b0574  benchmarks/results/goal/open-full48-a.csv
+0acc8800addc278d56e174e3d54ecb2cf479bec94d8fd5484ef98bd4ed903a15  benchmarks/results/goal/open-full48-a.log
+2af45abd45c3f1b9a9cd3f3b5edaeffcad37d44b38726e0ac8946bcbcf6b57fc  benchmarks/results/goal/open-full48-a-load.csv
+da607d91e4f826d55b5b303ca32f9c2a4c42e763b3edf0f5c836200bb5deccd9  benchmarks/results/goal/open-full48-a-load-start.txt
+2b6dc9e3a557576649e6e7cf62b69e4371e7aaf7cd1a47c0c9eb3b30e5c62e23  benchmarks/results/goal/open-full48-a-load-end.txt
+a39b96fa6c085df7bd04c5d36e0957f3bd47a09320f9dd7ff0e4c6cd65132e00  benchmarks/results/goal/open-full48-b.csv
+0a7efc246be92526065c48a309dba0951f8ebe23784480d9198c5ebaa85b94a1  benchmarks/results/goal/open-full48-b.log
+4470f3a5f20c25e78fa4fca8a47c218cfbea0c6058069306acb5229ca3181882  benchmarks/results/goal/open-full48-b-load.csv
+0758cfcc1bdbdae6e9e284db0ca9772c2261a1dc9df47d800edb31c72b8c2f25  benchmarks/results/goal/open-full48-b-load-start.txt
+58f583bf756bc91d1e7ead8d082ea37f3136191a56dba3eb75b109dd162fdab6  benchmarks/results/goal/open-full48-b-load-end.txt
+d4f14ee239d82f9758b7a194f517d8021cc4a5c0939e7a95f6cc61693d8790cc  benchmarks/results/goal/open-full48.md

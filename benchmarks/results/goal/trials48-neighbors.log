@@ -1,0 +1,53 @@
+Verified six events, all bank bounds, unmodified retry and producer trace range
+Verified both indexed fetches, tag table, offset bytes, transfer order and fallback edges
+Snappy store order, distances, guarded windows and short ends verified
+Verified both byte loops, the reference guard and all lengths from 16 to 1048576
+Verified both count layouts, partition merge, child walks, padding and winner records
+Verified early primary slot loads, empty retries, acquire paths, both queues and collision witnesses
+Verified partition stamps, clear boundaries, 19-bit distances, poisoned scratch and both replay paths
+Session control, all 19 mmap sites, guard, 32,768 mapping limit and three cleanup paths verified
+Checked request lengths, short reads, terminal errors, argv bounds, data cleanup and slot prefix
+Verified composite claim and overflow returns, queue bounds and forced cursor errors
+Verified nine timing hooks and 96-byte private records, parent-only diagnostics
+Verified row group and helper timing hooks, disjoint counters and all resumed paths
+Verified three page helper policies and identical changes to the traced readers
+Verified pair mapping bounds, stack aliases, publication, cancellation and eight controls
+Verified compact scalar records, presence claims, capacity and forced collision controls
+Verified fused first count, sign bit, exact credits, loss cleanup and retry paths
+Verified three fixed-run readers, all candidate acquires, exact overflow and miss states
+Verified 64-byte string comparisons, collision control and prefix coverage through 1 MiB
+Verified direct offsets, register lifetimes, four-empty bounds, queue and route controls
+Verified four and eight byte pair slots, exact comparison, collisions and replay bounds
+Checked advisory reads, offsets, failure injection, 4 KiB alignment and saved cursors
+Verified first distinct slots, sentinel, fallback, NULL counters and output pointers
+Verified immutable first-measure routing, two detectors and bounded prefetch
+Verified carried hashes, counter bases, wrapped addresses, collisions and both replay paths
+Verified packed pair slots, tag checks, counter addresses, wrap, capacity and replay
+Verified local probe ranges, scattered starts, wraparound and all five counter readers
+Verified 64-bit saturated reference conversions, narrowing, bounds and NULL path
+Verified compact byte dictionaries, bounded RLE and packed gathers at widths 1–16
+Verified dictionary invalidation, private ownership, bounds, nullable fallback and reuse detectors
+Verified exact ID bounds, in-place writes, both packed widths, four-way acceptance and rejection
+Verified ID scratch, sparse signed gathers, duplicate handling, page cursor guards and wide lanes
+Verified initial counts, unclaimed groups, losing reservations and rank fallback
+Verified combined pair slots, private mapping, first count, all returns and failure controls
+Verified PC sampler entry points, separate rank stacks and list spacing
+Verified PC sampler entry points, separate rank stacks and list spacing
+Verified PC sampler entry points, separate rank stacks and list spacing
+Verified PC sampler entry points, separate rank stacks and list spacing
+Verified one, two and four probes, both queues, secondary hints and wraparound
+Direct offsets and index hints, both queues and live registers checked
+Direct byte offsets, four-byte index and optional prefetch verified
+Verified four independent branch witnesses, marker and status
+Neighbor equality, queue bounds, frequency credits and five witnesses verified
+Direct queue aliases, every comparison exit and destination pointer verified
+Verified composite counter addresses, flush boundaries, retries and worker meters
+Measured and diagnostic skip loops, 256 masks at nine widths, both tails checked
+Verified three direct tag probes, fourth-slot transition, both prefetch sites and forced collisions
+Checked direct and empty paths, row count, cursor, four-byte prefix bounds and final exhaustion
+Verified the reversible 43-bit encoding, 132 positions, publication, presence and fallback
+Verified two admission thresholds, retries, both queues, odd and even secondary overflow, wrap and capacity
+Verified all four pair paths, page bounds, full measure comparisons and seven controls
+Verified aligned cursors, active bits, cross-page filter state and runtime detector paths
+Verified eight per-worker pair events, exclusive sequence and 64 partition lengths
+Verified retired cursor sentinel, monotonic reservations, forced capacity and full replay

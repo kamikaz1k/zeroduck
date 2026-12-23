@@ -1,0 +1,25 @@
+url 1 7be6e210ccefca624406eb2b8b6fca5e08da6dbda6d10610dc1a01ffa522c53b
+VmRSS:	  501512 kB
+HugetlbPages:	       0 kB
+THP_enabled:	1
+AnonHugePages:      6144 kB
+url 8 7be6e210ccefca624406eb2b8b6fca5e08da6dbda6d10610dc1a01ffa522c53b
+VmRSS:	  516884 kB
+HugetlbPages:	       0 kB
+THP_enabled:	1
+AnonHugePages:      4096 kB
+taxi 1 5c0294e9fbad87f2056b26e7f94fdda280ae28e01ac7543b160e149adb3dc0c3
+VmRSS:	  577416 kB
+HugetlbPages:	       0 kB
+THP_enabled:	1
+AnonHugePages:     10240 kB
+taxi 8 5c0294e9fbad87f2056b26e7f94fdda280ae28e01ac7543b160e149adb3dc0c3
+VmRSS:	  605636 kB
+HugetlbPages:	       0 kB
+THP_enabled:	1
+AnonHugePages:      4096 kB
+url-group 8 6eb58c8fe95bffb579f022d6be0a7eef75999d147eb3f58065a95cde3d5fe0f6
+VmRSS:	  905880 kB
+HugetlbPages:	       0 kB
+THP_enabled:	1
+AnonHugePages:      4096 kB

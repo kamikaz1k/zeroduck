@@ -1,0 +1,16 @@
+Linux zerolang-parquet 6.18.15 #1 SMP Tue Mar 17 01:36:53 UTC 2026 aarch64 GNU/Linux
+Shmem:                 0 kB
+PageTables:         3524 kB
+SecPageTables:         0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0

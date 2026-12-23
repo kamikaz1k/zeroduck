@@ -1,0 +1,40 @@
+Results in .build/join-run.yriMCc
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table-v14.hex",
+  "out": ".build/control-v14",
+  "bytes": 19120,
+  "gaps": 0,
+  "sha256": "sha256:a18f2c7df0e5b82e0a7f8890c44cca201b0e8cd0ca8fd8f7946034dded457776",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/join.hex",
+  "out": ".build/join",
+  "bytes": 19640,
+  "gaps": 0,
+  "sha256": "sha256:12aa3bf8756f353bf7aa19c42dda21a8e3890a3cfb8b553ac6ff8b93a0b4e75e",
+  "executable": true
+}
+.build/join: 9 disjoint regions in 262144 bytes, balanced save/restore
+Join v14 reuse, frame separation, hash bounds and count guards verified
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/join-by.hex",
+  "out": ".build/join-by",
+  "bytes": 20184,
+  "gaps": 0,
+  "sha256": "sha256:5b19c8abfdb958263302e7cbceeb6b6ff45a315a8fad6ecbe0a2a6aa7803c376",
+  "executable": true
+}
+.build/join-by: 9 disjoint regions in 262144 bytes, balanced save/restore
+Grouped join frame, scratch capacity, hash masks and checked merge verified
+201 join cases, DuckDB 2.0.1
+183 grouped join cases
+201 cases, 0 unexpected
+Empty dimension key and empty measure rejected
+183 grouped cases, 0 unexpected

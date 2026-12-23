@@ -1,0 +1,35 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+e3d41f527841415bb4becb60c5ebb08a06ee1d36881d6346f04ac9f874088337  /tmp/tmp.H8X9GY976U/claim-base
+5e57d694b90fa9c7c0a6f9f3904623b0f3c39533606e530448edeedbcb307d5f  /tmp/tmp.H8X9GY976U/claim-both
+3ea330ea234fa40a4d61f7ff59722fc1dacf16fe7b03cf724c628736e78d1ec2  /tmp/tmp.H8X9GY976U/claim-fail
+2ecd03f5f23cd0bbd6a5f7e3425ba8ec473d3fd9a4aeb2ccbb13da7fee195fa6  /tmp/tmp.H8X9GY976U/claim-lost
+b3fc07321f538a2b09d3a8f750c7a14cc1e1c76fe84d5d520adca9d7b15161c7  /tmp/tmp.H8X9GY976U/claim-must
+438eb2cbb121f4cda54e540027a210a748021a46df89ba787e7d3f66023d024a  /tmp/tmp.H8X9GY976U/claim-part
+2b73f90296ba4e62a5b99ca3bf5e4e780ad8fa1c890db7b5b890558781efa929  /tmp/tmp.H8X9GY976U/claim-race
+aa36928292c79df793fc739cf15f5de00f5809effc1e356cead3c855ffc64439  /tmp/tmp.H8X9GY976U/claim-rank
+56d822bb81092a6b1f86ca5fffbe6d2a05eb77dcd8bf225dc97d087511376550  /tmp/tmp.H8X9GY976U/claim-zero
+a534a3e7b876e2baf00ccc87284f16cdc4888b7e345de1d1a79005a5e21ba75c  /tmp/tmp.H8X9GY976U/expected
+starts_with #c1 checked against 35 groups and all cutoff ties
+starts_with #c7 checked against 35 groups and all cutoff ties
+starts_with #c24 checked against 35 groups and all cutoff ties
+starts_with #c64 checked against 35 groups and all cutoff ties
+starts_with +#c1 checked against 35 groups and all cutoff ties
+starts_with +#c7 checked against 35 groups and all cutoff ties
+starts_with +#c24 checked against 35 groups and all cutoff ties
+starts_with +#c64 checked against 35 groups and all cutoff ties
+starts_with ^#c1 checked against 35 groups and all cutoff ties
+starts_with ^#c7 checked against 35 groups and all cutoff ties
+starts_with ^#c24 checked against 35 groups and all cutoff ties
+starts_with ^#c64 checked against 35 groups and all cutoff ties
+ne #c1 checked against 27 groups and all cutoff ties
+ne #c7 checked against 27 groups and all cutoff ties
+ne #c24 checked against 27 groups and all cutoff ties
+ne #c64 checked against 27 groups and all cutoff ties
+ne +#c1 checked against 27 groups and all cutoff ties
+ne +#c7 checked against 27 groups and all cutoff ties
+ne +#c24 checked against 27 groups and all cutoff ties
+ne +#c64 checked against 27 groups and all cutoff ties
+ne ^#c1 checked against 27 groups and all cutoff ties
+ne ^#c7 checked against 27 groups and all cutoff ties
+ne ^#c24 checked against 27 groups and all cutoff ties
+ne ^#c64 checked against 27 groups and all cutoff ties

@@ -1,0 +1,3 @@
+71a791f2dacc39cb1633070bfa18ce9a75f07a940e03ec0a3516fc4e5124cb29  /bench/runtime-bin/channel-limited
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-limited 330 consecutive matches and 301 clean failures after a valid request

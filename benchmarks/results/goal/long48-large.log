@@ -1,0 +1,29 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+18a2bf4b6c7262b8af42e92b82d9bad26fc1dfe66015b4771f5681bebe48acf6  /tmp/tmp.fJNXSZ0oPU/compare-lines
+4a954d43d8302a0766703a615be8b649ac4329a5d927a37cc066f1b719704d78  /tmp/tmp.fJNXSZ0oPU/page-compared
+large-8-exact DuckDB and construction matched 82863d5ca29315c3307129804851caf5b1f4763a9ffd3f2835f683d66b2192e6  -
+large-8-exact + page-compared matched
+large-8-exact + compare-lines matched
+large-8-group DuckDB and construction matched 8bf9dad6639058c7194e7f53cbe1ea0acdf67ef93479106b6149f4ae39a3959c  -
+large-8-group + page-compared matched
+large-8-group + compare-lines matched
+large-17-exact DuckDB and construction matched ec0ffb7a28badcc61391ef2abe19083bcb8a3f2efc43c4d8ed645d1017dd505d  -
+large-17-exact + page-compared matched
+large-17-exact + compare-lines matched
+large-17-group DuckDB and construction matched 735741857cdf30a932ce6e62b1eca7d3da379830dfe35117f044cfe7b0bfd3bd  -
+large-17-group + page-compared matched
+large-17 full sort + page-compared rejected both ranking overflows cleanly
+large-17-group + compare-lines matched
+large-17 full sort + compare-lines rejected both ranking overflows cleanly
+large-27-exact DuckDB and construction matched 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+large-27-exact + page-compared matched
+large-27-exact + compare-lines matched
+large-27-group DuckDB and construction matched 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-group + page-compared matched
+large-27-group + compare-lines matched
+large-28-exact DuckDB and construction matched 280dcfd236a388419462e36c4e3ece1bbe40db2bf63375528031ac6da6128c02  -
+large-28-exact + page-compared rejected full record arena cleanly
+large-28-exact + compare-lines rejected full record arena cleanly
+large-28-group DuckDB and construction matched deb4b081a917e0a31f3a278be3ed1ac38fee6416e35fd7ecc81c5ad5285f5416  -
+large-28-group + page-compared rejected full record arena cleanly
+large-28-group + compare-lines rejected full record arena cleanly

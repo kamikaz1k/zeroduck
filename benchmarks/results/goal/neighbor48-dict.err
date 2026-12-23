@@ -1,0 +1,378 @@
+only ne v47 
+only ne publish-first 
+only ne publish-sign 
+only ne publish-dense 
+only ne publish-lost 
+only ne publish-retry 
+only ne neighbor-set 
+only ne neighbor-wide 
+only ne neighbor-all 
+only ne v47 +
+only ne publish-first +
+only ne publish-sign +
+only ne publish-dense +
+only ne publish-lost +
+only ne publish-retry +
+only ne neighbor-set +
+only ne neighbor-wide +
+only ne neighbor-all +
+only ne v47 ^
+only ne publish-first ^
+only ne publish-sign ^
+only ne publish-dense ^
+only ne publish-lost ^
+only ne publish-retry ^
+only ne neighbor-set ^
+only ne neighbor-wide ^
+only ne neighbor-all ^
+only starts_with v47 
+only starts_with publish-first 
+only starts_with publish-sign 
+only starts_with publish-dense 
+only starts_with publish-lost 
+only starts_with publish-retry 
+only starts_with neighbor-set 
+only starts_with neighbor-wide 
+only starts_with neighbor-all 
+only starts_with v47 +
+only starts_with publish-first +
+only starts_with publish-sign +
+only starts_with publish-dense +
+only starts_with publish-lost +
+only starts_with publish-retry +
+only starts_with neighbor-set +
+only starts_with neighbor-wide +
+only starts_with neighbor-all +
+only starts_with v47 ^
+only starts_with publish-first ^
+only starts_with publish-sign ^
+only starts_with publish-dense ^
+only starts_with publish-lost ^
+only starts_with publish-retry ^
+only starts_with neighbor-set ^
+only starts_with neighbor-wide ^
+only starts_with neighbor-all ^
+new ne v47 
+new ne publish-first 
+new ne publish-sign 
+new ne publish-dense 
+new ne publish-lost 
+new ne publish-retry 
+new ne neighbor-set 
+new ne neighbor-wide 
+new ne neighbor-all 
+new ne v47 +
+new ne publish-first +
+new ne publish-sign +
+new ne publish-dense +
+new ne publish-lost +
+new ne publish-retry +
+new ne neighbor-set +
+new ne neighbor-wide +
+new ne neighbor-all +
+new ne v47 ^
+new ne publish-first ^
+new ne publish-sign ^
+new ne publish-dense ^
+new ne publish-lost ^
+new ne publish-retry ^
+new ne neighbor-set ^
+new ne neighbor-wide ^
+new ne neighbor-all ^
+new starts_with v47 
+new starts_with publish-first 
+new starts_with publish-sign 
+new starts_with publish-dense 
+new starts_with publish-lost 
+new starts_with publish-retry 
+new starts_with neighbor-set 
+new starts_with neighbor-wide 
+new starts_with neighbor-all 
+new starts_with v47 +
+new starts_with publish-first +
+new starts_with publish-sign +
+new starts_with publish-dense +
+new starts_with publish-lost +
+new starts_with publish-retry +
+new starts_with neighbor-set +
+new starts_with neighbor-wide +
+new starts_with neighbor-all +
+new starts_with v47 ^
+new starts_with publish-first ^
+new starts_with publish-sign ^
+new starts_with publish-dense ^
+new starts_with publish-lost ^
+new starts_with publish-retry ^
+new starts_with neighbor-set ^
+new starts_with neighbor-wide ^
+new starts_with neighbor-all ^
+first ne v47 
+first ne publish-first 
+first ne publish-sign 
+first ne publish-dense 
+first ne publish-lost 
+first ne publish-retry 
+first ne neighbor-set 
+first ne neighbor-wide 
+first ne neighbor-all 
+first ne v47 +
+first ne publish-first +
+first ne publish-sign +
+first ne publish-dense +
+first ne publish-lost +
+first ne publish-retry +
+first ne neighbor-set +
+first ne neighbor-wide +
+first ne neighbor-all +
+first ne v47 ^
+first ne publish-first ^
+first ne publish-sign ^
+first ne publish-dense ^
+first ne publish-lost ^
+first ne publish-retry ^
+first ne neighbor-set ^
+first ne neighbor-wide ^
+first ne neighbor-all ^
+first starts_with v47 
+first starts_with publish-first 
+first starts_with publish-sign 
+first starts_with publish-dense 
+first starts_with publish-lost 
+first starts_with publish-retry 
+first starts_with neighbor-set 
+first starts_with neighbor-wide 
+first starts_with neighbor-all 
+first starts_with v47 +
+first starts_with publish-first +
+first starts_with publish-sign +
+first starts_with publish-dense +
+first starts_with publish-lost +
+first starts_with publish-retry +
+first starts_with neighbor-set +
+first starts_with neighbor-wide +
+first starts_with neighbor-all +
+first starts_with v47 ^
+first starts_with publish-first ^
+first starts_with publish-sign ^
+first starts_with publish-dense ^
+first starts_with publish-lost ^
+first starts_with publish-retry ^
+first starts_with neighbor-set ^
+first starts_with neighbor-wide ^
+first starts_with neighbor-all ^
+last ne v47 
+last ne publish-first 
+last ne publish-sign 
+last ne publish-dense 
+last ne publish-lost 
+last ne publish-retry 
+last ne neighbor-set 
+last ne neighbor-wide 
+last ne neighbor-all 
+last ne v47 +
+last ne publish-first +
+last ne publish-sign +
+last ne publish-dense +
+last ne publish-lost +
+last ne publish-retry +
+last ne neighbor-set +
+last ne neighbor-wide +
+last ne neighbor-all +
+last ne v47 ^
+last ne publish-first ^
+last ne publish-sign ^
+last ne publish-dense ^
+last ne publish-lost ^
+last ne publish-retry ^
+last ne neighbor-set ^
+last ne neighbor-wide ^
+last ne neighbor-all ^
+last starts_with v47 
+last starts_with publish-first 
+last starts_with publish-sign 
+last starts_with publish-dense 
+last starts_with publish-lost 
+last starts_with publish-retry 
+last starts_with neighbor-set 
+last starts_with neighbor-wide 
+last starts_with neighbor-all 
+last starts_with v47 +
+last starts_with publish-first +
+last starts_with publish-sign +
+last starts_with publish-dense +
+last starts_with publish-lost +
+last starts_with publish-retry +
+last starts_with neighbor-set +
+last starts_with neighbor-wide +
+last starts_with neighbor-all +
+last starts_with v47 ^
+last starts_with publish-first ^
+last starts_with publish-sign ^
+last starts_with publish-dense ^
+last starts_with publish-lost ^
+last starts_with publish-retry ^
+last starts_with neighbor-set ^
+last starts_with neighbor-wide ^
+last starts_with neighbor-all ^
+shards ne v47 
+shards ne publish-first 
+shards ne publish-sign 
+shards ne publish-dense 
+shards ne publish-lost 
+shards ne publish-retry 
+shards ne neighbor-set 
+shards ne neighbor-wide 
+shards ne neighbor-all 
+shards ne v47 +
+shards ne publish-first +
+shards ne publish-sign +
+shards ne publish-dense +
+shards ne publish-lost +
+shards ne publish-retry +
+shards ne neighbor-set +
+shards ne neighbor-wide +
+shards ne neighbor-all +
+shards ne v47 ^
+shards ne publish-first ^
+shards ne publish-sign ^
+shards ne publish-dense ^
+shards ne publish-lost ^
+shards ne publish-retry ^
+shards ne neighbor-set ^
+shards ne neighbor-wide ^
+shards ne neighbor-all ^
+shards starts_with v47 
+shards starts_with publish-first 
+shards starts_with publish-sign 
+shards starts_with publish-dense 
+shards starts_with publish-lost 
+shards starts_with publish-retry 
+shards starts_with neighbor-set 
+shards starts_with neighbor-wide 
+shards starts_with neighbor-all 
+shards starts_with v47 +
+shards starts_with publish-first +
+shards starts_with publish-sign +
+shards starts_with publish-dense +
+shards starts_with publish-lost +
+shards starts_with publish-retry +
+shards starts_with neighbor-set +
+shards starts_with neighbor-wide +
+shards starts_with neighbor-all +
+shards starts_with v47 ^
+shards starts_with publish-first ^
+shards starts_with publish-sign ^
+shards starts_with publish-dense ^
+shards starts_with publish-lost ^
+shards starts_with publish-retry ^
+shards starts_with neighbor-set ^
+shards starts_with neighbor-wide ^
+shards starts_with neighbor-all ^
+interleaved ne v47 
+interleaved ne publish-first 
+interleaved ne publish-sign 
+interleaved ne publish-dense 
+interleaved ne publish-lost 
+interleaved ne publish-retry 
+interleaved ne neighbor-set 
+interleaved ne neighbor-wide 
+interleaved ne neighbor-all 
+interleaved ne v47 +
+interleaved ne publish-first +
+interleaved ne publish-sign +
+interleaved ne publish-dense +
+interleaved ne publish-lost +
+interleaved ne publish-retry +
+interleaved ne neighbor-set +
+interleaved ne neighbor-wide +
+interleaved ne neighbor-all +
+interleaved ne v47 ^
+interleaved ne publish-first ^
+interleaved ne publish-sign ^
+interleaved ne publish-dense ^
+interleaved ne publish-lost ^
+interleaved ne publish-retry ^
+interleaved ne neighbor-set ^
+interleaved ne neighbor-wide ^
+interleaved ne neighbor-all ^
+interleaved starts_with v47 
+interleaved starts_with publish-first 
+interleaved starts_with publish-sign 
+interleaved starts_with publish-dense 
+interleaved starts_with publish-lost 
+interleaved starts_with publish-retry 
+interleaved starts_with neighbor-set 
+interleaved starts_with neighbor-wide 
+interleaved starts_with neighbor-all 
+interleaved starts_with v47 +
+interleaved starts_with publish-first +
+interleaved starts_with publish-sign +
+interleaved starts_with publish-dense +
+interleaved starts_with publish-lost +
+interleaved starts_with publish-retry +
+interleaved starts_with neighbor-set +
+interleaved starts_with neighbor-wide +
+interleaved starts_with neighbor-all +
+interleaved starts_with v47 ^
+interleaved starts_with publish-first ^
+interleaved starts_with publish-sign ^
+interleaved starts_with publish-dense ^
+interleaved starts_with publish-lost ^
+interleaved starts_with publish-retry ^
+interleaved starts_with neighbor-set ^
+interleaved starts_with neighbor-wide ^
+interleaved starts_with neighbor-all ^
+repeat ne v47 
+repeat ne publish-first 
+repeat ne publish-sign 
+repeat ne publish-dense 
+repeat ne publish-lost 
+repeat ne publish-retry 
+repeat ne neighbor-set 
+repeat ne neighbor-wide 
+repeat ne neighbor-all 
+repeat ne v47 +
+repeat ne publish-first +
+repeat ne publish-sign +
+repeat ne publish-dense +
+repeat ne publish-lost +
+repeat ne publish-retry +
+repeat ne neighbor-set +
+repeat ne neighbor-wide +
+repeat ne neighbor-all +
+repeat ne v47 ^
+repeat ne publish-first ^
+repeat ne publish-sign ^
+repeat ne publish-dense ^
+repeat ne publish-lost ^
+repeat ne publish-retry ^
+repeat ne neighbor-set ^
+repeat ne neighbor-wide ^
+repeat ne neighbor-all ^
+repeat starts_with v47 
+repeat starts_with publish-first 
+repeat starts_with publish-sign 
+repeat starts_with publish-dense 
+repeat starts_with publish-lost 
+repeat starts_with publish-retry 
+repeat starts_with neighbor-set 
+repeat starts_with neighbor-wide 
+repeat starts_with neighbor-all 
+repeat starts_with v47 +
+repeat starts_with publish-first +
+repeat starts_with publish-sign +
+repeat starts_with publish-dense +
+repeat starts_with publish-lost +
+repeat starts_with publish-retry +
+repeat starts_with neighbor-set +
+repeat starts_with neighbor-wide +
+repeat starts_with neighbor-all +
+repeat starts_with v47 ^
+repeat starts_with publish-first ^
+repeat starts_with publish-sign ^
+repeat starts_with publish-dense ^
+repeat starts_with publish-lost ^
+repeat starts_with publish-retry ^
+repeat starts_with neighbor-set ^
+repeat starts_with neighbor-wide ^
+repeat starts_with neighbor-all ^

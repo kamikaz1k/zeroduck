@@ -1,0 +1,29 @@
+aaf7bd338e3dc781e8ff23f32b893f21fbbf9a957255316e55e93fd21f82581d  ./pair-check.t0guwmpJ/active-cache
+b5190ca2d0874be396455987644d05e89ca2af368bace8029854cc9dc2d1208e  ./pair-check.t0guwmpJ/active-span
+66b7655e529cc366f663c19b98fff691827e1e5d76c9219f11f28d3f9b99db40  ./pair-check.t0guwmpJ/pair-raw
+f95f9328b7debd8e00039dfdf7653d48babaf5994a27b3494c5f51f83b708ad3  ./pair-check.t0guwmpJ/pair-span
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 100 pair-raw +#d
+Q9 100 pair-raw ^#d
+Q9 100 pair-span +#d
+Q9 100 pair-span ^#d
+Q9 100 active-cache +#d
+Q9 100 active-cache ^#d
+Q9 100 active-span +#d
+Q9 100 active-span ^#d
+Q11 100 pair-raw +#d
+Q11 100 pair-raw ^#d
+Q11 100 pair-span +#d
+Q11 100 pair-span ^#d
+Q11 100 active-cache +#d
+Q11 100 active-cache ^#d
+Q11 100 active-span +#d
+Q11 100 active-span ^#d
+Q14 100 pair-raw +#d
+Q14 100 pair-raw ^#d
+Q14 100 pair-span +#d
+Q14 100 pair-span ^#d
+Q14 100 active-cache +#d
+Q14 100 active-cache ^#d
+Q14 100 active-span +#d
+Q14 100 active-span ^#d

@@ -1,0 +1,53 @@
+utc	build	change	observation	evidence
+2026-12-21T07:22	Probe	First Parquet scan	The first fixed reader matched 5,038,088 rows out of 10,076,160. This early test included DuckDB process startup.	first.csv
+2026-12-21T07:28	Scan	Variable row groups	The first general scan replaced the fixed layout. A separate sorted-data run checked how much work statistics could skip.	dynamic/repeat.csv
+2026-12-21T07:49	Orders	A separate measure	The orders query filtered a customer column and summed the amount column. The two streams had to stay aligned.	orders_initial/repeat.csv
+2026-12-21T08:14	NULLs	Independent missing values	Missing customer IDs and amounts occur at different rows. The checks distinguish a missing sum from a numeric zero.	null_matrix/runs.csv
+2026-12-21T08:48	Query	Runtime column selection	The single-file reader compared Snappy and uncompressed data up to 100 million rows. A resident DuckDB comparison separated startup from scanning.	query/runs.csv
+2026-12-21T09:11	v1	Sharded tables	The first table reader accepted a file list and combined filtered counts and sums across shards.	table/runs.csv
+2026-12-21T09:19	v2	Grouped aggregates	Added groups, min, max and an exact numerator and denominator for the average. The selectivity sweep included scattered and clustered nulls.	advanced/runs.csv
+2026-12-21T09:28	v3	Parallel file scans	Up to eight workers can now split the files. The first sweep exposed how much a single large shard could limit parallelism.	parallel/runs.csv
+2026-12-21T09:34	v4	Parallel grouping	Each worker built its own groups and the parent merged them. The grouped sweep checked individual output rows.	group/runs.csv
+2026-12-21T09:38	v5	Range pruning	For a strict less-than filter, a minimum equal to the cutoff rules out the whole group. The no-match scan became a metadata read.	final/runs.csv
+2026-12-21T09:52	v6	Zstandard layout failure	A long literal stream overwrote the Huffman table. This image remains a negative test and is excluded from performance replays.	failed-v6/runs.log
+2026-12-21T09:54	v7	Separate decoder buffers	The repaired workspace passed the codec sweep. Zstandard saved disk space but took longer to decode than Snappy.	codecs/runs.csv
+2026-12-21T14:21	v8	Public Parquet files	The public suite covered NYC taxi trips, for-hire vehicles and a narrow ClickBench projection. Public writers exposed gaps in the first parser.	public/runs.csv
+2026-12-21T14:37	v9	Dictionary predicates and decoding	Vectorized comparisons and decoder changes targeted real data. Dense and nullable cases stayed in the checks.	optimized/runs.csv
+2026-12-21T14:42	v10	Full ClickBench input	The original 100 shards matched DuckDB over 99,997,497 rows. One large file could now share its row groups across workers.	click100/runs.csv
+2026-12-21T15:38	v11	Wide schemas	Schema descriptors grew with the file. Validation exercised 16,384 columns and late schema changes.	scaling/interleaved.csv
+2026-12-21T15:42	v12	Dynamic file scheduling	Workers claimed the next available file. Repeated footer parsing could still dominate the alternative row-group schedule.	scaling/interleaved.csv
+2026-12-21T16:01	v13	Four-byte group references	Compact offsets saved about 400 MB of logical writes per 100 million rows. Pinning workers slowed most of the equal-pool trials.	cache/README.md
+2026-12-21T16:38	v14	Dictionary grouping and skew	The new grouping loop won all 28 Linux taxi grouping rounds against v13. Skewed files also benefited from shared row-group claims.	prejoin/README.md
+2026-12-21T19:47	v15	String predicates	Equality, starts_with, IN and contains reached the single-table reader. The storage study kept imported DuckDB tables separate.	strings/README.md
+2026-12-21T19:57	v16	Snappy copies and search	Eight-shard URL equality improved. The fixed-size string study kept both raw and encoded columns to check the trade-off.	string-next/README.md
+2026-12-21T20:46	v17	Independent grouping	The predicate, grouping column and measure could differ. Ordered comparison with DuckDB covered compound filters.	columns/README.md
+2026-12-21T21:45	v18	Byte-key counts	ClickBench counts and frequency rankings gained exact byte keys. A large number of phrases made the final sort expensive.	click-reads/README.md
+2026-12-21T22:02	v19	Top K for text	The phrase test checked every one of 725,147 groups. Shared updates and the final ranking limited multicore performance.	phrases/README.md
+2026-12-21T22:29	v20	Exact DISTINCT	Q5 and Q6 matched 17,630,976 users and 6,019,103 phrases. Both were still expensive on the full input.	distinct/final-columnsDistinct100.csv
+2026-12-21T22:34	v21	Fixed-point filters	Decimal comparisons preserved integer scale. Original line-item data and signed boundary cases checked the conversion.	distinct/decimal.csv
+2026-12-21T22:43	v22	Larger IN lists	The membership index reduced repeated string comparisons. Short lists kept a direct comparison path.	distinct/shipped-100m.csv
+2026-12-21T23:56	v23	Exact-set probes	Probe-count experiments showed the cost of long runs in the first table. Q5 and Q6 remained slow at full scale.	distinct/release-columnsDistinct100.csv
+2026-12-22T00:32	v24	Partitioned distinct and counts	Partitioning kept exact results at higher cardinality. Repeated passes added I/O and stayed separate from single-pass timing.	probes/README.md
+2026-12-22T00:54	v25	Two measures in one scan	Sharing a predicate avoided evaluating URL contains twice. Independent decimal and numeric filters stayed in the test matrix.	measures/README.md
+2026-12-22T01:54	v26	Floating-point measures	Compensated summation recovered a low-order term lost in ordinary accumulation. Grouped measures and large exact sets gained checks.	double/README.md
+2026-12-22T02:38	v27	Numeric filters and length tags	Floating-point predicates and byte-length tags reduced work on high-cardinality groups. The large URL ranking still needed multiple passes.	numeric/README.md
+2026-12-22T03:08	v28	Adaptive top K	Frequency bounds allowed an exact second pass. The reader retried if collisions or capacity invalidated the candidate list.	buckets/README.md
+2026-12-22T03:26	v29	Predicate chains	Q37 and Q38 ran end to end. Validation compared all 298,787 URL groups and 42,155 Title groups.	predicates/README.md
+2026-12-22T03:43	v30	Filtered text grouping	Shared updates accounted for much more work on a hot synthetic key than on Q37. The real and synthetic controls stayed separate.	filtered-groups/README.md
+2026-12-22T05:08	v31	Writer compatibility	Alternate footer field orders and a pinned Apache corpus exposed unsupported layouts and helped check malformed-input handling.	writers/README.md
+2026-12-22T14:24	v32	Apple VM baseline	The persistent guest held the original files locally. The string study measured Title and URL counts on the same ARM64 CPU budget.	arm-scan/README.md
+2026-12-22T14:55	v33	Page sharing and ID masks	Spare workers could help with large pages. Bounded dictionary masks cut work on Q2 and Q8.	goal/v33.md
+2026-12-22T15:14	v34	Shared address space	Eligible workers shared address translations while retaining private stacks and scratch. Samples still showed substantial decode work.	goal/v34-profile.md
+2026-12-22T15:33	v35	Chunk I/O advice	The original 14 queries reached 2.09× by geometric mean and 1.48× by summed medians using the earlier timer.	goal/v35-combined.md
+2026-12-22T16:03	v36	Common monotonic clock	The v32 control and v36 ran in the same rotation. Both engines now used one monotonic clock for every timed request.	goal/v36-panel.md
+2026-12-22T16:34	v37	Integer-set partitions	The integer DISTINCT work was divided between workers. Forward and reverse runs measured full-scale Q5 alongside smaller controls.	goal/v37-direct.md
+2026-12-22T17:06	v38	Work sharing inside files	File owners published spare groups for other workers. Batching text lookups overlapped independent probes.	goal/v38-direct.md
+2026-12-22T17:27	v39	Page bounds	Checked page boundaries and skipped unnecessary work while preserving malformed-input rejection.	goal/v39-direct.md
+2026-12-22T17:49	v40	Shared page helpers	Page helpers could use a shared address space. The repeat compared warm and cold guest-local reads separately.	goal/v40-audit.md
+2026-12-22T18:15	v41	Reducer launch recovery	An intermittent rejection on mounted files led to a reducer launch audit and a fallback that lets the parent finish work.	goal/reducer.md
+2026-12-22T18:20	v42	Both core targets reached	The original 14 queries cleared 2× by both geometric mean and summed time. Individual misses remained visible.	goal/v42-audit.md
+2026-12-22T18:45	v43	Four harder reports	Adding Q9, Q11, Q14 and Q15 brought the new 18-query panel to 1.98× geometric and 1.11× summed.	goal/v43-expanded.md
+2026-12-22T19:32	v44	Partitioned pairs	Partitioned grouped DISTINCT and inline composite counts lifted the expanded panel to 2.41× geometric and 1.62× summed.	goal/v44-audit.md
+2026-12-22T20:11	v45	Batched string keys	The repeat won all 18 paired medians. Twelve reached 2× and the six remaining reports accounted for most of the time gap.	goal/v45-audit.md
+2026-12-23T00:30	v46	Compact keys and parallel ranking	The core reached 2.30× by summed time. The expanded queries came within 17 ms of 2× in total, with six individual misses.	goal/v46-expanded.md
+2026-12-23T02:28	v47	Mixed pages and grouped counts	Restored page skipping for mixed encodings and simplified grouped counts. The first expanded run reached 2.18× by total time as host load climbed.	goal/v47-local-audit.md

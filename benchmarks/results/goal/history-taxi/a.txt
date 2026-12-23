@@ -1,0 +1,1100 @@
+BEGIN 1
+61934bf31a16d37a07c3d37bdd853bcb32ee249f010d89e9cab0cf1e09577e93  /tmp/tmp.2rjzZ1tMYr/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,287144
+archive-taxi,0,1,duck,73513
+archive-taxi,1,0,duck,42660
+archive-taxi,1,1,table,290565
+archive-taxi,2,0,table,282638
+archive-taxi,2,1,duck,39127
+archive-taxi,3,0,duck,49181
+archive-taxi,3,1,table,292960
+archive-taxi,4,0,table,309120
+archive-taxi,4,1,duck,89303
+archive-taxi,5,0,duck,53161
+archive-taxi,5,1,table,323981
+archive-taxi,6,0,table,296196
+archive-taxi,6,1,duck,40195
+archive-taxi,7,0,duck,36497
+archive-taxi,7,1,table,280942
+archive-taxi,8,0,table,283266
+archive-taxi,8,1,duck,32725
+END 1
+BEGIN 2
+e58e1804d6ccdcfaeadfdc0c14b7ff611d37cebda2617393ea2855884531bada  /tmp/tmp.2l5smf1Lbt/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,290761
+archive-taxi,0,1,duck,31543
+archive-taxi,1,0,duck,30822
+archive-taxi,1,1,table,283991
+archive-taxi,2,0,table,283676
+archive-taxi,2,1,duck,27426
+archive-taxi,3,0,duck,27577
+archive-taxi,3,1,table,392793
+archive-taxi,4,0,table,337217
+archive-taxi,4,1,duck,37261
+archive-taxi,5,0,duck,45176
+archive-taxi,5,1,table,294351
+archive-taxi,6,0,table,282340
+archive-taxi,6,1,duck,30364
+archive-taxi,7,0,duck,29796
+archive-taxi,7,1,table,281640
+archive-taxi,8,0,table,278412
+archive-taxi,8,1,duck,27028
+END 2
+BEGIN 3
+319013cda857a34af5168dd93848644dda3eda9dbfc59542e61f0be1116a2967  /tmp/tmp.Mob91Eg4xL/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,55684
+archive-taxi,0,1,duck,35428
+archive-taxi,1,0,duck,31434
+archive-taxi,1,1,table,53850
+archive-taxi,2,0,table,52849
+archive-taxi,2,1,duck,27317
+archive-taxi,3,0,duck,26860
+archive-taxi,3,1,table,52684
+archive-taxi,4,0,table,52873
+archive-taxi,4,1,duck,27504
+archive-taxi,5,0,duck,26386
+archive-taxi,5,1,table,52521
+archive-taxi,6,0,table,52425
+archive-taxi,6,1,duck,27427
+archive-taxi,7,0,duck,27940
+archive-taxi,7,1,table,52585
+archive-taxi,8,0,table,55116
+archive-taxi,8,1,duck,37918
+END 3
+BEGIN 4
+c89af756a55884a7d652eeb57aca6a2c259236f5b94ef0c38eaa2011a0938024  /tmp/tmp.7uuKb3qzcs/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,52847
+archive-taxi,0,1,duck,29489
+archive-taxi,1,0,duck,27748
+archive-taxi,1,1,table,53361
+archive-taxi,2,0,table,52533
+archive-taxi,2,1,duck,26929
+archive-taxi,3,0,duck,26266
+archive-taxi,3,1,table,52478
+archive-taxi,4,0,table,52491
+archive-taxi,4,1,duck,30818
+archive-taxi,5,0,duck,28257
+archive-taxi,5,1,table,53832
+archive-taxi,6,0,table,73985
+archive-taxi,6,1,duck,35852
+archive-taxi,7,0,duck,30321
+archive-taxi,7,1,table,53522
+archive-taxi,8,0,table,52859
+archive-taxi,8,1,duck,28742
+END 4
+BEGIN 5
+197c30710de88fff13e7d9ba7bb285c447c7b7951c26abcdf02a814278ba34c2  /tmp/tmp.i79jJ3XwMU/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,61741
+archive-taxi,0,1,duck,32811
+archive-taxi,1,0,duck,31938
+archive-taxi,1,1,table,55214
+archive-taxi,2,0,table,56754
+archive-taxi,2,1,duck,27305
+archive-taxi,3,0,duck,32536
+archive-taxi,3,1,table,52730
+archive-taxi,4,0,table,52965
+archive-taxi,4,1,duck,27859
+archive-taxi,5,0,duck,28165
+archive-taxi,5,1,table,52356
+archive-taxi,6,0,table,51947
+archive-taxi,6,1,duck,28544
+archive-taxi,7,0,duck,27731
+archive-taxi,7,1,table,52543
+archive-taxi,8,0,table,53729
+archive-taxi,8,1,duck,36986
+END 5
+BEGIN 7
+cd96f10f825d48095238075ceb7a52c0bf1a7e4b319eece31b6d0619a72dca75  /tmp/tmp.aDK428YCRS/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,90659
+archive-taxi,0,1,duck,36656
+archive-taxi,1,0,duck,35420
+archive-taxi,1,1,table,56889
+archive-taxi,2,0,table,61983
+archive-taxi,2,1,duck,71853
+archive-taxi,3,0,duck,43198
+archive-taxi,3,1,table,60548
+archive-taxi,4,0,table,56997
+archive-taxi,4,1,duck,47838
+archive-taxi,5,0,duck,52837
+archive-taxi,5,1,table,66544
+archive-taxi,6,0,table,60939
+archive-taxi,6,1,duck,28216
+archive-taxi,7,0,duck,28237
+archive-taxi,7,1,table,53043
+archive-taxi,8,0,table,53816
+archive-taxi,8,1,duck,34297
+END 7
+BEGIN 8
+0bb9c961448a32db24a4653318f7447212208df98343ce70e17f2b3130ffd5fb  /tmp/tmp.LdbDHhwvHt/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,54492
+archive-taxi,0,1,duck,30175
+archive-taxi,1,0,duck,30332
+archive-taxi,1,1,table,55366
+archive-taxi,2,0,table,54242
+archive-taxi,2,1,duck,29555
+archive-taxi,3,0,duck,28836
+archive-taxi,3,1,table,52854
+archive-taxi,4,0,table,53017
+archive-taxi,4,1,duck,27581
+archive-taxi,5,0,duck,27421
+archive-taxi,5,1,table,52666
+archive-taxi,6,0,table,52533
+archive-taxi,6,1,duck,26957
+archive-taxi,7,0,duck,28197
+archive-taxi,7,1,table,52996
+archive-taxi,8,0,table,52297
+archive-taxi,8,1,duck,27427
+END 8
+BEGIN 9
+3912987757a277e2174964b9a94b462ce5d48b6859953b2d57146df63a7c9fc5  /tmp/tmp.9uh1pWbrzF/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,16330
+archive-taxi,0,1,duck,34320
+archive-taxi,1,0,duck,33535
+archive-taxi,1,1,table,21684
+archive-taxi,2,0,table,17046
+archive-taxi,2,1,duck,30375
+archive-taxi,3,0,duck,27713
+archive-taxi,3,1,table,15778
+archive-taxi,4,0,table,15889
+archive-taxi,4,1,duck,27935
+archive-taxi,5,0,duck,28907
+archive-taxi,5,1,table,16319
+archive-taxi,6,0,table,15937
+archive-taxi,6,1,duck,29772
+archive-taxi,7,0,duck,28800
+archive-taxi,7,1,table,15869
+archive-taxi,8,0,table,15804
+archive-taxi,8,1,duck,30874
+END 9
+BEGIN 10
+e74c505d29bc1bbcbbfa5889acc5aa45f15d96348d768a697c8bed6b51042e18  /tmp/tmp.c2rOjEFziL/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,25581
+archive-taxi,0,1,duck,38764
+archive-taxi,1,0,duck,36107
+archive-taxi,1,1,table,19105
+archive-taxi,2,0,table,16428
+archive-taxi,2,1,duck,35722
+archive-taxi,3,0,duck,30604
+archive-taxi,3,1,table,16417
+archive-taxi,4,0,table,17493
+archive-taxi,4,1,duck,33574
+archive-taxi,5,0,duck,32605
+archive-taxi,5,1,table,16767
+archive-taxi,6,0,table,16486
+archive-taxi,6,1,duck,31955
+archive-taxi,7,0,duck,45468
+archive-taxi,7,1,table,24584
+archive-taxi,8,0,table,23381
+archive-taxi,8,1,duck,46655
+END 10
+BEGIN 11
+6f03d55475d4a6b5aec6948434d7318ce4b1adaeabeeaa0c1f61c1a1b84bc4df  /tmp/tmp.EkKkk9XeWK/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,104439
+archive-taxi,0,1,duck,78692
+archive-taxi,1,0,duck,36935
+archive-taxi,1,1,table,16721
+archive-taxi,2,0,table,19090
+archive-taxi,2,1,duck,41789
+archive-taxi,3,0,duck,42422
+archive-taxi,3,1,table,21708
+archive-taxi,4,0,table,26294
+archive-taxi,4,1,duck,36759
+archive-taxi,5,0,duck,42786
+archive-taxi,5,1,table,19044
+archive-taxi,6,0,table,15659
+archive-taxi,6,1,duck,31585
+archive-taxi,7,0,duck,31298
+archive-taxi,7,1,table,15948
+archive-taxi,8,0,table,15937
+archive-taxi,8,1,duck,33037
+END 11
+BEGIN 12
+e86b7702b4f9ee2b82417c47d181352b211129a146d1b2010ac19965c2bfa535  /tmp/tmp.P0KhqCUF1o/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,16793
+archive-taxi,0,1,duck,42120
+archive-taxi,1,0,duck,38041
+archive-taxi,1,1,table,15939
+archive-taxi,2,0,table,14161
+archive-taxi,2,1,duck,28641
+archive-taxi,3,0,duck,28662
+archive-taxi,3,1,table,14848
+archive-taxi,4,0,table,14370
+archive-taxi,4,1,duck,27013
+archive-taxi,5,0,duck,28274
+archive-taxi,5,1,table,15227
+archive-taxi,6,0,table,15356
+archive-taxi,6,1,duck,32692
+archive-taxi,7,0,duck,35874
+archive-taxi,7,1,table,15905
+archive-taxi,8,0,table,15126
+archive-taxi,8,1,duck,26562
+END 12
+BEGIN 13
+f6ea7586f36398d55b89e5ce060836292ebc02869351ec016825a59a6b2e0627  /tmp/tmp.7RgiXAGWym/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15683
+archive-taxi,0,1,duck,30166
+archive-taxi,1,0,duck,28413
+archive-taxi,1,1,table,15059
+archive-taxi,2,0,table,14710
+archive-taxi,2,1,duck,28588
+archive-taxi,3,0,duck,29793
+archive-taxi,3,1,table,15104
+archive-taxi,4,0,table,15773
+archive-taxi,4,1,duck,33876
+archive-taxi,5,0,duck,32784
+archive-taxi,5,1,table,15229
+archive-taxi,6,0,table,15235
+archive-taxi,6,1,duck,28571
+archive-taxi,7,0,duck,28830
+archive-taxi,7,1,table,15301
+archive-taxi,8,0,table,14963
+archive-taxi,8,1,duck,28675
+END 13
+BEGIN 14
+a18f2c7df0e5b82e0a7f8890c44cca201b0e8cd0ca8fd8f7946034dded457776  /tmp/tmp.LFSz8uIWJq/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,24447
+archive-taxi,0,1,duck,31481
+archive-taxi,1,0,duck,29164
+archive-taxi,1,1,table,17804
+archive-taxi,2,0,table,15316
+archive-taxi,2,1,duck,42567
+archive-taxi,3,0,duck,52797
+archive-taxi,3,1,table,21723
+archive-taxi,4,0,table,22654
+archive-taxi,4,1,duck,40264
+archive-taxi,5,0,duck,38153
+archive-taxi,5,1,table,20459
+archive-taxi,6,0,table,24386
+archive-taxi,6,1,duck,47146
+archive-taxi,7,0,duck,38591
+archive-taxi,7,1,table,18376
+archive-taxi,8,0,table,20816
+archive-taxi,8,1,duck,40486
+END 14
+BEGIN 15
+6668f6407725f7dab33d2514a3cc9405c6392db5a65277255af6ba30ec5c3514  /tmp/tmp.sRocQYTiJ2/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15183
+archive-taxi,0,1,duck,35925
+archive-taxi,1,0,duck,35680
+archive-taxi,1,1,table,15982
+archive-taxi,2,0,table,15035
+archive-taxi,2,1,duck,44536
+archive-taxi,3,0,duck,41372
+archive-taxi,3,1,table,24137
+archive-taxi,4,0,table,23807
+archive-taxi,4,1,duck,58560
+archive-taxi,5,0,duck,46676
+archive-taxi,5,1,table,27675
+archive-taxi,6,0,table,15588
+archive-taxi,6,1,duck,33455
+archive-taxi,7,0,duck,32609
+archive-taxi,7,1,table,15241
+archive-taxi,8,0,table,16611
+archive-taxi,8,1,duck,31415
+END 15
+BEGIN 16
+ee056dc06dad108ff20ccad169dd491c5cfc1918aee67908860ee558cce915f0  /tmp/tmp.VEwG6cFyz6/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15678
+archive-taxi,0,1,duck,37331
+archive-taxi,1,0,duck,40456
+archive-taxi,1,1,table,17732
+archive-taxi,2,0,table,15190
+archive-taxi,2,1,duck,35575
+archive-taxi,3,0,duck,34731
+archive-taxi,3,1,table,16237
+archive-taxi,4,0,table,16925
+archive-taxi,4,1,duck,34381
+archive-taxi,5,0,duck,32919
+archive-taxi,5,1,table,16044
+archive-taxi,6,0,table,15439
+archive-taxi,6,1,duck,33949
+archive-taxi,7,0,duck,37020
+archive-taxi,7,1,table,20143
+archive-taxi,8,0,table,16143
+archive-taxi,8,1,duck,44793
+END 16
+BEGIN 17
+a98edb6593a50246f7571edfc5ec2802402f43b7ea83ede9138f2180fac916fa  /tmp/tmp.zA7H3fSfKr/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15536
+archive-taxi,0,1,duck,39794
+archive-taxi,1,0,duck,32274
+archive-taxi,1,1,table,15533
+archive-taxi,2,0,table,15147
+archive-taxi,2,1,duck,30082
+archive-taxi,3,0,duck,28821
+archive-taxi,3,1,table,15262
+archive-taxi,4,0,table,14678
+archive-taxi,4,1,duck,35854
+archive-taxi,5,0,duck,30510
+archive-taxi,5,1,table,15088
+archive-taxi,6,0,table,14855
+archive-taxi,6,1,duck,29058
+archive-taxi,7,0,duck,28742
+archive-taxi,7,1,table,15030
+archive-taxi,8,0,table,15522
+archive-taxi,8,1,duck,29133
+END 17
+BEGIN 18
+e2368f5eb4a01910861f020b87433b6c37dd87ab1f15100ecafca12dd81bc317  /tmp/tmp.zVR0UaoYkR/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15151
+archive-taxi,0,1,duck,30333
+archive-taxi,1,0,duck,30629
+archive-taxi,1,1,table,15490
+archive-taxi,2,0,table,15054
+archive-taxi,2,1,duck,28699
+archive-taxi,3,0,duck,31522
+archive-taxi,3,1,table,15984
+archive-taxi,4,0,table,14821
+archive-taxi,4,1,duck,29260
+archive-taxi,5,0,duck,28295
+archive-taxi,5,1,table,15326
+archive-taxi,6,0,table,14640
+archive-taxi,6,1,duck,28207
+archive-taxi,7,0,duck,28409
+archive-taxi,7,1,table,15391
+archive-taxi,8,0,table,14783
+archive-taxi,8,1,duck,27914
+END 18
+BEGIN 19
+1509ad9dd6e93f7ba03d6a07764838e28336a5179b845129e2cbd7347fcbe3b9  /tmp/tmp.MevRO8T5MH/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15267
+archive-taxi,0,1,duck,30436
+archive-taxi,1,0,duck,28481
+archive-taxi,1,1,table,14984
+archive-taxi,2,0,table,14705
+archive-taxi,2,1,duck,30015
+archive-taxi,3,0,duck,28595
+archive-taxi,3,1,table,14758
+archive-taxi,4,0,table,15070
+archive-taxi,4,1,duck,30288
+archive-taxi,5,0,duck,27352
+archive-taxi,5,1,table,14904
+archive-taxi,6,0,table,14668
+archive-taxi,6,1,duck,28067
+archive-taxi,7,0,duck,28697
+archive-taxi,7,1,table,15093
+archive-taxi,8,0,table,14693
+archive-taxi,8,1,duck,28654
+END 19
+BEGIN 20
+ccd5daead431122c340592969116c1e3327a63b1715008615aac92e49381309f  /tmp/tmp.BGAvwYixKc/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15060
+archive-taxi,0,1,duck,28799
+archive-taxi,1,0,duck,27149
+archive-taxi,1,1,table,14913
+archive-taxi,2,0,table,14979
+archive-taxi,2,1,duck,30010
+archive-taxi,3,0,duck,29376
+archive-taxi,3,1,table,14993
+archive-taxi,4,0,table,14709
+archive-taxi,4,1,duck,28006
+archive-taxi,5,0,duck,26809
+archive-taxi,5,1,table,14431
+archive-taxi,6,0,table,14709
+archive-taxi,6,1,duck,28837
+archive-taxi,7,0,duck,27964
+archive-taxi,7,1,table,14608
+archive-taxi,8,0,table,14845
+archive-taxi,8,1,duck,28223
+END 20
+BEGIN 21
+b17ee4f6408f459909935a7a60a7ea3457458f43ca7359c6bb11c372d55484f2  /tmp/tmp.gd2SoOlqLq/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,14581
+archive-taxi,0,1,duck,29047
+archive-taxi,1,0,duck,27206
+archive-taxi,1,1,table,14756
+archive-taxi,2,0,table,15153
+archive-taxi,2,1,duck,29460
+archive-taxi,3,0,duck,27855
+archive-taxi,3,1,table,14913
+archive-taxi,4,0,table,14879
+archive-taxi,4,1,duck,28464
+archive-taxi,5,0,duck,27809
+archive-taxi,5,1,table,14734
+archive-taxi,6,0,table,14918
+archive-taxi,6,1,duck,28568
+archive-taxi,7,0,duck,27915
+archive-taxi,7,1,table,15019
+archive-taxi,8,0,table,15065
+archive-taxi,8,1,duck,28072
+END 21
+BEGIN 22
+640953957484105eba31a57e818aa680a6db4304fef8e31cd9b46dff102cf8b8  /tmp/tmp.tYwOpYGYLQ/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,14953
+archive-taxi,0,1,duck,30356
+archive-taxi,1,0,duck,28691
+archive-taxi,1,1,table,14705
+archive-taxi,2,0,table,15457
+archive-taxi,2,1,duck,28808
+archive-taxi,3,0,duck,28532
+archive-taxi,3,1,table,14680
+archive-taxi,4,0,table,14697
+archive-taxi,4,1,duck,27894
+archive-taxi,5,0,duck,27927
+archive-taxi,5,1,table,14548
+archive-taxi,6,0,table,15650
+archive-taxi,6,1,duck,28519
+archive-taxi,7,0,duck,29573
+archive-taxi,7,1,table,15346
+archive-taxi,8,0,table,15878
+archive-taxi,8,1,duck,33587
+END 22
+BEGIN 23
+8114fc878c0ffe72fdfdba21b0500f33a5206f331d1d4fb1b68211c1cafb47fd  /tmp/tmp.3hCBRVLbd2/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15837
+archive-taxi,0,1,duck,31966
+archive-taxi,1,0,duck,29808
+archive-taxi,1,1,table,14657
+archive-taxi,2,0,table,14810
+archive-taxi,2,1,duck,28752
+archive-taxi,3,0,duck,28306
+archive-taxi,3,1,table,14859
+archive-taxi,4,0,table,14647
+archive-taxi,4,1,duck,27577
+archive-taxi,5,0,duck,27940
+archive-taxi,5,1,table,137330
+archive-taxi,6,0,table,22753
+archive-taxi,6,1,duck,43120
+archive-taxi,7,0,duck,34833
+archive-taxi,7,1,table,16768
+archive-taxi,8,0,table,15902
+archive-taxi,8,1,duck,34300
+END 23
+BEGIN 24
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /tmp/tmp.TRDUiypQf6/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15147
+archive-taxi,0,1,duck,29514
+archive-taxi,1,0,duck,27856
+archive-taxi,1,1,table,14818
+archive-taxi,2,0,table,14790
+archive-taxi,2,1,duck,93430
+archive-taxi,3,0,duck,46767
+archive-taxi,3,1,table,14731
+archive-taxi,4,0,table,14637
+archive-taxi,4,1,duck,28166
+archive-taxi,5,0,duck,28166
+archive-taxi,5,1,table,15043
+archive-taxi,6,0,table,14831
+archive-taxi,6,1,duck,28229
+archive-taxi,7,0,duck,27753
+archive-taxi,7,1,table,15115
+archive-taxi,8,0,table,14696
+archive-taxi,8,1,duck,30863
+END 24
+BEGIN 25
+a3c673e34d4a410558a88cf4ccb6d67901fee192fd834ff369664682c589de2c  /tmp/tmp.ooPQ7MCPJI/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,16913
+archive-taxi,0,1,duck,39953
+archive-taxi,1,0,duck,37280
+archive-taxi,1,1,table,20333
+archive-taxi,2,0,table,19476
+archive-taxi,2,1,duck,32520
+archive-taxi,3,0,duck,34842
+archive-taxi,3,1,table,15357
+archive-taxi,4,0,table,15293
+archive-taxi,4,1,duck,32332
+archive-taxi,5,0,duck,35145
+archive-taxi,5,1,table,15429
+archive-taxi,6,0,table,17232
+archive-taxi,6,1,duck,30133
+archive-taxi,7,0,duck,29784
+archive-taxi,7,1,table,15746
+archive-taxi,8,0,table,15682
+archive-taxi,8,1,duck,34206
+END 25
+BEGIN 26
+a8669ee5b10e1e7cde9f007efb6cfeff88ef378743a923fa103f4438bf04451b  /tmp/tmp.HNKuu1QcqG/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15048
+archive-taxi,0,1,duck,29936
+archive-taxi,1,0,duck,26561
+archive-taxi,1,1,table,14250
+archive-taxi,2,0,table,14178
+archive-taxi,2,1,duck,28692
+archive-taxi,3,0,duck,28006
+archive-taxi,3,1,table,14875
+archive-taxi,4,0,table,14570
+archive-taxi,4,1,duck,28439
+archive-taxi,5,0,duck,28125
+archive-taxi,5,1,table,14908
+archive-taxi,6,0,table,14751
+archive-taxi,6,1,duck,28006
+archive-taxi,7,0,duck,27560
+archive-taxi,7,1,table,15019
+archive-taxi,8,0,table,15115
+archive-taxi,8,1,duck,28109
+END 26
+BEGIN 27
+06a3adbdf5c3f5e4180bb9306c52c060a0314ffe1a56834cff7922d5f2f722cc  /tmp/tmp.lsACGBkcWT/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,14925
+archive-taxi,0,1,duck,32304
+archive-taxi,1,0,duck,30696
+archive-taxi,1,1,table,14660
+archive-taxi,2,0,table,14079
+archive-taxi,2,1,duck,26657
+archive-taxi,3,0,duck,28664
+archive-taxi,3,1,table,14782
+archive-taxi,4,0,table,14686
+archive-taxi,4,1,duck,28382
+archive-taxi,5,0,duck,28504
+archive-taxi,5,1,table,14827
+archive-taxi,6,0,table,14671
+archive-taxi,6,1,duck,29336
+archive-taxi,7,0,duck,27560
+archive-taxi,7,1,table,15225
+archive-taxi,8,0,table,15023
+archive-taxi,8,1,duck,28419
+END 27
+BEGIN 28
+ae8654cfe24ea7c50159b62ab4d3f7ad9616b18c887aab9b9af3434e518dda07  /tmp/tmp.rh7mTjoXGm/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15386
+archive-taxi,0,1,duck,35771
+archive-taxi,1,0,duck,31298
+archive-taxi,1,1,table,15235
+archive-taxi,2,0,table,14625
+archive-taxi,2,1,duck,26581
+archive-taxi,3,0,duck,27514
+archive-taxi,3,1,table,14934
+archive-taxi,4,0,table,14686
+archive-taxi,4,1,duck,27983
+archive-taxi,5,0,duck,27816
+archive-taxi,5,1,table,14886
+archive-taxi,6,0,table,15011
+archive-taxi,6,1,duck,29006
+archive-taxi,7,0,duck,27669
+archive-taxi,7,1,table,14678
+archive-taxi,8,0,table,14680
+archive-taxi,8,1,duck,32587
+END 28
+BEGIN 29
+bcfcd696a897ab4e3f0789e3548fcaaeb117316f422c49392b78c83da94e5c0d  /tmp/tmp.T0yXjrtt8k/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15205
+archive-taxi,0,1,duck,32589
+archive-taxi,1,0,duck,31290
+archive-taxi,1,1,table,16065
+archive-taxi,2,0,table,14946
+archive-taxi,2,1,duck,28491
+archive-taxi,3,0,duck,28798
+archive-taxi,3,1,table,14872
+archive-taxi,4,0,table,15046
+archive-taxi,4,1,duck,27980
+archive-taxi,5,0,duck,28013
+archive-taxi,5,1,table,15280
+archive-taxi,6,0,table,15546
+archive-taxi,6,1,duck,27243
+archive-taxi,7,0,duck,26851
+archive-taxi,7,1,table,14600
+archive-taxi,8,0,table,14585
+archive-taxi,8,1,duck,28243
+END 29
+BEGIN 30
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /tmp/tmp.8Crq21GfCw/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15149
+archive-taxi,0,1,duck,31845
+archive-taxi,1,0,duck,39726
+archive-taxi,1,1,table,24892
+archive-taxi,2,0,table,26102
+archive-taxi,2,1,duck,40508
+archive-taxi,3,0,duck,33562
+archive-taxi,3,1,table,15521
+archive-taxi,4,0,table,15633
+archive-taxi,4,1,duck,31259
+archive-taxi,5,0,duck,30018
+archive-taxi,5,1,table,15189
+archive-taxi,6,0,table,14984
+archive-taxi,6,1,duck,30596
+archive-taxi,7,0,duck,29978
+archive-taxi,7,1,table,15350
+archive-taxi,8,0,table,15252
+archive-taxi,8,1,duck,34477
+END 30
+BEGIN 31
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /tmp/tmp.6dsvJFUAJJ/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,14885
+archive-taxi,0,1,duck,29996
+archive-taxi,1,0,duck,26495
+archive-taxi,1,1,table,14178
+archive-taxi,2,0,table,14174
+archive-taxi,2,1,duck,28195
+archive-taxi,3,0,duck,28726
+archive-taxi,3,1,table,14558
+archive-taxi,4,0,table,14619
+archive-taxi,4,1,duck,28195
+archive-taxi,5,0,duck,28422
+archive-taxi,5,1,table,14813
+archive-taxi,6,0,table,14580
+archive-taxi,6,1,duck,27975
+archive-taxi,7,0,duck,27814
+archive-taxi,7,1,table,14883
+archive-taxi,8,0,table,14564
+archive-taxi,8,1,duck,28083
+END 31
+BEGIN 32
+556195754aa468d86f7aa6f7e0da5305b120bf00b0eb280c685219f8a1261228  /tmp/tmp.ROtx8Y9CQV/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,14927
+archive-taxi,0,1,duck,37717
+archive-taxi,1,0,duck,28391
+archive-taxi,1,1,table,14934
+archive-taxi,2,0,table,14757
+archive-taxi,2,1,duck,28730
+archive-taxi,3,0,duck,29355
+archive-taxi,3,1,table,15033
+archive-taxi,4,0,table,14832
+archive-taxi,4,1,duck,27709
+archive-taxi,5,0,duck,27676
+archive-taxi,5,1,table,15188
+archive-taxi,6,0,table,14858
+archive-taxi,6,1,duck,30567
+archive-taxi,7,0,duck,26212
+archive-taxi,7,1,table,13985
+archive-taxi,8,0,table,14518
+archive-taxi,8,1,duck,27802
+END 32
+BEGIN 33
+b2aa70682b058cd9f028693e148a7658c23c69cf7c3fc1fe8eba90f7d68f807f  /tmp/tmp.z9uQpcNvBy/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,12122
+archive-taxi,0,1,duck,30312
+archive-taxi,1,0,duck,28608
+archive-taxi,1,1,table,12418
+archive-taxi,2,0,table,12477
+archive-taxi,2,1,duck,28084
+archive-taxi,3,0,duck,28166
+archive-taxi,3,1,table,12372
+archive-taxi,4,0,table,12585
+archive-taxi,4,1,duck,28369
+archive-taxi,5,0,duck,26423
+archive-taxi,5,1,table,11929
+archive-taxi,6,0,table,12744
+archive-taxi,6,1,duck,28492
+archive-taxi,7,0,duck,27683
+archive-taxi,7,1,table,12643
+archive-taxi,8,0,table,12551
+archive-taxi,8,1,duck,32643
+END 33
+BEGIN 34
+86069c4c083fe3c2690df78bb926b031047cecd81588c6138c0a7004e040b04b  /tmp/tmp.XcSWknj1CC/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,12920
+archive-taxi,0,1,duck,30536
+archive-taxi,1,0,duck,28715
+archive-taxi,1,1,table,12577
+archive-taxi,2,0,table,12638
+archive-taxi,2,1,duck,28210
+archive-taxi,3,0,duck,28008
+archive-taxi,3,1,table,12535
+archive-taxi,4,0,table,12528
+archive-taxi,4,1,duck,28808
+archive-taxi,5,0,duck,28389
+archive-taxi,5,1,table,12497
+archive-taxi,6,0,table,12465
+archive-taxi,6,1,duck,28362
+archive-taxi,7,0,duck,27799
+archive-taxi,7,1,table,12660
+archive-taxi,8,0,table,12624
+archive-taxi,8,1,duck,27116
+END 34
+BEGIN 35
+51e2ba0e50c429f759163c200540a7510b27cffd5e9b7e6eea9fe91cb0c82ddc  /tmp/tmp.LXGcq5ZGdW/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,12799
+archive-taxi,0,1,duck,29991
+archive-taxi,1,0,duck,29043
+archive-taxi,1,1,table,12631
+archive-taxi,2,0,table,12558
+archive-taxi,2,1,duck,28523
+archive-taxi,3,0,duck,29648
+archive-taxi,3,1,table,12703
+archive-taxi,4,0,table,12406
+archive-taxi,4,1,duck,27766
+archive-taxi,5,0,duck,27584
+archive-taxi,5,1,table,12770
+archive-taxi,6,0,table,12483
+archive-taxi,6,1,duck,26917
+archive-taxi,7,0,duck,27138
+archive-taxi,7,1,table,12501
+archive-taxi,8,0,table,12659
+archive-taxi,8,1,duck,28734
+END 35
+BEGIN 36
+19475811c18612f90d6f98e135d5bd32b098b06b44873e0ee84d53a6d7dc6ceb  /tmp/tmp.CJmoJlaSqU/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,12700
+archive-taxi,0,1,duck,30739
+archive-taxi,1,0,duck,27205
+archive-taxi,1,1,table,12808
+archive-taxi,2,0,table,12660
+archive-taxi,2,1,duck,28629
+archive-taxi,3,0,duck,28045
+archive-taxi,3,1,table,12714
+archive-taxi,4,0,table,12457
+archive-taxi,4,1,duck,28937
+archive-taxi,5,0,duck,28553
+archive-taxi,5,1,table,13405
+archive-taxi,6,0,table,13074
+archive-taxi,6,1,duck,28362
+archive-taxi,7,0,duck,27279
+archive-taxi,7,1,table,12830
+archive-taxi,8,0,table,12470
+archive-taxi,8,1,duck,28452
+END 36
+BEGIN 37
+2def7edf0eecbb94ca6445933c8a35b7ec2ed35cc3d456db148cb8bfcc532a14  /tmp/tmp.CjT8eVEC6S/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,13041
+archive-taxi,0,1,duck,38246
+archive-taxi,1,0,duck,30322
+archive-taxi,1,1,table,12839
+archive-taxi,2,0,table,13400
+archive-taxi,2,1,duck,29452
+archive-taxi,3,0,duck,28959
+archive-taxi,3,1,table,19711
+archive-taxi,4,0,table,13394
+archive-taxi,4,1,duck,29395
+archive-taxi,5,0,duck,29382
+archive-taxi,5,1,table,13353
+archive-taxi,6,0,table,14878
+archive-taxi,6,1,duck,30348
+archive-taxi,7,0,duck,32961
+archive-taxi,7,1,table,14441
+archive-taxi,8,0,table,13270
+archive-taxi,8,1,duck,28453
+END 37
+BEGIN 38
+3f175530d1dff5ae6103c11ee68261ce7f1947a540d429241a54289b9fe8a77a  /tmp/tmp.tQVnwuEM8g/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,11601
+archive-taxi,0,1,duck,29953
+archive-taxi,1,0,duck,29595
+archive-taxi,1,1,table,10287
+archive-taxi,2,0,table,10178
+archive-taxi,2,1,duck,56437
+archive-taxi,3,0,duck,29059
+archive-taxi,3,1,table,10544
+archive-taxi,4,0,table,10980
+archive-taxi,4,1,duck,28300
+archive-taxi,5,0,duck,28267
+archive-taxi,5,1,table,10470
+archive-taxi,6,0,table,9970
+archive-taxi,6,1,duck,29265
+archive-taxi,7,0,duck,34923
+archive-taxi,7,1,table,11166
+archive-taxi,8,0,table,10812
+archive-taxi,8,1,duck,30354
+END 38
+BEGIN 39
+84042ecdfa099ac92fc774795eedcbd9504b596ae8bd56c344efadd7b6b6f81b  /tmp/tmp.KZl09C7748/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,11750
+archive-taxi,0,1,duck,38398
+archive-taxi,1,0,duck,32480
+archive-taxi,1,1,table,11146
+archive-taxi,2,0,table,12336
+archive-taxi,2,1,duck,56481
+archive-taxi,3,0,duck,41323
+archive-taxi,3,1,table,14458
+archive-taxi,4,0,table,13829
+archive-taxi,4,1,duck,43149
+archive-taxi,5,0,duck,52675
+archive-taxi,5,1,table,16893
+archive-taxi,6,0,table,17947
+archive-taxi,6,1,duck,411691
+archive-taxi,7,0,duck,75925
+archive-taxi,7,1,table,23441
+archive-taxi,8,0,table,12982
+archive-taxi,8,1,duck,35314
+END 39
+BEGIN 40
+7796a5ed2ffd5d03a4af70b85c7b409aa51ef04af2aa4d7695255cc48bf664fb  /tmp/tmp.IdyLCLcYEu/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,11552
+archive-taxi,0,1,duck,40349
+archive-taxi,1,0,duck,31286
+archive-taxi,1,1,table,12780
+archive-taxi,2,0,table,11031
+archive-taxi,2,1,duck,36724
+archive-taxi,3,0,duck,31829
+archive-taxi,3,1,table,13451
+archive-taxi,4,0,table,11159
+archive-taxi,4,1,duck,30894
+archive-taxi,5,0,duck,34513
+archive-taxi,5,1,table,19333
+archive-taxi,6,0,table,18700
+archive-taxi,6,1,duck,42903
+archive-taxi,7,0,duck,35637
+archive-taxi,7,1,table,14533
+archive-taxi,8,0,table,15709
+archive-taxi,8,1,duck,37377
+END 40
+BEGIN 41
+c1d6d164511f0ebef7303c37c80fe262f92ace1e89ae7f11da61a4a359cdd5bd  /tmp/tmp.KxXqjY0qR0/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,11574
+archive-taxi,0,1,duck,31837
+archive-taxi,1,0,duck,31190
+archive-taxi,1,1,table,11617
+archive-taxi,2,0,table,11311
+archive-taxi,2,1,duck,31791
+archive-taxi,3,0,duck,30400
+archive-taxi,3,1,table,13921
+archive-taxi,4,0,table,11448
+archive-taxi,4,1,duck,30573
+archive-taxi,5,0,duck,30116
+archive-taxi,5,1,table,13043
+archive-taxi,6,0,table,12072
+archive-taxi,6,1,duck,32016
+archive-taxi,7,0,duck,30789
+archive-taxi,7,1,table,15713
+archive-taxi,8,0,table,14186
+archive-taxi,8,1,duck,38726
+END 41
+BEGIN 42
+a8e144622f39e4e98868dc302db2a717d16d55895c44d2b7072395c6eef88216  /tmp/tmp.mpIo7n06mX/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,11133
+archive-taxi,0,1,duck,32013
+archive-taxi,1,0,duck,31422
+archive-taxi,1,1,table,11265
+archive-taxi,2,0,table,10972
+archive-taxi,2,1,duck,31264
+archive-taxi,3,0,duck,29520
+archive-taxi,3,1,table,10923
+archive-taxi,4,0,table,11633
+archive-taxi,4,1,duck,30255
+archive-taxi,5,0,duck,30050
+archive-taxi,5,1,table,11702
+archive-taxi,6,0,table,10824
+archive-taxi,6,1,duck,37091
+archive-taxi,7,0,duck,41952
+archive-taxi,7,1,table,17400
+archive-taxi,8,0,table,18196
+archive-taxi,8,1,duck,45562
+END 42
+BEGIN 43
+6648aae587a13434d3431e6402e12c04b16173b947ab35f6ceabcac4f1a4e580  /tmp/tmp.vct1kJlS5B/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,11465
+archive-taxi,0,1,duck,33031
+archive-taxi,1,0,duck,31375
+archive-taxi,1,1,table,11636
+archive-taxi,2,0,table,11515
+archive-taxi,2,1,duck,30117
+archive-taxi,3,0,duck,30340
+archive-taxi,3,1,table,11298
+archive-taxi,4,0,table,11880
+archive-taxi,4,1,duck,30049
+archive-taxi,5,0,duck,30929
+archive-taxi,5,1,table,10754
+archive-taxi,6,0,table,10642
+archive-taxi,6,1,duck,38879
+archive-taxi,7,0,duck,92293
+archive-taxi,7,1,table,35801
+archive-taxi,8,0,table,18314
+archive-taxi,8,1,duck,47069
+END 43
+BEGIN 44
+8021a3a2de4495ff20f6353e9f43529b0c9288f6dcb43385913911e813c2b77e  /tmp/tmp.QHaqBeXWN7/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,10344
+archive-taxi,0,1,duck,30535
+archive-taxi,1,0,duck,31230
+archive-taxi,1,1,table,11078
+archive-taxi,2,0,table,10935
+archive-taxi,2,1,duck,31688
+archive-taxi,3,0,duck,29996
+archive-taxi,3,1,table,12543
+archive-taxi,4,0,table,11667
+archive-taxi,4,1,duck,30039
+archive-taxi,5,0,duck,34678
+archive-taxi,5,1,table,11506
+archive-taxi,6,0,table,11787
+archive-taxi,6,1,duck,31550
+archive-taxi,7,0,duck,30637
+archive-taxi,7,1,table,11862
+archive-taxi,8,0,table,11037
+archive-taxi,8,1,duck,31139
+END 44
+BEGIN 45
+3a85b37e9980a22f06ab402badeafd8881b916726aa22beef6b1dc315c8dd35c  /tmp/tmp.R5RxSgNQxI/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+archive-taxi 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  -
+archive-taxi,0,0,table,15329
+archive-taxi,0,1,duck,33972
+archive-taxi,1,0,duck,31282
+archive-taxi,1,1,table,16022
+archive-taxi,2,0,table,13629
+archive-taxi,2,1,duck,30143
+archive-taxi,3,0,duck,32717
+archive-taxi,3,1,table,18906
+archive-taxi,4,0,table,12445
+archive-taxi,4,1,duck,38906
+archive-taxi,5,0,duck,32991
+archive-taxi,5,1,table,12837
+archive-taxi,6,0,table,11527
+archive-taxi,6,1,duck,36385
+archive-taxi,7,0,duck,33447
+archive-taxi,7,1,table,12461
+archive-taxi,8,0,table,11699
+archive-taxi,8,1,duck,33052
+END 45

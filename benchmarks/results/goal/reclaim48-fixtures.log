@@ -1,0 +1,4 @@
+1e3c1e0771726ca1fc41d1e3c770bdff9cd6c3dbe59b34663c063ac2a7316e18  /bench/runtime-bin/channel-free
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-free 4333 consecutive matches and 1102 clean failures after a valid request
+channel-free mutations 342 rejected, 270 checked between two control answers

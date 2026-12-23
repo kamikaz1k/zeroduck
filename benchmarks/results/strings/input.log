@@ -1,0 +1,2 @@
+.build/real/string-none.parquet 1000000 238982220
+.build/real/string-snappy.parquet 1000000 50443933

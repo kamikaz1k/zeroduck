@@ -1,0 +1,8 @@
+ed6ac6f2af47c231f0b7ae63a6dce174fda00a1864eb5a11b71134ea549b25b3  /bench/runtime-bin/append-fall
+317 complete matches and 301 expected rejections
+1db1021b1f8c6ee1a75282bd57bba567000e6b6acaf8115a54d9e3c02fc0128d  /bench/runtime-bin/append-stream
+317 complete matches and 301 expected rejections
+d2e027747fa4b95eb9581c06d1ad3f58967ec054bbd5afe0020acaf4d96c23ec  /bench/runtime-bin/append-ahead
+317 complete matches and 301 expected rejections
+7bb709ac25f1ebb642f3e7e795e28aa035018a456c2589cbebc2c402b474733f  /bench/runtime-bin/append-small
+317 complete matches and 301 expected rejections

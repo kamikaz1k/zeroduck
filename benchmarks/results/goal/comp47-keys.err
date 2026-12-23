@@ -1,0 +1,16 @@
+eb149235aaeb6b587e927786395451fa45e700769dac88a2cef69a2c43b50406  ./pair-check.R8faF7ZN/composite-fast
+0749d0febac84435bd707faadd1a6b63d1079e2fb807948a69ab24f7ef36c632  ./pair-check.R8faF7ZN/composite-look
+88d5a25749b50b0d9f01f4cc9a274f7b5e7bb1400ccb318cdfe1c2498de092bc  ./pair-check.R8faF7ZN/composite-offsets
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q11 8 composite-fast +#d
+Q11 8 composite-fast ^#d
+Q11 8 composite-offsets +#d
+Q11 8 composite-offsets ^#d
+Q11 8 composite-look +#d
+Q11 8 composite-look ^#d
+Q14 8 composite-fast +#d
+Q14 8 composite-fast ^#d
+Q14 8 composite-offsets +#d
+Q14 8 composite-offsets ^#d
+Q14 8 composite-look +#d
+Q14 8 composite-look ^#d

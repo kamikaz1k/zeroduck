@@ -1,0 +1,11 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+b20abed9efd5f747cac6a1a205cdaa1a99bd9ec07400334d248b6902af6de751  /tmp/tmp.8bVotCrU7F/log-reject
+e729167bd1a3b4f7200a02ec8169c4f5e85544c2a9b18ea015a13a36c39bbcb5  /tmp/tmp.8bVotCrU7F/log-tight
+report-Q9-8 + matched, inconsistent base rejected badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 ^ matched, inconsistent base rejected badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q11-8 + matched, inconsistent base rejected 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 ^ matched, inconsistent base rejected 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q14-8 + matched, inconsistent base rejected dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 ^ matched, inconsistent base rejected dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+pairs-shuffled + matched, inconsistent base rejected 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ matched, inconsistent base rejected 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -

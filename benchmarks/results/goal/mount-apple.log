@@ -1,0 +1,12 @@
+7796a5ed2ffd5d03a4af70b85c7b409aa51ef04af2aa4d7695255cc48bf664fb  /tmp/tmp.mOSumxRXPw/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+6abd19708461972b99c4f4ce3f8db46c79500739be544b8d4dbc9d598a00e706  /tmp/tmp.mOSumxRXPw/file-default
+724cd8fcaa8471c0182c12e3f02cd02d63fe85bf196f8547dd9128e9b86252ba  /tmp/tmp.mOSumxRXPw/file-will
+2c099c5d11b8452ca3a94011f862ee74262f5661c24cab49d50de5c9f1c3caf1  /tmp/tmp.mOSumxRXPw/file-pread
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+usage,case,round,position,engine,us,cpu_us,throttled_us,read_bytes,major,duck_rss,anon,file
+adcount 9190da67bc775a4208b184a878270357d4730480bf1655d46235f5b456b9ab25  -
+usage,adcount,0,0,table,26210,59473,0,0,481,40026112,11862016,418095104
+usage,adcount,0,1,duck,130962,442708,0,0,0,99094528,69160960,413622272
+usage,adcount,0,2,file-default,320008,92648,0,0,493,99094528,69160960,467582976
+usage,adcount,0,3,file-will,30655,52087,0,0,423,99094528,69160960,459251712

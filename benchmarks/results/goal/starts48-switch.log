@@ -1,0 +1,22 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+f16d5b1e1225117b73afaee153f18049f9447c6c6ef24b491233f39b0460a237  ./growth-verify.ROBiVljg/ahead-next
+32b980b7a396f819dd9904059830a962736dec5e9d86dc662bb5fed4d299050f  ./growth-verify.ROBiVljg/ahead-two
+5df1b2c02f3600031a0f727fd1f8c862535edf701fcf5746f0c6fd51519ab9c0  ./growth-verify.ROBiVljg/grow-early
+dabeefb95ce9414591be36d2dd1edb9b551521b9fe5fee887fac1497323eb512  ./growth-verify.ROBiVljg/start-one
+2f9b3b5b225cf7baf4fde80527099eb25bdc2b63dd8d82a2dce530735d135b17  ./growth-verify.ROBiVljg/start-two
+3145738 keys 6d57c719d4ffede88712ce9c1ce9a092fe62c2b0edaa0eb11dc9c1afc7977deb  -
+ early switch detected only on the larger input
+ start-one matched every group and the distinct count
+ start-two matched every group and the distinct count
+ ahead-next matched every group and the distinct count
+ ahead-two matched every group and the distinct count
++ early switch detected only on the larger input
++ start-one matched every group and the distinct count
++ start-two matched every group and the distinct count
++ ahead-next matched every group and the distinct count
++ ahead-two matched every group and the distinct count
+^ early switch detected only on the larger input
+^ start-one matched every group and the distinct count
+^ start-two matched every group and the distinct count
+^ ahead-next matched every group and the distinct count
+^ ahead-two matched every group and the distinct count

@@ -1,0 +1,6 @@
+/host/hits/0.parquet UNKNOWN (0x6a656a63) 6a656a63
+/tmp/parquet/taxi/01.parquet ext2/ext3 ef53
+/tmp/parquet/taxi/02.parquet ext2/ext3 ef53
+Filesystem       1B-blocks        Used   Available Use% Mounted on
+/dev/vda1      62671097856 45463994368 13990387712  77% /tmp
+522 261 0:45 <project>/.build/real/hits /host/hits ro,nosuid,nodev,relatime - fakeowner /run/host_mark/Users rw,fakeowner

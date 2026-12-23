@@ -1,0 +1,9 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/runtime-bin/duckdb
+c36c734221ad5c113460e00b603e04bfe058594c0a0c4d5e1566f5f6557c7046  /bench/runtime-bin/follow-trap
+Detector entered at or above 129 compressed and 128 expanded bytes under both schedules
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /bench/runtime-bin/v47
+/bench/runtime-bin/v47 verified all 65,536 adjacent tag combinations and 9 boundary cases, rejected 180 damaged pages in each schedule
+3a38c165f28a70ba35cac04994933aa8b2333931f038097aa2f1f647296dae02  /bench/runtime-bin/follow-index
+/bench/runtime-bin/follow-index verified all 65,536 adjacent tag combinations and 9 boundary cases, rejected 180 damaged pages in each schedule
+a985ba544aa1883d89ec081c9bd70ce924f2d488846d27da8d468ad520baf3d6  /bench/runtime-bin/follow-word
+/bench/runtime-bin/follow-word verified all 65,536 adjacent tag combinations and 9 boundary cases, rejected 180 damaged pages in each schedule

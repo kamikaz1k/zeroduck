@@ -1,0 +1,6 @@
+168 passed, 0 failed
+3372 z in 0,77,-55 % @ exit=2 got=
+3380 z in 0,77,-55 % +@ exit=2 got=
+3388 z in 0,77,-55 % ^@ exit=2 got=
+3392 k ge -1&lt20 % +@ exit=2 got=
+3401 table checks passed, 4 failed

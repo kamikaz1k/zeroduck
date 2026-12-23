@@ -1,0 +1,55 @@
+v2.0.1 (Cyanoptera) 8d78114e90
+0bb9c961448a32db24a4653318f7447212208df98343ce70e17f2b3130ffd5fb  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+original fhv/01.parquet exit=0
+original fhv/02.parquet exit=0
+original fhv/03.parquet exit=0
+original fhv/04.parquet exit=0
+original fhv/05.parquet exit=0
+original fhv/06.parquet exit=0
+original fhv/07.parquet exit=0
+original fhv/08.parquet exit=0
+original fhv/09.parquet exit=0
+original fhv/10.parquet exit=0
+original fhv/11.parquet exit=0
+original fhv/12.parquet exit=0
+original yellow/01.parquet exit=2
+original yellow/02.parquet exit=2
+original yellow/03.parquet exit=2
+original yellow/04.parquet exit=2
+original yellow/05.parquet exit=2
+original yellow/06.parquet exit=2
+original yellow/07.parquet exit=2
+original yellow/08.parquet exit=2
+original yellow/09.parquet exit=2
+original yellow/10.parquet exit=2
+original yellow/11.parquet exit=2
+original yellow/12.parquet exit=2
+original hits/0.parquet exit=2
+original hits/1.parquet exit=2
+original hits/2.parquet exit=2
+original hits/3.parquet exit=2
+original hits/4.parquet exit=2
+original hits/5.parquet exit=2
+original hits/6.parquet exit=2
+original hits/7.parquet exit=2
+query fhv_scan SELECT count(*),sum(DOlocationID),count(DOlocationID) FROM 'fhv/*.parquet' WHERE PUlocationID<100
+result fhv_scan 1 1334637,160758250,1293693 27b5e21eb4cf2af002143882af6544f9a084befca65ffe508170ccc93b512591  /tmp/ref
+query yellow_scan SELECT count(*),sum(cents),count(cents) FROM 'yellow_narrow/*.parquet' WHERE PULocationID<100
+result yellow_scan 1 6805040,12578090197,6805040 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  /tmp/ref
+query hits_scan SELECT count(*),sum(width_px),count(width_px) FROM 'hits_narrow/*.parquet' WHERE RegionID<100
+result hits_scan 1 3777535,5722387745,3777535 d8db470ca0aaa850fa59a74172fdd6a6a40f851f0008854232408a9d1d6c1dc2  /tmp/ref
+query fhv_group SELECT PUlocationID,count(*),sum(DOlocationID),count(DOlocationID),min(DOlocationID),max(DOlocationID),sum(DOlocationID)::varchar||'/'||count(DOlocationID)::varchar FROM 'fhv/*.parquet' WHERE PUlocationID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+result fhv_group 99 1,9775,1651756,9765,1,265,1651756/9765 2ada11f5f7b005787d02c263201b7eca30a2c19b99ebb4095cf235ea4fa4e7b2  /tmp/ref
+query yellow_group SELECT PULocationID,count(*),sum(cents),count(cents),min(cents),max(cents),sum(cents)::varchar||'/'||count(cents)::varchar FROM 'yellow_narrow/*.parquet' WHERE PULocationID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+result yellow_group 99 1,5940,48579661,5940,-48880,48880,48579661/5940 9e1977c501254dbbfcfb461ed3ce0bba0de04bf9b8b6c46e299488b764b0ed59  /tmp/ref
+query hits_group SELECT RegionID,count(*),sum(width_px),count(width_px),min(width_px),max(width_px),sum(width_px)::varchar||'/'||count(width_px)::varchar FROM 'hits_narrow/*.parquet' WHERE RegionID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+result hits_group 78 1,99468,155159066,99468,0,3607,155159066/99468 575fc07b436f921eb1b4626e564fd377b93c25781942fe17b58d372e09bd8e8e  /tmp/ref
+query fhv_time SELECT count(*),sum(DOlocationID),count(DOlocationID) FROM 'fhv/*.parquet' WHERE pickup_datetime>=TIMESTAMP '2024-07-01'
+result fhv_time 1 9511098,1061395662,7750565 8e1b6ddb4a22ea8972fc5c371324c5661b733434714a9cf22175c72cf28df296  /tmp/ref
+query fhv_null SELECT count(*),sum(DOlocationID),count(DOlocationID) FROM 'fhv/*.parquet' WHERE PUlocationID IS NULL
+result fhv_null 1 14015589,1527606263,11237576 7410ae86673753db58e1318770f491111f2b58a2839474fa777c41578737c86a  /tmp/ref
+query yellow_one SELECT count(*),sum(cents),count(cents) FROM 'yellow_one.parquet' WHERE PULocationID<100
+result yellow_one 1 6805040,12578090197,6805040 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4  /tmp/ref
+query hits_one SELECT count(*),sum(width_px),count(width_px) FROM 'hits_one.parquet' WHERE RegionID<100
+result hits_one 1 3777535,5722387745,3777535 d8db470ca0aaa850fa59a74172fdd6a6a40f851f0008854232408a9d1d6c1dc2  /tmp/ref

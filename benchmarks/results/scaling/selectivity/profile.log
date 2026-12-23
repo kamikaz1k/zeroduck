@@ -1,0 +1,45 @@
+Writing results to .build/profile-run.j5tFRi
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table-v10.hex",
+  "out": ".build/control-v10",
+  "bytes": 18484,
+  "gaps": 0,
+  "sha256": "sha256:e74c505d29bc1bbcbbfa5889acc5aa45f15d96348d768a697c8bed6b51042e18",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler-v10.hex",
+  "out": ".build/profile-v10",
+  "bytes": 18604,
+  "gaps": 0,
+  "sha256": "sha256:301035694a8d911d8064b315eb1aec26060b74daadc4cc332350f5b48d3c9a2c",
+  "executable": true
+}
+sparse 1749 {'rows': 53.2, 'dictionary': 20.2, 'Huffman': 15.4, 'other Zstd': 7.5, 'other': 3.4, 'levels': 0.2} [(1929, 217), (1933, 120), (1988, 108), (4153, 98), (2061, 88), (2088, 73)]
+dense 725 {'rows': 48.7, 'Huffman': 24.8, 'levels': 8.0, 'other': 7.6, 'dictionary': 5.9, 'other Zstd': 5.0} [(2088, 57), (4153, 54), (2061, 37), (2066, 34), (4146, 25), (3530, 23)]
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table-v12.hex",
+  "out": ".build/control-v12",
+  "bytes": 18820,
+  "gaps": 0,
+  "sha256": "sha256:e86b7702b4f9ee2b82417c47d181352b211129a146d1b2010ac19965c2bfa535",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler-v12.hex",
+  "out": ".build/profile-v12",
+  "bytes": 18940,
+  "gaps": 0,
+  "sha256": "sha256:fc6dc30e5b84bbce31574c98e29bc6e71b70e7d1bdbcb07b1de42ea30667f697",
+  "executable": true
+}
+sparse 1705 {'rows': 56.0, 'dictionary': 20.4, 'Huffman': 14.0, 'other Zstd': 6.9, 'other': 2.7, 'levels': 0.1} [(1984, 207), (1915, 143), (1988, 141), (1933, 136), (4153, 93), (2088, 63)]
+dense 493 {'rows': 50.7, 'Huffman': 23.7, 'levels': 9.5, 'dictionary': 6.9, 'other': 4.7, 'other Zstd': 4.5} [(4153, 49), (2088, 35), (2066, 28), (2061, 26), (1933, 22), (4146, 17)]

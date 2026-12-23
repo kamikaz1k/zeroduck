@@ -1,0 +1,35 @@
+channel-hard       referer              0   9 bytes 291813 . 
+channel-hard       prefix               0   7 bytes 1796 . 
+channel-hard       serial-parallel      0  18 bytes 291813 . 291813 . 
+channel-hard       twice                0  18 bytes 291813 . 291813 . 
+channel-hard       mixed                0  46 bytes 857328 . 857328 . 1306400 . 291813 . 291813 . 
+channel-reset      referer              2   0 bytes 
+channel-reset      prefix               2   0 bytes 
+channel-reset      serial-parallel      2   9 bytes 291813 . 
+channel-reset      twice                2   0 bytes 
+channel-reset      mixed                2  37 bytes 857328 . 857328 . 1306400 . 291813 . 
+channel-brief      referer              2   0 bytes 
+channel-brief      prefix               2   0 bytes 
+channel-brief      serial-parallel      2   9 bytes 291813 . 
+channel-brief      twice                2   0 bytes 
+channel-brief      mixed                2  37 bytes 857328 . 857328 . 1306400 . 291813 . 
+channel-pool       referer              2   0 bytes 
+channel-pool       prefix               2   0 bytes 
+channel-pool       serial-parallel      2   9 bytes 291813 . 
+channel-pool       twice                2   0 bytes 
+channel-pool       mixed                2  37 bytes 857328 . 857328 . 1306400 . 291813 . 
+channel-limited    referer              2   0 bytes 
+channel-limited    prefix               2   0 bytes 
+channel-limited    serial-parallel      2   9 bytes 291813 . 
+channel-limited    twice                2   0 bytes 
+channel-limited    mixed                2  37 bytes 857328 . 857328 . 1306400 . 291813 . 
+channel-nomap      referer              0   9 bytes 291813 . 
+channel-nomap      prefix               0   7 bytes 1796 . 
+channel-nomap      serial-parallel      0  18 bytes 291813 . 291813 . 
+channel-nomap      twice                0  18 bytes 291813 . 291813 . 
+channel-nomap      mixed                0  46 bytes 857328 . 857328 . 1306400 . 291813 . 291813 . 
+channel-partial    referer              0   9 bytes 291813 . 
+channel-partial    prefix               0   7 bytes 1796 . 
+channel-partial    serial-parallel      0  18 bytes 291813 . 291813 . 
+channel-partial    twice                0  18 bytes 291813 . 291813 . 
+channel-partial    mixed                0  46 bytes 857328 . 857328 . 1306400 . 291813 . 291813 . 

@@ -1,0 +1,179 @@
+Results in .build/join-run.Yud2Ze
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table-v14.hex",
+  "out": ".build/control-v14",
+  "bytes": 19120,
+  "gaps": 0,
+  "sha256": "sha256:a18f2c7df0e5b82e0a7f8890c44cca201b0e8cd0ca8fd8f7946034dded457776",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/join.hex",
+  "out": ".build/join",
+  "bytes": 19640,
+  "gaps": 0,
+  "sha256": "sha256:3db6dfb9d5ff23315b482e2ba5a386b62b5562ca1519d4c03b8a3685d43bccb1",
+  "executable": true
+}
+.build/join: 9 disjoint regions in 262144 bytes, balanced save/restore
+Join v14 reuse, frame separation, hash bounds and count guards verified
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/join-by.hex",
+  "out": ".build/join-by",
+  "bytes": 20184,
+  "gaps": 0,
+  "sha256": "sha256:f169f6bc6a644b6fca27d25f2f57ee7a1cf91d3709820986d321a6d88945c1bc",
+  "executable": true
+}
+.build/join-by: 9 disjoint regions in 262144 bytes, balanced save/restore
+Grouped join frame, scratch capacity, hash masks and checked merge verified
+210 join cases, DuckDB 2.0.1
+186 grouped join cases
+210 cases, 0 unexpected
+Empty dimension key and empty measure rejected
+186 grouped cases, 0 unexpected
+tests/probe_data.py:11: UserWarning: Arrow output on a DB-API result makes an extra copy of the rows, use con.sql(query).to_arrow_table() instead.
+  FROM read_parquet(?)""",[str(root/(source+'.parquet'))]).to_arrow_table()
+{
+  "ok": true,
+  "code": "packed",
+  "file": "experiments/reduced.hex",
+  "out": ".build/reduced",
+  "bytes": 19640,
+  "gaps": 0,
+  "sha256": "sha256:12aa3bf8756f353bf7aa19c42dda21a8e3890a3cfb8b553ac6ff8b93a0b4e75e",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "experiments/reduced-by.hex",
+  "out": ".build/reduced-by",
+  "bytes": 20184,
+  "gaps": 0,
+  "sha256": "sha256:5b19c8abfdb958263302e7cbceeb6b6ff45a315a8fad6ecbe0a2a6aa7803c376",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/build-reduced.hex",
+  "out": ".build/build-reduced-scalar",
+  "bytes": 19640,
+  "gaps": 0,
+  "sha256": "sha256:88f3fd50249afc1cf9e5339fe6bc0452cce7276de023bed8f4c93403d63521fd",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/build-reduced-by.hex",
+  "out": ".build/build-reduced-grouped",
+  "bytes": 20184,
+  "gaps": 0,
+  "sha256": "sha256:b5fab6c6d773800472c0bce4c46753095c22f9babca009aa1f1b0ac5112abce7",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/build-join.hex",
+  "out": ".build/build-join-scalar",
+  "bytes": 19640,
+  "gaps": 0,
+  "sha256": "sha256:00a3b343d652f90b66f5aa57352b14f7b391105eae9a9986dbb3caf0e06792d2",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/build-join-by.hex",
+  "out": ".build/build-join-grouped",
+  "bytes": 20184,
+  "gaps": 0,
+  "sha256": "sha256:f6c6f180aef40c7ca4a7b5d22a0d74dd142bae42a04e40519968036d55aced0c",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler-worker-before.hex",
+  "out": ".build/worker",
+  "bytes": 19760,
+  "gaps": 0,
+  "sha256": "sha256:51f992b5b480bc7b00d42a192ac567bbcec22ac6df20045dadafebd6ef263736",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler-worker.hex",
+  "out": ".build/worker-after",
+  "bytes": 19760,
+  "gaps": 0,
+  "sha256": "sha256:35202d207321fce17f1438164d2621fa8f89241db2d5de21888056c2687fa1ab",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler-join.hex",
+  "out": ".build/profile-join",
+  "bytes": 19760,
+  "gaps": 0,
+  "sha256": "sha256:004edefe5710fb688d2c015cfadc1403d10c36ba64a2d01fdf59c67e07a3889a",
+  "executable": true
+}
+Build stops, parent and child samplers match corresponding packed readers
+| Workload | Original ms | New ms | DuckDB ms | Original / new | DuckDB / new | Wins vs original |
+|---|---:|---:|---:|---:|---:|---:|
+| global-random-256 | 19.20 | 20.72 | 40.00 | 0.93× | 1.89× | 3/7 |
+| global-random-32768 | 41.17 | 32.14 | 50.00 | 1.41× | 1.52× | 6/7 |
+| global-random-131072 | 58.64 | 35.13 | 40.00 | 1.67× | 1.06× | 7/7 |
+| global-ordered-131072 | 46.99 | 30.42 | 35.00 | 1.57× | 1.18× | 7/7 |
+| global-hot-131072 | 45.69 | 26.60 | 44.00 | 1.69× | 1.52× | 7/7 |
+| global-miss-131072 | 61.35 | 38.80 | 40.00 | 1.72× | 1.12× | 7/7 |
+| grouped-random-256 | 20.73 | 20.05 | 44.00 | 1.00× | 2.21× | 4/7 |
+| grouped-random-32768 | 35.44 | 28.32 | 51.00 | 1.27× | 1.80× | 7/7 |
+| grouped-random-131072 | 53.49 | 35.18 | 54.00 | 1.49× | 1.54× | 7/7 |
+| grouped-ordered-131072 | 51.84 | 33.31 | 55.00 | 1.56× | 1.73× | 7/7 |
+| grouped-hot-131072 | 45.40 | 29.21 | 54.00 | 1.55× | 1.85× | 7/7 |
+| grouped-miss-131072 | 54.10 | 34.76 | 43.00 | 1.56× | 1.24× | 7/7 |
+| Workload | Original ms | New ms | DuckDB ms | Original / new | DuckDB / new | Wins vs original |
+|---|---:|---:|---:|---:|---:|---:|
+| global-sparse | 71.09 | 45.44 | 54.00 | 1.48× | 1.21× | 7/7 |
+| grouped-sparse | 64.33 | 46.45 | 63.00 | 1.38× | 1.35× | 7/7 |
+| Workload | Original ms | New ms | DuckDB ms | Original / new | DuckDB / new | Wins vs original |
+|---|---:|---:|---:|---:|---:|---:|
+| global-serial | 82.91 | 61.07 | 126.30 | 1.36× | 2.11× | 6/7 |
+| global-selective | 29.41 | 22.95 | 36.37 | 1.31× | 1.20× | 6/7 |
+| global-dynamic | 63.80 | 41.47 | 40.78 | 1.56× | 0.97× | 7/7 |
+| grouped-serial | 91.15 | 63.18 | 224.65 | 1.46× | 3.49× | 7/7 |
+| grouped-selective | 29.96 | 26.45 | 31.36 | 1.12× | 1.20× | 6/7 |
+| grouped-dynamic | 66.32 | 46.11 | 53.85 | 1.51× | 1.17× | 6/7 |
+| duplicate | 60.42 | 39.19 | 81.65 | 1.52× | 2.05× | 7/7 |
+| wide | 67.07 | 50.09 | 72.69 | 1.36× | 1.45× | 7/7 |
+| unique | 166.75 | 139.59 | 193.07 | 1.18× | 1.47× | 7/7 |
+| Build | Keys | Previous ms | New ms | Paired speedup |
+|---|---:|---:|---:|---:|
+| scalar | 256 | 1.04 | 1.01 | 1.01× |
+| scalar | 32768 | 5.13 | 2.25 | 2.28× |
+| scalar | 131072 | 9.06 | 3.49 | 2.64× |
+| grouped | 256 | 1.01 | 1.02 | 0.98× |
+| grouped | 32768 | 4.57 | 2.11 | 2.15× |
+| grouped | 131072 | 9.39 | 4.37 | 2.13× |
+
+| Worker workload | Samples before / after | First write | Measure loop | Prefault region after |
+|---|---:|---:|---:|---:|
+| random256 | 297 / 271 | 1 / 1 | 113 / 99 | 0 |
+| random32768 | 1105 / 928 | 250 / 0 | 367 / 418 | 14 |
+| random131072 | 2191 / 1215 | 605 / 0 | 532 / 448 | 13 |
+| ordered131072 | 1720 / 1121 | 500 / 0 | 506 / 481 | 14 |
+| hot131072 | 1409 / 636 | 513 / 0 | 322 / 238 | 19 |
+| miss131072 | 2169 / 1171 | 558 / 0 | 380 / 355 | 11 |

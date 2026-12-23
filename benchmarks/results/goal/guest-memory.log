@@ -1,0 +1,9 @@
+Linux zerolang-parquet 6.18.15 #1 SMP Tue Mar 17 01:36:53 UTC 2026 aarch64 GNU/Linux
+4096
+/sys/block/vda/queue/read_ahead_kb 8192
+/sys/block/vdb/queue/read_ahead_kb 8192
+/sys/block/vdc/queue/read_ahead_kb 8192
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdc         40G   20G   20G  51% /store
+/dev/vdb        504G  2.3G  502G   1% /
+Features	: fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 asimddp sha512 asimdfhm dit uscat ilrcpc flagm sb dcpodp flagm2 frint

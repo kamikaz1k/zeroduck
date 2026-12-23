@@ -1,0 +1,26 @@
+alternating-0.parquet: OK
+alternating-1.parquet: OK
+alternating-2.parquet: OK
+alternating-3.parquet: OK
+alternating-4.parquet: OK
+alternating-5.parquet: OK
+alternating-6.parquet: OK
+alternating-7.parquet: OK
+labels-0.parquet: OK
+labels-1.parquet: OK
+labels-2.parquet: OK
+labels-3.parquet: OK
+labels-4.parquet: OK
+labels-5.parquet: OK
+labels-6.parquet: OK
+labels-7.parquet: OK
+short-0.parquet: OK
+short-1.parquet: OK
+short-2.parquet: OK
+short-3.parquet: OK
+short-4.parquet: OK
+short-5.parquet: OK
+short-6.parquet: OK
+short-7.parquet: OK
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdb        504G  2.6G  502G   1% /

@@ -1,0 +1,14 @@
+e2368f5eb4a01910861f020b87433b6c37dd87ab1f15100ecafca12dd81bc317  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+721586fe7d082bb637587e8cf853c1e3fc0a7b11ddfbc53dec4dc8cb28b12139  /bench/words
+v2.0.1 (Cyanoptera) 8d78114e90
+model-8m +#10 SELECT '0x'||hex(MobilePhoneModel),c FROM (SELECT MobilePhoneModel,count(*) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE MobilePhoneModel<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+e303366c3f68712bfb1257f23ee5504d930261c1a21608a18ed50eb9c97f2630  /tmp/ref
+phrase-1m-1 #10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(*) c FROM read_parquet(['hits/0.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+bedd72165f9d34d0bd3dd2f98b26f818d9e96cbcd7f3cd2bd7b71a1696519b69  /tmp/ref
+phrase-1m-8 +#10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(*) c FROM read_parquet(['hits/0.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+bedd72165f9d34d0bd3dd2f98b26f818d9e96cbcd7f3cd2bd7b71a1696519b69  /tmp/ref
+phrase-8m-8 +#10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(*) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  /tmp/ref
+phrase-8m-1 #10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(*) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  /tmp/ref

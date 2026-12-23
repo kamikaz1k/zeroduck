@@ -1,0 +1,5 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T09:10:46+00:00,mixedpilot47-b,start,0.00,10,10.53,15.88,21.02
+2026-12-23T09:10:51+00:00,mixedpilot47-b,active,5.01,10,10.17,15.71,20.93
+2026-12-23T09:10:56+00:00,mixedpilot47-b,active,10.02,10,10.72,15.73,20.91
+2026-12-23T09:10:57+00:00,mixedpilot47-b,finish,11.81,10,10.98,15.70,20.87

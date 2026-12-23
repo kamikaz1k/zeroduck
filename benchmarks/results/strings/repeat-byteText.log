@@ -1,0 +1,20 @@
+6668f6407725f7dab33d2514a3cc9405c6392db5a65277255af6ba30ec5c3514  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+a18f2c7df0e5b82e0a7f8890c44cca201b0e8cd0ca8fd8f7946034dded457776  /bench/control-v14
+ce13f993b115d8ccb549e92a581bd45b585678b3f6113078a38636ededdee5da  /bench/string-scalar
+fa134fe101e68324e0de851146fda69624f5cbb707d387141d1c2a88a219a16d  hits/0.parquet
+04f5af123af25d9a6e65584b8fd166fb9b651da11c777ed51379a79bcd52bee3  hits/1.parquet
+089abaab27e608d1c201cdad0ef7b9e1cb8e84e662745d3e3a4372a7780d0ae0  hits/2.parquet
+c28da906c92ee840400c52e29da1d50a9fd622911c8515b9ae30823bc72f2200  hits/3.parquet
+42d8d0190a98a7b63a89461d13eec0d7cded44c34969d65c73bdb3fc3a5fc7ac  hits/4.parquet
+0e00d3cdf0a0f6ccb5cbc78a2b241bf226725eb9a971bf82cda20d1d6e676e2f  hits/5.parquet
+c96da6182478ec20035f14d67f51f4891fb6a3eb6913d5d465053aa2bf266226  hits/6.parquet
+174d3dc0374ec5b369b7346a0096b6dc6a41502d6704212463962af8e9458b46  hits/7.parquet
+URL-empty +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE URL='';
+c08c826664803289148a86100196ef28720e0e1ba33a3998fe5d80c3bb78c7df  /tmp/ref
+prefix +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE starts_with(URL,'http://');
+cb5005c2f09add29e760cf87994ecf7ad2297b912dffe117898739756256aa8d  /tmp/ref
+membership +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE MobilePhoneModel IN ('iPad','iPhone');
+bf689028d9451a25e155953bed6b2479d0a703f2970df764f540237438ca0a63  /tmp/ref
+substring +@ SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE contains(URL,'news');
+bf9a977425f0aaafdcc07054ed76db82c9fb3dd2822bf89decc91f74e1406802  /tmp/ref

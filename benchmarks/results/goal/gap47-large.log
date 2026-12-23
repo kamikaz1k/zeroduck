@@ -1,0 +1,31 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+c0dd2ac13a1ded6e72d60ddba7529eb5e08210baa1917e199dd8010c50ba489b  /tmp/tmp.5jJA2YTacz/gap-fast
+daa88f304a4acf23eca100d1e57f85af8c63feb19e3ab3516f2e85f57c825e50  /tmp/tmp.5jJA2YTacz/gap-flush
+a4cb5b7c7ee464c695f28fef7dbc1d5c34a8143c507cdce00fdd841199d87826  /tmp/tmp.5jJA2YTacz/gap-index
+large-17-exact DuckDB and construction matched ec0ffb7a28badcc61391ef2abe19083bcb8a3f2efc43c4d8ed645d1017dd505d  -
+large-17-exact + gap-index matched
+large-17-exact + gap-fast matched
+large-17-exact + gap-flush matched
+large-17-group DuckDB and construction matched 735741857cdf30a932ce6e62b1eca7d3da379830dfe35117f044cfe7b0bfd3bd  -
+large-17-group + gap-index matched
+large-17 full sort + gap-index rejected both ranking overflows cleanly
+large-17-group + gap-fast matched
+large-17 full sort + gap-fast rejected both ranking overflows cleanly
+large-17-group + gap-flush matched
+large-17 full sort + gap-flush rejected both ranking overflows cleanly
+large-27-exact DuckDB and construction matched 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+large-27-exact + gap-index matched
+large-27-exact + gap-fast matched
+large-27-exact + gap-flush matched
+large-27-group DuckDB and construction matched 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-group + gap-index matched
+large-27-group + gap-fast matched
+large-27-group + gap-flush matched
+large-28-exact DuckDB and construction matched 280dcfd236a388419462e36c4e3ece1bbe40db2bf63375528031ac6da6128c02  -
+large-28-exact + gap-index rejected full record arena cleanly
+large-28-exact + gap-fast rejected full record arena cleanly
+large-28-exact + gap-flush rejected full record arena cleanly
+large-28-group DuckDB and construction matched deb4b081a917e0a31f3a278be3ed1ac38fee6416e35fd7ecc81c5ad5285f5416  -
+large-28-group + gap-index rejected full record arena cleanly
+large-28-group + gap-fast rejected full record arena cleanly
+large-28-group + gap-flush rejected full record arena cleanly

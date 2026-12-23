@@ -1,0 +1,25 @@
+c5176aab9feab4190ba0bf8a9747c754e082aa179cd9d139b025cec12685920c  /tmp/tmp.6NT2TzUOQT/channel-all
+f661fe0f2c730cc7cd12b8d7fb0a1ef132ffab8a5d48f8c3b2476a9504e999f0  /tmp/tmp.6NT2TzUOQT/channel-edge
+1e3c1e0771726ca1fc41d1e3c770bdff9cd6c3dbe59b34663c063ac2a7316e18  /tmp/tmp.6NT2TzUOQT/channel-free
+fe4e528ea6c9b9e35fbdae0f0ec429fad14470610f4a62cfca83341c08e43c0e  /tmp/tmp.6NT2TzUOQT/channel-fresh
+b55dcaac0e5da6472ce6de783d1baae2161589fc4fb1bfe8270dfd9aa2f445b3  /tmp/tmp.6NT2TzUOQT/channel-hard
+d16cbfb9b9cf89607bd28b9797b77e9cbd233686917d28f95e62db860172683f  /tmp/tmp.6NT2TzUOQT/channel-keys
+14a16aee04c9601cd4fa356a908e29622e1499418a6f59318f91057d9032a795  /tmp/tmp.6NT2TzUOQT/channel-miss
+378ca0c760896f112393ca8dbdd1526b92f8694103b62cd7e0a3f6dcc1aabf0b  /tmp/tmp.6NT2TzUOQT/channel-small
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+channel-fresh split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-keys split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-small split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-all split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-edge split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-free split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-hard split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-miss split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-fresh 75 mixed answers from one address space checked against DuckDB
+channel-keys 75 mixed answers from one address space checked against DuckDB
+channel-small 75 mixed answers from one address space checked against DuckDB
+channel-all 75 mixed answers from one address space checked against DuckDB
+channel-edge 75 mixed answers from one address space checked against DuckDB
+channel-free 75 mixed answers from one address space checked against DuckDB
+channel-hard 75 mixed answers from one address space checked against DuckDB
+channel-miss 75 mixed answers from one address space checked against DuckDB

@@ -1,0 +1,43 @@
+a94789dc345b6094aa99179216b4903f57f970e04c0728faee2334868e030cc2  ./pair-check.w9dx1z7E/dense-bounds
+4ed128a8c2fbdcf8b76b41cf1534a9155017bbd917e1a74b361751c3aba63e9f  ./pair-check.w9dx1z7E/dense-replay
+81d03ed64ca1d6c0f6d3b1aa07d720d7698efb3b94152d6d8e32e257073502bb  ./pair-check.w9dx1z7E/dense-small
+0ae1f3758fd239da5710f10fcdf0b9e54fba26fb516000e89d3127edab63f490  ./pair-check.w9dx1z7E/log-adapt
+f623e25bd49cf1b9281cf8bbe7b47672c9baba3ac0f254704127756873a46a75  ./pair-check.w9dx1z7E/log-dense
+0781633aa19bb0bad33190388d432bd9273bbaa507e2def86be792b67a1c5eb6  ./pair-check.w9dx1z7E/log-recent
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 log-dense +#d
+Q9 8 log-dense ^#d
+Q9 8 dense-bounds +#d
+Q9 8 dense-bounds ^#d
+Q9 8 dense-small +#d
+Q9 8 dense-small ^#d
+Q9 8 dense-replay +#d
+Q9 8 dense-replay ^#d
+Q9 8 log-recent +#d
+Q9 8 log-recent ^#d
+Q9 8 log-adapt +#d
+Q9 8 log-adapt ^#d
+Q11 8 log-dense +#d
+Q11 8 log-dense ^#d
+Q11 8 dense-bounds +#d
+Q11 8 dense-bounds ^#d
+Q11 8 dense-small +#d
+Q11 8 dense-small ^#d
+Q11 8 dense-replay +#d
+Q11 8 dense-replay ^#d
+Q11 8 log-recent +#d
+Q11 8 log-recent ^#d
+Q11 8 log-adapt +#d
+Q11 8 log-adapt ^#d
+Q14 8 log-dense +#d
+Q14 8 log-dense ^#d
+Q14 8 dense-bounds +#d
+Q14 8 dense-bounds ^#d
+Q14 8 dense-small +#d
+Q14 8 dense-small ^#d
+Q14 8 dense-replay +#d
+Q14 8 dense-replay ^#d
+Q14 8 log-recent +#d
+Q14 8 log-recent ^#d
+Q14 8 log-adapt +#d
+Q14 8 log-adapt ^#d

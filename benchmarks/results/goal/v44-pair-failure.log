@@ -1,0 +1,9 @@
+8021a3a2de4495ff20f6353e9f43529b0c9288f6dcb43385913911e813c2b77e  /tmp/tmp.AuOUF65xzv/reader
+b1832d328637107353b668b1b761d84b88f997518a8d743e148be06714566e35  /tmp/tmp.AuOUF65xzv/fail
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+report-Q9-8 +#d10 8 complete matches and 8 late rejections
+report-Q9-8 ^#d10 8 complete matches and 8 late rejections
+report-Q11-8 +#d10 8 complete matches and 8 late rejections
+report-Q11-8 ^#d10 8 complete matches and 8 late rejections
+report-Q14-8 +#d10 8 complete matches and 8 late rejections
+report-Q14-8 ^#d10 8 complete matches and 8 late rejections

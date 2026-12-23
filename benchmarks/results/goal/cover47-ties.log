@@ -1,0 +1,6 @@
+df8f17080ec8c52e79865faa5a8996a3a44464638c9ebfa199a4e4105f7a5893  /bench/runtime-bin/cover-copy
+cover-copy matched 222 ranked outputs, including ties and zero distinct counts
+af20f8b1fe98e8a9aab2abf12126301444653eca1e8c551b937d67c09412da6c  /bench/runtime-bin/cover-match
+cover-match matched 222 ranked outputs, including ties and zero distinct counts
+171a97474dc9823602abb4c8e55651d7d9b3eee5b0449c9f6aede8284de143a1  /bench/runtime-bin/cover-both
+cover-both matched 222 ranked outputs, including ties and zero distinct counts

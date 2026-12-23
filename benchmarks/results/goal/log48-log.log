@@ -1,0 +1,4 @@
+12e828ab2503231b2609bc073eb4d5315ed7885645a3543d56f75b4e385db128  /bench/runtime-bin/channel-log
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-log 4333 consecutive matches and 1102 clean failures after a valid request
+channel-log mutations 342 rejected, 270 checked between two control answers

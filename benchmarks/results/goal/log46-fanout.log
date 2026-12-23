@@ -1,0 +1,5 @@
+215500e3234eb3600438b4d2e1dbb91ac05f9be994ffc8c32ee17fe769f9e458  ./fanout-check.zQL1GM4r/counter-quick
+415bb4eec1aef36bc9571c3f333262387df9cb5483a366836bf4abc67ff9f82a  ./fanout-check.zQL1GM4r/log-private
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+./fanout-check.zQL1GM4r/ref ./fanout-check.zQL1GM4r/out differ: char 39, line 2
+mismatch counter-quick one distinct +#d

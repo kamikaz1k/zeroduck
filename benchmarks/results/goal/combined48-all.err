@@ -1,0 +1,27 @@
+e22baddcae8f16bb36a15659c2e41272f6ee7ef79dc38f5dff04472857bb88e8  ./pair-check.DnUHGYZ5/direct-index
+739e9460556b8cd924068f42047c44a28e118538a52e4333a3d6b0adf562690c  ./pair-check.DnUHGYZ5/direct-index-next
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 direct-index +#d
+Q9 8 direct-index ^#d
+Q9 8 direct-index-next +#d
+Q9 8 direct-index-next ^#d
+Q11 8 direct-index +#d
+Q11 8 direct-index ^#d
+Q11 8 direct-index-next +#d
+Q11 8 direct-index-next ^#d
+Q14 8 direct-index +#d
+Q14 8 direct-index ^#d
+Q14 8 direct-index-next +#d
+Q14 8 direct-index-next ^#d
+Q9 100 direct-index +#d
+Q9 100 direct-index ^#d
+Q9 100 direct-index-next +#d
+Q9 100 direct-index-next ^#d
+Q11 100 direct-index +#d
+Q11 100 direct-index ^#d
+Q11 100 direct-index-next +#d
+Q11 100 direct-index-next ^#d
+Q14 100 direct-index +#d
+Q14 100 direct-index ^#d
+Q14 100 direct-index-next +#d
+Q14 100 direct-index-next ^#d

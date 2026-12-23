@@ -1,0 +1,56 @@
+pairs-runs 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + span-block 1 matches, late truncation rejected
+pairs-runs + block-small 1 matches, late truncation rejected
+pairs-runs + block-replay 1 matches, late truncation rejected
+pairs-runs ^ span-block 1 matches, late truncation rejected
+pairs-runs ^ block-small 1 matches, late truncation rejected
+pairs-runs ^ block-replay 1 matches, late truncation rejected
+pairs-shuffled 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + span-block 1 matches, late truncation rejected
+pairs-shuffled + block-small 1 matches, late truncation rejected
+pairs-shuffled + block-replay 1 matches, late truncation rejected
+pairs-shuffled ^ span-block 1 matches, late truncation rejected
+pairs-shuffled ^ block-small 1 matches, late truncation rejected
+pairs-shuffled ^ block-replay 1 matches, late truncation rejected
+pairs-refresh 4354525e331ed4163315f56de14e472cdf6ad3b904bd98bf5d212fff9e9035d5  -
+pairs-refresh + span-block 1 matches, late truncation rejected
+pairs-refresh + block-small 1 matches, late truncation rejected
+pairs-refresh + block-replay 1 matches, late truncation rejected
+pairs-refresh ^ span-block 1 matches, late truncation rejected
+pairs-refresh ^ block-small 1 matches, late truncation rejected
+pairs-refresh ^ block-replay 1 matches, late truncation rejected
+pairs-engine 887b4285891c2ab3222696bd52abe8554ef141810e9e6da91e8bf69b13b50a2b  -
+pairs-engine + span-block 1 matches, late truncation rejected
+pairs-engine + block-small 1 matches, late truncation rejected
+pairs-engine + block-replay 1 matches, late truncation rejected
+pairs-engine ^ span-block 1 matches, late truncation rejected
+pairs-engine ^ block-small 1 matches, late truncation rejected
+pairs-engine ^ block-replay 1 matches, late truncation rejected
+pairs-regions 057e426ae7fe53edb91eaf6d0217be691f6452baba72145e08f889571fb26531  -
+pairs-regions + span-block 1 matches, late truncation rejected
+pairs-regions + block-small 1 matches, late truncation rejected
+pairs-regions + block-replay 1 matches, late truncation rejected
+pairs-regions ^ span-block 1 matches, late truncation rejected
+pairs-regions ^ block-small 1 matches, late truncation rejected
+pairs-regions ^ block-replay 1 matches, late truncation rejected
+pairs-counter 8afdb93c69ba9644e380ff83639958f92f72786487789ff57eb19e6181c4e6b9  -
+pairs-counter + span-block 1 matches, late truncation rejected
+pairs-counter + block-small 1 matches, late truncation rejected
+pairs-counter + block-replay 1 matches, late truncation rejected
+pairs-counter ^ span-block 1 matches, late truncation rejected
+pairs-counter ^ block-small 1 matches, late truncation rejected
+pairs-counter ^ block-replay 1 matches, late truncation rejected
+pairs-taxi 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + span-block 1 matches, late truncation rejected
+pairs-taxi + block-small 1 matches, late truncation rejected
+pairs-taxi + block-replay 1 matches, late truncation rejected
+pairs-taxi ^ span-block 1 matches, late truncation rejected
+pairs-taxi ^ block-small 1 matches, late truncation rejected
+pairs-taxi ^ block-replay 1 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + span-block 1 matches, late truncation rejected
+report-Q14-8 + block-small 1 matches, late truncation rejected
+report-Q14-8 + block-replay 1 matches, late truncation rejected
+report-Q14-8 ^ span-block 1 matches, late truncation rejected
+report-Q14-8 ^ block-small 1 matches, late truncation rejected
+report-Q14-8 ^ block-replay 1 matches, late truncation rejected

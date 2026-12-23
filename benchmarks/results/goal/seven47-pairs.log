@@ -1,0 +1,8 @@
+c7093439f588d592bc88a60bc7d840349689c6c364c26b59b2f80536ece2946c  /bench/runtime-bin/grow-seven
+317 complete matches and 301 expected rejections
+0eb7c410b0e0c905461f473b1ef10f1f789b3821e19e230790107fc69af5184f  /bench/runtime-bin/grow-span
+317 complete matches and 301 expected rejections
+92559e2069ca03bb87e4452e3de923e8ac532d4acee33ffbc7cefb344ce1bece  /bench/runtime-bin/grow-seven-all
+317 complete matches and 301 expected rejections
+1e0bd290d3858b53e94bef3abc0e53fc8cc7f6f48ed7fca95e1f75d87d80ec26  /bench/runtime-bin/grow-span-all
+317 complete matches and 301 expected rejections

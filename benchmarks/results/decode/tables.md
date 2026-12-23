@@ -1,0 +1,70 @@
+| Case-workers | ZeroLang ms | DuckDB ms | DuckDB / ZeroLang |
+|---|---:|---:|---:|
+| spread-dense-NONE-count | 11.08 | 20.96 | 1.91× |
+| spread-dense-NONE-group | 16.98 | 26.11 | 1.52× |
+| spread-dense-SNAPPY-count | 10.30 | 19.87 | 1.99× |
+| spread-dense-SNAPPY-group | 18.53 | 28.53 | 1.51× |
+| spread-sparse-NONE-count | 13.10 | 16.04 | 1.20× |
+| spread-sparse-NONE-group | 7.77 | 14.44 | 1.86× |
+| spread-sparse-SNAPPY-count | 10.23 | 13.40 | 1.38× |
+| spread-sparse-SNAPPY-group | 9.18 | 14.94 | 1.61× |
+| many-dense-NONE-count | 14.85 | 37.72 | 1.89× |
+| many-dense-NONE-group | 153.21 | 79.16 | 0.39× |
+| many-dense-SNAPPY-count | 12.45 | 23.26 | 1.96× |
+| many-dense-SNAPPY-group | 174.11 | 73.27 | 0.48× |
+| many-sparse-NONE-count | 9.28 | 13.35 | 1.55× |
+| many-sparse-NONE-group | 38.74 | 19.04 | 0.49× |
+| many-sparse-SNAPPY-count | 11.99 | 18.41 | 1.51× |
+| many-sparse-SNAPPY-group | 43.00 | 26.67 | 0.59× |
+| URL-dense-NONE-count | 23.66 | 174.41 | 5.91× |
+| URL-dense-NONE-group | 418.27 | 148.92 | 0.36× |
+| URL-dense-SNAPPY-count | 58.99 | 51.43 | 0.86× |
+| URL-dense-SNAPPY-group | 269.85 | 117.63 | 0.46× |
+| URL-sparse-NONE-count | 21.33 | 43.08 | 1.98× |
+| URL-sparse-NONE-group | 68.13 | 63.59 | 0.84× |
+| URL-sparse-SNAPPY-count | 59.04 | 48.59 | 0.82× |
+| URL-sparse-SNAPPY-group | 88.03 | 55.97 | 0.63× |
+| Title-dense-NONE-count | 28.31 | 49.59 | 1.74× |
+| Title-dense-NONE-group | 297.51 | 112.79 | 0.43× |
+| Title-dense-SNAPPY-count | 130.55 | 85.44 | 0.66× |
+| Title-dense-SNAPPY-group | 356.45 | 139.99 | 0.39× |
+| Title-sparse-NONE-count | 28.83 | 49.27 | 1.72× |
+| Title-sparse-NONE-group | 75.50 | 57.67 | 0.76× |
+| Title-sparse-SNAPPY-count | 126.18 | 80.99 | 0.64× |
+| Title-sparse-SNAPPY-group | 148.59 | 95.12 | 0.62× |
+
+| Case-workers | ZeroLang ms | DuckDB ms | DuckDB / ZeroLang |
+|---|---:|---:|---:|
+| spread-dense-NONE-count | 40.77 | 46.35 | 1.20× |
+| spread-dense-NONE-group | 32.92 | 47.05 | 1.44× |
+| spread-dense-SNAPPY-count | 15.43 | 28.23 | 1.83× |
+| spread-dense-SNAPPY-group | 22.25 | 33.68 | 1.52× |
+| spread-sparse-NONE-count | 33.82 | 46.26 | 1.37× |
+| spread-sparse-NONE-group | 30.24 | 44.02 | 1.47× |
+| spread-sparse-SNAPPY-count | 17.08 | 24.65 | 1.45× |
+| spread-sparse-SNAPPY-group | 16.53 | 25.88 | 1.66× |
+| many-dense-NONE-count | 31.14 | 43.36 | 1.28× |
+| many-dense-NONE-group | 124.42 | 73.42 | 0.59× |
+| many-dense-SNAPPY-count | 20.75 | 43.14 | 2.11× |
+| many-dense-SNAPPY-group | 128.80 | 69.20 | 0.54× |
+| many-sparse-NONE-count | 30.99 | 37.69 | 1.18× |
+| many-sparse-NONE-group | 58.32 | 43.82 | 0.74× |
+| many-sparse-SNAPPY-count | 35.02 | 72.09 | 1.94× |
+| many-sparse-SNAPPY-group | 55.40 | 36.24 | 0.63× |
+| URL-dense-NONE-count | 157.50 | 180.04 | 1.18× |
+| URL-dense-NONE-group | 344.91 | 265.29 | 0.63× |
+| URL-dense-SNAPPY-count | 73.36 | 94.52 | 1.24× |
+| URL-dense-SNAPPY-group | 288.07 | 148.02 | 0.52× |
+| URL-sparse-NONE-count | 136.39 | 165.58 | 1.17× |
+| URL-sparse-NONE-group | 129.99 | 150.38 | 1.16× |
+| URL-sparse-SNAPPY-count | 69.97 | 79.31 | 1.13× |
+| URL-sparse-SNAPPY-group | 110.43 | 88.46 | 0.85× |
+| Title-dense-NONE-count | 518.25 | 290.68 | 0.86× |
+| Title-dense-NONE-group | 436.03 | 303.44 | 0.57× |
+| Title-dense-SNAPPY-count | 162.23 | 147.16 | 0.91× |
+| Title-dense-SNAPPY-group | 461.87 | 198.65 | 0.47× |
+| Title-sparse-NONE-count | 166.72 | 176.95 | 1.11× |
+| Title-sparse-NONE-group | 162.44 | 212.42 | 1.17× |
+| Title-sparse-SNAPPY-count | 147.92 | 120.66 | 0.82× |
+| Title-sparse-SNAPPY-group | 185.46 | 134.42 | 0.76× |
+

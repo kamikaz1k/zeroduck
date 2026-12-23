@@ -1,0 +1,38 @@
+DuckDB 2.0.1
+THREAD_AFFINITY_POLICY 46 (os/kern) service not supported
+hits 1 SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth) FROM read_parquet(?) WHERE RegionID<100
+digest d8db470ca0aaa850fa59a74172fdd6a6a40f851f0008854232408a9d1d6c1dc2
+hits 8 SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth) FROM read_parquet(?) WHERE RegionID<100
+digest d8db470ca0aaa850fa59a74172fdd6a6a40f851f0008854232408a9d1d6c1dc2
+hitsgroup 1 SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(?) WHERE RegionID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+digest 575fc07b436f921eb1b4626e564fd377b93c25781942fe17b58d372e09bd8e8e
+hitsgroup 8 SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(?) WHERE RegionID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+digest 575fc07b436f921eb1b4626e564fd377b93c25781942fe17b58d372e09bd8e8e
+taxi 1 SELECT count(*),sum(passenger_count),count(passenger_count) FROM read_parquet(?) WHERE PULocationID<100
+digest bec15d948cf8d2667481a08aa2ae62f60bd7b6670030ae4c276c206f801c66a1
+taxi 8 SELECT count(*),sum(passenger_count),count(passenger_count) FROM read_parquet(?) WHERE PULocationID<100
+digest bec15d948cf8d2667481a08aa2ae62f60bd7b6670030ae4c276c206f801c66a1
+taxigroup 1 SELECT PULocationID,count(*),sum(passenger_count),count(passenger_count),min(passenger_count),max(passenger_count),sum(passenger_count)::varchar||'/'||count(passenger_count)::varchar FROM read_parquet(?) WHERE PULocationID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+digest b69d6b4e4607ed0133a149cf28d0dc461e8ecd6b2c4fec6f9f15a987548563c4
+taxigroup 8 SELECT PULocationID,count(*),sum(passenger_count),count(passenger_count),min(passenger_count),max(passenger_count),sum(passenger_count)::varchar||'/'||count(passenger_count)::varchar FROM read_parquet(?) WHERE PULocationID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+digest b69d6b4e4607ed0133a149cf28d0dc461e8ecd6b2c4fec6f9f15a987548563c4
+null 1 SELECT count(*),sum(DOlocationID),count(DOlocationID) FROM read_parquet(?) WHERE PUlocationID IS NULL
+digest 7410ae86673753db58e1318770f491111f2b58a2839474fa777c41578737c86a
+null 8 SELECT count(*),sum(DOlocationID),count(DOlocationID) FROM read_parquet(?) WHERE PUlocationID IS NULL
+digest 7410ae86673753db58e1318770f491111f2b58a2839474fa777c41578737c86a
+dense 1 SELECT PUlocationID,count(*),sum(DOlocationID),count(DOlocationID),min(DOlocationID),max(DOlocationID),sum(DOlocationID)::varchar||'/'||count(DOlocationID)::varchar FROM read_parquet(?) WHERE PUlocationID>=10 GROUP BY 1 ORDER BY 1 NULLS LAST
+digest eb1498e65a2beaba73160faf9a99f4a38b93c3d8644d0fcd37ec845c84d96496
+dense 8 SELECT PUlocationID,count(*),sum(DOlocationID),count(DOlocationID),min(DOlocationID),max(DOlocationID),sum(DOlocationID)::varchar||'/'||count(DOlocationID)::varchar FROM read_parquet(?) WHERE PUlocationID>=10 GROUP BY 1 ORDER BY 1 NULLS LAST
+digest eb1498e65a2beaba73160faf9a99f4a38b93c3d8644d0fcd37ec845c84d96496
+one 1 SELECT count(*),sum(cents),count(cents) FROM read_parquet(?) WHERE PULocationID<100
+digest 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4
+one 8 SELECT count(*),sum(cents),count(cents) FROM read_parquet(?) WHERE PULocationID<100
+digest 870e5219ffd8158c2db2ecadcb90763791beb1619e0e9f5ba988a517fe1bbdc4
+click 1 SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth) FROM read_parquet(?) WHERE RegionID<100
+digest 1b35df91bddc1b0329d4cc9dea3afc116bd4f8d8e2f069389b10dc0fe520791b
+click 8 SELECT count(*),sum(ResolutionWidth),count(ResolutionWidth) FROM read_parquet(?) WHERE RegionID<100
+digest 1b35df91bddc1b0329d4cc9dea3afc116bd4f8d8e2f069389b10dc0fe520791b
+clickgroup 1 SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(?) WHERE RegionID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+digest 099988c5d8f0f4bacee66e2655216f2e5231ef36a1adfcf6c81ad8a72ed15dd7
+clickgroup 8 SELECT RegionID,count(*),sum(ResolutionWidth),count(ResolutionWidth),min(ResolutionWidth),max(ResolutionWidth),sum(ResolutionWidth)::varchar||'/'||count(ResolutionWidth)::varchar FROM read_parquet(?) WHERE RegionID<100 GROUP BY 1 ORDER BY 1 NULLS LAST
+digest 099988c5d8f0f4bacee66e2655216f2e5231ef36a1adfcf6c81ad8a72ed15dd7

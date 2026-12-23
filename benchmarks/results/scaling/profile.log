@@ -1,0 +1,49 @@
+Writing results to .build/profile-run.u2wpZw
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table-v10.hex",
+  "out": ".build/control-v10",
+  "bytes": 18484,
+  "gaps": 0,
+  "sha256": "sha256:e74c505d29bc1bbcbbfa5889acc5aa45f15d96348d768a697c8bed6b51042e18",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler-v10.hex",
+  "out": ".build/profile-v10",
+  "bytes": 18604,
+  "gaps": 0,
+  "sha256": "sha256:301035694a8d911d8064b315eb1aec26060b74daadc4cc332350f5b48d3c9a2c",
+  "executable": true
+}
+taxi 1351 {'rows': 40.5, 'dictionary': 26.3, 'Huffman': 18.7, 'other Zstd': 9.7, 'other': 4.7, 'levels': 0.1} [(4522, 85), (4526, 82), (4511, 79), (4153, 79), (4470, 70), (797, 60)]
+taxigroup 2161 {'rows': 60.5, 'dictionary': 16.4, 'Huffman': 13.0, 'other Zstd': 6.2, 'other': 3.9, 'levels': 0.0} [(1990, 259), (1929, 250), (2072, 152), (1933, 137), (1988, 102), (4153, 88)]
+hits 305 {'rows': 41.3, 'Snappy': 28.5, 'dictionary': 23.0, 'other': 7.2} [(4526, 18), (4578, 15), (4571, 15), (1287, 14), (4522, 13), (804, 11)]
+hitsgroup 413 {'rows': 58.6, 'Snappy': 22.0, 'dictionary': 13.8, 'other': 5.6} [(1929, 30), (1933, 28), (1988, 22), (1990, 21), (2088, 20), (2087, 19)]
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table-v12.hex",
+  "out": ".build/control-v12",
+  "bytes": 18820,
+  "gaps": 0,
+  "sha256": "sha256:e86b7702b4f9ee2b82417c47d181352b211129a146d1b2010ac19965c2bfa535",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler-v12.hex",
+  "out": ".build/profile-v12",
+  "bytes": 18940,
+  "gaps": 0,
+  "sha256": "sha256:fc6dc30e5b84bbce31574c98e29bc6e71b70e7d1bdbcb07b1de42ea30667f697",
+  "executable": true
+}
+taxi 1524 {'rows': 40.9, 'dictionary': 25.0, 'Huffman': 21.3, 'other Zstd': 7.7, 'other': 5.1, 'levels': 0.1} [(4526, 247), (4153, 122), (4522, 117), (4470, 66), (797, 53), (4523, 52)]
+taxigroup 2025 {'rows': 60.4, 'dictionary': 16.7, 'Huffman': 14.1, 'other Zstd': 5.5, 'other': 3.3, 'levels': 0.0} [(1984, 207), (1990, 198), (2072, 159), (1988, 149), (1915, 135), (1933, 133)]
+hits 281 {'rows': 43.4, 'Snappy': 29.5, 'dictionary': 19.9, 'other': 7.1} [(4526, 50), (4522, 21), (4568, 14), (1287, 11), (1261, 9), (1271, 9)]
+hitsgroup 399 {'rows': 58.1, 'Snappy': 20.3, 'dictionary': 17.5, 'other': 4.0} [(1984, 41), (1988, 38), (1933, 26), (1915, 22), (2087, 20), (1287, 16)]

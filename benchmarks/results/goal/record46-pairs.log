@@ -1,0 +1,10 @@
+9a804e134ea7a2e993e7cfc64d0baa5b88d664b8f66a95551049e6681e1301b7  /bench/runtime-bin/compact-scatter
+123 complete matches and 33 expected rejections
+b5fc931f5039f1f14febed3a191174f8bd0eb3c7d23be83ec258ac38a8b9231e  /bench/runtime-bin/group-four
+123 complete matches and 33 expected rejections
+696be1bb8f07aca3060233fcc64570db4f630f9137684ba90a15d4422e707f59  /bench/runtime-bin/group-lean
+123 complete matches and 33 expected rejections
+df0eb27a48abaf96ace59e6048ad02489677ec0cfb0124146ed9336b5096c5e6  /bench/runtime-bin/gate-narrow
+123 complete matches and 33 expected rejections
+6802360ba3b6e3bf3d919def75098028f41d235001743107d737d7c242464cad  /bench/runtime-bin/log-pilot
+123 complete matches and 33 expected rejections

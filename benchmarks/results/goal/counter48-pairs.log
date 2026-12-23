@@ -1,0 +1,8 @@
+d90177cc10c295052c67cb32605fd65eb5f4bba51f65cb3e763d34c7729f4094  /bench/runtime-bin/counter-wide
+317 complete matches and 301 expected rejections
+ef1c40f0b4a59f35f7b70b364620f2b513ed6656fc4ed1d13367f7af66021fa7  /bench/runtime-bin/counter-half
+317 complete matches and 301 expected rejections
+43741686f0ba3367a9136c727c72611b3d4eb4e45c625d4367fbce488f612452  /bench/runtime-bin/counter-two
+317 complete matches and 301 expected rejections
+f9489f6c2454a95f9e8b18dc7d2589bfc31b190eef2b340038367629026d1418  /bench/runtime-bin/counter-clash
+317 complete matches and 301 expected rejections

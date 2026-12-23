@@ -1,0 +1,14 @@
+taxi 42
+hits 42
+one 42
+grouped 0
+compound 0
+high-cardinality 0
+1-32 42
+1-64 42
+9-32 42
+9-64 42
+12-32 42
+12-64 42
+16-32 42
+16-64 42

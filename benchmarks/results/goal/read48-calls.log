@@ -1,0 +1,23 @@
+2e6b7916f36ce9526a761ba11183852f7cca8544800d6591c0a54c043e58f111  /tmp/tmp.XWrcikrMzS/read-fail
+b6fd6bba217e4395b87978d2c4a912bc2934ed71c9989f1ec798f177f8d1363c  /tmp/tmp.XWrcikrMzS/read-hit
+3ab0b118ff58a4a88f2b648625d31b229713f24c5229607b3affc80d073c2626  /tmp/tmp.XWrcikrMzS/read-next
+0d06150522fb42bdb82d089cf91016dddeeae168b4a2cda2d287d79ff7e47983  /tmp/tmp.XWrcikrMzS/read-ready
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.XWrcikrMzS/v47
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+hits/0.parquet major=254 minor=32
+hits successful read preparation detected
+/host/hits/0.parquet major=0 minor=27
+/host/hits successful read preparation detected
+small @ 4 matches 208594
+small +@ 4 matches 208594
+small ^@ 4 matches 208594
+contains @ 4 matches 930
+contains +@ 4 matches 930
+contains ^@ 4 matches 930
+distinct @ 4 matches 887561
+distinct +@ 4 matches 887561
+distinct ^@ 4 matches 887561
+filter @ 4 matches 7533088
+filter +@ 4 matches 7533088
+filter ^@ 4 matches 7533088
+12 late rejections without output

@@ -1,0 +1,5 @@
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+min_us 26
+median_us 42
+p99_us 101
+elapsed_us_after_100ms_sleep 101916

@@ -1,0 +1,19 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+cb407ed7b7b8d5365d4ae60e9894af944b9f706aa463395d182cb4e638029983  v1
+v2.0.1 (Cyanoptera) 8d78114e90
+present rows=10000000 bytes=160022711
+path_in_schema,encodings,nulls
+amount,PLAIN,0
+customer_id,PLAIN,0
+id rows=10000000 bytes=153323698
+path_in_schema,encodings,nulls
+amount,PLAIN,0
+customer_id,PLAIN,1000079
+amount rows=10000000 bytes=145348325
+path_in_schema,encodings,nulls
+amount,PLAIN,1997515
+customer_id,PLAIN,0
+both rows=10000000 bytes=138649311
+path_in_schema,encodings,nulls
+amount,PLAIN,1997515
+customer_id,PLAIN,1000079

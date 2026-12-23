@@ -1,0 +1,16 @@
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+7d0e37d2ee3b8d780240c14cf9ab2bb6cbc920ffa58a36472e72eedb01afbc5c  /bench/filtered-cache
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /bench/filtered-stride
+many-90-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/many-0.parquet','filtered/many-1.parquet','filtered/many-2.parquet','filtered/many-3.parquet','filtered/many-4.parquet','filtered/many-5.parquet','filtered/many-6.parquet','filtered/many-7.parquet']) WHERE gate<90 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+a8a9c4c0aee22247b546f0038888b05b1907f31a53a57b5252e85ff533795c2b  /tmp/ref
+0x6B65792D3030303030303030,36110
+many-10-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/many-0.parquet','filtered/many-1.parquet','filtered/many-2.parquet','filtered/many-3.parquet','filtered/many-4.parquet','filtered/many-5.parquet','filtered/many-6.parquet','filtered/many-7.parquet']) WHERE gate<10 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+95694ffc99af4a7cd082cadd53296eb34d7f156db1db246dc8fa7fc1083fd7cc  /tmp/ref
+0x6B65792D3030303030303030,4046
+spread-90-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/spread-0.parquet','filtered/spread-1.parquet','filtered/spread-2.parquet','filtered/spread-3.parquet','filtered/spread-4.parquet','filtered/spread-5.parquet','filtered/spread-6.parquet','filtered/spread-7.parquet']) WHERE gate<90 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+a8a9c4c0aee22247b546f0038888b05b1907f31a53a57b5252e85ff533795c2b  /tmp/ref
+0x6B65792D3030303030303030,36110
+spread-10-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/spread-0.parquet','filtered/spread-1.parquet','filtered/spread-2.parquet','filtered/spread-3.parquet','filtered/spread-4.parquet','filtered/spread-5.parquet','filtered/spread-6.parquet','filtered/spread-7.parquet']) WHERE gate<10 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+95694ffc99af4a7cd082cadd53296eb34d7f156db1db246dc8fa7fc1083fd7cc  /tmp/ref
+0x6B65792D3030303030303030,4046

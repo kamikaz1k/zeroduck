@@ -1,0 +1,44 @@
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.jnfCgMr8ER/v47
+df71a7c6d5d92226317d0cece8c2594fec2a27d2214b48abe95acd24124bd436  /tmp/tmp.jnfCgMr8ER/lend-one
+0edaa2325ab67932304118bc23f5c194b1ad1aab3273bae09ac1ade2efb6973d  /tmp/tmp.jnfCgMr8ER/lend-pages
+928db50d51d2b44b84a96a3082bc8f4e52e418b112a98a58767c64c23b9a2b81  /tmp/tmp.jnfCgMr8ER/lend-soon
+6502613608acdd9d79b6b8a1ba39837058bd7a584c2c267f61edaa4f96739747  /tmp/tmp.jnfCgMr8ER/lend-fail
+325f3be293a9ec70628796ba9e545f2090f7addf4514c7cce6ff551aa9ae4fc1  /tmp/tmp.jnfCgMr8ER/lend-clean
+33a986d4b6ccfac8344b6385d3f35dcdd2737f0d1ef2a9b468fcafe93d4201fa  /tmp/tmp.jnfCgMr8ER/lend-start
+1918905e38f6eaa7987269548f43f1d07e6342b396eaf747a99ba54e95b94fde  /tmp/tmp.jnfCgMr8ER/lend-child
+7c7f3e0aacb282639fe3b1ee394182fa3a8432562812c306aa4e7f8fb1349368  /tmp/tmp.jnfCgMr8ER/lend-finish
+3b9553a0bc093643310bc5b7b1669e5ab717437e62aa5eec94a21413f7f34250  /tmp/tmp.jnfCgMr8ER/lend-lost
+11d30020e9fa1631c6d4b683f2288fc6365ade21ab14b29c30a227e9f14cbab4  /tmp/tmp.jnfCgMr8ER/lend-dirty
+cbbd50f7432f182f90ba8d1dd5c8b5543eba5b400e20feb1b646707511e72a74  /tmp/tmp.jnfCgMr8ER/lend-extra
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+04265f3171cea95e984e1da1e829f4408a1a2e3f045d848850247e00feb85467  /tmp/tmp.jnfCgMr8ER/expected
+tiny start stop on attempt 1
+tiny child pass on attempt 1
+tiny 124 rows matched
+plain start stop on attempt 1
+plain child stop on attempt 1
+plain finish stop on attempt 1
+plain lost wrong on attempt 1
+plain dirty stop on attempt 1
+plain 130417 rows matched
+checked finish stop on attempt 1
+checked 130417 rows matched
+dict start pass on attempt 1
+dict child pass on attempt 1
+dict 130417 rows matched
+begin extra wrong on attempt 1
+begin 130417 rows matched
+middle finish stop on attempt 1
+middle 130417 rows matched
+end finish stop on attempt 1
+end 130417 rows matched
+v2 start pass on attempt 1
+v2 child pass on attempt 1
+v2 130417 rows matched
+uncompressed start pass on attempt 1
+uncompressed child pass on attempt 1
+uncompressed 130417 rows matched
+reuse 130417 rows matched
+alternating finish stop on attempt 1
+alternating 130417 rows matched
+821 correct, 33 expected exits and 2 deliberately wrong totals detected

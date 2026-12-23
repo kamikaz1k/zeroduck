@@ -1,0 +1,1120 @@
+Checking width1 starts_with d
+width1 v47 #d
+width1 id-refs #d
+width1 id-full #d
+width1 v47 +#d
+width1 id-refs +#d
+width1 id-full +#d
+width1 v47 ^#d
+width1 id-refs ^#d
+width1 id-full ^#d
+Checking width1 starts_with c64
+width1 v47 #c64
+width1 id-refs #c64
+width1 id-full #c64
+width1 v47 +#c64
+width1 id-refs +#c64
+width1 id-full +#c64
+width1 v47 ^#c64
+width1 id-refs ^#c64
+width1 id-full ^#c64
+Checking width1 ne d
+width1 v47 #d
+width1 id-refs #d
+width1 id-full #d
+width1 v47 +#d
+width1 id-refs +#d
+width1 id-full +#d
+width1 v47 ^#d
+width1 id-refs ^#d
+width1 id-full ^#d
+Checking width1 ne c64
+width1 v47 #c64
+width1 id-refs #c64
+width1 id-full #c64
+width1 v47 +#c64
+width1 id-refs +#c64
+width1 id-full +#c64
+width1 v47 ^#c64
+width1 id-refs ^#c64
+width1 id-full ^#c64
+Checking width2 starts_with d
+width2 v47 #d
+width2 id-refs #d
+width2 id-full #d
+width2 v47 +#d
+width2 id-refs +#d
+width2 id-full +#d
+width2 v47 ^#d
+width2 id-refs ^#d
+width2 id-full ^#d
+Checking width2 starts_with c64
+width2 v47 #c64
+width2 id-refs #c64
+width2 id-full #c64
+width2 v47 +#c64
+width2 id-refs +#c64
+width2 id-full +#c64
+width2 v47 ^#c64
+width2 id-refs ^#c64
+width2 id-full ^#c64
+Checking width2 ne d
+width2 v47 #d
+width2 id-refs #d
+width2 id-full #d
+width2 v47 +#d
+width2 id-refs +#d
+width2 id-full +#d
+width2 v47 ^#d
+width2 id-refs ^#d
+width2 id-full ^#d
+Checking width2 ne c64
+width2 v47 #c64
+width2 id-refs #c64
+width2 id-full #c64
+width2 v47 +#c64
+width2 id-refs +#c64
+width2 id-full +#c64
+width2 v47 ^#c64
+width2 id-refs ^#c64
+width2 id-full ^#c64
+Checking width3 starts_with d
+width3 v47 #d
+width3 id-refs #d
+width3 id-full #d
+width3 v47 +#d
+width3 id-refs +#d
+width3 id-full +#d
+width3 v47 ^#d
+width3 id-refs ^#d
+width3 id-full ^#d
+Checking width3 starts_with c64
+width3 v47 #c64
+width3 id-refs #c64
+width3 id-full #c64
+width3 v47 +#c64
+width3 id-refs +#c64
+width3 id-full +#c64
+width3 v47 ^#c64
+width3 id-refs ^#c64
+width3 id-full ^#c64
+Checking width3 ne d
+width3 v47 #d
+width3 id-refs #d
+width3 id-full #d
+width3 v47 +#d
+width3 id-refs +#d
+width3 id-full +#d
+width3 v47 ^#d
+width3 id-refs ^#d
+width3 id-full ^#d
+Checking width3 ne c64
+width3 v47 #c64
+width3 id-refs #c64
+width3 id-full #c64
+width3 v47 +#c64
+width3 id-refs +#c64
+width3 id-full +#c64
+width3 v47 ^#c64
+width3 id-refs ^#c64
+width3 id-full ^#c64
+Checking width4 starts_with d
+width4 v47 #d
+width4 id-refs #d
+width4 id-full #d
+width4 v47 +#d
+width4 id-refs +#d
+width4 id-full +#d
+width4 v47 ^#d
+width4 id-refs ^#d
+width4 id-full ^#d
+Checking width4 starts_with c64
+width4 v47 #c64
+width4 id-refs #c64
+width4 id-full #c64
+width4 v47 +#c64
+width4 id-refs +#c64
+width4 id-full +#c64
+width4 v47 ^#c64
+width4 id-refs ^#c64
+width4 id-full ^#c64
+Checking width4 ne d
+width4 v47 #d
+width4 id-refs #d
+width4 id-full #d
+width4 v47 +#d
+width4 id-refs +#d
+width4 id-full +#d
+width4 v47 ^#d
+width4 id-refs ^#d
+width4 id-full ^#d
+Checking width4 ne c64
+width4 v47 #c64
+width4 id-refs #c64
+width4 id-full #c64
+width4 v47 +#c64
+width4 id-refs +#c64
+width4 id-full +#c64
+width4 v47 ^#c64
+width4 id-refs ^#c64
+width4 id-full ^#c64
+Checking width5 starts_with d
+width5 v47 #d
+width5 id-refs #d
+width5 id-full #d
+width5 v47 +#d
+width5 id-refs +#d
+width5 id-full +#d
+width5 v47 ^#d
+width5 id-refs ^#d
+width5 id-full ^#d
+Checking width5 starts_with c64
+width5 v47 #c64
+width5 id-refs #c64
+width5 id-full #c64
+width5 v47 +#c64
+width5 id-refs +#c64
+width5 id-full +#c64
+width5 v47 ^#c64
+width5 id-refs ^#c64
+width5 id-full ^#c64
+Checking width5 ne d
+width5 v47 #d
+width5 id-refs #d
+width5 id-full #d
+width5 v47 +#d
+width5 id-refs +#d
+width5 id-full +#d
+width5 v47 ^#d
+width5 id-refs ^#d
+width5 id-full ^#d
+Checking width5 ne c64
+width5 v47 #c64
+width5 id-refs #c64
+width5 id-full #c64
+width5 v47 +#c64
+width5 id-refs +#c64
+width5 id-full +#c64
+width5 v47 ^#c64
+width5 id-refs ^#c64
+width5 id-full ^#c64
+Checking width6 starts_with d
+width6 v47 #d
+width6 id-refs #d
+width6 id-full #d
+width6 v47 +#d
+width6 id-refs +#d
+width6 id-full +#d
+width6 v47 ^#d
+width6 id-refs ^#d
+width6 id-full ^#d
+Checking width6 starts_with c64
+width6 v47 #c64
+width6 id-refs #c64
+width6 id-full #c64
+width6 v47 +#c64
+width6 id-refs +#c64
+width6 id-full +#c64
+width6 v47 ^#c64
+width6 id-refs ^#c64
+width6 id-full ^#c64
+Checking width6 ne d
+width6 v47 #d
+width6 id-refs #d
+width6 id-full #d
+width6 v47 +#d
+width6 id-refs +#d
+width6 id-full +#d
+width6 v47 ^#d
+width6 id-refs ^#d
+width6 id-full ^#d
+Checking width6 ne c64
+width6 v47 #c64
+width6 id-refs #c64
+width6 id-full #c64
+width6 v47 +#c64
+width6 id-refs +#c64
+width6 id-full +#c64
+width6 v47 ^#c64
+width6 id-refs ^#c64
+width6 id-full ^#c64
+Checking width7 starts_with d
+width7 v47 #d
+width7 id-refs #d
+width7 id-full #d
+width7 v47 +#d
+width7 id-refs +#d
+width7 id-full +#d
+width7 v47 ^#d
+width7 id-refs ^#d
+width7 id-full ^#d
+Checking width7 starts_with c64
+width7 v47 #c64
+width7 id-refs #c64
+width7 id-full #c64
+width7 v47 +#c64
+width7 id-refs +#c64
+width7 id-full +#c64
+width7 v47 ^#c64
+width7 id-refs ^#c64
+width7 id-full ^#c64
+Checking width7 ne d
+width7 v47 #d
+width7 id-refs #d
+width7 id-full #d
+width7 v47 +#d
+width7 id-refs +#d
+width7 id-full +#d
+width7 v47 ^#d
+width7 id-refs ^#d
+width7 id-full ^#d
+Checking width7 ne c64
+width7 v47 #c64
+width7 id-refs #c64
+width7 id-full #c64
+width7 v47 +#c64
+width7 id-refs +#c64
+width7 id-full +#c64
+width7 v47 ^#c64
+width7 id-refs ^#c64
+width7 id-full ^#c64
+Checking width8 starts_with d
+width8 v47 #d
+width8 id-refs #d
+width8 id-full #d
+width8 v47 +#d
+width8 id-refs +#d
+width8 id-full +#d
+width8 v47 ^#d
+width8 id-refs ^#d
+width8 id-full ^#d
+Checking width8 starts_with c64
+width8 v47 #c64
+width8 id-refs #c64
+width8 id-full #c64
+width8 v47 +#c64
+width8 id-refs +#c64
+width8 id-full +#c64
+width8 v47 ^#c64
+width8 id-refs ^#c64
+width8 id-full ^#c64
+Checking width8 ne d
+width8 v47 #d
+width8 id-refs #d
+width8 id-full #d
+width8 v47 +#d
+width8 id-refs +#d
+width8 id-full +#d
+width8 v47 ^#d
+width8 id-refs ^#d
+width8 id-full ^#d
+Checking width8 ne c64
+width8 v47 #c64
+width8 id-refs #c64
+width8 id-full #c64
+width8 v47 +#c64
+width8 id-refs +#c64
+width8 id-full +#c64
+width8 v47 ^#c64
+width8 id-refs ^#c64
+width8 id-full ^#c64
+Checking width9 starts_with d
+width9 v47 #d
+width9 id-refs #d
+width9 id-full #d
+width9 v47 +#d
+width9 id-refs +#d
+width9 id-full +#d
+width9 v47 ^#d
+width9 id-refs ^#d
+width9 id-full ^#d
+Checking width9 starts_with c64
+width9 v47 #c64
+width9 id-refs #c64
+width9 id-full #c64
+width9 v47 +#c64
+width9 id-refs +#c64
+width9 id-full +#c64
+width9 v47 ^#c64
+width9 id-refs ^#c64
+width9 id-full ^#c64
+Checking width9 ne d
+width9 v47 #d
+width9 id-refs #d
+width9 id-full #d
+width9 v47 +#d
+width9 id-refs +#d
+width9 id-full +#d
+width9 v47 ^#d
+width9 id-refs ^#d
+width9 id-full ^#d
+Checking width9 ne c64
+width9 v47 #c64
+width9 id-refs #c64
+width9 id-full #c64
+width9 v47 +#c64
+width9 id-refs +#c64
+width9 id-full +#c64
+width9 v47 ^#c64
+width9 id-refs ^#c64
+width9 id-full ^#c64
+Checking width10 starts_with d
+width10 v47 #d
+width10 id-refs #d
+width10 id-full #d
+width10 v47 +#d
+width10 id-refs +#d
+width10 id-full +#d
+width10 v47 ^#d
+width10 id-refs ^#d
+width10 id-full ^#d
+Checking width10 starts_with c64
+width10 v47 #c64
+width10 id-refs #c64
+width10 id-full #c64
+width10 v47 +#c64
+width10 id-refs +#c64
+width10 id-full +#c64
+width10 v47 ^#c64
+width10 id-refs ^#c64
+width10 id-full ^#c64
+Checking width10 ne d
+width10 v47 #d
+width10 id-refs #d
+width10 id-full #d
+width10 v47 +#d
+width10 id-refs +#d
+width10 id-full +#d
+width10 v47 ^#d
+width10 id-refs ^#d
+width10 id-full ^#d
+Checking width10 ne c64
+width10 v47 #c64
+width10 id-refs #c64
+width10 id-full #c64
+width10 v47 +#c64
+width10 id-refs +#c64
+width10 id-full +#c64
+width10 v47 ^#c64
+width10 id-refs ^#c64
+width10 id-full ^#c64
+Checking width11 starts_with d
+width11 v47 #d
+width11 id-refs #d
+width11 id-full #d
+width11 v47 +#d
+width11 id-refs +#d
+width11 id-full +#d
+width11 v47 ^#d
+width11 id-refs ^#d
+width11 id-full ^#d
+Checking width11 starts_with c64
+width11 v47 #c64
+width11 id-refs #c64
+width11 id-full #c64
+width11 v47 +#c64
+width11 id-refs +#c64
+width11 id-full +#c64
+width11 v47 ^#c64
+width11 id-refs ^#c64
+width11 id-full ^#c64
+Checking width11 ne d
+width11 v47 #d
+width11 id-refs #d
+width11 id-full #d
+width11 v47 +#d
+width11 id-refs +#d
+width11 id-full +#d
+width11 v47 ^#d
+width11 id-refs ^#d
+width11 id-full ^#d
+Checking width11 ne c64
+width11 v47 #c64
+width11 id-refs #c64
+width11 id-full #c64
+width11 v47 +#c64
+width11 id-refs +#c64
+width11 id-full +#c64
+width11 v47 ^#c64
+width11 id-refs ^#c64
+width11 id-full ^#c64
+Checking width12 starts_with d
+width12 v47 #d
+width12 id-refs #d
+width12 id-full #d
+width12 v47 +#d
+width12 id-refs +#d
+width12 id-full +#d
+width12 v47 ^#d
+width12 id-refs ^#d
+width12 id-full ^#d
+Checking width12 starts_with c64
+width12 v47 #c64
+width12 id-refs #c64
+width12 id-full #c64
+width12 v47 +#c64
+width12 id-refs +#c64
+width12 id-full +#c64
+width12 v47 ^#c64
+width12 id-refs ^#c64
+width12 id-full ^#c64
+Checking width12 ne d
+width12 v47 #d
+width12 id-refs #d
+width12 id-full #d
+width12 v47 +#d
+width12 id-refs +#d
+width12 id-full +#d
+width12 v47 ^#d
+width12 id-refs ^#d
+width12 id-full ^#d
+Checking width12 ne c64
+width12 v47 #c64
+width12 id-refs #c64
+width12 id-full #c64
+width12 v47 +#c64
+width12 id-refs +#c64
+width12 id-full +#c64
+width12 v47 ^#c64
+width12 id-refs ^#c64
+width12 id-full ^#c64
+Checking width13 starts_with d
+width13 v47 #d
+width13 id-refs #d
+width13 id-full #d
+width13 v47 +#d
+width13 id-refs +#d
+width13 id-full +#d
+width13 v47 ^#d
+width13 id-refs ^#d
+width13 id-full ^#d
+Checking width13 starts_with c64
+width13 v47 #c64
+width13 id-refs #c64
+width13 id-full #c64
+width13 v47 +#c64
+width13 id-refs +#c64
+width13 id-full +#c64
+width13 v47 ^#c64
+width13 id-refs ^#c64
+width13 id-full ^#c64
+Checking width13 ne d
+width13 v47 #d
+width13 id-refs #d
+width13 id-full #d
+width13 v47 +#d
+width13 id-refs +#d
+width13 id-full +#d
+width13 v47 ^#d
+width13 id-refs ^#d
+width13 id-full ^#d
+Checking width13 ne c64
+width13 v47 #c64
+width13 id-refs #c64
+width13 id-full #c64
+width13 v47 +#c64
+width13 id-refs +#c64
+width13 id-full +#c64
+width13 v47 ^#c64
+width13 id-refs ^#c64
+width13 id-full ^#c64
+Checking width14 starts_with d
+width14 v47 #d
+width14 id-refs #d
+width14 id-full #d
+width14 v47 +#d
+width14 id-refs +#d
+width14 id-full +#d
+width14 v47 ^#d
+width14 id-refs ^#d
+width14 id-full ^#d
+Checking width14 starts_with c64
+width14 v47 #c64
+width14 id-refs #c64
+width14 id-full #c64
+width14 v47 +#c64
+width14 id-refs +#c64
+width14 id-full +#c64
+width14 v47 ^#c64
+width14 id-refs ^#c64
+width14 id-full ^#c64
+Checking width14 ne d
+width14 v47 #d
+width14 id-refs #d
+width14 id-full #d
+width14 v47 +#d
+width14 id-refs +#d
+width14 id-full +#d
+width14 v47 ^#d
+width14 id-refs ^#d
+width14 id-full ^#d
+Checking width14 ne c64
+width14 v47 #c64
+width14 id-refs #c64
+width14 id-full #c64
+width14 v47 +#c64
+width14 id-refs +#c64
+width14 id-full +#c64
+width14 v47 ^#c64
+width14 id-refs ^#c64
+width14 id-full ^#c64
+Checking width15 starts_with d
+width15 v47 #d
+width15 id-refs #d
+width15 id-full #d
+width15 v47 +#d
+width15 id-refs +#d
+width15 id-full +#d
+width15 v47 ^#d
+width15 id-refs ^#d
+width15 id-full ^#d
+Checking width15 starts_with c64
+width15 v47 #c64
+width15 id-refs #c64
+width15 id-full #c64
+width15 v47 +#c64
+width15 id-refs +#c64
+width15 id-full +#c64
+width15 v47 ^#c64
+width15 id-refs ^#c64
+width15 id-full ^#c64
+Checking width15 ne d
+width15 v47 #d
+width15 id-refs #d
+width15 id-full #d
+width15 v47 +#d
+width15 id-refs +#d
+width15 id-full +#d
+width15 v47 ^#d
+width15 id-refs ^#d
+width15 id-full ^#d
+Checking width15 ne c64
+width15 v47 #c64
+width15 id-refs #c64
+width15 id-full #c64
+width15 v47 +#c64
+width15 id-refs +#c64
+width15 id-full +#c64
+width15 v47 ^#c64
+width15 id-refs ^#c64
+width15 id-full ^#c64
+Checking width16 starts_with d
+width16 v47 #d
+width16 id-refs #d
+width16 id-full #d
+width16 v47 +#d
+width16 id-refs +#d
+width16 id-full +#d
+width16 v47 ^#d
+width16 id-refs ^#d
+width16 id-full ^#d
+Checking width16 starts_with c64
+width16 v47 #c64
+width16 id-refs #c64
+width16 id-full #c64
+width16 v47 +#c64
+width16 id-refs +#c64
+width16 id-full +#c64
+width16 v47 ^#c64
+width16 id-refs ^#c64
+width16 id-full ^#c64
+Checking width16 ne d
+width16 v47 #d
+width16 id-refs #d
+width16 id-full #d
+width16 v47 +#d
+width16 id-refs +#d
+width16 id-full +#d
+width16 v47 ^#d
+width16 id-refs ^#d
+width16 id-full ^#d
+Checking width16 ne c64
+width16 v47 #c64
+width16 id-refs #c64
+width16 id-full #c64
+width16 v47 +#c64
+width16 id-refs +#c64
+width16 id-full +#c64
+width16 v47 ^#c64
+width16 id-refs ^#c64
+width16 id-full ^#c64
+Checking width17 starts_with d
+width17 v47 #d
+width17 id-refs #d
+width17 id-full #d
+width17 v47 +#d
+width17 id-refs +#d
+width17 id-full +#d
+width17 v47 ^#d
+width17 id-refs ^#d
+width17 id-full ^#d
+Checking width17 starts_with c64
+width17 v47 #c64
+width17 id-refs #c64
+width17 id-full #c64
+width17 v47 +#c64
+width17 id-refs +#c64
+width17 id-full +#c64
+width17 v47 ^#c64
+width17 id-refs ^#c64
+width17 id-full ^#c64
+Checking width17 ne d
+width17 v47 #d
+width17 id-refs #d
+width17 id-full #d
+width17 v47 +#d
+width17 id-refs +#d
+width17 id-full +#d
+width17 v47 ^#d
+width17 id-refs ^#d
+width17 id-full ^#d
+Checking width17 ne c64
+width17 v47 #c64
+width17 id-refs #c64
+width17 id-full #c64
+width17 v47 +#c64
+width17 id-refs +#c64
+width17 id-full +#c64
+width17 v47 ^#c64
+width17 id-refs ^#c64
+width17 id-full ^#c64
+Checking width18 starts_with d
+width18 v47 #d
+width18 id-refs #d
+width18 id-full #d
+width18 v47 +#d
+width18 id-refs +#d
+width18 id-full +#d
+width18 v47 ^#d
+width18 id-refs ^#d
+width18 id-full ^#d
+Checking width18 starts_with c64
+width18 v47 #c64
+width18 id-refs #c64
+width18 id-full #c64
+width18 v47 +#c64
+width18 id-refs +#c64
+width18 id-full +#c64
+width18 v47 ^#c64
+width18 id-refs ^#c64
+width18 id-full ^#c64
+Checking width18 ne d
+width18 v47 #d
+width18 id-refs #d
+width18 id-full #d
+width18 v47 +#d
+width18 id-refs +#d
+width18 id-full +#d
+width18 v47 ^#d
+width18 id-refs ^#d
+width18 id-full ^#d
+Checking width18 ne c64
+width18 v47 #c64
+width18 id-refs #c64
+width18 id-full #c64
+width18 v47 +#c64
+width18 id-refs +#c64
+width18 id-full +#c64
+width18 v47 ^#c64
+width18 id-refs ^#c64
+width18 id-full ^#c64
+Checking width19 starts_with d
+width19 v47 #d
+width19 id-refs #d
+width19 id-full #d
+width19 v47 +#d
+width19 id-refs +#d
+width19 id-full +#d
+width19 v47 ^#d
+width19 id-refs ^#d
+width19 id-full ^#d
+Checking width19 starts_with c64
+width19 v47 #c64
+width19 id-refs #c64
+width19 id-full #c64
+width19 v47 +#c64
+width19 id-refs +#c64
+width19 id-full +#c64
+width19 v47 ^#c64
+width19 id-refs ^#c64
+width19 id-full ^#c64
+Checking width19 ne d
+width19 v47 #d
+width19 id-refs #d
+width19 id-full #d
+width19 v47 +#d
+width19 id-refs +#d
+width19 id-full +#d
+width19 v47 ^#d
+width19 id-refs ^#d
+width19 id-full ^#d
+Checking width19 ne c64
+width19 v47 #c64
+width19 id-refs #c64
+width19 id-full #c64
+width19 v47 +#c64
+width19 id-refs +#c64
+width19 id-full +#c64
+width19 v47 ^#c64
+width19 id-refs ^#c64
+width19 id-full ^#c64
+Checking width20 starts_with d
+width20 v47 #d
+width20 id-refs #d
+width20 id-full #d
+width20 v47 +#d
+width20 id-refs +#d
+width20 id-full +#d
+width20 v47 ^#d
+width20 id-refs ^#d
+width20 id-full ^#d
+Checking width20 starts_with c64
+width20 v47 #c64
+width20 id-refs #c64
+width20 id-full #c64
+width20 v47 +#c64
+width20 id-refs +#c64
+width20 id-full +#c64
+width20 v47 ^#c64
+width20 id-refs ^#c64
+width20 id-full ^#c64
+Checking width20 ne d
+width20 v47 #d
+width20 id-refs #d
+width20 id-full #d
+width20 v47 +#d
+width20 id-refs +#d
+width20 id-full +#d
+width20 v47 ^#d
+width20 id-refs ^#d
+width20 id-full ^#d
+Checking width20 ne c64
+width20 v47 #c64
+width20 id-refs #c64
+width20 id-full #c64
+width20 v47 +#c64
+width20 id-refs +#c64
+width20 id-full +#c64
+width20 v47 ^#c64
+width20 id-refs ^#c64
+width20 id-full ^#c64
+Checking width21 starts_with d
+width21 v47 #d
+width21 id-refs #d
+width21 id-full #d
+width21 v47 +#d
+width21 id-refs +#d
+width21 id-full +#d
+width21 v47 ^#d
+width21 id-refs ^#d
+width21 id-full ^#d
+Checking width21 starts_with c64
+width21 v47 #c64
+width21 id-refs #c64
+width21 id-full #c64
+width21 v47 +#c64
+width21 id-refs +#c64
+width21 id-full +#c64
+width21 v47 ^#c64
+width21 id-refs ^#c64
+width21 id-full ^#c64
+Checking width21 ne d
+width21 v47 #d
+width21 id-refs #d
+width21 id-full #d
+width21 v47 +#d
+width21 id-refs +#d
+width21 id-full +#d
+width21 v47 ^#d
+width21 id-refs ^#d
+width21 id-full ^#d
+Checking width21 ne c64
+width21 v47 #c64
+width21 id-refs #c64
+width21 id-full #c64
+width21 v47 +#c64
+width21 id-refs +#c64
+width21 id-full +#c64
+width21 v47 ^#c64
+width21 id-refs ^#c64
+width21 id-full ^#c64
+Checking width22 starts_with d
+width22 v47 #d
+width22 id-refs #d
+width22 id-full #d
+width22 v47 +#d
+width22 id-refs +#d
+width22 id-full +#d
+width22 v47 ^#d
+width22 id-refs ^#d
+width22 id-full ^#d
+Checking width22 starts_with c64
+width22 v47 #c64
+width22 id-refs #c64
+width22 id-full #c64
+width22 v47 +#c64
+width22 id-refs +#c64
+width22 id-full +#c64
+width22 v47 ^#c64
+width22 id-refs ^#c64
+width22 id-full ^#c64
+Checking width22 ne d
+width22 v47 #d
+width22 id-refs #d
+width22 id-full #d
+width22 v47 +#d
+width22 id-refs +#d
+width22 id-full +#d
+width22 v47 ^#d
+width22 id-refs ^#d
+width22 id-full ^#d
+Checking width22 ne c64
+width22 v47 #c64
+width22 id-refs #c64
+width22 id-full #c64
+width22 v47 +#c64
+width22 id-refs +#c64
+width22 id-full +#c64
+width22 v47 ^#c64
+width22 id-refs ^#c64
+width22 id-full ^#c64
+Checking width23 starts_with d
+width23 v47 #d
+width23 id-refs #d
+width23 id-full #d
+width23 v47 +#d
+width23 id-refs +#d
+width23 id-full +#d
+width23 v47 ^#d
+width23 id-refs ^#d
+width23 id-full ^#d
+Checking width23 starts_with c64
+width23 v47 #c64
+width23 id-refs #c64
+width23 id-full #c64
+width23 v47 +#c64
+width23 id-refs +#c64
+width23 id-full +#c64
+width23 v47 ^#c64
+width23 id-refs ^#c64
+width23 id-full ^#c64
+Checking width23 ne d
+width23 v47 #d
+width23 id-refs #d
+width23 id-full #d
+width23 v47 +#d
+width23 id-refs +#d
+width23 id-full +#d
+width23 v47 ^#d
+width23 id-refs ^#d
+width23 id-full ^#d
+Checking width23 ne c64
+width23 v47 #c64
+width23 id-refs #c64
+width23 id-full #c64
+width23 v47 +#c64
+width23 id-refs +#c64
+width23 id-full +#c64
+width23 v47 ^#c64
+width23 id-refs ^#c64
+width23 id-full ^#c64
+Checking width24 starts_with d
+width24 v47 #d
+width24 id-refs #d
+width24 id-full #d
+width24 v47 +#d
+width24 id-refs +#d
+width24 id-full +#d
+width24 v47 ^#d
+width24 id-refs ^#d
+width24 id-full ^#d
+Checking width24 starts_with c64
+width24 v47 #c64
+width24 id-refs #c64
+width24 id-full #c64
+width24 v47 +#c64
+width24 id-refs +#c64
+width24 id-full +#c64
+width24 v47 ^#c64
+width24 id-refs ^#c64
+width24 id-full ^#c64
+Checking width24 ne d
+width24 v47 #d
+width24 id-refs #d
+width24 id-full #d
+width24 v47 +#d
+width24 id-refs +#d
+width24 id-full +#d
+width24 v47 ^#d
+width24 id-refs ^#d
+width24 id-full ^#d
+Checking width24 ne c64
+width24 v47 #c64
+width24 id-refs #c64
+width24 id-full #c64
+width24 v47 +#c64
+width24 id-refs +#c64
+width24 id-full +#c64
+width24 v47 ^#c64
+width24 id-refs ^#c64
+width24 id-full ^#c64
+Checking sparse starts_with d
+sparse v47 #d
+sparse id-refs #d
+sparse id-full #d
+sparse v47 +#d
+sparse id-refs +#d
+sparse id-full +#d
+sparse v47 ^#d
+sparse id-refs ^#d
+sparse id-full ^#d
+Checking sparse starts_with c64
+sparse v47 #c64
+sparse id-refs #c64
+sparse id-full #c64
+sparse v47 +#c64
+sparse id-refs +#c64
+sparse id-full +#c64
+sparse v47 ^#c64
+sparse id-refs ^#c64
+sparse id-full ^#c64
+Checking sparse ne d
+sparse v47 #d
+sparse id-refs #d
+sparse id-full #d
+sparse v47 +#d
+sparse id-refs +#d
+sparse id-full +#d
+sparse v47 ^#d
+sparse id-refs ^#d
+sparse id-full ^#d
+Checking sparse ne c64
+sparse v47 #c64
+sparse id-refs #c64
+sparse id-full #c64
+sparse v47 +#c64
+sparse id-refs +#c64
+sparse id-full +#c64
+sparse v47 ^#c64
+sparse id-refs ^#c64
+sparse id-full ^#c64
+Checking high starts_with d
+high v47 #d
+high id-refs #d
+high id-full #d
+high v47 +#d
+high id-refs +#d
+high id-full +#d
+high v47 ^#d
+high id-refs ^#d
+high id-full ^#d
+Checking high starts_with c64
+high v47 #c64
+high id-refs #c64
+high id-full #c64
+high v47 +#c64
+high id-refs +#c64
+high id-full +#c64
+high v47 ^#c64
+high id-refs ^#c64
+high id-full ^#c64
+Checking high ne d
+high v47 #d
+high id-refs #d
+high id-full #d
+high v47 +#d
+high id-refs +#d
+high id-full +#d
+high v47 ^#d
+high id-refs ^#d
+high id-full ^#d
+Checking high ne c64
+high v47 #c64
+high id-refs #c64
+high id-full #c64
+high v47 +#c64
+high id-refs +#c64
+high id-full +#c64
+high v47 ^#c64
+high id-refs ^#c64
+high id-full ^#c64
+Checking mixed starts_with d
+mixed v47 #d
+mixed id-refs #d
+mixed id-full #d
+mixed v47 +#d
+mixed id-refs +#d
+mixed id-full +#d
+mixed v47 ^#d
+mixed id-refs ^#d
+mixed id-full ^#d
+Checking mixed starts_with c64
+mixed v47 #c64
+mixed id-refs #c64
+mixed id-full #c64
+mixed v47 +#c64
+mixed id-refs +#c64
+mixed id-full +#c64
+mixed v47 ^#c64
+mixed id-refs ^#c64
+mixed id-full ^#c64
+Checking mixed ne d
+mixed v47 #d
+mixed id-refs #d
+mixed id-full #d
+mixed v47 +#d
+mixed id-refs +#d
+mixed id-full +#d
+mixed v47 ^#d
+mixed id-refs ^#d
+mixed id-full ^#d
+Checking mixed ne c64
+mixed v47 #c64
+mixed id-refs #c64
+mixed id-full #c64
+mixed v47 +#c64
+mixed id-refs +#c64
+mixed id-full +#c64
+mixed v47 ^#c64
+mixed id-refs ^#c64
+mixed id-full ^#c64
+Checking null starts_with d
+null v47 #d
+null id-refs #d
+null id-full #d
+null v47 +#d
+null id-refs +#d
+null id-full +#d
+null v47 ^#d
+null id-refs ^#d
+null id-full ^#d
+Checking null starts_with c64
+null v47 #c64
+null id-refs #c64
+null id-full #c64
+null v47 +#c64
+null id-refs +#c64
+null id-full +#c64
+null v47 ^#c64
+null id-refs ^#c64
+null id-full ^#c64
+Checking null ne d
+null v47 #d
+null id-refs #d
+null id-full #d
+null v47 +#d
+null id-refs +#d
+null id-full +#d
+null v47 ^#d
+null id-refs ^#d
+null id-full ^#d
+Checking null ne c64
+null v47 #c64
+null id-refs #c64
+null id-full #c64
+null v47 +#c64
+null id-refs +#c64
+null id-full +#c64
+null v47 ^#c64
+null id-refs ^#c64
+null id-full ^#c64

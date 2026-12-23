@@ -1,0 +1,9 @@
+f233c4b9f87b974d0b9c3eeb05fca5a6a671475d563de0f470e247d52c8b7535  /tmp/tmp.qP3RMBKHKx/read-route
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.qP3RMBKHKx/v47
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+    100 254
+hits + new branch never taken, Q6 6019103
+hits ^ new branch never taken, Q6 6019103
+    100 0
+/host/hits + new branch reached, Q6 detector exit 2 before output
+/host/hits ^ new branch reached, Q6 detector exit 2 before output

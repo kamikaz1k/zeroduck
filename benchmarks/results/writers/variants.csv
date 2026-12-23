@@ -1,0 +1,15 @@
+writer,variant,control_exit,current_exit,selected_rows
+arrow,schema,2,0,2079
+arrow,chunk,2,0,2079
+arrow,group,2,0,2079
+arrow,meta,2,0,2079
+arrow,all,2,0,2079
+arrow,explicit,2,0,2079
+arrow,ordered,2,0,2079
+duck,schema,2,0,2079
+duck,chunk,2,0,2079
+duck,group,2,0,2079
+duck,meta,2,0,2079
+duck,all,2,0,2079
+duck,explicit,2,0,2079
+duck,ordered,2,0,2079

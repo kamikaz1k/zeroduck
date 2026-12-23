@@ -1,0 +1,6 @@
+verified 160 files
+556195754aa468d86f7aa6f7e0da5305b120bf00b0eb280c685219f8a1261228  table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+v2.0.1 (Cyanoptera) 8d78114e90
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda1      ext4   59G   48G  8.0G  86% /tmp

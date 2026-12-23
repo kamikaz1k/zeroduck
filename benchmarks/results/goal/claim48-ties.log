@@ -1,0 +1,8 @@
+e3d41f527841415bb4becb60c5ebb08a06ee1d36881d6346f04ac9f874088337  /bench/runtime-bin/claim-base
+claim-base matched 222 ranked outputs, including ties and zero distinct counts
+5e57d694b90fa9c7c0a6f9f3904623b0f3c39533606e530448edeedbcb307d5f  /bench/runtime-bin/claim-both
+claim-both matched 222 ranked outputs, including ties and zero distinct counts
+2b73f90296ba4e62a5b99ca3bf5e4e780ad8fa1c890db7b5b890558781efa929  /bench/runtime-bin/claim-race
+claim-race matched 222 ranked outputs, including ties and zero distinct counts
+56d822bb81092a6b1f86ca5fffbe6d2a05eb77dcd8bf225dc97d087511376550  /bench/runtime-bin/claim-zero
+claim-zero matched 222 ranked outputs, including ties and zero distinct counts

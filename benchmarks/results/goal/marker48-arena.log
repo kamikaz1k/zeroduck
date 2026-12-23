@@ -1,0 +1,52 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+307127c1ed5ad800db94c8189950d33a25d0547f7d36744f4e2365cbd1d4d2e3  /tmp/tmp.pcGRyjLkUe/exact-dense
+85390383a2af72b863953e2ac340cb546b40cd2e569ffa7fff83cf829289dfa8  /tmp/tmp.pcGRyjLkUe/exact-sign
+e70ab908be0879d1b5f5b425644bd59e3ca77928b60ee15ac79b53b0187cd3f8  /tmp/tmp.pcGRyjLkUe/exact-slim
+large-17-exact DuckDB and construction matched ec0ffb7a28badcc61391ef2abe19083bcb8a3f2efc43c4d8ed645d1017dd505d  -
+large-17-exact + exact-slim matched
+large-17-exact ^ exact-slim matched
+large-17-exact + exact-sign matched
+large-17-exact ^ exact-sign matched
+large-17-exact + exact-dense matched
+large-17-exact ^ exact-dense matched
+large-17-group DuckDB and construction matched 735741857cdf30a932ce6e62b1eca7d3da379830dfe35117f044cfe7b0bfd3bd  -
+large-17-group + exact-slim matched
+large-17 full sort + exact-slim rejected both ranking overflows cleanly
+large-17-group ^ exact-slim matched
+large-17 full sort ^ exact-slim rejected both ranking overflows cleanly
+large-17-group + exact-sign matched
+large-17 full sort + exact-sign rejected both ranking overflows cleanly
+large-17-group ^ exact-sign matched
+large-17 full sort ^ exact-sign rejected both ranking overflows cleanly
+large-17-group + exact-dense matched
+large-17 full sort + exact-dense rejected both ranking overflows cleanly
+large-17-group ^ exact-dense matched
+large-17 full sort ^ exact-dense rejected both ranking overflows cleanly
+large-27-exact DuckDB and construction matched 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+large-27-exact + exact-slim matched
+large-27-exact ^ exact-slim matched
+large-27-exact + exact-sign matched
+large-27-exact ^ exact-sign matched
+large-27-exact + exact-dense matched
+large-27-exact ^ exact-dense matched
+large-27-group DuckDB and construction matched 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-group + exact-slim matched
+large-27-group ^ exact-slim matched
+large-27-group + exact-sign matched
+large-27-group ^ exact-sign matched
+large-27-group + exact-dense matched
+large-27-group ^ exact-dense matched
+large-28-exact DuckDB and construction matched 280dcfd236a388419462e36c4e3ece1bbe40db2bf63375528031ac6da6128c02  -
+large-28-exact + exact-slim rejected full record arena cleanly
+large-28-exact ^ exact-slim rejected full record arena cleanly
+large-28-exact + exact-sign rejected full record arena cleanly
+large-28-exact ^ exact-sign rejected full record arena cleanly
+large-28-exact + exact-dense rejected full record arena cleanly
+large-28-exact ^ exact-dense rejected full record arena cleanly
+large-28-group DuckDB and construction matched deb4b081a917e0a31f3a278be3ed1ac38fee6416e35fd7ecc81c5ad5285f5416  -
+large-28-group + exact-slim rejected full record arena cleanly
+large-28-group ^ exact-slim rejected full record arena cleanly
+large-28-group + exact-sign rejected full record arena cleanly
+large-28-group ^ exact-sign rejected full record arena cleanly
+large-28-group + exact-dense rejected full record arena cleanly
+large-28-group ^ exact-dense rejected full record arena cleanly

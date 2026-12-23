@@ -1,0 +1,148 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/scan.hex",
+  "out": ".build/scan",
+  "bytes": 1984,
+  "gaps": 0,
+  "sha256": "sha256:fea54d9f18daa1fc6b329828d3e581b237d11be6985c26eab04ebe80c9cc70ae",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/orders.hex",
+  "out": ".build/orders",
+  "bytes": 3672,
+  "gaps": 0,
+  "sha256": "sha256:f5db8efec414ae8987302d025f9e8b8947fb99ef38e447a761cd60ccd2b642f6",
+  "executable": true
+}
+v2.0.1 (Cyanoptera) 8d78114e90
+f5db8efec414ae8987302d025f9e8b8947fb99ef38e447a761cd60ccd2b642f6  orders
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+passed 0 rows: 0,0,0
+passed 1 rows: 0,0,0
+passed 7 rows: 5,-11,3
+passed 8 rows: 6,-11,3
+passed 9 rows: 7,-19,4
+passed 15 rows: 12,-65,8
+passed 16 rows: 12,-65,8
+passed 17 rows: 13,-65,8
+passed 255 rows: 204,-17425,136
+passed 256 rows: 204,-17425,136
+passed 257 rows: 205,-17425,136
+passed 2047 rows: 1637,-1116571,1091
+passed 2049 rows: 1639,-1118619,1092
+passed 4097 rows: 2731,9590492,2341
+passed 8193 rows: 4096,0,0
+passed 50011 rows: 21483,929648,14332
+passed 50029 rows: 21481,1576781,14444
+passed 50053 rows: 21483,-1068984,14279
+passed 50101 rows: 21544,541419,14418
+passed 3 rows: 2,-1,2
+passed 2001 rows: 2001,0,0
+passed 5000 rows: 0,0,0
+passed 10003 rows: 6002,18013288,5145
+passed 200000 rows: 79202,-3945938900,77906
+passed 100003 rows: 90002,2217015000,45000
+path_in_schema,row_group_id,num_values,encoding_stats
+customer_id,0,100003,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 12}]"
+amount,0,100003,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 7}]"
+passed 2500001 rows: 2271819,-1419319317819,1135909
+path_in_schema,row_group_id,num_values,encoding_stats
+customer_id,0,2500001,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 1}]"
+amount,0,2500001,"[{'page_type': DATA_PAGE, 'encoding': PLAIN, 'count': 1}]"
+Overflow and reversed columns rejected
+passed 122880 rows: 121880,-115241,121880
+path_in_schema,encodings
+customer_id,PLAIN
+amount,PLAIN_DICTIONARY
+passed 122881 rows: 70216,207279330,70216
+passed 4096 rows: 3096,6292525,3096
+row_group_id,encodings
+0,PLAIN_DICTIONARY
+1,PLAIN
+passed 122880 rows: 74031,65747,65806
+passed 4096 rows: 2048,0,2048
+passed 122880 rows: 121880,2549933760,121880
+passed 2048 rows: 1365,2729,1365
+Dictionary size, width, run bounds and out-of-range ID checks passed
+rows=10000000 encoding=plain bytes=160022711
+path_in_schema,encodings,chunks
+amount,PLAIN,82
+customer_id,PLAIN,82
+rows=10000000 encoding=dictionary bytes=114717589
+path_in_schema,encodings,chunks
+amount,PLAIN,1
+amount,PLAIN_DICTIONARY,81
+customer_id,PLAIN,82
+resident 10000000 plain
+5000000,-94218
+Run Time (s): real 0.089 user 0.088358 sys 0.055517
+5000000,-94218
+Run Time (s): real 0.086 user 0.074871 sys 0.065692
+5000000,-94218
+Run Time (s): real 0.108 user 0.105280 sys 0.068441
+5000000,-94218
+Run Time (s): real 0.211 user 0.211047 sys 0.136889
+5000000,-94218
+Run Time (s): real 0.215 user 0.213854 sys 0.133885
+5000000,-94218
+Run Time (s): real 0.162 user 0.164382 sys 0.084861
+5000000,-94218
+Run Time (s): real 0.129 user 0.129911 sys 0.071125
+resident 10000000 dictionary
+5000000,-94218
+Run Time (s): real 0.170 user 0.173960 sys 0.078471
+5000000,-94218
+Run Time (s): real 0.229 user 0.236761 sys 0.097037
+5000000,-94218
+Run Time (s): real 0.172 user 0.167142 sys 0.073756
+5000000,-94218
+Run Time (s): real 0.090 user 0.094156 sys 0.033002
+5000000,-94218
+Run Time (s): real 0.075 user 0.076371 sys 0.025814
+5000000,-94218
+Run Time (s): real 0.073 user 0.074382 sys 0.024394
+5000000,-94218
+Run Time (s): real 0.073 user 0.071077 sys 0.028210
+rows=100000000 encoding=plain bytes=1600226210
+path_in_schema,encodings,chunks
+amount,PLAIN,814
+customer_id,PLAIN,814
+rows=100000000 encoding=dictionary bytes=1145498866
+path_in_schema,encodings,chunks
+amount,PLAIN,1
+amount,PLAIN_DICTIONARY,813
+customer_id,PLAIN,814
+resident 100000000 plain
+50000126,-162990
+Run Time (s): real 0.829 user 0.846258 sys 0.554034
+50000126,-162990
+Run Time (s): real 0.823 user 0.851875 sys 0.533348
+50000126,-162990
+Run Time (s): real 0.874 user 0.927096 sys 0.402213
+50000126,-162990
+Run Time (s): real 1.235 user 1.253870 sys 0.649238
+50000126,-162990
+Run Time (s): real 1.056 user 1.071477 sys 0.558454
+50000126,-162990
+Run Time (s): real 1.651 user 1.639043 sys 0.952873
+50000126,-162990
+Run Time (s): real 0.954 user 0.969224 sys 0.566879
+resident 100000000 dictionary
+50000126,-162990
+Run Time (s): real 0.786 user 0.772610 sys 0.794973
+50000126,-162990
+Run Time (s): real 0.741 user 0.758289 sys 0.257602
+50000126,-162990
+Run Time (s): real 0.751 user 0.773933 sys 0.261973
+50000126,-162990
+Run Time (s): real 0.742 user 0.755569 sys 0.258611
+50000126,-162990
+Run Time (s): real 0.739 user 0.752491 sys 0.253460
+50000126,-162990
+Run Time (s): real 1.364 user 1.408126 sys 0.479090
+50000126,-162990
+Run Time (s): real 1.388 user 1.432286 sys 0.752505

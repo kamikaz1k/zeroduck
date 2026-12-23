@@ -1,0 +1,13 @@
+file,engine,setting,rows,sum,defined
+datapage_v1-snappy-compressed-checksum.parquet,duck,unfiltered,5120,43118090240,5120
+datapage_v1-snappy-compressed-checksum.parquet,duck,default,0,NULL,0
+datapage_v1-snappy-compressed-checksum.parquet,duck,filter_pushdown,5120,43118090240,5120
+datapage_v1-snappy-compressed-checksum.parquet,duck,statistics_propagation,0,NULL,0
+datapage_v1-snappy-compressed-checksum.parquet,duck,materialized,5120,43118090240,5120
+datapage_v1-snappy-compressed-checksum.parquet,zero,nn,5120,43118090240,5120
+datapage_v1-uncompressed-checksum.parquet,duck,unfiltered,5120,43118090240,5120
+datapage_v1-uncompressed-checksum.parquet,duck,default,0,NULL,0
+datapage_v1-uncompressed-checksum.parquet,duck,filter_pushdown,5120,43118090240,5120
+datapage_v1-uncompressed-checksum.parquet,duck,statistics_propagation,0,NULL,0
+datapage_v1-uncompressed-checksum.parquet,duck,materialized,5120,43118090240,5120
+datapage_v1-uncompressed-checksum.parquet,zero,nn,5120,43118090240,5120

@@ -1,0 +1,14 @@
+5f9453b8fa95f2fefeb15f1842b78d1c5473c184d3ac1688f6f985b5e572bf41  ./fanout-check.o4Ld2gQ8/parts-fail
+0669c0cdfe29a75b870a037e081d3f2b392a3539a35f1ed0cf6ed6ecd42fb1e2  ./fanout-check.o4Ld2gQ8/parts-shared
+a8cb61787b38809ca0ac2654490366bd535629a611e946c0bc2ef0ff9fa844a9  ./fanout-check.o4Ld2gQ8/parts-small
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+hot distinct +#d 244 groups · 3 matches and late rejections b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f  -
+hot distinct ^#d 244 groups · 3 matches and late rejections b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f  -
+hot users +#d 244 groups · 3 matches and late rejections 7c1215619e9adfe935f7b6463eb667c487c11caa4d41459ba4319a992d5d7b2c  -
+hot users ^#d 244 groups · 3 matches and late rejections 7c1215619e9adfe935f7b6463eb667c487c11caa4d41459ba4319a992d5d7b2c  -
+hot spike +#d 244 groups · 3 matches and late rejections b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f  -
+hot spike ^#d 244 groups · 3 matches and late rejections b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f  -
+sparse distinct +#d 10714 groups · 3 matches and late rejections 5b937ee3d5d7fba12c26d794c192557bf5314b343b6736f3e7762ea3a73bc1f6  -
+sparse distinct ^#d 10714 groups · 3 matches and late rejections 5b937ee3d5d7fba12c26d794c192557bf5314b343b6736f3e7762ea3a73bc1f6  -
+sparse users +#d 10714 groups · 3 matches and late rejections d6b18f5330fbbb9e83d2c729b759bd6a59f8d20a31b8096efe9d3820a7c8dce1  -
+sparse users ^#d 10714 groups · 3 matches and late rejections d6b18f5330fbbb9e83d2c729b759bd6a59f8d20a31b8096efe9d3820a7c8dce1  -

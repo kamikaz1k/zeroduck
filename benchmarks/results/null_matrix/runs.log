@@ -1,0 +1,197 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/scan.hex",
+  "out": ".build/scan",
+  "bytes": 1984,
+  "gaps": 0,
+  "sha256": "sha256:fea54d9f18daa1fc6b329828d3e581b237d11be6985c26eab04ebe80c9cc70ae",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/orders.hex",
+  "out": ".build/orders",
+  "bytes": 2632,
+  "gaps": 0,
+  "sha256": "sha256:f5ec81005626b733ad5326a607e0189389ce84be30b75c37e8f8a190ce9176d1",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/orders-v1.hex",
+  "out": ".build/v1",
+  "bytes": 2552,
+  "gaps": 0,
+  "sha256": "sha256:cb407ed7b7b8d5365d4ae60e9894af944b9f706aa463395d182cb4e638029983",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/orders-scalar.hex",
+  "out": ".build/scalar",
+  "bytes": 2552,
+  "gaps": 0,
+  "sha256": "sha256:5709dd39d05e179d95a23cc7ac10dc3ca765deebd8d32af424ebe370e5cd435d",
+  "executable": true
+}
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
+cb407ed7b7b8d5365d4ae60e9894af944b9f706aa463395d182cb4e638029983  v1
+5709dd39d05e179d95a23cc7ac10dc3ca765deebd8d32af424ebe370e5cd435d  scalar
+f5ec81005626b733ad5326a607e0189389ce84be30b75c37e8f8a190ce9176d1  orders
+v2.0.1 (Cyanoptera) 8d78114e90
+present rows=10000000 bytes=160022711
+path_in_schema,encodings,nulls
+amount,PLAIN,0
+customer_id,PLAIN,0
+resident present 10000000
+5000000,36225166
+Run Time (s): real 0.110 user 0.111611 sys 0.068617
+5000000,36225166
+Run Time (s): real 0.090 user 0.095004 sys 0.052914
+5000000,36225166
+Run Time (s): real 0.091 user 0.085850 sys 0.059601
+5000000,36225166
+Run Time (s): real 0.142 user 0.140248 sys 0.078857
+5000000,36225166
+Run Time (s): real 0.141 user 0.141407 sys 0.075549
+5000000,36225166
+Run Time (s): real 0.089 user 0.094582 sys 0.053925
+5000000,36225166
+Run Time (s): real 0.084 user 0.092828 sys 0.041127
+id rows=10000000 bytes=153323698
+path_in_schema,encodings,nulls
+amount,PLAIN,0
+customer_id,PLAIN,1000079
+resident id 10000000
+4499922,155400750
+Run Time (s): real 0.102 user 0.103803 sys 0.047701
+4499922,155400750
+Run Time (s): real 0.100 user 0.103719 sys 0.061530
+4499922,155400750
+Run Time (s): real 0.095 user 0.097490 sys 0.042632
+4499922,155400750
+Run Time (s): real 0.095 user 0.096879 sys 0.037287
+4499922,155400750
+Run Time (s): real 0.097 user 0.095801 sys 0.041859
+4499922,155400750
+Run Time (s): real 0.093 user 0.099095 sys 0.029649
+4499922,155400750
+Run Time (s): real 0.102 user 0.108833 sys 0.038655
+amount rows=10000000 bytes=145348325
+path_in_schema,encodings,nulls
+amount,PLAIN,1997515
+customer_id,PLAIN,0
+resident amount 10000000
+5000000,37833981
+Run Time (s): real 0.102 user 0.099717 sys 0.066168
+5000000,37833981
+Run Time (s): real 0.122 user 0.121335 sys 0.061674
+5000000,37833981
+Run Time (s): real 0.149 user 0.150971 sys 0.069447
+5000000,37833981
+Run Time (s): real 0.146 user 0.148356 sys 0.081792
+5000000,37833981
+Run Time (s): real 0.127 user 0.124388 sys 0.087188
+5000000,37833981
+Run Time (s): real 0.102 user 0.102526 sys 0.058730
+5000000,37833981
+Run Time (s): real 0.100 user 0.099314 sys 0.062443
+both rows=10000000 bytes=138649311
+path_in_schema,encodings,nulls
+amount,PLAIN,1997515
+customer_id,PLAIN,1000079
+resident both 10000000
+4499922,80469858
+Run Time (s): real 0.123 user 0.131556 sys 0.034135
+4499922,80469858
+Run Time (s): real 0.117 user 0.120562 sys 0.036398
+4499922,80469858
+Run Time (s): real 0.226 user 0.229561 sys 0.067936
+4499922,80469858
+Run Time (s): real 0.258 user 0.255709 sys 0.084088
+4499922,80469858
+Run Time (s): real 0.252 user 0.257684 sys 0.074294
+4499922,80469858
+Run Time (s): real 0.280 user 0.272083 sys 0.127381
+4499922,80469858
+Run Time (s): real 0.146 user 0.147482 sys 0.063499
+present rows=100000000 bytes=1600226210
+path_in_schema,encodings,nulls
+amount,PLAIN,0
+customer_id,PLAIN,0
+resident present 100000000
+50000126,72286516
+Run Time (s): real 0.826 user 0.835230 sys 0.408957
+50000126,72286516
+Run Time (s): real 0.833 user 0.863957 sys 0.451801
+50000126,72286516
+Run Time (s): real 0.800 user 0.820235 sys 0.411738
+50000126,72286516
+Run Time (s): real 0.913 user 0.911584 sys 0.491940
+50000126,72286516
+Run Time (s): real 0.925 user 0.931712 sys 0.612206
+50000126,72286516
+Run Time (s): real 0.788 user 0.791237 sys 0.355856
+50000126,72286516
+Run Time (s): real 0.810 user 0.834053 sys 0.364426
+id rows=100000000 bytes=1533280594
+path_in_schema,encodings,nulls
+amount,PLAIN,0
+customer_id,PLAIN,9995180
+resident id 100000000
+45004891,42361899
+Run Time (s): real 1.132 user 1.118344 sys 0.539053
+45004891,42361899
+Run Time (s): real 0.976 user 0.984998 sys 0.380661
+45004891,42361899
+Run Time (s): real 0.988 user 1.004720 sys 0.395549
+45004891,42361899
+Run Time (s): real 0.983 user 1.002987 sys 0.432258
+45004891,42361899
+Run Time (s): real 0.956 user 0.969738 sys 0.396694
+45004891,42361899
+Run Time (s): real 0.936 user 0.959636 sys 0.356706
+45004891,42361899
+Run Time (s): real 1.151 user 1.172805 sys 0.440043
+amount rows=100000000 bytes=1453296238
+path_in_schema,encodings,nulls
+amount,PLAIN,19998542
+customer_id,PLAIN,0
+resident amount 100000000
+50000126,3249873600
+Run Time (s): real 1.022 user 1.040447 sys 0.406910
+50000126,3249873600
+Run Time (s): real 1.008 user 1.027142 sys 0.400047
+50000126,3249873600
+Run Time (s): real 1.103 user 1.118543 sys 0.426177
+50000126,3249873600
+Run Time (s): real 1.413 user 1.438524 sys 0.669473
+50000126,3249873600
+Run Time (s): real 1.730 user 1.670764 sys 0.850655
+50000126,3249873600
+Run Time (s): real 1.091 user 1.088244 sys 0.693938
+50000126,3249873600
+Run Time (s): real 0.980 user 0.990994 sys 0.353312
+both rows=100000000 bytes=1386350621
+path_in_schema,encodings,nulls
+amount,PLAIN,19998542
+customer_id,PLAIN,9995180
+resident both 100000000
+45004891,3207395713
+Run Time (s): real 1.187 user 1.214424 sys 0.370943
+45004891,3207395713
+Run Time (s): real 1.184 user 1.208061 sys 0.353165
+45004891,3207395713
+Run Time (s): real 1.171 user 1.177111 sys 0.325011
+45004891,3207395713
+Run Time (s): real 1.192 user 1.206422 sys 0.304959
+45004891,3207395713
+Run Time (s): real 1.163 user 1.173895 sys 0.323274
+45004891,3207395713
+Run Time (s): real 1.186 user 1.197559 sys 0.340850
+45004891,3207395713
+Run Time (s): real 1.185 user 1.208444 sys 0.376721

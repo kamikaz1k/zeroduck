@@ -1,0 +1,29 @@
+15c6eb768d2058cf3d9a1dd1b4120afbc71c166d3544cecffaff2fe1f4154779  ./pair-check.XB5QSY9F/tag-eight
+7e7876df1180c2fbcbea3c636b233386bf34d3b61d0431749de8f9d2b67022e7  ./pair-check.XB5QSY9F/tag-four
+a9204dc2bd4a4f9439708662a70c878e1fbe7c11ce565ce40af292b91f9e3ab4  ./pair-check.XB5QSY9F/tag-sixteen
+7afcdb666c22ab83bb54ebf79ae31d925c144d996f5f4e1d606e00666d05aec4  ./pair-check.XB5QSY9F/tag-wide
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 tag-wide +#d
+Q9 8 tag-wide ^#d
+Q9 8 tag-four +#d
+Q9 8 tag-four ^#d
+Q9 8 tag-sixteen +#d
+Q9 8 tag-sixteen ^#d
+Q9 8 tag-eight +#d
+Q9 8 tag-eight ^#d
+Q11 8 tag-wide +#d
+Q11 8 tag-wide ^#d
+Q11 8 tag-four +#d
+Q11 8 tag-four ^#d
+Q11 8 tag-sixteen +#d
+Q11 8 tag-sixteen ^#d
+Q11 8 tag-eight +#d
+Q11 8 tag-eight ^#d
+Q14 8 tag-wide +#d
+Q14 8 tag-wide ^#d
+Q14 8 tag-four +#d
+Q14 8 tag-four ^#d
+Q14 8 tag-sixteen +#d
+Q14 8 tag-sixteen ^#d
+Q14 8 tag-eight +#d
+Q14 8 tag-eight ^#d

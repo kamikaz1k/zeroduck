@@ -1,0 +1,13 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+934b6927cb86ae4d34b5fe4e290be631942006b9731619dc45525b64112f501d  /tmp/tmp.EbaoQSkssY/share-groups
+c5c6dd1280d3edbeae9f6b6cca135ebe38e1e5b48d7a66c43ac5aa65f0a2cc9d  /tmp/tmp.EbaoQSkssY/share-one
+b8b04e6afa14d18a55940ea96cc4f1809e8e6938d9238187c8e08d50598f8ab6  /tmp/tmp.EbaoQSkssY/share-soon
+08ebbfd23bce3dc22f9b61c9a1f167630d3f0854754b6582ed66824abbd0c931  /tmp/holdout/equality/expected
+small none matched 4099 groups across 262144 rows and 2974967 key bytes fb1fb35a6d0e7cb298a1c7a564e6ae912a76de93d25dfaa7ed3f8eafe8c2d75b
+small snappy matched 4099 groups across 262144 rows and 2974967 key bytes fb1fb35a6d0e7cb298a1c7a564e6ae912a76de93d25dfaa7ed3f8eafe8c2d75b
+border none matched 4099 groups across 262144 rows and 6393160 key bytes 0a8c70fec9b553fb83518d405555018a204ee3fc4664a08c10223c453dcd6f90
+border snappy matched 4099 groups across 262144 rows and 6393160 key bytes 0a8c70fec9b553fb83518d405555018a204ee3fc4664a08c10223c453dcd6f90
+medium none matched 4099 groups across 262144 rows and 16998922 key bytes b4617534e5521882f7a4c6fffcd96473bc461bb6179e2f00b840f717651b8de0
+medium snappy matched 4099 groups across 262144 rows and 16998922 key bytes b4617534e5521882f7a4c6fffcd96473bc461bb6179e2f00b840f717651b8de0
+longer none matched 4099 groups across 262144 rows and 56282905 key bytes 4c672de7d9f6497306336d024b5d8f121af9668521ff1e7787aa45b2dcf817c2
+longer snappy matched 4099 groups across 262144 rows and 56282905 key bytes 4c672de7d9f6497306336d024b5d8f121af9668521ff1e7787aa45b2dcf817c2

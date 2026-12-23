@@ -1,0 +1,6 @@
+d813154d1e7efd765b327bcd3f481c4f9699b5e13ba9326793c56c50dae40f51  /bench/runtime-bin/carry-hash
+259 complete matches and 30 expected rejections
+5fd0a04610c6a57af6d0e04cefdafa98944c4ea4dfc5c886648c54c471c4625b  /bench/runtime-bin/carry-plain
+259 complete matches and 30 expected rejections
+fa366cf99f44af58b0256827a85730aea65470c9ea7edb9b719e53677be473a8  /bench/runtime-bin/carry-small
+259 complete matches and 30 expected rejections

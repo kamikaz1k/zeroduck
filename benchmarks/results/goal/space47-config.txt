@@ -1,0 +1,1 @@
+phrases100 top100 report-Q14-100 report-Q15-100 phrases8 top8 original37 original38 exact-Title-8 exact-URL-8 exact-Referer-8 short-be3-exact self-many-exact self-hot-group self-many-group self-spread-group short-collisions-exact large-4-exact large-8-exact large-17-group large-27-exact

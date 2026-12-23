@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table.hex",
+  "out": ".build/table",
+  "bytes": 18852,
+  "gaps": 0,
+  "sha256": "sha256:f6ea7586f36398d55b89e5ce060836292ebc02869351ec016825a59a6b2e0627",
+  "executable": true
+}
+.build/table: 9 disjoint regions in 262144 bytes, balanced save/restore
+Historical v6 correctly rejected: overlap: weight_fse [65536,67588) and literals [32768,163840), weights [86016,86272) and literals [32768,163840), huffman [98304,102400) and literals [32768,163840)
+168 passed, 0 failed
+838 table checks passed, 0 failed
+9 SQL checks passed

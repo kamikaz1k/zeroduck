@@ -1,0 +1,21 @@
+7cae8666d3a153aa7b9fe78d36114b07eb31c8e7565f6b8ad38e20a57aa94002  /tmp/tmp.XVcxNK2Vmh/channel-badpool
+57810b179b51b52973ae1a206bafe6127843a43d33161dc695167a66635effdc  /tmp/tmp.XVcxNK2Vmh/channel-brief
+945032d9b9047d09a39c480aba922505f41cdb2081e069d0dddc562011c3de6b  /tmp/tmp.XVcxNK2Vmh/channel-dirty
+b55dcaac0e5da6472ce6de783d1baae2161589fc4fb1bfe8270dfd9aa2f445b3  /tmp/tmp.XVcxNK2Vmh/channel-hard
+05b946042cba584fb06e8645147eaefb8941915a243383d3710584e3840deafd  /tmp/tmp.XVcxNK2Vmh/channel-hitpool
+32d9320541aab3cb05ddf561b35e6e7a3ad41735c7817924b809f5395e604ed9  /tmp/tmp.XVcxNK2Vmh/channel-limited
+914ebfaada91799e8b37fad11b6a14b0e40c99b8393b1fafa6fd2120281d0ba3  /tmp/tmp.XVcxNK2Vmh/channel-nomap
+e9a7d545fc8921dd794c0ac940b690acf4b20665ee2ff4443967153e91a8e7e1  /tmp/tmp.XVcxNK2Vmh/channel-partial
+246ab8423b9e981eb245c01fc86ef3cd5717f914ec066bce4f88967ae1e08b37  /tmp/tmp.XVcxNK2Vmh/channel-pool
+9d839252008cea84cbc6dc0cf789578352ec884a03fa6433ae7c2fe3869e8965  /tmp/tmp.XVcxNK2Vmh/channel-reset
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+check-original e7a20b4d2fe20a4bf59fa7ac08745771a530d5dee58def84c1f2fbe8a6c1031a  -
+check-titles d2e2a6a70a8c9a2ecfc6dd04a700fdf42dce09251482368b24221c73bd532116  -
+check-ip cbeb882ff3f7abf0eb6b939f924cd0a07d6d8b2f3e602a9b53671939fecf1383  -
+check-prefix 7f470a91aa0fdbea14f27270e7a5a2e69078025105a5ea968a98878bda4993d2  -
+check-referer 34ea82e8beaacd4adcf1c32145426410020836ced0e11826f72757cffbac03c3  -
+check-campaign 5ff4a39a9a23fd80dc2c1197fc5f705fe5549340b84b4e57c019cd80bffe3480  -
+channel-hitpool stopped with no acknowledgement
+channel-badpool stopped with no acknowledgement
+two replies under a 4 GiB address-space limit
+channel-hard 30 requests, peak idle RSS 60 KiB, cap 0 MiB

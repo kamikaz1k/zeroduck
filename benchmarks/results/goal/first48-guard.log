@@ -1,0 +1,45 @@
+report-Q11-8 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 + first-measure 2 matches, late truncation rejected
+report-Q11-8 + first-check 2 matches, late truncation rejected
+report-Q11-8 ^ first-measure 2 matches, late truncation rejected
+report-Q11-8 ^ first-check 2 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + first-measure 2 matches, late truncation rejected
+report-Q14-8 + first-check 2 matches, late truncation rejected
+report-Q14-8 ^ first-measure 2 matches, late truncation rejected
+report-Q14-8 ^ first-check 2 matches, late truncation rejected
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8 + first-measure 2 matches, late truncation rejected
+report-Q15-8 + first-check 2 matches, late truncation rejected
+report-Q15-8 ^ first-measure 2 matches, late truncation rejected
+report-Q15-8 ^ first-check 2 matches, late truncation rejected
+degree-single ee921293fd8ff9f89b782ff9c93f753119790a1831a4c993414d32dbe53407f1  -
+degree-single + first-measure 2 matches, late truncation rejected
+degree-single + first-check 2 matches, late truncation rejected
+degree-single ^ first-measure 2 matches, late truncation rejected
+degree-single ^ first-check 2 matches, late truncation rejected
+degree-unique 5f75dc2461b86dad5a3ee2f69845b5020ea0a127b9dbabe5df10e5558998debd  -
+degree-unique + first-measure 2 matches, late truncation rejected
+degree-unique + first-check 2 matches, late truncation rejected
+degree-unique ^ first-measure 2 matches, late truncation rejected
+degree-unique ^ first-check 2 matches, late truncation rejected
+degree-common 925879e7e0bd8521fdeacdfb459291051d77c06e2caabcb3d2ee124c053ef85d  -
+degree-common + first-measure 2 matches, late truncation rejected
+degree-common + first-check 2 matches, late truncation rejected
+degree-common ^ first-measure 2 matches, late truncation rejected
+degree-common ^ first-check 2 matches, late truncation rejected
+distinct-wide 20e7b8827d95a85aaa55ad9b9ace07c2eb588df9e9fa329bb0541085e64bc9c5  -
+distinct-wide + first-measure 2 matches, late truncation rejected
+distinct-wide + first-check 2 matches, late truncation rejected
+distinct-wide ^ first-measure 2 matches, late truncation rejected
+distinct-wide ^ first-check 2 matches, late truncation rejected
+distinct-hot 7c1215619e9adfe935f7b6463eb667c487c11caa4d41459ba4319a992d5d7b2c  -
+distinct-hot + first-measure 2 matches, late truncation rejected
+distinct-hot + first-check 2 matches, late truncation rejected
+distinct-hot ^ first-measure 2 matches, late truncation rejected
+distinct-hot ^ first-check 2 matches, late truncation rejected
+distinct-sparse f6e7db91f41dff13663d16db371c15d4c2b44ec8f0752a08b2dbc323a7ee8050  -
+distinct-sparse + first-measure 2 matches, late truncation rejected
+distinct-sparse + first-check 2 matches, late truncation rejected
+distinct-sparse ^ first-measure 2 matches, late truncation rejected
+distinct-sparse ^ first-check 2 matches, late truncation rejected

@@ -1,0 +1,784 @@
+Checking width1 starts_with d
+width1 claim-base #d
+width1 claim-both #d
+width1 claim-base +#d
+width1 claim-both +#d
+width1 claim-base ^#d
+width1 claim-both ^#d
+Checking width1 starts_with c64
+width1 claim-base #c64
+width1 claim-both #c64
+width1 claim-base +#c64
+width1 claim-both +#c64
+width1 claim-base ^#c64
+width1 claim-both ^#c64
+Checking width1 ne d
+width1 claim-base #d
+width1 claim-both #d
+width1 claim-base +#d
+width1 claim-both +#d
+width1 claim-base ^#d
+width1 claim-both ^#d
+Checking width1 ne c64
+width1 claim-base #c64
+width1 claim-both #c64
+width1 claim-base +#c64
+width1 claim-both +#c64
+width1 claim-base ^#c64
+width1 claim-both ^#c64
+Checking width2 starts_with d
+width2 claim-base #d
+width2 claim-both #d
+width2 claim-base +#d
+width2 claim-both +#d
+width2 claim-base ^#d
+width2 claim-both ^#d
+Checking width2 starts_with c64
+width2 claim-base #c64
+width2 claim-both #c64
+width2 claim-base +#c64
+width2 claim-both +#c64
+width2 claim-base ^#c64
+width2 claim-both ^#c64
+Checking width2 ne d
+width2 claim-base #d
+width2 claim-both #d
+width2 claim-base +#d
+width2 claim-both +#d
+width2 claim-base ^#d
+width2 claim-both ^#d
+Checking width2 ne c64
+width2 claim-base #c64
+width2 claim-both #c64
+width2 claim-base +#c64
+width2 claim-both +#c64
+width2 claim-base ^#c64
+width2 claim-both ^#c64
+Checking width3 starts_with d
+width3 claim-base #d
+width3 claim-both #d
+width3 claim-base +#d
+width3 claim-both +#d
+width3 claim-base ^#d
+width3 claim-both ^#d
+Checking width3 starts_with c64
+width3 claim-base #c64
+width3 claim-both #c64
+width3 claim-base +#c64
+width3 claim-both +#c64
+width3 claim-base ^#c64
+width3 claim-both ^#c64
+Checking width3 ne d
+width3 claim-base #d
+width3 claim-both #d
+width3 claim-base +#d
+width3 claim-both +#d
+width3 claim-base ^#d
+width3 claim-both ^#d
+Checking width3 ne c64
+width3 claim-base #c64
+width3 claim-both #c64
+width3 claim-base +#c64
+width3 claim-both +#c64
+width3 claim-base ^#c64
+width3 claim-both ^#c64
+Checking width4 starts_with d
+width4 claim-base #d
+width4 claim-both #d
+width4 claim-base +#d
+width4 claim-both +#d
+width4 claim-base ^#d
+width4 claim-both ^#d
+Checking width4 starts_with c64
+width4 claim-base #c64
+width4 claim-both #c64
+width4 claim-base +#c64
+width4 claim-both +#c64
+width4 claim-base ^#c64
+width4 claim-both ^#c64
+Checking width4 ne d
+width4 claim-base #d
+width4 claim-both #d
+width4 claim-base +#d
+width4 claim-both +#d
+width4 claim-base ^#d
+width4 claim-both ^#d
+Checking width4 ne c64
+width4 claim-base #c64
+width4 claim-both #c64
+width4 claim-base +#c64
+width4 claim-both +#c64
+width4 claim-base ^#c64
+width4 claim-both ^#c64
+Checking width5 starts_with d
+width5 claim-base #d
+width5 claim-both #d
+width5 claim-base +#d
+width5 claim-both +#d
+width5 claim-base ^#d
+width5 claim-both ^#d
+Checking width5 starts_with c64
+width5 claim-base #c64
+width5 claim-both #c64
+width5 claim-base +#c64
+width5 claim-both +#c64
+width5 claim-base ^#c64
+width5 claim-both ^#c64
+Checking width5 ne d
+width5 claim-base #d
+width5 claim-both #d
+width5 claim-base +#d
+width5 claim-both +#d
+width5 claim-base ^#d
+width5 claim-both ^#d
+Checking width5 ne c64
+width5 claim-base #c64
+width5 claim-both #c64
+width5 claim-base +#c64
+width5 claim-both +#c64
+width5 claim-base ^#c64
+width5 claim-both ^#c64
+Checking width6 starts_with d
+width6 claim-base #d
+width6 claim-both #d
+width6 claim-base +#d
+width6 claim-both +#d
+width6 claim-base ^#d
+width6 claim-both ^#d
+Checking width6 starts_with c64
+width6 claim-base #c64
+width6 claim-both #c64
+width6 claim-base +#c64
+width6 claim-both +#c64
+width6 claim-base ^#c64
+width6 claim-both ^#c64
+Checking width6 ne d
+width6 claim-base #d
+width6 claim-both #d
+width6 claim-base +#d
+width6 claim-both +#d
+width6 claim-base ^#d
+width6 claim-both ^#d
+Checking width6 ne c64
+width6 claim-base #c64
+width6 claim-both #c64
+width6 claim-base +#c64
+width6 claim-both +#c64
+width6 claim-base ^#c64
+width6 claim-both ^#c64
+Checking width7 starts_with d
+width7 claim-base #d
+width7 claim-both #d
+width7 claim-base +#d
+width7 claim-both +#d
+width7 claim-base ^#d
+width7 claim-both ^#d
+Checking width7 starts_with c64
+width7 claim-base #c64
+width7 claim-both #c64
+width7 claim-base +#c64
+width7 claim-both +#c64
+width7 claim-base ^#c64
+width7 claim-both ^#c64
+Checking width7 ne d
+width7 claim-base #d
+width7 claim-both #d
+width7 claim-base +#d
+width7 claim-both +#d
+width7 claim-base ^#d
+width7 claim-both ^#d
+Checking width7 ne c64
+width7 claim-base #c64
+width7 claim-both #c64
+width7 claim-base +#c64
+width7 claim-both +#c64
+width7 claim-base ^#c64
+width7 claim-both ^#c64
+Checking width8 starts_with d
+width8 claim-base #d
+width8 claim-both #d
+width8 claim-base +#d
+width8 claim-both +#d
+width8 claim-base ^#d
+width8 claim-both ^#d
+Checking width8 starts_with c64
+width8 claim-base #c64
+width8 claim-both #c64
+width8 claim-base +#c64
+width8 claim-both +#c64
+width8 claim-base ^#c64
+width8 claim-both ^#c64
+Checking width8 ne d
+width8 claim-base #d
+width8 claim-both #d
+width8 claim-base +#d
+width8 claim-both +#d
+width8 claim-base ^#d
+width8 claim-both ^#d
+Checking width8 ne c64
+width8 claim-base #c64
+width8 claim-both #c64
+width8 claim-base +#c64
+width8 claim-both +#c64
+width8 claim-base ^#c64
+width8 claim-both ^#c64
+Checking width9 starts_with d
+width9 claim-base #d
+width9 claim-both #d
+width9 claim-base +#d
+width9 claim-both +#d
+width9 claim-base ^#d
+width9 claim-both ^#d
+Checking width9 starts_with c64
+width9 claim-base #c64
+width9 claim-both #c64
+width9 claim-base +#c64
+width9 claim-both +#c64
+width9 claim-base ^#c64
+width9 claim-both ^#c64
+Checking width9 ne d
+width9 claim-base #d
+width9 claim-both #d
+width9 claim-base +#d
+width9 claim-both +#d
+width9 claim-base ^#d
+width9 claim-both ^#d
+Checking width9 ne c64
+width9 claim-base #c64
+width9 claim-both #c64
+width9 claim-base +#c64
+width9 claim-both +#c64
+width9 claim-base ^#c64
+width9 claim-both ^#c64
+Checking width10 starts_with d
+width10 claim-base #d
+width10 claim-both #d
+width10 claim-base +#d
+width10 claim-both +#d
+width10 claim-base ^#d
+width10 claim-both ^#d
+Checking width10 starts_with c64
+width10 claim-base #c64
+width10 claim-both #c64
+width10 claim-base +#c64
+width10 claim-both +#c64
+width10 claim-base ^#c64
+width10 claim-both ^#c64
+Checking width10 ne d
+width10 claim-base #d
+width10 claim-both #d
+width10 claim-base +#d
+width10 claim-both +#d
+width10 claim-base ^#d
+width10 claim-both ^#d
+Checking width10 ne c64
+width10 claim-base #c64
+width10 claim-both #c64
+width10 claim-base +#c64
+width10 claim-both +#c64
+width10 claim-base ^#c64
+width10 claim-both ^#c64
+Checking width11 starts_with d
+width11 claim-base #d
+width11 claim-both #d
+width11 claim-base +#d
+width11 claim-both +#d
+width11 claim-base ^#d
+width11 claim-both ^#d
+Checking width11 starts_with c64
+width11 claim-base #c64
+width11 claim-both #c64
+width11 claim-base +#c64
+width11 claim-both +#c64
+width11 claim-base ^#c64
+width11 claim-both ^#c64
+Checking width11 ne d
+width11 claim-base #d
+width11 claim-both #d
+width11 claim-base +#d
+width11 claim-both +#d
+width11 claim-base ^#d
+width11 claim-both ^#d
+Checking width11 ne c64
+width11 claim-base #c64
+width11 claim-both #c64
+width11 claim-base +#c64
+width11 claim-both +#c64
+width11 claim-base ^#c64
+width11 claim-both ^#c64
+Checking width12 starts_with d
+width12 claim-base #d
+width12 claim-both #d
+width12 claim-base +#d
+width12 claim-both +#d
+width12 claim-base ^#d
+width12 claim-both ^#d
+Checking width12 starts_with c64
+width12 claim-base #c64
+width12 claim-both #c64
+width12 claim-base +#c64
+width12 claim-both +#c64
+width12 claim-base ^#c64
+width12 claim-both ^#c64
+Checking width12 ne d
+width12 claim-base #d
+width12 claim-both #d
+width12 claim-base +#d
+width12 claim-both +#d
+width12 claim-base ^#d
+width12 claim-both ^#d
+Checking width12 ne c64
+width12 claim-base #c64
+width12 claim-both #c64
+width12 claim-base +#c64
+width12 claim-both +#c64
+width12 claim-base ^#c64
+width12 claim-both ^#c64
+Checking width13 starts_with d
+width13 claim-base #d
+width13 claim-both #d
+width13 claim-base +#d
+width13 claim-both +#d
+width13 claim-base ^#d
+width13 claim-both ^#d
+Checking width13 starts_with c64
+width13 claim-base #c64
+width13 claim-both #c64
+width13 claim-base +#c64
+width13 claim-both +#c64
+width13 claim-base ^#c64
+width13 claim-both ^#c64
+Checking width13 ne d
+width13 claim-base #d
+width13 claim-both #d
+width13 claim-base +#d
+width13 claim-both +#d
+width13 claim-base ^#d
+width13 claim-both ^#d
+Checking width13 ne c64
+width13 claim-base #c64
+width13 claim-both #c64
+width13 claim-base +#c64
+width13 claim-both +#c64
+width13 claim-base ^#c64
+width13 claim-both ^#c64
+Checking width14 starts_with d
+width14 claim-base #d
+width14 claim-both #d
+width14 claim-base +#d
+width14 claim-both +#d
+width14 claim-base ^#d
+width14 claim-both ^#d
+Checking width14 starts_with c64
+width14 claim-base #c64
+width14 claim-both #c64
+width14 claim-base +#c64
+width14 claim-both +#c64
+width14 claim-base ^#c64
+width14 claim-both ^#c64
+Checking width14 ne d
+width14 claim-base #d
+width14 claim-both #d
+width14 claim-base +#d
+width14 claim-both +#d
+width14 claim-base ^#d
+width14 claim-both ^#d
+Checking width14 ne c64
+width14 claim-base #c64
+width14 claim-both #c64
+width14 claim-base +#c64
+width14 claim-both +#c64
+width14 claim-base ^#c64
+width14 claim-both ^#c64
+Checking width15 starts_with d
+width15 claim-base #d
+width15 claim-both #d
+width15 claim-base +#d
+width15 claim-both +#d
+width15 claim-base ^#d
+width15 claim-both ^#d
+Checking width15 starts_with c64
+width15 claim-base #c64
+width15 claim-both #c64
+width15 claim-base +#c64
+width15 claim-both +#c64
+width15 claim-base ^#c64
+width15 claim-both ^#c64
+Checking width15 ne d
+width15 claim-base #d
+width15 claim-both #d
+width15 claim-base +#d
+width15 claim-both +#d
+width15 claim-base ^#d
+width15 claim-both ^#d
+Checking width15 ne c64
+width15 claim-base #c64
+width15 claim-both #c64
+width15 claim-base +#c64
+width15 claim-both +#c64
+width15 claim-base ^#c64
+width15 claim-both ^#c64
+Checking width16 starts_with d
+width16 claim-base #d
+width16 claim-both #d
+width16 claim-base +#d
+width16 claim-both +#d
+width16 claim-base ^#d
+width16 claim-both ^#d
+Checking width16 starts_with c64
+width16 claim-base #c64
+width16 claim-both #c64
+width16 claim-base +#c64
+width16 claim-both +#c64
+width16 claim-base ^#c64
+width16 claim-both ^#c64
+Checking width16 ne d
+width16 claim-base #d
+width16 claim-both #d
+width16 claim-base +#d
+width16 claim-both +#d
+width16 claim-base ^#d
+width16 claim-both ^#d
+Checking width16 ne c64
+width16 claim-base #c64
+width16 claim-both #c64
+width16 claim-base +#c64
+width16 claim-both +#c64
+width16 claim-base ^#c64
+width16 claim-both ^#c64
+Checking width17 starts_with d
+width17 claim-base #d
+width17 claim-both #d
+width17 claim-base +#d
+width17 claim-both +#d
+width17 claim-base ^#d
+width17 claim-both ^#d
+Checking width17 starts_with c64
+width17 claim-base #c64
+width17 claim-both #c64
+width17 claim-base +#c64
+width17 claim-both +#c64
+width17 claim-base ^#c64
+width17 claim-both ^#c64
+Checking width17 ne d
+width17 claim-base #d
+width17 claim-both #d
+width17 claim-base +#d
+width17 claim-both +#d
+width17 claim-base ^#d
+width17 claim-both ^#d
+Checking width17 ne c64
+width17 claim-base #c64
+width17 claim-both #c64
+width17 claim-base +#c64
+width17 claim-both +#c64
+width17 claim-base ^#c64
+width17 claim-both ^#c64
+Checking width18 starts_with d
+width18 claim-base #d
+width18 claim-both #d
+width18 claim-base +#d
+width18 claim-both +#d
+width18 claim-base ^#d
+width18 claim-both ^#d
+Checking width18 starts_with c64
+width18 claim-base #c64
+width18 claim-both #c64
+width18 claim-base +#c64
+width18 claim-both +#c64
+width18 claim-base ^#c64
+width18 claim-both ^#c64
+Checking width18 ne d
+width18 claim-base #d
+width18 claim-both #d
+width18 claim-base +#d
+width18 claim-both +#d
+width18 claim-base ^#d
+width18 claim-both ^#d
+Checking width18 ne c64
+width18 claim-base #c64
+width18 claim-both #c64
+width18 claim-base +#c64
+width18 claim-both +#c64
+width18 claim-base ^#c64
+width18 claim-both ^#c64
+Checking width19 starts_with d
+width19 claim-base #d
+width19 claim-both #d
+width19 claim-base +#d
+width19 claim-both +#d
+width19 claim-base ^#d
+width19 claim-both ^#d
+Checking width19 starts_with c64
+width19 claim-base #c64
+width19 claim-both #c64
+width19 claim-base +#c64
+width19 claim-both +#c64
+width19 claim-base ^#c64
+width19 claim-both ^#c64
+Checking width19 ne d
+width19 claim-base #d
+width19 claim-both #d
+width19 claim-base +#d
+width19 claim-both +#d
+width19 claim-base ^#d
+width19 claim-both ^#d
+Checking width19 ne c64
+width19 claim-base #c64
+width19 claim-both #c64
+width19 claim-base +#c64
+width19 claim-both +#c64
+width19 claim-base ^#c64
+width19 claim-both ^#c64
+Checking width20 starts_with d
+width20 claim-base #d
+width20 claim-both #d
+width20 claim-base +#d
+width20 claim-both +#d
+width20 claim-base ^#d
+width20 claim-both ^#d
+Checking width20 starts_with c64
+width20 claim-base #c64
+width20 claim-both #c64
+width20 claim-base +#c64
+width20 claim-both +#c64
+width20 claim-base ^#c64
+width20 claim-both ^#c64
+Checking width20 ne d
+width20 claim-base #d
+width20 claim-both #d
+width20 claim-base +#d
+width20 claim-both +#d
+width20 claim-base ^#d
+width20 claim-both ^#d
+Checking width20 ne c64
+width20 claim-base #c64
+width20 claim-both #c64
+width20 claim-base +#c64
+width20 claim-both +#c64
+width20 claim-base ^#c64
+width20 claim-both ^#c64
+Checking width21 starts_with d
+width21 claim-base #d
+width21 claim-both #d
+width21 claim-base +#d
+width21 claim-both +#d
+width21 claim-base ^#d
+width21 claim-both ^#d
+Checking width21 starts_with c64
+width21 claim-base #c64
+width21 claim-both #c64
+width21 claim-base +#c64
+width21 claim-both +#c64
+width21 claim-base ^#c64
+width21 claim-both ^#c64
+Checking width21 ne d
+width21 claim-base #d
+width21 claim-both #d
+width21 claim-base +#d
+width21 claim-both +#d
+width21 claim-base ^#d
+width21 claim-both ^#d
+Checking width21 ne c64
+width21 claim-base #c64
+width21 claim-both #c64
+width21 claim-base +#c64
+width21 claim-both +#c64
+width21 claim-base ^#c64
+width21 claim-both ^#c64
+Checking width22 starts_with d
+width22 claim-base #d
+width22 claim-both #d
+width22 claim-base +#d
+width22 claim-both +#d
+width22 claim-base ^#d
+width22 claim-both ^#d
+Checking width22 starts_with c64
+width22 claim-base #c64
+width22 claim-both #c64
+width22 claim-base +#c64
+width22 claim-both +#c64
+width22 claim-base ^#c64
+width22 claim-both ^#c64
+Checking width22 ne d
+width22 claim-base #d
+width22 claim-both #d
+width22 claim-base +#d
+width22 claim-both +#d
+width22 claim-base ^#d
+width22 claim-both ^#d
+Checking width22 ne c64
+width22 claim-base #c64
+width22 claim-both #c64
+width22 claim-base +#c64
+width22 claim-both +#c64
+width22 claim-base ^#c64
+width22 claim-both ^#c64
+Checking width23 starts_with d
+width23 claim-base #d
+width23 claim-both #d
+width23 claim-base +#d
+width23 claim-both +#d
+width23 claim-base ^#d
+width23 claim-both ^#d
+Checking width23 starts_with c64
+width23 claim-base #c64
+width23 claim-both #c64
+width23 claim-base +#c64
+width23 claim-both +#c64
+width23 claim-base ^#c64
+width23 claim-both ^#c64
+Checking width23 ne d
+width23 claim-base #d
+width23 claim-both #d
+width23 claim-base +#d
+width23 claim-both +#d
+width23 claim-base ^#d
+width23 claim-both ^#d
+Checking width23 ne c64
+width23 claim-base #c64
+width23 claim-both #c64
+width23 claim-base +#c64
+width23 claim-both +#c64
+width23 claim-base ^#c64
+width23 claim-both ^#c64
+Checking width24 starts_with d
+width24 claim-base #d
+width24 claim-both #d
+width24 claim-base +#d
+width24 claim-both +#d
+width24 claim-base ^#d
+width24 claim-both ^#d
+Checking width24 starts_with c64
+width24 claim-base #c64
+width24 claim-both #c64
+width24 claim-base +#c64
+width24 claim-both +#c64
+width24 claim-base ^#c64
+width24 claim-both ^#c64
+Checking width24 ne d
+width24 claim-base #d
+width24 claim-both #d
+width24 claim-base +#d
+width24 claim-both +#d
+width24 claim-base ^#d
+width24 claim-both ^#d
+Checking width24 ne c64
+width24 claim-base #c64
+width24 claim-both #c64
+width24 claim-base +#c64
+width24 claim-both +#c64
+width24 claim-base ^#c64
+width24 claim-both ^#c64
+Checking sparse starts_with d
+sparse claim-base #d
+sparse claim-both #d
+sparse claim-base +#d
+sparse claim-both +#d
+sparse claim-base ^#d
+sparse claim-both ^#d
+Checking sparse starts_with c64
+sparse claim-base #c64
+sparse claim-both #c64
+sparse claim-base +#c64
+sparse claim-both +#c64
+sparse claim-base ^#c64
+sparse claim-both ^#c64
+Checking sparse ne d
+sparse claim-base #d
+sparse claim-both #d
+sparse claim-base +#d
+sparse claim-both +#d
+sparse claim-base ^#d
+sparse claim-both ^#d
+Checking sparse ne c64
+sparse claim-base #c64
+sparse claim-both #c64
+sparse claim-base +#c64
+sparse claim-both +#c64
+sparse claim-base ^#c64
+sparse claim-both ^#c64
+Checking high starts_with d
+high claim-base #d
+high claim-both #d
+high claim-base +#d
+high claim-both +#d
+high claim-base ^#d
+high claim-both ^#d
+Checking high starts_with c64
+high claim-base #c64
+high claim-both #c64
+high claim-base +#c64
+high claim-both +#c64
+high claim-base ^#c64
+high claim-both ^#c64
+Checking high ne d
+high claim-base #d
+high claim-both #d
+high claim-base +#d
+high claim-both +#d
+high claim-base ^#d
+high claim-both ^#d
+Checking high ne c64
+high claim-base #c64
+high claim-both #c64
+high claim-base +#c64
+high claim-both +#c64
+high claim-base ^#c64
+high claim-both ^#c64
+Checking mixed starts_with d
+mixed claim-base #d
+mixed claim-both #d
+mixed claim-base +#d
+mixed claim-both +#d
+mixed claim-base ^#d
+mixed claim-both ^#d
+Checking mixed starts_with c64
+mixed claim-base #c64
+mixed claim-both #c64
+mixed claim-base +#c64
+mixed claim-both +#c64
+mixed claim-base ^#c64
+mixed claim-both ^#c64
+Checking mixed ne d
+mixed claim-base #d
+mixed claim-both #d
+mixed claim-base +#d
+mixed claim-both +#d
+mixed claim-base ^#d
+mixed claim-both ^#d
+Checking mixed ne c64
+mixed claim-base #c64
+mixed claim-both #c64
+mixed claim-base +#c64
+mixed claim-both +#c64
+mixed claim-base ^#c64
+mixed claim-both ^#c64
+Checking null starts_with d
+null claim-base #d
+null claim-both #d
+null claim-base +#d
+null claim-both +#d
+null claim-base ^#d
+null claim-both ^#d
+Checking null starts_with c64
+null claim-base #c64
+null claim-both #c64
+null claim-base +#c64
+null claim-both +#c64
+null claim-base ^#c64
+null claim-both ^#c64
+Checking null ne d
+null claim-base #d
+null claim-both #d
+null claim-base +#d
+null claim-both +#d
+null claim-base ^#d
+null claim-both ^#d
+Checking null ne c64
+null claim-base #c64
+null claim-both #c64
+null claim-base +#c64
+null claim-both +#c64
+null claim-base ^#c64
+null claim-both ^#c64

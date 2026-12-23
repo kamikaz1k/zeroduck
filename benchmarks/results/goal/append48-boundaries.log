@@ -1,0 +1,60 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+d2e027747fa4b95eb9581c06d1ad3f58967ec054bbd5afe0020acaf4d96c23ec  /tmp/tmp.rddiFJ1CVg/append-ahead
+ed6ac6f2af47c231f0b7ae63a6dce174fda00a1864eb5a11b71134ea549b25b3  /tmp/tmp.rddiFJ1CVg/append-fall
+8f2611d732034a2b0e2d225bc3f32a5f87bf415d129bab94a3ae24139b696b1e  /tmp/tmp.rddiFJ1CVg/append-inner
+00148475add1e883f53e3dc9764a2b02ba6ba0f797cfb2a7dba9336bd0b0bb78  /tmp/tmp.rddiFJ1CVg/append-replay
+7bb709ac25f1ebb642f3e7e795e28aa035018a456c2589cbebc2c402b474733f  /tmp/tmp.rddiFJ1CVg/append-small
+5ee5c9062429f6ddea418c303fd0f4f449d68c3dea80630a4a73fec78736affb  /tmp/tmp.rddiFJ1CVg/append-spill
+1db1021b1f8c6ee1a75282bd57bba567000e6b6acaf8115a54d9e3c02fc0128d  /tmp/tmp.rddiFJ1CVg/append-stream
+c71ce73194225e8a7753ec9b580da5a057c864f8ffac277a5a0dda4158f81c35  /tmp/tmp.rddiFJ1CVg/append-tail
+515401 distinct pairs
+pairs-runs  append-fall all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs  append-stream all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs  append-ahead all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs  append-small all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs  append-tail all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs  append-inner all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs  append-spill all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs  append-replay all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + append-fall all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + append-stream all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + append-ahead all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + append-small all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + append-tail witnessed
+pairs-runs + append-inner witnessed
+pairs-runs + append-spill witnessed
+pairs-runs + append-replay witnessed
+pairs-runs ^ append-fall all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ append-stream all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ append-ahead all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ append-small all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ append-tail witnessed
+pairs-runs ^ append-inner witnessed
+pairs-runs ^ append-spill witnessed
+pairs-runs ^ append-replay witnessed
+515401 distinct pairs
+pairs-shuffled  append-fall all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled  append-stream all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled  append-ahead all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled  append-small all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled  append-tail all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled  append-inner all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled  append-spill all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled  append-replay all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + append-fall all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + append-stream all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + append-ahead all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + append-small all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + append-tail witnessed
+pairs-shuffled + append-inner witnessed
+pairs-shuffled + append-spill witnessed
+pairs-shuffled + append-replay witnessed
+pairs-shuffled ^ append-fall all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ append-stream all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ append-ahead all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ append-small all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ append-tail witnessed
+pairs-shuffled ^ append-inner witnessed
+pairs-shuffled ^ append-spill witnessed
+pairs-shuffled ^ append-replay witnessed
+32 complete results and 16 deliberate stops

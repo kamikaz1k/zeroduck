@@ -1,0 +1,17 @@
+case,threads,engine,peak_pss_kib,peak_anon_pss_kib,processes,samples
+raw,8,zero,21218,595,3,2
+raw,8,duck,411774,382692,1,35
+url,8,zero,41771,11640,9,5
+url,8,duck,204885,176056,1,13
+title,8,zero,58776,11780,9,8
+title,8,duck,232158,203328,1,16
+taxi,8,zero,40735,10544,9,6
+taxi,8,duck,99574,69784,1,15
+url-group,8,zero,301939,12460,9,18
+url-group,8,duck,511669,481884,1,22
+title-group,8,zero,206208,12568,9,18
+title-group,8,duck,481213,451424,1,21
+Q37,8,zero,104474,8984,4,22
+Q37,8,duck,196365,165680,1,23
+Q38,8,zero,58843,7724,4,14
+Q38,8,duck,95197,64704,1,16

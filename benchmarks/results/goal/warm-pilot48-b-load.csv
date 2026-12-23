@@ -1,0 +1,4 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T19:17:17+00:00,warm-pilot48-b,start,0.00,10,30.63,23.86,21.44
+2026-12-23T19:17:22+00:00,warm-pilot48-b,active,5.01,10,28.82,23.59,21.36
+2026-12-23T19:17:26+00:00,warm-pilot48-b,finish,8.48,10,27.55,23.42,21.31

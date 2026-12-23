@@ -1,0 +1,15 @@
+b8ffc9415d9094fc3549bf2f2aaf8648dc592e9046d15efa974e8abf0cff968c  benchmarks/results/goal/main-lend48-drivers.sha256
+217060a62b2d77d30830e684b7d5093c25f000dd1b8657972bc1d92684e61797  benchmarks/results/goal/main-lend48-config.txt
+c7bc5e406602293f88b06ee45567a327768791dfde9ce6509151c18fe9b9b7f8  benchmarks/results/goal/main-lend48-a.csv
+c077a7b422893e7b133f8c023342e5164ac64c9737de239becee6f8708885751  benchmarks/results/goal/main-lend48-a.log
+53f3f70e3706330cd9cbf21527bafd2e987e2f13514680d274d6b19a9f9e12f2  benchmarks/results/goal/main-lend48-a-stats.csv
+b957f42ca973591e87036dc130d7d54f14d6739dcd4fd39c713914333f44cdec  benchmarks/results/goal/main-lend48-a-load.csv
+53e9e64d79f7d297960b3e7b069f68f84172a5f53303da1bdef4c5a30793e06e  benchmarks/results/goal/main-lend48-a-load-start.txt
+edfdbd6cb0a2f7b2a3d5313d1d9664b6ed07eea63a6a5e02a28e32b1508bd11e  benchmarks/results/goal/main-lend48-a-load-end.txt
+8aa0bcfba4342d5b7d1aa103873fedce2eebbe4c6b6a82c0a443cdba5bd43f66  benchmarks/results/goal/main-lend48-b.csv
+f50fa95727efaaab8753e1b19d864d07a5f0f691dd781cb200f92e7077da7882  benchmarks/results/goal/main-lend48-b.log
+6a295c1fa55d4bd061a35787d684dc57cdf33075f43a9c02a9528a5e0cb8d3b4  benchmarks/results/goal/main-lend48-b-stats.csv
+058102a3b7ab2d9785604f1b6b79253179cd23e59aad6508c6fe8f9d08a95bc3  benchmarks/results/goal/main-lend48-b-load.csv
+5334d66ac53c484ef2ab0e6db6dfae0dd63151008efa0993a871b81fa3ab60de  benchmarks/results/goal/main-lend48-b-load-start.txt
+d252321bcff66683b462d6c326f626d4f55478e667a19c33a3aea0a201f45b7f  benchmarks/results/goal/main-lend48-b-load-end.txt
+f293843ddc97b270d429a4ff550b426843c30fbe1a9ec1f42711c0e2bef44ce4  benchmarks/results/goal/main-lend48.md

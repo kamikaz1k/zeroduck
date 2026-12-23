@@ -1,0 +1,6 @@
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+3f730033ede2b1aaafaf42f4ed42fbeab2de932b18af88552a1d8846c9d189de  /bench/snappy-copy
+yellow +@ SELECT count(*),sum(cents),count(cents),min(cents),max(cents),sum(cents)::VARCHAR||'/'||count(cents)::VARCHAR FROM read_parquet(['yellow_narrow/01.parquet','yellow_narrow/02.parquet','yellow_narrow/03.parquet','yellow_narrow/04.parquet','yellow_narrow/05.parquet','yellow_narrow/06.parquet','yellow_narrow/07.parquet','yellow_narrow/08.parquet','yellow_narrow/09.parquet','yellow_narrow/10.parquet','yellow_narrow/11.parquet','yellow_narrow/12.parquet']) WHERE PULocationID<100;
+5c0294e9fbad87f2056b26e7f94fdda280ae28e01ac7543b160e149adb3dc0c3  /tmp/ref

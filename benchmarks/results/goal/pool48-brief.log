@@ -1,0 +1,3 @@
+640ee955c37b623808684dea3f80f58ee79c113e55785b5434cf6ef8fe3685de  /bench/runtime-bin/channel-brief
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-brief 330 consecutive matches and 301 clean failures after a valid request

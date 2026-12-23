@@ -1,0 +1,5 @@
+Linux 6.18.15 #1 SMP Tue Mar 17 01:36:53 UTC 2026 aarch64 unknown
+/binset/channel-idle: OK
+94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0  /proc/276723/exe
+r-xp /binset/channel-idle
+rw-p [stack]

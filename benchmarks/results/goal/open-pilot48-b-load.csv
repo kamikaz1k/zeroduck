@@ -1,0 +1,4 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T19:05:59+00:00,open-pilot48-b,start,0.00,10,13.29,19.21,20.68
+2026-12-23T19:06:04+00:00,open-pilot48-b,active,5.01,10,13.59,19.18,20.66
+2026-12-23T19:06:09+00:00,open-pilot48-b,finish,9.89,10,16.90,19.77,20.86

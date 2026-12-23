@@ -1,0 +1,11 @@
+6604e07af96512832adb576697d27e9d6574bac5b49baade5a7d9fa0bf8ad63b  /bench/runtime-bin/session-keys
+session-keys 4333 two-request matches and 1102 expected rejections
+477efe9f5034df5476ee3816c730a868634f28a6cf7f46b5d208556c5afbdb34  /bench/runtime-bin/session-fresh
+session-fresh 1562 two-request matches and 412 expected rejections
+f077162ea3f08d313377965283364122a7b96183694487625c4750a8fe5beade  /bench/runtime-bin/session-poison
+session-poison 1562 two-request matches and 412 expected rejections
+d2b1e2e42b0f5e3f7ad0dac0c84f68812f82a8853ee6fd71ac355966b82982b1  /bench/runtime-bin/session-slots
+session-slots 1562 two-request matches and 412 expected rejections
+31464f334e2895d4362e50d9bbdc7f44d93f9d055c8d4013880993e60b86149d  /bench/runtime-bin/session-drop
+session-drop 1562 two-request matches and 412 expected rejections
+session-keys mutations 342 rejected 270 matched both times

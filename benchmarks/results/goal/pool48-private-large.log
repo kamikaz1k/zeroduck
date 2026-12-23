@@ -1,0 +1,24 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+65263b3733e9c6908888177dbb9a30917bbadb0e4595463c5a738ac5055993c0  /tmp/tmp.r6aF19bQOB/channel-dirty
+71a791f2dacc39cb1633070bfa18ce9a75f07a940e03ec0a3516fc4e5124cb29  /tmp/tmp.r6aF19bQOB/channel-limited
+a857ad5e156d3c6c00cda9ca48fbbe344c02e70ad9ace8eb171f6f536063d84e  /tmp/tmp.r6aF19bQOB/channel-nomap
+e5492da46c4d7f89b18d34cb55037b4ec547c7b69a8bea49fad944870de9fa6e  /tmp/tmp.r6aF19bQOB/channel-partial
+4fbf0930ad08a2145df431015a2f1659b4f0ba06aa5f1ca64425ea9cf01f2db8  /tmp/tmp.r6aF19bQOB/channel-pool
+large-1-group 518a57cc94cecb5b14843b0a1f59db08decb03cb27edfe5d0f8c277c907c522e  -
+large-1-exact 9385c7b8f2630265415bc0687939a280c60d5a4a1274850df53a072821fd1513  -
+large-4-group b821a8ebc42f71a0a28b18e8290d18cf5f16b05f3de27ac68297fe2be0e1ed09  -
+large-4-exact 7c3bf8fb76a1a94894f23ac801fbf6234879b845bf65c71afdce97a68119b6be  -
+large-8-group 8bf9dad6639058c7194e7f53cbe1ea0acdf67ef93479106b6149f4ae39a3959c  -
+large-8-exact 82863d5ca29315c3307129804851caf5b1f4763a9ffd3f2835f683d66b2192e6  -
+large-27-group 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-exact 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+channel-pool + eight mixed responses before capacity failure matched
+channel-pool ^ eight mixed responses before capacity failure matched
+channel-dirty + eight mixed responses before capacity failure matched
+channel-dirty ^ eight mixed responses before capacity failure matched
+channel-limited + eight mixed responses before capacity failure matched
+channel-limited ^ eight mixed responses before capacity failure matched
+channel-nomap + eight mixed responses before capacity failure matched
+channel-nomap ^ eight mixed responses before capacity failure matched
+channel-partial + eight mixed responses before capacity failure matched
+channel-partial ^ eight mixed responses before capacity failure matched

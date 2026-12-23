@@ -1,0 +1,20 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+b3ce0fafeaa016ddf314294b186a4c4131f754e4a02a68cbe654f0d0f2b9e6c4  /tmp/tmp.bF3DuT89un/plain-hit
+neighbor-set ne scalar all 28 pages matched DuckDB on all three schedules
+neighbor-wide ne scalar all 28 pages matched DuckDB on all three schedules
+neighbor-all ne scalar all 28 pages matched DuckDB on all three schedules
+checked ne scalar route on every valid page
+neighbor-set ne counts all 28 pages matched DuckDB on all three schedules
+neighbor-wide ne counts all 28 pages matched DuckDB on all three schedules
+neighbor-all ne counts all 28 pages matched DuckDB on all three schedules
+checked ne counts route on every valid page
+neighbor-set starts_with scalar all 28 pages matched DuckDB on all three schedules
+neighbor-wide starts_with scalar all 28 pages matched DuckDB on all three schedules
+neighbor-all starts_with scalar all 28 pages matched DuckDB on all three schedules
+checked starts_with scalar route on every valid page
+neighbor-set starts_with counts all 28 pages matched DuckDB on all three schedules
+neighbor-wide starts_with counts all 28 pages matched DuckDB on all three schedules
+neighbor-all starts_with counts all 28 pages matched DuckDB on all three schedules
+neighbor-set 498 late length and exhaustion errors rejected before output
+neighbor-wide 498 late length and exhaustion errors rejected before output
+neighbor-all 498 late length and exhaustion errors rejected before output

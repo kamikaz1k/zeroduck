@@ -1,0 +1,11 @@
+case,threads,engine,round,us
+Q37,8,duck,0,271074
+Q37,8,zero,0,233356
+Q38,8,duck,0,90166
+Q38,8,zero,0,80272
+url,1,duck,0,142477
+url,1,zero,0,251292
+taxi,8,duck,0,52980
+taxi,8,zero,0,40957
+url-group,8,duck,0,193147
+url-group,8,zero,0,606936

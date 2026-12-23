@@ -1,0 +1,37 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+eb7751962e737269ff16d009cc043226b48fc7d431b65275b7589089dc1d781c  /tmp/tmp.gHmv2iXM72/gate-gather
+13553cdfa23a43535620aefdbebc86fed1b39b6903c599b9465adf0a83a97274  /tmp/tmp.gHmv2iXM72/gate-wide
+3a85b37e9980a22f06ab402badeafd8881b916726aa22beef6b1dc315c8dd35c  /tmp/tmp.gHmv2iXM72/v45
+047211c8da821b5b066daefb664b086918783039c121b98a60fe7204885c0cae  /tmp/tmp.gHmv2iXM72/gather-detect
+32 17 d both schedules and eight corrupt lanes verified
+32 17 c10 both schedules and eight corrupt lanes verified
+32 18 d both schedules and eight corrupt lanes verified
+32 18 c10 both schedules and eight corrupt lanes verified
+32 19 d both schedules and eight corrupt lanes verified
+32 19 c10 both schedules and eight corrupt lanes verified
+32 20 d both schedules and eight corrupt lanes verified
+32 20 c10 both schedules and eight corrupt lanes verified
+32 21 d both schedules and eight corrupt lanes verified
+32 21 c10 both schedules and eight corrupt lanes verified
+32 22 d both schedules and eight corrupt lanes verified
+32 22 c10 both schedules and eight corrupt lanes verified
+32 23 d both schedules and eight corrupt lanes verified
+32 23 c10 both schedules and eight corrupt lanes verified
+32 24 d both schedules and eight corrupt lanes verified
+32 24 c10 both schedules and eight corrupt lanes verified
+64 17 d both schedules and eight corrupt lanes verified
+64 17 c10 both schedules and eight corrupt lanes verified
+64 18 d both schedules and eight corrupt lanes verified
+64 18 c10 both schedules and eight corrupt lanes verified
+64 19 d both schedules and eight corrupt lanes verified
+64 19 c10 both schedules and eight corrupt lanes verified
+64 20 d both schedules and eight corrupt lanes verified
+64 20 c10 both schedules and eight corrupt lanes verified
+64 21 d both schedules and eight corrupt lanes verified
+64 21 c10 both schedules and eight corrupt lanes verified
+64 22 d both schedules and eight corrupt lanes verified
+64 22 c10 both schedules and eight corrupt lanes verified
+64 23 d both schedules and eight corrupt lanes verified
+64 23 c10 both schedules and eight corrupt lanes verified
+64 24 d both schedules and eight corrupt lanes verified
+64 24 c10 both schedules and eight corrupt lanes verified

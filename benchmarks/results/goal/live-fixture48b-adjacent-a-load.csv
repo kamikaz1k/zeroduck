@@ -1,0 +1,4 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T19:08:58+00:00,live-fixture48b-adjacent-a,start,0.00,10,7.77,15.32,18.87
+2026-12-23T19:09:03+00:00,live-fixture48b-adjacent-a,active,5.01,10,7.63,15.17,18.79
+2026-12-23T19:09:06+00:00,live-fixture48b-adjacent-a,finish,7.52,10,7.58,15.03,18.72

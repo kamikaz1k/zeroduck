@@ -1,0 +1,4 @@
+4fbf0930ad08a2145df431015a2f1659b4f0ba06aa5f1ca64425ea9cf01f2db8  /bench/runtime-bin/channel-pool
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-pool 4333 consecutive matches and 1102 clean failures after a valid request
+channel-pool mutations 342 rejected, 270 checked between two control answers

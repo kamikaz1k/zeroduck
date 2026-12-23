@@ -1,0 +1,22 @@
+88c1c1c8bc7e7ae1ca60ca9975565f70d15c01295d3cfaf91cfc7bf94e26e303  ./pair-check.bbNxBB6C/first-guide
+d8b3adeae26bdf2727b12c030a9cde31d8558229a97339f580cb74622721de7b  ./pair-check.bbNxBB6C/first-late
+f5a7919f27256abdca58e021befd2503f31b36ccb904159c113bd35db8e1c997  ./pair-check.bbNxBB6C/first-short
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 first-late +#d
+Q9 8 first-late ^#d
+Q9 8 first-guide +#d
+Q9 8 first-guide ^#d
+Q9 8 first-short +#d
+Q9 8 first-short ^#d
+Q11 8 first-late +#d
+Q11 8 first-late ^#d
+Q11 8 first-guide +#d
+Q11 8 first-guide ^#d
+Q11 8 first-short +#d
+Q11 8 first-short ^#d
+Q14 8 first-late +#d
+Q14 8 first-late ^#d
+Q14 8 first-guide +#d
+Q14 8 first-guide ^#d
+Q14 8 first-short +#d
+Q14 8 first-short ^#d

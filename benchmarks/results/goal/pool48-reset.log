@@ -1,0 +1,3 @@
+fab63551c2e1c2c8fc6a59dfee7d2de4eabbeaa606d0030c66bced86f6519dfb  /bench/runtime-bin/channel-reset
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-reset 330 consecutive matches and 301 clean failures after a valid request

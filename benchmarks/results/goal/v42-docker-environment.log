@@ -1,0 +1,4 @@
+Filesystem           Type       Size  Used Avail Use% Mounted on
+/dev/vda1            ext4        59G   42G   14G  75% /tmp
+/run/host_mark/Users fakeowner  927G  832G   95G  90% /host/hits
+v2.0.1 (Cyanoptera) 8d78114e90

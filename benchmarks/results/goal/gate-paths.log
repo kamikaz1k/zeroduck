@@ -1,0 +1,14 @@
+phrases8 86d2ac5dc0c40653578a6c1798de3b961a9a763e9d1381b30a69aebcc9798956  -
+phrases8 + gate-safe 2 matches, late truncation rejected
+phrases8 + gate-required 2 matches, late truncation rejected
+phrases8 + gate-mixed 2 matches, late truncation rejected
+phrases8 + gate-noalloc 2 matches, late truncation rejected
+phrases8 + gate-timeout 2 matches, late truncation rejected
+phrases8 ^ gate-safe 2 matches, late truncation rejected
+phrases8 ^ gate-required 2 matches, late truncation rejected
+phrases8 ^ gate-mixed 2 matches, late truncation rejected
+phrases8 ^ gate-noalloc 2 matches, late truncation rejected
+phrases8 ^ gate-timeout 2 matches, late truncation rejected
+top8 c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  -
+top8 + gate-safe 2 matches, late truncation rejected
+top8 + gate-required 1 failed

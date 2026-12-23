@@ -1,0 +1,6 @@
+e97678f669d61768eb035062eaf20dec3a53b388ab8de9e4cdc6c54554b3b5be  /bench/runtime-bin/inline-seven
+259 complete matches and 30 expected rejections
+ddffcfeb3ba7c1c6284a99b99616e4e903c1d5d69121af03d7ee771f38544c86  /bench/runtime-bin/inline-noalloc
+259 complete matches and 30 expected rejections
+c134df146430564e656e7296450fcf7871fcc8a1d77bfefd35ad922a842d3a3d  /bench/runtime-bin/inline-collide
+259 complete matches and 30 expected rejections

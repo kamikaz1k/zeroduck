@@ -1,0 +1,37 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.7OGnCw2BVT/v47
+7bb56ec56fb679a3c491c4c86502e8e92308f5dee397da2f97bd3d36f89519bb  /tmp/tmp.7OGnCw2BVT/reduce-index
+b4aec341dc88c78c6470aa3b4171b1733b5ea0e3eb8a2ae62f2e55a2d7b4ece5  /tmp/tmp.7OGnCw2BVT/stamp-clash
+8b4dd86aabe710046100d19f8748dc3dfa8b452a0d3c5898407d42c9ac9c4fe0  /tmp/tmp.7OGnCw2BVT/stamp-clear
+82585255ca6e6dcb2093d5644aaf11f603aca50acfab8f09381cbee9be3c45a4  /tmp/tmp.7OGnCw2BVT/stamp-grow
+596e92159d3b7ee9ecc46303827e52540b97fc16982ef461d961c57b6be4b0c8  /tmp/tmp.7OGnCw2BVT/stamp-index
+73194ba0f4bc3af02f03460dbaf7a6fd472e99322c5584c65a0d1352d61700e8  /tmp/tmp.7OGnCw2BVT/stamp-poison
+3194235d6dfeb87b4a7bfba09e58204718236cc7132fb3f455fda64888fcc7a9  /tmp/tmp.7OGnCw2BVT/stamp-reuse
+7088271ca128a4149dbe4e4b40e95fcdb20ef7fc10e86a5bbcf5c19f46315b57  /tmp/tmp.7OGnCw2BVT/stamp-shaped
+ce61277a17b6c86f4eb9b1e9b8e0e176d3ab6edc8003d2f0f5f1b407a5b01fee  /tmp/tmp.7OGnCw2BVT/stamp-small
+ce7e644e5827cbbf86da10602ae0534ee3be82bae48184b7319cd0c71b85bd37  /tmp/tmp.7OGnCw2BVT/stamp-spill
+baee258022e194154cc86aece3241e7e9e05ae33cdc4c2464568ab8147bbb8f7  /tmp/tmp.7OGnCw2BVT/stamp-unclear
+afd9d2cd519cf12d98d713834ab06e4942312bc3cb7385063f880689bb408a74  /tmp/tmp.7OGnCw2BVT/bytes.csv
+1e15632521c2968958d0029012a88528b8e55e3a9d78ff65c849ffd9a299286a  /tmp/tmp.7OGnCw2BVT/ints.csv
+bytes  all checks passed
+bytes + stamp-unclear detected without output
+bytes + stamp-reuse detected without output
+bytes + stamp-spill detected without output
+bytes + stamp-grow detected without output
+bytes + all checks passed
+bytes ^ stamp-unclear detected without output
+bytes ^ stamp-reuse detected without output
+bytes ^ stamp-spill detected without output
+bytes ^ stamp-grow detected without output
+bytes ^ all checks passed
+ints  all checks passed
+ints + stamp-unclear detected without output
+ints + stamp-reuse detected without output
+ints + stamp-spill detected without output
+ints + stamp-grow detected without output
+ints + all checks passed
+ints ^ stamp-unclear detected without output
+ints ^ stamp-reuse detected without output
+ints ^ stamp-spill detected without output
+ints ^ stamp-grow detected without output
+ints ^ all checks passed

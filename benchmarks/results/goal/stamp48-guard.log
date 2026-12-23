@@ -1,0 +1,40 @@
+report-Q9-8 badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 + stamp-index 2 matches, late truncation rejected
+report-Q9-8 + stamp-clear 2 matches, late truncation rejected
+report-Q9-8 ^ stamp-index 2 matches, late truncation rejected
+report-Q9-8 ^ stamp-clear 2 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + stamp-index 2 matches, late truncation rejected
+report-Q14-8 + stamp-clear 2 matches, late truncation rejected
+report-Q14-8 ^ stamp-index 2 matches, late truncation rejected
+report-Q14-8 ^ stamp-clear 2 matches, late truncation rejected
+report-Q11-8 9bbdeabfa29843a7c5cf41119c4258de0038e1f7e059c734fdce89103be005c2  -
+report-Q11-8 + stamp-index 2 matches, late truncation rejected
+report-Q11-8 + stamp-clear 2 matches, late truncation rejected
+report-Q11-8 ^ stamp-index 2 matches, late truncation rejected
+report-Q11-8 ^ stamp-clear 2 matches, late truncation rejected
+pairs-shuffled 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + stamp-index 2 matches, late truncation rejected
+pairs-shuffled + stamp-clear 2 matches, late truncation rejected
+pairs-shuffled ^ stamp-index 2 matches, late truncation rejected
+pairs-shuffled ^ stamp-clear 2 matches, late truncation rejected
+pairs-runs 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + stamp-index 2 matches, late truncation rejected
+pairs-runs + stamp-clear 2 matches, late truncation rejected
+pairs-runs ^ stamp-index 2 matches, late truncation rejected
+pairs-runs ^ stamp-clear 2 matches, late truncation rejected
+pairs-taxi 92d1a356c0ef541e025fecc74f8e1ecc38baed8fdaad547dde4f93ce4807cd9b  -
+pairs-taxi + stamp-index 2 matches, late truncation rejected
+pairs-taxi + stamp-clear 2 matches, late truncation rejected
+pairs-taxi ^ stamp-index 2 matches, late truncation rejected
+pairs-taxi ^ stamp-clear 2 matches, late truncation rejected
+distinct-hot 7c1215619e9adfe935f7b6463eb667c487c11caa4d41459ba4319a992d5d7b2c  -
+distinct-hot + stamp-index 2 matches, late truncation rejected
+distinct-hot + stamp-clear 2 matches, late truncation rejected
+distinct-hot ^ stamp-index 2 matches, late truncation rejected
+distinct-hot ^ stamp-clear 2 matches, late truncation rejected
+degree-single ee921293fd8ff9f89b782ff9c93f753119790a1831a4c993414d32dbe53407f1  -
+degree-single + stamp-index 2 matches, late truncation rejected
+degree-single + stamp-clear 2 matches, late truncation rejected
+degree-single ^ stamp-index 2 matches, late truncation rejected
+degree-single ^ stamp-clear 2 matches, late truncation rejected

@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table.hex",
+  "out": ".build/table",
+  "bytes": 27728,
+  "gaps": 0,
+  "sha256": "sha256:a3c673e34d4a410558a88cf4ccb6d67901fee192fd834ff369664682c589de2c",
+  "executable": true
+}
+.build/table: 9 disjoint regions in 262144 bytes, balanced save/restore
+Historical v6 correctly rejected: overlap: weight_fse [65536,67588) and literals [32768,163840), weights [86016,86272) and literals [32768,163840), huffman [98304,102400) and literals [32768,163840)
+String dispatch, value bounds, match exits and Snappy vector guards verified
+IN cache sizing, predicate separation, bounded reads and exact fallback verified
+Column descriptors, comparison records, scan transitions and mask operations verified
+Shared key space, allocation, publication, word tails and frequency ordering verified
+Private combining, reference bounds, scalar sets and grouped distinct publication verified
+Decimal metadata, checked scaling and integer and fixed-point formatting verified
+INT32 DATE conversion and measure exclusion verified
+Page-local distinct reuse, hash partitions, child status and final publication verified
+Tagged pair offsets and full equality fallback verified
+Frequency partition binding, bounded copies, K restoration and global ranking verified
+Two scalar measures, alternate chunk, frame, worker slots and formatting verified
+Fractional literal bounds, both predicate scales and signed overflow guards verified
+Page-bounded mask skips and optional physical cursor advances verified
+168 cases with DuckDB 2.0.1
+PyArrow 26.0.1
+2434 total table cases
+168 passed, 0 failed
+2434 table checks passed, 0 failed
+9 SQL checks passed
+Damage probes: 342 rejected, 270 accepted mutations, 0 unexpected outcomes

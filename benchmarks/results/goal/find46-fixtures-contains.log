@@ -1,0 +1,12 @@
+3a85b37e9980a22f06ab402badeafd8881b916726aa22beef6b1dc315c8dd35c  /bench/runtime-bin/v45
+442 complete matches and 9 expected rejections
+79ae51b02b12a5f506744a8119f5725cc948326db5ffcab68429caf8518e7c29  /bench/runtime-bin/find-ends
+442 complete matches and 9 expected rejections
+d9e2ccc96ec2be5ec475448c72a8659eb03f9d8fdda3bce8288ee432698473e8  /bench/runtime-bin/find-ends-wide
+442 complete matches and 9 expected rejections
+ae60ed5a44ca8ceb74e5f5bbdc6516d7d74d11cd1dee48186d652723151d8aa2  /bench/runtime-bin/find-word
+442 complete matches and 9 expected rejections
+01eb6666e7cf618ff783adc52604425ec9d20e2a0fe8e23c1e8abf7e1013c27e  /bench/runtime-bin/sn-four
+442 complete matches and 9 expected rejections
+83386166cd7b79c1f03baa0749c7963ad62098b8d0107c765dc6d3216f1dece0  /bench/runtime-bin/sn-independent
+442 complete matches and 9 expected rejections

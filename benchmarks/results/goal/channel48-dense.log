@@ -1,0 +1,18 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+c5176aab9feab4190ba0bf8a9747c754e082aa179cd9d139b025cec12685920c  /tmp/tmp.s6IO1IxoaY/channel-all
+d16cbfb9b9cf89607bd28b9797b77e9cbd233686917d28f95e62db860172683f  /tmp/tmp.s6IO1IxoaY/channel-keys
+378ca0c760896f112393ca8dbdd1526b92f8694103b62cd7e0a3f6dcc1aabf0b  /tmp/tmp.s6IO1IxoaY/channel-small
+large-1-group 518a57cc94cecb5b14843b0a1f59db08decb03cb27edfe5d0f8c277c907c522e  -
+large-1-exact 9385c7b8f2630265415bc0687939a280c60d5a4a1274850df53a072821fd1513  -
+large-4-group b821a8ebc42f71a0a28b18e8290d18cf5f16b05f3de27ac68297fe2be0e1ed09  -
+large-4-exact 7c3bf8fb76a1a94894f23ac801fbf6234879b845bf65c71afdce97a68119b6be  -
+large-8-group 8bf9dad6639058c7194e7f53cbe1ea0acdf67ef93479106b6149f4ae39a3959c  -
+large-8-exact 82863d5ca29315c3307129804851caf5b1f4763a9ffd3f2835f683d66b2192e6  -
+large-27-group 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-exact 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+channel-keys + eight mixed responses before capacity failure matched
+channel-keys ^ eight mixed responses before capacity failure matched
+channel-small + eight mixed responses before capacity failure matched
+channel-small ^ eight mixed responses before capacity failure matched
+channel-all + eight mixed responses before capacity failure matched
+channel-all ^ eight mixed responses before capacity failure matched

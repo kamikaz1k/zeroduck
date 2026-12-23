@@ -1,0 +1,13 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0  /tmp/tmp.4MvjKHND5l/channel-idle
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+open duck 6171
+open channel-idle 3520
+threads 8 171465
+check-titles d2e2a6a70a8c9a2ecfc6dd04a700fdf42dce09251482368b24221c73bd532116  -
+check-language 23df27cfacd1bfd9ff869a58a7192e6eefeeb79bbc05386a5973cb8eb512da47  -
+check-prefix 7f470a91aa0fdbea14f27270e7a5a2e69078025105a5ea968a98878bda4993d2  -
+check-pages 1912e458e23ce5daa2af3052a998bc3fdf420f0ffc4fde0bfa3a2d4af414712a  -
+check-original e7a20b4d2fe20a4bf59fa7ac08745771a530d5dee58def84c1f2fbe8a6c1031a  -
+close channel-idle 59432
+close duck 193740

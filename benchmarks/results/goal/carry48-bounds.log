@@ -1,0 +1,45 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+632cd019f80dc461c720eb324f67b57ef6e8e006217b916c1f7824c6e59ac137  /tmp/tmp.wq6QZ6vFu1/carry-clash
+d813154d1e7efd765b327bcd3f481c4f9699b5e13ba9326793c56c50dae40f51  /tmp/tmp.wq6QZ6vFu1/carry-hash
+5fd0a04610c6a57af6d0e04cefdafa98944c4ea4dfc5c886648c54c471c4625b  /tmp/tmp.wq6QZ6vFu1/carry-plain
+fa366cf99f44af58b0256827a85730aea65470c9ea7edb9b719e53677be473a8  /tmp/tmp.wq6QZ6vFu1/carry-small
+e103c2fac86a17bc3e547de8661f4fb2f0b7964a87f8b4b380004571332bd08d  /tmp/tmp.wq6QZ6vFu1/carry-spill
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.wq6QZ6vFu1/v47
+515401 distinct pairs
+pairs-runs v47 #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-hash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-plain #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-clash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-small #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-spill #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs v47 +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-hash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-plain +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-clash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-small +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs + detected 128-probe overflow
+pairs-runs v47 ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-hash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-plain ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-clash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs carry-small ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs ^ detected 128-probe overflow
+515401 distinct pairs
+pairs-shuffled v47 #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-hash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-plain #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-clash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-small #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-spill #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled v47 +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-hash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-plain +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-clash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-small +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled + detected 128-probe overflow
+pairs-shuffled v47 ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-hash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-plain ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-clash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled carry-small ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled ^ detected 128-probe overflow

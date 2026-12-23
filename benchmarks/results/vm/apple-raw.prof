@@ -1,0 +1,91 @@
+Functions sorted by metric: Exclusive Total CPU Time
+
+Excl. Total   Incl. Total    Name
+CPU           CPU
+ sec.      %   sec.      %
+0.012 100.00  0.012 100.00   <Total>
+0.003  25.00  0.003  25.00   <static>@0x9cb58 (<libc.so.6>)
+0.003  25.00  0.003  25.00   duckdb::string_t duckdb::StringParquetValueConversion::PlainRead<true>(duckdb::ByteBuffer&, duckdb::ColumnReader&)
+0.002  16.67  0.002  16.67   duckdb::StringColumnReader& duckdb::ColumnReader::Cast<duckdb::StringColumnReader>()
+0.002  16.67  0.003  25.00   void duckdb::ColumnReader::PlainSelectTemplatedInternal<duckdb::string_t, duckdb::StringParquetValueConversion, false, true>(duckdb::ByteBuffer&, unsigned char const*, unsigned long, duckdb::Vector&, duckdb::SelectionVector const&, unsigned long)
+0.001   8.33  0.001   8.33   duckdb::DataChunk::Slice(duckdb::SelectionVector const&, unsigned long)
+0.001   8.33  0.001   8.33   unsigned long duckdb::ComparisonFilterExecutor::TemplatedSelect<duckdb::string_t, duckdb::NotEquals, false>(duckdb::UnifiedVectorFormat const&, duckdb::string_t, duckdb::SelectionVector const&, unsigned long)
+0.      0.    0.004  33.33   <static>@0x276c4 (<libc.so.6>)
+0.      0.    0.004  33.33   RunShell(int, char const**)
+0.      0.    0.004  33.33   __libc_start_main
+0.      0.    0.004  33.33   duckdb::BufferedData::Participate(duckdb::ClientContextLock&, duckdb::QueryResult&)
+0.      0.    0.004  33.33   duckdb::BufferedData::ReplenishBuffer(duckdb::ClientContextLock&, duckdb::QueryResult&)
+0.      0.    0.004  33.33   duckdb::ClientContext::ExecuteTaskInternal(duckdb::ClientContextLock&, duckdb::BaseQueryResult&)
+0.      0.    0.002  16.67   duckdb::ColumnReader::DirectFilter(duckdb::ColumnReaderInput&, duckdb::Vector&, duckdb::TableFilter const&, duckdb::TableFilterState&, duckdb::SelectionVector&, unsigned long&)
+0.      0.    0.001   8.33   duckdb::ColumnReader::DirectSelect(duckdb::ColumnReaderInput&, duckdb::Vector&, duckdb::SelectionVector const&, unsigned long)
+0.      0.    0.001   8.33   duckdb::ColumnReader::Filter(duckdb::ColumnReaderInput&, duckdb::Vector&, duckdb::TableFilter const&, duckdb::TableFilterState&, duckdb::SelectionVector&, unsigned long&, bool)
+0.      0.    0.002  16.67   duckdb::ColumnReader::ReadData(unsigned long, unsigned char*, unsigned char*, duckdb::Vector&, unsigned long)
+0.      0.    0.002  16.67   duckdb::ColumnReader::ReadInternal(duckdb::ColumnReaderInput&, duckdb::Vector&)
+0.      0.    0.001   8.33   duckdb::ComparisonFilterExecutor::FilterSelection(duckdb::SelectionVector&, duckdb::Vector&, unsigned long, unsigned long&)
+0.      0.    0.004  33.33   duckdb::Executor::ExecuteTask()
+0.      0.    0.004  33.33   duckdb::ExecutorTask::Execute(duckdb::TaskExecutionMode)
+0.      0.    0.004  33.33   duckdb::MultiFileFunction<duckdb::TableFunctionMultiFileWrapper>::DecodeCurrentJob(duckdb::ClientContext&, duckdb::TableFunctionInput&, duckdb::MultiFileLocalState&, duckdb::MultiFileGlobalState&, duckdb::MultiFileBindData&, duckdb::DataChunk&)
+0.      0.    0.004  33.33   duckdb::MultiFileFunction<duckdb::TableFunctionMultiFileWrapper>::MultiFileScan(duckdb::ClientContext&, duckdb::TableFunctionInput&, duckdb::DataChunk&)
+0.      0.    0.004  33.33   duckdb::ParquetReader::EvaluateFilters(duckdb::ParquetReaderScanState&, duckdb::DataChunk&, unsigned long, unsigned char*, unsigned char*, bool)
+0.      0.    0.004  33.33   duckdb::ParquetReader::Process(duckdb::ClientContext&, duckdb::ParquetReaderScanState&, duckdb::DataChunk&)
+
+PCs sorted by metric: Exclusive Total CPU Time
+
+Excl. Total   Incl. Total    Name
+CPU           CPU
+ sec.      %   sec.      %
+0.012 100.00  0.012 100.00   <Total>
+0.002  16.67  0.002  16.67   <static>@0x9cb58 (<libc.so.6>) + 0x000006A8
+0.002  16.67  0.002  16.67   duckdb::string_t duckdb::StringParquetValueConversion::PlainRead<true>(duckdb::ByteBuffer&, duckdb::ColumnReader&) + 0x00000058
+0.001   8.33  0.001   8.33   <static>@0x9cb58 (<libc.so.6>) + 0x00001A68
+0.001   8.33  0.001   8.33   duckdb::DataChunk::Slice(duckdb::SelectionVector const&, unsigned long) + 0x000000CC
+0.001   8.33  0.001   8.33   duckdb::StringColumnReader& duckdb::ColumnReader::Cast<duckdb::StringColumnReader>() + 0x0000001C
+0.001   8.33  0.001   8.33   duckdb::StringColumnReader& duckdb::ColumnReader::Cast<duckdb::StringColumnReader>() + 0x00000030
+0.001   8.33  0.001   8.33   duckdb::string_t duckdb::StringParquetValueConversion::PlainRead<true>(duckdb::ByteBuffer&, duckdb::ColumnReader&) + 0x00000078
+0.001   8.33  0.001   8.33   unsigned long duckdb::ComparisonFilterExecutor::TemplatedSelect<duckdb::string_t, duckdb::NotEquals, false>(duckdb::UnifiedVectorFormat const&, duckdb::string_t, duckdb::SelectionVector const&, unsigned long) + 0x000001CC
+0.001   8.33  0.001   8.33   void duckdb::ColumnReader::PlainSelectTemplatedInternal<duckdb::string_t, duckdb::StringParquetValueConversion, false, true>(duckdb::ByteBuffer&, unsigned char const*, unsigned long, duckdb::Vector&, duckdb::SelectionVector const&, unsigned long) + 0x0000009C
+0.001   8.33  0.001   8.33   void duckdb::ColumnReader::PlainSelectTemplatedInternal<duckdb::string_t, duckdb::StringParquetValueConversion, false, true>(duckdb::ByteBuffer&, unsigned char const*, unsigned long, duckdb::Vector&, duckdb::SelectionVector const&, unsigned long) + 0x000000B8
+0.      0.    0.004  33.33   <static>@0x276c4 (<libc.so.6>) + 0x00000080
+0.      0.    0.004  33.33   RunShell(int, char const**) + 0x00000E94
+0.      0.    0.004  33.33   __libc_start_main + 0x00000098
+0.      0.    0.004  33.33   duckdb::BufferedData::Participate(duckdb::ClientContextLock&, duckdb::QueryResult&) + 0x00000228
+0.      0.    0.004  33.33   duckdb::BufferedData::ReplenishBuffer(duckdb::ClientContextLock&, duckdb::QueryResult&) + 0x000000B4
+0.      0.    0.004  33.33   duckdb::ClientContext::ExecuteTaskInternal(duckdb::ClientContextLock&, duckdb::BaseQueryResult&) + 0x00000078
+0.      0.    0.002  16.67   duckdb::ColumnReader::DirectFilter(duckdb::ColumnReaderInput&, duckdb::Vector&, duckdb::TableFilter const&, duckdb::TableFilterState&, duckdb::SelectionVector&, unsigned long&) + 0x000001D8
+0.      0.    0.001   8.33   duckdb::ColumnReader::DirectSelect(duckdb::ColumnReaderInput&, duckdb::Vector&, duckdb::SelectionVector const&, unsigned long) + 0x00000210
+0.      0.    0.001   8.33   duckdb::ColumnReader::Filter(duckdb::ColumnReaderInput&, duckdb::Vector&, duckdb::TableFilter const&, duckdb::TableFilterState&, duckdb::SelectionVector&, unsigned long&, bool) + 0x000000E4
+0.      0.    0.002  16.67   duckdb::ColumnReader::ReadData(unsigned long, unsigned char*, unsigned char*, duckdb::Vector&, unsigned long) + 0x00000294
+0.      0.    0.002  16.67   duckdb::ColumnReader::ReadInternal(duckdb::ColumnReaderInput&, duckdb::Vector&) + 0x00000060
+0.      0.    0.001   8.33   duckdb::ComparisonFilterExecutor::FilterSelection(duckdb::SelectionVector&, duckdb::Vector&, unsigned long, unsigned long&) + 0x000000E8
+0.      0.    0.004  33.33   duckdb::Executor::ExecuteTask() + 0x000000A8
+0.      0.    0.004  33.33   duckdb::ExecutorTask::Execute(duckdb::TaskExecutionMode) + 0x00000148
+0.      0.    0.004  33.33   duckdb::MultiFileFunction<duckdb::TableFunctionMultiFileWrapper>::DecodeCurrentJob(duckdb::ClientContext&, duckdb::TableFunctionInput&, duckdb::MultiFileLocalState&, duckdb::MultiFileGlobalState&, duckdb::MultiFileBindData&, duckdb::DataChunk&) + 0x00000084
+0.      0.    0.004  33.33   duckdb::MultiFileFunction<duckdb::TableFunctionMultiFileWrapper>::MultiFileScan(duckdb::ClientContext&, duckdb::TableFunctionInput&, duckdb::DataChunk&) + 0x0000005C
+0.      0.    0.004  33.33   duckdb::ParquetReader::EvaluateFilters(duckdb::ParquetReaderScanState&, duckdb::DataChunk&, unsigned long, unsigned char*, unsigned char*, bool) + 0x000002A8
+0.      0.    0.004  33.33   duckdb::ParquetReader::Process(duckdb::ClientContext&, duckdb::ParquetReaderScanState&, duckdb::DataChunk&) + 0x000001A4
+0.      0.    0.004  33.33   duckdb::ParquetReader::ProcessFilters(duckdb::ParquetReaderScanState&, duckdb::DataChunk&, unsigned long, unsigned char*, unsigned char*, bool) + 0x00000064
+0.      0.    0.004  33.33   duckdb::ParquetReader::Scan(duckdb::ClientContext&, duckdb::GlobalTableFunctionState&, duckdb::LocalTableFunctionState&, duckdb::DataChunk&) + 0x00000028
+0.      0.    0.004  33.33   duckdb::PhysicalTableScan::GetDataInternal(duckdb::ExecutionContext&, duckdb::DataChunk&, duckdb::OperatorSourceInput&) const + 0x000000A0
+0.      0.    0.004  33.33   duckdb::PipelineExecutor::Execute(unsigned long) + 0x000001DC
+0.      0.    0.004  33.33   duckdb::PipelineExecutor::FetchFromSource(duckdb::DataChunk&) + 0x000000A8
+0.      0.    0.004  33.33   duckdb::PipelineTask::ExecuteTask(duckdb::TaskExecutionMode) + 0x000001A8
+0.      0.    0.004  33.33   duckdb::ReadSingleParquetFileFunction(duckdb::ClientContext&, duckdb::TableFunctionInput&, duckdb::DataChunk&) + 0x00000160
+0.      0.    0.004  33.33   duckdb::ResultStreamBase::FetchUnit() + 0x000000A4
+0.      0.    0.004  33.33   duckdb::ResultStreamBase::FetchUnitInternal(duckdb::ClientContextLock&) + 0x000000CC
+0.      0.    0.002  16.67   duckdb::StringColumnReader::Plain(duckdb::shared_ptr<duckdb::ResizeableBuffer, true>&, unsigned char*, unsigned long, unsigned long, duckdb::Vector&) + 0x000000D8
+0.      0.    0.001   8.33   duckdb::StringColumnReader::PlainSelect(duckdb::shared_ptr<duckdb::ResizeableBuffer, true>&, unsigned char*, unsigned long, duckdb::Vector&, duckdb::SelectionVector const&, unsigned long) + 0x00000110
+0.      0.    0.003  25.00   duckdb::StringVector::AddAuxiliaryData(duckdb::Vector&, duckdb::unique_ptr<duckdb::AuxiliaryDataHolder, std::default_delete<duckdb::AuxiliaryDataHolder>, true>) + 0x0000002C
+0.      0.    0.004  33.33   duckdb::TableFunctionFileReader::Scan(duckdb::ClientContext&, duckdb::GlobalTableFunctionState&, duckdb::LocalTableFunctionState&, duckdb::DataChunk&) + 0x00000078
+0.      0.    0.004  33.33   duckdb_shell::RenderingQueryResult::TryConvertChunk() + 0x00000044
+0.      0.    0.004  33.33   duckdb_shell::RenderingResultIterator::RenderingResultIterator(duckdb::optional_ptr<duckdb_shell::RenderingQueryResult, true>) + 0x00000108
+0.      0.    0.004  33.33   duckdb_shell::ShellRenderer::RenderQueryResult(duckdb_shell::PrintStream&, duckdb_shell::ShellState&, duckdb_shell::RenderingQueryResult&) + 0x00000050
+0.      0.    0.004  33.33   duckdb_shell::ShellState::ExecuteSQL(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x00000280
+0.      0.    0.004  33.33   duckdb_shell::ShellState::ExecuteStatement(duckdb::unique_ptr<duckdb::SQLStatement, std::default_delete<duckdb::SQLStatement>, true>) + 0x000005D0
+0.      0.    0.004  33.33   duckdb_shell::ShellState::ProcessInput(duckdb_shell::InputMode) + 0x000007E8
+0.      0.    0.004  33.33   duckdb_shell::ShellState::RenderPreparedResult(duckdb_shell::ShellRenderer&, duckdb_shell::RenderingQueryResult&, duckdb_shell::PagerMode) + 0x000000D8
+0.      0.    0.004  33.33   duckdb_shell::ShellState::RenderQueryResult(duckdb_shell::ShellRenderer&, duckdb::QueryResultStream<duckdb::ChunkFormat>&, duckdb_shell::PagerMode) + 0x00000044
+0.      0.    0.004  33.33   duckdb_shell::ShellState::RunOneSqlLine(duckdb_shell::InputMode, char*) + 0x00000114
+0.      0.    0.004  33.33   main + 0x00000030
+0.      0.    0.001   8.33   void duckdb::ColumnReader::PlainSelectTemplatedInternal<duckdb::string_t, duckdb::StringParquetValueConversion, false, true>(duckdb::ByteBuffer&, unsigned char const*, unsigned long, duckdb::Vector&, duckdb::SelectionVector const&, unsigned long) + 0x000000A8
+0.      0.    0.002  16.67   void duckdb::ColumnReader::PlainTemplated<duckdb::string_t, duckdb::StringParquetValueConversion>(duckdb::ByteBuffer&, unsigned char const*, unsigned long, unsigned long, duckdb::Vector&) + 0x000000C4
+

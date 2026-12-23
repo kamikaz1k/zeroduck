@@ -1,0 +1,70 @@
+phrases8 86d2ac5dc0c40653578a6c1798de3b961a9a763e9d1381b30a69aebcc9798956  -
+phrases8 + tag-range 2 matches, late truncation rejected
+phrases8 + tag-split 2 matches, late truncation rejected
+phrases8 + tag-divide 2 matches, late truncation rejected
+phrases8 ^ tag-range 2 matches, late truncation rejected
+phrases8 ^ tag-split 2 matches, late truncation rejected
+phrases8 ^ tag-divide 2 matches, late truncation rejected
+top8 c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  -
+top8 + tag-range 2 matches, late truncation rejected
+top8 + tag-split 2 matches, late truncation rejected
+top8 + tag-divide 2 matches, late truncation rejected
+top8 ^ tag-range 2 matches, late truncation rejected
+top8 ^ tag-split 2 matches, late truncation rejected
+top8 ^ tag-divide 2 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + tag-range 2 matches, late truncation rejected
+report-Q14-8 + tag-split 2 matches, late truncation rejected
+report-Q14-8 + tag-divide 2 matches, late truncation rejected
+report-Q14-8 ^ tag-range 2 matches, late truncation rejected
+report-Q14-8 ^ tag-split 2 matches, late truncation rejected
+report-Q14-8 ^ tag-divide 2 matches, late truncation rejected
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8 + tag-range 2 matches, late truncation rejected
+report-Q15-8 + tag-split 2 matches, late truncation rejected
+report-Q15-8 + tag-divide 2 matches, late truncation rejected
+report-Q15-8 ^ tag-range 2 matches, late truncation rejected
+report-Q15-8 ^ tag-split 2 matches, late truncation rejected
+report-Q15-8 ^ tag-divide 2 matches, late truncation rejected
+original37 c56d6fc2d9e1ccd32220951f0c56e20b7883c56e6d7e1784b8c0f9b3bba4559c  -
+original37 + tag-range 2 matches, late truncation rejected
+original37 + tag-split 2 matches, late truncation rejected
+original37 + tag-divide 2 matches, late truncation rejected
+original37 ^ tag-range 2 matches, late truncation rejected
+original37 ^ tag-split 2 matches, late truncation rejected
+original37 ^ tag-divide 2 matches, late truncation rejected
+original38 7bef6f1d12f5736ba14411ae1dbc48bc5e7d0a93188eb48c953d98e14e78fa4f  -
+original38 + tag-range 2 matches, late truncation rejected
+original38 + tag-split 2 matches, late truncation rejected
+original38 + tag-divide 2 matches, late truncation rejected
+original38 ^ tag-range 2 matches, late truncation rejected
+original38 ^ tag-split 2 matches, late truncation rejected
+original38 ^ tag-divide 2 matches, late truncation rejected
+self-spread-group 03cb1911a895a3df0d55d59d79fb71121f983f3dc490d7f0fb0799e7127e1b2d  -
+self-spread-group + tag-range 2 matches, late truncation rejected
+self-spread-group + tag-split 2 matches, late truncation rejected
+self-spread-group + tag-divide 2 matches, late truncation rejected
+self-spread-group ^ tag-range 2 matches, late truncation rejected
+self-spread-group ^ tag-split 2 matches, late truncation rejected
+self-spread-group ^ tag-divide 2 matches, late truncation rejected
+self-many-exact 693a7abafd6e7b7ce02dbb190694bfcdc734055411b3b50c4c2a645fd93929f0  -
+self-many-exact + tag-range 2 matches, late truncation rejected
+self-many-exact + tag-split 2 matches, late truncation rejected
+self-many-exact + tag-divide 2 matches, late truncation rejected
+self-many-exact ^ tag-range 2 matches, late truncation rejected
+self-many-exact ^ tag-split 2 matches, late truncation rejected
+self-many-exact ^ tag-divide 2 matches, late truncation rejected
+exact-Title-8 c84e457c36a7fc35e12354906b243b8d3479ff225e2e4a0389d9d514853feb4b  -
+exact-Title-8 + tag-range 2 matches, late truncation rejected
+exact-Title-8 + tag-split 2 matches, late truncation rejected
+exact-Title-8 + tag-divide 2 matches, late truncation rejected
+exact-Title-8 ^ tag-range 2 matches, late truncation rejected
+exact-Title-8 ^ tag-split 2 matches, late truncation rejected
+exact-Title-8 ^ tag-divide 2 matches, late truncation rejected
+exact-URL-8 6dc30efb391c8bfd1788a267200af8abb63fabc5c357db06fff6503316a81232  -
+exact-URL-8 + tag-range 2 matches, late truncation rejected
+exact-URL-8 + tag-split 2 matches, late truncation rejected
+exact-URL-8 + tag-divide 2 matches, late truncation rejected
+exact-URL-8 ^ tag-range 2 matches, late truncation rejected
+exact-URL-8 ^ tag-split 2 matches, late truncation rejected
+exact-URL-8 ^ tag-divide 2 matches, late truncation rejected

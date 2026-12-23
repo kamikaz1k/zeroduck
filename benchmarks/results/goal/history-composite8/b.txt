@@ -1,0 +1,357 @@
+BEGIN 47
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.LeXLYYtvX9/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,47323
+report-Q15-8,0,1,duck,62478
+report-Q15-8,1,0,duck,135917
+report-Q15-8,1,1,table,108003
+report-Q15-8,2,0,table,140615
+report-Q15-8,2,1,duck,108094
+report-Q15-8,3,0,duck,61583
+report-Q15-8,3,1,table,47284
+report-Q15-8,4,0,table,60682
+report-Q15-8,4,1,duck,83644
+END 47
+BEGIN 46
+7e7876df1180c2fbcbea3c636b233386bf34d3b61d0431749de8f9d2b67022e7  /tmp/tmp.MzOkOFKt1j/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,57675
+report-Q15-8,0,1,duck,68436
+report-Q15-8,1,0,duck,57765
+report-Q15-8,1,1,table,48120
+report-Q15-8,2,0,table,48338
+report-Q15-8,2,1,duck,53219
+report-Q15-8,3,0,duck,62990
+report-Q15-8,3,1,table,52689
+report-Q15-8,4,0,table,653475
+report-Q15-8,4,1,duck,121058
+END 46
+BEGIN 45
+3a85b37e9980a22f06ab402badeafd8881b916726aa22beef6b1dc315c8dd35c  /tmp/tmp.hkUppjxQIS/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,89093
+report-Q15-8,0,1,duck,92333
+report-Q15-8,1,0,duck,91049
+report-Q15-8,1,1,table,75969
+report-Q15-8,2,0,table,98562
+report-Q15-8,2,1,duck,86285
+report-Q15-8,3,0,duck,93507
+report-Q15-8,3,1,table,273599
+report-Q15-8,4,0,table,114326
+report-Q15-8,4,1,duck,77267
+END 45
+BEGIN 44
+8021a3a2de4495ff20f6353e9f43529b0c9288f6dcb43385913911e813c2b77e  /tmp/tmp.zLyWEVI09U/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,98139
+report-Q15-8,0,1,duck,98872
+report-Q15-8,1,0,duck,77694
+report-Q15-8,1,1,table,724562
+report-Q15-8,2,0,table,106531
+report-Q15-8,2,1,duck,69683
+report-Q15-8,3,0,duck,67811
+report-Q15-8,3,1,table,63112
+report-Q15-8,4,0,table,60251
+report-Q15-8,4,1,duck,68742
+END 44
+BEGIN 43
+6648aae587a13434d3431e6402e12c04b16173b947ab35f6ceabcac4f1a4e580  /tmp/tmp.DxZTuZ9aPb/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,82307
+report-Q15-8,0,1,duck,61786
+report-Q15-8,1,0,duck,58337
+report-Q15-8,1,1,table,80207
+report-Q15-8,2,0,table,80911
+report-Q15-8,2,1,duck,53027
+report-Q15-8,3,0,duck,57394
+report-Q15-8,3,1,table,80700
+report-Q15-8,4,0,table,78934
+report-Q15-8,4,1,duck,58100
+END 43
+BEGIN 42
+a8e144622f39e4e98868dc302db2a717d16d55895c44d2b7072395c6eef88216  /tmp/tmp.Z5jazMoo0n/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,90523
+report-Q15-8,0,1,duck,62894
+report-Q15-8,1,0,duck,55097
+report-Q15-8,1,1,table,85369
+report-Q15-8,2,0,table,85750
+report-Q15-8,2,1,duck,59023
+report-Q15-8,3,0,duck,58431
+report-Q15-8,3,1,table,149796
+report-Q15-8,4,0,table,91853
+report-Q15-8,4,1,duck,65317
+END 42
+BEGIN 41
+c1d6d164511f0ebef7303c37c80fe262f92ace1e89ae7f11da61a4a359cdd5bd  /tmp/tmp.v8WvwwHtHx/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,82271
+report-Q15-8,0,1,duck,64413
+report-Q15-8,1,0,duck,56238
+report-Q15-8,1,1,table,76882
+report-Q15-8,2,0,table,75490
+report-Q15-8,2,1,duck,58454
+report-Q15-8,3,0,duck,54080
+report-Q15-8,3,1,table,77272
+report-Q15-8,4,0,table,78119
+report-Q15-8,4,1,duck,58352
+END 41
+BEGIN 40
+7796a5ed2ffd5d03a4af70b85c7b409aa51ef04af2aa4d7695255cc48bf664fb  /tmp/tmp.hW7KWXC7xO/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,82656
+report-Q15-8,0,1,duck,62548
+report-Q15-8,1,0,duck,55263
+report-Q15-8,1,1,table,84779
+report-Q15-8,2,0,table,134742
+report-Q15-8,2,1,duck,93650
+report-Q15-8,3,0,duck,76896
+report-Q15-8,3,1,table,116049
+report-Q15-8,4,0,table,134854
+report-Q15-8,4,1,duck,61737
+END 40
+BEGIN 39
+84042ecdfa099ac92fc774795eedcbd9504b596ae8bd56c344efadd7b6b6f81b  /tmp/tmp.ctARcoj6ko/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,144835
+report-Q15-8,0,1,duck,82561
+report-Q15-8,1,0,duck,77297
+report-Q15-8,1,1,table,93763
+report-Q15-8,2,0,table,84029
+report-Q15-8,2,1,duck,57003
+report-Q15-8,3,0,duck,54220
+report-Q15-8,3,1,table,77332
+report-Q15-8,4,0,table,78566
+report-Q15-8,4,1,duck,55003
+END 39
+BEGIN 38
+3f175530d1dff5ae6103c11ee68261ce7f1947a540d429241a54289b9fe8a77a  /tmp/tmp.dPgaHJfXEN/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,92813
+report-Q15-8,0,1,duck,72452
+report-Q15-8,1,0,duck,59205
+report-Q15-8,1,1,table,81407
+report-Q15-8,2,0,table,80291
+report-Q15-8,2,1,duck,54899
+report-Q15-8,3,0,duck,57990
+report-Q15-8,3,1,table,76688
+report-Q15-8,4,0,table,82978
+report-Q15-8,4,1,duck,58735
+END 38
+BEGIN 37
+2def7edf0eecbb94ca6445933c8a35b7ec2ed35cc3d456db148cb8bfcc532a14  /tmp/tmp.tvY2RPpxJa/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,121980
+report-Q15-8,0,1,duck,162405
+report-Q15-8,1,0,duck,91829
+report-Q15-8,1,1,table,113956
+report-Q15-8,2,0,table,106935
+report-Q15-8,2,1,duck,68412
+report-Q15-8,3,0,duck,76493
+report-Q15-8,3,1,table,106490
+report-Q15-8,4,0,table,105635
+report-Q15-8,4,1,duck,55423
+END 37
+BEGIN 36
+19475811c18612f90d6f98e135d5bd32b098b06b44873e0ee84d53a6d7dc6ceb  /tmp/tmp.iXGc0rHHlm/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,122674
+report-Q15-8,0,1,duck,73157
+report-Q15-8,1,0,duck,60683
+report-Q15-8,1,1,table,107750
+report-Q15-8,2,0,table,111509
+report-Q15-8,2,1,duck,56803
+report-Q15-8,3,0,duck,61065
+report-Q15-8,3,1,table,109311
+report-Q15-8,4,0,table,113060
+report-Q15-8,4,1,duck,64821
+END 36
+BEGIN 35
+51e2ba0e50c429f759163c200540a7510b27cffd5e9b7e6eea9fe91cb0c82ddc  /tmp/tmp.Vi7NjCqXEl/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,125520
+report-Q15-8,0,1,duck,88183
+report-Q15-8,1,0,duck,94563
+report-Q15-8,1,1,table,160400
+report-Q15-8,2,0,table,130746
+report-Q15-8,2,1,duck,74500
+report-Q15-8,3,0,duck,60579
+report-Q15-8,3,1,table,119531
+report-Q15-8,4,0,table,125737
+report-Q15-8,4,1,duck,56911
+END 35
+BEGIN 34
+86069c4c083fe3c2690df78bb926b031047cecd81588c6138c0a7004e040b04b  /tmp/tmp.Lv1HA1uiU7/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,127655
+report-Q15-8,0,1,duck,69670
+report-Q15-8,1,0,duck,62933
+report-Q15-8,1,1,table,122013
+report-Q15-8,2,0,table,139947
+report-Q15-8,2,1,duck,56917
+report-Q15-8,3,0,duck,57730
+report-Q15-8,3,1,table,125047
+report-Q15-8,4,0,table,131675
+report-Q15-8,4,1,duck,58992
+END 34
+BEGIN 33
+b2aa70682b058cd9f028693e148a7658c23c69cf7c3fc1fe8eba90f7d68f807f  /tmp/tmp.VHw5m0Xc8x/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,122951
+report-Q15-8,0,1,duck,63223
+report-Q15-8,1,0,duck,55321
+report-Q15-8,1,1,table,113855
+report-Q15-8,2,0,table,117082
+report-Q15-8,2,1,duck,71804
+report-Q15-8,3,0,duck,91021
+report-Q15-8,3,1,table,167026
+report-Q15-8,4,0,table,130577
+report-Q15-8,4,1,duck,67216
+END 33
+BEGIN 32
+556195754aa468d86f7aa6f7e0da5305b120bf00b0eb280c685219f8a1261228  /tmp/tmp.ewwNZVAqLb/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,134903
+report-Q15-8,0,1,duck,67068
+report-Q15-8,1,0,duck,55999
+report-Q15-8,1,1,table,126442
+report-Q15-8,2,0,table,121149
+report-Q15-8,2,1,duck,57668
+report-Q15-8,3,0,duck,56538
+report-Q15-8,3,1,table,127952
+report-Q15-8,4,0,table,126285
+report-Q15-8,4,1,duck,71215
+END 32
+BEGIN 31
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /tmp/tmp.hyYMZNzKdz/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,158399
+report-Q15-8,0,1,duck,83759
+report-Q15-8,1,0,duck,69703
+report-Q15-8,1,1,table,139650
+report-Q15-8,2,0,table,153710
+report-Q15-8,2,1,duck,102114
+report-Q15-8,3,0,duck,61983
+report-Q15-8,3,1,table,137720
+report-Q15-8,4,0,table,130390
+report-Q15-8,4,1,duck,61718
+END 31
+BEGIN 30
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /tmp/tmp.bZeKo7gpSH/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,244849
+report-Q15-8,0,1,duck,112224
+report-Q15-8,1,0,duck,442866
+report-Q15-8,1,1,table,162854
+report-Q15-8,2,0,table,152367
+report-Q15-8,2,1,duck,70074
+report-Q15-8,3,0,duck,74688
+report-Q15-8,3,1,table,173105
+report-Q15-8,4,0,table,166082
+report-Q15-8,4,1,duck,76915
+END 30
+BEGIN 29
+bcfcd696a897ab4e3f0789e3548fcaaeb117316f422c49392b78c83da94e5c0d  /tmp/tmp.ibxFhYisE5/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,141485
+report-Q15-8,0,1,duck,63311
+report-Q15-8,1,0,duck,56792
+report-Q15-8,1,1,table,140486
+report-Q15-8,2,0,table,149306
+report-Q15-8,2,1,duck,58225
+report-Q15-8,3,0,duck,61579
+report-Q15-8,3,1,table,146738
+report-Q15-8,4,0,table,151486
+report-Q15-8,4,1,duck,68852
+END 29
+BEGIN 28
+ae8654cfe24ea7c50159b62ab4d3f7ad9616b18c887aab9b9af3434e518dda07  /tmp/tmp.RQHAx9a5Z4/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,142724
+report-Q15-8,0,1,duck,68806
+report-Q15-8,1,0,duck,55968
+report-Q15-8,1,1,table,141170
+report-Q15-8,2,0,table,134852
+report-Q15-8,2,1,duck,54873
+report-Q15-8,3,0,duck,56380
+report-Q15-8,3,1,table,157113
+report-Q15-8,4,0,table,136538
+report-Q15-8,4,1,duck,64330
+END 28
+BEGIN 27
+06a3adbdf5c3f5e4180bb9306c52c060a0314ffe1a56834cff7922d5f2f722cc  /tmp/tmp.Br2nNitLzW/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8,0,0,table,158795
+report-Q15-8,0,1,duck,64842
+report-Q15-8,1,0,duck,58457
+report-Q15-8,1,1,table,131755
+report-Q15-8,2,0,table,148583
+report-Q15-8,2,1,duck,56429
+report-Q15-8,3,0,duck,57764
+report-Q15-8,3,1,table,139120
+report-Q15-8,4,0,table,138748
+report-Q15-8,4,1,duck,57930
+END 27

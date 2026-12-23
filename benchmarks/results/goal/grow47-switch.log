@@ -1,0 +1,18 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+5df1b2c02f3600031a0f727fd1f8c862535edf701fcf5746f0c6fd51519ab9c0  ./growth-verify.ZjlNmMJO/grow-early
+3c404dee818a83c0a14956a13a98a5abc04c98108f6f8282c4f92a5f85e1d093  ./growth-verify.ZjlNmMJO/grow-hash
+9ddcb280ab92621411820106d81c75c6b5cc7666f21d1541a3fcf770815b63cd  ./growth-verify.ZjlNmMJO/grow-near
+ff3dbeb1dcc89f5082ce57429bb87fe3cb9d02adaf2eeb159470482c522d6abe  ./growth-verify.ZjlNmMJO/grow-wide
+3145738 keys 6d57c719d4ffede88712ce9c1ce9a092fe62c2b0edaa0eb11dc9c1afc7977deb  -
+ early switch detected only on the larger input
+ grow-near matched every group and the distinct count
+ grow-wide matched every group and the distinct count
+ grow-hash matched every group and the distinct count
++ early switch detected only on the larger input
++ grow-near matched every group and the distinct count
++ grow-wide matched every group and the distinct count
++ grow-hash matched every group and the distinct count
+^ early switch detected only on the larger input
+^ grow-near matched every group and the distinct count
+^ grow-wide matched every group and the distinct count
+^ grow-hash matched every group and the distinct count

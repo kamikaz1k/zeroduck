@@ -1,0 +1,70 @@
+report-Q15-100 a81ec1a7f5a0277adc31f4ac7ed6aa2ee1aacb2e9fba64c8597537483d5f2e79  -
+report-Q15-100 + slots-four 2 matches, late truncation rejected
+report-Q15-100 + slots-two 2 matches, late truncation rejected
+report-Q15-100 + slots-one 2 matches, late truncation rejected
+report-Q15-100 ^ slots-four 2 matches, late truncation rejected
+report-Q15-100 ^ slots-two 2 matches, late truncation rejected
+report-Q15-100 ^ slots-one 2 matches, late truncation rejected
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8 + slots-four 2 matches, late truncation rejected
+report-Q15-8 + slots-two 2 matches, late truncation rejected
+report-Q15-8 + slots-one 2 matches, late truncation rejected
+report-Q15-8 ^ slots-four 2 matches, late truncation rejected
+report-Q15-8 ^ slots-two 2 matches, late truncation rejected
+report-Q15-8 ^ slots-one 2 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + slots-four 2 matches, late truncation rejected
+report-Q14-8 + slots-two 2 matches, late truncation rejected
+report-Q14-8 + slots-one 2 matches, late truncation rejected
+report-Q14-8 ^ slots-four 2 matches, late truncation rejected
+report-Q14-8 ^ slots-two 2 matches, late truncation rejected
+report-Q14-8 ^ slots-one 2 matches, late truncation rejected
+report-Q9-8 badb50471f15d0f7c09789734cf851e38f817a1a02c46c793763c65f35a08c06  -
+report-Q9-8 + slots-four 2 matches, late truncation rejected
+report-Q9-8 + slots-two 2 matches, late truncation rejected
+report-Q9-8 + slots-one 2 matches, late truncation rejected
+report-Q9-8 ^ slots-four 2 matches, late truncation rejected
+report-Q9-8 ^ slots-two 2 matches, late truncation rejected
+report-Q9-8 ^ slots-one 2 matches, late truncation rejected
+composite-wide 2f05841c43f1fa006b8333fb629c45c0a5670cefed8ef3152ae172d6874209f9  -
+composite-wide + slots-four 2 matches, late truncation rejected
+composite-wide + slots-two 2 matches, late truncation rejected
+composite-wide + slots-one 2 matches, late truncation rejected
+composite-wide ^ slots-four 2 matches, late truncation rejected
+composite-wide ^ slots-two 2 matches, late truncation rejected
+composite-wide ^ slots-one 2 matches, late truncation rejected
+composite-one 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+composite-one + slots-four 2 matches, late truncation rejected
+composite-one + slots-two 2 matches, late truncation rejected
+composite-one + slots-one 2 matches, late truncation rejected
+composite-one ^ slots-four 2 matches, late truncation rejected
+composite-one ^ slots-two 2 matches, late truncation rejected
+composite-one ^ slots-one 2 matches, late truncation rejected
+composite-hot c8a4570a5faa8ae35089217304bccacacb1205f351ee2435293f65e1ac2ae62a  -
+composite-hot + slots-four 2 matches, late truncation rejected
+composite-hot + slots-two 2 matches, late truncation rejected
+composite-hot + slots-one 2 matches, late truncation rejected
+composite-hot ^ slots-four 2 matches, late truncation rejected
+composite-hot ^ slots-two 2 matches, late truncation rejected
+composite-hot ^ slots-one 2 matches, late truncation rejected
+mix-high c9730aeaa21420d9c6ac85f708f0bb291a0f9046d9941dd36894b3f373bb80d2  -
+mix-high + slots-four 2 matches, late truncation rejected
+mix-high + slots-two 2 matches, late truncation rejected
+mix-high + slots-one 2 matches, late truncation rejected
+mix-high ^ slots-four 2 matches, late truncation rejected
+mix-high ^ slots-two 2 matches, late truncation rejected
+mix-high ^ slots-one 2 matches, late truncation rejected
+mix-dense c9730aeaa21420d9c6ac85f708f0bb291a0f9046d9941dd36894b3f373bb80d2  -
+mix-dense + slots-four 2 matches, late truncation rejected
+mix-dense + slots-two 2 matches, late truncation rejected
+mix-dense + slots-one 2 matches, late truncation rejected
+mix-dense ^ slots-four 2 matches, late truncation rejected
+mix-dense ^ slots-two 2 matches, late truncation rejected
+mix-dense ^ slots-one 2 matches, late truncation rejected
+distinct-hot 7c1215619e9adfe935f7b6463eb667c487c11caa4d41459ba4319a992d5d7b2c  -
+distinct-hot + slots-four 2 matches, late truncation rejected
+distinct-hot + slots-two 2 matches, late truncation rejected
+distinct-hot + slots-one 2 matches, late truncation rejected
+distinct-hot ^ slots-four 2 matches, late truncation rejected
+distinct-hot ^ slots-two 2 matches, late truncation rejected
+distinct-hot ^ slots-one 2 matches, late truncation rejected

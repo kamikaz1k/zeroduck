@@ -1,0 +1,26 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+7867880492c4d837e9e2c406902a30673588a41c376b7c244b471fdc492d4ed6  /tmp/tmp.TAzcGHtBJ8/set-bit
+3644054b2afd3dc83f73c992b40bfec09dda1fae8952c4b2eb36b0c8ec596edd  /tmp/tmp.TAzcGHtBJ8/set-header
+0aa87864d29410cb9518aa26af049a8456ae6190b2dac71530f385acc687ea9a  /tmp/tmp.TAzcGHtBJ8/limit
+short single ne 256 distinct values, serial and both schedules
+short single starts_with 257 distinct values, serial and both schedules
+short collisions ne 97 distinct values, serial and both schedules
+short collisions starts_with 98 distinct values, serial and both schedules
+short be7 ne 16387 distinct values, serial and both schedules
+short be7 starts_with 16388 distinct values, serial and both schedules
+short le3 ne 16387 distinct values, serial and both schedules
+short le3 starts_with 16388 distinct values, serial and both schedules
+short letters ne 16387 distinct values, serial and both schedules
+short letters starts_with 16388 distinct values, serial and both schedules
+short utf8 ne 16387 distinct values, serial and both schedules
+short utf8 starts_with 16388 distinct values, serial and both schedules
+short variable ne 16387 distinct values, serial and both schedules
+short variable starts_with 16388 distinct values, serial and both schedules
+s ne @ no output at forced capacity
+s ne +@ no output at forced capacity
+s ne ^@ no output at forced capacity
+big s ne 1170 distinct values, serial and both schedules
+s starts_with @ no output at forced capacity
+s starts_with +@ no output at forced capacity
+s starts_with ^@ no output at forced capacity
+big s starts_with 1171 distinct values, serial and both schedules

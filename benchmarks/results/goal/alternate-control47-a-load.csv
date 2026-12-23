@@ -1,0 +1,7 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T09:28:54+00:00,alternate-control47-a,start,0.00,10,9.93,14.26,17.26
+2026-12-23T09:28:59+00:00,alternate-control47-a,active,5.00,10,12.82,14.78,17.43
+2026-12-23T09:29:04+00:00,alternate-control47-a,active,10.00,10,15.96,15.40,17.63
+2026-12-23T09:29:09+00:00,alternate-control47-a,active,15.01,10,18.52,15.94,17.81
+2026-12-23T09:29:14+00:00,alternate-control47-a,active,20.02,10,19.36,16.16,17.87
+2026-12-23T09:29:17+00:00,alternate-control47-a,finish,23.05,10,19.36,16.16,17.87

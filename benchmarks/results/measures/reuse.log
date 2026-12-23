@@ -1,0 +1,13 @@
+fd446221ed5f7fe7196ca759349a1d3eece901dc340132b3b35ca96d4d65b16c  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+fd446221ed5f7fe7196ca759349a1d3eece901dc340132b3b35ca96d4d65b16c  /bench/table
+78329fbd7f40857d1d0ef9b898829d423fc85ce3246786fcedb5ac88e30b0f14  /bench/byte-last
+v2.0.1 (Cyanoptera) 8d78114e90
+runs-8 +@ SELECT count(DISTINCT s) FROM read_parquet(['byte-reuse/runs-0.parquet','byte-reuse/runs-1.parquet','byte-reuse/runs-2.parquet','byte-reuse/runs-3.parquet','byte-reuse/runs-4.parquet','byte-reuse/runs-5.parquet','byte-reuse/runs-6.parquet','byte-reuse/runs-7.parquet']);
+f6df814568bee81585f462db81d4b7036bbdd54fa8c49b782870d69fd21e5cfd  /tmp/ref
+shuffle-8 +@ SELECT count(DISTINCT s) FROM read_parquet(['byte-reuse/shuffle-0.parquet','byte-reuse/shuffle-1.parquet','byte-reuse/shuffle-2.parquet','byte-reuse/shuffle-3.parquet','byte-reuse/shuffle-4.parquet','byte-reuse/shuffle-5.parquet','byte-reuse/shuffle-6.parquet','byte-reuse/shuffle-7.parquet']);
+f6df814568bee81585f462db81d4b7036bbdd54fa8c49b782870d69fd21e5cfd  /tmp/ref
+runs-1 @ SELECT count(DISTINCT s) FROM read_parquet(['byte-reuse/runs-0.parquet','byte-reuse/runs-1.parquet','byte-reuse/runs-2.parquet','byte-reuse/runs-3.parquet','byte-reuse/runs-4.parquet','byte-reuse/runs-5.parquet','byte-reuse/runs-6.parquet','byte-reuse/runs-7.parquet']);
+f6df814568bee81585f462db81d4b7036bbdd54fa8c49b782870d69fd21e5cfd  /tmp/ref
+shuffle-1 @ SELECT count(DISTINCT s) FROM read_parquet(['byte-reuse/shuffle-0.parquet','byte-reuse/shuffle-1.parquet','byte-reuse/shuffle-2.parquet','byte-reuse/shuffle-3.parquet','byte-reuse/shuffle-4.parquet','byte-reuse/shuffle-5.parquet','byte-reuse/shuffle-6.parquet','byte-reuse/shuffle-7.parquet']);
+f6df814568bee81585f462db81d4b7036bbdd54fa8c49b782870d69fd21e5cfd  /tmp/ref

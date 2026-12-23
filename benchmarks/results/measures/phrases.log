@@ -1,0 +1,9 @@
+fd446221ed5f7fe7196ca759349a1d3eece901dc340132b3b35ca96d4d65b16c  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+fd446221ed5f7fe7196ca759349a1d3eece901dc340132b3b35ca96d4d65b16c  /bench/table
+78329fbd7f40857d1d0ef9b898829d423fc85ce3246786fcedb5ac88e30b0f14  /bench/byte-last
+v2.0.1 (Cyanoptera) 8d78114e90
+Q6-8m-8 +@ SELECT count(DISTINCT SearchPhrase) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']);
+86d2ac5dc0c40653578a6c1798de3b961a9a763e9d1381b30a69aebcc9798956  /tmp/ref
+Q6-8m-1 @ SELECT count(DISTINCT SearchPhrase) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet']);
+86d2ac5dc0c40653578a6c1798de3b961a9a763e9d1381b30a69aebcc9798956  /tmp/ref

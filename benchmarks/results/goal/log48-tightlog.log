@@ -1,0 +1,3 @@
+eed7e5788b6ed4f5b048c9a900ae76df6653a03b25efe8bc62e011f8ccdec9f8  /bench/runtime-bin/channel-tightlog
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-tightlog 330 consecutive matches and 301 clean failures after a valid request

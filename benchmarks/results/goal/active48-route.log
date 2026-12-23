@@ -1,0 +1,28 @@
+6276364dd70582f28162f463c037acf10d6514508fef3e294af1c0a07d2d9d75  /tmp/tmp.SkttwU0Y5L/active-batch
+b5190ca2d0874be396455987644d05e89ca2af368bace8029854cc9dc2d1208e  /tmp/tmp.SkttwU0Y5L/active-span
+spans active-span #d k 0 147
+spans active-span #d s 0 147
+spans active-span +#d k 0 147
+spans active-span +#d s 0 147
+spans active-span ^#d k 0 147
+spans active-span ^#d s 0 147
+spans active-batch #d k 0 147
+spans active-batch #d s 0 147
+spans active-batch +#d k 2 0
+spans active-batch +#d s 2 0
+spans active-batch ^#d k 2 0
+spans active-batch ^#d s 2 0
+alternating active-span #d k 0 2
+alternating active-span #d s 0 2
+alternating active-span +#d k 0 2
+alternating active-span +#d s 0 2
+alternating active-span ^#d k 0 2
+alternating active-span ^#d s 0 2
+alternating active-batch #d k 0 2
+alternating active-batch #d s 0 2
+alternating active-batch +#d k 0 2
+alternating active-batch +#d s 0 2
+alternating active-batch ^#d k 0 2
+alternating active-batch ^#d s 0 2
+hits/0.parquet single Q9 2 0
+hits/1.parquet single Q9 2 0

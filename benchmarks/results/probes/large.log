@@ -1,0 +1,6 @@
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+v2.0.1 (Cyanoptera) 8d78114e90
+UserID two-pass result 17630976 matched DuckDB
+SearchPhrase two-pass result 6019103 matched DuckDB
+Two-pass Q13 matched all ten keys and counts in descending frequency order

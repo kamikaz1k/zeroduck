@@ -1,0 +1,15 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+a1884e261605f0d74807d4a372db261740164d52a231acfa281f5801d8543438  /tmp/tmp.wdGau3nJTL/gather-any
+6e53fe1463ff4dffebabab8220f82cc1c9b6672c9a44ad6b71b8f9cd4474d982  /tmp/tmp.wdGau3nJTL/gather-eight
+c07289e04bfcda7c0942c945fd0d8c09963b757252e9a12e248930f4e5f54f07  /tmp/tmp.wdGau3nJTL/gather-empty
+d4745c4e18a8ee482f75018584ca230b4f57671d95957198427dde3a7de79409  /tmp/tmp.wdGau3nJTL/gather-full
+a3aa3e48070cfc3a393ede2ce35ad89dd04ab0f1fe29b86460d6d5bf8ae4122f  /tmp/tmp.wdGau3nJTL/gather-guard
+2b6595a5dabb9ac34b7ba2f8ad541403cd5c9adda4e5822edb9bca28c5c6e2cb  /tmp/tmp.wdGau3nJTL/gather-over
+c6f3e5397b689a7d7478db7518f01a02babd87815c9e32140a72c18f8e531ef1  /tmp/tmp.wdGau3nJTL/gather-partial
+784fcae443275c80224b573f64bd76f3c5df08567a7817852b0bd7ef980e79f7  /tmp/tmp.wdGau3nJTL/gather-past
+b830030673aa16206dc460ebf2b1f1d220593e53d83519cfee9557df425c5b29  /tmp/tmp.wdGau3nJTL/gather-plain
+58edc189ecee66eeaa0efa4b8d192e0c32eb2232bf734a14fbc50ffe6d9e2bf8  /tmp/tmp.wdGau3nJTL/gather-shift
+1dfba3b0af24985ac46afc2a6c9ede3c9f8d632f29dd2a1f1ab14a2e5e8b017e  /tmp/tmp.wdGau3nJTL/gather-sixteen
+4ce4c749ede37da13c0f6eea92f9184c9f9c2ef1d6eacf5e81692460235bac1d  /tmp/tmp.wdGau3nJTL/expected
+dense-1.parquet all three schedules, 1 selected, 1 groups, all detectors passed de0ec33c7d6c2767d10ecac211a40e82bbc59cf53d332e0f9ce2e546797874f0
+Late truncation rejected before output

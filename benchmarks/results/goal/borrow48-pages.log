@@ -1,0 +1,4 @@
+825ab990738493d27ba614dcdbd548bfcc556e47a1874d40a42fb62c98040409  /bench/runtime-bin/channel-pages
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-pages 4333 consecutive matches and 1102 clean failures after a valid request
+channel-pages mutations 342 rejected, 270 checked between two control answers

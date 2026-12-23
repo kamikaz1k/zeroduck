@@ -1,0 +1,624 @@
+BEGIN 20
+ccd5daead431122c340592969116c1e3327a63b1715008615aac92e49381309f  /tmp/tmp.lfRfFxeU4k/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,1054940
+users100,0,1,duck,763106
+users100,1,0,duck,435600
+users100,1,1,table,819110
+users100,2,0,table,714870
+users100,2,1,duck,317561
+users100,3,0,duck,591438
+users100,3,1,table,911510
+users100,4,0,table,1181462
+users100,4,1,duck,504625
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,973288
+phrases100,0,1,duck,579310
+phrases100,1,0,duck,399826
+phrases100,1,1,table,1111132
+phrases100,2,0,table,854222
+phrases100,2,1,duck,425062
+phrases100,3,0,duck,428073
+phrases100,3,1,table,1604405
+phrases100,4,0,table,1433827
+phrases100,4,1,duck,794686
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,870287
+top100,0,1,duck,400341
+top100,1,0,duck,502746
+top100,1,1,table,1027083
+top100,2,0,table,873116
+top100,2,1,duck,386757
+top100,3,0,duck,356710
+top100,3,1,table,807565
+top100,4,0,table,1306967
+top100,4,1,duck,467335
+END 20
+BEGIN 22
+640953957484105eba31a57e818aa680a6db4304fef8e31cd9b46dff102cf8b8  /tmp/tmp.tf8HC4v5eM/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,828198
+users100,0,1,duck,301414
+users100,1,0,duck,276357
+users100,1,1,table,825600
+users100,2,0,table,703850
+users100,2,1,duck,299067
+users100,3,0,duck,291401
+users100,3,1,table,800455
+users100,4,0,table,767414
+users100,4,1,duck,305542
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,833347
+phrases100,0,1,duck,641585
+phrases100,1,0,duck,356868
+phrases100,1,1,table,1042166
+phrases100,2,0,table,929605
+phrases100,2,1,duck,442031
+phrases100,3,0,duck,374943
+phrases100,3,1,table,1143292
+phrases100,4,0,table,1014273
+phrases100,4,1,duck,642940
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,1009800
+top100,0,1,duck,413415
+top100,1,0,duck,490679
+top100,1,1,table,1654825
+top100,2,0,table,880333
+top100,2,1,duck,460953
+top100,3,0,duck,368921
+top100,3,1,table,1159772
+top100,4,0,table,965465
+top100,4,1,duck,557824
+END 22
+BEGIN 24
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /tmp/tmp.n3j8sTQFbf/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,812588
+users100,0,1,duck,324295
+users100,1,0,duck,337684
+users100,1,1,table,395994
+users100,2,0,table,412741
+users100,2,1,duck,375914
+users100,3,0,duck,282646
+users100,3,1,table,463222
+users100,4,0,table,519243
+users100,4,1,duck,380136
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,893322
+phrases100,0,1,duck,402558
+phrases100,1,0,duck,349177
+phrases100,1,1,table,1223270
+phrases100,2,0,table,1326768
+phrases100,2,1,duck,498417
+phrases100,3,0,duck,378523
+phrases100,3,1,table,954935
+phrases100,4,0,table,693556
+phrases100,4,1,duck,393525
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,847344
+top100,0,1,duck,393506
+top100,1,0,duck,408650
+top100,1,1,table,789642
+top100,2,0,table,849283
+top100,2,1,duck,472942
+top100,3,0,duck,367425
+top100,3,1,table,845807
+top100,4,0,table,998308
+top100,4,1,duck,613433
+END 24
+BEGIN 26
+a8669ee5b10e1e7cde9f007efb6cfeff88ef378743a923fa103f4438bf04451b  /tmp/tmp.uqEq4FPgca/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,387330
+users100,0,1,duck,389770
+users100,1,0,duck,284218
+users100,1,1,table,429612
+users100,2,0,table,442504
+users100,2,1,duck,479728
+users100,3,0,duck,526292
+users100,3,1,table,614033
+users100,4,0,table,645530
+users100,4,1,duck,385688
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,725988
+phrases100,0,1,duck,603198
+phrases100,1,0,duck,382465
+phrases100,1,1,table,960963
+phrases100,2,0,table,666573
+phrases100,2,1,duck,621432
+phrases100,3,0,duck,364236
+phrases100,3,1,table,717915
+phrases100,4,0,table,753681
+phrases100,4,1,duck,537594
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,936746
+top100,0,1,duck,444679
+top100,1,0,duck,352628
+top100,1,1,table,702824
+top100,2,0,table,814911
+top100,2,1,duck,412255
+top100,3,0,duck,485279
+top100,3,1,table,908301
+top100,4,0,table,1098484
+top100,4,1,duck,635625
+END 26
+BEGIN 28
+ae8654cfe24ea7c50159b62ab4d3f7ad9616b18c887aab9b9af3434e518dda07  /tmp/tmp.YsegYzGOXQ/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,454178
+users100,0,1,duck,560457
+users100,1,0,duck,306088
+users100,1,1,table,385859
+users100,2,0,table,377686
+users100,2,1,duck,288599
+users100,3,0,duck,420157
+users100,3,1,table,633123
+users100,4,0,table,408626
+users100,4,1,duck,309609
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,719451
+phrases100,0,1,duck,570927
+phrases100,1,0,duck,467894
+phrases100,1,1,table,852352
+phrases100,2,0,table,650946
+phrases100,2,1,duck,422633
+phrases100,3,0,duck,411085
+phrases100,3,1,table,757303
+phrases100,4,0,table,548272
+phrases100,4,1,duck,389882
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,643452
+top100,0,1,duck,563958
+top100,1,0,duck,471516
+top100,1,1,table,621068
+top100,2,0,table,617973
+top100,2,1,duck,384455
+top100,3,0,duck,402848
+top100,3,1,table,1015033
+top100,4,0,table,672334
+top100,4,1,duck,707228
+END 28
+BEGIN 30
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /tmp/tmp.A8OrTsP0Vf/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,620396
+users100,0,1,duck,417037
+users100,1,0,duck,377157
+users100,1,1,table,385128
+users100,2,0,table,409650
+users100,2,1,duck,395742
+users100,3,0,duck,344742
+users100,3,1,table,458174
+users100,4,0,table,467950
+users100,4,1,duck,785838
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,884454
+phrases100,0,1,duck,670201
+phrases100,1,0,duck,612253
+phrases100,1,1,table,667254
+phrases100,2,0,table,912102
+phrases100,2,1,duck,439008
+phrases100,3,0,duck,472818
+phrases100,3,1,table,1090782
+phrases100,4,0,table,610687
+phrases100,4,1,duck,419592
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,606463
+top100,0,1,duck,592370
+top100,1,0,duck,561217
+top100,1,1,table,577254
+top100,2,0,table,555470
+top100,2,1,duck,434912
+top100,3,0,duck,582161
+top100,3,1,table,830354
+top100,4,0,table,691046
+top100,4,1,duck,466237
+END 30
+BEGIN 31
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /tmp/tmp.mLKnmLVQUv/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,571388
+users100,0,1,duck,360305
+users100,1,0,duck,318273
+users100,1,1,table,561699
+users100,2,0,table,375931
+users100,2,1,duck,312625
+users100,3,0,duck,292816
+users100,3,1,table,479986
+users100,4,0,table,453184
+users100,4,1,duck,378209
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,835362
+phrases100,0,1,duck,1668241
+phrases100,1,0,duck,626690
+phrases100,1,1,table,627101
+phrases100,2,0,table,591204
+phrases100,2,1,duck,414060
+phrases100,3,0,duck,345431
+phrases100,3,1,table,699413
+phrases100,4,0,table,592409
+phrases100,4,1,duck,667343
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,672490
+top100,0,1,duck,401419
+top100,1,0,duck,553345
+top100,1,1,table,661527
+top100,2,0,table,926559
+top100,2,1,duck,423318
+top100,3,0,duck,364729
+top100,3,1,table,633963
+top100,4,0,table,574441
+top100,4,1,duck,443818
+END 31
+BEGIN 32
+556195754aa468d86f7aa6f7e0da5305b120bf00b0eb280c685219f8a1261228  /tmp/tmp.B83NyizhBp/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,388332
+users100,0,1,duck,318497
+users100,1,0,duck,316586
+users100,1,1,table,384044
+users100,2,0,table,394822
+users100,2,1,duck,288987
+users100,3,0,duck,325098
+users100,3,1,table,398412
+users100,4,0,table,636925
+users100,4,1,duck,290268
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,620420
+phrases100,0,1,duck,726727
+phrases100,1,0,duck,363638
+phrases100,1,1,table,600727
+phrases100,2,0,table,512446
+phrases100,2,1,duck,489709
+phrases100,3,0,duck,369330
+phrases100,3,1,table,569774
+phrases100,4,0,table,489515
+phrases100,4,1,duck,367828
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,572525
+top100,0,1,duck,444197
+top100,1,0,duck,348715
+top100,1,1,table,562788
+top100,2,0,table,598985
+top100,2,1,duck,628314
+top100,3,0,duck,475520
+top100,3,1,table,542191
+top100,4,0,table,704672
+top100,4,1,duck,457030
+END 32
+BEGIN 34
+86069c4c083fe3c2690df78bb926b031047cecd81588c6138c0a7004e040b04b  /tmp/tmp.Ddoqv2Q5FW/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,163022
+users100,0,1,duck,324770
+users100,1,0,duck,338052
+users100,1,1,table,186535
+users100,2,0,table,192681
+users100,2,1,duck,299779
+users100,3,0,duck,298773
+users100,3,1,table,200468
+users100,4,0,table,262394
+users100,4,1,duck,369378
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,402258
+phrases100,0,1,duck,369460
+phrases100,1,0,duck,578789
+phrases100,1,1,table,561778
+phrases100,2,0,table,436420
+phrases100,2,1,duck,487697
+phrases100,3,0,duck,396432
+phrases100,3,1,table,765571
+phrases100,4,0,table,831602
+phrases100,4,1,duck,393283
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,601261
+top100,0,1,duck,440613
+top100,1,0,duck,404631
+top100,1,1,table,573579
+top100,2,0,table,508976
+top100,2,1,duck,752294
+top100,3,0,duck,433119
+top100,3,1,table,1063599
+top100,4,0,table,539181
+top100,4,1,duck,604931
+END 34
+BEGIN 36
+19475811c18612f90d6f98e135d5bd32b098b06b44873e0ee84d53a6d7dc6ceb  /tmp/tmp.RBVBsNRyfq/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,193774
+users100,0,1,duck,293941
+users100,1,0,duck,296141
+users100,1,1,table,224243
+users100,2,0,table,189927
+users100,2,1,duck,340305
+users100,3,0,duck,420418
+users100,3,1,table,473631
+users100,4,0,table,195541
+users100,4,1,duck,285528
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,416371
+phrases100,0,1,duck,427232
+phrases100,1,0,duck,360382
+phrases100,1,1,table,381893
+phrases100,2,0,table,328153
+phrases100,2,1,duck,517468
+phrases100,3,0,duck,432958
+phrases100,3,1,table,304573
+phrases100,4,0,table,311948
+phrases100,4,1,duck,379301
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,334470
+top100,0,1,duck,432182
+top100,1,0,duck,391787
+top100,1,1,table,375144
+top100,2,0,table,348264
+top100,2,1,duck,448955
+top100,3,0,duck,357185
+top100,3,1,table,343648
+top100,4,0,table,345594
+top100,4,1,duck,414107
+END 36
+BEGIN 37
+2def7edf0eecbb94ca6445933c8a35b7ec2ed35cc3d456db148cb8bfcc532a14  /tmp/tmp.xEThrxetBf/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,192739
+users100,0,1,duck,446999
+users100,1,0,duck,282893
+users100,1,1,table,138418
+users100,2,0,table,181004
+users100,2,1,duck,489779
+users100,3,0,duck,389890
+users100,3,1,table,119013
+users100,4,0,table,141691
+users100,4,1,duck,401048
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,308837
+phrases100,0,1,duck,417155
+phrases100,1,0,duck,423016
+phrases100,1,1,table,472285
+phrases100,2,0,table,287757
+phrases100,2,1,duck,452888
+phrases100,3,0,duck,484448
+phrases100,3,1,table,351484
+phrases100,4,0,table,316183
+phrases100,4,1,duck,518848
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,356183
+top100,0,1,duck,390737
+top100,1,0,duck,345550
+top100,1,1,table,443004
+top100,2,0,table,341703
+top100,2,1,duck,388476
+top100,3,0,duck,413042
+top100,3,1,table,540044
+top100,4,0,table,459944
+top100,4,1,duck,670137
+END 37
+BEGIN 38
+3f175530d1dff5ae6103c11ee68261ce7f1947a540d429241a54289b9fe8a77a  /tmp/tmp.puOZHaWERf/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,143701
+users100,0,1,duck,439265
+users100,1,0,duck,295308
+users100,1,1,table,113269
+users100,2,0,table,116768
+users100,2,1,duck,291584
+users100,3,0,duck,300113
+users100,3,1,table,107011
+users100,4,0,table,111949
+users100,4,1,duck,297882
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,271218
+phrases100,0,1,duck,385838
+phrases100,1,0,duck,440819
+phrases100,1,1,table,301538
+phrases100,2,0,table,264815
+phrases100,2,1,duck,363787
+phrases100,3,0,duck,339824
+phrases100,3,1,table,296889
+phrases100,4,0,table,299476
+phrases100,4,1,duck,370960
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,333935
+top100,0,1,duck,425240
+top100,1,0,duck,530049
+top100,1,1,table,332143
+top100,2,0,table,433302
+top100,2,1,duck,705530
+top100,3,0,duck,465010
+top100,3,1,table,377673
+top100,4,0,table,318513
+top100,4,1,duck,420222
+END 38
+BEGIN 40
+7796a5ed2ffd5d03a4af70b85c7b409aa51ef04af2aa4d7695255cc48bf664fb  /tmp/tmp.oqHTGyYoDO/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,113352
+users100,0,1,duck,375578
+users100,1,0,duck,464202
+users100,1,1,table,181206
+users100,2,0,table,144489
+users100,2,1,duck,336912
+users100,3,0,duck,296985
+users100,3,1,table,107640
+users100,4,0,table,121174
+users100,4,1,duck,313324
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,309582
+phrases100,0,1,duck,550082
+phrases100,1,0,duck,389239
+phrases100,1,1,table,385033
+phrases100,2,0,table,269517
+phrases100,2,1,duck,405144
+phrases100,3,0,duck,364860
+phrases100,3,1,table,266737
+phrases100,4,0,table,300062
+phrases100,4,1,duck,389162
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,312096
+top100,0,1,duck,740568
+top100,1,0,duck,530146
+top100,1,1,table,549285
+top100,2,0,table,338985
+top100,2,1,duck,575301
+top100,3,0,duck,362858
+top100,3,1,table,320790
+top100,4,0,table,415680
+top100,4,1,duck,411331
+END 40
+BEGIN 42
+a8e144622f39e4e98868dc302db2a717d16d55895c44d2b7072395c6eef88216  /tmp/tmp.cSGa6pwTd2/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,114830
+users100,0,1,duck,300667
+users100,1,0,duck,323902
+users100,1,1,table,117068
+users100,2,0,table,137862
+users100,2,1,duck,372194
+users100,3,0,duck,330058
+users100,3,1,table,99360
+users100,4,0,table,107753
+users100,4,1,duck,315772
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,316973
+phrases100,0,1,duck,423133
+phrases100,1,0,duck,470045
+phrases100,1,1,table,392439
+phrases100,2,0,table,344203
+phrases100,2,1,duck,421882
+phrases100,3,0,duck,339097
+phrases100,3,1,table,283123
+phrases100,4,0,table,531258
+phrases100,4,1,duck,622765
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,402573
+top100,0,1,duck,539750
+top100,1,0,duck,406407
+top100,1,1,table,830671
+top100,2,0,table,313814
+top100,2,1,duck,679926
+top100,3,0,duck,414273
+top100,3,1,table,523806
+top100,4,0,table,300618
+top100,4,1,duck,426206
+END 42
+BEGIN 44
+8021a3a2de4495ff20f6353e9f43529b0c9288f6dcb43385913911e813c2b77e  /tmp/tmp.GhCbWMvgbr/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,109199
+users100,0,1,duck,314020
+users100,1,0,duck,281973
+users100,1,1,table,97950
+users100,2,0,table,99044
+users100,2,1,duck,297815
+users100,3,0,duck,312294
+users100,3,1,table,102853
+users100,4,0,table,98036
+users100,4,1,duck,286823
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,267322
+phrases100,0,1,duck,517664
+phrases100,1,0,duck,404722
+phrases100,1,1,table,404999
+phrases100,2,0,table,279896
+phrases100,2,1,duck,433666
+phrases100,3,0,duck,478875
+phrases100,3,1,table,292942
+phrases100,4,0,table,268153
+phrases100,4,1,duck,420308
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,532619
+top100,0,1,duck,564005
+top100,1,0,duck,369181
+top100,1,1,table,315464
+top100,2,0,table,297518
+top100,2,1,duck,428344
+top100,3,0,duck,353401
+top100,3,1,table,368059
+top100,4,0,table,401514
+top100,4,1,duck,448686
+END 44
+BEGIN 45
+3a85b37e9980a22f06ab402badeafd8881b916726aa22beef6b1dc315c8dd35c  /tmp/tmp.Nrupkgsv7K/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,116325
+users100,0,1,duck,350245
+users100,1,0,duck,368787
+users100,1,1,table,131363
+users100,2,0,table,116091
+users100,2,1,duck,401760
+users100,3,0,duck,438556
+users100,3,1,table,136763
+users100,4,0,table,120198
+users100,4,1,duck,415779
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,385047
+phrases100,0,1,duck,729623
+phrases100,1,0,duck,484267
+phrases100,1,1,table,387033
+phrases100,2,0,table,367591
+phrases100,2,1,duck,379948
+phrases100,3,0,duck,347208
+phrases100,3,1,table,258920
+phrases100,4,0,table,305722
+phrases100,4,1,duck,376396
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,334466
+top100,0,1,duck,392253
+top100,1,0,duck,343991
+top100,1,1,table,332357
+top100,2,0,table,285588
+top100,2,1,duck,373881
+top100,3,0,duck,345909
+top100,3,1,table,302528
+top100,4,0,table,282776
+top100,4,1,duck,375271
+END 45

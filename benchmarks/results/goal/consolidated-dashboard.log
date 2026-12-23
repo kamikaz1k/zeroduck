@@ -1,0 +1,77 @@
+alternate-control47 12 paired lists, both readers verified
+alternate-direct-list48 24 paired lists, both readers verified
+alternate-prefetch-list48 24 paired lists, both readers verified
+controllists47 24 paired lists, both readers verified
+directlists48 24 paired lists, both readers verified
+prefetchlists48 24 paired lists, both readers verified
+freshlists47 24 paired lists, both readers verified
+alternate-again48 24 paired lists, both readers verified
+alternate-quiet48 24 paired lists, both readers verified
+prefetchagain48 24 paired lists, both readers verified
+alternate-counter48 24 paired lists, both readers verified
+alternate-sign48 24 paired lists, both readers verified
+alternate-lend48 24 paired lists, both readers verified
+main-lend48 24 paired lists, both readers verified
+main-lent48 24 paired lists, both readers verified
+alternate-lent48 24 paired lists, both readers verified
+adjacent table pooled results checked against 24 complete passes
+adjacent direct-index-next pooled results checked against 24 complete passes
+adjacent channel-idle pooled results checked against 24 complete passes
+spaced table pooled results checked against 24 complete passes
+spaced direct-index-next pooled results checked against 24 complete passes
+spaced channel-idle pooled results checked against 24 complete passes
+expanded pooled results checked against 168 complete passes
+other pooled results checked against 204 complete passes
+direct-lend other baseline pooled results checked against 48 complete passes
+direct-lend other trial pooled results checked against 48 complete passes
+direct-lend expanded baseline pooled results checked against 48 complete passes
+direct-lend expanded trial pooled results checked against 48 complete passes
+direct-index-next other baseline pooled results checked against 48 complete passes
+direct-index-next other trial pooled results checked against 48 complete passes
+direct-index-next expanded baseline pooled results checked against 48 complete passes
+direct-index-next expanded trial pooled results checked against 48 complete passes
+2592 mixed workspace timings verified
+18 channel-idle median pass 2.525 on 120 passes
+18 v47 median pass 2.28 on 120 passes
+14 channel-idle median pass 2.054 on 96 passes
+14 v47 median pass 1.854 on 96 passes
+borrowMain48 · 2592 timings, RSS and all 24 complete passes verified
+borrowOther48 · 2016 timings, RSS and all 24 complete passes verified
+logMain48 · 2592 timings, RSS and all 24 complete passes verified
+logOther48 · 2016 timings, RSS and all 24 complete passes verified
+residentMain48 · 2592 timings, RSS and all 24 complete passes verified
+residentOther48 · 2016 timings, RSS and all 24 complete passes verified
+poolMain48 · 2592 timings, RSS and all 24 complete passes verified
+poolOther48 · 2016 timings, RSS and all 24 complete passes verified
+idleRepeat48 · 2592 timings, RSS and all 24 complete passes verified
+idleMain48 · 2592 timings, RSS and all 24 complete passes verified
+idleOther48 · 2016 timings, RSS and all 24 complete passes verified
+reclaimMain48 · 2592 timings, RSS and all 24 complete passes verified
+reclaimOther48 · 2016 timings, RSS and all 24 complete passes verified
+open-full48 verified 864 connected calls
+open-other48 verified 672 connected calls
+warm-expanded48 verified 864 connected calls
+warm-other48 verified 672 connected calls
+12 complete passes · 8 reached 2× · 2.33× median
+12 complete passes · 5 reached 2× · 1.93× median
+32 complete passes · 17 reached 2× · 2.09× median
+32 complete passes · 20 reached 2× · 2.28× median
+32 complete passes · 10 reached 2× · 1.76× median
+32 complete passes · 13 reached 2× · 1.71× median
+32 complete passes · 8 reached 2× · 1.69× median
+32 complete passes · 5 reached 2× · 1.56× median
+taxi · 44 builds · 1 queries · 16 pairs each
+click8 · 26 builds · 3 queries · 8 pairs each
+full100 · 16 builds · 3 queries · 8 pairs each
+grouped8 · 28 builds · 3 queries · 8 pairs each
+composite8 · 21 builds · 1 queries · 8 pairs each
+grouped100 · 16 builds · 3 queries · 8 pairs each
+composite100 · 14 builds · 1 queries · 8 pairs each
+filtered100 · 19 builds · 2 queries · 8 pairs each
+measures · 44 builds · 3 queries · 8 pairs each
+advertising · 30 builds · 2 queries · 8 pairs each
+strings · 30 builds · 3 queries · 8 pairs each
+substring · 17 builds · 1 queries · 8 pairs each
+release46 · 1 builds · 7 queries · 12 pairs each
+release47 · 1 builds · 7 queries · 12 pairs each
+303 entries, 47 versions, scores, order and local links verified

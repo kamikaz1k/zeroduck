@@ -1,0 +1,17 @@
+/store/parquet
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+v2.0.1 (Cyanoptera) 8d78114e90
+0000000003602488 00000000000005f4 t std::pair<unsigned char const*, long> duckdb_snappy::DecompressBranchless<char*>(unsigned char const*, unsigned char const*, long, char*, long)
+ 3602534:	ad400640 	ldp	q0, q1, [x18]
+ 36025a0:	ad400400 	ldp	q0, q1, [x0]
+ 36025e4:	ad400241 	ldp	q1, q0, [x18]
+ 36026f4:	ad400001 	ldp	q1, q0, [x0]
+ 3602804:	ad400241 	ldp	q1, q0, [x18]
+ 3602818:	ad410241 	ldp	q1, q0, [x18, #32]
+ 3602828:	ad400001 	ldp	q1, q0, [x0]
+ 3602844:	ad410001 	ldp	q1, q0, [x0, #32]
+ 3602850:	ad410241 	ldp	q1, q0, [x18, #32]
+ 360286c:	ad410001 	ldp	q1, q0, [x0, #32]
+ 36028b0:	ad410001 	ldp	q1, q0, [x0, #32]
+ 3602a34:	ad400241 	ldp	q1, q0, [x18]
+ 3602a58:	ad410241 	ldp	q1, q0, [x18, #32]

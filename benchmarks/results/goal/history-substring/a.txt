@@ -1,0 +1,289 @@
+BEGIN 18
+e2368f5eb4a01910861f020b87433b6c37dd87ab1f15100ecafca12dd81bc317  /tmp/tmp.xJ1K056WHg/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,2107868
+google100,0,1,duck,2317995
+google100,1,0,duck,6221777
+google100,1,1,table,2989220
+google100,2,0,table,4057920
+google100,2,1,duck,4736949
+google100,3,0,duck,1649993
+google100,3,1,table,2894838
+google100,4,0,table,1572887
+google100,4,1,duck,1572211
+END 18
+BEGIN 20
+ccd5daead431122c340592969116c1e3327a63b1715008615aac92e49381309f  /tmp/tmp.t9cdfXmsnJ/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,2385860
+google100,0,1,duck,2616063
+google100,1,0,duck,1734572
+google100,1,1,table,1432360
+google100,2,0,table,2140523
+google100,2,1,duck,3028511
+google100,3,0,duck,1576909
+google100,3,1,table,1162716
+google100,4,0,table,1722987
+google100,4,1,duck,4777372
+END 20
+BEGIN 24
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /tmp/tmp.Pk2assMrpi/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,1262433
+google100,0,1,duck,1211270
+google100,1,0,duck,1109234
+google100,1,1,table,1203723
+google100,2,0,table,1168973
+google100,2,1,duck,1852707
+google100,3,0,duck,1295648
+google100,3,1,table,1242831
+google100,4,0,table,1148912
+google100,4,1,duck,1100634
+END 24
+BEGIN 27
+06a3adbdf5c3f5e4180bb9306c52c060a0314ffe1a56834cff7922d5f2f722cc  /tmp/tmp.Q3OQxHVYXA/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,1453856
+google100,0,1,duck,1382076
+google100,1,0,duck,1154545
+google100,1,1,table,1275731
+google100,2,0,table,1188655
+google100,2,1,duck,1154439
+google100,3,0,duck,1071114
+google100,3,1,table,1088699
+google100,4,0,table,1718078
+google100,4,1,duck,1405283
+END 27
+BEGIN 29
+bcfcd696a897ab4e3f0789e3548fcaaeb117316f422c49392b78c83da94e5c0d  /tmp/tmp.bAImRz8clk/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,1337917
+google100,0,1,duck,1420053
+google100,1,0,duck,1364444
+google100,1,1,table,1236334
+google100,2,0,table,1155278
+google100,2,1,duck,1916493
+google100,3,0,duck,1455012
+google100,3,1,table,1423266
+google100,4,0,table,1154157
+google100,4,1,duck,1371728
+END 29
+BEGIN 31
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /tmp/tmp.NsyPZDV73c/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,1443352
+google100,0,1,duck,1629836
+google100,1,0,duck,1539875
+google100,1,1,table,1591227
+google100,2,0,table,1985863
+google100,2,1,duck,2392640
+google100,3,0,duck,1705279
+google100,3,1,table,1407282
+google100,4,0,table,1568537
+google100,4,1,duck,1448225
+END 31
+BEGIN 32
+556195754aa468d86f7aa6f7e0da5305b120bf00b0eb280c685219f8a1261228  /tmp/tmp.dJ3nlCIyxP/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,1029950
+google100,0,1,duck,1146886
+google100,1,0,duck,1093621
+google100,1,1,table,1998135
+google100,2,0,table,1175256
+google100,2,1,duck,1915874
+google100,3,0,duck,1205817
+google100,3,1,table,1134261
+google100,4,0,table,1246549
+google100,4,1,duck,1446034
+END 32
+BEGIN 34
+86069c4c083fe3c2690df78bb926b031047cecd81588c6138c0a7004e040b04b  /tmp/tmp.iG9jQAuXz9/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,632630
+google100,0,1,duck,1262618
+google100,1,0,duck,1180723
+google100,1,1,table,561826
+google100,2,0,table,578998
+google100,2,1,duck,1120071
+google100,3,0,duck,1213141
+google100,3,1,table,520657
+google100,4,0,table,535135
+google100,4,1,duck,1202100
+END 34
+BEGIN 36
+19475811c18612f90d6f98e135d5bd32b098b06b44873e0ee84d53a6d7dc6ceb  /tmp/tmp.uT26Vr2hir/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,477211
+google100,0,1,duck,1311614
+google100,1,0,duck,1287790
+google100,1,1,table,620314
+google100,2,0,table,499889
+google100,2,1,duck,1128616
+google100,3,0,duck,1201622
+google100,3,1,table,504999
+google100,4,0,table,452123
+google100,4,1,duck,1271188
+END 36
+BEGIN 38
+3f175530d1dff5ae6103c11ee68261ce7f1947a540d429241a54289b9fe8a77a  /tmp/tmp.F7lrN4V5tQ/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,1199464
+google100,0,1,duck,1209229
+google100,1,0,duck,1169636
+google100,1,1,table,632274
+google100,2,0,table,527830
+google100,2,1,duck,1233187
+google100,3,0,duck,3319188
+google100,3,1,table,705831
+google100,4,0,table,501796
+google100,4,1,duck,2060162
+END 38
+BEGIN 40
+7796a5ed2ffd5d03a4af70b85c7b409aa51ef04af2aa4d7695255cc48bf664fb  /tmp/tmp.vRFw6R3wxc/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,393996
+google100,0,1,duck,1537749
+google100,1,0,duck,1758685
+google100,1,1,table,727308
+google100,2,0,table,398727
+google100,2,1,duck,1501062
+google100,3,0,duck,1342674
+google100,3,1,table,450213
+google100,4,0,table,596639
+google100,4,1,duck,1285901
+END 40
+BEGIN 42
+a8e144622f39e4e98868dc302db2a717d16d55895c44d2b7072395c6eef88216  /tmp/tmp.ttT3uNeFM3/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,450169
+google100,0,1,duck,1224289
+google100,1,0,duck,1182924
+google100,1,1,table,481820
+google100,2,0,table,388993
+google100,2,1,duck,1044490
+google100,3,0,duck,1647991
+google100,3,1,table,596470
+google100,4,0,table,566932
+google100,4,1,duck,1484318
+END 42
+BEGIN 43
+6648aae587a13434d3431e6402e12c04b16173b947ab35f6ceabcac4f1a4e580  /tmp/tmp.2C7uPUZJPq/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,499288
+google100,0,1,duck,1516301
+google100,1,0,duck,1103072
+google100,1,1,table,482486
+google100,2,0,table,655985
+google100,2,1,duck,1212607
+google100,3,0,duck,1443754
+google100,3,1,table,518379
+google100,4,0,table,405386
+google100,4,1,duck,1611329
+END 43
+BEGIN 44
+8021a3a2de4495ff20f6353e9f43529b0c9288f6dcb43385913911e813c2b77e  /tmp/tmp.Xv8GUT1gWK/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,432515
+google100,0,1,duck,1338049
+google100,1,0,duck,1461505
+google100,1,1,table,438819
+google100,2,0,table,443727
+google100,2,1,duck,1207365
+google100,3,0,duck,1675234
+google100,3,1,table,664175
+google100,4,0,table,561134
+google100,4,1,duck,1636214
+END 44
+BEGIN 45
+3a85b37e9980a22f06ab402badeafd8881b916726aa22beef6b1dc315c8dd35c  /tmp/tmp.2jGGQIVbHo/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,417928
+google100,0,1,duck,1378438
+google100,1,0,duck,1171393
+google100,1,1,table,462317
+google100,2,0,table,395778
+google100,2,1,duck,1205409
+google100,3,0,duck,2345524
+google100,3,1,table,634734
+google100,4,0,table,503980
+google100,4,1,duck,1230582
+END 45
+BEGIN 46
+7e7876df1180c2fbcbea3c636b233386bf34d3b61d0431749de8f9d2b67022e7  /tmp/tmp.Ywevr7lhIE/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,345654
+google100,0,1,duck,1723011
+google100,1,0,duck,1616938
+google100,1,1,table,386355
+google100,2,0,table,531563
+google100,2,1,duck,1258661
+google100,3,0,duck,1158079
+google100,3,1,table,476430
+google100,4,0,table,924871
+google100,4,1,duck,1124231
+END 46
+BEGIN 47
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.P63xjatMCT/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+google100 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e  -
+google100,0,0,table,369348
+google100,0,1,duck,1613457
+google100,1,0,duck,1345409
+google100,1,1,table,359727
+google100,2,0,table,622708
+google100,2,1,duck,1299781
+google100,3,0,duck,1212006
+google100,3,1,table,481009
+google100,4,0,table,609353
+google100,4,1,duck,1298203
+END 47

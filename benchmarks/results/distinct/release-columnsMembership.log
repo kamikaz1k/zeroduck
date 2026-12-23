@@ -1,0 +1,9 @@
+8114fc878c0ffe72fdfdba21b0500f33a5206f331d1d4fb1b68211c1cafb47fd  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+8114fc878c0ffe72fdfdba21b0500f33a5206f331d1d4fb1b68211c1cafb47fd  /bench/table
+phrases-in-2 +@ SELECT count(*) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase IN ('lfbhb','gjntrt');
+38500003733a95b652379a66ee15b3192b116bfcfcdb1aa830956af22a82c66c  /tmp/ref
+phrases-in-64 +@ SELECT count(*) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase IN ('lfbhb','gjntrt','ikfr','rkfdbib','fdd','nizkiy','0976','09867','4416','kommega88','la2','sunsetupfrom','hujat','kolbaccaen','cvtnfkjuj','fdnjhbfpf','hgh','keynbrc','sx23019','89312','ifhfhb','rte','3395','applaunchery','d8825d','gtcjxyjt','hef401','izhcjmmunasdaq','rainstvoroqom','rkfdbynjybvs','89036157','extrememi','kturjt','wildberrik','xpaddev','yaz','abgymnic','fdfhytv','fdnjhbtq','fdnjhsf','stallir','studio','wildberriage','woodlinerpassport','zoofilips','9269690','afflingert','deadpoola','frbg','izhcjmmunicola','knl','md711rf','samsung','sexsy','shizaki','t10','t71','ukfdfif','wd5000sr','zyltrc','3dnewsru','auslogics','color','dcnhtxf');
+bbf5dbf49cc7a6eae16f37075f147ae43aa15804e670ce7e42ae481823a2eae3  /tmp/ref
+models-in-2 +@ SELECT count(*) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE MobilePhoneModel IN ('iPad','iPhone');
+94157bfa89522cac97b6ce8e495f5af40786111082b0efd46b9bfb69f3b745b8  /tmp/ref

@@ -1,0 +1,50 @@
+aaf7bd338e3dc781e8ff23f32b893f21fbbf9a957255316e55e93fd21f82581d  ./pair-check.xAV0EC9h/active-cache
+1003a43ff728589a05d236a4864369a60ce825ae97f03b5a72c3b7f06ee1c986  ./pair-check.xAV0EC9h/active-nomap
+7def299f1d0f183ed9e0fcf1c35ca2142e336c6205e15fc276bce34fa612ee95  ./pair-check.xAV0EC9h/active-shared
+86615ca8e723386641efafd42e9f090c97f5078234dc60a2f4df509caa3c93ca  ./pair-check.xAV0EC9h/active-small
+b5190ca2d0874be396455987644d05e89ca2af368bace8029854cc9dc2d1208e  ./pair-check.xAV0EC9h/active-span
+66b7655e529cc366f663c19b98fff691827e1e5d76c9219f11f28d3f9b99db40  ./pair-check.xAV0EC9h/pair-raw
+f95f9328b7debd8e00039dfdf7653d48babaf5994a27b3494c5f51f83b708ad3  ./pair-check.xAV0EC9h/pair-span
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 pair-raw +#d
+Q9 8 pair-raw ^#d
+Q9 8 pair-span +#d
+Q9 8 pair-span ^#d
+Q9 8 active-cache +#d
+Q9 8 active-cache ^#d
+Q9 8 active-span +#d
+Q9 8 active-span ^#d
+Q9 8 active-small +#d
+Q9 8 active-small ^#d
+Q9 8 active-shared +#d
+Q9 8 active-shared ^#d
+Q9 8 active-nomap +#d
+Q9 8 active-nomap ^#d
+Q11 8 pair-raw +#d
+Q11 8 pair-raw ^#d
+Q11 8 pair-span +#d
+Q11 8 pair-span ^#d
+Q11 8 active-cache +#d
+Q11 8 active-cache ^#d
+Q11 8 active-span +#d
+Q11 8 active-span ^#d
+Q11 8 active-small +#d
+Q11 8 active-small ^#d
+Q11 8 active-shared +#d
+Q11 8 active-shared ^#d
+Q11 8 active-nomap +#d
+Q11 8 active-nomap ^#d
+Q14 8 pair-raw +#d
+Q14 8 pair-raw ^#d
+Q14 8 pair-span +#d
+Q14 8 pair-span ^#d
+Q14 8 active-cache +#d
+Q14 8 active-cache ^#d
+Q14 8 active-span +#d
+Q14 8 active-span ^#d
+Q14 8 active-small +#d
+Q14 8 active-small ^#d
+Q14 8 active-shared +#d
+Q14 8 active-shared ^#d
+Q14 8 active-nomap +#d
+Q14 8 active-nomap ^#d

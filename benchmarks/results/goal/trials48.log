@@ -1,0 +1,3 @@
+Verified six events, all bank bounds, unmodified retry and producer trace range
+Verified three fixed-run readers, all candidate acquires, exact overflow and miss states
+Verified all four pair paths, page bounds, full measure comparisons and seven controls

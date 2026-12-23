@@ -1,0 +1,5315 @@
+; Linux AArch64 ELF. Flat sharded Parquet reader. See README.md for its input contract.
+7f454c4602010100 0000000000000000
+0200b70001000000 7800400000000000
+4000000000000000 0000000000000000
+0000000040003800 0100000000000000
+0100000005000000 0000000000000000
+0000400000000000 0000400000000000
+ d84e000000000000  d84e000000000000
+0010000000000000
+; 0 lseek(0,0,SEEK_END)
+10130014 ; 4880 grouped join entry
+010080d2
+420080d2
+c80780d2
+010000d4
+1f3000f1
+6b080054 ; 6 lt fail 73
+2b060014
+; 8 mmap(NULL,size,READ,PRIVATE,0,0)
+000080d2
+e10313aa
+220080d2
+430080d2
+e40741f9
+050080d2
+c81b80d2
+010000d4
+2007f8b7 ; 16 tbnz x0,63,fail
+; 17 magic and footer bounds
+032a8852
+432aa672
+040040b9
+9f00036b
+81060054 ; 21 ne fail
+0600138b
+c4c05fb8
+9f00036b
+01060054
+c4805fb8
+c4050034 ; 27 cbz w4,fail
+653200d1
+9f0005eb
+68050054
+c60004cb
+c62000d1 ; 32 end = file + size - footer - 8
+00100091
+070080d2 ; 34 count
+080080d2 ; 35 sum
+; 36 save the page span, switch cursor to footer metadata
+f40300aa
+f50306aa
+e00306aa
+35000014 ; 39 -> 92
+; 40 advance within one column chunk
+26030014 ; 40 -> 846
+40000054
+56000014
+d40300b5
+b60300b5
+91040014
+; 46 x11 logical rows. Validity bytes are aligned with the selection.
+d6020bcb
+8c010bcb
+1f2003d5
+ed1b40f9
+8c030014
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 62 jump to CSV formatting. Legacy binary output below is unreachable.
+1a060014 ; 62 -> 1624 finish shard
+200080d2
+e1030091
+020380d2
+080880d2
+010000d4
+1f6000f1
+81000054
+000080d2
+a80b80d2
+010000d4
+400080d2 ; 73 fail
+a80b80d2
+010000d4
+; 76 read unsigned compact varint. x0 cursor, x6 exclusive bound.
+; x1 result, x2 shift, scratch x3/x5. Up to 56 bits.
+010080d2
+020080d2
+1f0006eb
+42ffff54 ; 79 hs 73
+03144038
+65184092 ; 81 and x5,x3,#127
+a520c29a ; lslv
+210005aa
+a3003836 ; 84 tbz w3,7,89
+421c0091
+5fe000f1
+e3feff54 ; 87 lo 78
+f1ffff17
+c0035fd6
+1f2003d5
+1f2003d5
+; 92 enter named schema reader at 996. Legacy schema code retained for offsets.
+c600048b
+ae110014
+4e380010 ; 94 adr x14,544
+b1000094 ; 95 match 60 bytes
+ecffff97 ; 96 total rows
+01fd0737
+3cfc41d3
+fb0306aa
+1f2003d5
+891200d1
+ce090014 ; 102 ->2612
+ff1f00f9
+fa0300aa
+cd050014
+01a0a4d2 ; 592 MiB virtual scratch
+620080d2
+430480d2
+04008092
+050080d2
+c81b80d2
+010000d4
+00fbffb7 ; 113 negative -> 73
+e3050014
+e0031aaa
+e6031baa
+e81b41f9
+de020014 ; 118 -> 852
+f10742f9 ; 119 Choose 16-byte build or 64-byte fact buckets.
+710000b5
+c113018b
+5a070014
+c11b018b
+58070014
+21400091 ; 125 Build collision, advance one compact slot.
+23001ecb
+3b070014
+; 128 V1 page. Require minimum header and compare 15 00 15.
+f6000014 ; 128 ->374
+3f3100f1
+e3f8ff54 ; 130 lo 73
+093440b8 ; post #3
+295d4092 ; 132 low 24
+aa028052
+aa02a072
+3f010a6b
+ab080014 ; ->2355
+c3ffff97 ; 137 zigzag raw page bytes
+e90301aa
+1f0006eb
+a2f7ff54
+0a144038
+5f550071
+41f7ff54
+bcffff97 ; 144 zigzag stored bytes
+e16f00f9
+1f2003d5
+ca0000cb
+5f0900f1
+83f6ff54
+0a244078 ; 150 ldrh w10,[x0],#2
+8ba58252 ; mov w11,#0x152c
+5f010b6b
+01f6ff54
+b2ffff97 ; 154 zigzag number of values
+a11b00b4 ; V1 zero-value page
+a1f50737
+2bfc41d3
+ca0000cb
+5f2100f1
+23f5ff54 ; 160 lo fail
+0a8440f8 ; post #8 encoding fields and STOPs
+cc050010 ; 162 adr x12,208
+8d0140f9
+69080014 ; 164 ->2317
+81f4ff54
+a1040014 ; 166 ->1351
+4d110091 ; add x13,x10,4
+29f40737 ; 168 odd size fails
+29fd41d3 ; raw bytes
+3f010deb
+c3f3ff54 ; 171 lo fail
+39010dcb ; 172 x25 = stored value bytes
+ce0000cb
+ce110091
+df0109eb
+23f3ff54 ; 176 lo fail
+06000a8b ; 177 temporarily bound varints to definition section
+f7030baa ; 178 remaining logical rows
+fa000014 ; 179 -> 429 ; 179 non-null count
+; 180 hybrid definition levels (width 1)
+d70300b4 ; cbz x23,210
+97ffff97 ; 181 read header
+2afc41d3 ; x10 run length / bit-packed byte count
+4af2ffb4 ; 183 cbz fail
+01050037 ; 184 tbnz bit0 -> 224
+ff020aeb
+e3f1ff54 ; 186 lo fail
+1f0006eb
+a2f1ff54 ; 188 hs fail
+0e144038
+df050071
+48f1ff54 ; 191 hi fail
+4f010014 ; 192 -> 527
+4a019f9a ; csel x10,x10,xzr,eq
+18030a8b ; add to defined count
+f1ffff17 ; 195 -> 180
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 200 FileMetaData prefix and DataPageHeader tail
+1502192c3500180d 6475636b64625f73 6368656d61150200 1504250218000000
+1500150615060000
+; 210 logical rows consumed. Require exact byte and physical value counts.
+1f0006eb
+c1eeff54 ; 211 ne 73
+bc080014 ; ->2448
+81eeff54
+e60312aa ; restore chunk end
+57ffff17 ; 215 -> 46
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 224 packed definitions. Ignore padded bits at the end of the last run.
+ce0000cb
+df010aeb
+e3ecff54 ; 226 lo fail
+0f000a8b ; 227 end of this run
+0e144038 ; 228 load packed byte
+d60e0014 ; 229 ->4027
+d1014092 ; 230 x17 = x14 & 1
+d3000014 ; 231 -> 442
+cefd41d3
+f70600f1 ; subs x23,x23,1
+60010054 ; 234 eq 245
+100600f1
+41ffff54 ; 236 ne 230
+1f000feb
+c3feff54 ; 238 lo 228
+c5ffff17 ; 239 -> 180
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+e0030faa ; 245 advance past padding
+beffff17 ; 246 -> 180
+1f2003d5
+; 248 require byte in w12
+1f0006eb
+e2000054
+04144038
+9f000c6b
+81000054
+c0035fd6
+1f2003d5
+1f2003d5
+49ffff17 ; 256 fail -> 73
+; 257 tagged compact i64. Tag 16 by default, enter at 258 for custom tag.
+cc028052
+ef031eaa
+f5ffff97 ; 259 -> 248
+48ffff97 ; 260 -> 76
+61ff0737 ; 261 odd zigzag fail
+21fc41d3
+e0015fd6 ; ret x15
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+cc048052 ; 268 tag 26
+f5ffff17
+1f2003d5
+1f2003d5
+; 272 compare x13 bytes at cursor with x14
+c40000cb
+9f000deb
+c3fdff54
+ed0000b4
+04144038
+c5154038
+9f00056b
+21fdff54
+ad0500f1
+61ffff54
+c0035fd6
+1f2003d5
+; 284 row_groups list<struct>
+2c038052
+dbffff97
+1f0006eb
+22fcff54
+04144038
+850c0012
+bf300071
+a1fbff54
+9d7c0453 ; 292 high nibble
+bf3f00f1
+81000054 ; 294 ne 298
+25ffff97 ; 295 -> 76
+fd0301aa
+1f2003d5
+fa0300aa ; 298 footer cursor
+160080d2
+08000014 ; 300 -> 308
+; 301 resume after first chunk to read amount, or advance to next group
+f40312aa
+d30000b5 ; 302 -> 308
+13010014 ; 303 -> 578 restore cursor
+45010094 ; 304 -> 629
+e90b40f9
+e91b00f9 ; reset selection cursor
+18000014 ; 307 -> 331
+; 308 restore metadata cursor and bound
+e0031aaa
+e6031baa
+bd0000b5 ; 310 groups remain -> 315
+5c0100b5
+26020014 ; 312 -> 862
+01010054
+b0000014 ; 314 -> 490
+; 315 consume one group, match customer_id path and uncompressed codec
+bd0700d1
+f9020014
+4d0380d2 ; 26 bytes
+2e1e0010 ; 318 adr x14,559
+f1ffff17 ; 319 -> 304
+1f2003d5
+08ffff17 ; 321 fail
+; 322 amount path and codec (no new columns list)
+330080d2
+6d0280d2 ; 19 bytes
+4e1e0010 ; 324 adr x14,566
+ebffff17 ; 325 -> 304
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+b6ffff97 ; 331 num_values
+f60301aa
+93000014 ; 333 -> 480
+1f2003d5
+1f2003d5
+b1ffff97 ; 336 raw size
+ea0301aa
+afffff97 ; 338 stored size
+3f000aeb
+a1fdff54
+b7ffff97 ; 341 data_page_offset
+eb0301aa
+31010014 ; 343 -> 648
+a0ffff97
+f00300aa ; 345 statistics start
+1f2003d5
+1f2003d5
+; 348 skip bounded Statistics struct, binary/boolean/integer fields
+1f0006eb
+82fcff54
+04144038
+24040034 ; 351 -> 384
+840c0012
+9f080071
+49ffff54 ; 354 ls 348
+9f200071
+00010054 ; 356 eq 364
+9f180071
+61fbff54
+e5feff97 ; 359 -> 76
+f4ffff17
+1f2003d5
+1f2003d5
+1f2003d5
+e0feff97 ; 364 binary length
+c40000cb
+3f0004eb
+48faff54 ; 367 hi fail
+; 368 advance past binary statistics
+1f2003d5
+0000018b
+eaffff17
+9f0a00f1 ; 371 require page count >= 1 (zigzag)
+a3f9ff54
+940a00d1
+c90000cb
+0affff17 ; 375 -> 129
+ea6f40f9 ; 376 V1 compressed length. V2 already has x10.
+09daffb5
+ead9ffb5
+1e070094
+1d070094
+1f0006eb
+abfeff17
+1f2003d5
+; 384 dispatch to encoding-specific statistics and page counts
+14010014 ; 384 -> 660
+4e050010 ; 385 adr x14,427
+8effff97
+c9feff97 ; 387 page count (zigzag)
+f70301aa ; 388 x23 = page count (zigzag)
+0c008052
+72ffff97
+71ffff97
+70ffff97
+; 393 defer group validation until both column chunks are described
+f5020014
+ea1300f9
+eb1700f9
+0b000014 ; 396 -> 407
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+fa0300aa ; 407 resume cursor
+e90340f9 ; file base
+20010b8b ; start
+1f0014eb
+c3f4ff54 ; 411 reject overlap
+bf0200eb
+83f4ff54
+ac0200cb
+9f010aeb
+23f4ff54
+12000a8b ; 417 chunk end
+f40317aa ; 418 expected page count (zigzag)
+e60312aa
+1f2003d5
+11010014 ; 421 -> 694
+160080d2 ; 422 no remaining rows
+86ffff17 ; 423 -> 301
+; 424 columns list, ColumnChunk and ColumnMetaData through path length
+191c26001c15041915001918
+; 427 encoding stats for one PLAIN DATA_PAGE encoding, then count
+191c150015001500
+; 429 before expanding levels, bound x11 by remaining logical rows
+df020beb
+63f2ff54 ; 430 lo 321
+ec0b40f9
+0d20a0d2 ; 432 +16 MiB
+8c010d8b
+180080d2
+f70d0014 ; 435 ->4010
+; 436 expand one RLE run. Preserve comparison flags for csel at 193.
+040e0014 ; 436 ->4024
+8e150038 ; strb w14,[x12],1
+ad0500d1
+cdffffb5
+f7020acb
+08ffff17 ; 441 -> 193
+; 442 packed bit
+91150038
+1803118b
+2cffff17 ; 444 -> 232
+; 445 error target
+8cfeff17 ; 445 -> 73
+; 446 validate amount row count matches customer_id
+e90f40f9
+3f0116eb
+a1ffff54
+8fffff17 ; 449 -> 336
+; 450 read and compare group size, count, first offset and stored bytes
+3fffff97 ; 450 -> 257
+3f0010eb
+21ffff54
+3cffff97 ; 453 -> 257
+3f0016eb
+c1feff54
+44ffff97 ; 456 -> 268
+e91740f9
+3f0009eb
+41feff54
+35ffff97 ; 460 -> 257
+3f0010eb
+e1fdff54
+0c008052
+28ffff97 ; 464 -> 248
+c6ffff17 ; 465 -> 407
+; 466 combine chunk sizes
+f01340f9
+10020a8b
+eeffff17 ; 468 -> 450
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 480 cap logical rows to scratch size and account for each group once
+0920a0d2
+df0209eb
+68fbff54 ; 482 hi 445
+73fbffb5 ; 483 -> 446
+f60f00f9
+9f0316eb
+e3faff54
+9c0316cb
+68ffff17 ; 488 -> 336
+1f2003d5
+; 490 export COUNT(amount) to disambiguate SQL NULL
+e91f40f9
+e90b00f9
+52feff17 ; 492 -> 62
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 500 advance by 8 * validity and read the preceding word. For an absent
+; row this word is inside the mapping (at least the page header precedes
+; the payload). Its value is masked out. Never read beyond the payload.
+930100b5
+8e154038
+000c0e8b
+0f805ff8
+c9010014
+cea19f9a ; ge ? valid : 0
+ae150038
+e7000e8b
+6b0500f1
+01e10154 ; 509
+0f000014
+1f2003d5
+; 512 sum and count only selected, present amounts
+a0040014
+8e154038
+af154038
+000c0e8b
+10805ff8
+ef010e8a ; and x15,x15,x14
+ff0100f1
+10129f9a
+29010f8b
+080110ab
+66f6ff54 ; 522 overflow -> 445
+6b0500f1
+a1feff54 ; 524 -> 513
+ed1b00f9 ; 525 persist logical row for next page
+0a000014 ; 526 -> 536
+; 527 a single all-present RLE run needs no validity scratch
+5f010beb ; cmp x10,x11
+81000054 ; 528 ne 532
+6e000034 ; 529 zero -> 532
+f8030baa
+03000014 ; 531 -> 534
+df050071 ; restore cmp w14,1 for csel
+9fffff17 ; 533 -> 436
+170080d2
+9dfeff17 ; 535 -> 180
+13c2ffb4 ; 536 predicate -> 40
+e91f00f9
+0efeff17 ; 538 -> 40
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 544 DuckDB optional INT64 customer_id, amount
+1502193c3500180d6475636b64625f736368656d6115040015042502180b637573746f6d65725f6964252400150425021806616d6f756e7425240016
+; 559 first column metadata, including codec
+192c26001c150419150019180b637573746f6d65725f69641500 0000
+; 566 second column metadata
+26001c1504191500191806616d6f756e741500 00
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 578 switch to second column
+e0031aaa
+e6031baa
+fefeff17 ; 580 -> 322
+; 581 all-present pages: bypass validity reads
+7f0118eb
+c1f5ff54 ; 582 -> 500 nullable
+4f0f0014 ; 583 contiguous row dispatch
+0f8440f8
+7e010014
+eeb79f9a
+ae150038
+e7000e8b
+6b0500f1
+41ffff54 ; 590 -> 584
+beffff17 ; 591 -> 525
+54040014
+af154038
+108440f8
+ff0100f1
+10129f9a ; csel x16,x16,xzr,ne
+29010f8b
+080110ab
+c6ecff54 ; 599 overflow -> 445
+6b0500f1
+01ffff54 ; 601 -> 593
+e91f00f9
+b2ffff17 ; 603 -> 525
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 608 expand eight LSB-first definition bits to 0/1 bytes. Preserve
+; padded tail semantics by routing <8 remaining rows to the scalar loop.
+ff2200f1 ; cmp x23,#8
+a3010054 ; 609 lo 622
+c101005c ; 610 ldr d1,624
+c00d010e ; dup v0.8b,w14
+008c210e ; cmtst v0.8b,v0.8b,v1.8b
+0004092f ; ushr v0.8b,v0.8b,#7
+808500fc ; str d0,[x12],#8
+02b8310e ; addv b2,v0.8b
+513c010e ; umov w17,v2.b[0]
+1803118b
+f72200f1 ; subs x23,x23,#8
+40d1ff54 ; 619 eq 245
+81feff17 ; 620 -> 237
+1f2003d5
+100180d2 ; 622 tail
+77feff17 ; 623 -> 230
+0102040810204080
+1f2003d5
+1f2003d5
+; 628 common error exit
+d5fdff17 ; -> 73
+; 629 column metadata: bit-packed IDs use encoding enum 2 (zigzag 4).
+c40000cb
+9f000deb
+a3ffff54 ; 631 lo 628
+130100b5 ; 632 amount -> 640
+04244039 ; customer encoding at +9
+a4000034 ; 634 plain -> 639
+9f100071
+01ffff54
+6e1d0010 ; 637 adr x14,872
+1f2003d5
+07000014 ; 639 -> 646
+041c4039 ; amount encoding at +7
+a4000034
+9f100071
+21feff54
+6e1d0010 ; 644 adr x14,879
+1f2003d5
+e42300f9 ; 646 save encoding
+89feff17 ; 647 -> 272 (called from 304)
+; 648 save absolute data offset and read dictionary page offset
+e42340f9
+c40000b4 ; 649 -> 655
+e40340f9
+84000b8b
+e42700f9
+7ffeff97 ; 653 -> 268
+eb0301aa
+d9070014 ; 655 ->2664
+e42340f9
+440000b5
+8c078052
+c5feff17 ; 659 -> 344
+; 660 encoding stats: dictionary page + data pages
+e42340f9
+640000b5 ; 661 -> 664
+ed0080d2
+eafeff17 ; 663 -> 385
+cd0180d2 ; 664 14 bytes through count tag
+6e1b0010 ; 665 adr x14,884
+76feff97 ; 666 -> 272
+b1fdff97 ; 667 -> 76
+f70301aa
+0c008052
+5afeff97 ; 670 -> 248
+1f0006eb
+82faff54
+04004039
+04020034 ; 674 no bloom -> 690
+5efeff97 ; 675 -> 257 bloom offset
+e90340f9
+2901018b
+e40740f9
+3f0104eb
+2431849a ; 680 min
+e40700f9
+ac028052 ; 682 tag 15
+57feff97 ; -> 258
+bf0209eb
+e3f8ff54
+a40209cb
+3f0004eb
+88f8ff54
+1f2003d5
+0c008052 ; 690 stop twice
+45feff97
+44feff97
+d4feff17 ; 693 -> 393
+; 694 chunk start. Decode a dictionary page once per dictionary chunk.
+e42340f9
+440000b5
+70fdff17 ; 696 -> 40
+e62740f9
+df0000eb
+29f7ff54 ; 699 ls fail
+df0012eb
+e2f6ff54
+ac028052
+39feff97 ; 703 -> 248
+8c008052
+37feff97
+ac028052
+3ffeff97 ; 707 -> 258
+e90301aa
+ac028052
+3cfeff97
+e16f00f9
+1f2003d5
+8c098052 ; 713 4c
+2efeff97
+ac028052
+36feff97 ; 716 -> 258 entries
+1f2003d5 ; empty dictionary allowed, every referenced ID must still be in bounds
+ba020014
+a1f4ff54
+c40000cb
+9f1000f1
+43f4ff54
+58060014
+9f540071
+e1f3ff54
+b9020014
+9f0009eb
+81f3ff54
+e02b00f9 ; 729 dictionary pointer
+e12f00f9 ; cardinality
+e00306aa
+e60312aa
+4bfdff17 ; 733 -> 40
+; 734 check V1 encoding field matches column metadata
+e42340f9
+ad21048b ; add x13,x13,x4,lsl #8
+7c000014 ; 736 -> 860
+; 737 after definitions: PLAIN or ID payload
+e42340f9
+640000b5 ; 738 -> 741
+83020014 ; 739 ->1382
+f1fdff17 ; 740 -> 213
+; 741 x0 = ID stream. Decode present values only, then reuse the existing
+; predicate and aggregation loops. Save cursor for the next page.
+0600198b
+e63300f9
+ec3700f9
+eb3b00f9
+1f0006eb
+42f1ff54
+09144038
+e90200b4
+3f6100f1 ; width <=24
+c8f0ff54
+ea2b40f9
+eb2f40f9
+2e0080d2
+1f2003d5
+ce21c99a ; 755 lsl x14,x14,x9
+7f010eeb
+1f2003d5 ; IDs checked individually. Width can grow page by page.
+ce0500d1
+ec0b40f9
+0d40a0d2
+8c010d8b ; 761 decoded buffer at scratch+32 MiB
+ed0318aa
+; 763 next run
+ed0800b4 ; 763 remaining=0 -> 834
+50fdff97 ; 764 -> 76
+2ffc41d3
+cfeeffb4 ; 766 zero count
+21020037 ; 767 odd header -> 784
+ff010deb
+68eeff54
+2e000014 ; 770 -> 816
+38eeffb5 ; 771 zero ID width only with no present values
+e9ffff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 784 bit-packed run contains x15 groups of eight, x9 bytes each
+1f2003d5
+f07d099b ; mul x16,x15,x9
+c40000cb
+1f0204eb
+08ecff54
+1100108b ; 789 x17 packed end
+eff17dd3 ; x15 <<= 3
+ff010deb
+69000054 ; 792 ls 795
+ef030daa ; last run may contain padding
+1f2003d5
+490d0014 ; 795 packed dictionary fast path
+170080d2 ; available bits
+ff0209eb ; 797
+c2000054 ; 798 hs 804
+04144038
+8420d79a ; lslv x4,x4,x23
+100204aa
+f7220091
+faffff17 ; 803 -> 797
+04020e8a ; 804 ID
+9f000beb
+c2e9ff54
+7e020014
+848500f8
+1026c99a ; lsrv x16,x16,x9
+f70209cb
+ad0500d1
+ef0500f1
+01feff54 ; 813 -> 797
+e00311aa
+ccffff17 ; 815 -> 763
+; 816 RLE read ceil(width/8) little endian bytes
+100080d2
+110080d2
+1f0006eb
+22e8ff54
+04144038
+8420d19a
+100204aa
+31220091
+3f0209eb
+23ffff54 ; 825 -> 818
+1f020beb
+22e7ff54
+70020014
+780e0014 ; 829 batched dictionary repeats
+908500f8
+ef0500f1
+c1ffff54
+baffff17 ; 833 -> 763
+; 834 exact end, restore page state
+1f0006eb
+21e6ff54
+ec3740f9
+eb3b40f9
+e00b40f9
+0440a0d2
+0000048b
+e60312aa
+e4fcff17 ; 842 -> 46
+1f2003d5
+1f2003d5
+1f2003d5
+; 846 resume encoded stream if dictionary page
+e43340f9
+640000b4
+e00304aa
+ff3300f9
+0e020014
+d6fcff17 ; 851 -> 41
+; 852 initialize cursor
+ff3300f9
+ff6b00f9
+c6fdff17 ; 854 -> 284
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+5f010deb ; 860 compare encoding
+48fdff17 ; 861 -> 165
+e40740f9 ; 862 min bloom offset or footer start
+9f0204eb
+dafdff17 ; 864 ->314
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 872 customer_id column metadata
+192c26001c150419150419180b637573746f6d65725f69641500 0000
+; 879 amount metadata
+26001c1504191504191806616d6f756e741500 00
+; 884 encoding statistics
+192c1504150015020015001504150000
+; 888 CLI. Kernel stack contains argc followed by argv. Save parameters
+; in the new frame and parse the cutoff without libc.
+ff0310d1 ; 888 sub sp,sp,1024
+ce0d0014 ; 889 clear row group assignment
+3f1500f1
+63050054 ; 891 unsigned lower
+a8070014 ; 892 ->2852
+e94300f9
+ea1742f9 ; argv4
+ea4700f9
+eb0f42f9 ; argv2
+6c014039
+8c040034 ; 898 empty operator fail
+b1030014
+; 900 operator: equality, inequality, lt/le, gt/ge
+6d054039
+6e094039
+0e040035 ; 902 -> 934
+8c210d2a ; orr w12,w12,w13,lsl #8
+0d0080d2
+2e020010 ; 905 ->922
+cf454078 ; 906 ldrh w15,[x14],#4
+9f010f6b
+a0000054 ; 908 eq 913
+ad050091
+bf2500f1
+63ffff54 ; 911 lo 906
+16000014 ; 912 fail 934
+cde15f38 ; mask byte at -2
+ed4f00f9
+a7030014 ; ->1850
+4b014039
+0b070014 ; 917 ->2720
+ec179f1a ; cset w12,eq
+4a010c8b
+0d0080d2
+0e000014 ; 921 -> 935
+65710200
+6e650500
+6c740400
+6c650600
+67740100
+67650300
+6e750800
+6e6e0700
+696e0200
+1f2003d5
+1f2003d5
+1f2003d5
+a3fcff17 ; 934 fail -> 73
+; 935 max magnitude floor(2^63/10) = 0x0ccccccccccccccc
+8e9999d2
+8e99b9f2
+8e99d9f2
+8e99e1f2
+4b154038 ; 939 next digit
+6bc10051
+7f250071
+08ffff54 ; 942 hi 934
+bf010eeb
+c8feff54
+81000054 ; 945 ne 949
+8f1d0011 ; w15=7+negative
+7f010f6b
+48feff54
+ad090d8b ; 949 x13*=5
+6d050d8b ; digit + x13*2
+4b014039
+86030014 ; 952 ->1854
+9f010071
+ad058dda ; cneg x13,x13,ne
+88030014 ; 955 ->1859
+; 956 original file mapping setup begins after the argc hook
+000080d2
+5b020014 ; 957 enter shard loop 1560
+; 958 configure per-page predicate registers, x9 cutoff, x17 relation mask
+e94b40f9
+f14f40f9
+ac030014 ; 960 ->1900
+; 961 nullable: compute index 0/1/2 for greater/equal/less
+ff0109eb
+eaa79f9a ; cset x10,lt
+4ac58a9a ; cinc x10,x10,le
+2a26ca9a ; lsrv x10,x17,x10
+ce010a8a
+34feff17 ; 966 -> 506
+; 967 all-present
+ff0109eb
+eaa79f9a
+4ac58a9a
+2a26ca9a
+4e014092
+7ffeff17 ; 972 -> 587
+; 973 compare NUL-terminated x9 to x1 bytes at x0, return w4
+0a0080d2
+5f0101eb
+40010054 ; 975 eq 985
+24696a38 ; ldrb w4,[x9,x10]
+c4000034 ; 977 -> 982
+05686a38
+9f00056b
+61000054
+4a050091
+; 982
+f8ffff17
+04008052
+c0035fd6
+24696a38
+9f000071
+e4179f1a
+c0035fd6
+; 989 operator, relation mask (gt=1 eq=2 lt=4)
+65710200 6e650500 6c740400 6c650600 67740100 67650300
+; 995 error
+66fcff17 ; -> 73
+; 996 schema, x0 cursor x6 exclusive metadata end
+c90000cb
+3f6100f1
+a3ffff54 ; 998 lo fail
+090c4039 ; list header
+2a0d0012
+5f310071
+21ffff54
+297d0453
+3f3d00f1
+40a70154
+290500f1
+89feff54
+e95300f9
+fe0d0014 ; 1009 ->4591
+5f05096b
+01feff54
+00600091 ; advance 24
+ff5700f9
+ff5b00f9
+130080d2 ; ordinal
+; 1016 parse child: type, repetition and name
+73060091
+ca0000cb
+5f1900f1
+03fdff54
+0b004039
+7f550071
+a1fcff54
+10044039 ; zigzag physical type
+0a2040b8 ; ldur w10,[x0,2]
+4a5d4092
+ad448052 ; low bits of schema marker
+0d03a072 ; movk w13,#0x18,lsl 16
+f4010014
+c1fbff54
+00140091
+45fcff97 ; 1031 varint ->76
+ca0000cb
+3f000aeb
+28fbff54
+01fbffb4
+e94340f9
+c0ffff97 ; 1037 compare name
+a4000034 ; 1038 -> 1043
+ea5740f9
+6afaffb5
+f35700f9
+1f2003d5
+e94740f9 ; 1043
+b9ffff97
+84000034 ; 1045 -> 1049
+ea5b40f9
+8af9ffb5
+f35b00f9
+0000018b ; 1049
+1f0006eb
+02f9ff54
+09144038
+69010034 ; 1053 ->1064
+3f950071
+21ca0154 ; optional field id
+ca0000cb
+5f0900f1
+23f8ff54
+09144038
+75040094
+1f2003d5
+1f2003d5
+1f2003d5
+; 1064 save column physical type by ordinal
+8b010014
+1f2003d5 ; repetition and physical type now packed at 4410
+e95340f9
+7f0209eb
+83f9ff54 ; 1068 lo 1016
+e95740f9
+a9f6ffb4
+e95b40f9
+69f6ffb4
+cc028052
+c6fcff97 ; 1074 -> 248
+09020014 ; 1075 -> 1596 schema
+; 1076 fail
+afffff17 ; ->995
+; 1077 parse row group list of chunks
+2c038052
+c2fcff97
+1f0006eb
+82ffff54
+09144038
+ea5340f9
+f70c0014
+8c110a8b
+3f010ceb
+c1feff54
+21060014 ; 1087 ->2656
+; 1088 next column metadata header
+73060091
+c90000cb
+3f2d00f1
+23feff54
+cc048052 ; 1092 ColumnChunk.file_offset, nonnegative compact i64
+bdfcff97
+8c038052 ; embedded ColumnMetaData
+b1fcff97
+ac028052
+affcff97
+19060014
+e9c340f9
+f20c0014
+1f0209eb
+c1fcff54
+a6040014 ; 1103 ->2293
+2aa38252
+0a20a372
+29010acb
+690000b4
+3f0141f1
+e1fbff54
+29fd50d3
+e92300f9
+0c038052 ; 1112 path list 18
+9ffcff97 ; 1113 ->248
+f2fbff97 ; 1114 ->76
+c90000cb
+3f0009eb
+e8faff54
+e95740f9
+7f0209eb
+81000054 ; 1120 ne 1124
+e94340f9
+6bffff97 ; 1122 ->973
+24faff34
+e95b40f9
+7f0209eb
+81000054
+e94740f9
+65ffff97
+64f9ff34
+0000018b
+ac028052
+8cfcff97 ; 1132 ->248
+dffbff97 ; codec
+e16700f9 ; 1134 sp+200
+f06300f9
+04000014
+1f2003d5
+1f2003d5
+1f2003d5
+; 1140 per chunk sizes
+8dfcff97 ; 1140 ->257
+f60301aa
+8bfcff97
+8afcff97
+ea0301aa ; stored
+ff0d0014 ; optional column metadata
+eb0301aa
+0dfeff17 ; 1147 ->648
+1f2003d5
+1f2003d5
+; 1150 chunk validation, x10 stored bytes, x11 offset, x23 page count
+e90340f9
+29010b8b
+3f0114eb
+63f6ff54
+bf0209eb
+23f6ff54
+ac0209cb
+9f010aeb
+c3f5ff54
+34010a8b ; 1159 previous end
+ec5740f9
+7f020ceb
+61000054
+ed030491 ; filter descriptor
+24000094 ; 1164 ->1200
+ec5b40f9
+7f020ceb
+61000054
+ed030591 ; aggregate descriptor
+1f000094
+ec5340f9
+7f020ceb
+83f5ff54 ; 1172 lo 1088
+6cfcff97 ; 1173 ->257 raw bytes
+6bfcff97 ; 1174 group rows
+f60301aa
+0920a0d2
+df0209eb
+48f3ff54
+9f0316eb
+03f3ff54
+9c0316cb
+f60f00f9
+48040014 ; 1183 ->2279
+61fcff97 ; 1184 ->257
+0c008052
+56fcff97 ; 1186 ->248
+fa0300aa
+f47f00f9 ; sp+248 end
+130080d2
+aa050014 ; 1190 ->2640
+; 1191 address compact references and bias the group base once per page
+6308028b
+de0700d1
+740e0014 ; 1193 dispatch dimension attribute pages
+1f2003d5
+1f2003d5
+1f2003d5
+29110091 ; 1197 Tag build to stay in the compact loop after insertion.
+e2020014
+1f2003d5
+; 1200 descriptor: start/end, page count, encoding, data pointer, type, codec, logical rows
+a90100f9
+b40500f9
+b70900f9
+ec2340f9
+ac0d00f9
+ec2740f9
+ac1100f9
+ec6340f9
+ac1500f9
+ec6740f9
+ac1900f9
+b61d00f9
+c0035fd6
+1f2003d5
+; 1214 done one scan
+93b300b4 ; 1214 ->2650
+1a000014
+330080d2
+1f2003d5
+1f2003d5
+1f2003d5
+; 1220 load filter or aggregate descriptor
+ed030491
+ad19138b
+a00140f9
+b20540f9
+b40940f9
+ac0d40f9
+ec2300f9
+ac1140f9
+ec2700f9
+ac1540f9
+ec6300f9
+ac1940f9
+ec6700f9
+b61d40f9
+e90f40f9
+df0209eb
+01ecff54 ; 1236 fail
+2c010014
+e91b00f9
+e60312aa
+a6000014 ; 1240 ->1406
+; 1241 group done
+f47f40f9
+5e050014 ; 1242 ->2616
+; 1243 error
+6efbff17
+; 1244 raw Snappy block. x0..x6 input, x9 expected size, x12 destination.
+; Keep x11 (rows) and x18 (mapped chunk end) live. 128 MiB cap.
+fe7b00f9
+0400a1d2
+3f0104eb
+88ffff54
+7c070014
+8e01098b
+6afbff97 ; 1250 read length ->76
+3f0009eb
+e1feff54
+; 1253 next tag
+1f0006eb
+60090054 ; 1254 done ->1329
+0f144038
+ea054092 ; tag & 3
+f0fd42d3 ; x16=tag>>2
+aa0100b4 ; 1258 literal ->1271
+5f0500f1
+20060054 ; 1260 eq 1309
+10060091
+5f0900f1
+c1000054 ; 1263 long offsets handled at 1269
+c40000cb
+9f0800f1
+23fdff54
+11244078
+1c000014
+d50c0014 ; 1269 long offset
+1f2003d5
+; 1271 literal
+1ff200f1 ; compare length code to 60
+83000054 ; lo 1276
+0aee00d1 ; x10 = code-59
+41000094 ; 1274 -> 1339 read LE
+f00311aa
+10060091
+c40000cb
+1f0204eb
+88fbff54
+c4010dcb
+1f0204eb
+28fbff54
+7d010014 ; 1283 -> 1664 literal
+a4150038
+100600f1
+a1ffff54
+; 1287 copy1
+deffff17
+62faff54
+11144038
+e4fd45d3
+3122048b
+100a4092 ; and #7
+10120091
+02000014
+1f2003d5
+; 1296 common copy
+71f9ffb4
+a4010ccb
+3f0204eb
+08f9ff54
+c4010dcb
+1f0204eb
+a8f8ff54
+a90c0014
+a4144038
+a4150038
+100600f1
+a1ffff54
+c9ffff17 ; 1308 -> 1253
+1f0006eb
+a2f7ff54
+eaffff17
+e10742f9 ; 1312 Prefault private fact hash only for large builds.
+410100b4
+0222a0d2
+216862f8
+3f1040f1
+c3000054
+e0030aaa
+0120a0d2
+e20280d2
+281d80d2
+010000d4
+970d0014
+e2c341f9 ; 1324 Save distinct count in the unused build list.
+0122a0d2
+c26a21f8
+ffc31191
+890d0014
+; 1329 done
+bf010eeb
+21f5ff54
+e0030caa
+e6030eaa
+fe7b40f9
+c0035fd6
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 1339 bounded little endian integer of 1..4 bytes
+c40000cb
+9f000aeb
+c3f3ff54
+110080d2
+050080d2
+04144038
+8420c59a
+310204aa
+a5200091
+4a0500f1
+61ffff54
+c0035fd6
+; 1351 data page. Validate compressed span before decoding definition levels.
+e16740f9 ; codec
+ea6f40f9 ; zigzag compressed length
+010200b4 ; 1353 codec 0 -> 1369
+2af20737 ; odd compressed size
+1f2003d5
+4afd41d3
+c40000cb
+5f0104eb
+88f1ff54
+06000a8b
+e66b00f9 ; mapped cursor after page
+29fd41d3
+ec0b40f9
+0440a1d2 ; 1364 scratch +160 MiB
+8c01048b
+86ffff97 ; 1366 ->1244
+29f97fd3 ; lsl x9,1
+03000014
+3f010aeb
+; 1370
+21f0ff54
+c40000cb
+9f1000f1
+a32a0154
+ac000014
+48fbff17 ; 1375 ->167
+; 1376 restore cursor after compressed pages
+e46b40f9
+640000b4
+e00304aa
+ff6b00f9
+1f0006eb
+c4faff17 ; 1381 ->41
+; 1382 widen PLAIN INT32
+e46340f9
+65050014
+41020054 ; 1384 ->1402
+3f0b18eb
+21eeff54
+0400198b
+e43300f9
+e10b40f9
+0240a0d2
+2100028b
+e30301aa
+e40318aa
+a40000b4
+0a4480b8 ; ldrsw x10,[x0],4
+; 1396
+2a8400f8
+840400f1
+a1ffff54
+e00303aa
+e60312aa
+b5faff17
+3f0f18eb
+5afbff17
+1f2003d5
+1f2003d5
+; 1406 dispatch codec/type
+ec6340f9
+9f0900f1
+60000054
+4f050014
+21ebff54
+ec6740f9
+de060014
+c8eaff54
+aceA0737 ; odd codec
+2ffdff17 ; 1415 ->694
+; 1416 dictionary entry width and payload size
+e46340f9
+5b050014
+61000054
+3f0901eb ; cmp x9,x1,lsl #2
+43fdff17 ; 1420 ->719
+3f0d01eb
+41fdff17
+; 1423 dictionary compressed span ends exactly at data_page_offset
+e12f00f9
+c40000cb
+ea6f40f9
+9f000aeb
+01e9ff54 ; 1427 fail 1243
+e46740f9
+640000b5 ; 1429 ->1432
+3f010aeb
+81e8ff54
+e46740f9
+040100b4 ; 1433 ->1441
+ec0b40f9
+0440a2d2 ; +288 MiB
+8c01048b
+3fffff97 ; 1437 ->1244
+1f2003d5
+1f2003d5
+1f2003d5
+47050014
+e02740f9
+e60312aa
+84faff17 ; 1444 ->40
+; 1445 sign-extend indexed INT32 entries in both hybrid modes
+e56340f9
+bf0800f1
+61000054
+4479a4b8 ; ldrsw x4,[x10,x4,lsl #2]
+7ffdff17 ; 1449 ->808
+447964f8
+7dfdff17
+e56340f9
+bf0800f1
+61000054
+5079b0b8
+8dfdff17 ; 1456 ->829
+507970f8
+8bfdff17
+; 1459 validate signed logical type for selected columns, including empty files
+ea5740f9
+7f020aeb
+e09f0054
+ea5b40f9
+7f020aeb
+81010054
+1f0a00f1
+60000054
+1f1200f1
+e1e3ff54
+e90000b4
+0a820091
+3f010aeb
+80000054
+1f0a00f1
+21e3ff54
+810b0014
+e9c340f9
+64feff17
+1f2003d5
+1f2003d5
+; 1480 format count,sum,count_non_null in reverse
+e1031091 ; output at end of frame
+ea0301aa
+44018052 ; newline
+24fc1f38
+b1050014 ; 1484 ->2941
+e00309aa
+22000094 ; 1486 ->1520
+84058052 ; comma
+24fc1f38
+090100b4 ; 1489 ->1497 NULL
+32010014 ; 1490 ->1796
+005588da ; cneg x0,x8,mi
+1c000094
+0801f8b6 ; 1493 tbz 63 ->1501
+a4058052
+24fc1f38
+05000014
+c4a98a52 ; NULL
+8489a972
+211000d1
+240000b9
+84058052
+24fc1f38
+e00307aa
+10000094 ; 1504 ->1520
+9b020014 ; 1505 ->2172
+200080d2
+080880d2
+010000d4
+1f0002eb
+a1deff54 ; fail
+a5020014 ; 1511 ->2188
+a80b80d2
+010000d4
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 1520 prepend decimal unsigned x0 into buffer
+430180d2
+0408c39a ; udiv x4,x0,x3
+8580039b ; msub x5,x4,x3,x0
+a5c00011
+25fc1f38
+e00304aa
+60ffffb5
+c0035fd6
+; 1528 schema repetition: 0=required, 2=optional. Store one byte per ordinal.
+5f010d6b
+e4179f1a ; w4=optional
+84000035
+4a010891 ; add x10,x10,512
+5f010d6b
+c1dbff54 ; fail
+e5c340f9
+3c0b0014
+06feff17 ; 1536 -> 1030
+; 1537 select repetition for current column
+ea5740f9
+eb5b40f9
+7f0200f1
+4a018b9a
+e5c340f9
+a4686a38
+3a0b0014
+e90b40f9
+cdfeff17 ; 1545 -> 1238
+; 1546 required pages have no definition stream
+e45f40f9
+640100b5 ; optional -> 1558
+df020beb
+c3d9ff54
+39fd41d3 ; x25 = raw size
+c40000cb
+3f0304eb
+48d9ff54
+e60300aa
+f8030baa
+ec0b40f9
+bdfaff17 ; 1557 ->210
+0a4440b8
+90faff17 ; 1559 ->167
+; 1560 state: path cursor, fd, length, schema, schema length,
+; combined count/sum/defined, anonymous scratch, current first mapping
+e9831091 ; sp+1056 (argv4)
+29410091 ; +16 -> argv5
+e90301f9
+ff0701f9
+ec0b0014
+ff2b01f9
+ff1701f9
+ff1b01f9
+ff1f01f9
+ff2301f9
+aa000014 ; 1570 ->1740
+210140f9
+a10000b4 ; if no paths ->1577 stdin
+29210091 ; advance
+e90301f9
+06000014 ; 1581
+1f2003d5
+000080d2
+d7f9ff17 ; ->1
+1f2003d5
+1f2003d5
+600c8092 ; 1581 openat(AT_FDCWD,path,O_RDONLY)
+020080d2
+080780d2
+010000d4
+21000014 ; ->1618
+; 1586 save length
+f30300aa
+f30b01f9
+d4f9ff17 ; ->8
+1f2003d5
+; 1590 reuse scratch
+e02341f9
+6047ffb5 ; ->114
+000080d2
+31faff17 ; ->106
+1f2003d5
+1f2003d5
+; 1596 x21 footer start, x0 after row count marker
+090015cb
+ea0f41f9
+ca0000b5 ; ->1604
+f50f01f9
+e91301f9
+8a1200d1
+ea2701f9
+e5030014 ; ->2600
+; 1604 compare raw schema prefix to inherited first file, advancing x0
+e91341f9
+cb0000cb
+3f010beb
+48010054
+4c154038
+0d144038
+9f010d6b
+c1000054
+290500f1
+61ffff54
+12faff17 ; ->96
+1f2003d5
+1f2003d5
+f8f9ff17 ; 1617 ->73
+; 1618
+e0ffffb7
+e00701f9
+adf9ff17
+5b010014 ; 1621 ->1968
+e00b00f9
+1cfaff17
+; 1624 accumulate only complete shards
+ea1741f9
+e7000aab
+e2feff54
+1f2003d5
+1f2003d5
+1f2003d5
+ea1f41f9
+29010aab
+22feff54
+e71701f9
+e81b01f9
+e91f01f9
+e00741f9
+280780d2
+010000d4
+e00340f9
+e10b41f9
+ea2741f9
+1f000aeb
+e81a80d2 ; munmap 215
+61000054
+820080d2 ; MADV_DONTNEED
+281d80d2 ; madvise 233
+010000d4
+20fcffb5
+b20b0014
+210140f9
+41f6ffb5 ; ->1573
+e71741f9
+e81b41f9
+e91f41f9
+95030014 ; ->2572
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 1664 literal copy, full vectors then scalar tail
+1f4200f1
+a3000054
+0004c13c
+a005813c
+104200d1
+fbffff17
+f0cbffb4
+04144038
+7cfeff17 ; ->1284
+1f2003d5
+1f2003d5
+1f2003d5
+; 1676 preserve Snappy overlap semantics, never read ahead of produced bytes
+a50111cb
+3f2200f1
+03010054
+1f2200f1
+03010054
+a48440f8
+a48500f8
+102200d1
+fbffff17
+1f2003d5
+3f1200f1
+23d0ff54
+1f1200f1
+a3000054
+a44440b8
+a44500b8
+101200d1
+fbffff17
+f0c8ffb4
+79feff17
+; 1696 dispatch once per page. x2 high half, x3 min, x4 max.
+e91f40f9
+e53741f9
+e56bffb4
+05000014
+e91f40f9
+e53741f9
+e56401b4
+01000014
+; 1704 stats
+5c010014 ; 1704 ->2052
+e32f41f9
+e43341f9
+91119f9a
+; 1708
+af154038
+1f2003d5
+f10000b4
+2e164038
+000c0e8b
+10805ff8
+ef010e8a
+03000014
+1f2003d5
+108440f8
+; 1718
+ff0100f1
+60010054
+1f0203eb
+03b2839a
+1f0204eb
+04c2849a
+ff0100f1
+10129f9a
+29010f8b
+05fe7f93
+080110ab
+4200059a
+6b0500f1
+21fdff54
+e22b01f9
+e32f01f9
+e43301f9
+ed1b00f9
+50fbff17
+1f2003d5
+1f2003d5
+1f2003d5
+; 1740 initialize extended aggregates and optionally consume '@'
+ff2b01f9
+0a00f0d2
+ea3301f9
+4a0500d1
+ea2f01f9
+c3000014 ; 1745 ->1940
+210140f9
+01eaffb4
+2a004039
+5f010171
+81180054 ; 1750 ->1946
+2a044039
+6ae9ff35
+29210091
+e90301f9
+210140f9
+a1eeffb4
+e93701f9
+46ffff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 1764 prepend min,max,exact avg
+e53741f9
+05ddffb4
+090800b4
+e00309aa
+08ffff97
+e4058052
+24fc1f38
+1f000094
+84058052
+24fc1f38
+e03341f9
+0d000094
+84058052
+24fc1f38
+e02f41f9
+09000094
+84058052
+24fc1f38
+d7feff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 1788 prepend signed i64
+eb0300aa
+ee031eaa
+1f0000f1
+005480da
+f0feff97
+2b06f8b6
+2e000014
+1f2003d5
+e53741f9
+650000b5
+1f0100f1
+ccfeff17
+; 1800 sum and jump back
+02000094
+d4feff17
+; 1802 prepend two's complement i128 using 32-bit limbs
+e22b41f9
+e00308aa
+eb0302aa
+8200f8b6
+e00300eb
+e20302da
+1f2003d5
+430180d2
+; 1810
+4408c39a
+8588039b
+06fc60d3
+c680058b
+cc08c39a
+8599039b
+007c4092
+0080058b
+0608c39a
+c580039b
+c0800c8b
+a5c00011
+25fc1f38
+e20304aa
+050002aa
+25feffb5
+6b00f8b6
+a4058052
+24fc1f38
+c0035fd6
+; 1830 NULL,NULL,NULL,
+c4a98a52
+8489a972
+85058052
+660080d2
+211000d1
+240000b9
+25fc1f38
+c60400f1
+81ffff54
+9efeff17
+a4058052
+24fc1f38
+c0015fd6
+1f2003d5
+; 1844 parse up to 16 signed comparisons on the same column.
+; Each record holds the cutoff and a relation mask with bit 4 for OR.
+f3030a91
+140080d2
+ffe701f9
+4dfcff17
+1f2003d5
+1f2003d5
+; 1850
+540000b5
+ea1342f9
+58fcff17
+1f2003d5
+; 1854 more digits or delimiter
+6fc10051
+ff250071
+698dff54
+78fcff17
+1f2003d5
+; 1859
+ef030e91
+7f020feb
+228cff54
+ef4f40f9
+ef0114aa
+6d3e81a8
+0b030034
+4a050091
+140280d2
+7fb10071
+20020054
+7ff10171
+80000054
+7f990071
+a18aff54
+140480d2
+4c014039
+4c8aff34
+4d054039
+0d8aff34
+4a090091
+2ffcff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+ac2c8e52
+29fcff17
+47fcff17
+; 1889
+f33b01f9
+e94341f9
+ed4741f9
+e94b00f9
+ed4f00f9
+56fcff17
+e9079f9a
+01020054
+0c000014
+e1030a91
+c40a0014
+; 1900 filter page dispatch
+335bffb5
+4f000014 ; 1901 ->1980
+e2430a91
+bf0002eb
+61000054
+7b090014 ; 1905 single predicate
+43970054
+7f0118eb
+f3ffff17
+0f8440f8
+2e0080d2
+04000014
+8e154038
+000c0e8b
+0f805ff8
+29160837
+eeffff17
+; 1917
+220cc1a8
+ff0102eb
+eaa79f9a
+4ac58a9a
+df0100f1
+710080d2
+4a11919a
+6a24ca9a
+91000a8a
+84000aaa
+7f007cf2
+8410919a
+3f0005eb
+61feff54
+84004092
+34000014 ; 1932 ->1984
+e700048b
+6b0500f1
+e00c0054
+c92f0137
+e4ffff17
+e4ffff17
+1f2003d5
+; 1940 group by predicate column. # or #N for sorted LIMIT N.
+ff3701f9
+ff3f01f9
+ff3f00f9
+ffc301f9
+ffd701f9
+39ffff17
+; 1946
+5f8d0071
+213f0054
+2b040091
+6c154038
+4d00a0d2
+8c010034
+0d0080d2
+4e0180d2
+8cc10051
+9f250071
+a8d5ff54
+ad310e9b
+bf8140f1
+48d5ff54
+6c154038
+2cffff35
+edd4ffb4
+ed3f01f9
+2dffff17
+f10742f9
+d10700b5
+cef8ff17
+; 1968 initialize hash base after 416 MiB scratch and 128 MiB row pointers
+e02301f9
+ea3f41f9
+8a0000b4
+0a40a4d2
+0a000a8b
+ea3f00f9
+6afdff17
+f10742f9 ; 1975 Keep the all-present fast path on the fact side.
+715201b5
+f4fcff17
+63544092
+34000014
+; 1980 route grouping through the general comparison loop
+e53b41f9
+fe3f40f9
+be5001b5
+afffff17
+; 1984 x30 group base. Empty pointer marks filtered-out rows.
+7e0000b5
+a4150038
+cbffff17
+01000014
+e1031faa
+e40500b4
+0e0100b4
+e1030faa
+210801ca
+212041ca
+21444092
+acf8ff17
+08000014
+1f2003d5
+0220a0d2
+1f2003d5
+c103028b
+03000014
+1f2003d5
+1f2003d5
+; 2004 probe slot [key, rows, defined, low, high, min, max, reserved]
+220440f9
+c20000b4
+6e0200b4
+230040f9
+7f000feb
+00020054
+d3ffff17
+; 2011 initialize slot and append non-null slot to list
+1c0b0014 ; 2011 restrict fact inserts to dimension hits
+0300f0d2
+231800f9
+630400d1
+231400f9
+2e0100b4
+e3c341f9
+7f8040f1
+c2cdff54
+1122a0d2
+d103118b
+217a23f8
+63040091
+e3c301f9
+42040091
+220400f9
+06000014
+; 2028 linear probe
+21000191
+23001ecb
+635c4092
+c103038b
+e4ffff17
+; 2033 offset + 1 for occupied slots. Zero still means rejected.
+21001ecb
+21040091
+1f2003d5
+; 2036 emit zero or a biased offset in the probe loop
+a14500b8
+770a0014
+; 2038 recover the logical row position after grouped filtering
+fe42ffb4
+edd340f9
+15faff17
+1f2003d5
+1f2003d5
+; 2043 hoist single-clause parameters. x9 bits 0 = nullable, 1 = single
+e2430a91
+bf0002eb
+c1eeff54
+7f0118eb
+e9079f9a
+29090091
+f04341f9
+ea4741f9
+b4ffff17
+; 2052 measure pass over row pointers
+e22b41f9
+fe3f40f9
+7ed4ffb4
+91119f9a
+e22341f9
+a20102cb
+0300a1d2
+c30303cb
+9bfcff17
+; 2061
+624440b8
+ad050091
+f10000b4
+2e164038
+000c0e8b
+10805ff8
+ae0200b4
+03000014
+1f2003d5
+108440f8
+220200b4
+c203028b
+440840f9
+84040091
+440800f9
+449442a9
+1f0204eb
+04b2849a
+1f0205eb
+05c2859a
+449402a9
+1f2003d5
+449441a9
+0afe7f93
+840010ab
+a5000a9a
+449401a9
+6b0500f1
+81fcff54
+ed1b00f9
+eef9ff17
+; 2092 use the same comparison mask and null bit as general predicates
+ff0110eb
+e2a79f9a
+42c4829a
+df0100f1
+710080d2
+4210919a
+4425c29a
+58ffff17
+; 2100 stable byte radix on signed keys, NULL last
+810a0014 ; 2100 intercept aggregate groups before sort
+76b2ffb4
+f43b41f9
+f4c341f9
+f93f41f9
+1020a0d2
+d602108b
+1002a0d2
+d302108b
+1502a0d2
+7502158b
+1704a0d2
+7702178b
+180080d2
+b40500b4
+; 2115 clear 256 counters
+e00317aa
+012080d2
+1f7c81a8
+210800f1
+c1ffff54
+e00313aa
+e10314aa
+; 2122 histogram
+028440f8
+43687838
+1f1f00f1
+41000054
+63001952
+e47a63f8
+84040091
+e47a23f8
+210400f1
+e1feff54
+; 2132 prefix
+e00317aa
+012080d2
+020080d2
+030040f9
+028400f8
+4200038b
+210400f1
+81ffff54
+e00313aa
+e10314aa
+; 2142 scatter
+028440f8
+43687838
+1f1f00f1
+41000054
+63001952
+e47a63f8
+a27a24f8
+84040091
+e47a23f8
+210400f1
+c1feff54
+f00313aa
+f30315aa
+f50310aa
+18070091
+1f2300f1
+a3faff54
+; 2159
+c00640f9
+600000b4
+767a34f8
+94060091
+9f0219eb
+9432999a
+740300b4
+758640f8
+a70640f9
+a90a40f9
+a80e40f9
+0c000014
+1f2003d5
+; 2172 prepend key
+e23f40f9
+e20000b4
+84058052
+24fc1f38
+bf0216eb
+60020054
+a00240f9
+79feff97
+420101cb
+5dfdff17
+; 2182
+a21240f9
+e22b01f9
+a21640f9
+e22f01f9
+a21a40f9
+07000014
+; 2188 next group
+e23f40f9
+620000b4
+940600f1
+e1fcff54
+000080d2
+57fdff17
+e23301f9
+35fdff17
+c4a98a52
+8489a972
+211000d1
+240000b9
+ecffff17
+; 2201 Compact Protocol reader for optional fields. x6 exclusive limit.
+; Structure and list depth limited to 16. Save return address and list state.
+0e0280d2
+; 2202 consume remaining fields through STOP
+ce0500f1
+0b020054
+fe37bfa9
+1f0006eb
+a2010054
+0c144038
+0c010034
+9f410071
+23010054
+8c0d4092
+0c000094
+f8ffff17
+1f2003d5
+1f2003d5
+fe37c1a8
+ce050091
+c0035fd6
+; 2219 fail
+9ef7ff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 2224 skip one value of type x12
+6cffffb4
+9f0900f1
+29030054
+9f0d00f1
+80010054
+9f1900f1
+c9f2fe54
+9f1d00f1
+40010054
+9f2100f1
+40010054
+9f2500f1
+00020054
+9f3100f1
+80fbff54
+ecffff17
+; 2240
+210080d2
+06000014
+010180d2
+04000014
+f1031eaa
+87f7ff97
+fe0311aa
+c40000cb
+3f0004eb
+48fcff54
+0000018b
+c0035fd6
+; 2252 list with a compact size or varint size
+ce0500f1
+cbfbff54
+fe37bfa9
+1f0006eb
+62fbff54
+0c144038
+8dfd44d3
+8c0d4092
+bf3d00f1
+61000054
+76f7ff97
+ed0301aa
+cd0000b4
+ec0f1ff8
+d6ffff97
+ec0741f8
+ad0500f1
+81ffff54
+fe37c1a8
+ce050091
+c0035fd6
+1f2003d5
+1f2003d5
+; 2275 consume optional metadata after data/dictionary offsets
+b6ffff97
+b5ffff97
+170080d2
+98fbff17
+; 2279 row group optional tail
+b2ffff97
+bbfbff17
+; 2281 retired short-name path. Bounded root parsing at 4037.
+0a1c4039
+1f2003d5
+cb0000cb
+4c2d0091
+9f010beb
+a8f7ff54
+00000a8b
+0a244039
+5f05096b
+21f7ff54
+002c0091
+01fbff17
+; 2293 ColumnMetaData.encodings (compact list<i32>)
+2c038052
+02f8ff97
+0a144038
+490d4092
+3f1500f1
+21f6ff54
+4afd44d3
+eaf5ffb4
+5f3d00f1
+a2f5ff54
+090080d2
+1f0006eb
+42f5ff54
+0c144038
+9f1100f1
+60000054
+9f4100f1
+41000054
+890080d2
+4a0500f1
+e1feff54
+2c038052
+edf7ff97
+4bfbff17
+; 2317 page data encoding may switch to PLAIN after a dictionary
+000800d1
+44010dca
+84bc4092
+84dc7092
+44f3ffb5
+4c3d48d3
+8c0200b4
+9f4100f1
+60000054
+9f1100f1
+81f2ff54
+ed2340f9
+4df2ffb4
+0e000014
+9f551071 ; legacy PLAIN_DICTIONARY dictionary-page marker
+60020054
+8effff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 2343
+ff2300f9
+; 2344
+71ffff97
+70ffff97
+1dfcff17
+; 2347 dictionary header encoding and optional is_sorted
+e12f00f9
+0c244078
+9f550071
+a1fdff54
+6affff97
+69ffff97
+e12f40f9
+5dfcff17
+; 2355 V1 or V2 page. V2 leaves definition levels outside the codec.
+ffc701f9
+a0eafe54
+4a011891
+3f010a6b
+81eeff54
+14f7ff97
+41ee0737
+29fc41d3
+ac028052
+c6f7ff97
+ea0301aa
+8c0b8052
+b9f7ff97
+ac028052
+c1f7ff97
+eb0301aa
+cb06ffb4 ; V2 zero-value page
+df020beb
+c3ecff54
+ac028052
+bbf7ff97
+3f000beb
+48ecff54
+ac028052
+b7f7ff97
+3f000beb
+c1ebff54
+ac028052
+b3f7ff97
+810000b4
+3f2000f1
+21ebff54
+06000014
+ff2300f9
+06000014
+1f2003d5
+1f2003d5
+1f2003d5
+e42340f9
+24eaffb4
+ac028052
+a6f7ff97
+f90301aa
+ac028052
+a3f7ff97
+61e9ffb5
+1f0006eb
+22e9ff54
+04004039
+ef6740f9
+9f480071
+61000054
+0f0080d2
+00040091
+9f440071
+0014809a
+efcb01f9
+2dffff97
+2cffff97
+c40000cb
+5f0104eb
+68e7ff54
+3f0119eb
+23e7ff54
+5f0119eb
+e3e6ff54
+; 2421 mapped definitions followed by possibly compressed values
+e0cf01f9
+06000a8b
+e66b00f9
+0000198b
+e0d301f9
+390119cb
+e4cb41f9
+240100b4
+ec0b40f9
+0a40a1d2
+8c010a8b
+e90319aa
+5bfbff97
+e0c701f9
+06000014
+1f2003d5
+3f010aeb
+a1e4ff54
+e0c701f9
+1f2003d5
+; 2441
+e0cf41f9
+e6d341f9
+e45f40f9
+c4e4feb5
+f8030baa ; V2 required rows are all present, x26 holds footer state
+ec0b40f9
+43f7ff17 ; validate zero definition bytes
+; 2448 switch to decoded payload after level consumption
+e4c741f9
+042affb4
+e00304aa
+4ef9ff17
+; 2452 + / +@, partition argv into <=8 contiguous ranges.
+f0080014
+c191ff54
+2a044039
+ca000034
+5f010171
+e13e0054
+2a084039
+8a060035
+e93701f9
+f60342f9
+d61a00f1
+09060054
+37210091
+63080014
+350080d2
+000080d2
+f4010014
+620080d2
+230480d2
+04008092
+050080d2
+c81b80d2
+010000d4
+8004f8b7
+f30300aa
+71080014
+; 2478 launch after validating the first schema.
+df0215eb
+d932959a
+200280d2
+010080d2
+020080d2
+030080d2
+040080d2
+881b80d2
+010000d4
+400300b4
+e000f8b7
+94060091
+96070014
+d60219eb
+41feff54
+1a0080d2
+02000014
+3a0080d2
+fb0314aa
+; 2497 wait for every worker. Nonzero or signalled child rejects whole query.
+00008092
+e1830e91
+020080d2
+030080d2
+882080d2
+010000d4
+0001f8b7
+e9a343b9
+49000034
+3a0080d2
+7b0700f1
+a1feff54
+5a0000b5
+0d000014
+7af6ff17
+1f2003d5
+; 2513 child terminates its own private argv range
+82070014
+6932148b
+d5010014
+f70301f9
+e90317aa
+210140f9
+4efcff17
+1f2003d5
+1f2003d5
+1f2003d5
+; 2523 merge after full barrier. Each 4096-byte slot contains
+; count,sum,defined,high,min,max and grouped list pointer. Schema inherited.
+070080d2
+080080d2
+090080d2
+0a0080d2
+0b00f0d2
+6c0500d1
+6d1a40f9
+ee0313aa
+; 2531 skip the worker claim helper during merge
+0c000014
+; 2532 one shared cursor for all files, one private ordinal per worker
+eac740f9
+4b050091
+ebc700f9
+2c7d5fc8
+5f010ceb
+015eff54
+2b7d0cc8
+8cffff35
+73070014
+1f2003d5
+1f2003d5
+d00140f9
+e70010ab
+c2fbff54
+d00940f9
+290110ab
+62fbff54
+d00540f9
+d10d40f9
+080110ab
+4a01119a
+d01140f9
+9f0110eb
+8cb1909a
+d01540f9
+7f0110eb
+6bc1909a
+ce054091
+940600f1
+41fcff54
+b2010014
+ec2f01f9
+eb3301f9
+e53741f9
+650000b5
+5ffd88eb
+e1f8ff54
+bffbff17
+1f2003d5
+1f2003d5
+; 2572 publish completed partition
+ead741f9
+eac4ffb4
+92010014
+480500f9
+490900f9
+eb3741f9
+6b0000b5
+0bfd7f93
+02000014
+eb2b41f9
+4b0d00f9
+eb2f41f9
+4b1100f9
+eb3341f9
+4b1500f9
+000080d2
+a80b80d2
+010000d4
+; 2590 install cursor pointer and reset local ordinal
+e9eb01f9
+ffc700f9
+b2ffff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 2600 serial continues at 96. Parallel closes bootstrap fd before clone.
+eacb40f9
+eac6feb4
+f6030aaa
+f7cf40f9
+ffcb00f9
+e00741f9
+280780d2
+010000d4
+1a070014
+1f2003d5
+1f2003d5
+1f2003d5
+; 2612 track file-backed memory released, independently in each worker
+e95700a9
+e9db01f9
+31f6ff17
+1f2003d5
+; 2616 discard mapped pages behind the row group every 32 MiB
+e0db41f9
+810200cb
+0200a0d2
+0240a0d2
+3f0002eb
+63010054
+81be7092
+3f0000eb
+09010054
+e1db01f9
+210000cb
+820080d2
+ef0308aa
+281d80d2
+010000d4
+e8030faa
+ecf6ff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 2640 skip whole group or record matches before predicate
+09070014
+0951ffb5
+e7df01f9
+71faff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 2650 skip measure if no rows passed
+e9df41f9
+ff0009eb
+a04fff54
+63faff17
+1f2003d5
+1f2003d5
+; 2656 clear group flag
+ffe301f9
+130080d2
+def9ff17
+1f0006eb ; 2659 bounded physical type after variable offset
+e2c8ff54
+10144038
+e5f9ff17
+1f2003d5
+; 2664 optional signed max/min prefix for exactly one standard comparison.
+; x0 is the remaining column metadata. Do not advance it.
+e95740f9
+7f0209eb
+21060054
+e93b41f9
+ed430a91
+3f010deb
+a1050054
+ed4f40f9
+bf2100f1
+42050054
+c90000cb
+3f5500f1
+e3040054
+09004039
+3f710071
+60000054
+3ff10071
+41040054
+09104078
+ee6340f9
+df0900f1
+a1050054
+0f838052
+3f010f6b
+61030054
+09704078
+3f010f6b
+01030054
+0f3080b8
+109080b8
+09000014
+0f038152
+3f010f6b
+41020054
+09b04078
+3f010f6b
+e1010054
+0f3040f8
+10d040f8
+; 2703
+1f020feb
+cc010054
+e94b40f9
+1f0209eb
+ec000054
+ff0109eb
+eb000054
+1f020feb
+61310054
+6d000837
+04000014
+6d000036
+03000014
+4d001037
+f3e301f9
+45feff17
+; 2719
+1f2003d5
+; 2720 string literals start with a colon. Numeric cutoff becomes zero.
+7fe90071
+60000054
+7fb50071
+f3f8ff17
+f4c0ffb5
+4a050091
+eae701f9
+0d0080d2
+0b0080d2
+12f9ff17
+df1100f1
+80fbff54
+f2ffff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 2740 selected filter. Only aggregate signed integers.
+eae741f9
+4a0100b4
+1f3200f1
+81beff54
+69beffb5
+ea5b40f9
+7f020aeb
+00beff54
+ea3f41f9
+cabdffb5
+06fbff17
+3f5100f1
+215fff54
+1f1200f1
+21bdff54
+ea5b40f9
+7f020aeb
+c0bcff54
+fefaff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 2764 PLAIN string page to comparison outcomes
+9f3000f1
+20010054
+9f0800f1
+99faff17
+9f3100f1
+4056ff54
+9f1100f1
+affaff17
+1f2003d5
+1f2003d5
+ec3700f9
+0600198b
+e63300f9
+e40318aa
+e10b40f9
+0200a0d2
+0240a0d2
+2100028b
+22000094
+ec3740f9
+98faff17
+1f2003d5
+1f2003d5
+1f2003d5
+; 2788 dictionary length validation
+9f3000f1
+60fdfe54
+9f0800f1
+a3faff17
+; 2792 dictionary payload
+e46340f9
+9f3000f1
+41010054
+e42f40f9
+0200a0d2
+0220a0d2
+9f0002eb
+88b7ff54
+e10b40f9
+0240a3d2
+2100028b
+0d000094
+e02b00f9
+adfaff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 2816 x4 count, x1 destination, x0..x6 source. Bytewise lexical comparison.
+e30301aa
+e5e741f9
+c40300b4
+c90000cb
+3f1100f1
+c3b4ff54
+094440b8
+ca0000cb
+3f010aeb
+48b4ff54
+0a00098b
+ed0305aa
+1f000aeb
+20010054
+ae154038
+6e010034
+0f144038
+ff010e6b
+40ffff54
+2f0080d2
+ef258fda
+07000014
+ae014039
+df010071
+ef039fda
+03000014
+2f0080d2
+1f2003d5
+2f8400f8
+e0030aaa
+840400f1
+81fcff54
+1f0006eb
+41b1ff54
+e00303aa
+c0035fd6
+; 2852 optional SQL entry. Empty argv4 indicates --sql, argv2 contains SQL.
+ffff00f9
+e90b42f9
+ea1742f9
+4b014039
+ab0aff35
+e00309aa
+e10a0010
+41000094
+e00f42f9
+c10a0010
+3e000094
+e04700f9
+02004039
+5fA40071
+40080054
+02144038
+02080034
+5fa40071
+a1ffff54
+1ff01f38
+210a0010
+33000094
+e04300f9
+02004039
+5f800071
+e0060054
+02144038
+a2060034
+5f800071
+a1ffff54
+1ff01f38
+e50300aa
+02144038
+e2050034
+03144038
+a3050034
+7f800071
+a0000054
+040c8052
+04144038
+9f800071
+e1040054
+5ff40071
+00020054
+5ff00071
+e0000054
+5ff80071
+21040054
+ec8c8e52
+04000014
+0d000014
+0c0080d2
+8c8d8e52
+7ff40071
+60030054
+7f800071
+00010054
+1a000014
+06000014
+7f800071
+81020054
+ac2c8e52
+02000014
+1f2003d5
+e01302f9
+e0ff00f9
+f3030a91
+140080d2
+ffe701f9
+1ff8ff17
+1f2003d5
+1f2003d5
+1f2003d5
+; 2924 match literal through trailing zero
+22144038
+a2000034
+03144038
+5f00036b
+61000054
+fbffff17
+c0035fd6
+d5f4ff17
+8c013c51
+eeffff17
+5ff00071
+81ffff54
+7ff80071
+41ffff54
+ccad8c52
+e8ffff17
+; 2940 SQL output has two columns
+e5ff40f9
+654affb5
+65fbff17
+1f2003d5
+; 2944 literals
+2d2d73716c000000
+53454c4543542043 4f554e54282a292c 2053554d28000000
+2046524f4d207420 5748455245200000
+; 2957 +# uses worker-local hash tables with a shared list of occupied buckets
+1f2003d5
+1f2003d5
+1f2003d5
+; 2960
+5f8d0071
+c1c7ff54
+0d00a0d2
+4d00a0d2
+ed3f01f9
+05feff17
+1f2003d5
+1f2003d5
+; 2968 map partial group output only in group mode
+ea3f41f9
+6a0000b4
+0102a2d2
+0afeff17
+010090d2
+08feff17
+1f2003d5
+1f2003d5
+; 2976 Worker reduces to output attributes before publishing.
+eb3f40f9
+8be200b5 ; reduce each worker to output attributes
+470100f9
+6cfeff17
+f60315aa ; parent sorts merged output attributes directly
+90fcff17
+1f2003d5
+1f2003d5
+; 2984
+e9d701f9
+eb3f41f9
+ab0000b4
+0b02a0d2
+6b020b8b
+6b65148b
+2b1d00f9
+25feff17
+ead741f9 ; serial sort or worker publication
+8a90ffb4
+eb0315aa
+59000014
+; 2996
+ef3f41f9
+8f0000b5
+ea2b01f9
+4cfeff17
+1f2003d5
+; 3001 after checking all schemas, create a private merged hash
+fb030eaa
+000080d2
+0130a0d2
+620080d2
+430480d2
+04008092
+050080d2
+c81b80d2
+010000d4
+a0c1ffb7
+f50300aa
+f53f00f9
+1622a0d2
+b602168b
+; 3015 each worker list includes a reserved null slot at index zero
+771e40f9
+740240f9
+f82200d1
+; 3018
+1a8740f8
+400740f9
+400700b4
+410340f9
+1f0317eb
+81000054
+0220a0d2
+a202028b
+0a000014
+220801ca
+422042ca
+42444092
+a21a028b
+05000014
+1f0317eb
+40030054
+440040f9
+04000014
+; 3036
+430440f9
+230100b4
+faffff17
+9f0001eb
+60020054
+42000191
+440015cb
+845c4092
+a202048b
+f7ffff17
+; 3046 new key, copy 64 bytes
+400740ad
+420f41ad
+400400ad
+420c01ad
+1f0317eb
+60030054
+e4c341f9
+9f8040f1
+22bcff54
+c27a24f8
+84040091
+e4c301f9
+14000014
+; 3059 merge into existing key
+630000ab
+62bbff54
+430400f9
+431041a9
+451842a9
+471840f9
+492b41a9
+4b3342a9
+4d1b40f9
+6300098b
+84000aab
+a5000b9a
+df000ceb
+c6b08c9a
+ff000deb
+e7c08d9a
+431001a9
+451802a9
+471800f9
+; 3078
+940600f1
+61f8ff54
+73064091
+7f021beb
+a3f7ff54
+99ffff17
+; 3084 publish compact occupied slots including the optional NULL slot
+4c1d40f9
+8d210091
+4d1d00f9
+0e04a0d2
+8e010e8b
+efc341f9
+e7050091
+470100f9
+1020a0d2
+7001108b
+1102a0d2
+1102118b
+; 3096
+8e8500f8
+000640ad
+020e41ad
+c00500ad
+c20d01ad
+ce010191
+afbfffb4
+308640f8
+ef0500d1
+f7ffff17
+; 3106 strict comparisons can prune when the boundary equals min/max
+bf1100f1
+61000054
+1f0209eb
+00cfff54
+bf0500f1
+e1ceff54
+ff0109eb
+80ceff54
+74feff17
+1f2003d5
+; 3116 same-column ordinary comparisons consume only present physical values.
+; No selection buffer or second pass needed. Preserve all-NULL SUM.
+e15740f9
+e25b40f9
+3f0002eb
+c1c2fe54
+ad010b8b
+eb0318aa
+e53741f9
+e22b41f9
+e32f41f9
+e43341f9
+0b0300b4
+0f8440f8
+ff0109eb
+eaa79f9a
+4ac58a9a
+2a26ca9a
+4e014092
+e7000e8b
+df0100f1
+a50000b5
+ef119f9a
+08010fab
+268dff54
+09000014
+0e0100b4
+ff0103eb
+e3b1839a
+ff0104eb
+e4c1849a
+ecfd7f93
+08010fab
+42000c9a
+6b0500f1
+41fdff54
+e71f00f9
+e7df01f9
+e22b01f9
+e32f01f9
+e43301f9
+ed1b00f9
+d4f3ff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 3164 codec dispatch. Seekable Parquet supplies exact compressed and raw sizes.
+e46740f9
+9f3000f1
+40010054
+ed030caa
+81f8ff17
+1f2003d5
+9f3100f1
+8024ff54
+9f0900f1
+20f9ff17
+1f2003d5
+1f2003d5
+; 3176 private 256 KiB stack workspace, upper 128 KiB for literals.
+ff4303d1
+e72300a9
+e92b01a9
+eb3302a9
+ed3b03a9
+ef4304a9
+f14b05a9
+f35306a9
+f55b07a9
+f76308a9
+f96b09a9
+fb730aa9
+fd7b0ba9
+ff0341d1
+f30300aa
+f40306aa
+f5030caa
+9601098b
+f7030caa
+290080d2
+e90300f9
+890080d2
+e90700f9
+090180d2
+e90b00f9
+ff0f00f9
+ff1300f9
+ff1700f9
+ff1b00f9
+; 3205 standard frame without external dictionary or checksum
+890213cb
+3f2100f1
+63080054
+694640b8
+0aa59652
+eaa5bf72
+3f010a6b
+c1070054
+69164038
+3f110072
+61070054
+49002837
+73060091
+2afd46d3
+ea0000b5
+3f011b72
+00010054
+73060091
+06000014
+1f2003d5
+1f2003d5
+2b0080d2
+6b21ca9a
+73020b8b
+; 3229 block header
+9f0213eb
+89050054
+890213cb
+3f0d00f1
+23050054
+693640b8
+295d4092
+39014092
+2a0941d3
+2bfd43d3
+5f0500f1
+2c0080d2
+6c118c9a
+78020c8b
+1f0314eb
+c8030054
+5f0900f1
+a0050054
+62030054
+cc0215cb
+7f010ceb
+08030054
+6b0100b4
+ca0000b5
+69164038
+a9160038
+6b0500f1
+a1ffff54
+05000014
+69024039
+a9160038
+6b0500f1
+c1ffff54
+; 3262 block complete
+f30318aa
+d9fbffb4
+7f0214eb
+21010054
+bf0216eb
+e1000054
+ff034191
+06000014
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 3274 fail
+7ff3ff17
+; 3275 restore
+e72340a9
+e92b41a9
+eb3342a9
+ed3b43a9
+ef4344a9
+f14b45a9
+f35346a9
+f55b47a9
+f76348a9
+f96b49a9
+fb734aa9
+fd7b4ba9
+ff430391
+e0030caa
+8601098b
+c0035fd6
+; 3291 compressed block. Raw and RLE literals, or Huffman.
+7f0218eb
+c2fdff54
+690240f9
+2a054092
+5f0900f1
+c2000054
+c9001037
+2bfd43d3
+6b114092
+73060091
+09000014
+d0010014
+2bfd44d3
+6b2d4092
+730a0091
+89001836
+2bfd44d3
+6b4d4092
+73060091
+; 3310
+7f0218eb
+62fbff54
+ea5600b5
+fa0313aa
+7b020b8b
+f3031baa
+0b000014
+1f2003d5
+; 3318 rle literals
+fa834091
+5b030b8b
+69164038
+ec031aaa
+ab0000b4
+89150038
+6b0500f1
+c1ffff54
+1f2003d5
+; 3327 sequence count
+7f0218eb
+42f9ff54
+7c164038
+1c1600b4
+9f0302f1
+c3010054
+7f0218eb
+82f8ff54
+9fff03f1
+a0000054
+69164038
+9c1b4092
+3c211c8b
+06000014
+7f0218eb
+82f7ff54
+7c264078
+09e08fd2
+9c03098b
+; 3346 mode byte
+7f0218eb
+e2f6ff54
+69164038
+3f0540f2
+81f6ff54
+e91f00f9
+fd074091
+21fd46d3
+020080d2
+c5000094
+e91f40f9
+fd0b4091
+211544d3
+220080d2
+c0000094
+e91f40f9
+fd0f4091
+210d42d3
+420080d2
+bb000094
+; 3366 initialize reverse stream and LL,OF,ML states
+e00313aa
+a1000094
+fd074091
+a10340b9
+210400d1
+a9000094
+e70301aa
+fd0b4091
+a10340b9
+210400d1
+a4000094
+e80301aa
+fd0f4091
+a10340b9
+210400d1
+9f000094
+e90301aa
+; 3383 decode sequence, read offset, match and literal extra bits
+fd074091
+aa0b078b
+4a0540b9
+fd0b4091
+ab0b088b
+6b0540b9
+fd0f4091
+ac0b098b
+8c0540b9
+611d4092
+3f7c00f1
+08f1ff54
+2d0080d2
+ad21c19a
+8f000094
+ad01018b
+8e1d4092
+dfd100f1
+28f0ff54
+df8100f1
+23050054
+dfad00f1
+c3000054
+c19100d1
+2e0080d2
+ce21c19a
+ce0d0091
+08000014
+c18100d1
+020d0010
+4e686138
+422c0091
+41686138
+02000014
+010080d2
+7a000094
+ce01018b
+4f1d4092
+ff8d00f1
+88edff54
+ff4100f1
+c3010054
+ff6500f1
+a3000054
+e14d00d1
+2f0080d2
+ef21c19a
+06000014
+e14100d1
+420b0010
+4f686138
+42240091
+41686138
+68000094
+ef01018b
+; 3438 repeat offsets
+bf0d00f1
+29010054
+ad0d00d1
+16000014
+1f2003d5
+1f2003d5
+ce0d0091
+e7ffff17
+010080d2
+f6ffff17
+ff0100f1
+ad158d9a
+bf0500f1
+40020054
+bf0900f1
+c0000054
+bf0d00f1
+e0000054
+ed0340f9
+ad0500d1
+05000014
+ed0740f9
+05000014
+1f2003d5
+ed0b40f9
+e10740f9
+e10b00f9
+e10340f9
+e10700f9
+ed0300f9
+02000014
+ed0340f9
+; 3470 copy literals and match
+62031acb
+ff0102eb
+48e7ff54
+c20215cb
+e3010e8b
+7f0002eb
+c8e6ff54
+0e030014
+41174038
+a1160038
+ef0500f1
+a1ffff54
+a20217cb
+bf0102eb
+c8e5ff54
+ade5ffb4
+12030014
+41144038
+a1160038
+ce0500f1
+a1ffff54
+9c0700f1
+60010054
+26030014
+2e000094
+27404a8b
+813d48d3
+2b000094
+29404c8b
+613d48d3
+28000094
+28404b8b
+89ffff17
+; 3503 all bits consumed
+66e3ffb5
+02000014
+1f2003d5
+; 3506 last literals
+6f031acb
+c20215cb
+ff0102eb
+a8e2ff54
+2d030014
+41174038
+a1160038
+ef0500f1
+a1ffff54
+03ffff17
+; 3516 literal/match tables
+232527292b2f333b 4353630101010102 0203030404050000
+10121416181c2028 3001010101020203 0304000000000000
+; 3528 reverse stream starts after highest set bit
+1f0018eb
+22e0ff54
+02f35f38
+e2dfff34
+4210c0da
+060300cb
+1f2003d5
+1f2003d5
+e60f068b
+c6dc0091
+c60002cb
+c0035fd6
+; 3540 reverse read x1 bits, return x1, preserve x0 x5 x7+
+c60001eb
+a3deff54
+c2fc43d3
+026862f8
+c3084092
+4224c39a
+240080d2
+8420c19a
+840400d1
+4100048a
+c0035fd6
+1f2003d5
+; 3552 FSE table x29, mode x1, kind x2 (LL, OF, ML, Huffman weights).
+; Scratch: signed halfword counts at sp+512, sequence of symbols in entries.
+e3030891
+3f0c00f1
+81000054
+a40340b9
+c4dcff34
+c0035fd6
+3f0400f1
+21010054
+7f0218eb
+22dcff54
+64164038
+a40700b9
+24008052
+a40300b9
+c0035fd6
+1f2003d5
+3f0800f1
+60020054
+c4110010
+c50080d2
+e20000b4
+5f0400f1
+81000054
+a50080d2
+84a00091
+02000014
+84200191
+86144038
+070080d2
+8868e738
+68782778
+e7040091
+df0007eb
+81ffff54
+47000014
+1f2003d5
+; 3588 decode normalized counts forward. x6 symbols, x7 remaining mass.
+7f0218eb
+a2d8ff54
+640240b9
+850c4092
+a5140091
+bf2400f1
+08d8ff54
+270080d2
+e720c59a
+060080d2
+880080d2
+; 3599 count code uses floor(log2(remaining+1)) or one more bit
+df0004f1
+42d7ff54
+09fd43d3
+6902098b
+3f0118eb
+c2d6ff54
+2a0140b9
+09094092
+4a25c99a
+eb080091
+6c11c0da
+ed0780d2
+ac010ccb
+2d0080d2
+ad21cc9a
+ae0500d1
+4e010e8a
+af010d8b
+ef010bcb
+df010feb
+c3000054
+ad010d8b
+ad0500d1
+4e010d8a
+87000014
+8c050091
+08010c8b
+ce0500d1
+6e782678
+c6040091
+df0100f1
+c0000054
+ce558eda
+e7000eeb
+23d3ff54
+a1fbff54
+12000014
+; 3636 zero count repeats in pairs of bits
+09fd43d3
+6902098b
+3f0118eb
+62d2ff54
+2a014079
+09094092
+4a25c99a
+4a054092
+08090091
+6d000014
+7f782678
+c6040091
+4a0500f1
+a1ffff54
+7f0d00f1
+20feff54
+cbffff17
+; 3653 advance over padded table header
+081d0091
+730e488b
+7f0218eb
+48d0ff54
+; 3657 build decode table
+a9040091
+a90300b9
+290080d2
+2921c59a
+2a0500d1
+0b0080d2
+ac130091
+6d78eb78
+bf050031
+a1000054
+8b792ab8
+4a0500d1
+1f2003d5
+1f2003d5
+6b050091
+7f0106eb
+c3feff54
+; 3674
+2dfd41d3
+2efd43d3
+ad010e8b
+ad0d0091
+2e0500d1
+0b0080d2
+0f0080d2
+70786b78
+41000014
+8b792fb8
+ef010d8b
+ef010e8a
+ff010aeb
+a8ffff54
+100600f1
+41ffff54
+6b050091
+7f0106eb
+a3feff54
+afcbffb5
+; 3694 entry symbol | nbits << 8 | baseline << 16
+0b0080d2
+8d014039
+6e786d78
+cf050091
+6f782d78
+cf11c0da
+f00780d2
+10020fcb
+b00010cb
+ce21d09a
+ce0109cb
+ad2110aa
+ad410eaa
+8d4500b8
+6b050091
+7f0109eb
+23feff54
+c0035fd6
+; 3712 normalized code frequencies, length then signed bytes
+2404030202020202 0202020202020101 0102020202020202 0202030201010101 01ffffffff000000
+1d01010101010102 0202010101010101 0101010101010101 01ffffffffff0000
+3501040302020202 0202010101010101 0101010101010101 0101010101010101 0101010101010101 01010101010101ff ffffffffffff0000
+; 3746
+1f2003d5
+1f2003d5
+1f2003d5
+; 3749 negative frequencies use the high slots
+90007837
+d0f8ffb4
+beffff17
+1f2003d5
+310080d2
+71782b78
+c1ffff17
+; 3756
+eb030aaa
+8aecffb4
+92ffff17
+1f2003d5
+; 3758 truncated binary codes retain the lower half unchanged
+df054deb
+49000054
+ce010fcb
+77ffff17
+; 3762 required pages may have a payload shorter than four bytes
+e45f40f9
+e4c2ffb5
+56f7ff17
+1f2003d5
+; 3766 Huffman literals header, 1 or 4 streams.
+f82300f9
+2b0d42d3
+ea5706a9
+7f0100f1
+ec079f1a
+ec2f00f9
+2dfd44d3
+7f0500f1
+a8000054
+aa254092
+ab4d4ad3
+730e0091
+0a000014
+7f0900f1
+a1000054
+aa354092
+ab6d4ed3
+73120091
+04000014
+aa454092
+ab8d52d3
+73160091
+; 3788
+0900a0d2
+4900a0d2
+5f0109eb
+68bfff54
+ea2b00f9
+78020b8b
+f82700f9
+e92340f9
+1f0309eb
+a8beff54
+7f0218eb
+62beff54
+e93340f9
+3f0d00f1
+000f0054
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 3808 tree description
+f5574091
+69164038
+69053837
+7802098b
+ea2740f9
+; 3813 FSE-compressed weights
+1f030aeb
+88bcff54
+1f2003d5
+1f2003d5
+fd434091
+410080d2
+620080d2
+f4feff97
+e00313aa
+dafeff97
+a10340b9
+210400d1
+e3feff97
+e70301aa
+a10340b9
+210400d1
+dffeff97
+e80301aa
+090080d2
+; 3834 alternate two FSE states
+ab0b078b
+6b0540b9
+3ffd03f1
+e2b9ff54
+ab6a2938
+29050091
+613d48d3
+df0001eb
+c3000054
+d3feff97
+e70308aa
+28404b8b
+f4ffff17
+1f2003d5
+ab0b088b
+6b0540b9
+ab6a2938
+29050091
+f30318aa
+f82740f9
+13000014
+; 3855 direct nibble weights
+29fd01d1
+2a050091
+4afd41d3
+6a020a8b
+5f0118eb
+08b7ff54
+0b0080d2
+6c164038
+8dfd44d3
+ad6a2b38
+6b050091
+7f0109eb
+c2000054
+8c0d4092
+ac6a2b38
+6b050091
+7f0109eb
+c3feff54
+; 3873 derive implicit final weight
+0a0080d2
+0b0080d2
+ac6a6b38
+9f2d00f1
+e8b4ff54
+2d0080d2
+ad21cc9a
+4a054d8b
+6b050091
+7f0109eb
+03ffff54
+0ab4ffb4
+4b11c0da
+0c0880d2
+8b010bcb
+7f2d00f1
+68b3ff54
+eb1b00f9
+2c0080d2
+8c21cb9a
+8c010acb
+8d0500d1
+9f010dea
+81b2ff54
+8d11c0da
+0e0880d2
+cd010dcb
+ad6a2938
+29050091
+; 3902 fill table in increasing weight and symbol order
+f1634091
+2a0080d2
+0c0080d2
+0d0080d2
+ae6a6d38
+df010aeb
+41010054
+6e050091
+ce010acb
+ae210eaa
+2f0080d2
+ef21ca9a
+effd41d3
+2e260078
+ef0500f1
+c1ffff54
+ad050091
+bf0109eb
+43feff54
+4a050091
+5f010beb
+c9fdff54
+; 3924
+fa834091
+eb2b40f9
+5b030b8b
+f11b40f9
+91aeffb4
+e92f40f9
+090400b4
+6a020091
+4a190091
+5f0118eb
+c8adff54
+6a024079
+6b064079
+6c0a4079
+731a0091
+ed2b40f9
+ad0d0091
+adfd42d3
+80000014
+; 3941 decode first three equal-sized output streams.
+e00313aa
+78020a8b
+48030d8b
+23000094
+e00318aa
+18030b8b
+08010d8b
+1f000094
+e00318aa
+18030c8b
+08010d8b
+1b000094
+e00318aa
+f82740f9
+07000014
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 3960 one stream or final stream
+e7031aaa
+e00313aa
+e8031baa
+10000094
+f30318aa
+f82340f9
+f53740f9
+80fdff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 3979 x0..x24 stream, x7..x8 decoded literals. Peek log bits with zero padding.
+ef031eaa
+e22740f9
+1f0302eb
+88a7ff54
+1f011beb
+48a7ff54
+e10307aa
+36feff97
+ee634091
+300080d2
+1022d19a
+100600d1
+ff0008eb
+a0010054
+c10011cb
+22fc4393
+036862b8
+22084092
+6324c29a
+6300108a
+c3796378
+e3140038
+63fc48d3
+c60003eb
+e3a4ff54
+f3ffff17
+a6a4ffb5
+e0015fd6
+; 4007 Bound RLE literal expansion to one Zstandard block.
+7f8140f1
+48a4ff54
+4dfdff17
+; 4010 Single ordinary same-column predicate, no grouping.
+; The fused loop needs only the number of physically present values.
+e15740f9
+e25b40f9
+3f0002eb
+e120fe54
+e13f40f9
+a120feb5
+e13b41f9
+e2430a91
+3f0002eb
+2120fe54
+e14f40f9
+3f2000f1
+ec338c9a
+fdf0ff17
+; 4024 Skip RLE stores without changing flags.
+0c40feb4
+da000014 ; 4025 long definition runs
+fbf1ff17
+; 4027 Count bits in a complete byte. Reuse the bounded padded tail.
+ac54feb5
+ff2200f1
+83000054
+c201271e
+4258200e
+a8f2ff17
+ec0b40f9
+0d20a0d2
+8c010d8b
+aaf2ff17
+; 4037 Validate version and schema list. x9 already holds child count.
+ac028052
+32f1ff97
+85f0ff97
+3f0800f1
+60000054
+3f1000f1
+01030054
+2c038052
+2bf1ff97
+60010014
+0a004039
+5f210171
+e0000054
+; Root repetition may be omitted, or explicitly REQUIRED.
+ac068052
+25f1ff97
+0c008052
+23f1ff97
+0c038052
+02000014
+0c098052
+1ff1ff97
+; Bounded binary name, zigzag num_children, struct stop.
+eaf8ff97
+ac028052
+1cf1ff97
+6ff0ff97
+3f0409eb
+81000054
+0c008052
+17f1ff97
+13f4ff17
+66f0ff17
+; 4068 Four-way Huffman. Convert lengths to stream boundaries, then
+; validate each reverse end marker before any interleaved reads.
+6a020a8b
+4b010b8b
+6c010c8b
+9f0118eb
+429cff54
+e00313aa
+f8030aaa
+ddfdff97
+e10306aa
+e0030aaa
+f8030baa
+d9fdff97
+f50306aa
+e0030baa
+f8030caa
+d5fdff97
+e30306aa
+e0030caa
+f82740f9
+d1fdff97
+e40306aa
+e20315aa
+; 4090 output cursors x9,x15,x16,x13
+e9031aaa
+2f010d8b
+f0010d8b
+0d020d8b
+bf011beb
+6899ff54
+ee634091
+f10311cb
+; 4098 require 64 input bits per stream and five output bytes per lane
+3f0001f1
+c3070054
+5f0001f1
+83070054
+7f0001f1
+43070054
+9f0001f1
+03070054
+60030dcb
+1f1400f1
+a3060054
+; 4109 align 64-bit windows to the next code at the most significant bit
+20e400d1
+55e400d1
+7ce400d1
+9de400d1
+00fc4393
+b5fe4393
+9cff4393
+bdff4393
+656a60f8
+466975f8
+67697cf8
+88697df8
+e00301cb
+f50302cb
+fc0303cb
+fd0304cb
+00084092
+b50a4092
+9c0b4092
+bd0b4092
+a520c09a
+c620d59a
+e720dc9a
+0821dd9a
+b20080d2
+; 4134 Five rounds consume at most 55 of at least 57 usable bits.
+a024d19a
+d524d19a
+fc24d19a
+1d25d19a
+c0796078
+d5797578
+dc797c78
+dd797d78
+20150038
+f5150038
+1c160038
+bd150038
+00fc48d3
+b5fe48d3
+9cff48d3
+bdff48d3
+a520c09a
+c620d59a
+e720dc9a
+0821dd9a
+210000cb
+420015cb
+63001ccb
+84001dcb
+520600f1
+e1fcff54
+c2ffff17
+; 4161 finish each lane independently with the checked scalar tail
+f10311cb
+f50302aa
+fc0303aa
+fd0304aa
+f2030faa
+e50310aa
+300080d2
+1022d19a
+100600d1
+e70309aa
+e00313aa
+e60301aa
+e92b40f9
+290d0091
+29fd42d3
+4803098b
+11000094
+e70312aa
+e0030aaa
+e60315aa
+0801098b
+0c000094
+e70305aa
+e0030baa
+e6031caa
+0801098b
+07000094
+e7030daa
+e0030caa
+e6031daa
+e8031baa
+02000094
+1bffff17
+ef031eaa
+34ffff17
+; 4196 Eight packed 9-bit IDs from exactly nine bytes.
+; Check all indices before gathering signed INT64 dictionary entries.
+3f2500f1
+811f0054
+e56340f9
+bf0800f1
+201f0054
+ff2100f1
+e3060054
+100040f9
+171040f8
+012240d3
+024649d3
+036a52d3
+048e5bd3
+3f000beb
+42304bfa
+62304bfa
+82304bfa
+a2030054
+417961f8
+427962f8
+437963f8
+447964f8
+810900a9
+831101a9
+e1925cd3
+e2b665d3
+e3da6ed3
+e4fe77d3
+3f000beb
+42304bfa
+62304bfa
+82304bfa
+c2010054
+417961f8
+427962f8
+437963f8
+447964f8
+810902a9
+831103a9
+8c010191
+00240091
+ad2100d1
+ef2100d1
+daffff17
+; 4240 tail or generic width
+100080d2
+8bf2ff17
+e2f1ff17
+; 4243 Large definition runs, preserving the validity comparison at exit
+ed030aaa
+bf4100f1
+23010054
+c00d014e
+8005813c
+ad4100d1
+bf4100f1
+a2ffff54
+df050071
+8d0000b4
+18f1ff17
+df050071
+16f1ff17
+18f1ff17
+effdffb5
+8cf2ff17
+; 4259 literal spans: copy one word only if source and destination
+; each have eight valid bytes. Match copy replaces any surplus bytes.
+ff2100f1
+682d0054
+63031acb
+7f2000f1
+402848fa
+c3000054
+410340f9
+a10200f9
+5a030f8b
+b5020f8b
+edfcff17
+8f9dffb4
+e7fcff17
+; 4272 match copy. Never read beyond produced bytes.
+a2020dcb
+bf010eeb
+a39dff54
+df2100f1
+08020054
+df1100f1
+03010054
+410040b9
+42000e8b
+43c05fb8
+a10200b9
+b5020e8b
+a3c21fb8
+e6fcff17
+41004079
+43084039
+a1020079
+a30a0039
+b50e0091
+e0fcff17
+; 4292 8-byte strides for long non-overlapping matches.
+418440f8
+a18600f8
+ce2100f1
+df2100f1
+82ffff54
+4e9bffb4
+d5fcff17
+; 4299 combined FSE state update LL, ML, OF from one reverse window.
+413d48d3
+823d48d3
+633d48d3
+2400028b
+8400038b
+c60004eb
+237fff54
+cdfc43d3
+0d686df8
+ce084092
+ad25ce9a
+05008092
+ae20c39a
+a8012e8a
+ad25c39a
+ae20c29a
+a9012e8a
+ad25c29a
+ae20c19a
+a7012e8a
+e7404a8b
+29414c8b
+08414b8b
+55fcff17
+; 4323 trailing literals
+ff4100f1
+c3000054
+4007c13c
+a006813c
+ef4100d1
+ff4100f1
+82ffff54
+af99ffb5
+d3fbff17
+; 4332 direct IS NULL. Logical selection count follows from page counts.
+3f2200f1
+e367ff54
+000c188b
+7f0118eb
+8c119f9a
+e7000b8b
+e70018cb
+eec300b2
+7f2100f1
+03010054
+0f0080d2
+6c0000b4
+8f8540f8
+ef010eca
+af8500f8
+6b2100d1
+f8ffff17
+0b22feb4
+0f0080d2
+6c0000b4
+8f154038
+ef0140d2
+af150038
+6b0500f1
+f9ffff17
+; 4357 nullable scalar skipping a run of eight absent values
+7f2100f1
+e31dfe54
+8a0140f9
+aa1dfeb5
+bf8500f8
+8c210091
+6b2100f1
+21ffff54
+00f1ff17
+; 4366 grouped predicate. Only a single non-null comparison may
+; bypass key insertion. The measure pass needs eight empty references.
+5ecdfeb4
+e1430a91
+bf0001eb
+e1ccfe54
+e14f40f9
+3f2000f1
+82ccfe54
+7f2100f1
+43ccfe54
+810140f9
+01ccfeb5
+bf7d81a8
+bf7d81a8
+8c210091
+6b2100f1
+01ffff54
+d9f6ff17
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 4391 decode extended list length and restore footer cursor
+00100091
+24efff97
+e00315aa
+3f3c00f1
+43000054
+d4000014
+1cefff17
+; 4398 skip schema list length after reading version
+3f3900f1
+00040091
+e3d3ff54
+d1000014
+; 4402 row group column list
+5f3d00f1
+c3000054
+3ff10371
+01ffff54
+16efff97
+3f000aeb
+06f3ff17
+8c0180d2
+02f3ff17
+; 4411 each leaf has one byte at [sp+384]+ordinal, low bit optional
+8404102a
+a4683338
+c3f4ff17
+; 4414 physical type
+29697338
+29fd41d3
+0df3ff17
+; 4417 optionality
+84004092
+e45f00f9
+c5f4ff17
+; 4420 signed INT16 annotation stored in INT32
+3f8100f1
+01fdff54
+7ef4ff17
+; 4423 zero means unrestricted, otherwise one-based worker index
+ffeb01f9
+e90342f9
+31f2ff17
+; 4426 one shared path uses group claims, multiple paths use file claims
+3e010014
+f8179f9a
+090180d2
+3601969a
+cd000014
+53f8ff17
+; 4432 keep parent argv cursor fixed when splitting a single file
+580000b5
+f70e198b
+69f8ff17
+; 4435 shared cursor at slot zero + 128, beyond the result and group pointer
+69020291
+780000b5
+e9cb00f9
+090080d2
+1f2003d5
+c6f8ff17
+; 4441 Every worker validates metadata, only one decodes each group.
+e9eb41f9
+a90000b4
+89f8ff17
+1f2003d5
+1f2003d5
+1f2003d5
+e9e341f9
+f1f8ff17
+; 4449 Generic 1..16 bit packed IDs. Two windows at a half-group
+; stride. Only enter when both 64-bit loads fit the current run.
+3f4100f1
+c8e5ff54
+f76340f9
+ff2100f1
+63e5ff54
+250200cb
+bf4000f1
+03e5ff54
+100040f9
+0504498b
+a50040f9
+be fc 44 d3
+3f0140f2
+25000014
+; 4463 four values at a time, low then high half
+01020e8a
+1026c99a
+02020e8a
+1026c99a
+03020e8a
+1026c99a
+04020e8a
+3f000beb
+42304bfa
+62304bfa
+82304bfa
+02e3ff54
+ff0a00f1
+c0000054
+417961f8
+427962f8
+437963f8
+447964f8
+05000014
+4179a1b8
+4279a2b8
+4379a3b8
+4479a4b8
+810900a9
+831101a9
+8c810091
+ad1100d1
+ef1100d1
+de0700f1
+80000054
+f00305aa
+e1ffff17
+1f2003d5
+; 4496 finish group
+0000098b
+af33feb4
+d2ffff17
+c513859a
+5e0080d2
+daffff17
+; 4502 vector compare 8 signed values. Pack the low halves through
+; three unzip stages. For GE complement the LT mask before counting.
+53 17 fe b5
+3f0e00f1
+60000054
+3f1200f1
+c115fe54
+200d084e
+3f0e00f1
+ee139fda
+c50d084e
+92000014
+83120054
+0108c1ac
+0310c1ac
+0134e14e
+0234e24e
+0334e34e
+0434e44e
+2118824e
+6318844e
+2118434e
+2118014e
+211c252e
+2104092f
+a18500fc
+; 4526 keep selection counts in two 32-bit lanes until the tail
+2228202e
+4768602e
+6b2100d1
+7f2100f1
+e2fdff54
+81000014
+94f0ff17
+; 4533 Fill eight copies per trip around the loop.
+ad010fcb
+ff2100f1
+e330fe54
+000e084e
+800181ac
+800181ac
+ef2100d1
+ff2100f1
+82ffff54
+0f30feb5
+3cf1ff17
+; 4544 Non-overlapping Snappy copies up to sixteen bytes. Keep
+; wider stores within the output allocation, never past the source.
+3f4200f1
+802850fa
+4399fe54
+1f4200f1
+0899fe54
+a50111cb
+a000c03d
+a001803d
+ad01108b
+1cf3ff17
+8a0080d2
+70f3ff97
+44f3ff17
+; 4557 compact sum on fully present signed INT32 measures. A group
+; holds <=2^24 rows. With the top two prior sum bits equal, even
+; every partial sum fits signed 64 bits (increment <=2^55).
+e46340f9
+9f0800f1
+4110fe54
+040508ca
+0410feb7
+7f2100f1
+c30ffe54
+66000014
+; 4565 load eight selected flags and eight sign-extended values
+a58540fc
+0108c1ac
+0310c1ac
+a628202e
+2118824e
+6318844e
+c768602e
+a5b8202e
+a5a4080f
+a6a4100f
+a5a4104f
+211c264e
+631c254e
+2068a04e
+6068a04e
+1f2003d5
+6b2100d1
+7f2100f1
+c2fdff54
+00b8f15e
+0400669e
+0801048b
+52000014
+6ef0ff17
+1f2003d5
+1f2003d5
+; 4591 bound count by footer bytes before mapping count + root
+ca0000cb
+3f010aeb
+82e7ff54
+f30300aa
+000080d2
+21050091
+620080d2
+430480d2
+04008092
+050080d2
+c81b80d2
+010000d4
+40e6ffb7
+e0c300f9
+e00313aa
+c7fdff17
+1f2003d5
+; 4608 long list including root -> 1006
+e90301aa
+edf1ff17
+; 4610 consume extended length again after version
+4aeeff97
+ccfdff17
+; 4612 read first schema before fork
+f6cb00f9
+f7cf00f9
+e10240f9
+26f4ff17
+; 4616 initialize bootstrap state
+ff0f01f9
+ffcb00f9
+13f4ff17
+; 4619 reuse schema only after checking the whole prefix
+ea0f41f9
+0a87feb5
+d7f1ff17
+1f2003d5
+; 4623 long literal run. Copy whole words with exact final overlap.
+418740f8
+a18600f8
+ef2100d1
+ff2100f1
+88ffff54
+5a030f8b
+b5020f8b
+02000014
+1f2003d5
+41835ff8
+a1821ff8
+80fbff17
+; 4635 clamp the number of workers
+df0209eb
+3681969a
+85f7ff17
+; 4638 publish first unassigned argv pointer before fork
+140080d2
+f8f1feb5
+e90e168b
+694200f9
+8cf7ff17
+; 4643 serial and single-file workers retain their local argv cursor
+eacb40f9
+6a0000b5
+e90341f9
+4cf4ff17
+; 4647 workers claim exactly one remaining path at a time
+497d5fc8
+210140f9
+6189feb4
+2b210091
+4b7d0cc8
+6cffff35
+00f4ff17
+1f2003d5
+; 4655 general boolean clause accumulator
+240080d2
+4df5ff17
+; 4657 initialize and reduce filter counts
+e71c276e
+7f2100f1
+6dffff17
+e7bca70e
+ee3c040e
+e7000e8b
+cbfafdb4
+7cffff17
+1f2003d5
+; 4666 initialize and reduce measure counts
+001c206e
+e71c276e
+99ffff17
+e7bca70e
+e43c040e
+2901048b
+2b02feb5
+abffff17
+1f2003d5
+; 4675 save end ordinal, convert x13 to a private group-reference cursor
+a2010b8b
+e2d300f9
+e22341f9
+a20102cb
+0300a1d2
+c30303cb
+6d08028b
+b1f5ff17
+; 4683 Keep nullable pages on the general validity loop.
+49000036
+44f5ff17
+2e0080d2
+; 4686 Single all-present comparison. Reuse the existing relation mask.
+0f8440f8
+ff0110eb
+e2a79f9a
+42c4829a
+4425c29a
+84020036
+84004092
+e1030faa
+210801ca
+212041ca
+21444092
+c11b018b
+; 4698 Load key and occupancy together. Misses resume the checked probe.
+230840a9
+821300b4 ; First private miss probes the compact build directly.
+7f000feb
+c1010054
+42040091
+220400f9
+21001ecb
+21040091
+e7040091
+a14500b8
+6b0500f1
+21fdff54
+90f5ff17
+; 4711 Rejected rows have a zero reference.
+bf4500b8
+6b0500f1
+a1fcff54
+8cf5ff17
+69f5ff17
+; 4716 After insertion or collision, re-enter the appropriate page loop.
+3f0900f1
+01a4fe54
+e7040091
+f5ffff17
+; 4720 SchemaElement.field_id after name. Require STOP, no hidden annotation.
+3f550171
+c1000054
+daedff97
+0c008052
+84eeff97
+090080d2
+b2f1ff17
+d2edff17
+; 4728 ColumnMetaData.key_value_metadata before required data_page_offset.
+1f0006eb
+c2ffff54
+0c004039
+9f650071
+60000054
+8feeff97
+fcf1ff17
+00040091
+0e0280d2
+4bf6ff97
+7feeff97
+f7f1ff17
+; 4740 Caret chooses shared row-group claims for a list of uneven shards.
+5f790171
+20e2fe54
+5fad0071
+0ef7ff17
+; 4744 Reload mode from argv before launch, preserve equality for cset.
+e1825ff8
+21004039
+3f780171
+00d8ff54
+df0600f1
+befeff17
+; 4750 join DIM DKEY DOP DVALUE FKEY FOP FVALUE MEASURE MODE FACT...
+; Exact modes # +# ^# prevent falling through to non-grouped output.
+e90340f9
+3f2d00f1
+c3020054
+e12b40f9
+22004039
+5f8c0071
+20010054
+5fac0071
+60000054
+5f780171
+c1010054
+22044039
+5f8c0071
+61010054
+21040091
+22044039
+02010035
+e12740f9
+22004039
+a2000034
+e10f40f9
+22004039
+42000034
+03000014
+; 4774 exit 2 and inline # mode
+a3edff17
+23000000
+; 4776 private argv for grouped dimension scan, key also used as measure
+e10b40f9
+e20f40f9
+e31340f9
+e41740f9
+65ffff10
+ff4301d1
+e60080d2
+e67f00a9
+e20f01a9
+69000014 ; 4785 use independent build measure
+e50703a9
+ff2300f9
+c4f0ff17
+; 4789 Build and probe share only the build hash base across scans.
+f63f40f9
+f70742f9
+971000b5
+74f2ff17
+e9035ef8
+291100d1
+e95b00a9
+e1030091
+020880d2
+3f7cbfa9
+420400f1
+c1ffff54
+b7f0ff17
+e02341f9
+93f3ff17
+; 4804 Visit only occupied non-NULL fact groups. x23 is the build table.
+f4c341f9
+1322a0d2
+d302138b
+070080d2
+080080d2
+090080d2
+0a0080d2
+0c00f0d2
+8b0500d1
+940400b4
+; 4814 Walk occupied fact slots for scalar reduction.
+758640f8
+a41e40f9 ; 4815 multiplicity cached at first hit
+0d000014
+; 4817 Mirror the resolved dimension slot in private memory.
+410011cb
+c10b018b ; Scale compact build offset by four.
+220440f9
+a2a2feb5
+2f0000f9
+0300f0d2
+231800f9
+630400d1
+231400f9
+0ff5ff17 ; dimension records replace the occupied fact list
+1f2003d5
+1f2003d5
+; 4829 Checked joined count bounds both defined count and signed wide sum.
+a08640a9
+057cc49b
+e5f8ffb5
+007c049b
+e70000ab
+82f8ff54
+2924049b
+a08641a9
+057cc49b
+2514049b
+007c049b
+080100ab
+4a01059a
+a08642a9
+1f000beb
+0bb08b9a
+3f000ceb
+2cc08c9a
+; 4847 Next key, or emit the six extended aggregates.
+940600f1
+c1fbff54
+ea2b01f9
+eb2f01f9
+ec3301f9
+ff3f00f9
+f63701f9
+d2f2ff17
+; 4855 First local occurrence. Build scan has no dimension pointer.
+f10742f9
+110200b4
+4e0200b4
+22001ecb ; Resume after any already checked private collision slots.
+220a428b
+410c40a9
+c30100b4
+; 4862 Read-only shared dimension probe. Empty bucket rejects this row.
+3f000feb
+40faff54
+42400091
+430011cb
+63544092
+2202038b
+f8ffff17
+1f2003d5
+1f2003d5
+1f2003d5
+; 4872 Resume insertion with a zero initial row count.
+020080d2
+2f0000f9
+d6f4ff17
+; 4875 Rejected key writes no group, zero reference.
+bf4500b8
+040080d2
+3f0900f1
+c0eaff54
+7ef4ff17
+; 4880 argv starts with --by ATTRIBUTE. Keep both reader frames aligned.
+e90340f9
+3f3500f1
+83f2ff54
+e60f40f9
+c2004039
+22f2ff34
+ff430091
+290900d1
+e90300f9
+75ffff17
+; 4890 Read attribute name from original argv, stored at build sp+88.
+e62f40f9
+e41b02a9
+96ffff17
+; 4893 x30 biased group base. Fact pages retain ordinary aggregation.
+e10742f9
+410000b4
+eef4ff17
+; 4896 Dimension records at hash+20 MiB. First word is record count.
+0428a0d2
+c403048b
+84040091
+850040f9
+; 4900 Consume logical rows, including filtered rows and NULL values.
+624440b8
+ad050091
+2e0080d2
+510000b4
+2e164038
+6e0000b4
+108440f8
+02000014
+100080d2
+; 4909 Nonzero biased reference below the NULL slot.
+420100b4
+1f2003d5
+0201c037
+bf0044f1
+a2eeff54
+8110058b
+42800eaa
+224001a9
+a5040091
+1f2003d5
+; 4919 finish page
+6b0500f1
+81fdff54
+850000f9
+f0f4ff17
+; 4923 Fact table x25, dimension x27. Private output table in x21.
+f90316aa
+fb0317aa
+1328a0d2
+7303138b
+740641f8
+000080d2
+0130a0d2
+620080d2
+430480d2
+04008092
+050080d2
+c81b80d2
+010000d4
+c0ebffb7
+f50300aa
+f53f00f9
+1622a0d2
+b602168b
+ffc301f9
+140900b4
+; 4943 Resolve dimension key from low 32 bits. Bit 32 is attribute validity.
+6206c1a8
+58fc60d3
+3a4b228b
+5a1300d1
+400740f9
+000800b4
+0b000014
+1f2003d5
+; 4951 Unused after direct dimension offset lookup.
+440340a9
+800700b4
+9f0003eb
+c0000054
+5a030191
+440319cb
+845c4092
+3a03048b
+f8ffff17
+; 4960 Keep NULL attributes distinct from every signed integer.
+980000b5
+0220a0d2
+a202028b
+0f000014
+220801ca
+422042ca
+42444092
+a21a028b
+430440f9
+630100b4
+440040f9
+9f0001eb
+a0020054
+42000191
+440015cb
+845c4092
+a202048b
+f7ffff17
+430440f9
+c30100b5
+; 4980 Initialize from the fact aggregates, replace only the group key.
+400740ad
+420f41ad
+400400ad
+420c01ad
+410000f9
+780300b4
+e4c341f9
+9f8040f1
+42e5ff54
+c27a24f8
+84040091
+e4c301f9
+14000014
+; 4993 Existing group: checked row count, defined count, wide sum and extrema.
+630000ab
+82e4ff54
+430400f9
+431041a9
+451842a9
+471840f9
+492b41a9
+4b3342a9
+4d1b40f9
+6300098b
+84000aab
+a5000b9a
+df000ceb
+c6b08c9a
+ff000deb
+e7c08d9a
+431001a9
+451802a9
+471800f9
+; 5012 Resume signed radix output only once every merge succeeds.
+940600f1
+41f7ff54
+f60315aa
+19f8ff17

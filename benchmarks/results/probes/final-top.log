@@ -1,0 +1,57 @@
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+case,engine,run,ms
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /bench/table
+v2.0.1 (Cyanoptera) 8d78114e90
+Q13-100m-8 +#10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(*) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet','hits/8.parquet','hits/9.parquet','hits/10.parquet','hits/11.parquet','hits/12.parquet','hits/13.parquet','hits/14.parquet','hits/15.parquet','hits/16.parquet','hits/17.parquet','hits/18.parquet','hits/19.parquet','hits/20.parquet','hits/21.parquet','hits/22.parquet','hits/23.parquet','hits/24.parquet','hits/25.parquet','hits/26.parquet','hits/27.parquet','hits/28.parquet','hits/29.parquet','hits/30.parquet','hits/31.parquet','hits/32.parquet','hits/33.parquet','hits/34.parquet','hits/35.parquet','hits/36.parquet','hits/37.parquet','hits/38.parquet','hits/39.parquet','hits/40.parquet','hits/41.parquet','hits/42.parquet','hits/43.parquet','hits/44.parquet','hits/45.parquet','hits/46.parquet','hits/47.parquet','hits/48.parquet','hits/49.parquet','hits/50.parquet','hits/51.parquet','hits/52.parquet','hits/53.parquet','hits/54.parquet','hits/55.parquet','hits/56.parquet','hits/57.parquet','hits/58.parquet','hits/59.parquet','hits/60.parquet','hits/61.parquet','hits/62.parquet','hits/63.parquet','hits/64.parquet','hits/65.parquet','hits/66.parquet','hits/67.parquet','hits/68.parquet','hits/69.parquet','hits/70.parquet','hits/71.parquet','hits/72.parquet','hits/73.parquet','hits/74.parquet','hits/75.parquet','hits/76.parquet','hits/77.parquet','hits/78.parquet','hits/79.parquet','hits/80.parquet','hits/81.parquet','hits/82.parquet','hits/83.parquet','hits/84.parquet','hits/85.parquet','hits/86.parquet','hits/87.parquet','hits/88.parquet','hits/89.parquet','hits/90.parquet','hits/91.parquet','hits/92.parquet','hits/93.parquet','hits/94.parquet','hits/95.parquet','hits/96.parquet','hits/97.parquet','hits/98.parquet','hits/99.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  /tmp/ref
+Q13-100m-8 matched ten ordered counts and the complete set of keys
+0xD0BAD0B0D180D0B5D0BBD0BAD0B8,70263
+0xD0B0D0BBD0B1D0B0D182D180D183D182D0B4D0B8D0BD,34675
+0xD181D0BCD0BED182D180D0B5D182D18C20D0BED0BDD0BBD0B0D0B9D0BD,24580
+0xD181D0BCD0BED182D180D0B5D182D18C20D0BED0BDD0BBD0B0D0B9D0BD20D0B1D0B5D181D0BFD0BBD0B0D182D0BDD0BE,21647
+0xD181D0BCD0BED182D180D0B5D182D18C,19707
+0xD0BCD0B0D0BDD0B3D18320D0B220D0B7D0B0D180D0B0D0B1D0B5D0B920D0B3D180D0B0D0BCD0B0,19195
+0xD0B4D180D183D0B6D0BAD0B520D0BFD0BED0BCD0B5D189D0B5D0BDD0B8D0B5,17284
+0x67616C617879207461626C65,16746
+0xD18DD0BAD0B7D0BED0B8D0B4D0BDD18BD0B5,16620
+0xD181D0BAD0BED0BBD18CD0BAD0BE20D0BCD18BD182D0B8D189D0B8,12317
+Q14-100m-8 +#d10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet','hits/8.parquet','hits/9.parquet','hits/10.parquet','hits/11.parquet','hits/12.parquet','hits/13.parquet','hits/14.parquet','hits/15.parquet','hits/16.parquet','hits/17.parquet','hits/18.parquet','hits/19.parquet','hits/20.parquet','hits/21.parquet','hits/22.parquet','hits/23.parquet','hits/24.parquet','hits/25.parquet','hits/26.parquet','hits/27.parquet','hits/28.parquet','hits/29.parquet','hits/30.parquet','hits/31.parquet','hits/32.parquet','hits/33.parquet','hits/34.parquet','hits/35.parquet','hits/36.parquet','hits/37.parquet','hits/38.parquet','hits/39.parquet','hits/40.parquet','hits/41.parquet','hits/42.parquet','hits/43.parquet','hits/44.parquet','hits/45.parquet','hits/46.parquet','hits/47.parquet','hits/48.parquet','hits/49.parquet','hits/50.parquet','hits/51.parquet','hits/52.parquet','hits/53.parquet','hits/54.parquet','hits/55.parquet','hits/56.parquet','hits/57.parquet','hits/58.parquet','hits/59.parquet','hits/60.parquet','hits/61.parquet','hits/62.parquet','hits/63.parquet','hits/64.parquet','hits/65.parquet','hits/66.parquet','hits/67.parquet','hits/68.parquet','hits/69.parquet','hits/70.parquet','hits/71.parquet','hits/72.parquet','hits/73.parquet','hits/74.parquet','hits/75.parquet','hits/76.parquet','hits/77.parquet','hits/78.parquet','hits/79.parquet','hits/80.parquet','hits/81.parquet','hits/82.parquet','hits/83.parquet','hits/84.parquet','hits/85.parquet','hits/86.parquet','hits/87.parquet','hits/88.parquet','hits/89.parquet','hits/90.parquet','hits/91.parquet','hits/92.parquet','hits/93.parquet','hits/94.parquet','hits/95.parquet','hits/96.parquet','hits/97.parquet','hits/98.parquet','hits/99.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+2f8e2aa72420496e0e0a6aedfec1a5ff1c541de124e651674822989c42e7e0e4  /tmp/ref
+Q14-100m-8 matched ten ordered counts and the complete set of keys
+0xD0BAD0B0D180D0B5D0BBD0BAD0B8,23673
+0xD181D0BCD0BED182D180D0B5D182D18C20D0BED0BDD0BBD0B0D0B9D0BD,19747
+0xD0B0D0BBD0B1D0B0D182D180D183D182D0B4D0B8D0BD,18394
+0xD181D0BCD0BED182D180D0B5D182D18C20D0BED0BDD0BBD0B0D0B9D0BD20D0B1D0B5D181D0BFD0BBD0B0D182D0BDD0BE,17553
+0xD181D0BCD0BED182D180D0B5D182D18C,14603
+0xD18DD0BAD0B7D0BED0B8D0B4D0BDD18BD0B5,14529
+0xD0BCD0B0D0BDD0B3D18320D0B220D0B7D0B0D180D0B0D0B1D0B5D0B920D0B3D180D0B0D0BCD0B0,14198
+0xD181D0BAD0BED0BBD18CD0BAD0BE20D0BCD18BD182D0B8D189D0B8,9007
+0xD0B4D180D183D0B6D0BAD0B520D0BFD0BED0BCD0B5D189D0B5D0BDD0B8D0B5,8792
+0xD0BAD0BED0BCD0B1D0B8D0BDD0B8D180D0BED0B2D0B0D0BDD0B8D0B520D181D0BCD0BED182D180D0B5D182D18C,7572
+Q9-100m-8 +#d10 SELECT RegionID,c FROM (SELECT RegionID,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet','hits/8.parquet','hits/9.parquet','hits/10.parquet','hits/11.parquet','hits/12.parquet','hits/13.parquet','hits/14.parquet','hits/15.parquet','hits/16.parquet','hits/17.parquet','hits/18.parquet','hits/19.parquet','hits/20.parquet','hits/21.parquet','hits/22.parquet','hits/23.parquet','hits/24.parquet','hits/25.parquet','hits/26.parquet','hits/27.parquet','hits/28.parquet','hits/29.parquet','hits/30.parquet','hits/31.parquet','hits/32.parquet','hits/33.parquet','hits/34.parquet','hits/35.parquet','hits/36.parquet','hits/37.parquet','hits/38.parquet','hits/39.parquet','hits/40.parquet','hits/41.parquet','hits/42.parquet','hits/43.parquet','hits/44.parquet','hits/45.parquet','hits/46.parquet','hits/47.parquet','hits/48.parquet','hits/49.parquet','hits/50.parquet','hits/51.parquet','hits/52.parquet','hits/53.parquet','hits/54.parquet','hits/55.parquet','hits/56.parquet','hits/57.parquet','hits/58.parquet','hits/59.parquet','hits/60.parquet','hits/61.parquet','hits/62.parquet','hits/63.parquet','hits/64.parquet','hits/65.parquet','hits/66.parquet','hits/67.parquet','hits/68.parquet','hits/69.parquet','hits/70.parquet','hits/71.parquet','hits/72.parquet','hits/73.parquet','hits/74.parquet','hits/75.parquet','hits/76.parquet','hits/77.parquet','hits/78.parquet','hits/79.parquet','hits/80.parquet','hits/81.parquet','hits/82.parquet','hits/83.parquet','hits/84.parquet','hits/85.parquet','hits/86.parquet','hits/87.parquet','hits/88.parquet','hits/89.parquet','hits/90.parquet','hits/91.parquet','hits/92.parquet','hits/93.parquet','hits/94.parquet','hits/95.parquet','hits/96.parquet','hits/97.parquet','hits/98.parquet','hits/99.parquet'],binary_as_string=true) WHERE true GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+71612c1919c4e314357b5539d2fa041b7698899a807d5059f15b886e289818d5  /tmp/ref
+Q9-100m-8 matched ten ordered counts and the complete set of keys
+229,2845673
+2,1081016
+208,831676
+169,604583
+184,322661
+158,307152
+34,299479
+55,286525
+107,272448
+42,243181
+Q11-100m-8 +#d10 SELECT '0x'||hex(MobilePhoneModel),c FROM (SELECT MobilePhoneModel,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet','hits/8.parquet','hits/9.parquet','hits/10.parquet','hits/11.parquet','hits/12.parquet','hits/13.parquet','hits/14.parquet','hits/15.parquet','hits/16.parquet','hits/17.parquet','hits/18.parquet','hits/19.parquet','hits/20.parquet','hits/21.parquet','hits/22.parquet','hits/23.parquet','hits/24.parquet','hits/25.parquet','hits/26.parquet','hits/27.parquet','hits/28.parquet','hits/29.parquet','hits/30.parquet','hits/31.parquet','hits/32.parquet','hits/33.parquet','hits/34.parquet','hits/35.parquet','hits/36.parquet','hits/37.parquet','hits/38.parquet','hits/39.parquet','hits/40.parquet','hits/41.parquet','hits/42.parquet','hits/43.parquet','hits/44.parquet','hits/45.parquet','hits/46.parquet','hits/47.parquet','hits/48.parquet','hits/49.parquet','hits/50.parquet','hits/51.parquet','hits/52.parquet','hits/53.parquet','hits/54.parquet','hits/55.parquet','hits/56.parquet','hits/57.parquet','hits/58.parquet','hits/59.parquet','hits/60.parquet','hits/61.parquet','hits/62.parquet','hits/63.parquet','hits/64.parquet','hits/65.parquet','hits/66.parquet','hits/67.parquet','hits/68.parquet','hits/69.parquet','hits/70.parquet','hits/71.parquet','hits/72.parquet','hits/73.parquet','hits/74.parquet','hits/75.parquet','hits/76.parquet','hits/77.parquet','hits/78.parquet','hits/79.parquet','hits/80.parquet','hits/81.parquet','hits/82.parquet','hits/83.parquet','hits/84.parquet','hits/85.parquet','hits/86.parquet','hits/87.parquet','hits/88.parquet','hits/89.parquet','hits/90.parquet','hits/91.parquet','hits/92.parquet','hits/93.parquet','hits/94.parquet','hits/95.parquet','hits/96.parquet','hits/97.parquet','hits/98.parquet','hits/99.parquet'],binary_as_string=true) WHERE MobilePhoneModel<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+6e3ab1c8aab42d892d959d4046cd678781a83083f1969a80843be0fe609b4201  /tmp/ref
+Q11-100m-8 matched ten ordered counts and the complete set of keys
+0x69506164,1090347
+0x6950686F6E65,45758
+0x41353030,16046
+0x4E382D3030,5565
+0x6950686F,3300
+0x4F4E4520544F554348203630333041,2759
+0x47542D503733303042,1907
+0x33313130303030,1871
+0x47542D4939353030,1598
+0x6561676C653735,1492

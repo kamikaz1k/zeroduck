@@ -1,0 +1,25 @@
+c5176aab9feab4190ba0bf8a9747c754e082aa179cd9d139b025cec12685920c  /tmp/tmp.4EGDvTvedZ/channel-all
+f661fe0f2c730cc7cd12b8d7fb0a1ef132ffab8a5d48f8c3b2476a9504e999f0  /tmp/tmp.4EGDvTvedZ/channel-edge
+fe4e528ea6c9b9e35fbdae0f0ec429fad14470610f4a62cfca83341c08e43c0e  /tmp/tmp.4EGDvTvedZ/channel-fresh
+d16cbfb9b9cf89607bd28b9797b77e9cbd233686917d28f95e62db860172683f  /tmp/tmp.4EGDvTvedZ/channel-keys
+12e828ab2503231b2609bc073eb4d5315ed7885645a3543d56f75b4e385db128  /tmp/tmp.4EGDvTvedZ/channel-log
+376482249532325e1cf84dbbabb612f7fe13dd00c6c7e378f41d2d2be2d84e07  /tmp/tmp.4EGDvTvedZ/channel-punch
+378ca0c760896f112393ca8dbdd1526b92f8694103b62cd7e0a3f6dcc1aabf0b  /tmp/tmp.4EGDvTvedZ/channel-small
+7ebd31c5418f50310e77a06b899746302c7421289fce4501272808c1ed449c55  /tmp/tmp.4EGDvTvedZ/channel-wipe
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+channel-fresh split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-keys split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-small split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-all split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-edge split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-log split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-punch split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-wipe split writes, maximum frame, immediate EOF, 18 terminal errors matched
+channel-fresh 75 mixed answers from one address space checked against DuckDB
+channel-keys 75 mixed answers from one address space checked against DuckDB
+channel-small 75 mixed answers from one address space checked against DuckDB
+channel-all 75 mixed answers from one address space checked against DuckDB
+channel-edge 75 mixed answers from one address space checked against DuckDB
+channel-log 75 mixed answers from one address space checked against DuckDB
+channel-punch 75 mixed answers from one address space checked against DuckDB
+channel-wipe 75 mixed answers from one address space checked against DuckDB

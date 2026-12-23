@@ -1,0 +1,65 @@
+a23e548ced7c652e48e4936f7f9e70ddfeb2f60e8ce7bd959e5f77b83379d55d  /tmp/tmp.QZI34i8ZHB/session-decline
+31464f334e2895d4362e50d9bbdc7f44d93f9d055c8d4013880993e60b86149d  /tmp/tmp.QZI34i8ZHB/session-drop
+501ba2cd37ff9feedb1f42c224dec99302630788c14ba596521c112c7ec9c842  /tmp/tmp.QZI34i8ZHB/session-failed
+477efe9f5034df5476ee3816c730a868634f28a6cf7f46b5d208556c5afbdb34  /tmp/tmp.QZI34i8ZHB/session-fresh
+acd8a7d64df1674013dda4ba9b0d67533500af622dfb6408ea1315bb6af4e2cb  /tmp/tmp.QZI34i8ZHB/session-hit
+6604e07af96512832adb576697d27e9d6574bac5b49baade5a7d9fa0bf8ad63b  /tmp/tmp.QZI34i8ZHB/session-keys
+a642e59316a2d1ef97b212d87b2ecac9b67b7e2ecc4aad1e47d2dfad5262f7fe  /tmp/tmp.QZI34i8ZHB/session-limit
+6c209364100b80f94e7dff866bf0a1d0eab8b050c41d95eef3be8c37ba3edcad  /tmp/tmp.QZI34i8ZHB/session-mixed
+f077162ea3f08d313377965283364122a7b96183694487625c4750a8fe5beade  /tmp/tmp.QZI34i8ZHB/session-poison
+3c92eb764784c5461ee090f1977d7b47df21962b1fd005cd62a7385a4859528e  /tmp/tmp.QZI34i8ZHB/session-race
+d2b1e2e42b0f5e3f7ad0dac0c84f68812f82a8853ee6fd71ac355966b82982b1  /tmp/tmp.QZI34i8ZHB/session-slots
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+distinct + session-keys 7 matched, bad, maps/pages 7/329780, peak retained 34 pages
+distinct + session-poison 7 matched, eof, maps/pages 7/329780, peak retained 185 pages
+distinct + session-slots 7 matched, token, maps/pages 7/329780, peak retained 32800 pages
+distinct ^ session-keys 7 matched, bad, maps/pages 7/329780, peak retained 28 pages
+distinct ^ session-poison 7 matched, eof, maps/pages 7/329780, peak retained 162 pages
+distinct ^ session-slots 7 matched, token, maps/pages 7/329780, peak retained 32798 pages
+distinct + session-fresh 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+distinct + session-drop 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+distinct + session-mixed 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+distinct + session-failed 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+distinct + session-race 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+distinct  session-decline 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+distinct + session-hit 7 matched, eof, maps/pages 7/329780, peak retained 43 pages
+count + session-keys 7 matched, bad, maps/pages 7/329780, peak retained 49 pages
+count + session-poison 7 matched, eof, maps/pages 7/329780, peak retained 209 pages
+count + session-slots 7 matched, token, maps/pages 7/329780, peak retained 32805 pages
+count ^ session-keys 7 matched, bad, maps/pages 7/329780, peak retained 28 pages
+count ^ session-poison 7 matched, eof, maps/pages 7/329780, peak retained 161 pages
+count ^ session-slots 7 matched, token, maps/pages 7/329780, peak retained 32794 pages
+count + session-fresh 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+count + session-drop 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+count + session-mixed 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+count + session-failed 7 matched, eof, maps/pages 7/329780, peak retained 17 pages
+count + session-race 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+count  session-decline 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+count + session-hit 7 matched, eof, maps/pages 7/329780, peak retained 46 pages
+pairs + session-keys 7 matched, bad, maps/pages 7/329780, peak retained 42 pages
+pairs + session-poison 7 matched, eof, maps/pages 7/329780, peak retained 209 pages
+pairs + session-slots 7 matched, token, maps/pages 7/329780, peak retained 32807 pages
+pairs ^ session-keys 7 matched, bad, maps/pages 7/329780, peak retained 26 pages
+pairs ^ session-poison 7 matched, eof, maps/pages 7/329780, peak retained 185 pages
+pairs ^ session-slots 7 matched, token, maps/pages 7/329780, peak retained 32796 pages
+pairs + session-fresh 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+pairs + session-drop 7 matched, eof, maps/pages 7/329780, peak retained 17 pages
+pairs + session-mixed 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+pairs + session-failed 7 matched, eof, maps/pages 7/329780, peak retained 17 pages
+pairs + session-race 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+pairs  session-decline 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+pairs + session-hit 7 matched, eof, maps/pages 7/329780, peak retained 35 pages
+multi + session-keys 7 matched, bad, maps/pages 7/329780, peak retained 35 pages
+multi + session-poison 7 matched, eof, maps/pages 7/329780, peak retained 185 pages
+multi + session-slots 7 matched, token, maps/pages 7/329780, peak retained 32807 pages
+multi ^ session-keys 7 matched, bad, maps/pages 7/329780, peak retained 27 pages
+multi ^ session-poison 7 matched, eof, maps/pages 7/329780, peak retained 209 pages
+multi ^ session-slots 7 matched, token, maps/pages 7/329780, peak retained 32795 pages
+multi + session-fresh 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+multi + session-drop 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+multi + session-mixed 7 matched, eof, maps/pages 7/329780, peak retained 17 pages
+multi + session-failed 7 matched, eof, maps/pages 7/329780, peak retained 17 pages
+multi + session-race 7 matched, eof, maps/pages 7/329780, peak retained 16 pages
+multi  session-decline 7 matched, eof, maps/pages 7/329780, peak retained 17 pages
+multi + session-hit 7 matched, eof, maps/pages 7/329780, peak retained 38 pages
+Empty sessions and mapping limit passed

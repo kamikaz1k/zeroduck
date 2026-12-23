@@ -1,0 +1,13 @@
+Verified composite dispatch, register lifetimes, vector bounds and prefetch distance
+Verified full-partition, forced-replay and unavailable-map controls
+Verified three grouped partition sizes, scalar separation and exact replay thresholds
+Verified two secondary layouts, full-width thresholds, address wraparound and detector
+Checked paired key copies, full comparisons, forced collisions and coverage through 1 MiB
+Verified single-byte fills, short-distance shuffles, complete coverage and suffix bounds
+Byte order survives dictionary decoding. Both detectors stop at the same page acceptance edge
+Verified single-byte fills, short-distance shuffles, complete coverage and suffix bounds
+Verified distinct markers, NULL-only races, integer transfers, multi-pass and fallback controls
+Verified every page in three partition hint sizes, error fallback and successful-call detector
+Verified exact publication and payload acquisition, queue spans and address limits
+Verified immutable growth decisions, range boundaries, tag recovery and wraparound
+Verified page register lifetimes, worker cache bounds, admission controls and fallbacks

@@ -1,0 +1,2 @@
+tag	report	storage	baseline	rounds	crossover	candidates	cases
+dictionary48	dictionary	local	v47	20	1	id-full id-once id-small	dictionary-one-d dictionary-one-c dictionary-pages-d dictionary-pages-c dictionary-runs-d dictionary-runs-c dictionary-sparse-d dictionary-sparse-c dictionary-medium-d dictionary-medium-c dictionary-many-d dictionary-many-c dictionary-limit-d dictionary-limit-c dictionary-over-d dictionary-over-c dictionary-nulls-d dictionary-nulls-c dictionary-chunks-d dictionary-chunks-c dictionary-alternating-d dictionary-alternating-c

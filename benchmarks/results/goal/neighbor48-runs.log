@@ -1,0 +1,34 @@
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.BGyCKC6Fuw/v47
+204bb102fbcd4e4a0f029f803f82bc57e4dd34898be587b340401f1356b602a5  /tmp/tmp.BGyCKC6Fuw/neighbor-set
+99300398d46a3f96ceb34cd3a32f39cbe6a3e863d69f486bb03aa428bb8b5c2a  /tmp/tmp.BGyCKC6Fuw/neighbor-all
+f72eb61e9fdf502d3e700d8247f5abc7b405b1004c8c83a80cafc15a28c666f2  /tmp/tmp.BGyCKC6Fuw/neighbor-wide
+86aa1005b860b88501f7ab5d7dab3e6b18d2bef4cf838e528199bb0e63a5787a  /tmp/tmp.BGyCKC6Fuw/neighbor-split
+05225e2915c29cca48c68485f0d28e78d70161df343e473f256b711673948f6c  /tmp/tmp.BGyCKC6Fuw/neighbor-hit
+5dbb917812ca381d6e2a6a63c19ad3d3ca6e48b6268cb2b1a35c793784285294  /tmp/tmp.BGyCKC6Fuw/neighbor-long
+8b21f5b01a87185a94326928f2f6a4e2e853af3b9cb1e7c830036f07584bbcf2  /tmp/tmp.BGyCKC6Fuw/neighbor-wrong
+c74bcc06f17923030ef3231348f405f48ee11224f9aba9b90e5bb5328360d8f0  /tmp/tmp.BGyCKC6Fuw/neighbor-cell
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+db9ef42c82543c609616db0b8fbe7052f99e22816e0c1b396989e13d02f916b0  /tmp/tmp.BGyCKC6Fuw/expected
+different-0 checked 1616 groups
+different-1 checked 1616 groups
+mixed-0 checked 1616 groups
+mixed-1 checked 1616 groups
+short-0 checked 3 groups
+short-1 checked 3 groups
+long-0 checked 2 groups
+long-1 checked 2 groups
+empty-0 checked 0 groups
+empty-1 checked 0 groups
+queue15-0 checked 15 groups
+queue15-1 checked 15 groups
+queue16-0 checked 16 groups
+queue16-1 checked 16 groups
+queue17-0 checked 17 groups
+queue17-1 checked 17 groups
+cache-0 checked 9401 groups
+cache-1 checked 9401 groups
+run-0 checked 2 groups
+run-1 checked 2 groups
+maximum-0 checked 3 groups
+maximum-1 checked 3 groups
+1334 outputs, 332 controlled exits and 2 detected comparator errors

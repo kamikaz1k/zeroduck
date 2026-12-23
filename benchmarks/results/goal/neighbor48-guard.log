@@ -1,0 +1,91 @@
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100 + neighbor-set 2 matches, late truncation rejected
+phrases100 + neighbor-wide 2 matches, late truncation rejected
+phrases100 + neighbor-all 2 matches, late truncation rejected
+phrases100 ^ neighbor-set 2 matches, late truncation rejected
+phrases100 ^ neighbor-wide 2 matches, late truncation rejected
+phrases100 ^ neighbor-all 2 matches, late truncation rejected
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100 + neighbor-set 2 matches, late truncation rejected
+top100 + neighbor-wide 2 matches, late truncation rejected
+top100 + neighbor-all 2 matches, late truncation rejected
+top100 ^ neighbor-set 2 matches, late truncation rejected
+top100 ^ neighbor-wide 2 matches, late truncation rejected
+top100 ^ neighbor-all 2 matches, late truncation rejected
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8 + neighbor-set 2 matches, late truncation rejected
+report-Q15-8 + neighbor-wide 2 matches, late truncation rejected
+report-Q15-8 + neighbor-all 2 matches, late truncation rejected
+report-Q15-8 ^ neighbor-set 2 matches, late truncation rejected
+report-Q15-8 ^ neighbor-wide 2 matches, late truncation rejected
+report-Q15-8 ^ neighbor-all 2 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + neighbor-set 2 matches, late truncation rejected
+report-Q14-8 + neighbor-wide 2 matches, late truncation rejected
+report-Q14-8 + neighbor-all 2 matches, late truncation rejected
+report-Q14-8 ^ neighbor-set 2 matches, late truncation rejected
+report-Q14-8 ^ neighbor-wide 2 matches, late truncation rejected
+report-Q14-8 ^ neighbor-all 2 matches, late truncation rejected
+users8 4c26753c6e34a785d445a0faac6fd3fd67e1734cecc273f765fcd4f176388f63  -
+users8 + neighbor-set 2 matches, late truncation rejected
+users8 + neighbor-wide 2 matches, late truncation rejected
+users8 + neighbor-all 2 matches, late truncation rejected
+users8 ^ neighbor-set 2 matches, late truncation rejected
+users8 ^ neighbor-wide 2 matches, late truncation rejected
+users8 ^ neighbor-all 2 matches, late truncation rejected
+self-hot-exact 4f71bb761ace37c88826cd8cc1c948e1cf5b5d0cd153dc651a6efdb3dfb9f2b1  -
+self-hot-exact + neighbor-set 2 matches, late truncation rejected
+self-hot-exact + neighbor-wide 2 matches, late truncation rejected
+self-hot-exact + neighbor-all 2 matches, late truncation rejected
+self-hot-exact ^ neighbor-set 2 matches, late truncation rejected
+self-hot-exact ^ neighbor-wide 2 matches, late truncation rejected
+self-hot-exact ^ neighbor-all 2 matches, late truncation rejected
+self-dict-exact 4f71bb761ace37c88826cd8cc1c948e1cf5b5d0cd153dc651a6efdb3dfb9f2b1  -
+self-dict-exact + neighbor-set 2 matches, late truncation rejected
+self-dict-exact + neighbor-wide 2 matches, late truncation rejected
+self-dict-exact + neighbor-all 2 matches, late truncation rejected
+self-dict-exact ^ neighbor-set 2 matches, late truncation rejected
+self-dict-exact ^ neighbor-wide 2 matches, late truncation rejected
+self-dict-exact ^ neighbor-all 2 matches, late truncation rejected
+self-many-exact 693a7abafd6e7b7ce02dbb190694bfcdc734055411b3b50c4c2a645fd93929f0  -
+self-many-exact + neighbor-set 2 matches, late truncation rejected
+self-many-exact + neighbor-wide 2 matches, late truncation rejected
+self-many-exact + neighbor-all 2 matches, late truncation rejected
+self-many-exact ^ neighbor-set 2 matches, late truncation rejected
+self-many-exact ^ neighbor-wide 2 matches, late truncation rejected
+self-many-exact ^ neighbor-all 2 matches, late truncation rejected
+short-collisions-exact 969eeff1eaac226a228cc61503effa46ea87d872ef3174365befc7c36ffa3c48  -
+short-collisions-exact + neighbor-set 2 matches, late truncation rejected
+short-collisions-exact + neighbor-wide 2 matches, late truncation rejected
+short-collisions-exact + neighbor-all 2 matches, late truncation rejected
+short-collisions-exact ^ neighbor-set 2 matches, late truncation rejected
+short-collisions-exact ^ neighbor-wide 2 matches, late truncation rejected
+short-collisions-exact ^ neighbor-all 2 matches, late truncation rejected
+exact-Title-8 c84e457c36a7fc35e12354906b243b8d3479ff225e2e4a0389d9d514853feb4b  -
+exact-Title-8 + neighbor-set 2 matches, late truncation rejected
+exact-Title-8 + neighbor-wide 2 matches, late truncation rejected
+exact-Title-8 + neighbor-all 2 matches, late truncation rejected
+exact-Title-8 ^ neighbor-set 2 matches, late truncation rejected
+exact-Title-8 ^ neighbor-wide 2 matches, late truncation rejected
+exact-Title-8 ^ neighbor-all 2 matches, late truncation rejected
+exact-URL-8 6dc30efb391c8bfd1788a267200af8abb63fabc5c357db06fff6503316a81232  -
+exact-URL-8 + neighbor-set 2 matches, late truncation rejected
+exact-URL-8 + neighbor-wide 2 matches, late truncation rejected
+exact-URL-8 + neighbor-all 2 matches, late truncation rejected
+exact-URL-8 ^ neighbor-set 2 matches, late truncation rejected
+exact-URL-8 ^ neighbor-wide 2 matches, late truncation rejected
+exact-URL-8 ^ neighbor-all 2 matches, late truncation rejected
+exact-Referer-8 aa4a52ab70b9661291a621a5e342acefa200254ad28a8e4e7a2a441d7357495c  -
+exact-Referer-8 + neighbor-set 2 matches, late truncation rejected
+exact-Referer-8 + neighbor-wide 2 matches, late truncation rejected
+exact-Referer-8 + neighbor-all 2 matches, late truncation rejected
+exact-Referer-8 ^ neighbor-set 2 matches, late truncation rejected
+exact-Referer-8 ^ neighbor-wide 2 matches, late truncation rejected
+exact-Referer-8 ^ neighbor-all 2 matches, late truncation rejected
+large-4-exact 7c3bf8fb76a1a94894f23ac801fbf6234879b845bf65c71afdce97a68119b6be  -
+large-4-exact + neighbor-set 2 matches, late truncation rejected
+large-4-exact + neighbor-wide 2 matches, late truncation rejected
+large-4-exact + neighbor-all 2 matches, late truncation rejected
+large-4-exact ^ neighbor-set 2 matches, late truncation rejected
+large-4-exact ^ neighbor-wide 2 matches, late truncation rejected
+large-4-exact ^ neighbor-all 2 matches, late truncation rejected

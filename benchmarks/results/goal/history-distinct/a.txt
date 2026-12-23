@@ -1,0 +1,74 @@
+BEGIN 20
+ccd5daead431122c340592969116c1e3327a63b1715008615aac92e49381309f  /tmp/tmp.HzidtBtiXV/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,1666295
+users100,0,1,duck,1203472
+users100,1,0,duck,4382573
+users100,1,1,table,2231493
+users100,2,0,table,2269015
+users100,2,1,duck,594850
+users100,3,0,duck,528270
+users100,3,1,table,1084629
+users100,4,0,table,1080813
+users100,4,1,duck,928017
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,3263728
+phrases100,0,1,duck,1350927
+phrases100,1,0,duck,4535038
+phrases100,1,1,table,6139666
+phrases100,2,0,table,3199655
+phrases100,2,1,duck,3645144
+phrases100,3,0,duck,900448
+phrases100,3,1,table,2603095
+phrases100,4,0,table,1520290
+phrases100,4,1,duck,849436
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,1904673
+top100,0,1,duck,516989
+top100,1,0,duck,718618
+top100,1,1,table,3979997
+top100,2,0,table,2126317
+top100,2,1,duck,700922
+top100,3,0,duck,575405
+top100,3,1,table,3269727
+top100,4,0,table,1698729
+top100,4,1,duck,2825834
+END 20
+BEGIN 22
+640953957484105eba31a57e818aa680a6db4304fef8e31cd9b46dff102cf8b8  /tmp/tmp.vHRzWN5uGq/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+users100 ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a  -
+users100,0,0,table,1246647
+users100,0,1,duck,417383
+users100,1,0,duck,352599
+users100,1,1,table,968128
+users100,2,0,table,824535
+users100,2,1,duck,421777
+users100,3,0,duck,386843
+users100,3,1,table,817042
+users100,4,0,table,817038
+users100,4,1,duck,495062
+phrases100 79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361  -
+phrases100,0,0,table,1128172
+phrases100,0,1,duck,614794
+phrases100,1,0,duck,705451
+phrases100,1,1,table,3631254
+phrases100,2,0,table,3015592
+phrases100,2,1,duck,1123131
+phrases100,3,0,duck,619418
+phrases100,3,1,table,2912356
+phrases100,4,0,table,49731840
+phrases100,4,1,duck,6137640
+top100 28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0  -
+top100,0,0,table,2638240
+top100,0,1,duck,1245049
+top100,1,0,duck,610934
+top100,1,1,table,2271381
+top100,2,0,table,4979667
+top100,2,1,duck,5394765
+top100,3,0,duck,7091518

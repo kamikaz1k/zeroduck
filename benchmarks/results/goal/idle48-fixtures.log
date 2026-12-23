@@ -1,0 +1,4 @@
+94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0  /bench/runtime-bin/channel-idle
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-idle 4333 consecutive matches and 1102 clean failures after a valid request
+channel-idle mutations 342 rejected, 270 checked between two control answers

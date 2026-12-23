@@ -1,0 +1,40 @@
+test adcount
+adcount v10 rejected without output
+adcount v11 rejected without output
+adcount v12 rejected without output
+adcount v13 rejected without output
+adcount v14 rejected without output
+adcount v15 rejected without output
+adcount v16 rejected without output
+adcount v17 rejected without output
+adcount v18 matched 9190da67bc775a4208b184a878270357d4730480bf1655d46235f5b456b9ab25
+test adgroups
+adgroups v10 rejected without output
+adgroups v11 rejected without output
+adgroups v12 rejected without output
+adgroups v13 rejected without output
+adgroups v14 rejected without output
+adgroups v15 rejected without output
+adgroups v16 rejected without output
+adgroups v17 rejected without output
+adgroups v18 matched 6241b946014411a7ed391c4d629c233e9d1bec9899a52532cab5931571e060c1
+test URL
+URL v15 rejected without output
+URL v16 rejected without output
+URL v17 rejected without output
+URL v18 matched 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b
+test Title
+Title v15 rejected without output
+Title v16 rejected without output
+Title v17 rejected without output
+Title v18 matched 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479
+test MobilePhoneModel
+MobilePhoneModel v15 rejected without output
+MobilePhoneModel v16 rejected without output
+MobilePhoneModel v17 rejected without output
+MobilePhoneModel v18 matched ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160
+test google100
+google100 v15 rejected without output
+google100 v16 rejected without output
+google100 v17 rejected without output
+google100 v18 matched 50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e

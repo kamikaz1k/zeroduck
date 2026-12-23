@@ -1,0 +1,111 @@
+reader neighbor-set 204bb102fbcd4e4a0f029f803f82bc57e4dd34898be587b340401f1356b602a5
+reader neighbor-wide f72eb61e9fdf502d3e700d8247f5abc7b405b1004c8c83a80cafc15a28c666f2
+reader neighbor-all 99300398d46a3f96ceb34cd3a32f39cbe6a3e863d69f486bb03aa428bb8b5c2a
+duckdb d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627
+2265fef5132b76bba366fcf8115da400f36f2520971d9e3deb245689ac7b3a30  /store/parquet/hits/92.parquet
+1bb7d0c581d7cf2f304012ef3d48375240df0d86c9b15a20cc6569ad4cb11d77  /store/parquet/hits/93.parquet
+e283874f46a7894d76ab3cf7c3918628c2603c4de461cc57f44d19ffd626bea2  /store/parquet/hits/94.parquet
+7ff1ba6ee12860bf9d8df5c62f4e63d82c14b4d1ebfa7818704cbd41e075b92d  /store/parquet/hits/95.parquet
+169d2945e81533f76f37d19c27d218432dc297c3e04cfc3af3a82c3aa5cf3901  /store/parquet/hits/96.parquet
+3338683fb7937640d977d6adfdd662896828cb422a31dca2d6e38c10dfa81814  /store/parquet/hits/97.parquet
+5a077f3ca0a59f61082f52338f22572e50d88d2506e416062a3eead07a63db73  /store/parquet/hits/98.parquet
+9f2d7b7a75592fcbf97a9b6b8f86d7ece2dd68c71bf14c485ecfe7aad27fe31c  /store/parquet/hits/99.parquet
+oracle check-os 76abf679523c800b609ac40c9dca94ab9b9e931fad3eff9a4db9255e85611cca 77
+ok check-os neighbor-set +
+ok check-os neighbor-set ^
+ok check-os neighbor-wide +
+ok check-os neighbor-wide ^
+ok check-os neighbor-all +
+ok check-os neighbor-all ^
+oracle check-agent 9356c7d0943ffead6c979e0d27548851cc8f7a175a6112bd4b11201f9fbead65 44
+ok check-agent neighbor-set +
+ok check-agent neighbor-set ^
+ok check-agent neighbor-wide +
+ok check-agent neighbor-wide ^
+ok check-agent neighbor-all +
+ok check-agent neighbor-all ^
+oracle check-language 23df27cfacd1bfd9ff869a58a7192e6eefeeb79bbc05386a5973cb8eb512da47 62
+ok check-language neighbor-set +
+ok check-language neighbor-set ^
+ok check-language neighbor-wide +
+ok check-language neighbor-wide ^
+ok check-language neighbor-all +
+ok check-language neighbor-all ^
+oracle check-source d06e675b92b046646baaadb2ef42a8087c2a27b32e0a7bfefc343e9c69114ddf 73
+ok check-source neighbor-set +
+ok check-source neighbor-set ^
+ok check-source neighbor-wide +
+ok check-source neighbor-wide ^
+ok check-source neighbor-all +
+ok check-source neighbor-all ^
+oracle check-visitors 8ae1114839819d2f7640ae0725a604b650621700ace2978f1d7452f20f5beb08 10
+ok check-visitors neighbor-set +
+ok check-visitors neighbor-set ^
+ok check-visitors neighbor-wide +
+ok check-visitors neighbor-wide ^
+ok check-visitors neighbor-all +
+ok check-visitors neighbor-all ^
+oracle check-country e316a03721fa535d9398eed723b7f2d2b551f175e7b1502ae0cd378a6b476665 10
+ok check-country neighbor-set +
+ok check-country neighbor-set ^
+ok check-country neighbor-wide +
+ok check-country neighbor-wide ^
+ok check-country neighbor-all +
+ok check-country neighbor-all ^
+oracle check-minor 609059d8fbace5958b3abac9ed281483ac31712d835867bf20a940ead8503343 10
+ok check-minor neighbor-set +
+ok check-minor neighbor-set ^
+ok check-minor neighbor-wide +
+ok check-minor neighbor-wide ^
+ok check-minor neighbor-all +
+ok check-minor neighbor-all ^
+oracle check-pages 1912e458e23ce5daa2af3052a998bc3fdf420f0ffc4fde0bfa3a2d4af414712a 10
+ok check-pages neighbor-set +
+ok check-pages neighbor-set ^
+ok check-pages neighbor-wide +
+ok check-pages neighbor-wide ^
+ok check-pages neighbor-all +
+ok check-pages neighbor-all ^
+oracle check-original e7a20b4d2fe20a4bf59fa7ac08745771a530d5dee58def84c1f2fbe8a6c1031a 1
+ok check-original neighbor-set +
+ok check-original neighbor-set ^
+ok check-original neighbor-wide +
+ok check-original neighbor-wide ^
+ok check-original neighbor-all +
+ok check-original neighbor-all ^
+oracle check-titles d2e2a6a70a8c9a2ecfc6dd04a700fdf42dce09251482368b24221c73bd532116 1
+ok check-titles neighbor-set +
+ok check-titles neighbor-set ^
+ok check-titles neighbor-wide +
+ok check-titles neighbor-wide ^
+ok check-titles neighbor-all +
+ok check-titles neighbor-all ^
+oracle check-campaign 5ff4a39a9a23fd80dc2c1197fc5f705fe5549340b84b4e57c019cd80bffe3480 1
+ok check-campaign neighbor-set +
+ok check-campaign neighbor-set ^
+ok check-campaign neighbor-wide +
+ok check-campaign neighbor-wide ^
+ok check-campaign neighbor-all +
+ok check-campaign neighbor-all ^
+oracle check-ip cbeb882ff3f7abf0eb6b939f924cd0a07d6d8b2f3e602a9b53671939fecf1383 1
+ok check-ip neighbor-set +
+ok check-ip neighbor-set ^
+ok check-ip neighbor-wide +
+ok check-ip neighbor-wide ^
+ok check-ip neighbor-all +
+ok check-ip neighbor-all ^
+oracle check-referer 34ea82e8beaacd4adcf1c32145426410020836ced0e11826f72757cffbac03c3 1
+ok check-referer neighbor-set +
+ok check-referer neighbor-set ^
+ok check-referer neighbor-wide +
+ok check-referer neighbor-wide ^
+ok check-referer neighbor-all +
+ok check-referer neighbor-all ^
+oracle check-prefix 7f470a91aa0fdbea14f27270e7a5a2e69078025105a5ea968a98878bda4993d2 1
+ok check-prefix neighbor-set +
+ok check-prefix neighbor-set ^
+ok check-prefix neighbor-wide +
+ok check-prefix neighbor-wide ^
+ok check-prefix neighbor-all +
+ok check-prefix neighbor-all ^
+issues 0

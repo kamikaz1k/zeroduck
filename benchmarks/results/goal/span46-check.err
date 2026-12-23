@@ -1,0 +1,15 @@
+46a905d77c56a4f90d14dbd890476468f3b2503c541be85212c5f63c2b54f57d  ./pair-check.NxaiLX9A/span-int
+bd7e6abce46ae42d061a2dc95b561db0e8dd55e991334f8d4e4a908f2400591e  ./pair-check.NxaiLX9A/span-mix
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 span-int +#d
+Q9 8 span-int ^#d
+Q9 8 span-mix +#d
+Q9 8 span-mix ^#d
+Q11 8 span-int +#d
+Q11 8 span-int ^#d
+Q11 8 span-mix +#d
+Q11 8 span-mix ^#d
+Q14 8 span-int +#d
+Q14 8 span-int ^#d
+Q14 8 span-mix +#d
+Q14 8 span-mix ^#d

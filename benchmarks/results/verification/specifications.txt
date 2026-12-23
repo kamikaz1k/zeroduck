@@ -1,0 +1,280 @@
+footer  kernels/footer.hex
+spec (zerolang-spec-v1)
+  params:  file: ptr<u8>(read, span=size nonnull), size: u64
+  returns: length: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (size <= 4096)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.length == (if (12 <= size) then (if (((zext_u64(u8_pre(file, (0 + 0))) == 80) && (zext_u64(u8_pre(file, (0 + 1))) == 65) && (zext_u64(u8_pre(file, (0 + 2))) == 82) && (zext_u64(u8_pre(file, (0 + 3))) == 49)) && ((zext_u64(u8_pre(file, ((size - 4) + 0))) == 80) && (zext_u64(u8_pre(file, ((size - 4) + 1))) == 65) && (zext_u64(u8_pre(file, ((size - 4) + 2))) == 82) && (zext_u64(u8_pre(file, ((size - 4) + 3))) == 49)) && (((((zext_u64(u8_pre(file, ((size - 8) + 0))) << 0) | (zext_u64(u8_pre(file, ((size - 8) + 1))) << 8)) | (zext_u64(u8_pre(file, ((size - 8) + 2))) << 16)) | (zext_u64(u8_pre(file, ((size - 8) + 3))) << 24)) <= (size - 12))) then ((((zext_u64(u8_pre(file, ((size - 8) + 0))) << 0) | (zext_u64(u8_pre(file, ((size - 8) + 1))) << 8)) | (zext_u64(u8_pre(file, ((size - 8) + 2))) << 16)) | (zext_u64(u8_pre(file, ((size - 8) + 3))) << 24)) else 0) else 0))
+
+count_ge  kernels/count_ge.hex
+spec (zerolang-spec-v1)
+  params:  record: ptr<u8>(read, span=size nonnull), size: u64, words: u64
+  returns: count: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  fold hits(record, words, u64le): init=0 step=(acc + (if ((u64_pre(record, 0) ^ 9223372036854775808) <= (elem ^ 9223372036854775808)) then 1 else 0))
+  requires[0]: (size <= 4096)
+  requires[1]: (words == (size >> 3))
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.count == (if ((size >> 3) == 0) then 0 else (hits((size >> 3)) - 1)))
+  ensures[2]:  (result.count <= (if ((size >> 3) == 0) then 0 else ((size >> 3) - 1)))
+
+reader_footer  engine/table.hex  PC 18 to 33
+spec (zerolang-spec-v1)
+  params:  file: ptr<u8>(read, span=size nonnull), size: u64, marker: u64, initial: u64
+  returns: last_word: u64, offset: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  let first: u64 = ((((zext_u64(u8_pre(file, (0 + 0))) << 0) | (zext_u64(u8_pre(file, (0 + 1))) << 8)) | (zext_u64(u8_pre(file, (0 + 2))) << 16)) | (zext_u64(u8_pre(file, (0 + 3))) << 24))
+  let last: u64 = ((((zext_u64(u8_pre(file, ((size - 4) + 0))) << 0) | (zext_u64(u8_pre(file, ((size - 4) + 1))) << 8)) | (zext_u64(u8_pre(file, ((size - 4) + 2))) << 16)) | (zext_u64(u8_pre(file, ((size - 4) + 3))) << 24))
+  let length: u64 = ((((zext_u64(u8_pre(file, ((size - 8) + 0))) << 0) | (zext_u64(u8_pre(file, ((size - 8) + 1))) << 8)) | (zext_u64(u8_pre(file, ((size - 8) + 2))) << 16)) | (zext_u64(u8_pre(file, ((size - 8) + 3))) << 24))
+  requires[0]: (12 <= size)
+  requires[1]: (marker == 16720)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.last_word == (if (first == 827474256) then (if (last == 827474256) then length else last) else first))
+  ensures[2]:  (result.offset == (if (first == 827474256) then (if ((last == 827474256) && (length != 0) && (length <= (size - 12))) then ((size - 8) - length) else size) else (initial - file)))
+
+predicate  engine/table.hex  PC 967 to 971
+spec (zerolang-spec-v1)
+  params:  value: u64, cutoff: u64, mask: u64
+  returns: selected: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.selected == (if ((mask & (if (value == cutoff) then 2 else (if ((value ^ 9223372036854775808) < (cutoff ^ 9223372036854775808)) then 4 else 1))) != 0) then 1 else 0))
+
+nullable_predicate  engine/table.hex  PC 961 to 965
+spec (zerolang-spec-v1)
+  params:  value: u64, cutoff: u64, mask: u64, valid: u64
+  returns: selected: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (valid <= 1)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.selected == (if ((valid == 1) && ((mask & (if (value == cutoff) then 2 else (if ((value ^ 9223372036854775808) < (cutoff ^ 9223372036854775808)) then 4 else 1))) != 0)) then 1 else 0))
+
+signed_aggregate  engine/table.hex  PC 1718 to 1725
+spec (zerolang-spec-v1)
+  params:  value: u64, low: u64, high: u64, count: u64, minimum: u64, maximum: u64
+  returns: low: u64, high: u64, count: u64, minimum: u64, maximum: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.low == (low + value))
+  ensures[2]:  (result.high == ((high + (if ((low + value) < low) then 1 else 0)) - (if (value < 9223372036854775808) then 0 else 1)))
+  ensures[3]:  (result.count == (count + 1))
+  ensures[4]:  (result.minimum == (if ((value ^ 9223372036854775808) < (minimum ^ 9223372036854775808)) then value else minimum))
+  ensures[5]:  (result.maximum == (if ((maximum ^ 9223372036854775808) < (value ^ 9223372036854775808)) then value else maximum))
+
+merge  engine/table.hex  PC 3069 to 3074
+spec (zerolang-spec-v1)
+  params:  lo: u64, hi: u64, minimum: u64, maximum: u64, add_lo: u64, add_hi: u64, other_min: u64, other_max: u64
+  returns: low: u64, high: u64, least: u64, greatest: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.low == (lo + add_lo))
+  ensures[2]:  (result.high == ((hi + add_hi) + (if ((lo + add_lo) < lo) then 1 else 0)))
+  ensures[3]:  (result.least == (if ((other_min ^ 9223372036854775808) < (minimum ^ 9223372036854775808)) then other_min else minimum))
+  ensures[4]:  (result.greatest == (if ((maximum ^ 9223372036854775808) < (other_max ^ 9223372036854775808)) then other_max else maximum))
+
+validity_skip  engine/table.hex  PC 6887 to 6893
+spec (zerolang-spec-v1)
+  params:  valid: ptr<u8>(read, span=8 nonnull), cursor: u64
+  returns: used: u64, population: u64, after: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (cursor <= 18446744073709551551)
+  requires[1]: (zext_u64(u8_pre(valid, 0)) <= 1)
+  requires[2]: (zext_u64(u8_pre(valid, 1)) <= 1)
+  requires[3]: (zext_u64(u8_pre(valid, 2)) <= 1)
+  requires[4]: (zext_u64(u8_pre(valid, 3)) <= 1)
+  requires[5]: (zext_u64(u8_pre(valid, 4)) <= 1)
+  requires[6]: (zext_u64(u8_pre(valid, 5)) <= 1)
+  requires[7]: (zext_u64(u8_pre(valid, 6)) <= 1)
+  requires[8]: (zext_u64(u8_pre(valid, 7)) <= 1)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.population == (((((((zext_u64(u8_pre(valid, 0)) + zext_u64(u8_pre(valid, 1))) + zext_u64(u8_pre(valid, 2))) + zext_u64(u8_pre(valid, 3))) + zext_u64(u8_pre(valid, 4))) + zext_u64(u8_pre(valid, 5))) + zext_u64(u8_pre(valid, 6))) + zext_u64(u8_pre(valid, 7))))
+  ensures[2]:  (result.used == 8)
+  ensures[3]:  (result.after == (cursor + ((((((((zext_u64(u8_pre(valid, 0)) + zext_u64(u8_pre(valid, 1))) + zext_u64(u8_pre(valid, 2))) + zext_u64(u8_pre(valid, 3))) + zext_u64(u8_pre(valid, 4))) + zext_u64(u8_pre(valid, 5))) + zext_u64(u8_pre(valid, 6))) + zext_u64(u8_pre(valid, 7))) * 8)))
+
+merge_partials  engine/table.hex  PC 9480 to 9485
+spec (zerolang-spec-v1)
+  params:  lo: u64, hi: u64, count: u64, lower: u64, upper: u64, hits: u64
+  returns: low: u64, high: u64, total: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.low == (lo + (lower + (upper << 32))))
+  ensures[2]:  (result.high == ((hi + (if (upper < 9223372036854775808) then (upper >> 32) else ((upper >> 32) | 18446744069414584320))) + ((if ((lower + (upper << 32)) < lower) then 1 else 0) + (if ((lo + (lower + (upper << 32))) < lo) then 1 else 0))))
+  ensures[3]:  (result.total == (count + hits))
+
+direct_slot  experiments/direct-index-next.hex  PC 12192 to 12195
+spec (zerolang-spec-v1)
+  params:  cursor: u64, end: u64, tag: u64
+  returns: slot: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (16 <= cursor)
+  requires[1]: (cursor <= end)
+  requires[2]: (((end - cursor) & 15) == 0)
+  requires[3]: ((end - cursor) < 16777200)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.slot & 1048575) != 0)
+  ensures[2]:  ((end - (16 * (result.slot & 1048575))) == (cursor - 16))
+  ensures[3]:  ((result.slot >> 20) == ((tag >> 20) & 4095))
+
+direct_reload  experiments/direct-index-next.hex  PC 12185 to 12187
+spec (zerolang-spec-v1)
+  params:  log: ptr<u8>(read, span=size nonnull), size: u64, slot: u64
+  returns: key: u64, value: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: ((slot & 1048575) != 0)
+  requires[1]: ((16 * (slot & 1048575)) <= size)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.key == u64_pre(log, (size - (16 * (slot & 1048575)))))
+  ensures[2]:  (result.value == u64_pre(log, ((size - (16 * (slot & 1048575))) + 8)))
+
+dictionary  engine/table.hex  PC 9342 to 9352
+spec (zerolang-spec-v1)
+  params:  index: u64, size: u64, mode: u64, count: u64, flags: ptr<u8>(read, span=size nonnull), out: ptr<u8>(readwrite, span=1 nonnull)
+  returns: advanced: u64, total: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (mode <= 2)
+  ensures[0]:  frame_outside(out, 0, 1)
+  ensures[1]:  (zext_u64(u8_post(out, 0)) == (if (index < size) then (if (mode == 0) then zext_u64(u8_pre(flags, index)) else (if (mode == 1) then (zext_u64(u8_pre(flags, index)) & zext_u64(u8_pre(out, 0))) else (zext_u64(u8_pre(flags, index)) | zext_u64(u8_pre(out, 0))))) else zext_u64(u8_pre(out, 0))))
+  ensures[2]:  (result.advanced == (if (index < size) then 1 else 0))
+  ensures[3]:  (result.total == (if (index < size) then (count + (if (mode == 0) then zext_u64(u8_pre(flags, index)) else (if (mode == 1) then (zext_u64(u8_pre(flags, index)) & zext_u64(u8_pre(out, 0))) else (zext_u64(u8_pre(flags, index)) | zext_u64(u8_pre(out, 0)))))) else count))
+
+snappy  engine/table.hex  PC 1339 to 1350
+spec (zerolang-spec-v1)
+  params:  data: ptr<u8>(read, span=size nonnull), size: u64, width: u64
+  returns: used: u64, left: u64, value: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (1 <= width)
+  requires[1]: (width <= 4)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.used == (if (width <= size) then width else 0))
+  ensures[2]:  (result.left == (if (width <= size) then 0 else width))
+  ensures[3]:  ((size < width) || (result.value == (if (width <= size) then ((((0 + (if (0 < width) then (zext_u64(u8_pre(data, 0)) << 0) else 0)) + (if (1 < width) then (zext_u64(u8_pre(data, 1)) << 8) else 0)) + (if (2 < width) then (zext_u64(u8_pre(data, 2)) << 16) else 0)) + (if (3 < width) then (zext_u64(u8_pre(data, 3)) << 24) else 0)) else 0)))
+
+varint  engine/table.hex  PC 76 to 89
+spec (zerolang-spec-v1)
+  params:  data: ptr<u8>(read, span=size nonnull), size: u64
+  returns: used: u64, shift: u64, value: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  let b0: u64 = (if (0 < size) then zext_u64(u8_pre(data, 0)) else 0)
+  let b1: u64 = (if (1 < size) then zext_u64(u8_pre(data, 1)) else 0)
+  let b2: u64 = (if (2 < size) then zext_u64(u8_pre(data, 2)) else 0)
+  let b3: u64 = (if (3 < size) then zext_u64(u8_pre(data, 3)) else 0)
+  let b4: u64 = (if (4 < size) then zext_u64(u8_pre(data, 4)) else 0)
+  let b5: u64 = (if (5 < size) then zext_u64(u8_pre(data, 5)) else 0)
+  let b6: u64 = (if (6 < size) then zext_u64(u8_pre(data, 6)) else 0)
+  let b7: u64 = (if (7 < size) then zext_u64(u8_pre(data, 7)) else 0)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.used <= size)
+  ensures[2]:  (result.used <= 8)
+  ensures[3]:  (((result.used != 0) && ((result.shift + 7) == (7 * result.used))) || (((result.used == size) || (result.used == 8)) && (result.shift == (7 * result.used))))
+  ensures[4]:  (((0 < result.shift) == ((0 < result.used) && (128 <= b0))) && ((7 < result.shift) == ((1 < result.used) && (128 <= b1))) && ((14 < result.shift) == ((2 < result.used) && (128 <= b2))) && ((21 < result.shift) == ((3 < result.used) && (128 <= b3))) && ((28 < result.shift) == ((4 < result.used) && (128 <= b4))) && ((35 < result.shift) == ((5 < result.used) && (128 <= b5))) && ((42 < result.shift) == ((6 < result.used) && (128 <= b6))) && ((49 < result.shift) == ((7 < result.used) && (128 <= b7))))
+  ensures[5]:  (result.value == ((((((((if (0 < result.used) then ((b0 & 127) << 0) else 0) + (if (1 < result.used) then ((b1 & 127) << 7) else 0)) + (if (2 < result.used) then ((b2 & 127) << 14) else 0)) + (if (3 < result.used) then ((b3 & 127) << 21) else 0)) + (if (4 < result.used) then ((b4 & 127) << 28) else 0)) + (if (5 < result.used) then ((b5 & 127) << 35) else 0)) + (if (6 < result.used) then ((b6 & 127) << 42) else 0)) + (if (7 < result.used) then ((b7 & 127) << 49) else 0)))
+
+name_equal  engine/table.hex  PC 973 to 988
+spec (zerolang-spec-v1)
+  params:  field: ptr<u8>(read, span=size nonnull), size: u64, argument: ptr<u8>(read, span=capacity nonnull), capacity: u64
+  returns: equal: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (capacity != 0)
+  requires[1]: (size <= 4294967295)
+  requires[2]: (capacity <= 4294967295)
+  requires[3]: (zext_u64(u8_pre(argument, (capacity - 1))) == 0)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.equal == (if (size < capacity) then (if ((forall i in [0, size): ((zext_u64(u8_pre(argument, i)) != 0) && (zext_u64(u8_pre(argument, i)) == zext_u64(u8_pre(field, i))))) && (zext_u64(u8_pre(argument, size)) == 0)) then 1 else 0) else 0))
+
+short_string  engine/table.hex  PC 5413 to 5421
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=length nonnull), length: u64, candidate: ptr<u8>(read, span=span nonnull), span: u64, start: u64
+  returns: position: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length < 8)
+  requires[1]: (span == (length + 4))
+  requires[2]: (start == 0)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (result.position <= length)
+  ensures[2]:  (forall i in [0, result.position): (zext_u64(u8_pre(key, i)) == zext_u64(u8_pre(candidate, (i + 4)))))
+  ensures[3]:  ((result.position == length) == (forall i in [0, length): (zext_u64(u8_pre(key, i)) == zext_u64(u8_pre(candidate, (i + 4))))))
+  ensures[4]:  (if (result.position < length) then (zext_u64(u8_pre(key, result.position)) != zext_u64(u8_pre(candidate, (result.position + 4)))) else (result.position == length))
+
+long_string  engine/table.hex  PC 10143 to 10157
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=length nonnull), length: u64, candidate: ptr<u8>(read, span=span nonnull), span: u64, index: u64
+  returns: diff: u64, position: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length <= 1048576)
+  requires[1]: (span == (length + 4))
+  requires[2]: ((length < 16) || ((index <= (length - 16)) && ((index == 0) || (((length - index) & 15) == 0))))
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  (if (length < 16) then ((result.position == 0) && (result.diff == (length - 16))) else ((result.position <= (length - 16)) && (if (result.diff == 0) then ((result.position == 0) && ((u64_pre(key, (index + 0)) == u64_pre(candidate, (index + 4))) && (u64_pre(key, (index + 8)) == u64_pre(candidate, (index + 12))))) else ((u64_pre(key, (result.position + 0)) != u64_pre(candidate, (result.position + 4))) || (u64_pre(key, (result.position + 8)) != u64_pre(candidate, (result.position + 12)))))))
+
+string_8  engine/table.hex  PC 10563 to 10573
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=8 nonnull), length: u64, candidate: ptr<u8>(read, span=12 nonnull)
+  returns: diff: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length == 8)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.diff == 0) == ((zext_u64(u8_pre(key, 0)) == zext_u64(u8_pre(candidate, 4))) && (zext_u64(u8_pre(key, 1)) == zext_u64(u8_pre(candidate, 5))) && (zext_u64(u8_pre(key, 2)) == zext_u64(u8_pre(candidate, 6))) && (zext_u64(u8_pre(key, 3)) == zext_u64(u8_pre(candidate, 7))) && (zext_u64(u8_pre(key, 4)) == zext_u64(u8_pre(candidate, 8))) && (zext_u64(u8_pre(key, 5)) == zext_u64(u8_pre(candidate, 9))) && (zext_u64(u8_pre(key, 6)) == zext_u64(u8_pre(candidate, 10))) && (zext_u64(u8_pre(key, 7)) == zext_u64(u8_pre(candidate, 11)))))
+
+string_9  engine/table.hex  PC 10563 to 10573
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=9 nonnull), length: u64, candidate: ptr<u8>(read, span=13 nonnull)
+  returns: diff: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length == 9)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.diff == 0) == ((zext_u64(u8_pre(key, 0)) == zext_u64(u8_pre(candidate, 4))) && (zext_u64(u8_pre(key, 1)) == zext_u64(u8_pre(candidate, 5))) && (zext_u64(u8_pre(key, 2)) == zext_u64(u8_pre(candidate, 6))) && (zext_u64(u8_pre(key, 3)) == zext_u64(u8_pre(candidate, 7))) && (zext_u64(u8_pre(key, 4)) == zext_u64(u8_pre(candidate, 8))) && (zext_u64(u8_pre(key, 5)) == zext_u64(u8_pre(candidate, 9))) && (zext_u64(u8_pre(key, 6)) == zext_u64(u8_pre(candidate, 10))) && (zext_u64(u8_pre(key, 7)) == zext_u64(u8_pre(candidate, 11))) && (zext_u64(u8_pre(key, 8)) == zext_u64(u8_pre(candidate, 12)))))
+
+string_10  engine/table.hex  PC 10563 to 10573
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=10 nonnull), length: u64, candidate: ptr<u8>(read, span=14 nonnull)
+  returns: diff: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length == 10)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.diff == 0) == ((zext_u64(u8_pre(key, 0)) == zext_u64(u8_pre(candidate, 4))) && (zext_u64(u8_pre(key, 1)) == zext_u64(u8_pre(candidate, 5))) && (zext_u64(u8_pre(key, 2)) == zext_u64(u8_pre(candidate, 6))) && (zext_u64(u8_pre(key, 3)) == zext_u64(u8_pre(candidate, 7))) && (zext_u64(u8_pre(key, 4)) == zext_u64(u8_pre(candidate, 8))) && (zext_u64(u8_pre(key, 5)) == zext_u64(u8_pre(candidate, 9))) && (zext_u64(u8_pre(key, 6)) == zext_u64(u8_pre(candidate, 10))) && (zext_u64(u8_pre(key, 7)) == zext_u64(u8_pre(candidate, 11))) && (zext_u64(u8_pre(key, 8)) == zext_u64(u8_pre(candidate, 12))) && (zext_u64(u8_pre(key, 9)) == zext_u64(u8_pre(candidate, 13)))))
+
+string_11  engine/table.hex  PC 10563 to 10573
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=11 nonnull), length: u64, candidate: ptr<u8>(read, span=15 nonnull)
+  returns: diff: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length == 11)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.diff == 0) == ((zext_u64(u8_pre(key, 0)) == zext_u64(u8_pre(candidate, 4))) && (zext_u64(u8_pre(key, 1)) == zext_u64(u8_pre(candidate, 5))) && (zext_u64(u8_pre(key, 2)) == zext_u64(u8_pre(candidate, 6))) && (zext_u64(u8_pre(key, 3)) == zext_u64(u8_pre(candidate, 7))) && (zext_u64(u8_pre(key, 4)) == zext_u64(u8_pre(candidate, 8))) && (zext_u64(u8_pre(key, 5)) == zext_u64(u8_pre(candidate, 9))) && (zext_u64(u8_pre(key, 6)) == zext_u64(u8_pre(candidate, 10))) && (zext_u64(u8_pre(key, 7)) == zext_u64(u8_pre(candidate, 11))) && (zext_u64(u8_pre(key, 8)) == zext_u64(u8_pre(candidate, 12))) && (zext_u64(u8_pre(key, 9)) == zext_u64(u8_pre(candidate, 13))) && (zext_u64(u8_pre(key, 10)) == zext_u64(u8_pre(candidate, 14)))))
+
+string_12  engine/table.hex  PC 10563 to 10573
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=12 nonnull), length: u64, candidate: ptr<u8>(read, span=16 nonnull)
+  returns: diff: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length == 12)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.diff == 0) == ((zext_u64(u8_pre(key, 0)) == zext_u64(u8_pre(candidate, 4))) && (zext_u64(u8_pre(key, 1)) == zext_u64(u8_pre(candidate, 5))) && (zext_u64(u8_pre(key, 2)) == zext_u64(u8_pre(candidate, 6))) && (zext_u64(u8_pre(key, 3)) == zext_u64(u8_pre(candidate, 7))) && (zext_u64(u8_pre(key, 4)) == zext_u64(u8_pre(candidate, 8))) && (zext_u64(u8_pre(key, 5)) == zext_u64(u8_pre(candidate, 9))) && (zext_u64(u8_pre(key, 6)) == zext_u64(u8_pre(candidate, 10))) && (zext_u64(u8_pre(key, 7)) == zext_u64(u8_pre(candidate, 11))) && (zext_u64(u8_pre(key, 8)) == zext_u64(u8_pre(candidate, 12))) && (zext_u64(u8_pre(key, 9)) == zext_u64(u8_pre(candidate, 13))) && (zext_u64(u8_pre(key, 10)) == zext_u64(u8_pre(candidate, 14))) && (zext_u64(u8_pre(key, 11)) == zext_u64(u8_pre(candidate, 15)))))
+
+string_13  engine/table.hex  PC 10563 to 10573
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=13 nonnull), length: u64, candidate: ptr<u8>(read, span=17 nonnull)
+  returns: diff: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length == 13)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.diff == 0) == ((zext_u64(u8_pre(key, 0)) == zext_u64(u8_pre(candidate, 4))) && (zext_u64(u8_pre(key, 1)) == zext_u64(u8_pre(candidate, 5))) && (zext_u64(u8_pre(key, 2)) == zext_u64(u8_pre(candidate, 6))) && (zext_u64(u8_pre(key, 3)) == zext_u64(u8_pre(candidate, 7))) && (zext_u64(u8_pre(key, 4)) == zext_u64(u8_pre(candidate, 8))) && (zext_u64(u8_pre(key, 5)) == zext_u64(u8_pre(candidate, 9))) && (zext_u64(u8_pre(key, 6)) == zext_u64(u8_pre(candidate, 10))) && (zext_u64(u8_pre(key, 7)) == zext_u64(u8_pre(candidate, 11))) && (zext_u64(u8_pre(key, 8)) == zext_u64(u8_pre(candidate, 12))) && (zext_u64(u8_pre(key, 9)) == zext_u64(u8_pre(candidate, 13))) && (zext_u64(u8_pre(key, 10)) == zext_u64(u8_pre(candidate, 14))) && (zext_u64(u8_pre(key, 11)) == zext_u64(u8_pre(candidate, 15))) && (zext_u64(u8_pre(key, 12)) == zext_u64(u8_pre(candidate, 16)))))
+
+string_14  engine/table.hex  PC 10563 to 10573
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=14 nonnull), length: u64, candidate: ptr<u8>(read, span=18 nonnull)
+  returns: diff: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length == 14)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.diff == 0) == ((zext_u64(u8_pre(key, 0)) == zext_u64(u8_pre(candidate, 4))) && (zext_u64(u8_pre(key, 1)) == zext_u64(u8_pre(candidate, 5))) && (zext_u64(u8_pre(key, 2)) == zext_u64(u8_pre(candidate, 6))) && (zext_u64(u8_pre(key, 3)) == zext_u64(u8_pre(candidate, 7))) && (zext_u64(u8_pre(key, 4)) == zext_u64(u8_pre(candidate, 8))) && (zext_u64(u8_pre(key, 5)) == zext_u64(u8_pre(candidate, 9))) && (zext_u64(u8_pre(key, 6)) == zext_u64(u8_pre(candidate, 10))) && (zext_u64(u8_pre(key, 7)) == zext_u64(u8_pre(candidate, 11))) && (zext_u64(u8_pre(key, 8)) == zext_u64(u8_pre(candidate, 12))) && (zext_u64(u8_pre(key, 9)) == zext_u64(u8_pre(candidate, 13))) && (zext_u64(u8_pre(key, 10)) == zext_u64(u8_pre(candidate, 14))) && (zext_u64(u8_pre(key, 11)) == zext_u64(u8_pre(candidate, 15))) && (zext_u64(u8_pre(key, 12)) == zext_u64(u8_pre(candidate, 16))) && (zext_u64(u8_pre(key, 13)) == zext_u64(u8_pre(candidate, 17)))))
+
+string_15  engine/table.hex  PC 10563 to 10573
+spec (zerolang-spec-v1)
+  params:  key: ptr<u8>(read, span=15 nonnull), length: u64, candidate: ptr<u8>(read, span=19 nonnull)
+  returns: diff: u64
+  frame:   priv_stack = [rsp0 - 0, rsp0)
+  requires[0]: (length == 15)
+  ensures[0]:  mem_unchanged_all(outside priv_stack)
+  ensures[1]:  ((result.diff == 0) == ((zext_u64(u8_pre(key, 0)) == zext_u64(u8_pre(candidate, 4))) && (zext_u64(u8_pre(key, 1)) == zext_u64(u8_pre(candidate, 5))) && (zext_u64(u8_pre(key, 2)) == zext_u64(u8_pre(candidate, 6))) && (zext_u64(u8_pre(key, 3)) == zext_u64(u8_pre(candidate, 7))) && (zext_u64(u8_pre(key, 4)) == zext_u64(u8_pre(candidate, 8))) && (zext_u64(u8_pre(key, 5)) == zext_u64(u8_pre(candidate, 9))) && (zext_u64(u8_pre(key, 6)) == zext_u64(u8_pre(candidate, 10))) && (zext_u64(u8_pre(key, 7)) == zext_u64(u8_pre(candidate, 11))) && (zext_u64(u8_pre(key, 8)) == zext_u64(u8_pre(candidate, 12))) && (zext_u64(u8_pre(key, 9)) == zext_u64(u8_pre(candidate, 13))) && (zext_u64(u8_pre(key, 10)) == zext_u64(u8_pre(candidate, 14))) && (zext_u64(u8_pre(key, 11)) == zext_u64(u8_pre(candidate, 15))) && (zext_u64(u8_pre(key, 12)) == zext_u64(u8_pre(candidate, 16))) && (zext_u64(u8_pre(key, 13)) == zext_u64(u8_pre(candidate, 17))) && (zext_u64(u8_pre(key, 14)) == zext_u64(u8_pre(candidate, 18)))))

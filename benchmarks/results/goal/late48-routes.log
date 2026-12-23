@@ -1,0 +1,27 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+0c9a02334d832dbf6d14a37928f63555c35c84bf00d90008a6a19a07fd27e5b4  /tmp/tmp.PCQSekxP5P/first-delayed
+0c48832837db0139516def12bc07188ea66f379f233cd098af201542abb4f4ed  /tmp/tmp.PCQSekxP5P/first-prefix
+degree-single first-prefix #d10 returned the exact top ten
+degree-single first-delayed #d10 returned the exact top ten
+degree-single first-prefix +#d10 reached the expected path
+degree-single first-delayed +#d10 reached the expected path
+degree-single first-prefix ^#d10 reached the expected path
+degree-single first-delayed ^#d10 reached the expected path
+degree-paired first-prefix #d10 returned the exact top ten
+degree-paired first-delayed #d10 returned the exact top ten
+degree-paired first-prefix +#d10 reached the expected path
+degree-paired first-delayed +#d10 reached the expected path
+degree-paired first-prefix ^#d10 reached the expected path
+degree-paired first-delayed ^#d10 reached the expected path
+degree-unique first-prefix #d10 returned the exact top ten
+degree-unique first-delayed #d10 returned the exact top ten
+degree-unique first-prefix +#d10 reached the expected path
+degree-unique first-delayed +#d10 reached the expected path
+degree-unique first-prefix ^#d10 reached the expected path
+degree-unique first-delayed ^#d10 reached the expected path
+degree-common first-prefix #d10 returned the exact top ten
+degree-common first-delayed #d10 returned the exact top ten
+degree-common first-prefix +#d10 reached the expected path
+degree-common first-delayed +#d10 returned the exact top ten
+degree-common first-prefix ^#d10 reached the expected path
+degree-common first-delayed ^#d10 returned the exact top ten

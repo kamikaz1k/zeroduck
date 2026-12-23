@@ -1,0 +1,5 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-23T19:07:10+00:00,open-expanded48-a,start,0.00,10,13.64,18.16,20.17
+2026-12-23T19:07:15+00:00,open-expanded48-a,active,5.01,10,14.31,18.22,20.18
+2026-12-23T19:07:20+00:00,open-expanded48-a,active,10.02,10,17.89,18.90,20.40
+2026-12-23T19:07:21+00:00,open-expanded48-a,error,11.33,10,17.89,18.90,20.40

@@ -1,0 +1,16 @@
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+3f730033ede2b1aaafaf42f4ed42fbeab2de932b18af88552a1d8846c9d189de  /bench/snappy-copy
+yellow +@ SELECT count(*),sum(cents),count(cents),min(cents),max(cents),sum(cents)::VARCHAR||'/'||count(cents)::VARCHAR FROM read_parquet(['yellow_narrow/01.parquet','yellow_narrow/02.parquet','yellow_narrow/03.parquet','yellow_narrow/04.parquet','yellow_narrow/05.parquet','yellow_narrow/06.parquet','yellow_narrow/07.parquet','yellow_narrow/08.parquet','yellow_narrow/09.parquet','yellow_narrow/10.parquet','yellow_narrow/11.parquet','yellow_narrow/12.parquet']) WHERE PULocationID<100;
+5c0294e9fbad87f2056b26e7f94fdda280ae28e01ac7543b160e149adb3dc0c3  /tmp/ref
+regions +@ SELECT count(*),sum(width_px),count(width_px),min(width_px),max(width_px),sum(width_px)::VARCHAR||'/'||count(width_px)::VARCHAR FROM read_parquet(['hits_narrow/0.parquet','hits_narrow/1.parquet','hits_narrow/2.parquet','hits_narrow/3.parquet','hits_narrow/4.parquet','hits_narrow/5.parquet','hits_narrow/6.parquet','hits_narrow/7.parquet']) WHERE RegionID<100;
+94796fe2c18504624feec06ccf761fdc13179507fd8d07a1bf92753a8d4e1ef6  /tmp/ref
+lineitem +@ SELECT count(*),sum(cents),count(cents),min(cents),max(cents),sum(cents)::VARCHAR||'/'||count(cents)::VARCHAR FROM read_parquet(['sf10/balanced/00.parquet','sf10/balanced/01.parquet','sf10/balanced/02.parquet','sf10/balanced/03.parquet','sf10/balanced/04.parquet','sf10/balanced/05.parquet','sf10/balanced/06.parquet','sf10/balanced/07.parquet','sf10/balanced/08.parquet','sf10/balanced/09.parquet','sf10/balanced/10.parquet','sf10/balanced/11.parquet']) WHERE quantity<25;
+d2176cca2c9603b9a5c64cc30e99ef20f8fb0edb9c045c6e9a6e07710a81d15e  /tmp/ref
+Title +@ SELECT count(*) FROM read_parquet(['projected-snappy/0.parquet','projected-snappy/1.parquet','projected-snappy/2.parquet','projected-snappy/3.parquet','projected-snappy/4.parquet','projected-snappy/5.parquet','projected-snappy/6.parquet','projected-snappy/7.parquet']) WHERE Title<>'';
+7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  /tmp/ref
+URL +@ SELECT count(*) FROM read_parquet(['projected-snappy/0.parquet','projected-snappy/1.parquet','projected-snappy/2.parquet','projected-snappy/3.parquet','projected-snappy/4.parquet','projected-snappy/5.parquet','projected-snappy/6.parquet','projected-snappy/7.parquet']) WHERE URL<>'';
+502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  /tmp/ref
+MobilePhoneModel +@ SELECT count(*) FROM read_parquet(['projected-snappy/0.parquet','projected-snappy/1.parquet','projected-snappy/2.parquet','projected-snappy/3.parquet','projected-snappy/4.parquet','projected-snappy/5.parquet','projected-snappy/6.parquet','projected-snappy/7.parquet']) WHERE MobilePhoneModel<>'';
+ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  /tmp/ref

@@ -1,0 +1,265 @@
+; Linux AArch64 ELF, seekable stdin. DuckDB PLAIN V1 dynamic scan.
+7f454c4602010100 0000000000000000
+0200b70001000000 7800400000000000
+4000000000000000 0000000000000000
+0000000040003800 0100000000000000
+0100000005000000 0000000000000000
+0000400000000000 0000400000000000
+5804000000000000 5804000000000000
+0010000000000000
+; 0 lseek(0,0,SEEK_END)
+000080d2
+010080d2
+420080d2
+c80780d2
+010000d4
+1f3000f1
+6b080054 ; 6 lt fail 73
+f30300aa
+; 8 mmap(NULL,size,READ,PRIVATE,0,0)
+000080d2
+e10313aa
+220080d2
+430080d2
+040080d2
+050080d2
+c81b80d2
+010000d4
+2007f8b7 ; 16 tbnz x0,63,fail
+; 17 magic and footer bounds
+032a8852
+432aa672
+040040b9
+9f00036b
+81060054 ; 21 ne fail
+0600138b
+c4c05fb8
+9f00036b
+01060054
+c4805fb8
+c4050034 ; 27 cbz w4,fail
+653200d1
+9f0005eb
+68050054
+c60004cb
+c62000d1 ; 32 end = file + size - footer - 8
+00100091
+070080d2 ; 34 count
+080080d2 ; 35 sum
+; 36 save the page span, switch cursor to footer metadata
+f40300aa
+f50306aa
+e00306aa
+35000014 ; 39 -> 92
+; 40 advance to another page or require total rows exhausted
+1f0006eb
+60000054 ; 41 eq 44
+56000014 ; 42 -> 128
+1f2003d5
+b60300b5 ; 44 cbnz x22,73
+11000014 ; 45 -> 62
+; 46 common page dispatch, x11 rows, x0 at first value
+df020beb
+43030054 ; 47 lo fail
+d6020bcb
+eb0318aa
+cbfeffb4
+1f2003d5
+; 52 fused signed n >= 0, count and sum
+0e8440f8
+df0100f1
+e7b4879a ; cinc x7,x7,ge
+cea19f9a ; csel x14,x14,xzr,ge
+08010eab
+06020054 ; 57 vs fail
+6b0500f1
+21ffff54
+1f0006eb
+ebffff17 ; 61 -> 40
+; 62 write binary pair
+e723bfa9
+200080d2
+e1030091
+020280d2
+080880d2
+010000d4
+1f4000f1
+81000054
+000080d2
+a80b80d2
+010000d4
+400080d2 ; 73 fail
+a80b80d2
+010000d4
+; 76 read unsigned compact varint. x0 cursor, x6 exclusive bound.
+; x1 result, x2 shift, scratch x3/x5. Up to 56 bits.
+010080d2
+020080d2
+1f0006eb
+42ffff54 ; 79 hs 73
+03144038
+65184092 ; 81 and x5,x3,#127
+a520c29a ; lslv
+210005aa
+a3003836 ; 84 tbz w3,7,89
+421c0091
+5fe000f1
+e3feff54 ; 87 lo 78
+f1ffff17
+c0035fd6
+1f2003d5
+1f2003d5
+; 92 footer: recognize the flat optional INT64 schema, skip column name
+c600048b
+9f9000f1
+63fdff54 ; 94 lo fail
+2c0d0010 ; 95 adr x12,200
+ad0380d2 ; 96 prefix length 29
+0e144038
+8f154038
+df010f6b
+a1fcff54
+ad0500f1
+61ffff54 ; 102 ne 97
+e5ffff97 ; 103 read name length
+c90000cb
+3f0009eb
+e8fbff54 ; 106 hi fail
+0000018b
+c90000cb
+3f1500f1
+63fbff54
+094440b8 ; post #4
+aa848452
+0ac0a272
+3f010a6b
+c1faff54 ; 115 fail
+d8ffff97 ; 116 read zigzag total rows
+81fa0737 ; 117 tbnz bit0 fail
+36fc41d3 ; 118 lsr x22,x1,1
+e00314aa
+e60315aa
+afffff17 ; 121 -> 40
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 128 V1 page. Require minimum header and compare 15 00 15.
+c90000cb
+3f5d00f1
+e3f8ff54 ; 130 lo 73
+093440b8 ; post #3
+295d4092 ; 132 low 24
+aa028052
+aa02a072
+3f010a6b
+21f8ff54
+c3ffff97 ; 137 zigzag raw page bytes
+e90301aa
+1f0006eb
+a2f7ff54
+0a144038
+5f550071
+41f7ff54
+bcffff97 ; 144 zigzag stored bytes
+3f0009eb
+e1f6ff54
+ca0000cb
+5f0900f1
+83f6ff54
+0a244078 ; 150 ldrh w10,[x0],#2
+8ba58252 ; mov w11,#0x152c
+5f010b6b
+01f6ff54
+b2ffff97 ; 154 zigzag number of values
+c1f5ffb4
+a1f50737
+2bfc41d3
+ca0000cb
+5f3900f1
+23f5ff54 ; 160 lo fail
+0a8440f8 ; post #8 encoding fields and STOPs
+cc050010 ; 162 adr x12,208
+8d0140f9
+5f010deb
+81f4ff54
+0a4440b8 ; 166 definition bytes
+4d110091 ; add x13,x10,4
+29f40737 ; 168 odd size fails
+29fd41d3 ; raw bytes
+3f010deb
+c3f3ff54 ; 171 lo fail
+39010dcb ; 172 x25 = stored value bytes
+ce0000cb
+ce110091
+df0109eb
+23f3ff54 ; 176 lo fail
+06000a8b ; 177 temporarily bound varints to definition section
+f7030baa ; 178 remaining logical rows
+180080d2 ; 179 non-null count
+; 180 hybrid definition levels (width 1)
+d70300b4 ; cbz x23,210
+97ffff97 ; 181 read header
+2afc41d3 ; x10 run length / bit-packed byte count
+4af2ffb4 ; 183 cbz fail
+01050037 ; 184 tbnz bit0 -> 224
+ff020aeb
+e3f1ff54 ; 186 lo fail
+1f0006eb
+a2f1ff54 ; 188 hs fail
+0e144038
+df050071
+48f1ff54 ; 191 hi fail
+f7020acb ; subtract run length
+4a019f9a ; csel x10,x10,xzr,eq
+18030a8b ; add to defined count
+f1ffff17 ; 195 -> 180
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 200 FileMetaData prefix and DataPageHeader tail
+1502192c3500180d 6475636b64625f73 6368656d61150200 1504250218000000
+1500150615060000
+; 210 logical rows consumed. Require exact byte and physical value counts.
+1f0006eb
+c1eeff54 ; 211 ne 73
+3f0f18eb ; 212 cmp x25,x24,lsl #3
+81eeff54
+e60315aa ; restore end of pages
+57ffff17 ; 215 -> 46
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+; 224 packed definitions. Ignore padded bits at the end of the last run.
+ce0000cb
+df010aeb
+e3ecff54 ; 226 lo fail
+0f000a8b ; 227 end of this run
+0e144038 ; 228 load packed byte
+100180d2 ; 229 eight bits
+d1014092 ; 230 x17 = x14 & 1
+1803118b
+cefd41d3
+f70600f1 ; subs x23,x23,1
+60010054 ; 234 eq 245
+100600f1
+41ffff54 ; 236 ne 230
+1f000feb
+c3feff54 ; 238 lo 228
+c5ffff17 ; 239 -> 180
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+1f2003d5
+e0030faa ; 245 advance past padding
+beffff17 ; 246 -> 180
+1f2003d5

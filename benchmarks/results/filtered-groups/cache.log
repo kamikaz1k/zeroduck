@@ -1,0 +1,28 @@
+7d0e37d2ee3b8d780240c14cf9ab2bb6cbc920ffa58a36472e72eedb01afbc5c  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+bcfcd696a897ab4e3f0789e3548fcaaeb117316f422c49392b78c83da94e5c0d  /bench/v29
+7d0e37d2ee3b8d780240c14cf9ab2bb6cbc920ffa58a36472e72eedb01afbc5c  /bench/filtered-cache
+hot-90-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/hot-0.parquet','filtered/hot-1.parquet','filtered/hot-2.parquet','filtered/hot-3.parquet','filtered/hot-4.parquet','filtered/hot-5.parquet','filtered/hot-6.parquet','filtered/hot-7.parquet']) WHERE gate<90 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+bab46c6157b04ba908528b739ba516149f70298b4f5d11aaa4501c2fd92a59e3  /tmp/ref
+0x6B65792D3030303030303030,3240378
+hot-10-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/hot-0.parquet','filtered/hot-1.parquet','filtered/hot-2.parquet','filtered/hot-3.parquet','filtered/hot-4.parquet','filtered/hot-5.parquet','filtered/hot-6.parquet','filtered/hot-7.parquet']) WHERE gate<10 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+92e074e55e7c0fb08ddece24d75b7739bfe329daae33b03eefc62dd12e798834  /tmp/ref
+0x6B65792D3030303030303030,360316
+spread-90-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/spread-0.parquet','filtered/spread-1.parquet','filtered/spread-2.parquet','filtered/spread-3.parquet','filtered/spread-4.parquet','filtered/spread-5.parquet','filtered/spread-6.parquet','filtered/spread-7.parquet']) WHERE gate<90 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+a8a9c4c0aee22247b546f0038888b05b1907f31a53a57b5252e85ff533795c2b  /tmp/ref
+0x6B65792D3030303030303030,36110
+spread-10-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/spread-0.parquet','filtered/spread-1.parquet','filtered/spread-2.parquet','filtered/spread-3.parquet','filtered/spread-4.parquet','filtered/spread-5.parquet','filtered/spread-6.parquet','filtered/spread-7.parquet']) WHERE gate<10 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+95694ffc99af4a7cd082cadd53296eb34d7f156db1db246dc8fa7fc1083fd7cc  /tmp/ref
+0x6B65792D3030303030303030,4046
+dict-90-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/dict-0.parquet','filtered/dict-1.parquet','filtered/dict-2.parquet','filtered/dict-3.parquet','filtered/dict-4.parquet','filtered/dict-5.parquet','filtered/dict-6.parquet','filtered/dict-7.parquet']) WHERE gate<90 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+a8a9c4c0aee22247b546f0038888b05b1907f31a53a57b5252e85ff533795c2b  /tmp/ref
+0x6B65792D3030303030303030,36110
+dict-10-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/dict-0.parquet','filtered/dict-1.parquet','filtered/dict-2.parquet','filtered/dict-3.parquet','filtered/dict-4.parquet','filtered/dict-5.parquet','filtered/dict-6.parquet','filtered/dict-7.parquet']) WHERE gate<10 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+95694ffc99af4a7cd082cadd53296eb34d7f156db1db246dc8fa7fc1083fd7cc  /tmp/ref
+0x6B65792D3030303030303030,4046
+many-90-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/many-0.parquet','filtered/many-1.parquet','filtered/many-2.parquet','filtered/many-3.parquet','filtered/many-4.parquet','filtered/many-5.parquet','filtered/many-6.parquet','filtered/many-7.parquet']) WHERE gate<90 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+a8a9c4c0aee22247b546f0038888b05b1907f31a53a57b5252e85ff533795c2b  /tmp/ref
+0x6B65792D3030303030303030,36110
+many-10-files +#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['filtered/many-0.parquet','filtered/many-1.parquet','filtered/many-2.parquet','filtered/many-3.parquet','filtered/many-4.parquet','filtered/many-5.parquet','filtered/many-6.parquet','filtered/many-7.parquet']) WHERE gate<10 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+95694ffc99af4a7cd082cadd53296eb34d7f156db1db246dc8fa7fc1083fd7cc  /tmp/ref
+0x6B65792D3030303030303030,4046

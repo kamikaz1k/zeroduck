@@ -1,0 +1,5 @@
+/sys/kernel/mm/transparent_hugepage/enabled unavailable
+/sys/kernel/mm/transparent_hugepage/defrag unavailable
+/sys/kernel/mm/transparent_hugepage/shmem_enabled unavailable
+HugePages_Total:       0
+Hugepagesize:       2048 kB

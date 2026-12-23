@@ -1,0 +1,8 @@
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /bench/table
+v2.0.1 (Cyanoptera) 8d78114e90
+Q13-8m-8 +#10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(*) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  /tmp/ref
+Q13-8m-8-two-passes +#10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(*) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+c57903bbd38eb3b7c08c403cff000d319635fe2b08fdc2fac587310a052d96dc  /tmp/ref

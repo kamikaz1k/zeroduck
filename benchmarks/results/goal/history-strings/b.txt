@@ -1,0 +1,1170 @@
+BEGIN 47
+28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e  /tmp/tmp.8JJcHf7YOr/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1186
+MobilePhoneModel,0,1,duck,8074
+MobilePhoneModel,1,0,duck,3616
+MobilePhoneModel,1,1,table,839
+MobilePhoneModel,2,0,table,836
+MobilePhoneModel,2,1,duck,3530
+MobilePhoneModel,3,0,duck,3912
+MobilePhoneModel,3,1,table,981
+MobilePhoneModel,4,0,table,814
+MobilePhoneModel,4,1,duck,3693
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,39208
+Title,0,1,duck,86608
+Title,1,0,duck,81461
+Title,1,1,table,39142
+Title,2,0,table,36859
+Title,2,1,duck,72174
+Title,3,0,duck,76520
+Title,3,1,table,36853
+Title,4,0,table,39045
+Title,4,1,duck,69577
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,10456
+URL,0,1,duck,56071
+URL,1,0,duck,49790
+URL,1,1,table,10645
+URL,2,0,table,10626
+URL,2,1,duck,50226
+URL,3,0,duck,51208
+URL,3,1,table,10396
+URL,4,0,table,10326
+URL,4,1,duck,43137
+END 47
+BEGIN 46
+7e7876df1180c2fbcbea3c636b233386bf34d3b61d0431749de8f9d2b67022e7  /tmp/tmp.bstICSm6Bc/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1061
+MobilePhoneModel,0,1,duck,3915
+MobilePhoneModel,1,0,duck,3889
+MobilePhoneModel,1,1,table,1069
+MobilePhoneModel,2,0,table,903
+MobilePhoneModel,2,1,duck,3682
+MobilePhoneModel,3,0,duck,4026
+MobilePhoneModel,3,1,table,861
+MobilePhoneModel,4,0,table,826
+MobilePhoneModel,4,1,duck,3811
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,45497
+Title,0,1,duck,81866
+Title,1,0,duck,79967
+Title,1,1,table,46985
+Title,2,0,table,46083
+Title,2,1,duck,104826
+Title,3,0,duck,376057
+Title,3,1,table,192665
+Title,4,0,table,88216
+Title,4,1,duck,126628
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,31699
+URL,0,1,duck,79139
+URL,1,0,duck,68007
+URL,1,1,table,31113
+URL,2,0,table,26233
+URL,2,1,duck,49168
+URL,3,0,duck,45499
+URL,3,1,table,22403
+URL,4,0,table,23325
+URL,4,1,duck,83605
+END 46
+BEGIN 45
+3a85b37e9980a22f06ab402badeafd8881b916726aa22beef6b1dc315c8dd35c  /tmp/tmp.pj8ahxfsaj/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1437
+MobilePhoneModel,0,1,duck,4960
+MobilePhoneModel,1,0,duck,4478
+MobilePhoneModel,1,1,table,1260
+MobilePhoneModel,2,0,table,1090
+MobilePhoneModel,2,1,duck,4449
+MobilePhoneModel,3,0,duck,4959
+MobilePhoneModel,3,1,table,1135
+MobilePhoneModel,4,0,table,1119
+MobilePhoneModel,4,1,duck,4871
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,49938
+Title,0,1,duck,144723
+Title,1,0,duck,101075
+Title,1,1,table,44490
+Title,2,0,table,42112
+Title,2,1,duck,84660
+Title,3,0,duck,81694
+Title,3,1,table,43077
+Title,4,0,table,39670
+Title,4,1,duck,92908
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,12298
+URL,0,1,duck,66845
+URL,1,0,duck,49529
+URL,1,1,table,10389
+URL,2,0,table,10358
+URL,2,1,duck,50509
+URL,3,0,duck,48250
+URL,3,1,table,10429
+URL,4,0,table,10332
+URL,4,1,duck,50391
+END 45
+BEGIN 44
+8021a3a2de4495ff20f6353e9f43529b0c9288f6dcb43385913911e813c2b77e  /tmp/tmp.WA0vIBnvZF/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1243
+MobilePhoneModel,0,1,duck,4210
+MobilePhoneModel,1,0,duck,4553
+MobilePhoneModel,1,1,table,1049
+MobilePhoneModel,2,0,table,967
+MobilePhoneModel,2,1,duck,4103
+MobilePhoneModel,3,0,duck,4138
+MobilePhoneModel,3,1,table,991
+MobilePhoneModel,4,0,table,897
+MobilePhoneModel,4,1,duck,3658
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,38332
+Title,0,1,duck,89174
+Title,1,0,duck,80212
+Title,1,1,table,36764
+Title,2,0,table,37232
+Title,2,1,duck,73257
+Title,3,0,duck,81206
+Title,3,1,table,37978
+Title,4,0,table,39285
+Title,4,1,duck,81648
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,13073
+URL,0,1,duck,63099
+URL,1,0,duck,60030
+URL,1,1,table,11123
+URL,2,0,table,10627
+URL,2,1,duck,47994
+URL,3,0,duck,43472
+URL,3,1,table,10455
+URL,4,0,table,10513
+URL,4,1,duck,49717
+END 44
+BEGIN 43
+6648aae587a13434d3431e6402e12c04b16173b947ab35f6ceabcac4f1a4e580  /tmp/tmp.xsbGIVSyuc/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1151
+MobilePhoneModel,0,1,duck,5073
+MobilePhoneModel,1,0,duck,3751
+MobilePhoneModel,1,1,table,878
+MobilePhoneModel,2,0,table,1017
+MobilePhoneModel,2,1,duck,3755
+MobilePhoneModel,3,0,duck,3299
+MobilePhoneModel,3,1,table,941
+MobilePhoneModel,4,0,table,896
+MobilePhoneModel,4,1,duck,4325
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,36309
+Title,0,1,duck,83932
+Title,1,0,duck,85643
+Title,1,1,table,39551
+Title,2,0,table,38608
+Title,2,1,duck,124617
+Title,3,0,duck,101944
+Title,3,1,table,37862
+Title,4,0,table,37087
+Title,4,1,duck,72294
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,10496
+URL,0,1,duck,52766
+URL,1,0,duck,46926
+URL,1,1,table,10237
+URL,2,0,table,10270
+URL,2,1,duck,48712
+URL,3,0,duck,49082
+URL,3,1,table,10466
+URL,4,0,table,10937
+URL,4,1,duck,47673
+END 43
+BEGIN 42
+a8e144622f39e4e98868dc302db2a717d16d55895c44d2b7072395c6eef88216  /tmp/tmp.l0BddqUMR9/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1228
+MobilePhoneModel,0,1,duck,4223
+MobilePhoneModel,1,0,duck,4187
+MobilePhoneModel,1,1,table,1066
+MobilePhoneModel,2,0,table,929
+MobilePhoneModel,2,1,duck,4247
+MobilePhoneModel,3,0,duck,3710
+MobilePhoneModel,3,1,table,892
+MobilePhoneModel,4,0,table,806
+MobilePhoneModel,4,1,duck,3433
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,36116
+Title,0,1,duck,87158
+Title,1,0,duck,76365
+Title,1,1,table,36211
+Title,2,0,table,41921
+Title,2,1,duck,103962
+Title,3,0,duck,93571
+Title,3,1,table,42154
+Title,4,0,table,41582
+Title,4,1,duck,99014
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,23487
+URL,0,1,duck,136477
+URL,1,0,duck,64283
+URL,1,1,table,11353
+URL,2,0,table,10959
+URL,2,1,duck,52139
+URL,3,0,duck,51952
+URL,3,1,table,10397
+URL,4,0,table,10271
+URL,4,1,duck,49131
+END 42
+BEGIN 41
+c1d6d164511f0ebef7303c37c80fe262f92ace1e89ae7f11da61a4a359cdd5bd  /tmp/tmp.kFcnBShWJJ/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1338
+MobilePhoneModel,0,1,duck,4421
+MobilePhoneModel,1,0,duck,3890
+MobilePhoneModel,1,1,table,866
+MobilePhoneModel,2,0,table,884
+MobilePhoneModel,2,1,duck,3987
+MobilePhoneModel,3,0,duck,3753
+MobilePhoneModel,3,1,table,905
+MobilePhoneModel,4,0,table,835
+MobilePhoneModel,4,1,duck,3629
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,36206
+Title,0,1,duck,91500
+Title,1,0,duck,80194
+Title,1,1,table,36223
+Title,2,0,table,36146
+Title,2,1,duck,94465
+Title,3,0,duck,93117
+Title,3,1,table,48296
+Title,4,0,table,42227
+Title,4,1,duck,75549
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,10685
+URL,0,1,duck,58031
+URL,1,0,duck,50100
+URL,1,1,table,10545
+URL,2,0,table,10768
+URL,2,1,duck,54498
+URL,3,0,duck,46498
+URL,3,1,table,11054
+URL,4,0,table,10171
+URL,4,1,duck,46116
+END 41
+BEGIN 40
+7796a5ed2ffd5d03a4af70b85c7b409aa51ef04af2aa4d7695255cc48bf664fb  /tmp/tmp.Fpx5nA5PCz/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1197
+MobilePhoneModel,0,1,duck,4980
+MobilePhoneModel,1,0,duck,4265
+MobilePhoneModel,1,1,table,1126
+MobilePhoneModel,2,0,table,990
+MobilePhoneModel,2,1,duck,3789
+MobilePhoneModel,3,0,duck,3772
+MobilePhoneModel,3,1,table,1064
+MobilePhoneModel,4,0,table,1083
+MobilePhoneModel,4,1,duck,4360
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,45289
+Title,0,1,duck,94943
+Title,1,0,duck,88804
+Title,1,1,table,36744
+Title,2,0,table,37137
+Title,2,1,duck,77730
+Title,3,0,duck,75708
+Title,3,1,table,36964
+Title,4,0,table,36498
+Title,4,1,duck,87457
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,10631
+URL,0,1,duck,52678
+URL,1,0,duck,45111
+URL,1,1,table,10395
+URL,2,0,table,10126
+URL,2,1,duck,45799
+URL,3,0,duck,44974
+URL,3,1,table,10297
+URL,4,0,table,10087
+URL,4,1,duck,47804
+END 40
+BEGIN 39
+84042ecdfa099ac92fc774795eedcbd9504b596ae8bd56c344efadd7b6b6f81b  /tmp/tmp.1muZtM8oVd/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1538
+MobilePhoneModel,0,1,duck,6146
+MobilePhoneModel,1,0,duck,4179
+MobilePhoneModel,1,1,table,983
+MobilePhoneModel,2,0,table,1016
+MobilePhoneModel,2,1,duck,4884
+MobilePhoneModel,3,0,duck,4339
+MobilePhoneModel,3,1,table,1007
+MobilePhoneModel,4,0,table,930
+MobilePhoneModel,4,1,duck,4055
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,37151
+Title,0,1,duck,120806
+Title,1,0,duck,102699
+Title,1,1,table,42488
+Title,2,0,table,39646
+Title,2,1,duck,83056
+Title,3,0,duck,75234
+Title,3,1,table,37267
+Title,4,0,table,38277
+Title,4,1,duck,97146
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,28532
+URL,0,1,duck,77853
+URL,1,0,duck,68409
+URL,1,1,table,24604
+URL,2,0,table,18195
+URL,2,1,duck,65276
+URL,3,0,duck,64562
+URL,3,1,table,12776
+URL,4,0,table,14049
+URL,4,1,duck,70199
+END 39
+BEGIN 38
+3f175530d1dff5ae6103c11ee68261ce7f1947a540d429241a54289b9fe8a77a  /tmp/tmp.xAWd3jQIL9/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1230
+MobilePhoneModel,0,1,duck,6210
+MobilePhoneModel,1,0,duck,5574
+MobilePhoneModel,1,1,table,1029
+MobilePhoneModel,2,0,table,959
+MobilePhoneModel,2,1,duck,4603
+MobilePhoneModel,3,0,duck,4758
+MobilePhoneModel,3,1,table,1271
+MobilePhoneModel,4,0,table,1103
+MobilePhoneModel,4,1,duck,4199
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,56259
+Title,0,1,duck,122457
+Title,1,0,duck,136061
+Title,1,1,table,58539
+Title,2,0,table,70201
+Title,2,1,duck,111974
+Title,3,0,duck,102343
+Title,3,1,table,52211
+Title,4,0,table,58468
+Title,4,1,duck,83487
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,28272
+URL,0,1,duck,61187
+URL,1,0,duck,49249
+URL,1,1,table,29068
+URL,2,0,table,28255
+URL,2,1,duck,46118
+URL,3,0,duck,45258
+URL,3,1,table,36759
+URL,4,0,table,27698
+URL,4,1,duck,51407
+END 38
+BEGIN 37
+2def7edf0eecbb94ca6445933c8a35b7ec2ed35cc3d456db148cb8bfcc532a14  /tmp/tmp.y2dkxgsfGE/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1332
+MobilePhoneModel,0,1,duck,4776
+MobilePhoneModel,1,0,duck,3615
+MobilePhoneModel,1,1,table,1281
+MobilePhoneModel,2,0,table,1077
+MobilePhoneModel,2,1,duck,4415
+MobilePhoneModel,3,0,duck,3697
+MobilePhoneModel,3,1,table,1103
+MobilePhoneModel,4,0,table,1068
+MobilePhoneModel,4,1,duck,4368
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,68616
+Title,0,1,duck,83549
+Title,1,0,duck,82374
+Title,1,1,table,68213
+Title,2,0,table,470348
+Title,2,1,duck,97431
+Title,3,0,duck,86371
+Title,3,1,table,68764
+Title,4,0,table,66888
+Title,4,1,duck,90596
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,113738
+URL,0,1,duck,129716
+URL,1,0,duck,90598
+URL,1,1,table,42152
+URL,2,0,table,37253
+URL,2,1,duck,54565
+URL,3,0,duck,50468
+URL,3,1,table,31316
+URL,4,0,table,30211
+URL,4,1,duck,67464
+END 37
+BEGIN 36
+19475811c18612f90d6f98e135d5bd32b098b06b44873e0ee84d53a6d7dc6ceb  /tmp/tmp.0xJoWgTqoJ/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,2351
+MobilePhoneModel,0,1,duck,4980
+MobilePhoneModel,1,0,duck,6957
+MobilePhoneModel,1,1,table,6213
+MobilePhoneModel,2,0,table,1313
+MobilePhoneModel,2,1,duck,6347
+MobilePhoneModel,3,0,duck,6573
+MobilePhoneModel,3,1,table,1244
+MobilePhoneModel,4,0,table,1008
+MobilePhoneModel,4,1,duck,4970
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,65541
+Title,0,1,duck,100299
+Title,1,0,duck,86682
+Title,1,1,table,68700
+Title,2,0,table,67471
+Title,2,1,duck,141031
+Title,3,0,duck,130130
+Title,3,1,table,64286
+Title,4,0,table,63254
+Title,4,1,duck,79776
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,32103
+URL,0,1,duck,57504
+URL,1,0,duck,52874
+URL,1,1,table,27664
+URL,2,0,table,30275
+URL,2,1,duck,48363
+URL,3,0,duck,54753
+URL,3,1,table,31375
+URL,4,0,table,28903
+URL,4,1,duck,45863
+END 36
+BEGIN 35
+51e2ba0e50c429f759163c200540a7510b27cffd5e9b7e6eea9fe91cb0c82ddc  /tmp/tmp.WlOwfciz87/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,1193
+MobilePhoneModel,0,1,duck,4745
+MobilePhoneModel,1,0,duck,4850
+MobilePhoneModel,1,1,table,1186
+MobilePhoneModel,2,0,table,1117
+MobilePhoneModel,2,1,duck,5135
+MobilePhoneModel,3,0,duck,4517
+MobilePhoneModel,3,1,table,1034
+MobilePhoneModel,4,0,table,1159
+MobilePhoneModel,4,1,duck,4851
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,63015
+Title,0,1,duck,109782
+Title,1,0,duck,91573
+Title,1,1,table,71292
+Title,2,0,table,67447
+Title,2,1,duck,84419
+Title,3,0,duck,71594
+Title,3,1,table,71438
+Title,4,0,table,95170
+Title,4,1,duck,85335
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,29313
+URL,0,1,duck,58265
+URL,1,0,duck,62598
+URL,1,1,table,29700
+URL,2,0,table,28806
+URL,2,1,duck,47678
+URL,3,0,duck,46809
+URL,3,1,table,32857
+URL,4,0,table,31119
+URL,4,1,duck,49468
+END 35
+BEGIN 34
+86069c4c083fe3c2690df78bb926b031047cecd81588c6138c0a7004e040b04b  /tmp/tmp.CNICRe3tSm/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3875
+MobilePhoneModel,0,1,duck,5704
+MobilePhoneModel,1,0,duck,4276
+MobilePhoneModel,1,1,table,3073
+MobilePhoneModel,2,0,table,3084
+MobilePhoneModel,2,1,duck,4668
+MobilePhoneModel,3,0,duck,4183
+MobilePhoneModel,3,1,table,3277
+MobilePhoneModel,4,0,table,2925
+MobilePhoneModel,4,1,duck,4959
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,81287
+Title,0,1,duck,93253
+Title,1,0,duck,104058
+Title,1,1,table,76522
+Title,2,0,table,75588
+Title,2,1,duck,109370
+Title,3,0,duck,80796
+Title,3,1,table,76159
+Title,4,0,table,74475
+Title,4,1,duck,97982
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,59468
+URL,0,1,duck,61617
+URL,1,0,duck,54393
+URL,1,1,table,35769
+URL,2,0,table,36987
+URL,2,1,duck,47673
+URL,3,0,duck,53045
+URL,3,1,table,51177
+URL,4,0,table,43222
+URL,4,1,duck,63958
+END 34
+BEGIN 33
+b2aa70682b058cd9f028693e148a7658c23c69cf7c3fc1fe8eba90f7d68f807f  /tmp/tmp.JmFoWFfyO4/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,4243
+MobilePhoneModel,0,1,duck,5274
+MobilePhoneModel,1,0,duck,5107
+MobilePhoneModel,1,1,table,3399
+MobilePhoneModel,2,0,table,3404
+MobilePhoneModel,2,1,duck,5068
+MobilePhoneModel,3,0,duck,4897
+MobilePhoneModel,3,1,table,3941
+MobilePhoneModel,4,0,table,3419
+MobilePhoneModel,4,1,duck,5341
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,100301
+Title,0,1,duck,94173
+Title,1,0,duck,90981
+Title,1,1,table,87703
+Title,2,0,table,86530
+Title,2,1,duck,83937
+Title,3,0,duck,74397
+Title,3,1,table,87204
+Title,4,0,table,86464
+Title,4,1,duck,75402
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,54479
+URL,0,1,duck,61786
+URL,1,0,duck,48888
+URL,1,1,table,52649
+URL,2,0,table,52125
+URL,2,1,duck,54952
+URL,3,0,duck,51650
+URL,3,1,table,47170
+URL,4,0,table,54009
+URL,4,1,duck,45721
+END 33
+BEGIN 32
+556195754aa468d86f7aa6f7e0da5305b120bf00b0eb280c685219f8a1261228  /tmp/tmp.wEuP7vBR0c/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3288
+MobilePhoneModel,0,1,duck,4151
+MobilePhoneModel,1,0,duck,4091
+MobilePhoneModel,1,1,table,3971
+MobilePhoneModel,2,0,table,3573
+MobilePhoneModel,2,1,duck,4387
+MobilePhoneModel,3,0,duck,4420
+MobilePhoneModel,3,1,table,3604
+MobilePhoneModel,4,0,table,2997
+MobilePhoneModel,4,1,duck,4354
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,101500
+Title,0,1,duck,87521
+Title,1,0,duck,87871
+Title,1,1,table,86691
+Title,2,0,table,98534
+Title,2,1,duck,79526
+Title,3,0,duck,80479
+Title,3,1,table,91226
+Title,4,0,table,86787
+Title,4,1,duck,77041
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,58828
+URL,0,1,duck,52394
+URL,1,0,duck,46976
+URL,1,1,table,48534
+URL,2,0,table,54419
+URL,2,1,duck,50473
+URL,3,0,duck,45610
+URL,3,1,table,46917
+URL,4,0,table,46027
+URL,4,1,duck,48042
+END 32
+BEGIN 31
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /tmp/tmp.FcLclvcAdM/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,5277
+MobilePhoneModel,0,1,duck,10038
+MobilePhoneModel,1,0,duck,7063
+MobilePhoneModel,1,1,table,4842
+MobilePhoneModel,2,0,table,4787
+MobilePhoneModel,2,1,duck,7099
+MobilePhoneModel,3,0,duck,6456
+MobilePhoneModel,3,1,table,5160
+MobilePhoneModel,4,0,table,3904
+MobilePhoneModel,4,1,duck,4787
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,119794
+Title,0,1,duck,85312
+Title,1,0,duck,80811
+Title,1,1,table,118479
+Title,2,0,table,118669
+Title,2,1,duck,97775
+Title,3,0,duck,79998
+Title,3,1,table,119779
+Title,4,0,table,119490
+Title,4,1,duck,139829
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,61883
+URL,0,1,duck,55340
+URL,1,0,duck,47864
+URL,1,1,table,57610
+URL,2,0,table,57638
+URL,2,1,duck,46621
+URL,3,0,duck,46274
+URL,3,1,table,60458
+URL,4,0,table,62444
+URL,4,1,duck,46977
+END 31
+BEGIN 30
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /tmp/tmp.Yc0sjha7uW/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3634
+MobilePhoneModel,0,1,duck,4356
+MobilePhoneModel,1,0,duck,3961
+MobilePhoneModel,1,1,table,3355
+MobilePhoneModel,2,0,table,3054
+MobilePhoneModel,2,1,duck,4455
+MobilePhoneModel,3,0,duck,4231
+MobilePhoneModel,3,1,table,2680
+MobilePhoneModel,4,0,table,2771
+MobilePhoneModel,4,1,duck,4145
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,119974
+Title,0,1,duck,82078
+Title,1,0,duck,75905
+Title,1,1,table,122573
+Title,2,0,table,129660
+Title,2,1,duck,86492
+Title,3,0,duck,83005
+Title,3,1,table,134945
+Title,4,0,table,127030
+Title,4,1,duck,80298
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,54607
+URL,0,1,duck,57837
+URL,1,0,duck,52120
+URL,1,1,table,54531
+URL,2,0,table,61201
+URL,2,1,duck,47130
+URL,3,0,duck,47265
+URL,3,1,table,60571
+URL,4,0,table,62213
+URL,4,1,duck,47347
+END 30
+BEGIN 29
+bcfcd696a897ab4e3f0789e3548fcaaeb117316f422c49392b78c83da94e5c0d  /tmp/tmp.TvzlX2xYaN/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3205
+MobilePhoneModel,0,1,duck,5303
+MobilePhoneModel,1,0,duck,4872
+MobilePhoneModel,1,1,table,3903
+MobilePhoneModel,2,0,table,3565
+MobilePhoneModel,2,1,duck,4652
+MobilePhoneModel,3,0,duck,3788
+MobilePhoneModel,3,1,table,2822
+MobilePhoneModel,4,0,table,2699
+MobilePhoneModel,4,1,duck,4794
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,126033
+Title,0,1,duck,83220
+Title,1,0,duck,84239
+Title,1,1,table,131537
+Title,2,0,table,122024
+Title,2,1,duck,76869
+Title,3,0,duck,88192
+Title,3,1,table,129282
+Title,4,0,table,119352
+Title,4,1,duck,119089
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,61605
+URL,0,1,duck,57144
+URL,1,0,duck,46676
+URL,1,1,table,56712
+URL,2,0,table,61560
+URL,2,1,duck,48157
+URL,3,0,duck,48500
+URL,3,1,table,78441
+URL,4,0,table,55499
+URL,4,1,duck,47849
+END 29
+BEGIN 28
+ae8654cfe24ea7c50159b62ab4d3f7ad9616b18c887aab9b9af3434e518dda07  /tmp/tmp.exJxNuXySZ/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3088
+MobilePhoneModel,0,1,duck,4968
+MobilePhoneModel,1,0,duck,4243
+MobilePhoneModel,1,1,table,2954
+MobilePhoneModel,2,0,table,2914
+MobilePhoneModel,2,1,duck,4633
+MobilePhoneModel,3,0,duck,4956
+MobilePhoneModel,3,1,table,4695
+MobilePhoneModel,4,0,table,3861
+MobilePhoneModel,4,1,duck,4769
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,144041
+Title,0,1,duck,109406
+Title,1,0,duck,98987
+Title,1,1,table,156271
+Title,2,0,table,128001
+Title,2,1,duck,128164
+Title,3,0,duck,121812
+Title,3,1,table,156514
+Title,4,0,table,156487
+Title,4,1,duck,118151
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,66985
+URL,0,1,duck,64324
+URL,1,0,duck,66505
+URL,1,1,table,60988
+URL,2,0,table,57262
+URL,2,1,duck,52740
+URL,3,0,duck,49575
+URL,3,1,table,63953
+URL,4,0,table,56012
+URL,4,1,duck,52397
+END 28
+BEGIN 27
+06a3adbdf5c3f5e4180bb9306c52c060a0314ffe1a56834cff7922d5f2f722cc  /tmp/tmp.cL47r631dU/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3440
+MobilePhoneModel,0,1,duck,4409
+MobilePhoneModel,1,0,duck,4689
+MobilePhoneModel,1,1,table,2938
+MobilePhoneModel,2,0,table,3109
+MobilePhoneModel,2,1,duck,4774
+MobilePhoneModel,3,0,duck,4393
+MobilePhoneModel,3,1,table,3095
+MobilePhoneModel,4,0,table,3422
+MobilePhoneModel,4,1,duck,4167
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,124604
+Title,0,1,duck,88988
+Title,1,0,duck,76352
+Title,1,1,table,119514
+Title,2,0,table,142509
+Title,2,1,duck,89090
+Title,3,0,duck,117281
+Title,3,1,table,172014
+Title,4,0,table,126912
+Title,4,1,duck,78977
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,60473
+URL,0,1,duck,62056
+URL,1,0,duck,48927
+URL,1,1,table,56589
+URL,2,0,table,64236
+URL,2,1,duck,51503
+URL,3,0,duck,45287
+URL,3,1,table,68824
+URL,4,0,table,108235
+URL,4,1,duck,76724
+END 27
+BEGIN 26
+a8669ee5b10e1e7cde9f007efb6cfeff88ef378743a923fa103f4438bf04451b  /tmp/tmp.KZHfou2fzi/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3284
+MobilePhoneModel,0,1,duck,4430
+MobilePhoneModel,1,0,duck,4350
+MobilePhoneModel,1,1,table,2795
+MobilePhoneModel,2,0,table,3056
+MobilePhoneModel,2,1,duck,4283
+MobilePhoneModel,3,0,duck,4023
+MobilePhoneModel,3,1,table,2984
+MobilePhoneModel,4,0,table,2739
+MobilePhoneModel,4,1,duck,4025
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,133511
+Title,0,1,duck,90722
+Title,1,0,duck,81340
+Title,1,1,table,125228
+Title,2,0,table,123919
+Title,2,1,duck,74759
+Title,3,0,duck,90350
+Title,3,1,table,119216
+Title,4,0,table,119031
+Title,4,1,duck,80768
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,61718
+URL,0,1,duck,59679
+URL,1,0,duck,52995
+URL,1,1,table,55767
+URL,2,0,table,78456
+URL,2,1,duck,49069
+URL,3,0,duck,48607
+URL,3,1,table,58528
+URL,4,0,table,60385
+URL,4,1,duck,45608
+END 26
+BEGIN 25
+a3c673e34d4a410558a88cf4ccb6d67901fee192fd834ff369664682c589de2c  /tmp/tmp.sgCMasnevd/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,39620
+MobilePhoneModel,0,1,duck,42373
+MobilePhoneModel,1,0,duck,37462
+MobilePhoneModel,1,1,table,39727
+MobilePhoneModel,2,0,table,4517
+MobilePhoneModel,2,1,duck,6832
+MobilePhoneModel,3,0,duck,5467
+MobilePhoneModel,3,1,table,13159
+MobilePhoneModel,4,0,table,40627
+MobilePhoneModel,4,1,duck,4966
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,130901
+Title,0,1,duck,84262
+Title,1,0,duck,78582
+Title,1,1,table,120198
+Title,2,0,table,133741
+Title,2,1,duck,75396
+Title,3,0,duck,79070
+Title,3,1,table,124122
+Title,4,0,table,120335
+Title,4,1,duck,79684
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,65372
+URL,0,1,duck,72137
+URL,1,0,duck,58862
+URL,1,1,table,77924
+URL,2,0,table,75896
+URL,2,1,duck,54153
+URL,3,0,duck,50675
+URL,3,1,table,55701
+URL,4,0,table,62078
+URL,4,1,duck,45344
+END 25
+BEGIN 24
+acd54554a5bca632f76875afdadcc8e4c8235ac8e5fb2ac05bf561b168cd64df  /tmp/tmp.pZMpf3gDLA/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,4491
+MobilePhoneModel,0,1,duck,7371
+MobilePhoneModel,1,0,duck,7470
+MobilePhoneModel,1,1,table,3489
+MobilePhoneModel,2,0,table,3648
+MobilePhoneModel,2,1,duck,4781
+MobilePhoneModel,3,0,duck,6316
+MobilePhoneModel,3,1,table,3862
+MobilePhoneModel,4,0,table,4032
+MobilePhoneModel,4,1,duck,5062
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,132461
+Title,0,1,duck,96293
+Title,1,0,duck,88918
+Title,1,1,table,124270
+Title,2,0,table,118698
+Title,2,1,duck,82664
+Title,3,0,duck,79216
+Title,3,1,table,123556
+Title,4,0,table,119765
+Title,4,1,duck,74710
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,90835
+URL,0,1,duck,94061
+URL,1,0,duck,110477
+URL,1,1,table,64969
+URL,2,0,table,56540
+URL,2,1,duck,49597
+URL,3,0,duck,47928
+URL,3,1,table,75761
+URL,4,0,table,68844
+URL,4,1,duck,76376
+END 24
+BEGIN 23
+8114fc878c0ffe72fdfdba21b0500f33a5206f331d1d4fb1b68211c1cafb47fd  /tmp/tmp.jsW1oSVCNu/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3798
+MobilePhoneModel,0,1,duck,6404
+MobilePhoneModel,1,0,duck,5123
+MobilePhoneModel,1,1,table,3948
+MobilePhoneModel,2,0,table,3494
+MobilePhoneModel,2,1,duck,5193
+MobilePhoneModel,3,0,duck,4921
+MobilePhoneModel,3,1,table,3944
+MobilePhoneModel,4,0,table,3381
+MobilePhoneModel,4,1,duck,6192
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,130077
+Title,0,1,duck,105390
+Title,1,0,duck,91197
+Title,1,1,table,123764
+Title,2,0,table,122796
+Title,2,1,duck,91109
+Title,3,0,duck,100425
+Title,3,1,table,175512
+Title,4,0,table,149734
+Title,4,1,duck,148078
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,59642
+URL,0,1,duck,62045
+URL,1,0,duck,49424
+URL,1,1,table,56423
+URL,2,0,table,59218
+URL,2,1,duck,56163
+URL,3,0,duck,49671
+URL,3,1,table,82647
+URL,4,0,table,98906
+URL,4,1,duck,108083
+END 23
+BEGIN 22
+640953957484105eba31a57e818aa680a6db4304fef8e31cd9b46dff102cf8b8  /tmp/tmp.tHuiWF2tIE/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3873
+MobilePhoneModel,0,1,duck,5582
+MobilePhoneModel,1,0,duck,4569
+MobilePhoneModel,1,1,table,2805
+MobilePhoneModel,2,0,table,2696
+MobilePhoneModel,2,1,duck,4318
+MobilePhoneModel,3,0,duck,4075
+MobilePhoneModel,3,1,table,2696
+MobilePhoneModel,4,0,table,2766
+MobilePhoneModel,4,1,duck,3925
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,127785
+Title,0,1,duck,86896
+Title,1,0,duck,76728
+Title,1,1,table,119207
+Title,2,0,table,118411
+Title,2,1,duck,80510
+Title,3,0,duck,79934
+Title,3,1,table,121284
+Title,4,0,table,132371
+Title,4,1,duck,77760
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,56382
+URL,0,1,duck,55443
+URL,1,0,duck,54900
+URL,1,1,table,70712
+URL,2,0,table,66579
+URL,2,1,duck,49995
+URL,3,0,duck,48603
+URL,3,1,table,54750
+URL,4,0,table,58043
+URL,4,1,duck,48698
+END 22
+BEGIN 21
+b17ee4f6408f459909935a7a60a7ea3457458f43ca7359c6bb11c372d55484f2  /tmp/tmp.0yRz6UtTSX/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3990
+MobilePhoneModel,0,1,duck,6727
+MobilePhoneModel,1,0,duck,4461
+MobilePhoneModel,1,1,table,3647
+MobilePhoneModel,2,0,table,3559
+MobilePhoneModel,2,1,duck,4038
+MobilePhoneModel,3,0,duck,5595
+MobilePhoneModel,3,1,table,4906
+MobilePhoneModel,4,0,table,3973
+MobilePhoneModel,4,1,duck,7467
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,139102
+Title,0,1,duck,89957
+Title,1,0,duck,88064
+Title,1,1,table,123092
+Title,2,0,table,133519
+Title,2,1,duck,75775
+Title,3,0,duck,73086
+Title,3,1,table,128583
+Title,4,0,table,130502
+Title,4,1,duck,80224
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,57603
+URL,0,1,duck,57960
+URL,1,0,duck,50614
+URL,1,1,table,59223
+URL,2,0,table,74403
+URL,2,1,duck,52278
+URL,3,0,duck,70631
+URL,3,1,table,56452
+URL,4,0,table,65041
+URL,4,1,duck,62354
+END 21
+BEGIN 20
+ccd5daead431122c340592969116c1e3327a63b1715008615aac92e49381309f  /tmp/tmp.HSMW0RSMBk/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3088
+MobilePhoneModel,0,1,duck,4784
+MobilePhoneModel,1,0,duck,3842
+MobilePhoneModel,1,1,table,2867
+MobilePhoneModel,2,0,table,3092
+MobilePhoneModel,2,1,duck,4160
+MobilePhoneModel,3,0,duck,4288
+MobilePhoneModel,3,1,table,2885
+MobilePhoneModel,4,0,table,2758
+MobilePhoneModel,4,1,duck,3998
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,121266
+Title,0,1,duck,87402
+Title,1,0,duck,103335
+Title,1,1,table,137084
+Title,2,0,table,165805
+Title,2,1,duck,159291
+Title,3,0,duck,119153
+Title,3,1,table,141384
+Title,4,0,table,158754
+Title,4,1,duck,83947
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,60222
+URL,0,1,duck,60926
+URL,1,0,duck,51344
+URL,1,1,table,60798
+URL,2,0,table,57044
+URL,2,1,duck,56838
+URL,3,0,duck,46007
+URL,3,1,table,65309
+URL,4,0,table,54256
+URL,4,1,duck,59061
+END 20
+BEGIN 19
+1509ad9dd6e93f7ba03d6a07764838e28336a5179b845129e2cbd7347fcbe3b9  /tmp/tmp.m08ZIKO2o1/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3193
+MobilePhoneModel,0,1,duck,5398
+MobilePhoneModel,1,0,duck,4293
+MobilePhoneModel,1,1,table,3076
+MobilePhoneModel,2,0,table,2952
+MobilePhoneModel,2,1,duck,4675
+MobilePhoneModel,3,0,duck,4521
+MobilePhoneModel,3,1,table,3457
+MobilePhoneModel,4,0,table,3325
+MobilePhoneModel,4,1,duck,4789
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,118744
+Title,0,1,duck,94389
+Title,1,0,duck,82212
+Title,1,1,table,132035
+Title,2,0,table,119568
+Title,2,1,duck,78037
+Title,3,0,duck,76812
+Title,3,1,table,119519
+Title,4,0,table,135433
+Title,4,1,duck,77468
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,64784
+URL,0,1,duck,55982
+URL,1,0,duck,52892
+URL,1,1,table,53935
+URL,2,0,table,58941
+URL,2,1,duck,52722
+URL,3,0,duck,52203
+URL,3,1,table,54844
+URL,4,0,table,77867
+URL,4,1,duck,76497
+END 19
+BEGIN 18
+e2368f5eb4a01910861f020b87433b6c37dd87ab1f15100ecafca12dd81bc317  /tmp/tmp.osfgCHYDMD/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+CLOCK_MONOTONIC 925ead931c4c2dab5dec8f7093ce171223e6786fb0d9a1eceba0ecd06d3b9bf0
+case,round,position,engine,us
+MobilePhoneModel ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160  -
+MobilePhoneModel,0,0,table,3276
+MobilePhoneModel,0,1,duck,5718
+MobilePhoneModel,1,0,duck,4541
+MobilePhoneModel,1,1,table,3160
+MobilePhoneModel,2,0,table,2949
+MobilePhoneModel,2,1,duck,4114
+MobilePhoneModel,3,0,duck,7382
+MobilePhoneModel,3,1,table,2874
+MobilePhoneModel,4,0,table,3099
+MobilePhoneModel,4,1,duck,4516
+Title 7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479  -
+Title,0,0,table,138027
+Title,0,1,duck,105038
+Title,1,0,duck,99640
+Title,1,1,table,177453
+Title,2,0,table,145846
+Title,2,1,duck,102480
+Title,3,0,duck,85892
+Title,3,1,table,123364
+Title,4,0,table,123690
+Title,4,1,duck,82525
+URL 502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b  -
+URL,0,0,table,58686
+URL,0,1,duck,56372
+URL,1,0,duck,52105
+URL,1,1,table,56920
+URL,2,0,table,61007
+URL,2,1,duck,48405
+URL,3,0,duck,53002
+URL,3,1,table,65315
+URL,4,0,table,70278
+URL,4,1,duck,54343
+END 18

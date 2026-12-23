@@ -1,0 +1,18 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+e55988ecd82ada07c474b1e2d59361a46e0e6955ef614167db9d0af84f686f53  /tmp/tmp.eLcjieEwaZ/channel-busy
+0419e7aab4b7c42629224bd56f8987652cf4dda526a53584adfe705f03259fdd  /tmp/tmp.eLcjieEwaZ/channel-cancel
+49dda4cfaf4599f8a98c58d0c11a3f3be48a67956c6b3aac090a38ba1c1844e5  /tmp/tmp.eLcjieEwaZ/channel-next
+large-1-group 518a57cc94cecb5b14843b0a1f59db08decb03cb27edfe5d0f8c277c907c522e  -
+large-1-exact 9385c7b8f2630265415bc0687939a280c60d5a4a1274850df53a072821fd1513  -
+large-4-group b821a8ebc42f71a0a28b18e8290d18cf5f16b05f3de27ac68297fe2be0e1ed09  -
+large-4-exact 7c3bf8fb76a1a94894f23ac801fbf6234879b845bf65c71afdce97a68119b6be  -
+large-8-group 8bf9dad6639058c7194e7f53cbe1ea0acdf67ef93479106b6149f4ae39a3959c  -
+large-8-exact 82863d5ca29315c3307129804851caf5b1f4763a9ffd3f2835f683d66b2192e6  -
+large-27-group 44a69d260c83e6893ba4111217901d54210ae0a8d0fa6521c702db719d843923  -
+large-27-exact 66a2a9310af777dad1b0331a11e6eb7f9f105871d6d16782bc9ceaeeceeeb86b  -
+channel-next + eight mixed responses before capacity failure matched
+channel-next ^ eight mixed responses before capacity failure matched
+channel-busy + eight mixed responses before capacity failure matched
+channel-busy ^ eight mixed responses before capacity failure matched
+channel-cancel + eight mixed responses before capacity failure matched
+channel-cancel ^ eight mixed responses before capacity failure matched

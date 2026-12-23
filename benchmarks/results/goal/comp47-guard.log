@@ -1,0 +1,63 @@
+report-Q15-8 2ef06517ec9a8cb9fcdc66d3dab8bf3aae6f924cd5416856cc539fbb41bad785  -
+report-Q15-8 + composite-fast 2 matches, late truncation rejected
+report-Q15-8 + composite-offsets 2 matches, late truncation rejected
+report-Q15-8 + composite-look 2 matches, late truncation rejected
+report-Q15-8 ^ composite-fast 2 matches, late truncation rejected
+report-Q15-8 ^ composite-offsets 2 matches, late truncation rejected
+report-Q15-8 ^ composite-look 2 matches, late truncation rejected
+composite-wide 2f05841c43f1fa006b8333fb629c45c0a5670cefed8ef3152ae172d6874209f9  -
+composite-wide + composite-fast 2 matches, late truncation rejected
+composite-wide + composite-offsets 2 matches, late truncation rejected
+composite-wide + composite-look 2 matches, late truncation rejected
+composite-wide ^ composite-fast 2 matches, late truncation rejected
+composite-wide ^ composite-offsets 2 matches, late truncation rejected
+composite-wide ^ composite-look 2 matches, late truncation rejected
+composite-one 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+composite-one + composite-fast 2 matches, late truncation rejected
+composite-one + composite-offsets 2 matches, late truncation rejected
+composite-one + composite-look 2 matches, late truncation rejected
+composite-one ^ composite-fast 2 matches, late truncation rejected
+composite-one ^ composite-offsets 2 matches, late truncation rejected
+composite-one ^ composite-look 2 matches, late truncation rejected
+composite-sparse 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+composite-sparse + composite-fast 2 matches, late truncation rejected
+composite-sparse + composite-offsets 2 matches, late truncation rejected
+composite-sparse + composite-look 2 matches, late truncation rejected
+composite-sparse ^ composite-fast 2 matches, late truncation rejected
+composite-sparse ^ composite-offsets 2 matches, late truncation rejected
+composite-sparse ^ composite-look 2 matches, late truncation rejected
+composite-hot c8a4570a5faa8ae35089217304bccacacb1205f351ee2435293f65e1ac2ae62a  -
+composite-hot + composite-fast 2 matches, late truncation rejected
+composite-hot + composite-offsets 2 matches, late truncation rejected
+composite-hot + composite-look 2 matches, late truncation rejected
+composite-hot ^ composite-fast 2 matches, late truncation rejected
+composite-hot ^ composite-offsets 2 matches, late truncation rejected
+composite-hot ^ composite-look 2 matches, late truncation rejected
+mix-dense c9730aeaa21420d9c6ac85f708f0bb291a0f9046d9941dd36894b3f373bb80d2  -
+mix-dense + composite-fast 2 matches, late truncation rejected
+mix-dense + composite-offsets 2 matches, late truncation rejected
+mix-dense + composite-look 2 matches, late truncation rejected
+mix-dense ^ composite-fast 2 matches, late truncation rejected
+mix-dense ^ composite-offsets 2 matches, late truncation rejected
+mix-dense ^ composite-look 2 matches, late truncation rejected
+mix-high c9730aeaa21420d9c6ac85f708f0bb291a0f9046d9941dd36894b3f373bb80d2  -
+mix-high + composite-fast 2 matches, late truncation rejected
+mix-high + composite-offsets 2 matches, late truncation rejected
+mix-high + composite-look 2 matches, late truncation rejected
+mix-high ^ composite-fast 2 matches, late truncation rejected
+mix-high ^ composite-offsets 2 matches, late truncation rejected
+mix-high ^ composite-look 2 matches, late truncation rejected
+mix-many c9730aeaa21420d9c6ac85f708f0bb291a0f9046d9941dd36894b3f373bb80d2  -
+mix-many + composite-fast 2 matches, late truncation rejected
+mix-many + composite-offsets 2 matches, late truncation rejected
+mix-many + composite-look 2 matches, late truncation rejected
+mix-many ^ composite-fast 2 matches, late truncation rejected
+mix-many ^ composite-offsets 2 matches, late truncation rejected
+mix-many ^ composite-look 2 matches, late truncation rejected
+report-Q14-8 dc711d71f38ae797cfae8b39e95d4655cb92d29bf01de40db9064374a5167e29  -
+report-Q14-8 + composite-fast 2 matches, late truncation rejected
+report-Q14-8 + composite-offsets 2 matches, late truncation rejected
+report-Q14-8 + composite-look 2 matches, late truncation rejected
+report-Q14-8 ^ composite-fast 2 matches, late truncation rejected
+report-Q14-8 ^ composite-offsets 2 matches, late truncation rejected
+report-Q14-8 ^ composite-look 2 matches, late truncation rejected

@@ -1,0 +1,24 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+2851fc610dd10b873a5eb7ed8c239e93d3be80961ebc0f13e404a1463b593535  /tmp/tmp.wfxnd0Dh8i/direct-clash
+d63c5de23a76c21ce862514cb1229903510f0439c7998a49653b25e0fb2459ba  /tmp/tmp.wfxnd0Dh8i/direct-index-quiet
+704d07c095c61b3e5e16613c4be6d9b48805a4fb78dfccdff12defc5bfc099b4  /tmp/tmp.wfxnd0Dh8i/direct-small
+515401 distinct pairs
+pairs-runs direct-index-quiet #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs direct-clash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs direct-small #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs direct-index-quiet +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs direct-clash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs direct-small +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs direct-index-quiet ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs direct-clash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-runs direct-small ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+515401 distinct pairs
+pairs-shuffled direct-index-quiet #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled direct-clash #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled direct-small #d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled direct-index-quiet +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled direct-clash +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled direct-small +#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled direct-index-quiet ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled direct-clash ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -
+pairs-shuffled direct-small ^#d matched all groups 274195adac17aa9017b975bb91da4dbd980fbd28a2a6824ecc991af511a13b60  -

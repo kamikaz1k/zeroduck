@@ -1,0 +1,6 @@
+6e87009b566b34b8dd69283932ee5ac318ff317514882672d8466acb0d384b4f  /bench/runtime-bin/bank-four
+bank-four matched 222 ranked outputs, including ties and zero distinct counts
+62c9df063a5246bb8cd8c9cffbbdf1ca05eff9fe0505c56250dc9d2bd5a19650  /bench/runtime-bin/bank-peek
+bank-peek matched 222 ranked outputs, including ties and zero distinct counts
+389e028d90c716ec16fc1d5ff64df63700ccd683705c0c7a062be2829ad887a6  /bench/runtime-bin/bank-fold
+bank-fold matched 222 ranked outputs, including ties and zero distinct counts

@@ -1,0 +1,16 @@
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+dc06c42b096c894acf8049ba35cf6992f1ee2575f43dbb04daf19740e399a75a  /bench/table
+3f730033ede2b1aaafaf42f4ed42fbeab2de932b18af88552a1d8846c9d189de  /bench/snappy-copy
+URL-dense-SNAPPY-group ^#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['decode/URL-SNAPPY-0.parquet','decode/URL-SNAPPY-1.parquet','decode/URL-SNAPPY-2.parquet','decode/URL-SNAPPY-3.parquet']) WHERE gate=0 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+6eb58c8fe95bffb579f022d6be0a7eef75999d147eb3f58065a95cde3d5fe0f6  /tmp/ref
+URL-dense-SNAPPY-group 6eb58c8fe95bffb579f022d6be0a7eef75999d147eb3f58065a95cde3d5fe0f6  /tmp/ref
+URL-sparse-SNAPPY-group ^#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['decode/URL-SNAPPY-0.parquet','decode/URL-SNAPPY-1.parquet','decode/URL-SNAPPY-2.parquet','decode/URL-SNAPPY-3.parquet']) WHERE gate=1 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+febf036d9941ec0d54fdd14e6cb700d07c7057c52f6637c2cd03d972c18e6c41  /tmp/ref
+URL-sparse-SNAPPY-group febf036d9941ec0d54fdd14e6cb700d07c7057c52f6637c2cd03d972c18e6c41  /tmp/ref
+Title-dense-SNAPPY-group ^#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['decode/Title-SNAPPY-0.parquet','decode/Title-SNAPPY-1.parquet','decode/Title-SNAPPY-2.parquet','decode/Title-SNAPPY-3.parquet']) WHERE gate=0 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+9c78589bd5720a05fcc8f6c8c21aac62f04160cb5a5538cbf6975eb9495bf077  /tmp/ref
+Title-dense-SNAPPY-group 9c78589bd5720a05fcc8f6c8c21aac62f04160cb5a5538cbf6975eb9495bf077  /tmp/ref
+Title-sparse-SNAPPY-group ^#1 SELECT '0x'||hex(k),n FROM (SELECT k,count(*) n FROM read_parquet(['decode/Title-SNAPPY-0.parquet','decode/Title-SNAPPY-1.parquet','decode/Title-SNAPPY-2.parquet','decode/Title-SNAPPY-3.parquet']) WHERE gate=1 AND k<>'' GROUP BY k ORDER BY n DESC LIMIT 1);
+d2d7db8c09992741bc620908eaa12362514b4487967d89b9f5b7dbfd5b11a840  /tmp/ref
+Title-sparse-SNAPPY-group d2d7db8c09992741bc620908eaa12362514b4487967d89b9f5b7dbfd5b11a840  /tmp/ref

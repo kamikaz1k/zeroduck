@@ -1,0 +1,10 @@
+389e028d90c716ec16fc1d5ff64df63700ccd683705c0c7a062be2829ad887a6  ./pair-check.GcbaVgZW/bank-fold
+6e87009b566b34b8dd69283932ee5ac318ff317514882672d8466acb0d384b4f  ./pair-check.GcbaVgZW/bank-four
+62c9df063a5246bb8cd8c9cffbbdf1ca05eff9fe0505c56250dc9d2bd5a19650  ./pair-check.GcbaVgZW/bank-peek
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q14 100 bank-four +#d
+Q14 100 bank-four ^#d
+Q14 100 bank-peek +#d
+Q14 100 bank-peek ^#d
+Q14 100 bank-fold +#d
+Q14 100 bank-fold ^#d

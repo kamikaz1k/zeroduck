@@ -1,0 +1,29 @@
+da53ea250c4523a64a0b2f9c8d5eb0fd77b2b25d10e18bab93e74351114f0800  ./pair-check.34Z4suyg/slots-four
+98c1127806b72f5c3bb646dae7feb52a52198fd098429e131baf695bbe16779d  ./pair-check.34Z4suyg/slots-one
+73aa944687236cab5cc5dff41fa557e16bda12d32a8bd7a6afff9fbcb4e3fc10  ./pair-check.34Z4suyg/slots-replay
+ba1b6675173162b901ec429d3332a9b7eddb09219a41d95e38b1662de51b3248  ./pair-check.34Z4suyg/slots-two
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 slots-four +#d
+Q9 8 slots-four ^#d
+Q9 8 slots-two +#d
+Q9 8 slots-two ^#d
+Q9 8 slots-one +#d
+Q9 8 slots-one ^#d
+Q9 8 slots-replay +#d
+Q9 8 slots-replay ^#d
+Q11 8 slots-four +#d
+Q11 8 slots-four ^#d
+Q11 8 slots-two +#d
+Q11 8 slots-two ^#d
+Q11 8 slots-one +#d
+Q11 8 slots-one ^#d
+Q11 8 slots-replay +#d
+Q11 8 slots-replay ^#d
+Q14 8 slots-four +#d
+Q14 8 slots-four ^#d
+Q14 8 slots-two +#d
+Q14 8 slots-two ^#d
+Q14 8 slots-one +#d
+Q14 8 slots-one ^#d
+Q14 8 slots-replay +#d
+Q14 8 slots-replay ^#d

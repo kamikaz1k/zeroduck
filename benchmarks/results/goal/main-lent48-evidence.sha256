@@ -1,0 +1,15 @@
+b8ffc9415d9094fc3549bf2f2aaf8648dc592e9046d15efa974e8abf0cff968c  benchmarks/results/goal/main-lent48-drivers.sha256
+217060a62b2d77d30830e684b7d5093c25f000dd1b8657972bc1d92684e61797  benchmarks/results/goal/main-lent48-config.txt
+5033cc26d96653a0b59efb1371fdbabf79141efc7595feab74e7d594c8927e72  benchmarks/results/goal/main-lent48-a.csv
+4ea511b061d7f5a5d2c3d0df8165ac6b03bea36c56b20a7ba7861910c087ffc7  benchmarks/results/goal/main-lent48-a.log
+9ca8e6de929bd0abbf12beedb47874a99403a434415a1dfc8c1ee46b6e6c84a3  benchmarks/results/goal/main-lent48-a-stats.csv
+49deade484feab5b467fda8926996924f60c7fe248fde33df02f59fe82893863  benchmarks/results/goal/main-lent48-a-load.csv
+93a6878bce7509813500d51f585b3b6bfdeb32b77aebff59335d059c6b76f9b9  benchmarks/results/goal/main-lent48-a-load-start.txt
+84c6177dadb0d2b71e44c0df9a3c6515c7265a287510a9982e79a2c53bd277ba  benchmarks/results/goal/main-lent48-a-load-end.txt
+64bc40d6b0012c7e3ec688311fe5ea203885a3046b372fbe86f0cb5c3b68baa0  benchmarks/results/goal/main-lent48-b.csv
+a2f9b3a7950a26f918792cf0c7a1cbf9f006dd688cfb70a92cd83a0e60565eaa  benchmarks/results/goal/main-lent48-b.log
+1640c8cdeac775c26c1b8220b21b1134331a3d5ddd93a217c02a1f3f33a2d4fe  benchmarks/results/goal/main-lent48-b-stats.csv
+528a3bac92753510044542173e00180ed0aee32fd9b07ab496736b6df6b847d9  benchmarks/results/goal/main-lent48-b-load.csv
+65a2c7fb0951d86a8669dd22c13a94b37cbe41652004f2555fade52b524b36f0  benchmarks/results/goal/main-lent48-b-load-start.txt
+fe26d0a6d4cb25b90c0ef14fe912b16a85ea19665981c1e5c10660c8bc3da199  benchmarks/results/goal/main-lent48-b-load-end.txt
+467202910e49cc15a8fe4763451dbaa2d3b2b59abb82cc351b4519993cce630f  benchmarks/results/goal/main-lent48.md

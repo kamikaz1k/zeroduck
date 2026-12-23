@@ -1,0 +1,22 @@
+f595bf87db1cd35d81208556d26b5b75a53e723cc6c1626a83a2fe7076eb46b4  ./pair-check.uSbXdFs4/first-check
+49dca6f05f6d8280a4f0f33f6390321159d4e5a3063c69892b35de680f980f5d  ./pair-check.uSbXdFs4/first-measure
+65bb8a583b44bd83da5497cf297294ab6d26452c7eef63f25b1f812e0db6c1a0  ./pair-check.uSbXdFs4/first-small
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 first-measure +#d
+Q9 8 first-measure ^#d
+Q9 8 first-check +#d
+Q9 8 first-check ^#d
+Q9 8 first-small +#d
+Q9 8 first-small ^#d
+Q11 8 first-measure +#d
+Q11 8 first-measure ^#d
+Q11 8 first-check +#d
+Q11 8 first-check ^#d
+Q11 8 first-small +#d
+Q11 8 first-small ^#d
+Q14 8 first-measure +#d
+Q14 8 first-measure ^#d
+Q14 8 first-check +#d
+Q14 8 first-check ^#d
+Q14 8 first-small +#d
+Q14 8 first-small ^#d

@@ -1,0 +1,12 @@
+8021a3a2de4495ff20f6353e9f43529b0c9288f6dcb43385913911e813c2b77e  /tmp/tmp.jzz93vniBj/reader
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+70 +# 25 successful runs and late rejections, 62 groups 54ec5f901c12f1ff90d8711ade6fdd18c9cd266051288bb169de4ae4bdf3ae55  -
+70 ^# 25 successful runs and late rejections, 62 groups 54ec5f901c12f1ff90d8711ade6fdd18c9cd266051288bb169de4ae4bdf3ae55  -
+034271 +# 25 successful runs and late rejections, 109 groups 5b658e68045c3669db7ae1436bb0690ba9df605c4f7e7687bea8acf98a3648bd  -
+034271 ^# 25 successful runs and late rejections, 109 groups 5b658e68045c3669db7ae1436bb0690ba9df605c4f7e7687bea8acf98a3648bd  -
+71200000 +# 25 successful runs and late rejections, 78 groups 660a5469a37f4d196493bf92ee72da44db8beb9dcc27c5e04918601db71d8704  -
+71200000 ^# 25 successful runs and late rejections, 78 groups 660a5469a37f4d196493bf92ee72da44db8beb9dcc27c5e04918601db71d8704  -
+00000007684375001 +# 25 successful runs and late rejections, 246 groups c5953fe06607be5a8a1dad1c56e3aff980ebfa422142d24b2bb55d26898da339  -
+00000007684375001 ^# 25 successful runs and late rejections, 246 groups c5953fe06607be5a8a1dad1c56e3aff980ebfa422142d24b2bb55d26898da339  -
+00000000000010372001700006747 +# 25 successful runs and late rejections, 146 groups c01bf294f476b8857df1a3797e5a54721c23566f1007b9fbfd8e7e3684556575  -
+00000000000010372001700006747 ^# 25 successful runs and late rejections, 146 groups c01bf294f476b8857df1a3797e5a54721c23566f1007b9fbfd8e7e3684556575  -

@@ -1,0 +1,49 @@
+Writing results to .build/profile-run.THcjbe
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table-v8.hex",
+  "out": ".build/control-v8",
+  "bytes": 16392,
+  "gaps": 0,
+  "sha256": "sha256:0bb9c961448a32db24a4653318f7447212208df98343ce70e17f2b3130ffd5fb",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler.hex",
+  "out": ".build/profile-v8",
+  "bytes": 16512,
+  "gaps": 0,
+  "sha256": "sha256:f0b14fbd59007056ad29553ac67c9c1676aa9182c9285ccd7eabf991da163d4b",
+  "executable": true
+}
+time 3623 {'Huffman': 61.5, 'other Zstd': 28.0, 'dictionary': 5.1, 'rows': 3.4, 'other': 1.4, 'levels': 0.7} [(4001, 1389), (3991, 725), (3448, 97), (3480, 94), (3440, 85), (797, 76)]
+scan 1153 {'Huffman': 49.9, 'dictionary': 21.8, 'rows': 13.1, 'levels': 8.1, 'other Zstd': 4.2, 'other': 2.9} [(4001, 339), (3991, 213), (797, 100), (804, 63), (438, 62), (507, 59)]
+group 1425 {'Huffman': 40.7, 'rows': 29.4, 'dictionary': 17.5, 'levels': 6.3, 'other Zstd': 3.3, 'other': 2.7} [(4001, 346), (3991, 205), (797, 105), (1929, 79), (809, 60), (438, 59)]
+null 1169 {'Huffman': 49.5, 'dictionary': 22.2, 'rows': 15.1, 'levels': 7.3, 'other Zstd': 3.3, 'other': 2.7} [(4001, 349), (3991, 208), (797, 96), (1929, 73), (809, 71), (438, 64)]
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table-v10.hex",
+  "out": ".build/control-v10",
+  "bytes": 18484,
+  "gaps": 0,
+  "sha256": "sha256:e74c505d29bc1bbcbbfa5889acc5aa45f15d96348d768a697c8bed6b51042e18",
+  "executable": true
+}
+{
+  "ok": true,
+  "code": "packed",
+  "file": "benchmarks/sampler-v10.hex",
+  "out": ".build/profile-v10",
+  "bytes": 18604,
+  "gaps": 0,
+  "sha256": "sha256:301035694a8d911d8064b315eb1aec26060b74daadc4cc332350f5b48d3c9a2c",
+  "executable": true
+}
+time 1674 {'other Zstd': 51.7, 'Huffman': 26.2, 'rows': 13.7, 'dictionary': 5.2, 'other': 2.3, 'levels': 1.0} [(4153, 144), (3448, 120), (3440, 93), (3480, 86), (4146, 58), (3425, 58)]
+scan 342 {'rows': 32.5, 'Huffman': 31.9, 'levels': 13.5, 'dictionary': 8.8, 'other Zstd': 7.9, 'other': 5.6} [(516, 42), (4153, 35), (4146, 19), (523, 18), (507, 15), (4226, 10)]
+group 540 {'rows': 56.9, 'Huffman': 18.7, 'levels': 8.7, 'other': 5.6, 'dictionary': 5.4, 'other Zstd': 4.8} [(1990, 45), (2061, 40), (4153, 37), (2066, 34), (2088, 31), (2072, 23)]
+null 306 {'Huffman': 36.9, 'rows': 23.9, 'levels': 13.1, 'dictionary': 10.5, 'other': 9.2, 'other Zstd': 6.5} [(4153, 45), (516, 32), (523, 22), (4226, 12), (4146, 11), (4145, 8)]

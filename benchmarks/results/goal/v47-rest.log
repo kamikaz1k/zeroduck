@@ -1,0 +1,38 @@
+Rechecking previously completed expanded
+The geometric mean against DuckDB was **2.75×**. The candidate won 18 of 18 paired medians and reached 2× on 13. The ratio of summed per-query medians was 2.18× (5,816.1 ms for DuckDB and 2,669.1 ms for the candidate).
+Rechecking previously completed direct
+The geometric mean against DuckDB was **3.00×**. The candidate won 14 of 14 paired medians and reached 2× on 11. The ratio of summed per-query medians was 2.51× (4,524.5 ms for DuckDB and 1,804.4 ms for the candidate).
+v47 docker, 6 rounds per order, log in .build/record-v47-docker.dwZQVr
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.77×** (1.25× for v32). The candidate won 14 of 14 paired medians and reached 2× on 10. The ratio of summed per-query medians was 1.60× (14,715.7 ms for DuckDB and 9,172.7 ms for the candidate).
+v47 apple-host, 4 rounds per order, log in .build/record-v47-mounted.rvy8S5
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.31×**. The candidate won 13 of 14 paired medians and reached 2× on 10. The ratio of summed per-query medians was 1.42× (7,466.9 ms for DuckDB and 5,261.4 ms for the candidate).
+v47 cold, 4 rounds per order, log in .build/record-v47-cold.uzXHdW
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+| Q6 distinct phrases | 1387.57 | 2333.10 | 0.62× | 3/8 |
+| Q13 phrase ranking | 698.33 | 794.66 | 1.05× | 5/8 |
+| Q21 URL contains | 9346.03 | 3250.10 | 2.88× | 8/8 |
+
+[v47-cold-a](v47-cold-a.csv) · [v47-cold-b](v47-cold-b.csv)
+
+## Reproduction checks for v47
+
+Forward and reverse orders are audited separately. Each row uses the same reader, DuckDB build and monotonic timer. The original 14 queries, eight cold controls and 18-query expansion each have separate scores. No timings are pooled across rows.
+
+| Panel | Cases | Paired rounds per case | Faster | At least 2× | Geometric | Forward / reverse | Sum ratio | Forward / reverse |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Apple expanded | 18 | 16 | 18 | 13 | 2.75× | 2.79 / 2.72 | 2.18× | 2.36 / 2.00 |
+| Apple local | 14 | 20 | 14 | 11 | 3.00× | 3.00 / 2.90 | 2.51× | 2.37 / 1.93 |
+| Docker host files with v32 | 14 | 12 | 14 | 10 | 2.77× | 3.00 / 2.51 | 1.60× | 2.08 / 1.54 |
+| Apple host files | 14 | 8 | 13 | 10 | 2.31× | 2.09 / 2.64 | 1.42× | 1.11 / 2.11 |
+| Apple cold files | 8 | 8 | 7 | 4 | 1.90× | 1.86 / 1.85 | 1.83× | 1.52 / 2.22 |

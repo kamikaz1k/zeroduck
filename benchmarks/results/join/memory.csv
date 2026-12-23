@@ -1,0 +1,10 @@
+case,peak_total_pss_kib,peak_total_anon_pss_kib,max_processes,samples
+taxi1,33296,30988,1,69
+taxi,173832,165582,9,10
+taxi_dup,176534,161353,9,10
+hits,139395,135466,9,4
+click,146944,141610,9,20
+sf1,110502,92275,9,5
+sf10,315108,92239,9,35
+skew,111863,92239,9,24
+skew_dup,116904,94318,9,29

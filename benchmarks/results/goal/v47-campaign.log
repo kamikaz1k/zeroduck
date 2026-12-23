@@ -1,0 +1,13 @@
+v47 expanded, 8 rounds per order, log in .build/record-v47-expanded.ePYKIO
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.75×**. The candidate won 18 of 18 paired medians and reached 2× on 13. The ratio of summed per-query medians was 2.18× (5,816.1 ms for DuckDB and 2,669.1 ms for the candidate).
+v47 apple, 10 rounds per order, log in .build/record-v47-direct.yf8y1H
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **3.00×**. The candidate won 14 of 14 paired medians and reached 2× on 11. The ratio of summed per-query medians was 2.51× (4,524.5 ms for DuckDB and 1,804.4 ms for the candidate).
+benchmarks/vm/release_run.sh: line 56: xpanded: command not found

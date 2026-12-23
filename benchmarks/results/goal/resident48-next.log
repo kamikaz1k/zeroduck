@@ -1,0 +1,4 @@
+49dda4cfaf4599f8a98c58d0c11a3f3be48a67956c6b3aac090a38ba1c1844e5  /bench/runtime-bin/channel-next
+Prepared 4333 consecutive requests and 1102 terminal error tests
+channel-next 4333 consecutive matches and 1102 clean failures after a valid request
+channel-next mutations 342 rejected, 270 checked between two control answers

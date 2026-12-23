@@ -1,0 +1,12 @@
+f6ae07d4933acae2e7f3a4d0e0c217c9d46da958eee2fc98891bc140d8f6b176  /bench/table
+3247057d087bfdf5aeb31e46e5e5222d819e806b1ceb1a7aeebe7fd850cf767e  /bench/profile30
+URL 15632 bytes sampled
+Title 8200 bytes sampled
+hot-90 7760 bytes sampled
+hot-10 3464 bytes sampled
+spread-90 7064 bytes sampled
+spread-10 3560 bytes sampled
+dict-90 2096 bytes sampled
+dict-10 1632 bytes sampled
+many-90 58480 bytes sampled
+many-10 16424 bytes sampled

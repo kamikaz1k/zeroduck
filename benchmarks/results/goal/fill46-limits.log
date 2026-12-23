@@ -1,0 +1,28 @@
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+ca52beee77b9f941e8fc9da5a2f041fbc970aecdc1d55511236f7716087576ff  /tmp/tmp.MiZt0UOot0/double-header
+5d4c252efffc1dcd338ecee159e43a32809301fb571d79c88c358aa7808525e7  /tmp/tmp.MiZt0UOot0/fill-failed
+3c165afd4389cd6d21242c0d511a1d9951f052f953e695f70f37013c9432a87e  /tmp/tmp.MiZt0UOot0/fill-initial
+c37a58ec2253d7ace00ea63dadeab00ef792fee03dad01414f1081694c849681  /tmp/tmp.MiZt0UOot0/fill-slab
+9996fb41f2dc0a0aa7cfd524a0384af63250897fde7c452f0e44d52d930afde8  /tmp/tmp.MiZt0UOot0/limit
+short single ne 256 distinct values, serial and both schedules
+short single starts_with 257 distinct values, serial and both schedules
+short collisions ne 97 distinct values, serial and both schedules
+short collisions starts_with 98 distinct values, serial and both schedules
+short be7 ne 16387 distinct values, serial and both schedules
+short be7 starts_with 16388 distinct values, serial and both schedules
+short le3 ne 16387 distinct values, serial and both schedules
+short le3 starts_with 16388 distinct values, serial and both schedules
+short letters ne 16387 distinct values, serial and both schedules
+short letters starts_with 16388 distinct values, serial and both schedules
+short utf8 ne 16387 distinct values, serial and both schedules
+short utf8 starts_with 16388 distinct values, serial and both schedules
+short variable ne 16387 distinct values, serial and both schedules
+short variable starts_with 16388 distinct values, serial and both schedules
+s ne @ no output at forced capacity
+s ne +@ no output at forced capacity
+s ne ^@ no output at forced capacity
+big s ne 1170 distinct values, serial and both schedules
+s starts_with @ no output at forced capacity
+s starts_with +@ no output at forced capacity
+s starts_with ^@ no output at forced capacity
+big s starts_with 1171 distinct values, serial and both schedules

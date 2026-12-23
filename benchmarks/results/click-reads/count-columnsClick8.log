@@ -1,0 +1,10 @@
+a98edb6593a50246f7571edfc5ec2802402f43b7ea83ede9138f2180fac916fa  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+cf9e841bd6e7702b30c4dd218f03270ed7a3bcf1b0c5adbe0a1d1daaa67c0ebf  /bench/count
+v2.0.1 (Cyanoptera) 8d78114e90
+Q2 +@ SELECT count(*) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE AdvEngineID<>0;
+e469277191056957580981bbac1041531943a29a67204ba043562332e3974346  /tmp/ref
+Q8 +# SELECT AdvEngineID,count(*) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE AdvEngineID<>0 GROUP BY AdvEngineID ORDER BY count(*) DESC;
+4bd77127741cb9c771805fffc790d7c66b99084ff53727783b96d91799bacb3a  /tmp/ref
+Q21 +@ SELECT count(*) FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE URL LIKE '%google%';
+dfb34d24b5a36ba80ebc2a1a6b4437fb9b498e49488d1519938554db0892ac52  /tmp/ref

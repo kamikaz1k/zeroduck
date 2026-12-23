@@ -1,0 +1,22 @@
+3c42048939f1f9827c6fdd84b18f96b3c23d64e06fc81a7b86c0de9ec6864177  ./pair-check.fuYfnDN9/span-adaptive
+b1a4812fe93fb01ba769b41612f82512e2333ea32a5370b73f0a8afcd30f68a6  ./pair-check.fuYfnDN9/span-stream
+e800016667d892e7a76eeb944e699153471dab7e52fef24a9a6c866c601ea0d6  ./pair-check.fuYfnDN9/span-stream4
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+Q9 8 span-adaptive +#d
+Q9 8 span-adaptive ^#d
+Q9 8 span-stream +#d
+Q9 8 span-stream ^#d
+Q9 8 span-stream4 +#d
+Q9 8 span-stream4 ^#d
+Q11 8 span-adaptive +#d
+Q11 8 span-adaptive ^#d
+Q11 8 span-stream +#d
+Q11 8 span-stream ^#d
+Q11 8 span-stream4 +#d
+Q11 8 span-stream4 ^#d
+Q14 8 span-adaptive +#d
+Q14 8 span-adaptive ^#d
+Q14 8 span-stream +#d
+Q14 8 span-stream ^#d
+Q14 8 span-stream4 +#d
+Q14 8 span-stream4 ^#d

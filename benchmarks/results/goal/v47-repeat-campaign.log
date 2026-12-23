@@ -1,0 +1,23 @@
+v47-repeat expanded, 8 rounds per order, log in .build/record-v47-repeat-expanded.ooP918
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.67×**. The candidate won 18 of 18 paired medians and reached 2× on 12. The ratio of summed per-query medians was 2.04× (8,558.5 ms for DuckDB and 4,205.2 ms for the candidate).
+v47-repeat apple, 10 rounds per order, log in .build/record-v47-repeat-direct.6bhCo9
+benchmarks/vm/scan_cases.sh: OK
+benchmarks/vm/scan_trials.sh: OK
+benchmarks/vm/clock.sh: OK
+benchmarks/runtime_cases.sh: OK
+The geometric mean against DuckDB was **2.84×**. The candidate won 14 of 14 paired medians and reached 2× on 9. The ratio of summed per-query medians was 1.68× (5,325.0 ms for DuckDB and 3,165.7 ms for the candidate).
+## Reproduction checks for v47
+
+Forward and reverse orders are audited separately. Each row uses the same reader, DuckDB build and monotonic timer. The original 14 queries, eight cold controls and 18-query expansion each have separate scores. No timings are pooled across rows.
+
+| Panel | Cases | Paired rounds per case | Faster | At least 2× | Geometric | Forward / reverse | Sum ratio | Forward / reverse |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Apple expanded | 18 | 16 | 18 | 12 | 2.67× | 2.58 / 2.72 | 2.04× | 2.18 / 1.93 |
+| Apple local | 14 | 20 | 14 | 9 | 2.84× | 2.71 / 2.93 | 1.68× | 1.67 / 1.65 |
+
+### Sensitivity to round selection
+

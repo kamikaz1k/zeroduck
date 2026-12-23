@@ -1,0 +1,17 @@
+fc7d8e8c67fb33e6a80c1017a590820859510ece64269a45083afb4757e706c6  /bench/table
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  /bench/duckdb
+fc7d8e8c67fb33e6a80c1017a590820859510ece64269a45083afb4757e706c6  /bench/table
+96067925debae302dda41bbd16e0bee62eab645b5f8f9c96f72b7551092ad6bd  /bench/compact-set
+v2.0.1 (Cyanoptera) 8d78114e90
+Q9-8m-8 +#d10 SELECT RegionID,c FROM (SELECT RegionID,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE true GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+653db43e2d7e47d8de3129270de69f38e3c7017f08c3e7c901fc0c69ca1b9899  /tmp/ref
+Q11-8m-8 +#d10 SELECT '0x'||hex(MobilePhoneModel),c FROM (SELECT MobilePhoneModel,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE MobilePhoneModel<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+9dcbc23cd6faee5a496d0fe9795eeb223dbc2a73c0d6b08d738852104459b2b8  /tmp/ref
+Q14-8m-8 +#d10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+b0d22717c6e71d9500a7b6444a552d0630c2de518f7b4991020f20c615f21d90  /tmp/ref
+Q9-8m-1 #d10 SELECT RegionID,c FROM (SELECT RegionID,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE true GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+653db43e2d7e47d8de3129270de69f38e3c7017f08c3e7c901fc0c69ca1b9899  /tmp/ref
+Q11-8m-1 #d10 SELECT '0x'||hex(MobilePhoneModel),c FROM (SELECT MobilePhoneModel,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE MobilePhoneModel<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+1e55292fdb13295e18085d945ec115fad5841731996c50f83da20fb04a06e8aa  /tmp/ref
+Q14-8m-1 #d10 SELECT '0x'||hex(SearchPhrase),c FROM (SELECT SearchPhrase,count(DISTINCT UserID) c FROM read_parquet(['hits/0.parquet','hits/1.parquet','hits/2.parquet','hits/3.parquet','hits/4.parquet','hits/5.parquet','hits/6.parquet','hits/7.parquet'],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY c DESC LIMIT 10) ORDER BY c DESC;
+b0d22717c6e71d9500a7b6444a552d0630c2de518f7b4991020f20c615f21d90  /tmp/ref

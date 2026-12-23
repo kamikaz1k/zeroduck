@@ -1,0 +1,252 @@
+only ne v47 
+only ne publish-first 
+only ne publish-sign 
+only ne publish-dense 
+only ne publish-lost 
+only ne publish-retry 
+only ne v47 +
+only ne publish-first +
+only ne publish-sign +
+only ne publish-dense +
+only ne publish-lost +
+only ne publish-retry +
+only ne v47 ^
+only ne publish-first ^
+only ne publish-sign ^
+only ne publish-dense ^
+only ne publish-lost ^
+only ne publish-retry ^
+only starts_with v47 
+only starts_with publish-first 
+only starts_with publish-sign 
+only starts_with publish-dense 
+only starts_with publish-lost 
+only starts_with publish-retry 
+only starts_with v47 +
+only starts_with publish-first +
+only starts_with publish-sign +
+only starts_with publish-dense +
+only starts_with publish-lost +
+only starts_with publish-retry +
+only starts_with v47 ^
+only starts_with publish-first ^
+only starts_with publish-sign ^
+only starts_with publish-dense ^
+only starts_with publish-lost ^
+only starts_with publish-retry ^
+new ne v47 
+new ne publish-first 
+new ne publish-sign 
+new ne publish-dense 
+new ne publish-lost 
+new ne publish-retry 
+new ne v47 +
+new ne publish-first +
+new ne publish-sign +
+new ne publish-dense +
+new ne publish-lost +
+new ne publish-retry +
+new ne v47 ^
+new ne publish-first ^
+new ne publish-sign ^
+new ne publish-dense ^
+new ne publish-lost ^
+new ne publish-retry ^
+new starts_with v47 
+new starts_with publish-first 
+new starts_with publish-sign 
+new starts_with publish-dense 
+new starts_with publish-lost 
+new starts_with publish-retry 
+new starts_with v47 +
+new starts_with publish-first +
+new starts_with publish-sign +
+new starts_with publish-dense +
+new starts_with publish-lost +
+new starts_with publish-retry +
+new starts_with v47 ^
+new starts_with publish-first ^
+new starts_with publish-sign ^
+new starts_with publish-dense ^
+new starts_with publish-lost ^
+new starts_with publish-retry ^
+first ne v47 
+first ne publish-first 
+first ne publish-sign 
+first ne publish-dense 
+first ne publish-lost 
+first ne publish-retry 
+first ne v47 +
+first ne publish-first +
+first ne publish-sign +
+first ne publish-dense +
+first ne publish-lost +
+first ne publish-retry +
+first ne v47 ^
+first ne publish-first ^
+first ne publish-sign ^
+first ne publish-dense ^
+first ne publish-lost ^
+first ne publish-retry ^
+first starts_with v47 
+first starts_with publish-first 
+first starts_with publish-sign 
+first starts_with publish-dense 
+first starts_with publish-lost 
+first starts_with publish-retry 
+first starts_with v47 +
+first starts_with publish-first +
+first starts_with publish-sign +
+first starts_with publish-dense +
+first starts_with publish-lost +
+first starts_with publish-retry +
+first starts_with v47 ^
+first starts_with publish-first ^
+first starts_with publish-sign ^
+first starts_with publish-dense ^
+first starts_with publish-lost ^
+first starts_with publish-retry ^
+last ne v47 
+last ne publish-first 
+last ne publish-sign 
+last ne publish-dense 
+last ne publish-lost 
+last ne publish-retry 
+last ne v47 +
+last ne publish-first +
+last ne publish-sign +
+last ne publish-dense +
+last ne publish-lost +
+last ne publish-retry +
+last ne v47 ^
+last ne publish-first ^
+last ne publish-sign ^
+last ne publish-dense ^
+last ne publish-lost ^
+last ne publish-retry ^
+last starts_with v47 
+last starts_with publish-first 
+last starts_with publish-sign 
+last starts_with publish-dense 
+last starts_with publish-lost 
+last starts_with publish-retry 
+last starts_with v47 +
+last starts_with publish-first +
+last starts_with publish-sign +
+last starts_with publish-dense +
+last starts_with publish-lost +
+last starts_with publish-retry +
+last starts_with v47 ^
+last starts_with publish-first ^
+last starts_with publish-sign ^
+last starts_with publish-dense ^
+last starts_with publish-lost ^
+last starts_with publish-retry ^
+shards ne v47 
+shards ne publish-first 
+shards ne publish-sign 
+shards ne publish-dense 
+shards ne publish-lost 
+shards ne publish-retry 
+shards ne v47 +
+shards ne publish-first +
+shards ne publish-sign +
+shards ne publish-dense +
+shards ne publish-lost +
+shards ne publish-retry +
+shards ne v47 ^
+shards ne publish-first ^
+shards ne publish-sign ^
+shards ne publish-dense ^
+shards ne publish-lost ^
+shards ne publish-retry ^
+shards starts_with v47 
+shards starts_with publish-first 
+shards starts_with publish-sign 
+shards starts_with publish-dense 
+shards starts_with publish-lost 
+shards starts_with publish-retry 
+shards starts_with v47 +
+shards starts_with publish-first +
+shards starts_with publish-sign +
+shards starts_with publish-dense +
+shards starts_with publish-lost +
+shards starts_with publish-retry +
+shards starts_with v47 ^
+shards starts_with publish-first ^
+shards starts_with publish-sign ^
+shards starts_with publish-dense ^
+shards starts_with publish-lost ^
+shards starts_with publish-retry ^
+interleaved ne v47 
+interleaved ne publish-first 
+interleaved ne publish-sign 
+interleaved ne publish-dense 
+interleaved ne publish-lost 
+interleaved ne publish-retry 
+interleaved ne v47 +
+interleaved ne publish-first +
+interleaved ne publish-sign +
+interleaved ne publish-dense +
+interleaved ne publish-lost +
+interleaved ne publish-retry +
+interleaved ne v47 ^
+interleaved ne publish-first ^
+interleaved ne publish-sign ^
+interleaved ne publish-dense ^
+interleaved ne publish-lost ^
+interleaved ne publish-retry ^
+interleaved starts_with v47 
+interleaved starts_with publish-first 
+interleaved starts_with publish-sign 
+interleaved starts_with publish-dense 
+interleaved starts_with publish-lost 
+interleaved starts_with publish-retry 
+interleaved starts_with v47 +
+interleaved starts_with publish-first +
+interleaved starts_with publish-sign +
+interleaved starts_with publish-dense +
+interleaved starts_with publish-lost +
+interleaved starts_with publish-retry +
+interleaved starts_with v47 ^
+interleaved starts_with publish-first ^
+interleaved starts_with publish-sign ^
+interleaved starts_with publish-dense ^
+interleaved starts_with publish-lost ^
+interleaved starts_with publish-retry ^
+repeat ne v47 
+repeat ne publish-first 
+repeat ne publish-sign 
+repeat ne publish-dense 
+repeat ne publish-lost 
+repeat ne publish-retry 
+repeat ne v47 +
+repeat ne publish-first +
+repeat ne publish-sign +
+repeat ne publish-dense +
+repeat ne publish-lost +
+repeat ne publish-retry +
+repeat ne v47 ^
+repeat ne publish-first ^
+repeat ne publish-sign ^
+repeat ne publish-dense ^
+repeat ne publish-lost ^
+repeat ne publish-retry ^
+repeat starts_with v47 
+repeat starts_with publish-first 
+repeat starts_with publish-sign 
+repeat starts_with publish-dense 
+repeat starts_with publish-lost 
+repeat starts_with publish-retry 
+repeat starts_with v47 +
+repeat starts_with publish-first +
+repeat starts_with publish-sign +
+repeat starts_with publish-dense +
+repeat starts_with publish-lost +
+repeat starts_with publish-retry +
+repeat starts_with v47 ^
+repeat starts_with publish-first ^
+repeat starts_with publish-sign ^
+repeat starts_with publish-dense ^
+repeat starts_with publish-lost ^
+repeat starts_with publish-retry ^

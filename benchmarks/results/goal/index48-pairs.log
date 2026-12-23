@@ -1,0 +1,10 @@
+7bb56ec56fb679a3c491c4c86502e8e92308f5dee397da2f97bd3d36f89519bb  /bench/runtime-bin/reduce-index
+317 complete matches and 301 expected rejections
+7dec50bb3e5fa0081888a593ce9b61da4427cbb06ad00e98264abca76b16676d  /bench/runtime-bin/reduce-offset
+317 complete matches and 301 expected rejections
+1a83b0ade78aa4fb22fd14e9f38fe58f018f46514a75ac0d0220a5b8dd56f001  /bench/runtime-bin/reduce-index-clash
+317 complete matches and 301 expected rejections
+382091fb9d4256d846f1761dec2d0f30f5d96d0ab8cd0d8bbdcc6432512208e4  /bench/runtime-bin/reduce-offset-clash
+317 complete matches and 301 expected rejections
+63bdc43a053a48c44d8290738173ba90266ddcd01ed8eb568a9c05a3cd02ea46  /bench/runtime-bin/reduce-small
+317 complete matches and 301 expected rejections

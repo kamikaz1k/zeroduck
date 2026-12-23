@@ -1,0 +1,11 @@
+case,round,position,engine,us
+report-Q15-100,0,0,table,1092534
+report-Q15-100,0,1,duck,558522
+report-Q15-100,1,0,duck,517672
+report-Q15-100,1,1,table,931137
+report-Q15-100,2,0,table,889312
+report-Q15-100,2,1,duck,628020
+report-Q15-100,3,0,duck,531543
+report-Q15-100,3,1,table,1141573
+report-Q15-100,4,0,table,995766
+report-Q15-100,4,1,duck,563362

@@ -1,0 +1,37 @@
+63b02c93933dc071e1f2d41017e403b2b74299edea838b642b2160275dba0bd3  ./fanout-check.TeBCGdcT/page-broadcast
+e9d392ddbaf356a337063cc58486c04ec7c69b1cf949023e5372f38e765c11a3  ./fanout-check.TeBCGdcT/page-periodic
+d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  ./duckdb
+one composite +#c10 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+one composite ^#c10 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+one leaders +#c64 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+one leaders ^#c64 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+one distinct +#d 256013 groups · 2 matches and late rejections 89c43fd53726d8c05cc0e56d397b389d817f8d4f32be248a6ba10f460cd50d9e  -
+one distinct ^#d 256013 groups · 2 matches and late rejections 89c43fd53726d8c05cc0e56d397b389d817f8d4f32be248a6ba10f460cd50d9e  -
+one users +#d 256013 groups · 2 matches and late rejections a3b5f348efbead6cad37210996fd6bef7d059d4b56ca7081b4cc17f4f00477cd  -
+one users ^#d 256013 groups · 2 matches and late rejections a3b5f348efbead6cad37210996fd6bef7d059d4b56ca7081b4cc17f4f00477cd  -
+wide composite +#c10 10 groups · 2 matches and late rejections 2f05841c43f1fa006b8333fb629c45c0a5670cefed8ef3152ae172d6874209f9  -
+wide composite ^#c10 10 groups · 2 matches and late rejections 2f05841c43f1fa006b8333fb629c45c0a5670cefed8ef3152ae172d6874209f9  -
+wide leaders +#c64 10 groups · 2 matches and late rejections 2f05841c43f1fa006b8333fb629c45c0a5670cefed8ef3152ae172d6874209f9  -
+wide leaders ^#c64 10 groups · 2 matches and late rejections 2f05841c43f1fa006b8333fb629c45c0a5670cefed8ef3152ae172d6874209f9  -
+wide distinct +#d 38 groups · 2 matches and late rejections 0c0e9df179051a3574a8e36382697b41101b6fa5ab26c55bcb6f38b19b80d495  -
+wide distinct ^#d 38 groups · 2 matches and late rejections 0c0e9df179051a3574a8e36382697b41101b6fa5ab26c55bcb6f38b19b80d495  -
+wide users +#d 38 groups · 2 matches and late rejections 20e7b8827d95a85aaa55ad9b9ace07c2eb588df9e9fa329bb0541085e64bc9c5  -
+wide users ^#d 38 groups · 2 matches and late rejections 20e7b8827d95a85aaa55ad9b9ace07c2eb588df9e9fa329bb0541085e64bc9c5  -
+hot composite +#c10 10 groups · 2 matches and late rejections c8a4570a5faa8ae35089217304bccacacb1205f351ee2435293f65e1ac2ae62a  -
+hot composite ^#c10 10 groups · 2 matches and late rejections c8a4570a5faa8ae35089217304bccacacb1205f351ee2435293f65e1ac2ae62a  -
+hot leaders +#c64 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+hot leaders ^#c64 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+hot distinct +#d 244 groups · 2 matches and late rejections b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f  -
+hot distinct ^#d 244 groups · 2 matches and late rejections b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f  -
+hot users +#d 244 groups · 2 matches and late rejections 7c1215619e9adfe935f7b6463eb667c487c11caa4d41459ba4319a992d5d7b2c  -
+hot users ^#d 244 groups · 2 matches and late rejections 7c1215619e9adfe935f7b6463eb667c487c11caa4d41459ba4319a992d5d7b2c  -
+hot spike +#d 244 groups · 2 matches and late rejections b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f  -
+hot spike ^#d 244 groups · 2 matches and late rejections b9a3bf1dc453628a5c88ad124f7b4f9d99d64f4e63a65e954936074942667c0f  -
+sparse composite +#c10 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+sparse composite ^#c10 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+sparse leaders +#c64 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+sparse leaders ^#c64 10 groups · 2 matches and late rejections 57d3b0448d149007c09d0adf4de0471038e6d814b747992a809464fbc17d2237  -
+sparse distinct +#d 10714 groups · 2 matches and late rejections 5b937ee3d5d7fba12c26d794c192557bf5314b343b6736f3e7762ea3a73bc1f6  -
+sparse distinct ^#d 10714 groups · 2 matches and late rejections 5b937ee3d5d7fba12c26d794c192557bf5314b343b6736f3e7762ea3a73bc1f6  -
+sparse users +#d 10714 groups · 2 matches and late rejections d6b18f5330fbbb9e83d2c729b759bd6a59f8d20a31b8096efe9d3820a7c8dce1  -
+sparse users ^#d 10714 groups · 2 matches and late rejections d6b18f5330fbbb9e83d2c729b759bd6a59f8d20a31b8096efe9d3820a7c8dce1  -

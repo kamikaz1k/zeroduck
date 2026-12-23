@@ -1,0 +1,3 @@
+376482249532325e1cf84dbbabb612f7fe13dd00c6c7e378f41d2d2be2d84e07  /bench/runtime-bin/channel-punch
+Prepared 330 consecutive requests and 301 terminal error tests
+channel-punch 330 consecutive matches and 301 clean failures after a valid request

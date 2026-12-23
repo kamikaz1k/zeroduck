@@ -1,0 +1,23 @@
+Linux 6.10.14-linuxkit
+hugepages
+ksm
+lru_gen
+swap
+transparent_hugepage
+transparent_hugepage/enabled
+[always] madvise never
+transparent_hugepage/defrag
+always defer defer+madvise [madvise] never
+transparent_hugepage/shmem_enabled
+always within_size advise [never] deny force
+transparent_hugepage/hpage_pmd_size
+2097152
+AnonHugePages:    573440 kB
+ShmemHugePages:        0 kB
+FileHugePages:         0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB

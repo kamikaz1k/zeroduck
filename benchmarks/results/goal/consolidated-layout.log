@@ -1,0 +1,81 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table.hex",
+  "out": ".build/table",
+  "bytes": 48740,
+  "gaps": 0,
+  "sha256": "sha256:28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e",
+  "executable": true
+}
+.build/table: 9 disjoint regions in 262144 bytes, balanced save/restore
+Historical v6 correctly rejected: overlap: weight_fse [65536,67588) and literals [32768,163840), weights [86016,86272) and literals [32768,163840), huffman [98304,102400) and literals [32768,163840)
+Verified the interior loop, 256 Snappy tags, vector spans, overlap fallback and v31 prefix
+String dispatch, value bounds, match exits and Snappy vector guards verified
+IN cache sizing, predicate separation, bounded reads and exact fallback verified
+Column descriptors, comparison records, scan transitions and mask operations verified
+Shared key space, allocation, publication, word tails and frequency ordering verified
+Private combining, reference bounds, scalar sets and grouped distinct publication verified
+Decimal metadata, checked scaling and integer and fixed-point formatting verified
+INT32 DATE conversion and measure exclusion verified
+Page-local distinct reuse, hash partitions, child status and final publication verified
+Tagged pair offsets and full equality fallback verified
+Frequency partition binding, bounded copies, K restoration and global ranking verified
+Two scalar measures, alternate chunk, frame, worker slots and formatting verified
+Fractional literal bounds, both predicate scales and signed overflow guards verified
+Page-bounded mask skips and optional physical cursor advances verified
+DOUBLE compensation, formatting stack, paired group offsets and null slots verified
+Checksum bounds, schema permutation allocation, equality and ordinal restoration verified
+Grouped distinct partition guards, child allocation and zero-cardinality groups verified
+DOUBLE mask skips, compact NULL guard and physical advances verified
+FLOAT promotion, signed order, coefficient bounds and fused comparison guards verified
+Composite pair counts, NULL distinction, record scan and ranked output verified
+Byte length tags, full equality checks and release publication verified
+Adaptive bucket bounds, Kth-count certificate and partition retries verified
+Compound min/max pruning, secondary ranges, OR bypass and NULL possibility verified
+Predicate vector layout, binding, pruning, shared counters and PLAIN mask guards verified
+Masked worker counters, collision fallback, byte strides and padding bounds verified
+Footer bounds, private scratch lifetime, field slots, depth and original page boundary verified
+.build/rank/rank-v32 verified 10 hooks, six events, counters and stack bounds
+.build/rank/rank-tag verified 10 hooks, six events, counters and stack bounds
+.build/rank/rank-8m verified 10 hooks, six events, counters and stack bounds
+.build/rank/rank-mix verified 10 hooks, six events, counters and stack bounds
+.build/rank/rank-local verified 10 hooks, six events, counters and stack bounds
+group-8m verified 4 initial probes, overflow, reset and 128 MiB wrap
+group-16m verified 4 initial probes, overflow, reset and 128 MiB wrap
+mix-8m verified 4 initial probes, overflow, reset and 128 MiB wrap
+mix-16m verified 4 initial probes, overflow, reset and 128 MiB wrap
+mix-32m verified 4 initial probes, overflow, reset and 128 MiB wrap
+group-local verified 16 initial probes, overflow, reset and 128 MiB wrap
+mix-local verified 16 initial probes, overflow, reset and 128 MiB wrap
+Verified v32 page instrumentation and v33 page ownership, compact slots, count histograms and 64 lane positions
+Verified v34 exact vector sums, bounded string search, observed ID sets, private stacks and paired Snappy windows
+Verified paired Snappy input widths, full-copy distances and numeric literal/copy bounds
+Verified byte scan bounds, observed IDs, weighted counters and file-range hints
+Verified byte spans, worker guards, exact membership and live registers during key lookup
+Verified integer partitions, private and shared replay, two barriers, packed IDs and Snappy transfers
+Verified per-file group tickets, numeric copy bounds, batched byte lookups and profiler
+Verified V1 byte bounds, order, null counts, operator gates, fallback and page advance
+Verified independent workers, helper stacks and scratch, predicate relocation and ID returns
+Verified reducer stack ownership, scratch reuse, partial launches and all failure controls
+Verified advisory device classification, descriptor widths, fallback and stack restoration
+Checked IN index sizes, empty members, chain links, length mask and exact match bounds
+Grouped pairs, private counts, composite ranking, IN relocation and nine fault controls verified
+Verified v45 zero runs, partition prefetch, bounded byte queue and both samplers
+Verified worker publication, rank directory, read-only local top K, byte hashes and wide ID bounds
+Verified record stride, reservation geometry, overflow index, page cache and both rank limits
+Verified short keys, legal vector starts and exact ID-reference storage
+Verified PC sampler entry points, separate rank stacks and list spacing
+Checked initial probes, boundary trap and six byte-index variants
+Verified byte arena and ranking controls including partial launches and failed children
+Verified three probe sequences, exact index recovery and the final wrap detector
+Verified the four counters and the per-worker trace output
+Verified four fingerprint variants, queue hashes, exact length checks and register lifetimes
+Verified packed lengths, first-use ownership, map bounds and collision controls
+Verified PC sampler entry points, separate rank stacks and list spacing
+Byte order survives dictionary decoding. Both detectors stop at the same page acceptance edge
+Verified composite dispatch, register lifetimes, vector bounds and prefetch distance
+Verified distinct markers, NULL-only races, integer transfers, multi-pass and fallback controls
+Verified the paired and isolated controls with the page repair and four secondary probes
+Verified PC sampler entry points, separate rank stacks and list spacing
+Verified monotonic timer syscalls and microsecond conversion

@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": "engine/table.hex",
+  "out": ".build/table",
+  "bytes": 46180,
+  "gaps": 0,
+  "sha256": "sha256:3a85b37e9980a22f06ab402badeafd8881b916726aa22beef6b1dc315c8dd35c",
+  "executable": true
+}
+.build/table: 9 disjoint regions in 262144 bytes, balanced save/restore
+Historical v6 correctly rejected: overlap: weight_fse [65536,67588) and literals [32768,163840), weights [86016,86272) and literals [32768,163840), huffman [98304,102400) and literals [32768,163840)
+Verified the interior loop, 256 Snappy tags, vector spans, overlap fallback and v31 prefix
+String dispatch, value bounds, match exits and Snappy vector guards verified
+IN cache sizing, predicate separation, bounded reads and exact fallback verified
+Column descriptors, comparison records, scan transitions and mask operations verified
+Shared key space, allocation, publication, word tails and frequency ordering verified
+Private combining, reference bounds, scalar sets and grouped distinct publication verified
+Decimal metadata, checked scaling and integer and fixed-point formatting verified
+INT32 DATE conversion and measure exclusion verified
+Page-local distinct reuse, hash partitions, child status and final publication verified
+Tagged pair offsets and full equality fallback verified
+Frequency partition binding, bounded copies, K restoration and global ranking verified
+Two scalar measures, alternate chunk, frame, worker slots and formatting verified
+Fractional literal bounds, both predicate scales and signed overflow guards verified
+Page-bounded mask skips and optional physical cursor advances verified
+DOUBLE compensation, formatting stack, paired group offsets and null slots verified
+Checksum bounds, schema permutation allocation, equality and ordinal restoration verified
+Grouped distinct partition guards, child allocation and zero-cardinality groups verified
+DOUBLE mask skips, compact NULL guard and physical advances verified
+FLOAT promotion, signed order, coefficient bounds and fused comparison guards verified
+Composite pair counts, NULL distinction, record scan and ranked output verified
+Byte length tags, full equality checks and release publication verified
+Adaptive bucket bounds, Kth-count certificate and partition retries verified
+Compound min/max pruning, secondary ranges, OR bypass and NULL possibility verified
+Predicate vector layout, binding, pruning, shared counters and PLAIN mask guards verified
+Masked worker counters, collision fallback, byte strides and padding bounds verified
+Footer bounds, private scratch lifetime, field slots, depth and original page boundary verified
+.build/rank/rank-v32 verified 10 hooks, six events, counters and stack bounds
+.build/rank/rank-tag verified 10 hooks, six events, counters and stack bounds
+.build/rank/rank-8m verified 10 hooks, six events, counters and stack bounds
+.build/rank/rank-mix verified 10 hooks, six events, counters and stack bounds
+.build/rank/rank-local verified 10 hooks, six events, counters and stack bounds
+group-8m verified 4 initial probes, overflow, reset and 128 MiB wrap
+group-16m verified 4 initial probes, overflow, reset and 128 MiB wrap
+mix-8m verified 4 initial probes, overflow, reset and 128 MiB wrap
+mix-16m verified 4 initial probes, overflow, reset and 128 MiB wrap
+mix-32m verified 4 initial probes, overflow, reset and 128 MiB wrap
+group-local verified 16 initial probes, overflow, reset and 128 MiB wrap
+mix-local verified 16 initial probes, overflow, reset and 128 MiB wrap
+Verified v32 page instrumentation and v33 page ownership, compact slots, count histograms and 64 lane positions
+Verified v34 exact vector sums, bounded string search, observed ID sets, private stacks and paired Snappy windows
+Verified paired Snappy input widths, full-copy distances and numeric literal/copy bounds
+Verified byte scan bounds, observed IDs, weighted counters and file-range hints
+Verified byte spans, worker guards, exact membership and live registers during key lookup
+Verified integer partitions, private and shared replay, two barriers, packed IDs and Snappy transfers
+Verified per-file group tickets, numeric copy bounds, batched byte lookups and profiler
+Verified V1 byte bounds, order, null counts, operator gates, fallback and page advance
+Verified independent workers, helper stacks and scratch, predicate relocation and ID returns
+Verified reducer stack ownership, scratch reuse, partial launches and all failure controls
+Verified advisory device classification, descriptor widths, fallback and stack restoration
+Checked IN index sizes, empty members, chain links, length mask and exact match bounds
+Grouped pairs, private counts, composite ranking, IN relocation and nine fault controls verified
+Verified v45 zero runs, partition prefetch, bounded byte queue and both samplers
+Verified monotonic timer syscalls and microsecond conversion
+399 floating-point checks passed including 95 binary64 round trips
+168 cases with DuckDB 2.0.1
+PyArrow 26.0.1
+4323 total table cases
+168 passed, 0 failed
+4323 table checks passed, 0 failed
+9 SQL checks passed
+Damage probes: 342 rejected, 270 accepted mutations, 0 unexpected outcomes
