@@ -1,5 +1,9 @@
 # ZeroDuck thread draft
 
+These posts and figures use the original positional v47 comparison.
+The later SQL comparison uses identical statements on both engines.
+Keep the two sets of numbers separate.
+
 Copy the text blocks in order. The attachment suggestions and alt text
 below stay outside the posts. The repository is private. Only include
 a link to the article once it is readable by the intended audience.
@@ -80,6 +84,6 @@ Two identical copies scored 1.94× and 2.08× against the same DuckDB runs. That
 ## If someone asks about scope
 
 - The 18 include 12 adaptations on all 100 ClickBench files, three smaller string scans and three projected aggregate workloads. The additional 14 use different queries on overlapping data.
-- Times include returning output. The two engines accept different query interfaces. ZeroDuck supports a restricted set of operators and one SQL template.
+- Times include returning output. This experiment used different query interfaces. ZeroDuck's newer SQL frontend handles all 18 measured statements.
 - The 34 receipts correspond to 32 specifications. Two standalone kernels each have two proofs. Some reader ranges have separate proofs by input length.
 - The [writeup](README.md) explains the assumptions. [Methods](method.md) and [numbers](queries.csv) give the calculations.

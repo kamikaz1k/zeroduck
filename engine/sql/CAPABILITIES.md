@@ -1,0 +1,111 @@
+# ZeroDuck read SQL compared with DuckDB
+
+The original ZeroDuck SQL prompt accepted one fixed aggregate template.
+The current reader parses, binds, plans and executes all [18 selected queries](../../benchmarks/sql/cases.tsv)
+in ZeroLang. Previously, none of the 18 worked through SQL. All 14
+[additional queries](../../benchmarks/sql/other.tsv) now work in equivalent forms.
+See the [benchmark](../../benchmarks/results/sql/README.md) for timing and data limits.
+
+**Working** means the stated operation works. **Limited** means the
+examples include both a working form and a form the reader rejects.
+**Open** means the tested operation is missing. Before refers to the
+v47 SQL prompt. Its fixed pair was COUNT(*) and SUM, with one
+integer comparison. It skipped NULLs in SUM but could not test
+IS NULL in SQL. The positional readers have separate capabilities.
+Every example is valid in DuckDB 2.0.1.
+
+The [five orders](../../examples/orders.sql) exercise these boundaries.
+Among 38 deliberately chosen statements, v47 matched one and the current
+reader matched 14. The remaining 24 returned status 2 with no output.
+Those counts measure this test set only. They do not estimate SQL coverage.
+
+[All SQL examples and answers](../../benchmarks/results/sql/capabilities.json) · [SQL reference](README.md) · [Plan](../../PLAN.md) · [Interactive table](../../PROGRESS.html#sqlCapabilities)
+
+## 1. Parsing and file binding
+
+| Capability | Before | Now | Scope or remaining gap |
+|---|---|---|---|
+| Original filtered aggregate | Working | **Working** | COUNT(*) and SUM over one integer filter. |
+| SQL parsing and binding | Template | **Limited** | Mixed case, whitespace, quoted fields, schema lookup. No comments. |
+| Parquet input | t only | **Limited** | Bound table t or a literal list matching the supplied files. No SQL glob expansion. |
+
+## 2. Analytical SELECT
+
+| Capability | Before | Now | Scope or remaining gap |
+|---|---|---|---|
+| Integer aggregates | Fixed pair | **Working** | COUNT(*), COUNT(column), SUM, MIN and MAX in projection order over one measure. |
+| Exact distinct counts | Open | **Limited** | One integer or byte key. Scalar filters must target that key. |
+| Ranges and sets | Open | **Working** | Signed integer comparisons, BETWEEN and IN. Up to 16 terms per packed integer predicate. |
+| String matching | Open | **Limited** | Byte comparisons, IN, starts_with, contains and selected LIKE patterns. No general wildcards. |
+| Count by one key | Open | **Working** | Group by one integer or byte key. Count rows or distinct integer values. |
+| Two-key grouping | Open | **Limited** | Ranked counts with an integer key and a filtered byte key. No arbitrary key list. |
+| Ordering and limits | Open | **Limited** | Descending counts by expression, ordinal or alias. Limited tie ordering. No OFFSET. |
+| Ranked subqueries | Open | **Limited** | A matching outer projection can format the winning keys. No general derived tables. |
+
+## 3. Expressions, measures and rows
+
+| Capability | Before | Now | Scope or remaining gap |
+|---|---|---|---|
+| Boolean expressions | One test | **Limited** | Multiple columns and selected AND/OR chains. General precedence and parentheses remain open. |
+| NULL handling | Implicit | **Limited** | NULL-aware counts and sums, NULL groups and integer NULL tests. No byte-key IS NULL. |
+| Formatting and casts | Open | **Limited** | Selected hex, concatenation and VARCHAR result forms. No general CAST. |
+| Row projection | Open | **Open** | Column lists, SELECT * and row results remain open. |
+| Distinct rows | Open | **Open** | SELECT DISTINCT is separate from COUNT(DISTINCT). |
+| Multiple measures | Open | **Open** | Combining independent numeric columns in a single aggregate list. |
+| Grouped measures and HAVING | Open | **Open** | Grouped SUM, MIN, MAX and post-aggregation filters. |
+| AVG and other aggregates | Open | **Open** | AVG, aggregate FILTER clauses, quantiles and statistical functions. |
+| Computed expressions | Open | **Open** | Arithmetic, CASE, COALESCE and general scalar functions. |
+| Dates and timestamps | Open | **Open** | Calendar literals, casts and date operations. |
+
+## 4. Relations
+
+| Capability | Before | Now | Scope or remaining gap |
+|---|---|---|---|
+| SQL joins | Open | **Open** | No SQL joins. A filtered integer-key inner join exists via the positional interface. |
+| CTEs | Open | **Open** | WITH and recursive common table expressions. |
+| Subquery predicates | Open | **Open** | Scalar and correlated subqueries, IN (SELECT ...) and EXISTS. |
+
+## 5. Advanced analytics
+
+| Capability | Before | Now | Scope or remaining gap |
+|---|---|---|---|
+| Window functions | Open | **Open** | OVER, PARTITION BY and QUALIFY. |
+| Set operations | Open | **Open** | UNION, INTERSECT and EXCEPT. |
+| Grouping sets | Open | **Open** | ROLLUP, CUBE and GROUPING SETS. |
+| Nested values | Open | **Open** | Lists, structs, maps and UNNEST. |
+
+## What the syntax table leaves out
+
+- The prompt and `./zeroduck -q` accept the same SELECT statements.
+  All 72 [launch checks](../../benchmarks/results/sql/cli.log) passed across both entry points,
+  with `FROM t` and explicit ordered paths for all 18 queries.
+- Supply trusted, schema-compatible local Parquet files. GitHub aliases
+  fetch pinned blobs into a local cache before execution. There is no
+  remote range scan, SQL catalog, CSV or JSON reader, or native DuckDB storage reader.
+- The current SQL path targets flat signed integers and bytes.
+  The positional interface has separate [floating-point](../../README.md#float-and-double-measures),
+  [fixed-point](../../README.md#fixed-point-decimals), [two-measure](../../README.md#two-measures-with-a-shared-filter)
+  and [filtered join](../../README.md#filtered-inner-join) paths.
+- Memory is bounded. There is no automatic spill to disk, general
+  cost-based optimizer, SQL EXPLAIN or reusable prepared statement.
+
+## Recheck the table
+
+From the root after [tool setup](../../README.md#recreate-the-local-tools), run
+
+```sh
+bash tests/sql/layout.sh
+.tools/zero pack --file engine/table.hex --out .build/v47 --executable
+.venv/bin/python tests/sql/check_capabilities.py
+```
+
+On macOS the default uses Docker. Pass `--apple` for the existing
+benchmark guest. The test compares row values, handles tied counts,
+checks expected rejections and verifies the saved table. After an
+intentional change, update the [examples](../../benchmarks/sql/capabilities.py),
+then run the same test with `--save` and refresh the dashboard.
+
+DuckDB references include [SELECT](https://duckdb.org/docs/2.0/sql/query_syntax/select.html),
+[FROM and JOIN](https://duckdb.org/docs/2.0/sql/query_syntax/from.html),
+[aggregate functions](https://duckdb.org/docs/2.0/sql/functions/aggregates.html)
+and [Parquet](https://duckdb.org/docs/2.0/data/parquet/overview.html).

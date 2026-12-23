@@ -18,6 +18,11 @@ memory. They do not establish general DuckDB compatibility or a consistent
 
 [Interactive history](../../../PROGRESS.html#sqlStudy) · [Method and rerun instructions](../../sql/README.md) · [Supported SQL](../../../engine/sql/README.md) · [Queries](queries.csv) · [Pairs](pairs.csv) · [Lists](lists.csv) · [Host load](pressure.csv) · [Full audit](summary.json)
 
+The [capability table](../../../engine/sql/CAPABILITIES.md) and
+[38 checked examples](capabilities.json) show which other forms work.
+Use `python3 publication/sql_recalculate.py` from the repository root to
+check the headline arithmetic with Python 3.10 or later.
+
 ![SQL parsing and planning included. Summed medians of 2.832 s against 5.844 s, with median full lists at 2.37× for the 18 and 1.66× for the other 14.](../../../publication/figures/sql/01-headline.png)
 
 ## Which queries drove the result
@@ -190,7 +195,7 @@ The [other 14 queries](../../sql/other.tsv) change grouping keys,
 distinct columns, ranks and byte predicates on eight original ClickBench
 shards. This is an additional test of the execution paths. The files
 overlap the original suite and earlier tests used these query shapes.
-[All 224 pairs](other.csv) agreed on the answers. ZeroDuck had the
+[All 224 pairs](other-pairs.csv) agreed on the answers. ZeroDuck had the
 faster median for 13 queries and reached 2× for five. By summed medians
 it took **733 ms vs. 1,328 ms** for DuckDB, or **1.81×**. The geometric
 mean was **1.95×**, and total elapsed time gave **2.01×**.

@@ -1,5 +1,7 @@
 # Querying ZeroDuck with SQL
 
+[Compare the 28 read SQL capabilities with DuckDB](CAPABILITIES.md) · [Examples and checked answers](../../benchmarks/results/sql/capabilities.json)
+
 Run `./zeroduck` at the [project root](../../README.md#try-sql-in-a-minute)
 for a prompt on five orders. Give it file arguments to replace that
 table. Submit one SELECT per line. `-q` accepts one statement as a single

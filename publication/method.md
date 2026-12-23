@@ -1,5 +1,9 @@
 # Reproducing the ZeroDuck measurements
 
+This page covers the original positional reader. For the comparison that
+includes parsing and planning on both sides, use the [SQL benchmark
+instructions](../benchmarks/sql/README.md) and [SQL timings](../benchmarks/results/sql/README.md).
+
 [Article](README.md) · [Post drafts and image descriptions](thread.md) · [All queries](queries.csv) · [Detailed research log](../benchmarks/results/goal/README.md)
 
 ## Check the arithmetic

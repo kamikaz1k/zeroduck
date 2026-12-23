@@ -1,5 +1,13 @@
 # How ZeroDuck skips work on Parquet reads
 
+**SQL follow-up.** The new [end-to-end comparison](../benchmarks/results/sql/README.md)
+starts both engines from the same SQL. On the 18 repeated queries it
+measured **2.06×** by summed medians and **2.70×** by geometric mean.
+The [SQL thread and charts](sql-thread.md) include the separate 14-query
+result and how the findings changed when we rotated three engines.
+This article preserves the original positional v47 experiment so the
+figures and their underlying measurements stay together.
+
 ZeroDuck took 3.44 milliseconds at the median to count hits by nonzero
 advertising engine ID across 99,997,497 rows. A single column held the
 answer. The Parquet writer had already grouped 97.8 million of those
@@ -27,9 +35,9 @@ This is a specialized reader. The benchmark gives ZeroDuck
 [explicit operators and column names](../benchmarks/results/goal/v47-drivers/benchmarks/vm/scan_cases.sh)
 and gives the [stock DuckDB CLI](https://github.com/duckdb/duckdb/releases/tag/v2.0.1)
 SQL. DuckDB also parses, binds and plans that SQL during the timed call.
-ZeroDuck's [SQL prompt](../README.md#try-sql-in-a-minute) currently accepts
-one filtered count and sum template. Many of these queries need its
-positional interface. The results measure the whole difference between
+At the time of the positional study the prompt accepted only a filtered
+count and sum template. The [current SQL prompt](../README.md#try-sql-in-a-minute)
+can execute all 18 statements. The earlier results measure the whole difference between
 these two ways of answering a question. They cannot isolate the effect
 of the language or tell us which instructions DuckDB should change.
 

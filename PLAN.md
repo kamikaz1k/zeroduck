@@ -18,17 +18,38 @@ resolutions to [FIXED.md](FIXED.md) with the version and evidence.
 
 ## Read-only SQL roadmap · 23 December
 
-The next milestone is **18/18 through SQL text**. The original 18
-positional queries are the correctness and performance reference. Before
+The [capability table](engine/sql/CAPABILITIES.md) compares v47 and
+current SQL against DuckDB, grouped by the phases below. Keep a working
+example and a rejected example for each partially supported feature.
+Update [the checks](tests/sql/check_capabilities.py) alongside changes.
+
+**Completed 18/18 through SQL text** on the [original statements](benchmarks/results/sql/archive.tsv).
+Both engines parsed, bound and planned the queries on each timed call.
+The [SQL measurements](benchmarks/results/sql/README.md) cover 864
+pairs with zero answer mismatches. ZeroDuck took 2.832 s versus 5.844 s
+by summed medians, or **2.06×**. The geometric mean was **2.70×** and
+the raw total ratio was **2.04×**. Every query won at the median and
+13 reached 2×. Removing Q21 reduces the summed result to 1.785×.
+
+**2× held on repeated queries.** Actual passes were less consistent.
+The median of 12 back-to-back lists was 2.37× with two engines and
+1.97× when rotating all six orders with the positional reader. On
+[14 additional queries](benchmarks/results/sql/other.csv) the figures
+were 1.81× summed and 1.66× per list at the median. Keep this distinction
+in any public claim. Preserve all three controls when changing the SQL
+reader. The [writeup](benchmarks/results/sql/README.md) and
+[post draft](publication/sql-thread.md) use the SQL timings.
+
+The original 18 positional queries remain the reference. Before
 this work DuckDB 2.0.1 planned all 18 [replay statements](publication/replay.py)
 and the ZeroDuck prompt rejected all of them after binding the input as
 `t`. Keep v47 and those original results frozen.
 
-1. [ ] **SQL frontend.** Tokenize SQL in ZeroLang, parse expressions,
+1. [x] **SQL frontend.** Tokenize SQL in ZeroLang, parse expressions,
    bind the input columns and plan supported operations. Keep the prompt
    and one-shot entry points. Reject unsupported statements and trailing
    text. Never hand the query to another SQL engine.
-2. [ ] **Analytical SELECT.** First cover all 18 measured queries. Include
+2. [x] **Analytical SELECT.** First cover all 18 measured queries. Include
    filtered and distinct counts, numeric aggregates, byte predicates,
    grouping, ordered limits and the result expressions those queries need.
    Check changed identifiers, literals and ordering, NULLs, wrong shapes,
@@ -42,26 +63,34 @@ and the ZeroDuck prompt rejected all of them after binding the input as
 5. [ ] **Advanced analytics.** Windows, set operations, grouping sets,
    nested types, spilling and further DuckDB read compatibility.
 
-For the first milestone, measure both engines starting with SQL text on
-every call, including parsing, binding, planning, reading and output.
-No prepared plans. Keep both directions, counterbalance which engine
-ran immediately before, and record the original result hashes, query
-texts, reader versions and timings. Show matched per-query, geometric
-and summed speedups, along with complete-list runs. Keep positional
-numbers separate. Avoid any special cases for a query name, file,
-column, constant or dataset. This milestone reopens implementation
-work without reselecting v47 on this machine.
+**Next priority for SQL.** Extend the expression representation and
+NULL handling before adding more operators. Start with parentheses,
+mixed AND/OR precedence, integer and byte NULL tests, and predicates
+on columns independent of a scalar DISTINCT key. Then support row
+projection, multiple measures, general ordering and HAVING. Add type
+checks for logical types, casts, text decoding and collations before
+claiming broader DuckDB semantics. Keep clear errors for unsupported
+plans. See the [current SQL reference](engine/sql/README.md).
+
+**Measurement contract.** Start both engines with SQL text on every
+call, including binding, planning, reading and output. Keep both
+directions and engine orders, result hashes, exact query texts,
+reader versions, matched ratios and complete-list runs. Keep positional
+numbers separate. Avoid special cases for query names, files, columns,
+constants or datasets. Keep the [static checks](tests/sql/layout.py),
+[proofs](verification/sql.py) and [differential tests](tests/sql/check_queries.py)
+together when changing the frontend or worker protocol.
 
 ## Consolidation decision · 23 December
 
-**Stop tuning on this Mac.** The repeated trials show meaningful gains
+**Stop positional tuning on this Mac.** The repeated trials show meaningful gains
 from key storage reuse, direct group offsets and compact reducer slots.
 Host pressure can reverse small wins, even with two byte-identical readers.
 The next useful evidence would come from an independent Linux ARM64 host
 and a different workload. Do not pick more instruction variants from the
 same machine. Unchecked experimental ideas below are parked.
 
-Keep v47 as the installed CLI. The [CLI selection](benchmarks/results/goal/sample48-selection.json)
+Keep v47 as the installed positional CLI. The [CLI selection](benchmarks/results/goal/sample48-selection.json)
 is `direct-index-next`. On the 18 it beat v47 in 35/48 matched passes
 and in all four orders. On the other 14 it won only 27/48 and two of four
 orders. The [session selection](benchmarks/results/goal/sample48-open-selection.json)
@@ -2368,3 +2397,8 @@ also differ in selectivity and file size, and ran sequentially.
 | 2026-12-23 | [SQL prompt and GitHub examples](README.md#query-parquet-files-hosted-on-github) | The two synthetic shards cover 100,000 rows. A threshold crossing the file boundary returns 49,756 qualifying rows and a sum of −1,285. Downloads finish and pass verification before the reader starts. |
 | 2026-12-23 | [Additional proofs](verification/README.md#counting-and-literal-search) and [verification audit](publication/evidence.py) | Totals are 34 successful receipts, 13 refuted controls and 8,966 emulator executions. The new proofs cover run counting, a bounded store, search positions and the suffix loop. They retain the original ELF limitations. |
 | 2026-12-23 | [Measurement audit](publication/method.md) and [answer checks](publication/replay.json) | All 18 answers matched. Q21 accounted for 38.4% of summed time saved. In each of three campaigns, the summed score fell below 2× for DuckDB-first pairs and exceeded 2× for ZeroDuck-first pairs. Preserve all 864 pairs and change the schedule only in a future independent test. |
+| 2026-12-23 | [Read-only SQL](engine/sql/README.md) and the [original statements](benchmarks/results/sql/archive.tsv) | Completed the SQL frontend and analytical SELECT milestones. All 18 execute in a 57,008-byte ZeroLang image with no external query engine. The public prompt and one-shot launcher passed all 72 checks over both ways to name the input. |
+| 2026-12-23 | [Q9 worker comparison](benchmarks/results/sql/change.csv) and [page traces](benchmarks/results/sql/plan-trace.log) | Retaining a possible NULL group disabled two optimizations. Check the all-defined premise on each page and preserve the predicate endpoint when copying a worker frame. With the first fix already active, the worker change reduced Q9 medians from 493 to 285 ms. Both SQL builds matched DuckDB. |
+| 2026-12-23 | [SQL proofs](benchmarks/results/sql/release-proofs.json) and [generated shards](benchmarks/results/sql/release-fixtures.json) | Seven local proofs, 28 solver checks and 1,308 bounded executions of the same snippets. Both page rules were refuted without the required premise. Five seeds gave 1,180 matching SQL calls and 260 expected rejections. The ELF scan still stops at inline data at byte 976. |
+| 2026-12-23 | [SQL vs DuckDB](benchmarks/results/sql/README.md), [six engine orders](benchmarks/results/sql/release-cross.csv) and [the other 14](benchmarks/results/sql/other.csv) | With SQL text on both sides, 864 release pairs scored 2.063× summed and 2.697× geometric. Q21 accounted for 37.8% of the savings. Three engines gave SQL 2.305× and v47 2.281× against the same DuckDB calls, then 1.971× and 2.159× for the complete-list medians. All 14 additional answers matched but summed speedup was 1.812×. Keep the comparison fixed and expand expression support next. |
+| 2026-12-23 | [Read SQL capabilities](engine/sql/CAPABILITIES.md) and [example results](benchmarks/results/sql/capabilities.json) | The same 38 DuckDB-valid examples gave one match on the v47 SQL prompt and 14 on the current reader. Docker and the Apple guest agreed. The rest are explicit boundaries for future phases. Keep this list separate from the 18-query timing target. |

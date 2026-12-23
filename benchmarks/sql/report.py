@@ -1,7 +1,7 @@
 """Audit SQL text, result digests, binaries, schedules, list order and host traces."""
 from argparse import ArgumentParser
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
@@ -319,6 +319,13 @@ def csv_text(rows):
     return f.getvalue()
 
 
+def measured_pairs(pairs):
+    for p in pairs:
+        # Exclude columns reserved for engines absent from a two-way run.
+        yield dict(run=p.run, direction=p.direction, case=p.case, trial=p.trial,
+                   order=p.order, sql=p.sql, duck=p.duck)
+
+
 def release_proofs():
     image=b"".join(bytes.fromhex(" ".join(line.partition(";")[0] for line in
                     (ROOT/"engine/sql"/name).read_text().splitlines()))
@@ -469,9 +476,10 @@ def audit(root=OUT, *, publish=False):
     assert len(queries)==14 and len(extra)==224
     data["other"]=dict(summary=s,queries=queries,lists=pass_totals(extra_lists,ALTERNATE))
     csv_file(root/"other.csv",[dict(case=k,**v) for k,v in queries.items()])
+    csv_file(root/"other-pairs.csv",measured_pairs(extra))
     csv_file(root/"other-lists.csv",data["other"]["lists"]["rows"])
     csv_file(root/"list-sensitivity.csv",sensitivity)
-    csv_file(root/"pairs.csv",[asdict(p) for p in direct])
+    csv_file(root/"pairs.csv",measured_pairs(direct))
     csv_file(root/"queries.csv",[dict(case=case,**v,sha256=answers[case]) for case,v in data["direct"]["queries"].items()])
     csv_file(root/"lists.csv",data["lists"]["rows"])
     csv_file(root/"pressure.csv",traces)

@@ -733,6 +733,15 @@ def read_published(template,page,notes):
     return payload
 
 
+def add_sql(payload):
+    from sql.report import snapshot
+    from sql.capabilities import PAGE, checked, markdown
+    payload['sql']=snapshot()
+    rows=checked()
+    assert PAGE.read_text()==markdown(rows), 'Regenerate the SQL capability table'
+    payload['capabilities']=rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--note',nargs=3,metavar=('KIND','TITLE','TEXT'))
@@ -741,6 +750,8 @@ def main():
                         help='Add a note without recalculating scores during a timed run')
     parser.add_argument('--include-sessions',action='store_true',
                         help='With --note-only, also audit and include newly completed session studies')
+    parser.add_argument('--include-sql',action='store_true',
+                        help='With --note-only, audit completed SQL campaigns and update their panel')
     args = parser.parse_args()
     if args.include_sessions and not args.note_only:
         parser.error('--include-sessions requires --note-only')
@@ -769,6 +780,8 @@ def main():
     journal = sorted(notes+events, key=lambda n:n['time'],reverse=True)
     if args.note_only:
         payload.update(updated=stamp,notes=journal)
+        if args.include_sql:
+            add_sql(payload)
         if args.include_sessions:
             payload['requests']=request_studies(payload['requests'])
             payload['connected']=connected_studies(payload['connected'])
@@ -785,6 +798,8 @@ def main():
                    connected=connected_studies(),
                    matched=matched_passes(budgets,candidate_times),
                    labels=EXPANDED, updated=stamp, notes=journal)
+    if (DATA.parent/'sql/proofs.json').is_file():
+        add_sql(payload)
     sys.path.insert(0,str(ROOT/'benchmarks/vm'))
     from control_distance import report, score
     sys.path.pop(0)

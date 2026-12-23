@@ -6,11 +6,17 @@ trusted Parquet files. The query path is hand-authored machine code in
 of filtered aggregates, grouping, exact distinct counts and ranking.
 It is an independent research project with no affiliation to DuckDB.
 
-[Why ZeroDuck was faster and what we could prove](publication/README.md) · [Timings and methods](publication/method.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
+[SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
 
-Open `PROGRESS.html` from a local checkout for the interactive history.
-The [benchmark report](benchmarks/results/goal/README.md) also works
-directly on GitHub.
+**All 18 selected queries now run from SQL text.** On an eight-vCPU
+Apple Silicon Linux guest after warmup, summed query medians were
+**2.83 s vs. 5.84 s** for DuckDB 2.0.1, **2.06×** including parsing,
+binding, planning and output. The geometric mean was **2.70×**.
+13 of 18 reached 2×. Omitting the URL substring scan brings the
+summed result to 1.785×. The [SQL results](benchmarks/results/sql/README.md)
+show the full query mix, variability and controls. A separate 14-query
+set measured 1.81× summed. Open `PROGRESS.html` locally to explore
+the history and inspect which SQL forms work.
 
 ## Try SQL in a minute
 
@@ -32,13 +38,20 @@ zeroduck> SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id = 1050;
 1,NULL
 zeroduck> SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id > 1200;
 0,NULL
+zeroduck> select count(distinct region) from t;
+2
+zeroduck> SELECT region, count(*) n FROM t GROUP BY region ORDER BY n DESC;
+"CA",3
+"US",2
+zeroduck> SELECT sum(amount), min(amount), max(amount) FROM t WHERE starts_with(region, 'C');
+200,80,120
 zeroduck> .quit
 ```
 
 The first number counts matching rows. The second sums non-NULL amounts.
 Customer 1050 has a row with a missing amount. Both an empty input to SUM
 and an all-NULL input give NULL. Use the up arrow to recall a query,
-`.help` to see the template and `.quit` or Ctrl-D to exit.
+`.help` for examples and `.quit` or Ctrl-D to exit.
 
 To send one SQL string or bind multiple trusted files to table `t`, run
 
@@ -56,21 +69,26 @@ shards. Every file argument contributes once, including duplicates.
 Supply paths on the command line. SQL cannot open a path or change the
 table binding. With no file arguments, the launcher uses the bundled orders.
 
-**SQL is a single template.** Keep the capitalization, spacing and literal
-`FROM t` above. Substitute simple, case-sensitive integer column names,
-one comparison (`=`, `<>`, `<`, `<=`, `>`, `>=`) and a signed decimal
-integer. The compact sum must fit in signed 64 bits. Submit one statement
-per line. A final semicolon is optional. An invalid query prints an error
-and leaves the prompt open. When piping lines to `./zeroduck`, check its
-exit status. A rejected line gives status 2 even if later lines succeed.
+**The SQL subset covers all [18 benchmark queries](benchmarks/sql/cases.tsv).**
+Use `COUNT(*)`, exact `COUNT(DISTINCT key)`, integer aggregates, byte
+predicates, multiple filters, grouped counts and ranked limits. Keywords
+and column names accept mixed ASCII case. The [SQL reference](engine/sql/README.md)
+describes supported combinations and limits. Row projection, arbitrary
+expressions, SQL joins, CTEs and windows are still out of scope.
+
+Submit one statement per line in the prompt. A final semicolon is optional.
+An invalid query prints an error and leaves the prompt open. When piping
+lines to `./zeroduck`, a rejected line gives status 2 even if later lines succeed.
+Use `-q` for one SQL string, including multi-line statements.
 
 Bash handles the prompt, line framing and file mounts. The [ZeroLang
-parser](engine/table.hex#L3025) and query engine run in a fresh v47
-process per line. Docker starts once per prompt. There is no DuckDB
-fallback. For string filters, multiple predicates, grouping, DISTINCT
-and ranking, use [the positional commands](#query-one-sharded-table).
-The performance figures use those commands. The [experimental session
-reader](#several-requests-in-one-process) has a separate protocol.
+frontend](engine/sql/frontend.hex) tokenizes the input, binds names using
+the Parquet schema and picks a plan. A fresh native process runs each
+statement. Docker starts once per prompt. There is no DuckDB fallback.
+The [SQL measurements](benchmarks/results/sql/README.md) include parsing
+and planning on both sides. The [positional reader](#query-one-sharded-table)
+and [experimental session reader](#several-requests-in-one-process) have
+separate interfaces and results.
 Use trusted files only. See [what the proofs cover](verification/README.md).
 
 ### Query Parquet files hosted on GitHub
@@ -88,6 +106,12 @@ GitHub credentials. Use only sources you trust.
 
 ./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 49000;' github:orders-a github:orders-b
 # 49756,-1285
+
+./zeroduck -q "SELECT count(*), sum(amount) FROM t WHERE customer_id >= 49000 AND region = 'CA'" github:orders-a github:orders-b
+# 9952,-449
+
+./zeroduck -q 'SELECT count(DISTINCT customer_id) FROM t WHERE customer_id BETWEEN 49990 AND 50010' github:orders-a github:orders-b
+# 21
 
 # Start a prompt on those same two cached files, with downloads disabled.
 ZERODUCK_OFFLINE=1 ./zeroduck github:orders-a github:orders-b
@@ -123,6 +147,7 @@ This omits the research history, large test shards and downloaded tools.
 mkdir -p output
 git archive --format=tar.gz --prefix=ZeroDuck/ -o output/ZeroDuck-demo.tar.gz HEAD \
   DEMO.md zeroduck table engine/repl.sh engine/table.hex examples/setup.sh \
+  engine/sql/reader.hex engine/sql/frontend.hex \
   examples/github.sh examples/github-blobs.txt examples/orders.parquet examples/orders.sql
 ```
 
@@ -155,8 +180,11 @@ git archive HEAD examples/orders.parquet sample.parquet | tar -x -C "$fixtures"
 
 ## Which reader to use
 
-**Start with `./table` (v47).** On one Apple Silicon Mac the installed
-reader reached 2.13× DuckDB 2.0.1 by summed median time and 2.70× by
+**Use `./zeroduck` for SQL.** The [SQL benchmark](benchmarks/results/sql/README.md)
+feeds the same statements to both engines.
+
+**Use `./table` for the v47 positional interface.** On one Apple Silicon
+Mac this reader reached 2.13× DuckDB 2.0.1 by summed median time and 2.70× by
 geometric mean on 18 selected, individually repeated queries. For the same
 queries run back to back its median speedup was 1.98×, falling to 1.71×
 on 14 other queries. See the [local decision and validation](benchmarks/results/goal/README.md)
@@ -180,7 +208,10 @@ Apple Linux VM, excluding container startup.
 
 ## Reading the dashboard
 
-Open the dashboard directly and refresh to see new results. **Full
+Open the dashboard directly and refresh to see new results. In the SQL
+section, choose a query to compare both directions of each campaign and
+inspect the SQL. Open **Compare read SQL support with DuckDB** for
+working examples and current gaps. The historical panels use positional arguments. **Full
 history** starts with v1. **By date** uses each build’s original save
 time. Choose **Both engines · time (ms)** to compare median run times
 and their middle 50% on a single query. The
@@ -647,7 +678,7 @@ uses one column and accepts the existing numeric or byte expressions.
 Multiple clauses can name the same column. The per-expression limit of
 16 numeric terms still applies. The order affects work performed, so put
 a selective cheap filter in the positional slot. These options apply to
-the positional table reader. The SQL template, joins and specialized
+the positional table reader. The SQL frontend, joins and specialized
 distinct and partition modes retain their own restrictions.
 
 #### ClickBench page views
@@ -701,12 +732,9 @@ It compares all groups as well as the ten highest counts.
   trusted byte ordering, usable bounds and an explicit null count.
   See [the checked conditions](engine/MEMORY.md#byte-page-bounds).
   A possible match always gets a full byte comparison. Use one byte comparison per
-  clause. String joins and string SQL syntax
-  remain outside this interface.
-- SQL mode recognizes the exact uppercase template shown above with one
-  comparison from `= <> < <= > >=`, a signed integer, unquoted simple
-  names and fixed spacing. Supply files separately. The table name is `t`.
-  Use positional mode for the full set of features.
+  clause. String joins remain outside this interface.
+- The [SQL interface](engine/sql/README.md) uses SQL literals, name
+  binding and precedence checks. Use `FROM t` to refer to your input files.
 
 **Trusted data only.** Tested with DuckDB 2.0.1 and PyArrow 26.0.1, flat
 schemas tested from 1 through 16,384 fields, required and optional signed INT32/INT64,

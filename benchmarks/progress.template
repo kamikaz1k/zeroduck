@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23153e3c'/%3E%3Cpath d='M6 24V17H11V24ZM13.5 24V12H18.5V24ZM21 24V7H26V24Z' fill='%23d2ec72'/%3E%3C/svg%3E">
-<title>ZeroLang · Parquet performance log</title>
+<title>ZeroDuck · SQL and Parquet performance log</title>
 <style>
 :root{--ink:#152e32;--muted:#52676a;--quiet:#657476;--page:#f6f6f1;--card:#fffefa;--line:#dce1db;--green:#007364;--blue:#315dc0;--rust:#a74015;--lime:#d2ec72;--mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:24px}body{margin:0;font:15px/1.5 "Avenir Next",Avenir,"Helvetica Neue","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--page)}
@@ -232,23 +232,158 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
 #outlook .stay{grid-column:1/-1}
 #outlook a{font-weight:600;white-space:nowrap}
 @media(max-width:1060px){#outlook{grid-template-columns:1fr;gap:6px}#outlook button{grid-area:auto;justify-self:start;padding:2px 0}}
+#sqlStudy{margin:0 0 38px}
+.sqlBoard{display:grid;grid-template-columns:minmax(330px, .92fr) minmax(0,1.22fr);border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--card)}
+.sqlLead{background:#103a39;color:#fffefa;padding:25px 29px 23px;display:flex;flex-direction:column;justify-content:space-between;gap:17px}
+.sqlLead h2{font-size:20px;line-height:1.35;letter-spacing:-.5px;margin:0;font-weight:600}
+.sqlLead .meta,.sqlLead .caption{color:#c1d8d4;letter-spacing:.02em}
+.sqlLead .meta{justify-content:space-between;margin:0;gap:7px}
+.sqlBadge{display:inline-flex;align-items:center;color:var(--lime);gap:7px;white-space:nowrap}
+.sqlBadge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.sqlPrimary{display:flex;align-items:center;gap:18px}
+.sqlHero{font:normal clamp(61px,6.2vw,89px)/1 var(--serif);letter-spacing:-.065em;color:var(--lime);flex-shrink:0}
+.sqlPrimary p,.sqlNote{margin:0;font-size:14px;line-height:1.45;text-wrap:pretty}
+.sqlPrimary p b{display:block;font-size:16px}
+.sqlPrimary p span{color:#d2e6e1;font-size:13px}
+.sqlStats{display:grid;grid-template-columns:repeat(3,auto);gap:9px;justify-content:space-between;border-top:1px solid #476665;padding-top:14px}
+.sqlStats b{display:block;line-height:1.2;font-size:24px;font-weight:500;letter-spacing:-.6px}
+.sqlStats small{display:block;margin-top:5px}
+.sqlTrace{padding:25px 28px 21px;min-width:0}
+.sqlTrace h3{font-size:17px;font-weight:600;margin:0;letter-spacing:-.25px}
+#sqlFocus{max-width:100%;font-size:13px;min-width:0}
+.sqlAxis,.sqlRun{display:grid;grid-template-columns:85px minmax(10px,1fr) 67px;align-items:center;column-gap:10px;font:12px/1.25 var(--mono)}
+.sqlAxis{margin-top:17px;margin-bottom:3px;color:var(--muted);font-size:10px}
+.sqlAxis div,.sqlBand{position:relative;height:20px}
+.sqlAxis span{position:absolute;top:2px;white-space:nowrap;transform:translateX(-50%)}
+.sqlAxis span:last-child{transform:translateX(-100%)}
+.sqlAxis span:first-child{transform:translateX(0)}
+.sqlRun{min-height:27px}
+.sqlRun strong{font-weight:600;text-align:right}
+.sqlBand{display:flex;align-items:center}
+.sqlBand:before{content:"";height:1px;left:0;right:0;position:absolute;background:#dde4df}
+.sqlBand:after{content:"";position:absolute;left:var(--goal);top:-4px;bottom:-4px;border-left:1px dashed var(--rust)}
+.sqlBand i{position:relative;width:var(--v);height:8px;background:#577e87;border-radius:0 4px 4px 0}
+.sqlRun.met .sqlBand i{background:var(--green)}
+.sqlRun.met strong{color:var(--green)}
+.sqlTrace .explain{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.sqlLine{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 0 0;color:var(--muted)}
+.sqlLine a{flex-shrink:0;font-weight:600;font-size:14px}
+#sqlRows{margin:14px 0 0;padding:14px 0 0}
+#sqlRows summary{font-family:inherit;color:var(--green);font-weight:600;font-size:15px;letter-spacing:0}
+#sqlRows table{width:100%;min-width:0;margin:10px 0}
+#sqlRows :is(th,td){padding:10px 12px;white-space:normal}
+#sqlRows td:first-child{min-width:0;max-width:none}
+#sqlRows th:first-child,#sqlRows td:first-child{text-align:left}
+#sqlRows button{text-align:left;font:inherit;color:var(--green);text-decoration:underline;text-decoration-color:#a3bcb5;text-underline-offset:3px}
+#sqlComparisons h3{margin:22px 0 0;font-size:17px;font-weight:600}
+#sqlComparisons td:first-child{font-family:inherit}
+.sqlTrace .panelline select,.sqlRowOptions select{background:var(--card);border:1px solid #bdcec7;border-radius:6px;padding:6px 8px;color:var(--ink)}
+.sqlTrace .panelline{align-items:center}
+.sqlTrace .sqlListPlot .sqlRun{min-height:21px}
+.sqlListPlot .sqlBand i{height:6px}
+#sqlRows .sqlSelected{background:#e7efe9}
+.sqlRowOptions{margin-top:18px}
+#sqlCode{background:#e7efe9;padding:14px 17px;border-radius:6px;margin-top:14px}
+#sqlCode pre{margin:9px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--mono);color:#213d38}
+#sqlCode .tiny{letter-spacing:0}
+#sqlCapabilities{margin:14px 0 0;padding:14px 0 0;scroll-margin-top:90px}
+#sqlCapabilities>summary{font-family:inherit;font-size:15px;font-weight:600;color:var(--green);letter-spacing:0}
+#sqlCapabilities .panelline{align-items:center;gap:12px;margin:15px 0}
+#sqlCapabilities p{margin:0;line-height:1.5}
+#capFilter{border:1px solid #bdcec7;border-radius:6px;padding:7px 10px;color:var(--ink);background:var(--card)}
+#capTable{width:100%;min-width:0;table-layout:fixed;margin:10px 0}
+#capTable :is(th,td){font-size:14px;text-align:left;white-space:normal;vertical-align:top;padding:12px 11px;font-family:inherit}
+#capTable th{font:11px/1.5 var(--mono)}
+#capTable th:first-child{width:24%}
+#capTable th:nth-child(2),#capTable th:nth-child(3){width:10%}
+#capTable td:nth-child(2){color:var(--muted)}
+#capTable td:nth-child(3){font-weight:600}
+#capTable .working{color:var(--green)}
+#capTable .limited{color:#9a481b}
+#capTable .open{color:#59666a}
+#capTable button{text-align:left;font-family:inherit;font-size:14px;font-weight:600;color:var(--green);text-decoration:underline;text-decoration-color:#a3bcb5;text-underline-offset:3px;line-height:1.4}
+#capTable .examples td{background:#e7efe9;padding:13px 18px}
+#capTable .examples pre{font:13px/1.55 var(--mono);margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#capTable .examples pre+b{display:block;margin-top:12px}
+#capTable .examples b{font:12px/1.5 var(--mono);color:var(--muted)}
+#capTable tr:has(button[aria-expanded=true]) td{background:#e7efe9;border-color:#d7e1db}
+#capSummary{padding-top:6px}
+@media(max-width:840px){
+ #capTable th:first-child{width:32%}
+ #capTable th:nth-child(2),#capTable th:nth-child(3){width:14%}
+}
+@media(max-width:680px){
+ #capTable,#capTable tbody{display:block;width:100%}
+ #capTable thead{display:none}
+ #capTable tr{display:grid;grid-template-columns:1fr auto;gap:0 6px;border-top:1px solid var(--line);padding:11px 0}
+ #capTable tr[hidden]{display:none}
+ #capTable td{font-size:13px;padding:2px 3px;border:0;max-width:none;overflow-wrap:anywhere}
+ #capTable td:nth-child(2){display:none}
+ #capTable td:last-child{grid-column:1/-1}
+ #capTable .examples{grid-template-columns:1fr;padding:0 0 11px;border:0}
+ #capTable .examples td{min-width:0;padding:12px}
+}
+#positionalTitle{margin:0 0 14px}
+@media(max-width:960px){.sqlBoard{grid-template-columns:1fr}.sqlLead{padding:22px 24px;gap:15px}.sqlStats{justify-content:stretch}.sqlTrace{padding:20px 24px}.sqlLine{flex-direction:column;gap:6px}}
+@media(max-width:680px){.sqlLead,.sqlTrace{padding:19px 17px}.sqlStats b{font-size:21px}.sqlStats .caption{font-size:10px}.sqlPrimary{gap:13px}.sqlHero{font-size:clamp(49px,14vw,68px)}.sqlPrimary p b{font-size:14px}.sqlRun,.sqlAxis{grid-template-columns:68px minmax(10px,1fr) 47px;column-gap:7px}.sqlRun{font-size:11px}.sqlAxis{font-size:9px}.sqlHide{display:none}#sqlRows :is(th,td){padding:9px 4px;font-size:11px}#sqlRows th{letter-spacing:-.2px}#sqlRows td:first-child{width:37%}#sqlFocus{width:100%}.sqlLead .meta{font-size:10px}.sqlLead h2{font-size:18px}.sqlStats{gap:6px}.sqlLead .caption{letter-spacing:0}}
 </style>
 </head>
 <body>
 <header>
 <nav aria-label="Document">
 <div class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#153e3c"/><path d="M6 24V17H11V24ZM13.5 24V12H18.5V24ZM21 24V7H26V24Z" fill="#d2ec72"/><path d="M6 8H15" stroke="#fff" stroke-width="2"/></svg>ZeroLang <small>Parquet / Lab notes</small></div>
-<div class="navlinks"><a href="#progress">Progress</a><a href="#queries">Queries</a><a href="#log">Log</a><a href="#method">Method</a></div>
+<div class="navlinks"><a href="#sqlStudy">SQL</a><a href="#progress">History</a><a href="#queries">Queries</a><a href="#log">Log</a><a href="#method">Method</a></div>
 </nav>
 </header>
 <main>
 <div class="head">
-  <div><h1>ZeroLang <em>vs.</em> DuckDB</h1>
+  <div><h1>ZeroDuck <em>vs.</em> DuckDB</h1>
   <p>Direct Parquet reads · DuckDB 2.0.1 · Apple VM · 8 vCPUs · Local files after warmup</p></div>
   <div class="asof"><span class="goal">Target <b>2×</b> faster</span>
   <div class="stamp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 3v5l3 2"/></svg><span id="updated"></span></div></div>
 </div>
-<div id="outlook" aria-label="Progress toward 2×" role="group"></div>
+<section id="sqlStudy" aria-labelledby="sqlTitle" hidden>
+ <div class="sqlBoard">
+  <div class="sqlLead">
+   <div class="meta"><span class="sqlBadge">18 / 18 answers verified</span><span id="sqlPairs"></span></div>
+   <h2 id="sqlTitle">SQL from parsing through output</h2>
+   <div class="sqlPrimary" id="sqlPrimary"></div>
+   <div class="sqlStats" id="sqlStats"></div>
+  </div>
+  <div class="sqlTrace">
+   <div class="panelline"><h3>Speedup by run</h3><select id="sqlFocus" aria-label="Select SQL workload for run chart"></select></div>
+   <div id="sqlRuns" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="sqlLine"><p class="sqlNote" id="sqlObservation"></p><a href="benchmarks/results/sql/archive.tsv">Original SQL ↗</a></div>
+ <details id="sqlRows">
+  <summary>Inspect the 18 SQL queries and their timings</summary>
+  <div class="panelline sqlRowOptions"><span class="explain">Select a query to see its SQL and update the chart.</span>
+   <select id="sqlSort" aria-label="Order SQL results"><option value="position">Suite order</option><option value="z">ZeroDuck time</option><option value="delta">Time saved</option><option value="r">Paired speedup</option></select></div>
+  <div id="sqlCode" aria-live="polite"></div>
+  <table aria-label="SQL medians by query"><thead><tr><th>Query</th><th>ZeroDuck<br>ms</th><th>DuckDB<br>ms</th><th>Paired<br>speedup</th><th class="sqlHide">Time saved<br>ms</th><th class="sqlHide">Wins</th></tr></thead><tbody id="sqlTable"></tbody></table>
+  <p id="sqlDetails" class="explain"></p>
+  <div id="sqlComparisons"></div>
+ </details>
+ <details id="sqlCapabilities">
+  <summary>Compare read SQL support with DuckDB</summary>
+  <div class="panelline">
+   <p>DuckDB 2.0.1 runs every example. Choose a capability to inspect the SQL. The comparison covers the old v47 prompt and the current SQL reader on five orders.</p>
+   <select id="capFilter" aria-label="Filter SQL capabilities">
+    <option value="all">All capabilities</option>
+    <option value="new">New since v47</option>
+    <option value="Working">Working</option>
+    <option value="Limited">Limited</option>
+    <option value="Open">Still missing</option>
+   </select>
+  </div>
+  <p class="explain" id="capSummary" aria-live="polite"></p>
+  <table id="capTable" aria-label="Read SQL support in ZeroDuck"><thead><tr><th>Capability</th><th>v47</th><th>Now</th><th>Scope or remaining gap</th></tr></thead><tbody id="capBody"></tbody></table>
+  <p><a href="engine/sql/CAPABILITIES.md">Capability table ↗</a> · <a href="engine/sql/README.md">SQL reference ↗</a> · <a href="benchmarks/results/sql/capabilities.json">Checked examples ↗</a></p>
+ </details>
+</section>
+<h2 class="sectiontitle" id="positionalTitle">Positional reader · earlier experiments</h2>
+<div id="outlook" aria-label="Progress toward 2× for positional plans" role="group"></div>
 <div id="summary" class="panels" aria-label="Queries timed individually"></div>
 <div id="poolBar" class="panelline controls">
   <label for="poolView"><strong>Complete passes</strong></label>
@@ -448,6 +583,116 @@ const title=key=>key==='fixed'?'Core 14':'Expanded 18';
 const paints=['#007364','#315dc0','#a84b19','#823b76','#606d25'];
 const queryKeys=Object.keys(data.labels), extra=queryKeys.filter(k=>!latest('fixed').cases[k]);
 $('updated').textContent='Updated '+time(data.updated);
+function showSQL(report){
+ if(!report?.direct)return;
+ const {queries,summary:s,runs,cuts}=report.direct, select=$('sqlFocus'), lists=report.lists;
+ const keys=Object.keys(queries), passes=Object.entries(runs), finished=!!lists;
+ const ms=x=>fmt(x)+' ms', sec=x=>(x/1000).toFixed(2)+' s';
+ $('sqlStudy').hidden=false;
+ $('sqlPairs').textContent=s.pairs+' pairs · '+report.campaigns.length+' / 3 campaigns';
+ $('sqlPrimary').innerHTML='<span class="sqlHero">'+esc(ratio(s.summed))+'</span><p><b>Summed medians</b><span>'+sec(s.z)+' vs. '+sec(s.d)+'</span></p>';
+ const tile=(v,label)=>'<div><b>'+esc(v)+'</b><small class="caption">'+esc(label)+'</small></div>';
+ $('sqlStats').innerHTML=tile(ratio(s.geometric),'Geometric mean')+tile(lists?ratio(lists.median):'Pending','Median full list')+tile(s.double+' / 18','At least 2×');
+ $('sqlObservation').textContent=s.wins+' of '+s.pairs+' pairs were faster with ZeroDuck. The raw total was '+ratio(s.raw)+'. '+
+  (finished?lists.double+' of '+lists.passes+' full lists reached 2×. ':'The complete-list comparison is still pending. ')+
+  (report.release_lists?'Rotating three engines gave '+ratio(report.release_lists.median)+' per list at the median. ':'')+
+  (report.other?'The separate 14 queries reached '+ratio(report.other.summary.summed)+' summed. ':'Both engines received identical SQL on every call.');
+ select.innerHTML='<option value="">All 18 · summed</option>'+
+  (finished?'<option value="lists">All 18 · full lists</option>':'')+
+  (report.release_lists?'<option value="control">All 18 · three engines</option>':'')+
+  (report.baseline?'<option value="baseline">First SQL build · summed</option>':'')+
+  (report.other?'<option value="other">Other 14 · full lists</option>':'')+
+  '<optgroup label="Paired speedup by query">'+keys.map(k=>'<option value="'+esc(k)+'">'+esc(queries[k].label)+'</option>').join('')+'</optgroup>';
+ function draw(){
+  const key=select.value,q=queries[key];
+  const whole=key==='lists'?lists:key==='other'?report.other.lists:key==='control'?report.release_lists:null;
+  const runs=key==='baseline'?Object.entries(report.baseline.runs):passes;
+  const values=whole?whole.rows.map(row=>row.r):q?report.series[key]:runs.map(([,s])=>s.summed);
+  $('sqlRuns').classList.toggle('sqlListPlot',!!whole);
+  const peak=Math.max(3,Math.ceil(Math.max(...values)*1.08));
+  const percent=x=>(100*x/peak).toFixed(3)+'%';
+  const axis='<div class="sqlAxis" aria-hidden="true"><b>ORDER</b><div><span>0</span><span style="left:'+percent(2)+';color:var(--rust)">2×</span><span style="right:0;transform:none">'+peak+'×</span></div></div>';
+  const lines=values.map((r,i)=>{
+   const pass=whole?.rows[i], forward=pass?pass.direction==='forward':runs[i][0].endsWith('forward');
+   const name=(pass?pass.trial:Math.ceil((i+1)/2))+' '+(forward?'Forward':'Reverse');
+   const detail=pass?sec(pass.z)+' vs. '+sec(pass.d)+' · '+pass.order.split(' ').map(k=>({sql:'SQL',duck:'DuckDB',v47:'v47'})[k]).join(' → '):name;
+   return '<div class="sqlRun '+(r>=2?'met':'')+'" title="'+esc(detail)+'"><span>'+name+'</span><div class="sqlBand" style="--goal:'+percent(2)+';--v:'+percent(r)+'"><i></i></div><strong>'+esc(ratio(r))+'</strong></div>';
+  });
+  const note=whole?(key==='control'?'ZeroDuck SQL vs. DuckDB in all six orders with v47. ':'')+'Median full-list speedup '+ratio(whole.median)+'. '+whole.double+' of '+whole.passes+' passes reached 2×. Hover for times and engine order.':
+   key==='baseline'?'First SQL build before the worker fix. Pooled speedup '+ratio(report.baseline.summary.summed)+' summed. The headline shows the release.':
+   q?'Paired median '+ratio(q.r)+' · '+ms(q.z)+' vs. '+ms(q.d)+' · '+q.wins+' of '+q.pairs+' faster.':
+   'Eight rounds per query in each run. The headline pools samples before taking medians. Without Q21 the result is '+ratio(cuts['without Q21'].summed)+'.';
+  $('sqlRuns').innerHTML=axis+lines.join('')+'<p class="explain">'+esc(note)+'</p>';
+  $('sqlCode').innerHTML=q?'<span class="tiny">'+esc(q.label)+' · '+q.files+' paths abbreviated</span><pre>'+esc(q.statement)+'</pre>':
+   '<span class="tiny">Select a query below for a preview. The original SQL link includes every file path.</span>';
+  for(const button of all('#sqlTable button')){
+   const active=button.dataset.case===key;
+   button.setAttribute('aria-pressed',String(active));
+   button.closest('tr').classList.toggle('sqlSelected',active);
+  }
+ }
+ function renderRows(){
+  const order=$('sqlSort').value, sorted=keys.slice();
+  if(order!=='position')sorted.sort((a,b)=>queries[b][order]-queries[a][order]);
+  $('sqlTable').innerHTML=sorted.map(k=>{
+   const q=queries[k];
+   return '<tr><td><button type="button" data-case="'+esc(k)+'">'+esc(q.label)+'</button></td><td>'+fmt(q.z)+'</td><td>'+fmt(q.d)+'</td><td><b>'+esc(ratio(q.r))+'</b></td><td class="sqlHide">'+fmt(q.delta)+'</td><td class="sqlHide">'+q.wins+' / '+q.pairs+'</td></tr>';
+  }).join('');
+  for(const button of all('#sqlTable button'))button.onclick=()=>{
+   select.value=button.dataset.case===select.value?'':button.dataset.case;
+   draw();
+   if($('sqlCode').getBoundingClientRect().top<0)$('sqlCode').scrollIntoView({block:'center'});
+  };
+  draw();
+ }
+ select.onchange=()=>{draw();if(queries[select.value])$('sqlRows').open=true};
+ $('sqlSort').onchange=renderRows;
+ $('sqlDetails').innerHTML=esc('The table shows median elapsed times and the median of matched speedups. Summed speedup was '+ratio(cuts['duck first'].summed)+' with DuckDB first and '+ratio(cuts['sql first'].summed)+' with ZeroDuck first. Without Q21 it was '+ratio(cuts['without Q21'].summed)+'. Each statement launched a new ZeroDuck process against a resident DuckDB CLI. Both included parsing, binding, planning, execution and CSV output. ')+
+   (finished?'<a href="benchmarks/results/sql/queries.csv">Query timings ↗</a> · <a href="benchmarks/results/sql/lists.csv">List timings ↗</a> · <a href="benchmarks/results/sql/pressure.csv">Host load ↗</a>':'');
+ if(report.baseline){
+  const rows=[
+   ['First SQL build',report.baseline.summary,report.baseline_lists],
+   ['Release · original SQL',s,lists],
+   ['Release · short SQL with paths',report.paths?.summary],
+   ['Release · prebound table t',report.bound?.summary],
+   ['Three engines · SQL reader',report.release_cross?.summary,report.release_lists],
+   ['Three engines · positional v47',report.positional,report.positional_lists],
+   ['Other 14 queries',report.other?.summary,report.other?.lists],
+  ].filter(([,study])=>study);
+  $('sqlComparisons').innerHTML='<h3>How the result changes</h3><table aria-label="SQL measurement controls"><thead><tr><th>Workload</th><th class="sqlHide">Pairs</th><th>Summed</th><th>Geometric</th><th>Median list</th></tr></thead><tbody>'+
+   rows.map(([name,study,passes])=>'<tr><td>'+esc(name)+'</td><td class="sqlHide">'+study.pairs+'</td><td>'+esc(ratio(study.summed))+'</td><td>'+esc(ratio(study.geometric))+'</td><td>'+(passes?esc(ratio(passes.median)):'—')+'</td></tr>').join('')+'</tbody></table>'+
+   '<p class="explain">Each SQL call includes parsing and planning. Only the prebound test sets up a view before timing. The original SQL includes all file paths. '+
+   (report.release_cross?'The three-engine runs rotate all six orders against the same DuckDB calls. Positional v47 takes a supplied plan. <a href="benchmarks/results/sql/release-cross.csv">Three-engine timings ↗</a> · ':'')+
+   '<a href="benchmarks/results/sql/release-proofs.json">Local proofs ↗</a></p>';
+ }
+ renderRows();
+}
+showSQL(data.sql);
+function showCapabilities(rows){
+ const filter=$('capFilter'),body=$('capBody');
+ function render(){
+  const key=filter.value;
+  const visible=rows.filter(row=>key==='all'||key===row.now||(key==='new'&&row.added));
+  $('capSummary').textContent=visible.length+' of '+rows.length+' capabilities shown. Limited means one example works and another is rejected. These checks do not measure a percentage of SQL coverage.';
+  body.innerHTML=visible.map((row,i)=>{
+   const code=(label,sql)=>sql?'<b>'+label+'</b><pre>'+esc(sql)+'</pre>':'';
+   const example='capExample'+i;
+   return '<tr><td><button type="button" aria-expanded="false" aria-controls="'+example+'">'+esc(row.feature)+'</button></td>'+
+    '<td>'+esc(row.before)+'</td><td class="'+row.now.toLowerCase()+'">'+esc(row.now)+'</td><td>'+esc(row.scope)+'</td></tr>'+
+    '<tr id="'+example+'" class="examples" hidden><td colspan="4">'+
+    code('Matches DuckDB · '+(row.added?'new since v47':'also in v47'),row.works)+
+    code('DuckDB only · ZeroDuck rejects this form',row.gap)+'</td></tr>';
+  }).join('');
+  for(const button of body.querySelectorAll('button'))button.onclick=()=>{
+   const example=$(button.getAttribute('aria-controls'));
+   example.hidden=!example.hidden;
+   button.setAttribute('aria-expanded',String(!example.hidden));
+  };
+ }
+ filter.onchange=render;
+ render();
+}
+showCapabilities(data.capabilities);
 function head(key){
  const run=latest(key), hit=run.hit, diff=run.won-hit;
  const gap=run.z-run.d/2;
@@ -1015,9 +1260,9 @@ function showOutlook(){
  if(!expanded||!other)return;
  const highlight=x=>'<strong class="'+(x>=2?'met':'pending')+'">'+esc(ratio(x))+'</strong>';
  const label=(a,b)=>highlight(a.r)+' on the 18 and '+highlight(b.r)+' on the other 14';
- const individual='<b>Installed '+esc(release.name)+'</b> reaches '+highlight(release.s)+' summed across 18 queries timed individually.';
+ const individual='<b>Positional '+esc(release.name)+'</b> reaches '+highlight(release.s)+' summed across 18 queries timed individually.';
  const sequence=' Back to back, the median is '+label(expanded,other)+'.';
- const decision=data.fileChecks?.length?'<b>Local study complete. The 2× result depends on the workload.</b> <a href="#validation">Final checks ↓</a><br>':'';
+ const decision=data.fileChecks?.length?'<a href="#validation">Positional checks on other files ↓</a><br>':'';
  $('outlook').innerHTML='<p>'+decision+individual+sequence+'</p>';
  // Follow the reader under independent evaluation. Never pick the highest score.
  const reader=data.standalone.soloTrial.reader,paired=data.repeated[reader];
@@ -1257,7 +1502,10 @@ all('#filter button').forEach(btn=>btn.onclick=()=>{filter=btn.dataset.view;rend
 all('th button').forEach(btn=>btn.onclick=()=>{const next=btn.dataset.sort;direction=next===order?-direction:next==='gap'?-1:1;order=next;renderTable();});
 $('sortGap').onclick=()=>document.querySelector('button[data-sort=gap]').click();
 renderTable();
-function method(){if(location.hash==='#method')$('method').open=true;}
+function method(){
+ if(location.hash==='#method')$('method').open=true;
+ if(location.hash==='#sqlCapabilities')$('sqlCapabilities').open=true;
+}
 window.addEventListener('hashchange',()=>{method();rememberTrend();});method();
 </script>
 </body>

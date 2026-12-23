@@ -12,6 +12,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'benchmarks'))
 from vm.retrospective import PANELS, results  # noqa: E402
+from sql.report import snapshot as sql_snapshot  # noqa: E402
+from sql.capabilities import checked, markdown, PAGE  # noqa: E402
 import progress as dashboard  # noqa: E402
 
 page = (ROOT/'PROGRESS.html').read_text()
@@ -29,6 +31,22 @@ assert 'id="resetTrend"' in page and 'zeroTrend' in script
 assert 'id="compareQuery"' in page and "['compare','Both engines" in script
 assert 'id="querySource"' in page and "querySource.value==='times'" in script
 
+sql = data['sql']
+assert sql == sql_snapshot(), 'Rebuild the SQL panel from the audited evidence'
+assert len(sql['direct']['queries']) == 18 and sql['direct']['summary']['pairs'] == 864
+assert sql['lists']['passes'] == 12 and len(sql['campaigns']) == 3
+assert sql['release_lists']['passes'] == sql['positional_lists']['passes'] == 12
+assert sql['other']['summary']['pairs'] == 224 and sql['other']['lists']['passes'] == 16
+assert set(sql['series']) == set(sql['direct']['queries'])
+assert all(len(s) == 6 for s in sql['series'].values())
+assert 'showSQL(data.sql)' in script and 'sqlSelected' in script
+assert data['capabilities']==checked() and markdown(checked())==PAGE.read_text()
+assert 'showCapabilities(data.capabilities)' in script and 'id="capFilter"' in page
+assert len(data['capabilities'])==28 and sum(bool(r['works']) for r in data['capabilities'])==14
+assert len({r['feature'] for r in data['capabilities'] if r['gap']})==24
+assert all(f'id="{name}"' in page for name in ('sqlStudy', 'sqlFocus', 'sqlObservation',
+           'sqlSort', 'sqlRows', 'sqlTable', 'sqlRuns', 'sqlCode', 'sqlComparisons'))
+
 base = ROOT / 'benchmarks/results/goal'
 def validate_link(path):
     assert path.resolve().is_relative_to(ROOT) and path.is_file(), path
@@ -37,6 +55,8 @@ def validate_link(path):
 for href in re.findall('href="([^"]+)"',page.partition('<script')[0]):
     if not href.startswith(('#','data:image/svg+xml,')):
         validate_link(ROOT/href)
+for href in re.findall('href="(benchmarks/results/sql/[a-z.0-9-]+)"',script):
+    validate_link(ROOT/href)
 assert 'showMixed' in script and 'Speedup by pass' in script
 assert 'passQuery' in script and 'passBudget' in script
 assert 'passCampaign' in script and 'showPressure' in script

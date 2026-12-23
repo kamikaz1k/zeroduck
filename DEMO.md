@@ -17,14 +17,30 @@ zeroduck> SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;
 3,100
 zeroduck> SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id = 1050;
 1,NULL
+zeroduck> select count(distinct region) from t;
+2
+zeroduck> SELECT region, count(*) n FROM t GROUP BY region ORDER BY n DESC;
+"CA",3
+"US",2
+zeroduck> SELECT sum(amount), min(amount), max(amount) FROM t WHERE starts_with(region, 'C');
+200,80,120
 zeroduck> .quit
 ```
 
-Keep the uppercase template and spaces. Change the integer columns,
-one comparison (`=`, `<>`, `<`, `<=`, `>`, `>=`) and the signed decimal
-integer. The count includes all matching rows. The sum skips NULLs,
-returns NULL when no amounts are defined and must fit signed 64 bits.
-Use one statement per line. Only this template is supported.
+`COUNT(*)` includes all matching rows. `SUM` skips NULLs and returns
+NULL when no amounts are defined. Try multiple filters in one statement.
+
+```sh
+./zeroduck -q "select count(*), sum(amount) from t where customer_id >= 1000 and region = 'CA'"
+# 2,120
+```
+
+Use one analytical `SELECT` per prompt line. Keywords and column names
+accept mixed ASCII case. The subset includes integer aggregates over
+one measure, byte comparisons, `IN`, `starts_with`, `contains`, ordered
+counts and exact distinct counts. General row projection, arbitrary
+expressions, SQL joins and windows remain unsupported. An invalid
+statement prints an error and leaves the prompt open.
 
 ## Query two Parquet shards from GitHub
 
@@ -41,13 +57,13 @@ ZERODUCK_OFFLINE=1 ./zeroduck github:orders-a github:orders-b
 ```
 
 For your own compatible local shards run `./zeroduck /path/to/orders/*.parquet`.
-For a string prefix and additional aggregates, use the positional reader.
+The older positional reader is also included.
 
 ```sh
 ./table region starts_with :C amount @ examples/orders.parquet
 # 3,200,2,80,120,200/2
 ```
 
-This package contains the default v47 reader and the small local demo.
+The native SQL engine and positional v47 reader have separate executables.
 Use trusted, immutable Parquet files only. Verification covers selected
 instruction ranges. The reader has no whole-program safety guarantee.

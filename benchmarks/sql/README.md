@@ -19,6 +19,12 @@ bash tests/sql/layout.sh
 .venv/bin/python tests/check_repl.py
 ```
 
+For the [capability table](../../engine/sql/CAPABILITIES.md), pack the
+prior v47 reader too. Run `.tools/zero pack --file engine/table.hex --out .build/v47 --executable`,
+then `.venv/bin/python tests/sql/check_capabilities.py`. The 38 probes
+compare v47 and the SQL reader with DuckDB on the bundled data. The
+saved answers and support table were checked in Docker and the Apple VM.
+
 The differential test generates its own nullable shards with PyArrow.
 On an ARM64 Linux machine it can run the reader directly. On macOS the
 default is Docker. Use `--apple` with the named guest below, and `--seed N`

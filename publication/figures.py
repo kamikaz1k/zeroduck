@@ -28,7 +28,8 @@ def font(size, face):
 
 
 class Page:
-    def __init__(self, height, section, dark=False):
+    def __init__(self, height, section, dark=False, *, sql=False):
+        self.out = OUT / "sql" if sql else OUT
         self.h = height
         self.fg, self.dim, self.key, self.rule, self.bg = (
             (PAPER, COOL, MINT, DARK_RULE, INK) if dark else (INK, MUTED, GREEN, LIGHT_RULE, PAPER))
@@ -42,7 +43,7 @@ class Page:
                     a, b = L+x*7, 32+y*7
                     self.draw.rectangle((a, b, a+6, b+6), fill=GOLD if pixel == "o" else self.key)
         self.label(L+96, 58, "ZeroDuck", 42, "bold")
-        self.label(L+333, 59, "v47  /  ZeroLang", 28, "mono", self.dim)
+        self.label(L+333, 59, "SQL  /  ZeroLang" if sql else "v47  /  ZeroLang", 28, "mono", self.dim)
         self.label(R, 59, section, 27, "mono", self.dim, "r")
         self.line(107)
         self.line(height-83)
@@ -68,14 +69,17 @@ class Page:
         self.draw.rectangle((round(left), y-height//2, round(right)-1, y+(height-1)//2), fill=color)
 
     def save(self, name):
-        self.image.save(OUT / (name+".png"), optimize=True)
+        self.out.mkdir(exist_ok=True, parents=True)
+        self.image.save(self.out / (name+".png"), optimize=True)
 
 
-def headline(m):
-    a = Page(1000, "REPEATED QUERIES     01 / 04", dark=True)
+def headline(m, *, sql=False):
+    a = Page(1000, "REPEATED QUERIES     01 / 04", dark=True, sql=sql)
     p = m["repeated"]
     a.title("ZeroDuck vs DuckDB on 18 selected queries")
-    a.label(L, 255, "Local Parquet after warmup. Each query ran 48 times per engine in alternating order.", 34, "book", a.dim, limit=R-L)
+    subtitle = ("Identical SQL after warmup. All 864 pairs include parsing, planning and output." if sql else
+                "Local Parquet after warmup. Each query ran 48 times per engine in alternating order.")
+    a.label(L, 255, subtitle, 34, "book", a.dim, limit=R-L)
     for x, value, title in [(L, p["summed"], "by summed median time"),
                              (844, p["geometric"], "by geometric mean")]:
         a.label(x-3, 395, f"{value:.2f}×", 164, "numbers", a.key)
@@ -93,8 +97,8 @@ def headline(m):
     a.save("01-headline")
 
 
-def all_queries(rows):
-    a = Page(1600, "PAIRED MEDIANS     02 / 04")
+def all_queries(rows, *, sql=False):
+    a = Page(1600, "PAIRED MEDIANS     02 / 04", sql=sql)
     n = sum(r["median_paired"] >= 2 for r in rows)
     a.title(f"{n} of 18 queries reached 2×")
     a.label(L, 254, "Each dot is the median of 48 paired speedups (DuckDB time ÷ ZeroDuck time).", 33, "book", MUTED, limit=R-L)
@@ -112,6 +116,7 @@ def all_queries(rows):
     for i, r in enumerate(sorted(rows, key=lambda x: -x["median_paired"])):
         y = 419 + 61*i
         ratio = r["median_paired"]
+        assert 1 < ratio <= 9
         color = GREEN if ratio >= 2 else AMBER
         if i == n:
             a.line(y-32)
@@ -123,8 +128,8 @@ def all_queries(rows):
     a.save("02-all-queries")
 
 
-def influence(rows, m):
-    a = Page(1000, "TIME SAVED     03 / 04")
+def influence(rows, m, *, sql=False):
+    a = Page(1000, "TIME SAVED     03 / 04", sql=sql)
     q = {r["case"]: r for r in rows}
     url = q["google100"]
     a.title(f'{url["share_saved_pct"]:.1f}% of the time saved came from URL search')
@@ -150,8 +155,8 @@ def influence(rows, m):
     a.save("03-time-saved")
 
 
-def passes_chart(passes, m):
-    a = Page(1000, "COMPLETE PASSES     04 / 04")
+def passes_chart(passes, m, *, sql=False):
+    a = Page(1000, "COMPLETE PASSES     04 / 04", sql=sql)
     a.title("What changes back to back?")
     a.label(L, 253, "Each engine finishes the whole list before the next starts. Every timed pass counts.",
             33, "book", MUTED, limit=R-L)
@@ -169,6 +174,8 @@ def passes_chart(passes, m):
         a.label(R, y, f'{summary["median"]:.2f}× median', 49, "numbers", GREEN, "r")
         pos = L
         for j, n in enumerate((slow, mid, fast)):
+            if n == 0:
+                continue
             end = pos+(R-L)*n/len(rows)
             a.rect(pos, end, y+87, 88, colors[j])
             a.label((pos+end)/2, y+87, str(n), 42, "numbers", PAPER, "m")
