@@ -16,6 +16,42 @@ Track suspected DuckDB bugs with standalone reproduction steps in
 [BUGS.md](BUGS.md). Recheck them on each DuckDB upgrade and move verified
 resolutions to [FIXED.md](FIXED.md) with the version and evidence.
 
+## Read-only SQL roadmap · 23 December
+
+The next milestone is **18/18 through SQL text**. The original 18
+positional queries are the correctness and performance reference. Before
+this work DuckDB 2.0.1 planned all 18 [replay statements](publication/replay.py)
+and the ZeroDuck prompt rejected all of them after binding the input as
+`t`. Keep v47 and those original results frozen.
+
+1. [ ] **SQL frontend.** Tokenize SQL in ZeroLang, parse expressions,
+   bind the input columns and plan supported operations. Keep the prompt
+   and one-shot entry points. Reject unsupported statements and trailing
+   text. Never hand the query to another SQL engine.
+2. [ ] **Analytical SELECT.** First cover all 18 measured queries. Include
+   filtered and distinct counts, numeric aggregates, byte predicates,
+   grouping, ordered limits and the result expressions those queries need.
+   Check changed identifiers, literals and ordering, NULLs, wrong shapes,
+   multi-file inputs and the full results against DuckDB. Track broader
+   aggregate combinations, ORDER BY, LIMIT and HAVING separately.
+3. [ ] **Expressions and row projection.** Generalize SELECT lists,
+   Boolean trees with SQL precedence and NULL semantics, arithmetic,
+   casts, CASE, coalescing and date functions.
+4. [ ] **Relational execution.** General joins, derived tables, CTEs,
+   intermediate results, cost-based planning and bounded memory.
+5. [ ] **Advanced analytics.** Windows, set operations, grouping sets,
+   nested types, spilling and further DuckDB read compatibility.
+
+For the first milestone, measure both engines starting with SQL text on
+every call, including parsing, binding, planning, reading and output.
+No prepared plans. Keep both directions, counterbalance which engine
+ran immediately before, and record the original result hashes, query
+texts, reader versions and timings. Show matched per-query, geometric
+and summed speedups, along with complete-list runs. Keep positional
+numbers separate. Avoid any special cases for a query name, file,
+column, constant or dataset. This milestone reopens implementation
+work without reselecting v47 on this machine.
+
 ## Consolidation decision · 23 December
 
 **Stop tuning on this Mac.** The repeated trials show meaningful gains

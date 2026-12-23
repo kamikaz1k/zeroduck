@@ -107,3 +107,4 @@ cmp .build/v47 .build/page-marker
 cmp .build/table .build/v47
 .tools/zero pack --file benchmarks/monotonic.hex --out .build/monotonic --executable >/dev/null
 .venv/bin/python tests/check_clock.py .build/monotonic
+bash tests/sql/layout.sh

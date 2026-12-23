@@ -1,0 +1,18 @@
+taxi	5c0294e9fbad87f2056b26e7f94fdda280ae28e01ac7543b160e149adb3dc0c3	SELECT count(*), sum(cents), count(cents), min(cents), max(cents), concat(sum(cents), '/', count(cents)) FROM t WHERE PULocationID < 100;
+regions	94796fe2c18504624feec06ccf761fdc13179507fd8d07a1bf92753a8d4e1ef6	SELECT count(*), sum(width_px), count(width_px), min(width_px), max(width_px), concat(sum(width_px), '/', count(width_px)) FROM t WHERE RegionID < 100;
+lineitem	d2176cca2c9603b9a5c64cc30e99ef20f8fb0edb9c045c6e9a6e07710a81d15e	SELECT count(*), sum(cents), count(cents), min(cents), max(cents), concat(sum(cents), '/', count(cents)) FROM t WHERE quantity < 25;
+adcount	9190da67bc775a4208b184a878270357d4730480bf1655d46235f5b456b9ab25	SELECT count(*) FROM t WHERE AdvEngineID <> 0;
+adgroups	6241b946014411a7ed391c4d629c233e9d1bec9899a52532cab5931571e060c1	SELECT AdvEngineID, count(*) n FROM t WHERE AdvEngineID <> 0 GROUP BY AdvEngineID ORDER BY n DESC, AdvEngineID;
+URL	502274c7870655566811349385ed64594468f87d8b65ed86c6872e478f6f535b	SELECT count(*) FROM t WHERE octet_length(URL) > 0;
+Title	7a72480a6ab8aba7157ee9f82d454fde38e6bd9e7b2648894b34db9c8eb09479	SELECT count(*) FROM t WHERE octet_length(Title) > 0;
+MobilePhoneModel	ad4e24f76e3ed76f8932ce8f0d0b6310abdfcc6d032c499a3b6e9d73faf97160	SELECT count(*) FROM t WHERE octet_length(MobilePhoneModel) > 0;
+original37	c56d6fc2d9e1ccd32220951f0c56e20b7883c56e6d7e1784b8c0f9b3bba4559c	SELECT '0x' || hex(URL), count(*) n FROM t WHERE CounterID = 62 AND EventDate BETWEEN 15887 AND 15917 AND DontCountHits = 0 AND IsRefresh = 0 AND octet_length(URL) > 0 GROUP BY URL ORDER BY n DESC LIMIT 10;
+original38	7bef6f1d12f5736ba14411ae1dbc48bc5e7d0a93188eb48c953d98e14e78fa4f	SELECT '0x' || hex(Title), count(*) n FROM t WHERE CounterID = 62 AND EventDate BETWEEN 15887 AND 15917 AND DontCountHits = 0 AND IsRefresh = 0 AND octet_length(Title) > 0 GROUP BY Title ORDER BY n DESC LIMIT 10;
+users100	ac863e1ad7e54a4e51ea989d28f70d0e744f16eb4f8239620e02b06ee63c8a0a	SELECT count(DISTINCT UserID) FROM t;
+phrases100	79b7b36dfbe30bbc70f03df5d164877dec1d87794b125c2053e3abf643936361	SELECT count(DISTINCT SearchPhrase) FROM t;
+top100	28bc90f44cbafd40f128c9da2d2a5f7bec5b89b361c8ba3049f3abf6008cc8d0	SELECT '0x' || hex(SearchPhrase), count(*) n FROM t WHERE octet_length(SearchPhrase) > 0 GROUP BY SearchPhrase ORDER BY n DESC LIMIT 10;
+google100	50521e7022a8617cd880fe10a0dde783a08f34b6b357bf936957e782c307ce9e	SELECT count(*) FROM t WHERE contains(decode(URL), 'google');
+report-Q9-100	4a2a9c522583e6236a40be3e994940e2c73b55727c801f966f5dfd4d68c89004	SELECT RegionID, count(DISTINCT UserID) n FROM t GROUP BY RegionID ORDER BY n DESC LIMIT 10;
+report-Q11-100	b28d12b3eee04b85e1631ae75e0b4dbe9ec6196c339b609e7d565641eaf4599e	SELECT '0x' || hex(MobilePhoneModel), count(DISTINCT UserID) n FROM t WHERE octet_length(MobilePhoneModel) > 0 GROUP BY MobilePhoneModel ORDER BY n DESC LIMIT 10;
+report-Q14-100	a19d66184834d1cc4a7d2857c9ca522d10f817ee8d6f5112652d8d33b9b2f95e	SELECT '0x' || hex(SearchPhrase), count(DISTINCT UserID) n FROM t WHERE octet_length(SearchPhrase) > 0 GROUP BY SearchPhrase ORDER BY n DESC LIMIT 10;
+report-Q15-100	a81ec1a7f5a0277adc31f4ac7ed6aa2ee1aacb2e9fba64c8597537483d5f2e79	SELECT SearchEngineID, '0x' || hex(SearchPhrase), count(*) n FROM t WHERE octet_length(SearchPhrase) > 0 GROUP BY SearchEngineID, SearchPhrase ORDER BY n DESC LIMIT 10;

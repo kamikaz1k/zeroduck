@@ -18,12 +18,15 @@ while [[ ${1:-} == --and || ${1:-} == --or ]]; do
   shift 4
 done
 repl=0
+sql_mode=0
 if [[ ${1:-} == --repl ]]; then
   (( ${#args[@]} == 0 && $# >= 2 )) || exit 2
   repl=1
+  sql_mode=1
   shift
-elif [[ ${1:-} == --sql && $# -ge 3 ]]; then
-  (( ${#args[@]} == 0 )) || exit 2
+elif [[ ${1:-} == --sql ]]; then
+  (( ${#args[@]} == 0 && $# >= 3 )) || exit 2
+  sql_mode=1
   set -- "$1" "$2" "" "" "${@:3}"
 fi
 if (( !repl && $# < 5 )); then
@@ -38,7 +41,12 @@ case ${ZEROLANG_READER:-default} in
     bin="$root/.build/table-direct-index-next" ;;
   *) echo 'ZEROLANG_READER must be default or direct-index-next' >&2; exit 2 ;;
 esac
-if [[ ! -x $bin || "$source_hex" -nt $bin ]]; then
+if (( sql_mode )); then
+  [[ ${ZEROLANG_READER:-default} == default ]] || { echo 'Experimental positional readers cannot execute SQL.' >&2; exit 2; }
+  source_hex="$root/engine/sql/reader.hex"
+  bin="$root/.build/zeroduck-sql"
+fi
+if [[ ! -x $bin || "$source_hex" -nt $bin || ( $sql_mode == 1 && "$root/engine/sql/frontend.hex" -nt $bin ) ]]; then
   [[ -x $root/.tools/zero ]] || {
     echo 'Missing .tools/zero. Run bash examples/setup.sh from the project root.' >&2
     exit 2
@@ -46,16 +54,23 @@ if [[ ! -x $bin || "$source_hex" -nt $bin ]]; then
   mkdir -p "$root/.build"
   # A second client must never run a partially packed image.
   tmp=$(mktemp -d "$root/.build/pack.XXXXXXXX")
-  trap 'rm -f "$tmp/reader"; rmdir "$tmp"' EXIT
+  trap 'rm -f "$tmp/reader" "$tmp/sql.hex"; rmdir "$tmp"' EXIT
+  if (( sql_mode )); then
+    cat "$source_hex" "$root/engine/sql/frontend.hex" > "$tmp/sql.hex"
+    source_hex="$tmp/sql.hex"
+  fi
   "$root/.tools/zero" pack --file "$source_hex" --out "$tmp/reader" --executable >&2
   mv -f "$tmp/reader" "$bin"
+  if (( sql_mode )); then rm -f "$tmp/sql.hex"; fi
   rmdir "$tmp"
   trap - EXIT
 fi
 if (( !repl )); then
   args+=("$1" "$2" "$3" "$4")
   shift 4
-  case "$1" in '@'|'#'*|'+'|'+@'|'+#'*|'^'|'^@'|'^#'*) args+=("$1"); shift ;; esac
+  if (( !sql_mode )); then
+    case "$1" in '@'|'#'*|'+'|'+@'|'+#'*|'^'|'^@'|'^#'*) args+=("$1"); shift ;; esac
+  fi
 fi
 (( $# )) || { echo 'Missing input files' >&2; exit 2; }
 native=$(uname -sm)

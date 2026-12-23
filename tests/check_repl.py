@@ -28,7 +28,12 @@ def main():
         raise RuntimeError("Enable Python assertions")
     assert SAMPLE in run("--help").stdout
     assert run("--sql", "  " + SAMPLE + " ;  ").stdout == "3,100\n"
-    assert sha256((ROOT / ".build/table").read_bytes()).hexdigest() == V47
+    base = bytes.fromhex(" ".join(line.partition(";")[0] for line in
+                                 (ROOT / "engine/table.hex").read_text().splitlines()))
+    assert sha256(base).hexdigest() == V47
+    sql = (ROOT / ".build/zeroduck-sql").read_bytes()
+    assert sql == bytes.fromhex(" ".join(line.partition(";")[0] for f in ("reader", "frontend")
+                               for line in (ROOT / f"engine/sql/{f}.hex").read_text().splitlines()))
     assert run("-q", SAMPLE, SOURCE, SOURCE).stdout == "6,200\n"
     assert not run("--sql", expected=2).stdout
     assert not run("--sql", "", expected=2).stdout
@@ -61,11 +66,25 @@ def main():
     # Exercise CRLF, empty lines, both terminators and EOF without a newline.
     data = "\r\n".join(["", "  ", *(q + (";" if i % 2 else "") for i, q in enumerate(queries))])
     assert run(stdin=data).stdout == expected
-    invalid = ["SELECT 1", "select count(*), sum(amount) from t where customer_id >= 1000",
+    assert run("--sql", "select Count(*)\nfrom t WHERE region IN ('CA', 'US')").stdout == "5\n"
+    assert run("-q", "select count(distinct region) FROM t;").stdout == "2\n"
+    extra = [
+        (SAMPLE.lower(), "3,100"),
+        (SAMPLE + " AND region = 'CA'", "2,120"),
+        ("SELECT region, count(*) n FROM t GROUP BY region ORDER BY n DESC", '"CA",3\n"US",2'),
+        ("SELECT '0x' || hex(region), count(*) n FROM t WHERE region <> '' GROUP BY 1 ORDER BY n DESC LIMIT 1", "0x4341,3"),
+        ("SELECT sum(amount)::VARCHAR||'/'||count(amount)::VARCHAR FROM t", "279/4"),
+        ("SELECT count(*) FROM t WHERE region = ';&|:'", "0"),
+        ("SELECT SUM(amount), min(amount), max(amount) FROM t WHERE starts_with(region, 'C')", "200,80,120")
+    ]
+    assert run(stdin="".join(q+";\n" for q,_ in extra)).stdout == "".join(v+'\n' for _,v in extra)
+    invalid = ["SELECT 1", "SELECT SUM(amount), SUM(customer_id) FROM t",
                PREFIX + "missing >= 1", PREFIX + "customer_id == 1",
                PREFIX + "customer_id > 9223372036854775808",
                SAMPLE + "&lt1200", SAMPLE + " OR TRUE", SAMPLE + "; SELECT 1",
-               SAMPLE + ";;", SAMPLE + " AND region = 'CA'", SAMPLE + " | cat",
+               SAMPLE + ";;", SAMPLE + " AND region = 'CA' AND", SAMPLE + " | cat",
+               SAMPLE + " OR customer_id IS NULL AND amount > 0",
+               "SELECT count(*) FROM read_parquet('/outside.parquet')",
                "$(echo unsafe)", "!", ".system echo bad"]
     with tempfile.TemporaryDirectory(dir=ROOT / ".build") as tmp:
         path = Path(tmp) / "a file with spaces.parquet"
@@ -76,7 +95,8 @@ def main():
         assert p.stderr.count("Query rejected") == len(invalid), p
     assert run(stdin=".exit\n" + SAMPLE).stdout == ""
     print(f"{len(queries)} small and {len(sharded)} two-shard SQL answers matched DuckDB {duckdb.__version__}.")
-    print(f"{len(invalid)} bad lines rejected. Recovery, file binding, duplicates, EOF and v47 digest passed.")
+    print(f"{len(extra)} extended statements and {len(invalid)} rejections passed, plus recovery,"
+          " file binding, duplicates, EOF, v47 digest and SQL image bytes.")
 
 
 if __name__ == "__main__":

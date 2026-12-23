@@ -1,0 +1,113 @@
+{
+  "zerolang": "0.17.0",
+  "sha256": "2e5cc10b1b93ce0128150211915899ee422c79d7d60ae229726c373a34cf454f",
+  "elf": {
+    "ok": false,
+    "code": "elf-inline-data",
+    "offset": 976,
+    "message": "range reader_944 byte at offset 32 does not decode as an instruction: unsupported load/store pair mode=0",
+    "hardening": {
+      "wx": true,
+      "nx_stack": true,
+      "guard_gaps": true,
+      "cet_ibt": false,
+      "cet_shstk": false,
+      "entry_endbr64": false,
+      "entry_bti": false
+    }
+  },
+  "proofs": [
+    {
+      "name": "neutral_x4",
+      "verdict": "PROVED",
+      "cases": 66,
+      "pc": [
+        1977,
+        1980
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:bf6594701919a95a727c930744057ba4acf5a215e027dd7207ac164796a4e4ef",
+      "spec_sha256": "sha256:4b1c0e55cb52db76ffc7ef4da2a33953b31f90ac38474cd011f2b5fc26e7bdfa",
+      "hints_sha256": "sha256:2ae68ec0508d5dd2b1755ddaff3c90e5c6cb2253043e8aa6e1452dc3f8760fdd",
+      "vc_set_sha256": "sha256:b0746a14abbf8df353395154e0cb029c58655089ed86c6629fc75064ea02665b",
+      "solved_query_set_sha256": "sha256:4ffd6d20266d27a1ce6101b45d26b83e0b104463b1adde6710f6becc0cab26ec",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0
+    },
+    {
+      "name": "neutral_x2",
+      "verdict": "PROVED",
+      "cases": 66,
+      "pc": [
+        1995,
+        1998
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:408522f0556de738480e4bcf5921c49d04c4cda8a151adc9dba596f2894488e8",
+      "spec_sha256": "sha256:4b1c0e55cb52db76ffc7ef4da2a33953b31f90ac38474cd011f2b5fc26e7bdfa",
+      "hints_sha256": "sha256:e1333a7dd13e30e9e52e413b36acbc4606b988b97cf0f8c01c9918ad04a0be4f",
+      "vc_set_sha256": "sha256:cefd3915b3d798c3e3cd0b2b4bdd563205cddbab3a1888fac4bfabfcb1e70b36",
+      "solved_query_set_sha256": "sha256:cc769feba80694c20d54b8a2b83e9773dfaa705816c4b96f4484edfa1de0eaa5",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0
+    },
+    {
+      "name": "ascii_class",
+      "verdict": "PROVED",
+      "cases": 256,
+      "pc": [
+        352,
+        366
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 7,
+      "code_sha256": "sha256:306c56536e789cd0027c909ac00027932d6b93697d13ea8b97efaa4739d1d2d4",
+      "spec_sha256": "sha256:d40ada7a91c92d511bb25dceafdd113ac27f39c7533dca3d5197e21d92e6b8c9",
+      "hints_sha256": "sha256:04406f8442a2445f48c8d4555cbf5149cd4c0bc4fec1f101055a23a088618788",
+      "vc_set_sha256": "sha256:b38aa396e5a010d7e66de452bafe37fd08a7b220c2b7fdf433a3bdd2690603a9",
+      "solved_query_set_sha256": "sha256:a327b46a67ead2730d8dca83d4abb2cdad8fd6c135a918d68932c123cbcb6693",
+      "second_solver_agreed": 7,
+      "second_solver_ineligible": 0
+    },
+    {
+      "name": "token_step",
+      "verdict": "PROVED",
+      "cases": 28,
+      "pc": [
+        464,
+        469
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 9,
+      "code_sha256": "sha256:d79074ec04a6072ee741393ff215b093ff08f420eb05029371580f3e65e2a4f6",
+      "spec_sha256": "sha256:1b4aedf880524f344d3844ce57b08a787f7f74ca596ab78dd94da2b68bc2a7de",
+      "hints_sha256": "sha256:09747bb692277df38fba6d5e0a391734e0ee2c37fdeedaddf586cf227e5c33f8",
+      "vc_set_sha256": "sha256:f43bcffbb0e49ddea0a9675a5d1c9e89775d5cba5a8bdbfb0817b3df6763f9eb",
+      "solved_query_set_sha256": "sha256:4366824dde6bab23a18d9d300bd82d019ff3421bbc169bd3fd17c54f029b77da",
+      "second_solver_agreed": 9,
+      "second_solver_ineligible": 0
+    }
+  ],
+  "missing_all_defined_premise": [
+    {
+      "name": "neutral_x4",
+      "verdict": "REFUTED",
+      "code_sha256": "sha256:bf6594701919a95a727c930744057ba4acf5a215e027dd7207ac164796a4e4ef"
+    },
+    {
+      "name": "neutral_x2",
+      "verdict": "REFUTED",
+      "code_sha256": "sha256:408522f0556de738480e4bcf5921c49d04c4cda8a151adc9dba596f2894488e8"
+    }
+  ]
+}

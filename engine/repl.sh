@@ -3,25 +3,22 @@
 prompt_help() {
   printf '%s\n' \
     'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;' \
-    'Use this spacing and case. Change column names, comparison and integer.' \
-    'Comparisons   =  <>  <  <=  >  >=' \
-    'Output        matching rows, sum of defined values (or NULL)' \
+    'SELECT count(DISTINCT region) FROM t;' \
+    "SELECT '0x' || hex(region), count(*) n FROM t WHERE region <> '' GROUP BY region ORDER BY n DESC LIMIT 5;" \
+    'One read-only SELECT on t. The SQL subset includes counts, integer aggregates and ranked groups.' \
+    'Output        CSV without headers, NULL for missing values' \
     'Commands      .help  .quit  .exit   /   one statement per line'
 }
 
 prompt_error() {
-  echo 'Query rejected. Check the SQL template, column names, integer bounds and input files. Try .help.'
+  echo 'Query rejected. Check the supported SQL, column names, types, limits and input files. Try .help.'
 }
 
 statement() {
-  # Strip only line framing. Keep interior text intact. Block the compact
-  # CLI predicate delimiters, embedded statements and multiline arguments.
+  # Preserve the statement byte for byte. Only the native parser handles
+  # punctuation, optional terminators and rejection of multiple statements.
   sql=$1
-  sql=${sql#"${sql%%[![:space:]]*}"}
-  sql=${sql%"${sql##*[![:space:]]}"}
-  sql=${sql%;}
-  sql=${sql%"${sql##*[![:space:]]}"}
-  [[ -n $sql && $sql != *[';|&:']* && $sql != *$'\n'* && $sql != *$'\r'* ]]
+  [[ -n $sql ]]
 }
 
 # The launcher sources the helpers for --sql. The loop itself runs beside

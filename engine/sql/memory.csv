@@ -1,0 +1,9 @@
+region,offset,end,description
+context,0,256,Files and schema handles plus the bound fields and clause state
+selectors,256,288,One byte per projected aggregate
+spans,512,608,Six pairs of start pointers and lengths for integer output
+tokens,4096,135168,8192 pairs of type and pointer including a zero end marker
+text,139264,286720,Token text and terminators
+terms,327680,393216,At most 2048 records of four words
+literals,524288,1048576,Formatted literal data and mode strings
+rows,1048576,1081344,Projected single numeric result

@@ -9,8 +9,10 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
-def validate(path, historical=False, *, compact_join=False, table=False, session=False):
+def validate(path, historical=False, *, compact_join=False, table=False, session=False, sql=False):
     require(not session or (table and not historical), 'sessions require the current table layout')
+    require(not sql or (table and not session and not historical), 'SQL uses a separate table image')
+    reader_start = 176 if sql else 120
     raw=Path(path).read_bytes()
     require(raw[:6]==b'\x7fELF\x02\x01' and int.from_bytes(raw[18:20],'little')==183,
             'wrong ELF layout')
@@ -22,7 +24,7 @@ def validate(path, historical=False, *, compact_join=False, table=False, session
     if not historical:
         ranges.extend([(4068,4196),(4259,4332),(4623,4635)])
     for a,b in ranges:
-        decoded=list(cs.disasm(raw[120+a*4:120+b*4],a*4))
+        decoded=list(cs.disasm(raw[reader_start+a*4:reader_start+b*4],a*4))
         require(len(decoded)==b-a,f'incomplete disassembly at {a}')
         ins.update({i.address//4:i for i in decoded})
     def offset(pc,reg,op='add'):
@@ -94,7 +96,8 @@ def validate(path, historical=False, *, compact_join=False, table=False, session
         require(ins[4133].op_str=='x18, #5' and ins[4133].mnemonic=='mov',
                 'review the number of symbols per refill')
         def word(pc):
-            return next(cs.disasm(raw[120+4*pc:124+4*pc],pc*4))
+            start = reader_start + 4*pc
+            return next(cs.disasm(raw[start:start+4],pc*4))
         # Queue lives beyond all eight result words. The ordinary and
         # grouped output layouts both leave the cursor at +128 untouched.
         for pc,op,args in [

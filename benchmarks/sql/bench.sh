@@ -1,0 +1,151 @@
+#!/bin/bash
+# One process per ZeroDuck statement, one resident DuckDB CLI. Both see the
+# same complete SQL. All result checking happens after the monotonic stop.
+set -euo pipefail
+export LC_ALL=C HOME=/tmp ORIGINAL=$PWD/hits
+source /scripts/vm/scan_cases.sh
+source /scripts/vm/clock.sh
+reader=$1 source_mode=$2 design=$3 direction=$4 rounds=$5
+[[ $reader =~ ^[a-zA-Z0-9-]+$ && $rounds =~ ^[0-9]+$ ]]
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cp "/binset/$reader" "$tmp/sql"
+cp /binset/v47 "$tmp/v47"
+list=0
+case $design in
+  check|pairs|lists)
+    engines=(sql duck)
+    plan=(10 01)
+    [[ $design != lists ]] || list=1 ;;
+  cross|cross-lists)
+    engines=(sql duck v47)
+    plan=(120 201 012 021 210 102)
+    [[ $design != cross-lists ]] || list=1 ;;
+  neutral)
+    # Diagnostic only. The two v47 calls differ in NULL treatment. Their
+    # answers coincide on this input. Both must match the SQL result.
+    [[ $source_mode == paths ]]
+    ONLY=report-Q9-100
+    engines=(sql duck v47 inclusive)
+    plan=(0123 1032 3201 2310 2130 1203 0321 3012 3102 1320 2031 0213) ;;
+  *) exit 2 ;;
+esac
+[[ $design == check && $rounds == 0 || $rounds -gt 0 ]] && ((rounds%${#plan[@]}==0)) || exit 2
+[[ $source_mode == bound || $source_mode == paths || $source_mode == archive ]] || exit 2
+if ((list)); then [[ $source_mode != bound ]] || exit 2; fi
+declare -A query answer
+cases=()
+while IFS=$'\t' read -r item digest statement; do
+  [[ $digest =~ ^[0-9a-f]{64}$ && $statement == SELECT*';' ]]
+  query[$item]=$statement
+  answer[$item]=$digest
+  if [[ $direction == forward ]]; then cases+=("$item")
+  elif [[ $direction == reverse ]]; then cases=("$item" "${cases[@]}")
+  else exit 2; fi
+done < /scripts/sql/cases.tsv
+[[ ${#cases[@]} == 18 ]]
+if [[ -n ${ONLY:-} ]]; then read -ra cases <<<"$ONLY"; fi
+echo "SQL $source_mode $design $direction $rounds | ${engines[*]} | ${plan[*]}" >&2
+sha256sum "$tmp/sql" "$tmp/v47" ./duckdb /scripts/sql/cases.tsv >&2
+./duckdb --version >&2
+clock_start
+setup_case() {
+  item=$1
+  scan_setup "$item"
+  if [[ $design == neutral ]]; then
+    [[ $item == report-Q9-100 && ${args[1]} == nn && ${args[2]} == 0 ]]
+    with_nulls=("${args[@]}")
+    with_nulls[2]='0|nu0'
+  fi
+  printf -v paths "'%s'," "${files[@]}"
+  relation="read_parquet([${paths%,}])"
+  case $source_mode in
+    bound) sql=${query[$item]} ;;
+    paths) sql=${query[$item]/ FROM t/ FROM $relation} ;;
+    archive) ;; # SQL from the positional campaign, for a separate control
+  esac
+  if [[ -z ${seen[$item]:-} ]]; then
+    seen[$item]=1
+    printf 'text %s ' "$item" >&2
+    printf %s "$sql" | sha256sum >&2
+  fi
+}
+declare -A seen
+db_start() {
+  coproc DB { exec stdbuf -oL -eL ./duckdb -batch -bail -csv -noheader -nullvalue NULL 2>&1; }
+  input=${DB[1]} output=${DB[0]} pid=$DB_PID
+  printf "SET threads=8; SELECT current_setting('threads');\n" >&"$input"
+  IFS= read -r -t 90 line <&"$output"
+  [[ $line == 8 ]]
+  if [[ $source_mode == bound ]]; then
+    printf 'CREATE TEMP VIEW t AS SELECT * FROM %s;\n.print READY\n' "$relation" >&"$input"
+    IFS= read -r -t 90 line <&"$output"
+    [[ $line == READY ]]
+  fi
+}
+db_stop() {
+  printf '.quit\n' >&"$input"
+  wait "$pid"
+}
+measure() {
+  local start took found
+  # Empty the destination outside timing so a missing write cannot reuse
+  # the previous engine's output. All suite digests are nonempty.
+  : >"$tmp/actual"
+  clock_now
+  start=$stamp
+  case $engine in
+    sql) "$tmp/sql" --sql "$sql" '' '' "${files[@]}" >"$tmp/actual" ;;
+    duck)
+      printf '.once %s/actual\n%s\n.print DONE\n' "$tmp" "$sql" >&"$input"
+      IFS= read -r -t 180 line <&"$output"
+      [[ $line == DONE ]] || { echo "CLI error on $item: $line" >&2; exit 1; } ;;
+    v47) "$tmp/v47" "${args[@]}" >"$tmp/actual" ;;
+    inclusive) "$tmp/v47" "${with_nulls[@]}" >"$tmp/actual" ;;
+  esac
+  clock_now
+  took=$((stamp-start))
+  ((took>0))
+  if ((rank_field)); then canonicalize_rank "$tmp/actual"; fi
+  if [[ ! -f $tmp/expected-$item ]]; then
+    found=$(sha256sum <"$tmp/actual")
+    [[ ${found%% *} == "${answer[$item]}" ]] ||
+      { echo "Digest mismatch $item $engine $found" >&2; exit 1; }
+    cp "$tmp/actual" "$tmp/expected-$item"
+    echo "answer $item ${found%% *}" >&2
+  else
+    cmp -s "$tmp/expected-$item" "$tmp/actual" ||
+      { echo "Result mismatch $item $engine $(sha256sum <"$tmp/actual")" >&2; exit 1; }
+  fi
+  echo "$item,$pass,$seat,$engine,$took"
+}
+rotate() {
+  local pass seat engine order
+  for ((pass=0;pass<=rounds;++pass)); do
+    order=0123
+    if ((pass)); then order=${plan[(pass-1)%${#plan[@]}]}; fi
+    for ((seat=0;seat<${#engines[@]};++seat)); do
+      engine=${engines[${order:seat:1}]}
+      if ((list)); then
+        for name in "${cases[@]}"; do setup_case "$name"; measure; done
+      else
+        measure
+      fi
+    done
+  done
+}
+echo case,round,position,engine,us
+if ((list)); then
+  db_start
+  rotate
+  db_stop
+else
+  for name in "${cases[@]}"; do
+    setup_case "$name"
+    db_start
+    rotate
+    db_stop
+  done
+fi
+clock_stop
+echo "verified ${#cases[@]} statements" >&2
