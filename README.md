@@ -73,6 +73,46 @@ The performance figures use those commands. The [experimental session
 reader](#several-requests-in-one-process) has a separate protocol.
 Use trusted files only. See [what the proofs cover](verification/README.md).
 
+### Query Parquet files hosted on GitHub
+
+The [sample catalog](examples/github-blobs.txt) pins four Git blobs by
+object ID, byte count and SHA-256. A private checkout requires `gh`
+authenticated to GitHub with read access. The launcher downloads each
+missing blob **in full**, verifies it, then gives the reader a local path.
+There are no range requests during a query. The reader does not handle
+GitHub credentials. Use only sources you trust.
+
+```sh
+./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;' github:orders
+# 3,100
+
+./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 49000;' github:orders-a github:orders-b
+# 49756,-1285
+
+# Start a prompt on those same two cached files, with downloads disabled.
+ZERODUCK_OFFLINE=1 ./zeroduck github:orders-a github:orders-b
+
+# The positional reader accepts the same names.
+./table region eq :CA amount @ github:orders-a github:orders-b
+# 20000,-1007,18823,-100,100,-1007/18823
+```
+
+`github:orders` is the small demo. `github:sample` contains only `amount`.
+`github:orders-a` and `github:orders-b` are [synthetic shards](examples/make_shards.py)
+of 50,000 rows each with five row groups, missing values and signed amounts.
+None contribute to the timed results. Cached copies under `.build/github/`
+are rechecked before use. A damaged or missing entry fails in offline mode.
+
+To add your own small trusted fixture, commit and push the Parquet file
+to a GitHub repository you can read. From that checkout, run
+`git ls-tree -l HEAD -- path/to/file.parquet` for the Git blob ID and
+byte count, and `shasum -a 256 path/to/file.parquet` for the checksum.
+Add a row to `examples/github-blobs.txt` in the same format. Use
+`github:your-alias` on the command line. The path is a display label.
+The [GitHub blob endpoint](https://docs.github.com/en/rest/git/blobs#get-a-blob)
+selects a particular object, independent of branch changes. Keep large
+benchmark data outside Git. See [GitHub's file size guidance](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github).
+
 ### Extract the test files from Git
 
 `git archive` reads a local commit, so this also works offline after
@@ -866,6 +906,8 @@ bytes. The CLI provides the input and emulates the leaf on macOS.
 With the [test dependencies](#recreate-the-local-tools) installed, run
 `.venv/bin/python tests/check_repl.py` to compare SQL answers with DuckDB,
 check the v47 digest and exercise rejected queries and recovery.
+Run `python3 tests/check_github.py` for local cache tests, or add
+`--live` to download and compare the four blobs from the private repo.
 
 The [ZeroLang proof suite](verification/README.md) checks the two complete
 kernels and selected instruction ranges in the frozen readers. It uses

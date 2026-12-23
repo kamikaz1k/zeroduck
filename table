@@ -62,6 +62,7 @@ native=$(uname -sm)
 mounts=(-v "$bin:/table:ro")
 i=0
 for path in "$@"; do
+  if [[ $path == github:* ]]; then path=$(bash "$root/examples/github.sh" "$path"); fi
   [[ -f $path && -r $path ]] || { echo "Cannot read $path" >&2; exit 2; }
   [[ $path == /* ]] || path="$PWD/$path"
   path="$(cd "$(dirname "$path")" && pwd)/$(basename "$path")"
