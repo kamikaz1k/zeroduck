@@ -113,6 +113,33 @@ The [GitHub blob endpoint](https://docs.github.com/en/rest/git/blobs#get-a-blob)
 selects a particular object, independent of branch changes. Keep large
 benchmark data outside Git. See [GitHub's file size guidance](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github).
 
+### Package the small demo
+
+To carry just the default reader, prompt, [quickstart](DEMO.md) and
+five-row example, create a source archive from the committed revision.
+This omits the research history, large test shards and downloaded tools.
+
+```sh
+mkdir -p output
+git archive --format=tar.gz --prefix=ZeroDuck/ -o output/ZeroDuck-demo.tar.gz HEAD \
+  DEMO.md zeroduck table engine/repl.sh engine/table.hex examples/setup.sh \
+  examples/github.sh examples/github-blobs.txt examples/orders.parquet examples/orders.sql
+```
+
+Extract it into a new directory and follow `ZeroDuck/DEMO.md`.
+
+```sh
+demo=$(mktemp -d)
+tar -xzf output/ZeroDuck-demo.tar.gz -C "$demo"
+cd "$demo/ZeroDuck"
+bash examples/setup.sh
+./zeroduck
+```
+
+The local query works
+without access to the private repository. The optional GitHub inputs
+require read access.
+
 ### Extract the test files from Git
 
 `git archive` reads a local commit, so this also works offline after
