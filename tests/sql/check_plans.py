@@ -21,12 +21,14 @@ class Worker(PlanMachine):
             self.m.mem_write(STACK-0x100000, bytes(0x100000))
         self.fail_stack = fail_stack
         self.flags = []
+        self.selected=[]
         self.mappings = []
         self.counters = Counter()
         self.pages = []
         self.children = 0
         self.m.hook_add(uc.UC_HOOK_MEM_READ_UNMAPPED | uc.UC_HOOK_MEM_WRITE_UNMAPPED, self.lazy)
-        for pc in (1013,11957,11986,2045,2046,1907,9696,9723,12160+1976,12160+1994):
+        for pc in (1013,11957,11986,2045,2046,1907,9696,9723,12160+1976,12160+1994,
+                   12160+2036,12160+2042):
             addr = READER+4*pc
             self.m.hook_add(uc.UC_HOOK_CODE, self.observe, begin=addr, end=addr)
 
@@ -38,6 +40,10 @@ class Worker(PlanMachine):
     def observe(self, m, pc, size, data):
         site = (pc-READER)//4
         self.counters[site] += 1
+        if site == 12160+2042:
+            assert self.x(12)==1
+            key=self.x(15)
+            self.selected.append(key if key<2**63 else key-2**64)
         if site in (11957,2045):
             stack = self.sp
             n = (self.u64(stack+0x270)-stack-0x280)//16
@@ -138,6 +144,28 @@ def page_gate(root, real):
         print(src.name, "defined / logical / masks", worker.pages)
 
 
+def distinct_gate(root):
+    # Exercise the exact set insert boundary, including empty matches,
+    # repeats, zero, full-width signed values and the final legal slot.
+    values=[-2**63,-99,-1,0,1,2,3,4,99,2**63-1,None]*12
+    included=[-2**63,2**63-1,0,1,3,-1,100,101,102,103,104,105,106,107,108,109]
+    cases=[("k BETWEEN -2 AND 2",{-1,0,1,2}),("k BETWEEN 3 AND 0",set()),
+           ("k IN ("+",".join(map(str,included))+")",set(v for v in values if v in included))]
+    for dictionary in (False,True):
+        src=root/"keys.parquet"
+        pq.write_table(pa.table({"k":pa.array(values,pa.int64())}),src,
+                       row_group_size=44,use_dictionary=dictionary,write_statistics=False)
+        for pred,wanted in cases:
+            q="SELECT count(DISTINCT k) FROM t WHERE "+pred
+            p=Worker(q,src,zero_stack=True).check()
+            assert p.flags==[0x111] and p.counters[9723]==1 and p.counters[9696]==1
+            assert set(p.selected)==wanted,(dictionary,pred,p.selected)
+            assert p.counters[12160+2036]>=len(wanted)
+            if not dictionary:
+                assert p.selected==[v for v in values if v in wanted]
+    print("Compound signed DISTINCT filters traced through exact insertion with dictionary and plain keys")
+
+
 def plans(root):
     files=["folder/a'quoted", "b", "b"]
     sample="SELECT count(*) FROM t WHERE "
@@ -191,5 +219,6 @@ if __name__=="__main__":
     with tempfile.TemporaryDirectory(dir=ROOT/".build") as tmp:
         plans(Path(tmp))
         page_gate(Path(tmp),False)
+        distinct_gate(Path(tmp))
         if options.real:
             page_gate(Path(tmp),True)

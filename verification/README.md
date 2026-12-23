@@ -6,11 +6,70 @@ The [recorded run](../benchmarks/results/verification/results.json) used the
 and its [experimental prover](https://zerolang.ai/docs/prove). It targets Linux
 AArch64, with Z3 5.1.0 and Bitwuzla 0.11.1 running on an Apple Silicon Mac.
 
-The three repacked files matched the [CLI](../benchmarks/results/goal/sample48-selection.json)
+The three earlier repacked files matched the [CLI](../benchmarks/results/goal/sample48-selection.json)
 and [session](../benchmarks/results/goal/sample48-open-selection.json) benchmark
-digests. The default command, the 0.14.1 packer and all reader bytes are unchanged.
+digests. The positional reader and the 0.14.1 packer are unchanged.
+The [SQL executable](#sql-frontend-and-workers) has separate checks.
 The Python files here describe tests, reference results and proof obligations.
 The readers execute the original hand-authored instructions.
+
+## SQL frontend and workers
+
+The [SQL report](../benchmarks/results/sql/release-proofs.json) binds
+seven local obligations to **41 instruction positions** in the
+57,008-byte executable. The two solvers agreed on 28 conditions including
+precondition satisfiability. The specifications also passed 1,308
+known-answer checks. Unicorn independently ran the same cases on the
+packed instructions, completing 1,308 executions and 10,460 instruction
+steps. These are separate from the earlier counts below.
+PCs here start at [frontend.hex](../engine/sql/frontend.hex) word zero,
+file byte 48,816. Endpoints are exclusive.
+
+| Words | Local claim and assumptions |
+|---|---|
+| 352–366 | Classify any byte as ASCII letter or underscore, digit, or other. |
+| 464–469 | Given one readable 16-byte token, return the token and text pointer. Advance by 16 bytes only if the low 32 bits of the kinds match. |
+| 1977–1980 and 1995–1998 | Recognize exactly the masks for `OR k IS NULL` and `AND k IS NOT NULL`. For a defined key the first term gives the same answer as both terms. The first truth value must be 0 or 1. |
+| 1985–1987 | Given valid 2,048-byte frame ends and an aligned end offset from 0x290 through 0x380, the copied end has the identical in-range offset in the new frame. |
+| 2001–2006 | Accept exactly the 16 possible ends of a complete primary predicate array from one through 16 terms. Arithmetic is modulo 2⁶⁴. The frame address and its extent come from the launcher. |
+| 2024–2033 | Given one readable 16-byte term, compare a defined INT64 value and the signed cutoff. Apply the mask and its AND/OR bit to the running result and move the record cursor by 16 bytes. |
+
+Two negative controls allow a NULL key in the page simplifications.
+Both obligations are then **refuted**. For example, `k IS NOT NULL OR
+k IS NULL` accepts a missing key, but its first term alone rejects it.
+The page checks and control transfers around the small proved fragments
+are checked separately by [disassembly](../tests/sql/layout.py),
+[worker emulation](../tests/sql/check_plans.py) and
+[DuckDB comparisons](../tests/sql/check_queries.py). The proofs do not
+cover the surrounding loops, the whole SQL grammar, concurrent insertion,
+the Linux kernel or every input to the Parquet reader.
+
+The **ELF check** asks whether the executable file respects the verifier's
+layout and instruction restrictions. The SQL image has a read/execute
+load segment and an explicit writable, non-executable stack. The standalone
+check still fails at byte 976, where a reader constant sits among the
+instructions. Declaring the whole file to be verified would be incorrect.
+Whole-reader verification would also need a proof connecting the parser,
+planner, decoder, data structures, workers and output under stated input
+assumptions. An accepted layout alone would not establish that.
+
+After [tool setup](#run-from-the-project-root), run
+
+```sh
+bash tests/sql/layout.sh
+.venv/bin/python verification/sql.py --with-emulation
+.venv/bin/python tests/sql/check_plans.py
+# Optional additional worker trace with .build/real/hits/0.parquet
+.venv/bin/python tests/sql/check_plans.py --real
+```
+
+Omit `--with-emulation` to run only the proof harness. It checks
+source slices against the packed executable, saves
+receipts and solver inputs in a fresh `.build/proof-sql-*` directory and
+checks that the verifier still stops at the recorded standalone limitation.
+The [first SQL image](../benchmarks/results/sql/proofs.json) and
+[worker revision](../benchmarks/results/sql/worker-proofs.json) retain
+their own digests. Their overlapping proof ranges are counted once here.
 
 ## What passed
 

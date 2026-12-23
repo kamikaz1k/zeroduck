@@ -67,6 +67,11 @@ def main():
     data = "\r\n".join(["", "  ", *(q + (";" if i % 2 else "") for i, q in enumerate(queries))])
     assert run(stdin=data).stdout == expected
     assert run("--sql", "select Count(*)\nfrom t WHERE region IN ('CA', 'US')").stdout == "5\n"
+    assert run("--sql", "SELECT count(*), sum(amount) FROM t\n"
+               "  WHERE customer_id >= 1000 AND region IN ('CA', 'US')").stdout == "3,100\n"
+    assert run("--sql", "SELECT '0x' || hex(region), n\nFROM (\n  SELECT region, count(*) n\n"
+               "  FROM t\n  WHERE region <> ''\n  GROUP BY 1\n  ORDER BY n DESC LIMIT 2\n)"
+               "\nORDER BY n DESC;").stdout == "0x4341,3\n0x5553,2\n"
     assert run("-q", "select count(distinct region) FROM t;").stdout == "2\n"
     extra = [
         (SAMPLE.lower(), "3,100"),
@@ -75,6 +80,10 @@ def main():
         ("SELECT '0x' || hex(region), count(*) n FROM t WHERE region <> '' GROUP BY 1 ORDER BY n DESC LIMIT 1", "0x4341,3"),
         ("SELECT sum(amount)::VARCHAR||'/'||count(amount)::VARCHAR FROM t", "279/4"),
         ("SELECT count(*) FROM t WHERE region = ';&|:'", "0"),
+        ("select region, count(*) n from t group by 1 order by n desc limit 2", '"CA",3\n"US",2'),
+        ("SELECT count(DISTINCT customer_id) FROM t WHERE customer_id BETWEEN 999 AND 1050","3"),
+        ("SELECT count(DISTINCT customer_id) FROM t WHERE customer_id IN (999, 1200, 999)","2"),
+        ("SELECT count(*) FROM t WHERE region LIKE '%'", "5"),
         ("SELECT SUM(amount), min(amount), max(amount) FROM t WHERE starts_with(region, 'C')", "200,80,120")
     ]
     assert run(stdin="".join(q+";\n" for q,_ in extra)).stdout == "".join(v+'\n' for _,v in extra)

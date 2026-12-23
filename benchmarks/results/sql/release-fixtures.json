@@ -1,0 +1,52 @@
+[
+  {
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "seed": 918284,
+    "reader_sha256": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+    "valid_queries": 236,
+    "expected_rejections": 52,
+    "failures": [],
+    "shards": 27
+  },
+  {
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "seed": 295017,
+    "reader_sha256": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+    "valid_queries": 236,
+    "expected_rejections": 52,
+    "failures": [],
+    "shards": 27
+  },
+  {
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "seed": 44709,
+    "reader_sha256": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+    "valid_queries": 236,
+    "expected_rejections": 52,
+    "failures": [],
+    "shards": 27
+  },
+  {
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "seed": 778991,
+    "reader_sha256": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+    "valid_queries": 236,
+    "expected_rejections": 52,
+    "failures": [],
+    "shards": 27
+  },
+  {
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "seed": 1288339,
+    "reader_sha256": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+    "valid_queries": 236,
+    "expected_rejections": 52,
+    "failures": [],
+    "shards": 27
+  }
+]

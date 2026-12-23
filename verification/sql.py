@@ -1,5 +1,6 @@
 """Bind local ZeroLang proofs to the actual SQL ELF. Never assembles instructions."""
 from argparse import ArgumentParser
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ from cases import Case, words, U64
 from images import LEAF_ABI, digest, invoke, require, write
 from proofs import command, evaluate, stage
 from receipts import check_receipt
-from specs import (TARGET, obligation, buf, integer, param, result, eq, le, band, bor, shr, add, sub,
+from specs import (TARGET, obligation, buf, integer, param, result, eq, lt, le, band, bor, shr, add, sub, signed_key,
                    choose, all_of, any_of, load)
 from toolchain import ROOT, ZERO_VERSION, zero, proof_env
 
@@ -81,6 +82,20 @@ def relocate():
                       bounds=(1985,1987),exits=(1987,),image="sql")
 
 
+def distinct_step():
+    """One complete mask update on a defined integer, independent of hash state."""
+    value, previous=param("value"),param("previous")
+    threshold,mask=load("term",0,64),load("term",8,64)
+    relation=choose(eq(value,threshold),1,choose(lt(signed_key(value),signed_key(threshold)),2,0))
+    shifted=shr(mask,relation)
+    expected=choose(eq(band(mask,16),16),bor(previous,shifted),band(previous,shifted))
+    return obligation("distinct_step",[(integer("value"),"x15"),(integer("previous"),"x4"),
+                                       (buf("term",16),"x1")],
+                      {"combined":"x4","advanced":{"reg":"x1","minus_param":"term"}},
+                      [eq(result("combined"),expected),eq(result("advanced"),16)],
+                      bounds=(2024,2033),exits=(2033,),image="sql")
+
+
 def examples(name):
     if name == "ascii_class":
         for ch in range(256):
@@ -92,6 +107,15 @@ def examples(name):
                 text = U64-tag
                 yield Case(dict(cursor=words(tag,text),wanted=wanted),
                            dict(kind=tag,text=text,moved=int((tag^wanted)&0xffffffff == 0)*16))
+    elif name == "distinct_step":
+        for value in (-(1<<63),-1,0,1,(1<<63)-1):
+            for cutoff in (-(1<<63),0,(1<<63)-1):
+                for previous in (0,1,0x26,U64):
+                    for mask in (1,2,3,4,5,6,7,8,0x12,0x18,0x26,0x27,U64):
+                        shifted=mask>>(2 if value<cutoff else 1 if value==cutoff else 0)
+                        combined=previous|shifted if mask&16 else previous&shifted
+                        yield Case(dict(value=value,previous=previous,term=words(cutoff,mask)),
+                                   dict(combined=combined,advanced=16))
     elif name == "worker_gate":
         for first in (0,0x290,0x100290,U64-15):
             for d in (-1,0,1,15,16,17,32,128,239,240,241,256):
@@ -159,9 +183,25 @@ def elf_probe(z, folder, raw):
                 hardening=r["elf"]["hardening"])
 
 
+def emulate(raw, obligations):
+    from emulate import Emulator
+    out={}
+    for o in obligations:
+        code=raw[SQL_START+4*o.start:SQL_START+4*o.end]
+        cases=list(examples(o.name))
+        if o.exits:
+            assert o.exits==(o.end,)
+            cases=[replace(c,exit_pc=o.end) for c in cases]
+        out[o.name]=Emulator(o,code).run(cases)
+        print(o.name, out[o.name]["executions"],"bounded emulator executions")
+    return out
+
+
 def main():
     parser=ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path)
+    parser.add_argument("--with-emulation",action="store_true",
+                        help="Run the very same slices and known answers in Unicorn")
     opts=parser.parse_args()
     z=zero()
     env=proof_env(True)
@@ -171,12 +211,15 @@ def main():
     subprocess.run([ROOT/".venv/bin/python", "tests/sql/layout.py",image],cwd=ROOT,check=True)
     raw=image.read_bytes()
     probe=elf_probe(z,folder,raw)
-    records = [prove(z,folder,raw,env,o) for o in (neutral(1977,"x4"), neutral(1995,"x2"),
-                                                  classify(), token(), worker_gate(), relocate())]
+    obligations=(neutral(1977,"x4"),neutral(1995,"x2"),classify(),token(),
+                 worker_gate(),relocate(),distinct_step())
+    records = [prove(z,folder,raw,env,o) for o in obligations]
     negatives = [prove(z,folder,raw,env,neutral(pc,reg,True),reject=True)
                  for pc,reg in ((1977,"x4"),(1995,"x2"))]
     report=dict(zerolang=ZERO_VERSION,sha256=sha256(raw).hexdigest(),elf=probe,proofs=records,
                 missing_all_defined_premise=negatives)
+    if opts.with_emulation:
+        report["emulation"]=emulate(raw,obligations)
     write(folder/"results.json",report)
     if opts.out:
         write(opts.out,report)

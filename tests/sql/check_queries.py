@@ -103,6 +103,16 @@ def statements(names, seed):
         "SELECT SUM(cents), COUNT(*), COUNT(cents), MIN(cents), MAX(cents) FROM t WHERE quantity < -1",
         "SELECT max(cents),sum(cents),min(cents) FROM t WHERE cents IN (-9223372036854775808,9223372036854775807)",
         "select count(distinct RegionID) from T where REGIONid >= -1",
+        "SELECT count(distinct RegionID) FROM t WHERE RegionID IS NULL",
+        "SELECT count(distinct RegionID) FROM t WHERE RegionID BETWEEN -2 AND 2",
+        "SELECT count(distinct RegionID) FROM t WHERE RegionID IN (0, 2, -1, -1)",
+        "SELECT count(distinct quantity) FROM t WHERE quantity IN ("+",".join(map(str,range(16)))+")",
+        "SELECT count(distinct cents) FROM t WHERE cents IN (-9223372036854775808,0,9223372036854775807)",
+        "SELECT count(distinct cents) FROM t WHERE cents >= -1000 AND cents < 74",
+        "SELECT count(distinct cents) FROM t WHERE cents BETWEEN 100 AND -10",
+        "SELECT count(distinct quantity) FROM t WHERE quantity BETWEEN 2 AND 41 AND quantity != 5",
+        "SELECT count(distinct state) FROM t WHERE state IS NOT NULL",
+        "SELECT count(distinct state) FROM t WHERE state IN ('', 'σ', 'CA', 'CA')",
         "SELECT count(distinct state) FROM t WHERE state <> ''",
         "SELECT count(*) FROM t WHERE state IN ('CA','O''Neil','','σ')",
         "select count(*) from t where starts_with(state,'O''') or contains(state,'a,')",
@@ -111,6 +121,17 @@ def statements(names, seed):
         'SELECT count(*) FROM t WHERE "GROUP" in (1,2)',
         "SELECT count(*) FROM t WHERE octet_length(URL) = 0",
         "SELECT count(*) FROM t WHERE octet_length(Title) != 0",
+        "SELECT count(*) FROM t WHERE Title IS NOT NULL",
+        "SELECT count(*) FROM t WHERE state LIKE '%'",
+        "SELECT count(*) FROM t WHERE state LIKE ''",
+        "SELECT count(*) FROM t WHERE state LIKE 'O''Neil'",
+        "SELECT count(*) FROM t WHERE starts_with(state,'') AND state <= 'σ'",
+        "SELECT count(*) FROM t WHERE contains(decode(Title),'news')",
+        "SELECT count(*) FROM t WHERE quantity BETWEEN 13 AND 8",
+        "SELECT count(*) FROM t WHERE state <> '' AND quantity = 1 OR state IS NOT NULL",
+        "SELECT "+",".join(["SUM(cents)"]*32)+" FROM t",
+        "SELECT count(cents),sum(cents),concat(sum(cents),'/',count(cents)) FROM t WHERE cents IS NULL",
+        "SELECT count(cents),sum(cents),sum(cents)::varchar||'/'||count(cents)::varchar FROM t WHERE cents IS NULL",
         "select count(*) from t where cents >= -1000 and cents < 74 and quantity != 0",
         "select count(*) from t where cents is null or quantity < 3",
         "select count(*) from t where cents is null and quantity < 3 or cents < 0",
@@ -119,18 +140,42 @@ def statements(names, seed):
         "SELECT AdvEngineID, count(*) n FROM t GROUP BY 1 ORDER BY 2 DESC, AdvEngineID LIMIT 3",
         "SELECT RegionID,count(DISTINCT UserID) n FROM t GROUP BY RegionID ORDER BY count(DISTINCT UserID) DESC,1",
         "SELECT RegionID, count(*) n FROM t WHERE RegionID IS NULL GROUP BY RegionID ORDER BY n DESC",
+        "SELECT RegionID, count(*) n FROM t WHERE RegionID < -9 GROUP BY 1 ORDER BY n DESC LIMIT 10",
+        "SELECT RegionID, count(*) n FROM t WHERE quantity BETWEEN 1 AND 5 AND state = 'CA' GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 4",
+        "SELECT RegionID, count(*) n FROM t WHERE quantity IN (0,12,15,19) GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 3",
+        "SELECT RegionID, count(DISTINCT UserID) n FROM t WHERE quantity IN (0,12,15,19) GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 5",
     ]:
         yield "events", q, False
     for q in [
         "SELECT state,count(*) n FROM t GROUP BY state ORDER BY n DESC",
+        "SELECT '0x'||hex(SearchPhrase),count(*) n FROM t GROUP BY SearchPhrase ORDER BY n DESC",
+        "SELECT '0x'||hex(Title),count(*) n FROM t GROUP BY Title ORDER BY n DESC",
+        "SELECT state,count(DISTINCT UserID) n FROM t GROUP BY state ORDER BY n DESC",
+        "SELECT '0x'||hex(Title),count(DISTINCT UserID) n FROM t WHERE quantity IN (9,17) GROUP BY Title ORDER BY n DESC",
+        "SELECT state,count(*) n FROM t WHERE quantity BETWEEN 1 AND 10 AND state <> '' GROUP BY 1 ORDER BY n DESC LIMIT 8",
+        "SELECT SearchEngineID,state,count(*) n FROM t WHERE state <> '' GROUP BY 1,2 ORDER BY n DESC LIMIT 8",
         "SELECT state,count(*) n FROM t WHERE state <> '' GROUP BY 1 ORDER BY 2 DESC",
         "SELECT '0x'||hex(SearchPhrase),n FROM (SELECT SearchPhrase,count(*) n FROM t WHERE octet_length(SearchPhrase)>0 GROUP BY 1 ORDER BY n DESC LIMIT 10) ORDER BY n DESC",
         "SELECT SearchEngineID,'0x'||hex(SearchPhrase),n FROM (SELECT SearchEngineID,SearchPhrase,count(*) n FROM t WHERE octet_length(SearchPhrase)>0 GROUP BY 1,2 ORDER BY n DESC LIMIT 10) ORDER BY n DESC",
     ]:
         yield "events", q, True
-    for where in ("", " WHERE k IS NOT NULL", " WHERE k IS NULL", " WHERE k < -1", " WHERE k >= -3 AND k <= 2"):
+    for where in ("", " WHERE k IS NOT NULL", " WHERE k IS NULL", " WHERE k < -1",
+                  " WHERE k >= -3 AND k <= 2", " WHERE k BETWEEN -2 AND 0 AND k != -1",
+                  " WHERE k>=-5 AND k IS NOT NULL", " WHERE k < -1 OR k IS NULL",
+                  " WHERE k IN (-3, 2)", " WHERE k IN ("+",".join(map(str,range(-8,8)))+")"):
         for measure in ("*", "DISTINCT m"):
             yield "groups", f"SELECT k, count({measure}) n FROM t{where} GROUP BY k ORDER BY n DESC, k", False
+    rng = random.Random(seed)
+    # Probe both the signed comparison fold and duplicate elimination.
+    for _ in range(32):
+        col=rng.choice(("RegionID","cents","quantity","UserID"))
+        if rng.randrange(2):
+            values=rng.choices([-2**63,-1000,-1,0,1,2,2**55,2**62,2**63-1],
+                               k=rng.randint(2,16))
+            expr=col+" IN ("+",".join(map(str,values))+")"
+        else:
+            expr=f"{col} BETWEEN {rng.randint(-2000,5)} AND {rng.randint(-8,2000)}"
+        yield "events",f"SELECT COUNT(DISTINCT {col}) FROM t WHERE "+expr,False
     rng = random.Random(seed)
     for _ in range(72):
         def term():
@@ -157,6 +202,9 @@ def invalid():
         "SELECT count(*) FROM read_parquet(['groups/p0.parquet'])",
         "SELECT SUM(k),MAX(m) FROM t", "SELECT SUM(unknown) FROM t", "SELECT k, count(*) FROM t",
         "SELECT count(DISTINCT k),count(*) FROM t", "SELECT count(DISTINCT k) FROM t WHERE m=1",
+        "SELECT count(DISTINCT k) FROM t WHERE k IN ("+",".join(map(str,range(17)))+")",
+        "SELECT count(DISTINCT k) FROM t WHERE k > 1 OR k IS NULL",
+        "SELECT count(DISTINCT k) FROM t WHERE k >= 0 AND m < 1",
         one+" WHERE k = 9223372036854775808", one+" WHERE k < -9223372036854775809",
         one+" WHERE k=3 OR m=1 AND k=4", one+" WHERE k IS", one+" WHERE k IN (1,)",
         one+" WHERE k between 1 and", one+" WHERE k=3&amp", one+" WHERE k=2 AND",

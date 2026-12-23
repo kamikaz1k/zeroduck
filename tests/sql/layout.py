@@ -17,13 +17,14 @@ WORDS = (ENTRY - BASE) // 4
 V47 = "28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e"
 # The only redirections allowed in the shared reader body. All are unconditional.
 HOOKS = {1013: 32, 1506: 1648, 2045: 1988, 2159: 1736, 5310: 1728,
-         5478: 1880, 9696: 2001, 9723: 1984, 11957: 1972}
+         5478: 1880, 5799: 2008, 9696: 2001, 9723: 1984, 10350: 2016, 11957: 1972}
 TO_READER = {
     7: 973, 31: 1581, 34: 7463, 497: 76, 536: 8519, 1562: 76,
     1592: 8519, 1645: 888, 1717: 1507, 1732: 2114, 1733: 6028,
     1742: 6028, 1743: 5316, 1897: 5479, 1898: 5488, 1901: 7863,
     1982: 11958, 1983: 11981, 1987: 9724, 1999: 2046, 2000: 1907,
     2006: 11515, 2007: 9698,
+    2012: 4886, 2013: 5803, 2019: 10158, 2042: 6536, 2046: 525,
 }
 
 
@@ -81,12 +82,18 @@ def layout(code):
         1986:"add x10, x9, x10", 2001:"sub x9, x9, x10",
         2002:"and x10, x9, #0xf", 2003:"cmp x9, #0xf0",
         2004:"ccmp x10, #0, #0, ls", 2005:"cset x9, eq",
+        2016:"ldr x4, [sp, #0x270]", 2017:"add x3, sp, #0x290",
+        2020:"add x17, x0, x12, lsl #3", 2021:"ldr x15, [x0], #8",
+        2022:"add x1, sp, #0x280", 2023:"mov x4, #1",
+        2024:"ldp x2, x3, [x1], #0x10", 2033:"ldr x16, [sp, #0x270]",
+        2034:"cmp x1, x16", 2041:"mov x12, #1", 2044:"cmp x0, x17",
     }.items():
         actual = code[pc].mnemonic + " " + code[pc].op_str
         assert line == actual, (pc, actual)
     for pc, dest in {2:60, 17:60, 33:35, 264:300, 267:300, 500:560, 520:560, 655:560,
                      769:560, 1174:820, 1260:1288, 1607:1288, 1652:1720, 1658:1720,
-                     1972:1982, 1975:1983, 1980:1983, 1990:2000, 1993:2000, 1998:2000}.items():
+                     1972:1982, 1975:1983, 1980:1983, 1990:2000, 1993:2000, 1998:2000,
+                     2035:2024,2036:2044,2045:2021}.items():
         assert code[pc].operands[-1].imm == dest*4, pc
     # 2 words for argc/argv[0], 2 for --by, 4 per extra predicate, 5 for
     # the primary, the original file list and a final NULL. The adjustment
@@ -160,6 +167,15 @@ def check(path):
             assert i.op_str == "#0" and before.mnemonic == "mov" and before.op_str.startswith("x8,")
             syscalls[pc] = before.operands[1].imm
     assert outbound == TO_READER, outbound
+    assert all(instructions[2001+i].bytes==instructions[2008+i].bytes for i in range(4))
+    assert instructions[2012].mnemonic=="b.ne" and instructions[2042].mnemonic=="bl"
+    # The single-key insert must preserve the input limit, cursor, mapping
+    # and scan continuation state. The loop alone advances the input.
+    for a,b in ((6536,6547),(6562,6565),(5844,5868),(5868,5871),(6050,6058),(9640,9673)):
+        for pc in range(a,b):
+            i, = cs.disasm(raw[BASE+4*pc:BASE+4*pc+4],4*pc)
+            writes={i.reg_name(r) for r in i.regs_access()[1]}
+            assert not writes.intersection({f"{p}{r}" for p in "xw" for r in (0,5,13,17,30)}),pc
     assert addresses == {4:64, 46:64, 1781:1816}
     assert syscalls == {16:222, 44:57, 62:93, 1603:215}
     layout(instructions)

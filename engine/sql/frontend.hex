@@ -329,7 +329,7 @@
  e40301aa 82144038 c2010034 5f7c0171
  00d9ff54 5f940071 61ffff54 82004039
  82d8ff35 9ff01f38 0d000014 21040091
- a3c20191 f3ffff17 1f2003d5 1f2003d5
+ a3c20191 22004039 22010034 f1ffff17
  a0c20191 7f0000eb 40d7ff54 a3820091
  1f2003d5 1f2003d5 1f2003d5 c30600f9
  9cfeff97 b7feff17 1f2003d5 1f2003d5
@@ -624,3 +624,21 @@
  ; take the original private process route. Other guards are unchanged.
  29010acb 2a0d4092 3fc103f1 409940fa
  e9179f9a a9b4feb5 8beeff17
+ ; s2008. Scalar DISTINCT. Reader 5796 supplies the same term endpoints
+ ; as the launch gate. Reject incomplete records or more than 16.
+ 29010acb 2a0d4092 3fc103f1 409940fa
+ 4177fb54 4edfff17 1f2003d5 1f2003d5
+ ; s2016. Reader 10350 receives nonempty physical integer values only.
+ ; A single comparison keeps the original table and partition dispatcher.
+ e43b41f9 e3430a91 9f0003eb 6009fe54
+ ; s2020. x17 is the exclusive input end. Fold the complete same-key
+ ; filter before a value can reach the shared integer set. No input stores.
+ 110c0c8b 0f8440f8 e1030a91 240080d2
+ 220cc1a8 ff0102eb eea79f9a cec58e9a
+ 6e24ce9a 82000e8a 84000eaa 7f007cf2
+ 8410829a f03b41f9 3f0010eb a1feff54
+ ; s2036. Give the original exact insert loop one value. Its x12=1
+ ; return path consumes no more input. Rejection skips the entire call.
+ 04010036 0100a1d2 a100018b 22368fd2
+ e2c6b3f2 2c0080d2 0ee2ff97 1f2003d5
+ 1f0011eb 03fdff54 8fcaff17 1f2003d5

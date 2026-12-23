@@ -39,6 +39,66 @@ exclusions, base sites, access sizes and bounds together. This is a
 structural regression test. It cannot prove the safety of every computed
 index, validate arbitrary control flow or check unrelated engine buffers.
 
+## SQL executable
+
+The [SQL command](sql/README.md) packs [reader.hex](sql/reader.hex)
+followed by [frontend.hex](sql/frontend.hex). Its Linux AArch64 ELF
+has a 176-byte header, one RX load and an explicit RW stack. Reader word
+zero starts at byte 176. SQL word zero is the entry at byte 48,816.
+The SQL part contains 2,048 words, including constant slots 64–255 and
+1816–1823. [The build test](../tests/sql/layout.py) checks both source
+parts against the packed bytes, the v47 digest, the exact set of branch
+changes, the five alignment words, the direct branch targets and the
+frontend syscall sites. The v47 executable retains its original header.
+
+The frontend reserves an anonymous, zero-filled 2 MiB mapping. The
+[machine-readable map](sql/memory.csv) uses byte offsets with exclusive
+ends. The static test derives the bases and critical limits from the
+instructions and checks the eight regions for overlap.
+
+| Range | Contents |
+|---|---|
+| 0–256 | Files, first schema, aggregate and grouping descriptors, and plan state |
+| 256–288 | Up to 32 projection selectors |
+| 512–608 | Pointers and lengths for six numeric CSV fields |
+| 4096–135168 | Up to 8,191 16-byte tokens plus a zero sentinel |
+| 139264–286720 | At most 128 KiB of statement bytes and one terminator per token |
+| 327680–393216 | Up to 2,048 four-word predicate records |
+| 524288–1048576 | Literal values, comparison pairs, copied names and output modes |
+| 1048576–1081344 | One projected row, at most 32 fields of at most 1,024 bytes each |
+
+The first schema pass reserves 0x810 bytes on the initial stack.
+A zero at frame offset 0x800 distinguishes that pass from the later
+bootstrap with a positive argument count. The context pointer is at
+0x808. The binder copies names and literals before unmapping the first
+file. It constructs a 16-byte-aligned argument vector for the existing
+reader. Paths retain their original pointers and order. For `f` files
+and `n` physical predicates, the allocation is
+`16 * floor((f + 4*n + 17) / 2)` bytes. The context remains live through
+output. The parent emits results only after checking worker completion.
+
+The SQL worker launcher copies the full 2,048-byte frame described
+below. A single primary term ends at 0x290. Up to 16 terms can occupy
+[0x280, 0x380). SQL words 2001–2007 check the endpoint relative to the
+first possible end. Words 1984–1987 transport its distance from the
+parent frame end into the private copy. The stored endpoint references
+the child's array, including when two terms preserve NULLs. The worker
+does not need the parent's SQL context to decode a page. All the earlier
+exclusions on live scratch and incompatible plans remain in force.
+
+For compound scalar integer DISTINCT, words 2008–2046 validate the
+term span and fold every term on a **defined** value before insertion.
+The original input is read-only. X17 holds the end of physical values.
+X12 equals one on entry to reader 6536 so the insert returns without
+consuming another value. The earlier single-comparison partition path
+remains available. The separate grouped page shortcuts at 1972–1983
+and 1988–2000 can drop a neutral second term only on an all-defined
+page. They leave the original terms intact for later pages.
+
+These layout checks, the [local proofs](../verification/README.md#sql-frontend-and-workers)
+and the [worker traces](../tests/sql/check_plans.py) cover different
+properties. They do not make arbitrary files safe.
+
 ## Scan frame and parallel ownership
 
 The table CLI uses the first 1,024 bytes of its 2,048-byte frame for
