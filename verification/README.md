@@ -14,6 +14,29 @@ The readers execute the original hand-authored instructions.
 
 ## What passed
 
+Across [the original run](../benchmarks/results/verification/results.json)
+and [the follow-up](../benchmarks/results/verification/fastpaths/results.json),
+**32 specifications produced 34 `PROVED` receipts**. Both standalone
+kernels ran under two profiles. Several lengths of the same byte comparison
+also have separate specifications. The reader ranges shared by all three
+images cover **197 distinct instruction positions in 21 ranges**. Another
+seven positions are specific to the experimental CLI.
+
+The two runs checked 263 proof conditions, including 144 memory conditions.
+All 34 sets of input assumptions have solutions. The solvers refuted 13
+deliberately wrong specifications. Separately, 4,957 concrete examples
+passed the specification evaluator and Unicorn ran 8,966 executions.
+These counts overlap in purpose. They do not measure the fraction of SQL
+semantics proved.
+
+A proof might establish what an instruction sequence does given a valid
+buffer and index. A whole-reader proof has to show how every call gets
+that buffer and index, what happens on error, and how the threads combine
+their answers. The [executable check](#what-is-still-open) is an earlier
+step that checks how the program can be loaded and entered.
+
+### Original checks
+
 | Check | Result |
 | --- | --- |
 | Whole standalone kernels | Both passed `verify-leaf`, `run-leaf` and functional proofs. Each also passed with explicit SMT memory checks. |
@@ -29,6 +52,38 @@ See the [readable specifications](../benchmarks/results/verification/specificati
 A receipt records a solver verdict for specific code, inputs and conditions.
 It relies on ZeroLang's decoding and translation to SMT. Both solvers use
 that same translation.
+
+### Counting and literal search
+
+The [additional contracts](fastpaths/contracts.py) cover seven shared
+ranges containing 56 instructions. The table uses inclusive PCs.
+Read the [specifications](../benchmarks/results/verification/fastpaths/specifications.txt),
+[receipts and counterexamples](../benchmarks/results/verification/fastpaths/receipts.jsonl)
+or [executable examples](fastpaths/examples.py) for details.
+
+| PCs | Property and assumptions |
+| --- | --- |
+| 9039–9051 | Given a decoded header, test the run length and available byte, read the dictionary ID when possible and compute the incremented bin value for an in-range ID. The bin array spans 2,048 bytes. |
+| 9081–9083 | Write exactly the selected eight-byte bin, leave the rest unchanged and subtract the run length. Requires an index below 256 and a positive run no longer than the remaining rows. |
+| 9255–9269 | With a 256-byte flag array, consume a valid run and in counting mode add `flags[id] × length`. Check the specified registers for invalid, packed and truncated inputs too. |
+| 9507–9511 | Given a nonzero 64-bit mask with four bits per position, advance just past the first surviving position. The base has room for 16 more bytes. |
+| 11869–11874 and 11894–11899 | With the cursor at or before the last legal window and no address overflow, the next cursor is `min(cursor + width, last)` for widths 16 and 32. |
+| 4846–4853 | The suffix loop terminates at the literal’s first NUL, an unequal byte or the end of the input. All earlier bytes match. Both spans fit in 32 bits and the nonempty literal buffer ends in NUL. |
+
+The header checks assume at most 2²⁴ remaining rows and at most 256
+dictionary entries. Counts use 64-bit modular arithmetic. The proofs
+do not establish that the vector code built the correct mask or that
+the caller takes the right branch for every exit. The added 4,288
+emulator executions include 360 connected run-to-bin tests and 1,333
+connected substring searches. These go through actual branch targets.
+
+The [runner](fastpaths/verify.py) obtained a second solver's agreement on
+54 queries. One more was ineligible for the integrated cross-check.
+For the suffix loop, Z3 exceeded ZeroLang's built-in 60-second limit.
+Bitwuzla completed the proof. The runner then verified the digests of
+all 21 original solver inputs and ran Z3 directly with a 240-second
+limit per query. Both solvers agreed on satisfiability for the input
+assumptions and on all 20 remaining conditions. A timeout fails this check.
 
 ## What the specifications say
 
@@ -74,7 +129,9 @@ shared ranges and passes the original hex source with byte offsets to ZeroLang.
 
 ## What is still open
 
-**The ELF check refused all three images.** Each ELF has one read/execute
+**The ELF check refused all three images.** ELF stands for Executable and
+Linkable Format. Linux uses its program headers to load the executable,
+set memory permissions and find the entry point. Each ELF has one read/execute
 `PT_LOAD` segment and no `PT_GNU_STACK` declaration. ZeroLang's
 [ELF verifier](https://zerolang.ai/docs/cli/verifier-and-catalog) stops at
 file offset 64 with `elf-stack`. Its CLI requires a project, so the
@@ -127,6 +184,8 @@ The saved run used the existing MPFR library from Anaconda.
 ```sh
 .venv/bin/python verification/toolchain.py
 bash tests/verify.sh
+# Additional dictionary and search checks, including the independent emulator
+.venv/bin/python verification/fastpaths/verify.py --with-emulation
 ```
 
 The default command always runs the layout checks and reports the
@@ -136,6 +195,9 @@ negative controls. A timeout, unknown result, missing solver or emitted
 query without a proof fails the run. Each run prints a fresh directory
 under `.build/proofs/` with the input specifications, hints, cases,
 formatted text, SMT-LIB files, JSON receipts and diagnostics.
+
+Options for `bash tests/verify.sh` follow. The separate fast path runner
+accepts `--with-emulation` and requires both solvers.
 
 | Command | When to use it |
 | --- | --- |
