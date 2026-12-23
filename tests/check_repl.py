@@ -24,13 +24,15 @@ def run(*args, stdin="", expected=0):
 
 
 def main():
-    assert __debug__
+    if not __debug__:
+        raise RuntimeError("Enable Python assertions")
     assert SAMPLE in run("--help").stdout
     assert run("--sql", "  " + SAMPLE + " ;  ").stdout == "3,100\n"
     assert sha256((ROOT / ".build/table").read_bytes()).hexdigest() == V47
     assert run("-q", SAMPLE, SOURCE, SOURCE).stdout == "6,200\n"
     assert not run("--sql", expected=2).stdout
     assert not run("--sql", "", expected=2).stdout
+    assert not run("--sql", SAMPLE, "github:unknown-fixture", expected=2).stdout
     assert not run(SOURCE.parent / "no-such-input.parquet", expected=2).stdout
 
     queries = [PREFIX + "customer_id " + op + " 1000"
@@ -38,12 +40,24 @@ def main():
     queries.extend(PREFIX + term for term in ["amount < -19", "customer_id = 1050",
                                               "customer_id > 1200", "amount >= -20"])
     queries += ["SELECT COUNT(*), SUM(customer_id) FROM t WHERE amount >= 80"]
+    shards = [ROOT / f"examples/orders-{letter}.parquet" for letter in "ab"]
+    # Same files and statement as the README GitHub demo, without a network
+    # dependency. Hit missing IDs, NULL measures and both sides of the split.
+    sharded = [PREFIX + "customer_id >= 49000",
+               PREFIX + "customer_id = 49997", PREFIX + "customer_id = 50000",
+               PREFIX + "customer_id = 99999", PREFIX + "customer_id > 99999",
+               PREFIX + "amount < 0", PREFIX + "amount >= 0",
+               "SELECT COUNT(*), SUM(customer_id) FROM t WHERE amount <> 0"]
     with duckdb.connect(config={"threads": 1}) as db:
         db.read_parquet(str(SOURCE)).create_view("t")
         def answer(q):
-            n, total = db.execute(q).fetchone()
+            [(n, total)] = db.execute(q).fetchall()
             return f"{n},{'NULL' if total is None else total}\n"
         expected = "".join(map(answer, queries))
+        db.read_parquet(list(map(str, shards))).create_view("t", replace=True)
+        combined = "".join(map(answer, sharded))
+        assert combined.startswith("49756,-1285\n")
+    assert run(*shards, stdin=";\n".join(sharded) + ";\n.quit\n").stdout == combined
     # Exercise CRLF, empty lines, both terminators and EOF without a newline.
     data = "\r\n".join(["", "  ", *(q + (";" if i % 2 else "") for i, q in enumerate(queries))])
     assert run(stdin=data).stdout == expected
@@ -61,7 +75,7 @@ def main():
         assert p.stdout == "3,100\n3,100\n", p
         assert p.stderr.count("Query rejected") == len(invalid), p
     assert run(stdin=".exit\n" + SAMPLE).stdout == ""
-    print(f"{len(queries)} SQL answers matched DuckDB {duckdb.__version__}.")
+    print(f"{len(queries)} small and {len(sharded)} two-shard SQL answers matched DuckDB {duckdb.__version__}.")
     print(f"{len(invalid)} bad lines rejected. Recovery, file binding, duplicates, EOF and v47 digest passed.")
 
 

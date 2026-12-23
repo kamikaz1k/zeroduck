@@ -14,10 +14,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
     args = parser.parse_args()
-    assert __debug__
+    if not __debug__:
+        raise RuntimeError("Enable Python assertions")
     catalog = ROOT / "examples/github-blobs.txt"
     records = [line.split() for line in catalog.read_text().splitlines() if line and not line.startswith("#")]
     assert len({r[0] for r in records}) == len(records)
+    assert {"orders", "orders-a", "orders-b", "sample"} <= {r[0] for r in records}
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
         (tmp / "examples").mkdir()
