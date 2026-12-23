@@ -6,7 +6,7 @@ trusted Parquet files. The query path is hand-authored machine code in
 of filtered aggregates, grouping, exact distinct counts and ranking.
 It is an independent research project with no affiliation to DuckDB.
 
-[Performance dashboard and research log](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
+[Why ZeroDuck was faster and what we could prove](publication/README.md) · [Timings and methods](publication/method.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
 
 Open `PROGRESS.html` from a local checkout for the interactive history.
 The [benchmark report](benchmarks/results/goal/README.md) also works
@@ -128,8 +128,9 @@ git archive HEAD examples/orders.parquet sample.parquet | tar -x -C "$fixtures"
 
 ## Which reader to use
 
-**Start with `./table` (v47).** The installed reader reached 2.13×
-DuckDB by summed time on 18 individually repeated queries. For the same
+**Start with `./table` (v47).** On one Apple Silicon Mac the installed
+reader reached 2.13× DuckDB 2.0.1 by summed median time and 2.70× by
+geometric mean on 18 selected, individually repeated queries. For the same
 queries run back to back its median speedup was 1.98×, falling to 1.71×
 on 14 other queries. See the [local decision and validation](benchmarks/results/goal/README.md)
 before choosing a reader. These commands run all three choices on the
@@ -909,11 +910,19 @@ check the v47 digest and exercise rejected queries and recovery.
 Run `python3 tests/check_github.py` for local cache tests, or add
 `--live` to download and compare the four blobs from the private repo.
 
+To check the reported results without a VM or benchmark datasets, run
+`python3 publication/audit.py` and `python3 publication/evidence.py`.
+See [the measurement notes](publication/method.md) for the independent
+answer replay and the raw paired timings.
+
 The [ZeroLang proof suite](verification/README.md) checks the two complete
 kernels and selected instruction ranges in the frozen readers. It uses
 ZeroLang 0.17.0 in a separate tools directory. After its one-time setup,
 run `bash tests/verify.sh`. Add `--with-emulation` for the independent
-ARM64 tests. The three readers still fail whole-file verification because
+ARM64 tests. The additional dictionary and literal search proofs run with
+`.venv/bin/python verification/fastpaths/verify.py --with-emulation`.
+Together the recorded runs produced 34 successful proof receipts across
+32 specifications. The three readers still fail whole-file verification because
 their ELF headers omit `PT_GNU_STACK`. Keep using trusted input files.
 
 Check the selected readers and their examples with the local tools and

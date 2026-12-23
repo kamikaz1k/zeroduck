@@ -57,6 +57,10 @@ Reopen the performance question on a second host with a different workload.
 - [x] Cross-check eligible solver queries with Bitwuzla. Exercise actual
   ARM64 branch destinations, logical buffer limits and all eight-row
   masks independently. See the [recorded results](benchmarks/results/verification/results.json).
+- [x] Prove selected dictionary counting and literal search operations
+  on the same binaries. The [follow-up](benchmarks/results/verification/fastpaths/results.json)
+  adds seven receipts and 4,288 emulator executions. Both runs together
+  cover 197 distinct instruction positions shared by all three readers.
 - [ ] For the next reader revision, add a non-executable stack declaration
   and supply an accurate code and data map. All three frozen images currently
   fail the ELF header gate. Keep `--require-elf` separate from local proofs.
@@ -64,6 +68,25 @@ Reopen the performance question on a second host with a different workload.
   Compact Protocol decoder. Revisit the complete SIMD aggregate once
   ZeroLang decodes `uaddlp` at PC 9409. Continue DuckDB differential tests
   for query semantics and worker behavior.
+
+## Reproduction and sharing · 23 December
+
+- [x] Set up the private ZeroDuck repository and a [small SQL prompt](README.md#try-sql-in-a-minute).
+  Keep the native filtered count and sum parser. Document which other
+  queries need positional arguments. Use checksum-pinned [GitHub blobs](examples/github-blobs.txt)
+  for test queries, a verified local cache and a separate offline mode.
+- [x] Audit all 864 repeated pairs and 372 complete passes. Match all
+  18 result digests against a [separate answer replay](publication/replay.json).
+  Cover the original URL and advertising ID columns independently with PyArrow.
+  Separate the [invalid page indexes](BUGS.md) from the measured fixtures.
+- [x] Prepare the [writeup](publication/README.md), [figures and drafts](publication/thread.md)
+  and [reproducible data](publication/method.md). Share 2.13× summed and
+  2.70× geometric only with the repeated-query scope, the complete-pass
+  results and the proof limits. Keep the repository private.
+- [ ] On a second ARM64 host, freeze reader and workload choices in advance.
+  Balance the immediately preceding engine separately from the current
+  pair order. DuckDB-first and ZeroDuck-first subsets differ in every
+  campaign. The current schedule cannot identify the cause.
 
 ## Goal and constraints
 
@@ -2306,3 +2329,6 @@ also differ in selectivity and file size, and ran sequentially.
 | 2026-12-23 | [Session on adjacent shards](benchmarks/results/goal/sample48-live-adjacent.md) and [spaced shards](benchmarks/results/goal/sample48-live-spaced.md) | The fixed reader measured 1.971× summed and 2.052× median pass on adjacent (12/24 at 2×), 1.859× and 1.890× on spaced (7/24). Referrer contains reached 3.347× and 3.569×. Grouping by URL and search engine fell from 1.512× to 0.812×. Verified 1,456 replies including warmup, both directions, all input digests and the two CLI schedules. Session peaks after replies were 409 MiB and 159 MiB. Stop local tuning. |
 | 2026-12-23 | [Installed build](benchmarks/results/goal/consolidated-layout.log), [experiment checks](benchmarks/results/goal/consolidated-trials.log), [CLI](benchmarks/results/goal/frozen-cli.log), [session](benchmarks/results/goal/frozen-example.log) and [dashboard](benchmarks/results/goal/consolidated-dashboard.log) | The three selected digests matched. The layout checks rejected the historical overlap and each incorrect allocation path. Both CLI caches, a missing column, tied results and the four-request example passed. Verified 303 dashboard entries and all 47 historical version positions with the v6 gap preserved. Checked six file comparisons and 96 connected passes in Chrome at 1380, 390 and 320 pixels, including the 0.06 MiB idle reading. Local study closed with v47 installed. |
 | 2026-12-23 | [ZeroLang proofs](verification/README.md), [receipts](benchmarks/results/verification/receipts.jsonl) and [emulation](benchmarks/results/verification/results.json) | 25 specifications produced 27 verified receipts for two complete kernels, 14 shared ranges and two experimental index ranges. 4,678 independent emulations passed. The missing ELF stack declaration and the SIMD decoder gap remain open. No reader bytes or performance scores changed. |
+| 2026-12-23 | [SQL prompt and GitHub examples](README.md#query-parquet-files-hosted-on-github) | The two synthetic shards cover 100,000 rows. A threshold crossing the file boundary returns 49,756 qualifying rows and a sum of −1,285. Downloads finish and pass verification before the reader starts. |
+| 2026-12-23 | [Additional proofs](verification/README.md#counting-and-literal-search) and [verification audit](publication/evidence.py) | Totals are 34 successful receipts, 13 refuted controls and 8,966 emulator executions. The new proofs cover run counting, a bounded store, search positions and the suffix loop. They retain the original ELF limitations. |
+| 2026-12-23 | [Measurement audit](publication/method.md) and [answer checks](publication/replay.json) | All 18 answers matched. Q21 accounted for 38.4% of summed time saved. In each of three campaigns, the summed score fell below 2× for DuckDB-first pairs and exceeded 2× for ZeroDuck-first pairs. Preserve all 864 pairs and change the schedule only in a future independent test. |

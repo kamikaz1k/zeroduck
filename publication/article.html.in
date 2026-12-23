@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11'%3E%3Cpath fill='%23047052' fill-rule='evenodd' d='M6 2h3v3H8v2H7v1H6v1H2V8H1V7H0V5h1v1h4V3h1z M7 3v1h1V3z'/%3E%3Cpath fill='%23ce6718' d='M9 4h2v1H9z'/%3E%3C/svg%3E">
+<title>@@TITLE@@ · ZeroDuck</title>
+<style>
+:root {
+  --paper:#fbfaf4; --ink:#112e30; --muted:#486360; --line:#c4d4cc;
+  --accent:#006548; --mark:#ce6718; --tint:#e7f3ea; --ruler:#153e38;
+  --sans:"Avenir Next","Gill Sans","Trebuchet MS",sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:Menlo,Consolas,monospace;
+  --body:42rem; --wide:55rem; --side:clamp(1.18rem,5vw,4rem);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --paper:#102628; --ink:#f4f5e9; --muted:#b2c9c2; --line:#42625f;
+    --accent:#89edbe; --mark:#ffbc65; --tint:#1b3937; --ruler:#89edbe;
+  }
+}
+* {box-sizing:border-box}
+html {scroll-padding-block-start:1.5rem}
+body {background:var(--paper);color:var(--ink);margin:0;padding:0 var(--side);font:1.23rem/1.62 var(--serif)}
+a {color:var(--accent);text-underline-offset:.16em;text-decoration-thickness:.07em}
+a:hover {text-decoration-thickness:.15em}
+a:focus-visible, [tabindex]:focus-visible {outline:3px solid var(--mark);outline-offset:4px}
+header,footer {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;max-width:70rem;margin:auto;font:600 .95rem/1.3 var(--sans)}
+header {padding:1.45rem 0;border-bottom:2px solid var(--ruler)}
+.logo {display:flex;align-items:center;gap:.65rem;font-size:1.5rem;color:var(--ink);font-weight:700;letter-spacing:-.02em;text-decoration:none}
+.logo svg {width:2.55rem;height:1.65rem;color:var(--accent)}
+nav, .downloads {display:flex;gap:.6rem 1.55rem;flex-wrap:wrap}
+nav a {text-decoration:none;color:var(--ink)}
+nav a:hover {text-decoration:underline}
+main {max-width:var(--wide);margin:0 auto}
+article {counter-reset:chapter}
+.kicker, article h2:before, .appendix, figcaption {font:500 .78rem/1.6 var(--mono);color:var(--accent);letter-spacing:.07em;text-transform:uppercase}
+.kicker {margin:clamp(2.2rem,6vw,4.8rem) 0 1.2rem;display:flex;gap:.3rem 1.5rem;flex-wrap:wrap}
+h1 {margin:0 0 2rem;font:700 clamp(2.6rem,6.3vw,4.65rem)/1.06 var(--sans);letter-spacing:-.035em;text-wrap:balance}
+h2,h3 {font-family:var(--sans);font-weight:700;line-height:1.15;letter-spacing:-.023em;text-wrap:balance}
+p, article h2, #method h3, #method ul {max-width:var(--body);margin:1.2em auto}
+p {overflow-wrap:anywhere}
+article > p:first-of-type {font-size:clamp(1.39rem,2.55vw,1.75rem);line-height:1.43;letter-spacing:-.013em;margin-top:0}
+strong {color:var(--accent);font-weight:700;font-variant-numeric:lining-nums}
+h2 {font-size:clamp(1.88rem,3.9vw,2.55rem);margin:.4em 0}
+article h2 {margin:3.2rem auto 1.4rem;counter-increment:chapter}
+article h2:before {display:block;content:counter(chapter,decimal-leading-zero);border-top:1px solid var(--line);padding:1.05rem 0 .58rem}
+code {background:var(--tint);font:.82em var(--mono);padding:.05rem .17rem;overflow-wrap:anywhere}
+figure {margin:2.5rem 0 3rem}
+figure img {display:block;width:100%;height:auto}
+figcaption {text-transform:none;letter-spacing:0;color:var(--muted);margin-top:.58rem}
+section {border-top:2px solid var(--ruler);margin:4.6rem 0 3.5rem;padding-top:1rem}
+#results p {margin:1rem 0;max-width:100%}
+.scroller {overflow-x:auto;margin:1.5rem auto}
+table {width:100%;border-collapse:collapse;text-align:left;font:500 .96rem/1.48 var(--sans);font-variant-numeric:tabular-nums lining-nums}
+th {font-weight:700;background:var(--tint)}
+td,th {border-bottom:1px solid var(--line);padding:.67rem .65rem;vertical-align:top}
+tbody tr:hover {background:var(--tint)}
+#results td:first-child {font-weight:600}
+#results td:not(:first-child), #results th:not(:first-child) {text-align:right}
+#results td:last-child {color:var(--accent);font-weight:700}
+.downloads {font:600 .98rem/1.6 var(--sans);margin-top:1.25rem}
+#method h3 {margin-top:2.6rem;margin-bottom:.9rem;font-size:1.6rem}
+#method li+li {margin-top:.7rem}
+#method ul {padding-left:1.4rem}
+footer {margin-top:5rem;padding:1.5rem 0 3rem;color:var(--muted);border-top:1px solid var(--line);font-weight:500}
+@media(max-width:640px){
+ body {font-size:1.1rem}
+ header {gap:.6rem;padding:1rem 0}
+ .logo {font-size:1.2rem}
+ .logo svg {width:2rem}
+ nav {font-size:.91rem;gap:1.05rem}
+ h1 {font-size:clamp(2.2rem,10vw,3.45rem)}
+ .kicker {font-size:.7rem;gap:.2rem 1rem}
+ article h2 {margin-top:2.25rem}
+ figure {margin:2rem calc(.5rem - var(--side))}
+ figcaption {padding:0 calc(var(--side) - .5rem)}
+ section {margin-top:3rem}
+ .scroller {margin-inline:calc(-.5 * var(--side))}
+ th,td {padding:.65rem .34rem}
+ #results table {font-size:.84rem}
+ #method table {min-width:35rem}
+ .downloads {gap:.4rem 1.1rem}
+}
+@media print {
+ :root {--paper:white;--ink:black;--muted:#333;--accent:#064d35;--line:#aaa;--tint:#e8f0e9}
+ body {font-size:11pt;padding:0}
+ h1 {font-size:36pt}
+ h1,h2,h3 {break-after:avoid}
+ figure,tr {break-inside:avoid}
+ figure {margin:1.2rem auto;max-width:37rem}
+ nav,footer,.downloads,figcaption {display:none}
+ .scroller {overflow:visible}
+ table {font-size:9pt}
+ #results,#method {break-before:page;margin-top:0}
+}
+</style>
+</head>
+<body id="top">
+<header>
+  <a class="logo" href="#top"><svg viewBox="0 0 11 7" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill="currentColor" fill-rule="evenodd" d="M6 0h3v3H8v2H7v1H6v1H2V6H1V5H0V3h1v1h4V1h1z M7 1v1h1V1z"/>
+    <path fill="var(--mark)" d="M9 2h2v1H9z"/>
+  </svg>ZeroDuck</a>
+  <nav aria-label="On this page"><a href="#proofs">Verification</a><a href="#results">All queries</a><a href="#method">Method</a></nav>
+</header>
+<main>
+  <div class="kicker"><span>ZeroLang &nbsp;/&nbsp; v47</span><span>23 December 2026</span></div>
+  <article>@@ARTICLE@@</article>
+  <section id="results">
+    <div class="appendix">Appendix A &nbsp;/&nbsp; Results</div>
+    <h2>All 18 queries</h2>
+    <p>Times are separate medians in milliseconds after warmup. The last column is the median of 48 paired speedups.</p>
+    @@TABLE@@
+    <div class="downloads" aria-label="Download benchmark data">@@DATA@@</div>
+  </section>
+  <section id="method">
+    <div class="appendix">Appendix B &nbsp;/&nbsp; Method</div>
+    <h2>How to read the timings</h2>
+    @@METHOD@@
+  </section>
+</main>
+<footer><span>ZeroDuck is an independent research project.</span><a href="#top">Back to top ↑</a></footer>
+</body></html>

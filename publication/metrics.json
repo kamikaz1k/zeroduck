@@ -1,0 +1,122 @@
+{
+  "repeated": {
+    "queries": 18,
+    "pairs": 864,
+    "pair_wins": 829,
+    "median_wins": 18,
+    "at_least_2x": 13,
+    "geometric": 2.702903,
+    "summed": 2.131288,
+    "zeroduck_ms": 3004.9085,
+    "duckdb_ms": 6404.324,
+    "elapsed_reduction_pct": 53.08
+  },
+  "campaigns": {
+    "v47": {
+      "queries": 18,
+      "pairs": 288,
+      "pair_wins": 279,
+      "median_wins": 18,
+      "at_least_2x": 13,
+      "geometric": 2.752789,
+      "summed": 2.179073,
+      "zeroduck_ms": 2669.0855,
+      "duckdb_ms": 5816.131,
+      "elapsed_reduction_pct": 54.109
+    },
+    "v47-repeat": {
+      "queries": 18,
+      "pairs": 288,
+      "pair_wins": 269,
+      "median_wins": 18,
+      "at_least_2x": 12,
+      "geometric": 2.673544,
+      "summed": 2.035213,
+      "zeroduck_ms": 4205.199,
+      "duckdb_ms": 8558.4755,
+      "elapsed_reduction_pct": 50.865
+    },
+    "v47-third": {
+      "queries": 18,
+      "pairs": 288,
+      "pair_wins": 281,
+      "median_wins": 18,
+      "at_least_2x": 14,
+      "geometric": 2.719992,
+      "summed": 2.22652,
+      "zeroduck_ms": 2591.821,
+      "duckdb_ms": 5770.74,
+      "elapsed_reduction_pct": 55.087
+    }
+  },
+  "original_shards_only": {
+    "queries": 12,
+    "pairs": 576,
+    "pair_wins": 542,
+    "median_wins": 12,
+    "at_least_2x": 8,
+    "geometric": 2.599867,
+    "summed": 2.109183,
+    "zeroduck_ms": 2878.0835,
+    "duckdb_ms": 6070.4045,
+    "elapsed_reduction_pct": 52.588
+  },
+  "by_first_engine": {
+    "duckdb": {
+      "pooled": {
+        "queries": 18,
+        "pairs": 432,
+        "pair_wins": 411,
+        "median_wins": 18,
+        "at_least_2x": 12,
+        "geometric": 2.58632,
+        "summed": 1.856882,
+        "zeroduck_ms": 3289.908,
+        "duckdb_ms": 6108.9705,
+        "elapsed_reduction_pct": 46.146
+      },
+      "summed_by_campaign": {
+        "v47": 1.88827,
+        "v47-repeat": 1.735841,
+        "v47-third": 1.943119
+      }
+    },
+    "zeroduck": {
+      "pooled": {
+        "queries": 18,
+        "pairs": 432,
+        "pair_wins": 418,
+        "median_wins": 18,
+        "at_least_2x": 14,
+        "geometric": 2.843027,
+        "summed": 2.323978,
+        "zeroduck_ms": 2893.2325,
+        "duckdb_ms": 6723.8075,
+        "elapsed_reduction_pct": 56.97
+      },
+      "summed_by_campaign": {
+        "v47": 2.365059,
+        "v47-repeat": 2.464805,
+        "v47-third": 2.445141
+      }
+    }
+  },
+  "back_to_back": {
+    "expanded": {
+      "queries": 18,
+      "passes": 168,
+      "at_least_2x": 78,
+      "median": 1.979041,
+      "q1": 1.483575,
+      "q3": 2.642912
+    },
+    "other": {
+      "queries": 14,
+      "passes": 204,
+      "at_least_2x": 42,
+      "median": 1.712562,
+      "q1": 1.442276,
+      "q3": 1.934265
+    }
+  }
+}

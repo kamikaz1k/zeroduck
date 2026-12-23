@@ -1,0 +1,42 @@
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "files_checked": 140,
+  "arrow": {
+    "rows": 99997497,
+    "google": 15911,
+    "url_nulls": 0,
+    "url_bytes": 9038838007,
+    "indexed_chunks": 0,
+    "ad_nulls": 0,
+    "ad_compressed_bytes": 956306,
+    "url_compressed_bytes": 2623999167,
+    "nonzero_ad": 630500,
+    "nonzero_groups": 18
+  },
+  "arrow_answers": [
+    "adcount",
+    "adgroups",
+    "google100"
+  ],
+  "duckdb_no_pushdown_no_page_index": [
+    "taxi",
+    "regions",
+    "lineitem",
+    "adcount",
+    "adgroups",
+    "URL",
+    "Title",
+    "MobilePhoneModel",
+    "original37",
+    "original38",
+    "users100",
+    "phrases100",
+    "top100",
+    "google100",
+    "report-Q9-100",
+    "report-Q11-100",
+    "report-Q14-100",
+    "report-Q15-100"
+  ]
+}
