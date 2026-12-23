@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": ".build/sql-pack.HSoYoapp/query.hex",
+  "out": ".build/sql-pack.HSoYoapp/reader",
+  "bytes": 56848,
+  "gaps": 0,
+  "sha256": "sha256:2e5cc10b1b93ce0128150211915899ee422c79d7d60ae229726c373a34cf454f",
+  "executable": true
+}
+.build/sql-pack.HSoYoapp/reader: 9 disjoint regions in 262144 bytes, balanced save/restore
+SQL 56848 bytes, 1808 decoded instructions, 7 reader redirects, 8 workspace regions, RX load and RW stack. SHA-256 2e5cc10b1b93ce0128150211915899ee422c79d7d60ae229726c373a34cf454f

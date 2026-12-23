@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": ".build/sql-pack.CIdBmIFp/query.hex",
+  "out": ".build/sql-pack.CIdBmIFp/reader",
+  "bytes": 56848,
+  "gaps": 0,
+  "sha256": "sha256:02bc850daa299ee8928a3e300c170f37cf1f6d69bb65812598aa9ae8bf778b3d",
+  "executable": true
+}
+.build/sql-pack.CIdBmIFp/reader: 9 disjoint regions in 262144 bytes, balanced save/restore
+SQL 56848 bytes, 1808 decoded instructions, 9 reader redirects, 8 workspace regions, RX load and RW stack. SHA-256 02bc850daa299ee8928a3e300c170f37cf1f6d69bb65812598aa9ae8bf778b3d

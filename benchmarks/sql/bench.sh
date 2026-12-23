@@ -35,7 +35,14 @@ case $design in
   *) exit 2 ;;
 esac
 [[ $design == check && $rounds == 0 || $rounds -gt 0 ]] && ((rounds%${#plan[@]}==0)) || exit 2
-[[ $source_mode == bound || $source_mode == paths || $source_mode == archive ]] || exit 2
+case "$source_mode" in
+  bound|paths|archive) workload=/scripts/sql/cases.tsv; n=18 ;;
+  other)
+    source /scripts/vm/alternate_cases.sh
+    workload=/scripts/sql/other.tsv
+    n=14 ;;
+  *) exit 2 ;;
+esac
 if ((list)); then [[ $source_mode != bound ]] || exit 2; fi
 declare -A query answer
 cases=()
@@ -46,17 +53,21 @@ while IFS=$'\t' read -r item digest statement; do
   if [[ $direction == forward ]]; then cases+=("$item")
   elif [[ $direction == reverse ]]; then cases=("$item" "${cases[@]}")
   else exit 2; fi
-done < /scripts/sql/cases.tsv
-[[ ${#cases[@]} == 18 ]]
+done < "$workload"
+[[ ${#cases[@]} == "$n" ]]
 if [[ -n ${ONLY:-} ]]; then read -ra cases <<<"$ONLY"; fi
 echo "SQL $source_mode $design $direction $rounds | ${engines[*]} | ${plan[*]}" >&2
-sha256sum "$tmp/sql" "$tmp/v47" ./duckdb /scripts/sql/cases.tsv >&2
+sha256sum "$tmp/sql" "$tmp/v47" ./duckdb "$workload" >&2
 if [[ $design == change ]]; then sha256sum "$tmp/base" >&2; fi
 ./duckdb --version >&2
 clock_start
 setup_case() {
   item=$1
-  scan_setup "$item"
+  if [[ $source_mode == other ]]; then
+    alternate_setup "$item"
+  else
+    scan_setup "$item"
+  fi
   if [[ $design == neutral ]]; then
     [[ $item == report-Q9-100 && ${args[1]} == nn && ${args[2]} == 0 ]]
     with_nulls=("${args[@]}")
@@ -66,7 +77,7 @@ setup_case() {
   relation="read_parquet([${paths%,}])"
   case $source_mode in
     bound) sql=${query[$item]} ;;
-    paths) sql=${query[$item]/ FROM t/ FROM $relation} ;;
+    paths|other) sql=${query[$item]/ FROM t/ FROM $relation} ;;
     archive) ;; # Identical original SQL on both engines
   esac
   if [[ -z ${seen[$item]:-} ]]; then

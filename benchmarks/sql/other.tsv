@@ -1,0 +1,14 @@
+check-os	76abf679523c800b609ac40c9dca94ab9b9e931fad3eff9a4db9255e85611cca	SELECT OS,count(DISTINCT UserID) n FROM t WHERE OS IS NOT NULL GROUP BY OS ORDER BY n DESC;
+check-agent	9356c7d0943ffead6c979e0d27548851cc8f7a175a6112bd4b11201f9fbead65	SELECT UserAgent,count(DISTINCT UserID) n FROM t WHERE UserAgent IS NOT NULL GROUP BY UserAgent ORDER BY n DESC;
+check-language	23df27cfacd1bfd9ff869a58a7192e6eefeeb79bbc05386a5973cb8eb512da47	SELECT '0x'||hex(BrowserLanguage),count(DISTINCT UserID) n FROM t WHERE octet_length(BrowserLanguage)>0 GROUP BY BrowserLanguage ORDER BY n DESC;
+check-source	d06e675b92b046646baaadb2ef42a8087c2a27b32e0a7bfefc343e9c69114ddf	SELECT '0x'||hex(UTMSource),count(DISTINCT UserID) n FROM t WHERE octet_length(UTMSource)>0 GROUP BY UTMSource ORDER BY n DESC;
+check-visitors	8ae1114839819d2f7640ae0725a604b650621700ace2978f1d7452f20f5beb08	SELECT '0x'||hex(Title),count(DISTINCT UserID) n FROM t WHERE octet_length(Title)>0 GROUP BY Title ORDER BY n DESC LIMIT 10;
+check-country	e316a03721fa535d9398eed723b7f2d2b551f175e7b1502ae0cd378a6b476665	SELECT OS,'0x'||hex(BrowserCountry),count(*) n FROM t WHERE octet_length(BrowserCountry)>0 GROUP BY OS,BrowserCountry ORDER BY n DESC LIMIT 10;
+check-minor	609059d8fbace5958b3abac9ed281483ac31712d835867bf20a940ead8503343	SELECT OS,'0x'||hex(UserAgentMinor),count(*) n FROM t WHERE octet_length(UserAgentMinor)>0 GROUP BY OS,UserAgentMinor ORDER BY n DESC LIMIT 10;
+check-pages	1912e458e23ce5daa2af3052a998bc3fdf420f0ffc4fde0bfa3a2d4af414712a	SELECT SearchEngineID,'0x'||hex(OriginalURL),count(*) n FROM t WHERE octet_length(OriginalURL)>0 GROUP BY SearchEngineID,OriginalURL ORDER BY n DESC LIMIT 10;
+check-original	e7a20b4d2fe20a4bf59fa7ac08745771a530d5dee58def84c1f2fbe8a6c1031a	SELECT count(DISTINCT OriginalURL) FROM t WHERE octet_length(OriginalURL)>0;
+check-titles	d2e2a6a70a8c9a2ecfc6dd04a700fdf42dce09251482368b24221c73bd532116	SELECT count(DISTINCT Title) FROM t WHERE octet_length(Title)>0;
+check-campaign	5ff4a39a9a23fd80dc2c1197fc5f705fe5549340b84b4e57c019cd80bffe3480	SELECT count(DISTINCT UTMCampaign) FROM t WHERE octet_length(UTMCampaign)>0;
+check-ip	cbeb882ff3f7abf0eb6b939f924cd0a07d6d8b2f3e602a9b53671939fecf1383	SELECT count(DISTINCT ClientIP) FROM t WHERE ClientIP IS NOT NULL;
+check-referer	34ea82e8beaacd4adcf1c32145426410020836ced0e11826f72757cffbac03c3	SELECT count(*) FROM t WHERE contains(decode(Referer),'www.');
+check-prefix	7f470a91aa0fdbea14f27270e7a5a2e69078025105a5ea968a98878bda4993d2	SELECT count(*) FROM t WHERE starts_with(decode(OriginalURL),'https://');

@@ -1,0 +1,13 @@
+run,trial,order,direction,z,d,r,v47,duck_over_v47,v47_over_sql
+archive-cross-lists-forward,1,duck v47 sql,forward,5631.755,10649.178,1.8909164,6504.566,1.637185,1.1549803
+archive-cross-lists-forward,2,v47 sql duck,forward,5495.071,8393.413,1.527444,3901.661,2.151241,0.7100292
+archive-cross-lists-forward,3,sql duck v47,forward,5212.265,13376.383,2.5663283,6024.792,2.2202232,1.1558875
+archive-cross-lists-forward,4,sql v47 duck,forward,4859.559,8619.197,1.7736583,4716.447,1.8274767,0.9705504
+archive-cross-lists-forward,5,v47 duck sql,forward,9825.415,9428.381,0.9595911,7910.396,1.1918975,0.8050954
+archive-cross-lists-forward,6,duck sql v47,forward,4357.683,13726.637,3.1499852,4687.891,2.928105,1.075776
+archive-cross-lists-reverse,1,duck v47 sql,reverse,2962.456,10401.399,3.5110729,4178.901,2.4890274,1.4106204
+archive-cross-lists-reverse,2,v47 sql duck,reverse,4026.007,9119.435,2.2651314,6933.49,1.3152734,1.7221753
+archive-cross-lists-reverse,3,sql duck v47,reverse,6352.747,8855.097,1.3939005,4551.804,1.9454038,0.7165096
+archive-cross-lists-reverse,4,sql v47 duck,reverse,3759.759,9445.91,2.5123711,4358.804,2.1670876,1.1593307
+archive-cross-lists-reverse,5,v47 duck sql,reverse,8549.96,15694.66,1.8356413,4398.927,3.5678382,0.5144968
+archive-cross-lists-reverse,6,duck sql v47,reverse,7060.536,14487.866,2.0519499,5537.203,2.6164592,0.7842468

@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "code": "packed",
+  "file": ".build/sql-pack.zTvVf4tD/query.hex",
+  "out": ".build/sql-pack.zTvVf4tD/reader",
+  "bytes": 57008,
+  "gaps": 0,
+  "sha256": "sha256:4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+  "executable": true
+}
+.build/sql-pack.zTvVf4tD/reader: 9 disjoint regions in 262144 bytes, balanced save/restore
+SQL 57008 bytes, 1848 decoded instructions, 11 reader redirects, 8 workspace regions, RX load and RW stack. SHA-256 4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca
