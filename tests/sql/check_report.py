@@ -4,6 +4,7 @@ from math import exp, isclose, log
 from pathlib import Path
 from statistics import median
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -11,6 +12,7 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"benchmarks"))
 from sql import report as r
+from sql.capabilities import checked, markdown, PAGE
 
 
 def damaged_inputs():
@@ -193,6 +195,16 @@ def run():
     assert __debug__
     damaged_inputs()
     data=r.snapshot()
+    # The SQL part of the dashboard must be verifiable from a source
+    # archive without the historical positional runtime binaries.
+    page=(ROOT/"PROGRESS.html").read_text()
+    raw,script=re.findall(r'<script[^>]*>(.*?)</script>',page,re.S)
+    panels=json.loads(raw)
+    capabilities=checked()
+    assert panels["sql"]==data and panels["capabilities"]==capabilities
+    assert PAGE.read_text()==markdown(capabilities)
+    assert "showSQL(data.sql)" in script and "showCapabilities(data.capabilities)" in script
+    print(len(capabilities),"read SQL rows and dashboard data match the saved comparisons")
     check_main(data)
     check_trace(data)
     check_controls(data)

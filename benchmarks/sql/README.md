@@ -9,7 +9,11 @@ the SQL reader or supply it with query identifiers.
 ## Check the saved experiment offline
 
 Run commands from the repository root with the [Python environment](../../README.md#recreate-the-local-tools).
-The first two commands need neither Parquet data nor the proof solvers.
+The first two commands work with a Git archive alone and Python 3.10+
+using its standard library. They check the SQL timing evidence and
+the corresponding dashboard data and capability table. The broader
+historical dashboard audit needs [the recorded positional binaries](../results/goal/README.md)
+in `.build/runtime-bin`. Opening the HTML requires no additional files.
 
 ```sh
 .venv/bin/python benchmarks/sql/report.py --check
