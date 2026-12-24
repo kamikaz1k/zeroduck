@@ -20,8 +20,11 @@ li span{color:var(--dim)}
 [aria-current] b{color:var(--pink)}
 .notes{color:var(--dim);max-width:72ch}
 @media(max-width:680px){main{padding:28px 16px 48px}li a{grid-template-columns:44px 1fr;gap:0 12px}li span{grid-column:2}}
-nav{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:36px}
-nav [aria-current]{color:var(--ink);text-decoration:none;font-weight:650}
+nav{display:flex;gap:24px;margin:-12px 0 28px;border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{padding:12px 0;color:var(--dim);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav a:hover{color:var(--ink)}
+nav a:last-child{margin-left:auto}
+nav [aria-current]{color:var(--ink);font-weight:650;border-color:var(--pink);background:none}
 .lede{margin:0 0 26px;color:var(--dim);max-width:68ch}
 .notes p{margin:0 0 12px}
 .refs{margin:0;padding:0;border:0}

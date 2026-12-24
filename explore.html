@@ -10,7 +10,7 @@
 <meta property="og:description" content="Pick a SQL question, play the recording and inspect any of its 14,252 instructions.">
 <meta property="og:image" content="https://kamikaz1k.github.io/zeroduck/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?2">
 <style>
 main{max-width:1320px}
 .qs,.marks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
@@ -46,7 +46,7 @@ tr[aria-current] td{color:var(--pink)}
 </head>
 <body>
 <main>
-<nav><a href="./">Watch the video</a><a href="explore.html" aria-current="page">Explore the binary</a><a href="https://github.com/kamikaz1k/zeroduck">Code on GitHub</a></nav>
+<nav aria-label="Site"><a href="./">Video</a><a href="explore.html" aria-current="page">Explorer</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <h1>Explore the binary</h1>
 <p class="lede">Each dot is one 4-byte slot, almost always an instruction. Dots that sit together in the file sit together here. Pick a question to see what it used, then click any dot.</p>
 <div class="qs" id="qs" role="group" aria-label="Question"></div>
