@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
+from itertools import permutations
 from pathlib import Path
 from statistics import geometric_mean, median
 import csv
@@ -28,11 +29,17 @@ NEXT = "088d099335b7fbbe34ed5d54bc68cce8d8c8738fde5f2b971040cf6449a97966"
 BASE = "2e5cc10b1b93ce0128150211915899ee422c79d7d60ae229726c373a34cf454f"
 WORKERS = "02bc850daa299ee8928a3e300c170f37cf1f6d69bb65812598aa9ae8bf778b3d"
 RELEASE = "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca"
+ACROSS = "7bb03dad158b29038287f3fed369b7cc6d24bb2f908bb5b7c67d4c60f90288f1"
+SCALAR = "b242146c7c19582e72580122096a7d9924c353d5d456c8e083f9be7a5dc8dac3"
+COUNTS = "739281163a9c32b2d56e5fb5b0f94cf9ed883d46ac6caf0fd8b25fa905e4c19f"
 CASES = ROOT/"benchmarks/sql/cases.tsv"
 OTHER = ROOT/"benchmarks/sql/other.tsv"
 LABELS = {**EXPANDED,**ALTERNATE}
 DIRECT = ("10", "01")
 CROSS = ("120", "201", "012", "021", "210", "102")
+AGGREGATE = ("0123", "1032", "2301", "3210", "0312", "1203", "2130", "3021",
+             "0231", "1320", "2013", "3102", "0321", "1230", "2103", "3012",
+             "0213", "1302", "2031", "3120", "0132", "1023", "2310", "3201")
 DIAGNOSTIC = ("0123", "1032", "3201", "2310", "2130", "1203",
               "0321", "3012", "3102", "1320", "2031", "0213")
 
@@ -115,6 +122,8 @@ class Pair:
     v47: int=0
     inclusive: int=0
     base: int=0
+    across: int=0
+    scalar: int=0
 
 
 def pressure(stem):
@@ -146,16 +155,30 @@ def pressure(stem):
 def read(stem,source,design,direction,rounds,sha,answers,hashes):
     log=stem.with_suffix(".log").read_text().splitlines()
     rows=contents(stem.with_suffix(".csv"))
-    plan={"cross":CROSS, "cross-lists":CROSS, "neutral":DIAGNOSTIC, "change":CROSS}.get(design,DIRECT)
+    plan={"cross":CROSS, "cross-lists":CROSS, "neutral":DIAGNOSTIC}.get(design,DIRECT)
     engines=("sql","duck","v47","inclusive")[:len(plan[0])]
-    if design=="change":
+    if design in ("change","counts","reached"):
+        plan=CROSS
         engines=("sql","duck","base")
-        assert log[5].split()[0]==BASE and log[5].endswith("/base")
+        reference=BASE if design=="change" else RELEASE
+        if design!="change":
+            assert source=="archive" and sha==COUNTS
+        assert log[5].split()[0]==reference and log[5].endswith("/base")
         del log[5]
+    if design in ("aggregate","carry"):
+        assert source=="archive" and sha==RELEASE
+        plan=AGGREGATE if design=="aggregate" else DIAGNOSTIC
+        engines=("sql","duck","across","scalar")
+        assert log[5].split()[0]==ACROSS and log[5].endswith("/across")
+        assert log[6].split()[0]==SCALAR and log[6].endswith("/scalar")
+        del log[5:7]
     labels=list(answers) if design!="neutral" else ["report-Q9-100"]
     if direction == "reverse":
         labels.reverse()
-    if len(engines)>2:
+    if design=="aggregate":
+        # All permutations, with pairwise balance inside a round only.
+        assert sorted(plan)==["".join(order) for order in permutations("0123")]
+    elif len(engines)>2:
         audit_crossover(list(plan))
     assert rounds%len(plan)==0
     assert log[0]==f"SQL {source} {design} {direction} {rounds} | {' '.join(engines)} | {' '.join(plan)}"

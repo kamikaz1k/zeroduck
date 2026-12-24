@@ -1,0 +1,2132 @@
+{
+  "zerolang": "0.17.0",
+  "tool_sha256": "sha256:ad1d1b29c473a9b83f6051dc4d68f3463a9ed17e03322a1d04e28ecda7e56254",
+  "harness": {
+    "verification/reader/frontier.py": "sha256:62b91b1b847982fc26efbafa9f632a7dc4b58b2e1e8929d2d5391ac25f67740a",
+    "verification/reader/layout.py": "sha256:79ffb5970c44a6b2af3138027d014988da26d2a82f2ffbc79f10d418878d2fb4",
+    "verification/reader/reductions.py": "sha256:e84f91da45df54300701ae1dae2a0051a149a48d120cf56155a7463e009eb5dd",
+    "verification/whole.py": "sha256:7f1f60b9cef5515de9936e5c1d4953427fceb0dc3a29bdbe9e2a4d2ef0ec65f0",
+    "verification/cases.py": "sha256:21397f29cb3eee5e1050a929895c34f25a70dc0858f46782bbe2a6b531eea964",
+    "verification/emulate.py": "sha256:35041c8c71671e822eebc72f10429d0da2575ecad7a665241df45d13fec61175",
+    "verification/images.py": "sha256:d60c02d83a84ea2640406f1ebed99aeeb8df85298ae79f0b32dc728f3a1a0457",
+    "verification/proofs.py": "sha256:30433e8aebbbf76951a0ce211f55518be6a51c4b9149c75dbf3085c618390882",
+    "verification/receipts.py": "sha256:4fa09305fcd98df82a8bf15e03fe52a50ec09ba03d6ee15e6c2417ed929a34cb",
+    "verification/specs.py": "sha256:425ad97d1307e9c9ef2327572d21b06a68f922ad774423e56c484a2de4aecde0",
+    "verification/sql.py": "sha256:03e14b2170c0efaa0debf4873321681dc612d1fe12989422bd41a93972819642",
+    "verification/toolchain.py": "sha256:9925168f591b09cfe8c10e1b67b085deb1bbb580f0f5dc4c073b246834819d6a"
+  },
+  "whole_reader_proved": false,
+  "release": {
+    "sha256": "sha256:4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+    "elf": {
+      "ok": false,
+      "code": "elf-inline-data",
+      "offset": 976,
+      "message": "range reader_944 byte at offset 32 does not decode as an instruction: unsupported load/store pair mode=0",
+      "hardening": {
+        "wx": true,
+        "nx_stack": true,
+        "guard_gaps": true,
+        "cet_ibt": false,
+        "cet_shstk": false,
+        "entry_endbr64": false,
+        "entry_bti": false
+      }
+    }
+  },
+  "separated": {
+    "sha256": "sha256:055be9165249bc1cbef21b092320453447d3964b0df2fab6d0f598bf7cf9ad60",
+    "audit": {
+      "code_words": 13793,
+      "literal_regions": 19,
+      "literal_bytes": 1660,
+      "references": 30,
+      "direct_edges": 4382,
+      "calls": 430,
+      "returns": 68,
+      "svc_words": 60,
+      "apparent_numbers": {
+        "lseek": 1,
+        "mmap": 20,
+        "write": 3,
+        "exit": 5,
+        "openat": 1,
+        "close": 3,
+        "madvise": 4,
+        "clone": 7,
+        "wait4": 5,
+        "munmap": 4,
+        "mprotect": 2,
+        "fadvise64": 2,
+        "fstat": 1,
+        "nanosleep": 1
+      },
+      "orphan_svc": [
+        2589
+      ]
+    },
+    "elf": {
+      "ranges": 224,
+      "full_policy": {
+        "ok": false,
+        "code": "project-invalid",
+        "message": "unknown syscall \"fadvise64\" in allowed_syscalls for target linux-aarch64"
+      },
+      "forbid_all_syscalls": {
+        "ok": false,
+        "code": "elf-inline-data",
+        "message": "range pc_4512 byte at offset 56 does not decode as an instruction: unallocated Advanced SIMD two-register misc instruction",
+        "offset": 83640,
+        "violatedInvariant": "inline data"
+      }
+    }
+  },
+  "admission": {
+    "instruction_words": 13793,
+    "range_probes": 290,
+    "decode-error": {
+      "count": 37,
+      "by_operation": {
+        "crc32b": 1,
+        "crc32x": 1,
+        "prfm": 5,
+        "sadalp": 4,
+        "sshll": 6,
+        "sshll2": 4,
+        "uadalp": 7,
+        "uaddlp": 5,
+        "ushl": 2,
+        "ushll": 2
+      },
+      "sites": [
+        {
+          "pc": 4526,
+          "bytes": "2228202e",
+          "instruction": "uaddlp v2.4h, v1.8b",
+          "category": "uaddlp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 4527,
+          "bytes": "4768602e",
+          "instruction": "uadalp v7.2s, v2.4h",
+          "category": "uadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 4568,
+          "bytes": "a628202e",
+          "instruction": "uaddlp v6.4h, v5.8b",
+          "category": "uaddlp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 4571,
+          "bytes": "c768602e",
+          "instruction": "uadalp v7.2s, v6.4h",
+          "category": "uadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 4573,
+          "bytes": "a5a4080f",
+          "instruction": "sshll v5.8h, v5.8b, #0",
+          "category": "sshll",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 4574,
+          "bytes": "a6a4100f",
+          "instruction": "sshll v6.4s, v5.4h, #0",
+          "category": "sshll",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 4575,
+          "bytes": "a5a4104f",
+          "instruction": "sshll2 v5.4s, v5.8h, #0",
+          "category": "sshll2",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 4578,
+          "bytes": "2068a04e",
+          "instruction": "sadalp v0.2d, v1.4s",
+          "category": "sadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 4579,
+          "bytes": "6068a04e",
+          "instruction": "sadalp v0.2d, v3.4s",
+          "category": "sadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 7434,
+          "bytes": "ef4dc29a",
+          "instruction": "crc32x w15, w15, x2",
+          "category": "crc32x",
+          "message": "unallocated data-processing 2-source opcode=19"
+        },
+        {
+          "pc": 7439,
+          "bytes": "ef41c21a",
+          "instruction": "crc32b w15, w15, w2",
+          "category": "crc32b",
+          "message": "unallocated data-processing 2-source opcode=16"
+        },
+        {
+          "pc": 9236,
+          "bytes": "42a4082f",
+          "instruction": "ushll v2.8h, v2.8b, #0",
+          "category": "ushll",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 9307,
+          "bytes": "6344626e",
+          "instruction": "ushl v3.8h, v3.8h, v2.8h",
+          "category": "ushl",
+          "message": "unallocated Advanced SIMD three-same instruction"
+        },
+        {
+          "pc": 9328,
+          "bytes": "2328202e",
+          "instruction": "uaddlp v3.4h, v1.8b",
+          "category": "uaddlp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9329,
+          "bytes": "6768602e",
+          "instruction": "uadalp v7.2s, v3.4h",
+          "category": "uadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9380,
+          "bytes": "6328202e",
+          "instruction": "uaddlp v3.4h, v3.8b",
+          "category": "uaddlp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9381,
+          "bytes": "6768602e",
+          "instruction": "uadalp v7.2s, v3.4h",
+          "category": "uadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9409,
+          "bytes": "8528202e",
+          "instruction": "uaddlp v5.4h, v4.8b",
+          "category": "uaddlp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9410,
+          "bytes": "b668602e",
+          "instruction": "uadalp v22.2s, v5.4h",
+          "category": "uadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9412,
+          "bytes": "84a4080f",
+          "instruction": "sshll v4.8h, v4.8b, #0",
+          "category": "sshll",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 9413,
+          "bytes": "85a4100f",
+          "instruction": "sshll v5.4s, v4.4h, #0",
+          "category": "sshll",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 9414,
+          "bytes": "86a4104f",
+          "instruction": "sshll2 v6.4s, v4.8h, #0",
+          "category": "sshll2",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 9415,
+          "bytes": "a8a4200f",
+          "instruction": "sshll v8.2d, v5.2s, #0",
+          "category": "sshll",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 9416,
+          "bytes": "a9a4204f",
+          "instruction": "sshll2 v9.2d, v5.4s, #0",
+          "category": "sshll2",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 9417,
+          "bytes": "caa4200f",
+          "instruction": "sshll v10.2d, v6.2s, #0",
+          "category": "sshll",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 9418,
+          "bytes": "cba4204f",
+          "instruction": "sshll2 v11.2d, v6.4s, #0",
+          "category": "sshll2",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 9435,
+          "bytes": "d469a06e",
+          "instruction": "uadalp v20.2d, v14.4s",
+          "category": "uadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9436,
+          "bytes": "f569a04e",
+          "instruction": "sadalp v21.2d, v15.4s",
+          "category": "sadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9453,
+          "bytes": "d469a06e",
+          "instruction": "uadalp v20.2d, v14.4s",
+          "category": "uadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9454,
+          "bytes": "f569a04e",
+          "instruction": "sadalp v21.2d, v15.4s",
+          "category": "sadalp",
+          "message": "unallocated Advanced SIMD two-register misc instruction"
+        },
+        {
+          "pc": 9649,
+          "bytes": "2078a3f8",
+          "instruction": "prfm pldl1keep, [x1, x3, lsl #3]",
+          "category": "prfm",
+          "message": "unallocated register-offset load/store"
+        },
+        {
+          "pc": 9652,
+          "bytes": "2078b0f8",
+          "instruction": "prfm pldl1keep, [x1, x16, lsl #3]",
+          "category": "prfm",
+          "message": "unallocated register-offset load/store"
+        },
+        {
+          "pc": 10434,
+          "bytes": "42a4082f",
+          "instruction": "ushll v2.8h, v2.8b, #0",
+          "category": "ushll",
+          "message": "unallocated SIMD/floating-point instruction"
+        },
+        {
+          "pc": 10446,
+          "bytes": "6344626e",
+          "instruction": "ushl v3.8h, v3.8h, v2.8h",
+          "category": "ushl",
+          "message": "unallocated Advanced SIMD three-same instruction"
+        },
+        {
+          "pc": 10537,
+          "bytes": "c00180f9",
+          "instruction": "prfm pldl1keep, [x14]",
+          "category": "prfm",
+          "message": "unallocated unsigned-immediate load/store"
+        },
+        {
+          "pc": 11463,
+          "bytes": "500180f9",
+          "instruction": "prfm pstl1keep, [x10]",
+          "category": "prfm",
+          "message": "unallocated unsigned-immediate load/store"
+        },
+        {
+          "pc": 11481,
+          "bytes": "c00180f9",
+          "instruction": "prfm pldl1keep, [x14]",
+          "category": "prfm",
+          "message": "unallocated unsigned-immediate load/store"
+        }
+      ]
+    },
+    "opcode-not-allowed": {
+      "count": 210,
+      "by_operation": {
+        "adr": 28,
+        "ldar": 5,
+        "ldaxr": 6,
+        "ldxr": 31,
+        "ret": 6,
+        "stlr": 4,
+        "stlxr": 6,
+        "stxr": 31,
+        "svc": 60,
+        "x18": 33
+      },
+      "sites": [
+        {
+          "pc": 4,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 15,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 67,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 72,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 75,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 94,
+          "bytes": "4e380010",
+          "instruction": "adr x14, #0x880",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 112,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 162,
+          "bytes": "cc050010",
+          "instruction": "adr x12, #0x340",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 214,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 263,
+          "bytes": "e0015fd6",
+          "instruction": "ret x15",
+          "category": "ret",
+          "message": "ret x15: only ret via x30 is allowed under --smt-only"
+        },
+        {
+          "pc": 301,
+          "bytes": "f40312aa",
+          "instruction": "mov x20, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 318,
+          "bytes": "2e1e0010",
+          "instruction": "adr x14, #0x8bc",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 324,
+          "bytes": "4e1e0010",
+          "instruction": "adr x14, #0x8d8",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 385,
+          "bytes": "4e050010",
+          "instruction": "adr x14, #0x6ac",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 417,
+          "bytes": "12000a8b",
+          "instruction": "add x18, x0, x10",
+          "category": "x18",
+          "message": "add references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 419,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 637,
+          "bytes": "6e1d0010",
+          "instruction": "adr x14, #0xda0",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 644,
+          "bytes": "6e1d0010",
+          "instruction": "adr x14, #0xdbc",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 665,
+          "bytes": "6e1b0010",
+          "instruction": "adr x14, #0xdd0",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 700,
+          "bytes": "df0012eb",
+          "instruction": "cmp x6, x18",
+          "category": "x18",
+          "message": "cmp references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 732,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 841,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 905,
+          "bytes": "2e020010",
+          "instruction": "adr x14, #0xe68",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 1223,
+          "bytes": "b20540f9",
+          "instruction": "ldr x18, [x13, #8]",
+          "category": "x18",
+          "message": "ldr references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 1239,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 1400,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 1443,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 1508,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 1513,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 1584,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 1638,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 1647,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 1842,
+          "bytes": "c0015fd6",
+          "instruction": "ret x14",
+          "category": "ret",
+          "message": "ret x14: only ret via x30 is allowed under --smt-only"
+        },
+        {
+          "pc": 2474,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 2486,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 2502,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 2535,
+          "bytes": "2c7d5fc8",
+          "instruction": "ldxr x12, [x9]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 2538,
+          "bytes": "2b7d0cc8",
+          "instruction": "stxr w12, x11, [x9]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 2589,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 2607,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 2630,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 2858,
+          "bytes": "e10a0010",
+          "instruction": "adr x1, #0x2e04",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 2861,
+          "bytes": "c10a0010",
+          "instruction": "adr x1, #0x2e0c",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 2872,
+          "bytes": "210a0010",
+          "instruction": "adr x1, #0x2e24",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 3009,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 3182,
+          "bytes": "f14b05a9",
+          "instruction": "stp x17, x18, [sp, #0x50]",
+          "category": "x18",
+          "message": "stp references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 3280,
+          "bytes": "f14b45a9",
+          "instruction": "ldp x17, x18, [sp, #0x50]",
+          "category": "x18",
+          "message": "ldp references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 3412,
+          "bytes": "020d0010",
+          "instruction": "adr x2, #0x36f0",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 3432,
+          "bytes": "420b0010",
+          "instruction": "adr x2, #0x3708",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 3570,
+          "bytes": "c4110010",
+          "instruction": "adr x4, #0x3a00",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 4006,
+          "bytes": "e0015fd6",
+          "instruction": "ret x15",
+          "category": "ret",
+          "message": "ret x15: only ret via x30 is allowed under --smt-only"
+        },
+        {
+          "pc": 4133,
+          "bytes": "b20080d2",
+          "instruction": "mov x18, #5",
+          "category": "x18",
+          "message": "movz references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 4158,
+          "bytes": "520600f1",
+          "instruction": "subs x18, x18, #1",
+          "category": "x18",
+          "message": "subs references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 4165,
+          "bytes": "f2030faa",
+          "instruction": "mov x18, x15",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 4178,
+          "bytes": "e70312aa",
+          "instruction": "mov x7, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 4602,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 4647,
+          "bytes": "497d5fc8",
+          "instruction": "ldxr x9, [x10]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 4651,
+          "bytes": "4b7d0cc8",
+          "instruction": "stxr w12, x11, [x10]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 4756,
+          "bytes": "41020010",
+          "instruction": "adr x1, #0x4a98",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 4758,
+          "bytes": "61020010",
+          "instruction": "adr x1, #0x4aa4",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 4866,
+          "bytes": "00030010",
+          "instruction": "adr x0, #0x4c68",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5019,
+          "bytes": "00040010",
+          "instruction": "adr x0, #0x4eec",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5024,
+          "bytes": "a0030010",
+          "instruction": "adr x0, #0x4ef4",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5346,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 5407,
+          "bytes": "affddf88",
+          "instruction": "ldar w15, [x13]",
+          "category": "ldar",
+          "message": "ldar is forbidden under --smt-only"
+        },
+        {
+          "pc": 5448,
+          "bytes": "a2fd5f88",
+          "instruction": "ldaxr w2, [x13]",
+          "category": "ldaxr",
+          "message": "ldaxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5450,
+          "bytes": "aefd0588",
+          "instruction": "stlxr w5, w14, [x13]",
+          "category": "stlxr",
+          "message": "stlxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5477,
+          "bytes": "25020010",
+          "instruction": "adr x5, #0x55d8",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5548,
+          "bytes": "e27d5fc8",
+          "instruction": "ldxr x2, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5550,
+          "bytes": "e27d03c8",
+          "instruction": "stxr w3, x2, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5655,
+          "bytes": "cf7d5fc8",
+          "instruction": "ldxr x15, [x14]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5663,
+          "bytes": "c27d05c8",
+          "instruction": "stxr w5, x2, [x14]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5742,
+          "bytes": "e27d5fc8",
+          "instruction": "ldxr x2, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5744,
+          "bytes": "e27d03c8",
+          "instruction": "stxr w3, x2, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5750,
+          "bytes": "e27d5fc8",
+          "instruction": "ldxr x2, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5752,
+          "bytes": "e27d03c8",
+          "instruction": "stxr w3, x2, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5775,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 5813,
+          "bytes": "e27d5fc8",
+          "instruction": "ldxr x2, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5815,
+          "bytes": "e57d03c8",
+          "instruction": "stxr w3, x5, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5859,
+          "bytes": "907c5fc8",
+          "instruction": "ldxr x16, [x4]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5861,
+          "bytes": "8f7c10c8",
+          "instruction": "stxr w16, x15, [x4]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 5957,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 5984,
+          "bytes": "aafcdfc8",
+          "instruction": "ldar x10, [x5]",
+          "category": "ldar",
+          "message": "ldar is forbidden under --smt-only"
+        },
+        {
+          "pc": 6001,
+          "bytes": "2a7c5fc8",
+          "instruction": "ldxr x10, [x1]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 6006,
+          "bytes": "2c7c05c8",
+          "instruction": "stxr w5, x12, [x1]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 6016,
+          "bytes": "acfc5fc8",
+          "instruction": "ldaxr x12, [x5]",
+          "category": "ldaxr",
+          "message": "ldaxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 6018,
+          "bytes": "aafc0cc8",
+          "instruction": "stlxr w12, x10, [x5]",
+          "category": "stlxr",
+          "message": "stlxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 6105,
+          "bytes": "e37d5fc8",
+          "instruction": "ldxr x3, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 6108,
+          "bytes": "e37d0ec8",
+          "instruction": "stxr w14, x3, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 6127,
+          "bytes": "857c5fc8",
+          "instruction": "ldxr x5, [x4]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 6129,
+          "bytes": "857c0ac8",
+          "instruction": "stxr w10, x5, [x4]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 6385,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 6478,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 6491,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 6498,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 6522,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 6593,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 6676,
+          "bytes": "c0000010",
+          "instruction": "adr x0, #0x6868",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 7189,
+          "bytes": "00025fd6",
+          "instruction": "ret x16",
+          "category": "ret",
+          "message": "ret x16: only ret via x30 is allowed under --smt-only"
+        },
+        {
+          "pc": 7213,
+          "bytes": "00025fd6",
+          "instruction": "ret x16",
+          "category": "ret",
+          "message": "ret x16: only ret via x30 is allowed under --smt-only"
+        },
+        {
+          "pc": 7399,
+          "bytes": "c0015fd6",
+          "instruction": "ret x14",
+          "category": "ret",
+          "message": "ret x14: only ret via x30 is allowed under --smt-only"
+        },
+        {
+          "pc": 7484,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 7834,
+          "bytes": "457d0cc8",
+          "instruction": "stxr w12, x5, [x10]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8067,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 8316,
+          "bytes": "e27d5fc8",
+          "instruction": "ldxr x2, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8318,
+          "bytes": "e27d03c8",
+          "instruction": "stxr w3, x2, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8470,
+          "bytes": "f2030091",
+          "instruction": "mov x18, sp",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 8486,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 8495,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 8684,
+          "bytes": "c3030010",
+          "instruction": "adr x3, #0x8828",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8820,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 8836,
+          "bytes": "450206cb",
+          "instruction": "sub x5, x18, x6",
+          "category": "x18",
+          "message": "sub references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 8840,
+          "bytes": "ac7c5fc8",
+          "instruction": "ldxr x12, [x5]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8843,
+          "bytes": "ac7c0dc8",
+          "instruction": "stxr w13, x12, [x5]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8854,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 8868,
+          "bytes": "a47c5fc8",
+          "instruction": "ldxr x4, [x5]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8870,
+          "bytes": "a47c0cc8",
+          "instruction": "stxr w12, x4, [x5]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8877,
+          "bytes": "a47c5fc8",
+          "instruction": "ldxr x4, [x5]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8881,
+          "bytes": "ac7c04c8",
+          "instruction": "stxr w4, x12, [x5]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8893,
+          "bytes": "a47c5fc8",
+          "instruction": "ldxr x4, [x5]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8895,
+          "bytes": "a47c0cc8",
+          "instruction": "stxr w12, x4, [x5]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 8915,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 8930,
+          "bytes": "450206cb",
+          "instruction": "sub x5, x18, x6",
+          "category": "x18",
+          "message": "sub references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 8998,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 9118,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 9390,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 9638,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 9707,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 9714,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 9730,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 9791,
+          "bytes": "6579ff10",
+          "instruction": "adr x5, #0x8828",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 9886,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 9944,
+          "bytes": "e27d5fc8",
+          "instruction": "ldxr x2, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 9946,
+          "bytes": "e27d03c8",
+          "instruction": "stxr w3, x2, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 9964,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 9970,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 9980,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 9984,
+          "bytes": "1f0012eb",
+          "instruction": "cmp x0, x18",
+          "category": "x18",
+          "message": "cmp references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 9991,
+          "bytes": "4f020fcb",
+          "instruction": "sub x15, x18, x15",
+          "category": "x18",
+          "message": "sub references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 10001,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 10070,
+          "bytes": "e27d5fc8",
+          "instruction": "ldxr x2, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10072,
+          "bytes": "f07d05c8",
+          "instruction": "stxr w5, x16, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10076,
+          "bytes": "e27d5fc8",
+          "instruction": "ldxr x2, [x15]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10078,
+          "bytes": "e27d05c8",
+          "instruction": "stxr w5, x2, [x15]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10113,
+          "bytes": "e60312aa",
+          "instruction": "mov x6, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 10176,
+          "bytes": "837c02c8",
+          "instruction": "stxr w2, x3, [x4]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10212,
+          "bytes": "8e7c5fc8",
+          "instruction": "ldxr x14, [x4]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10216,
+          "bytes": "8f7c10c8",
+          "instruction": "stxr w16, x15, [x4]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10263,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 10279,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 10286,
+          "bytes": "b87e5fc8",
+          "instruction": "ldxr x24, [x21]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10290,
+          "bytes": "a17e02c8",
+          "instruction": "stxr w2, x1, [x21]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10349,
+          "bytes": "1e34fb10",
+          "instruction": "adr x30, #0x834",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10385,
+          "bytes": "817c5fc8",
+          "instruction": "ldxr x1, [x4]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10484,
+          "bytes": "2cfd5fc8",
+          "instruction": "ldaxr x12, [x9]",
+          "category": "ldaxr",
+          "message": "ldaxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10491,
+          "bytes": "3dfd0cc8",
+          "instruction": "stlxr w12, x29, [x9]",
+          "category": "stlxr",
+          "message": "stlxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10501,
+          "bytes": "64fddfc8",
+          "instruction": "ldar x4, [x11]",
+          "category": "ldar",
+          "message": "ldar is forbidden under --smt-only"
+        },
+        {
+          "pc": 10509,
+          "bytes": "aefd5fc8",
+          "instruction": "ldaxr x14, [x13]",
+          "category": "ldaxr",
+          "message": "ldaxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10513,
+          "bytes": "abfd0cc8",
+          "instruction": "stlxr w12, x11, [x13]",
+          "category": "stlxr",
+          "message": "stlxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10523,
+          "bytes": "2afd9fc8",
+          "instruction": "stlr x10, [x9]",
+          "category": "stlr",
+          "message": "stlr is forbidden under --smt-only"
+        },
+        {
+          "pc": 10632,
+          "bytes": "5f020091",
+          "instruction": "mov sp, x18",
+          "category": "x18",
+          "message": "mov references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 10832,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 10838,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 10858,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 10877,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 10897,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 11013,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 11024,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 11089,
+          "bytes": "4f7d5fc8",
+          "instruction": "ldxr x15, [x10]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11091,
+          "bytes": "4e7d0fc8",
+          "instruction": "stxr w15, x14, [x10]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11119,
+          "bytes": "8a7d5fc8",
+          "instruction": "ldxr x10, [x12]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11123,
+          "bytes": "827d0fc8",
+          "instruction": "stxr w15, x2, [x12]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11141,
+          "bytes": "c57d5fc8",
+          "instruction": "ldxr x5, [x14]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11143,
+          "bytes": "c57d0ac8",
+          "instruction": "stxr w10, x5, [x14]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11191,
+          "bytes": "ca7d5fc8",
+          "instruction": "ldxr x10, [x14]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11193,
+          "bytes": "ca7d0cc8",
+          "instruction": "stxr w12, x10, [x14]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11237,
+          "bytes": "2a7d5fc8",
+          "instruction": "ldxr x10, [x9]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11239,
+          "bytes": "2a7d02c8",
+          "instruction": "stxr w2, x10, [x9]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11249,
+          "bytes": "8a7c5fc8",
+          "instruction": "ldxr x10, [x4]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11252,
+          "bytes": "907c0ac8",
+          "instruction": "stxr w10, x16, [x4]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11302,
+          "bytes": "457d5fc8",
+          "instruction": "ldxr x5, [x10]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11313,
+          "bytes": "4c7d5fc8",
+          "instruction": "ldxr x12, [x10]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11315,
+          "bytes": "4c7d0ec8",
+          "instruction": "stxr w14, x12, [x10]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11341,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 11531,
+          "bytes": "2afd9fc8",
+          "instruction": "stlr x10, [x9]",
+          "category": "stlr",
+          "message": "stlr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11534,
+          "bytes": "3ffd9fc8",
+          "instruction": "stlr xzr, [x9]",
+          "category": "stlr",
+          "message": "stlr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11540,
+          "bytes": "2afddfc8",
+          "instruction": "ldar x10, [x9]",
+          "category": "ldar",
+          "message": "ldar is forbidden under --smt-only"
+        },
+        {
+          "pc": 11553,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 11560,
+          "bytes": "2bfd5fc8",
+          "instruction": "ldaxr x11, [x9]",
+          "category": "ldaxr",
+          "message": "ldaxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11562,
+          "bytes": "20fd0cc8",
+          "instruction": "stlxr w12, x0, [x9]",
+          "category": "stlxr",
+          "message": "stlxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11570,
+          "bytes": "3ffd9fc8",
+          "instruction": "stlr xzr, [x9]",
+          "category": "stlr",
+          "message": "stlr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11574,
+          "bytes": "2bfddfc8",
+          "instruction": "ldar x11, [x9]",
+          "category": "ldar",
+          "message": "ldar is forbidden under --smt-only"
+        },
+        {
+          "pc": 11585,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 11588,
+          "bytes": "2bfd5fc8",
+          "instruction": "ldaxr x11, [x9]",
+          "category": "ldaxr",
+          "message": "ldaxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11591,
+          "bytes": "3ffd0ac8",
+          "instruction": "stlxr w10, xzr, [x9]",
+          "category": "stlxr",
+          "message": "stlxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 11674,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 11688,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 11757,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 12146,
+          "bytes": "427d5fc8",
+          "instruction": "ldxr x2, [x10]",
+          "category": "ldxr",
+          "message": "ldxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 12149,
+          "bytes": "427d0ec8",
+          "instruction": "stxr w14, x2, [x10]",
+          "category": "stxr",
+          "message": "stxr is forbidden under --smt-only"
+        },
+        {
+          "pc": 12164,
+          "bytes": "80070010",
+          "instruction": "adr x0, #0xbf00",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 12176,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 12204,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 12206,
+          "bytes": "55020010",
+          "instruction": "adr x21, #0xbf00",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        },
+        {
+          "pc": 12222,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 13533,
+          "bytes": "b2220291",
+          "instruction": "add x18, x21, #0x88",
+          "category": "x18",
+          "message": "add references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 13546,
+          "bytes": "b2620291",
+          "instruction": "add x18, x21, #0x98",
+          "category": "x18",
+          "message": "add references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 13549,
+          "bytes": "720b00f9",
+          "instruction": "str x18, [x27, #0x10]",
+          "category": "x18",
+          "message": "str references forbidden platform register x18 under --smt-only"
+        },
+        {
+          "pc": 13763,
+          "bytes": "010000d4",
+          "instruction": "svc #0",
+          "category": "svc",
+          "message": "svc is forbidden under --smt-only"
+        },
+        {
+          "pc": 13941,
+          "bytes": "61040010",
+          "instruction": "adr x1, #0xda60",
+          "category": "adr",
+          "message": "adr is forbidden under --smt-only"
+        }
+      ]
+    },
+    "sql_entry": {
+      "verdict": "VERIFY_FAILED",
+      "code": "prove-verify-failed",
+      "verify_code": "opcode-not-allowed",
+      "offset": 16,
+      "message": "adr is forbidden under --smt-only"
+    },
+    "sql_call": {
+      "verdict": "UNMODELED",
+      "code": "prove-unmodeled-insn",
+      "message": "interprocedural bl calls are not modeled ('bl' at offset 0x0)"
+    },
+    "sql_syscall": {
+      "verdict": "VERIFY_FAILED",
+      "code": "prove-verify-failed",
+      "verify_code": "opcode-not-allowed",
+      "offset": 0,
+      "message": "svc is forbidden under --smt-only"
+    }
+  },
+  "controls": {
+    "across": {
+      "sha256": "sha256:ca1f067ef88bc9ceb5b1138618c5d976419cf145a84697a1978eff6ec71345b7",
+      "elf": {
+        "ok": true,
+        "code": "verified",
+        "message": "ELF64 image verified",
+        "offset": null,
+        "violatedInvariant": null
+      },
+      "prefix": {
+        "profile": "smt-only",
+        "conditions": 2,
+        "code_sha256": "sha256:d24345c80c769077731faba633f944ee3e20460f3a82dd1542eb77fbe8acfab2",
+        "spec_sha256": "sha256:c98a061bef6f506d118a610084457d02632cfdfc64c8354284cce55674a3c5b4",
+        "hints_sha256": "sha256:3dca160af362d58290511914ea990c1f84c26a62b0dcb36d1f9ed89f622c7914",
+        "vc_set_sha256": "sha256:f468eb78585a2f8e4846f14d72bd02b09f28ab4fd12e38d91bcb0b404f63f7fb",
+        "solved_query_set_sha256": "sha256:cf7e7e14cd9a5868ffbfe59d25b8eab186bf3c55a99d08c6469fe9704f7d0e6c",
+        "second_solver_agreed": 2,
+        "second_solver_ineligible": 0,
+        "verdict": "PROVED",
+        "cases": 1,
+        "solver": "Z3 version 5.1.0 - 64 bit",
+        "secondary": "0.11.1",
+        "emulated": {
+          "cases": 1,
+          "executions": 1,
+          "steps": 5,
+          "reads": 0,
+          "writes": 0,
+          "exits": [
+            "5"
+          ]
+        }
+      },
+      "through_exit": {
+        "verdict": "VERIFY_FAILED",
+        "verify_code": "opcode-not-allowed",
+        "offset": 20,
+        "message": "svc is forbidden under --smt-only"
+      }
+    },
+    "pair": {
+      "sha256": "sha256:2a44902a04f5b6379563b58397892f83fa5bbb188162b9e2e92fb8d544f7ef58",
+      "elf": {
+        "ok": false,
+        "code": "elf-inline-data",
+        "message": "range main byte at offset 8 does not decode as an instruction: unallocated Advanced SIMD two-register misc instruction",
+        "offset": 4104,
+        "violatedInvariant": "inline data"
+      },
+      "prefix": {
+        "verdict": "VERIFY_FAILED",
+        "verify_code": "decode-error",
+        "offset": 8,
+        "message": "unallocated Advanced SIMD two-register misc instruction"
+      }
+    }
+  },
+  "diagnostic_counts": {
+    "sha256": "sha256:739281163a9c32b2d56e5fb5b0f94cf9ed883d46ac6caf0fd8b25fa905e4c19f",
+    "witnesses": {
+      "4526": {
+        "profile": "smt-only",
+        "conditions": 3,
+        "code_sha256": "sha256:29036fde4185aecf18161fd21212bb8e993dff2982eb9b8e1916d8a54892dff4",
+        "spec_sha256": "sha256:433fc319e4dd56b92ec439a26151ad6e29c0afd59f960729dec55f588c1833b7",
+        "hints_sha256": "sha256:1bde8e984fe6da69ced19f3946671efeb7cd6c56fe540ed648fbf68c2c111580",
+        "vc_set_sha256": "sha256:351b1e1ff14f82332a3a3e5038f15afe9c8f27d947b1353ed1bf52008fcf54c2",
+        "solved_query_set_sha256": "sha256:8164d02e59afe760186feabcdd8053ed635a259a9b8f3083d846b4fc2b99f28c",
+        "second_solver_agreed": 3,
+        "second_solver_ineligible": 0,
+        "verdict": "PROVED",
+        "cases": 288,
+        "solver": "Z3 version 5.1.0 - 64 bit",
+        "secondary": "0.11.1",
+        "emulated": {
+          "cases": 288,
+          "executions": 288,
+          "steps": 2304,
+          "reads": 0,
+          "writes": 0,
+          "exits": [
+            "ret"
+          ]
+        }
+      },
+      "4568": {
+        "profile": "smt-only",
+        "conditions": 3,
+        "code_sha256": "sha256:16f2cf3dd9e9c1f133d41e7d2a55489e63920ed7b6186fa0814a62ec7b36f3cd",
+        "spec_sha256": "sha256:433fc319e4dd56b92ec439a26151ad6e29c0afd59f960729dec55f588c1833b7",
+        "hints_sha256": "sha256:d98fe2692c8abc1cc0c9198851986bf1cdbc9a6cc7ee775fbfd61182644998fc",
+        "vc_set_sha256": "sha256:63a6328413e7cf47cde4c0f6760f634cca48f9b960f6464c39076197a0285d49",
+        "solved_query_set_sha256": "sha256:0f693bf3df8da4218df6586009195abe8e408b75a23682c7326eabd198f2b261",
+        "second_solver_agreed": 3,
+        "second_solver_ineligible": 0,
+        "verdict": "PROVED",
+        "cases": 288,
+        "solver": "Z3 version 5.1.0 - 64 bit",
+        "secondary": "0.11.1",
+        "emulated": {
+          "cases": 288,
+          "executions": 288,
+          "steps": 2880,
+          "reads": 0,
+          "writes": 0,
+          "exits": [
+            "ret"
+          ]
+        }
+      },
+      "9328": {
+        "profile": "smt-only",
+        "conditions": 3,
+        "code_sha256": "sha256:dcf47df64216cb06b798de298ded01bd9976b336aeb76b2faae3b1610d9e99e3",
+        "spec_sha256": "sha256:433fc319e4dd56b92ec439a26151ad6e29c0afd59f960729dec55f588c1833b7",
+        "hints_sha256": "sha256:1bde8e984fe6da69ced19f3946671efeb7cd6c56fe540ed648fbf68c2c111580",
+        "vc_set_sha256": "sha256:351b1e1ff14f82332a3a3e5038f15afe9c8f27d947b1353ed1bf52008fcf54c2",
+        "solved_query_set_sha256": "sha256:8164d02e59afe760186feabcdd8053ed635a259a9b8f3083d846b4fc2b99f28c",
+        "second_solver_agreed": 3,
+        "second_solver_ineligible": 0,
+        "verdict": "PROVED",
+        "cases": 288,
+        "solver": "Z3 version 5.1.0 - 64 bit",
+        "secondary": "0.11.1",
+        "emulated": {
+          "cases": 288,
+          "executions": 288,
+          "steps": 2304,
+          "reads": 0,
+          "writes": 0,
+          "exits": [
+            "ret"
+          ]
+        }
+      },
+      "9380": {
+        "profile": "smt-only",
+        "conditions": 3,
+        "code_sha256": "sha256:63702ee7536a803c44db94642b97dd3ad21658ed31c500673a29752a6e2cd02e",
+        "spec_sha256": "sha256:433fc319e4dd56b92ec439a26151ad6e29c0afd59f960729dec55f588c1833b7",
+        "hints_sha256": "sha256:1bde8e984fe6da69ced19f3946671efeb7cd6c56fe540ed648fbf68c2c111580",
+        "vc_set_sha256": "sha256:351b1e1ff14f82332a3a3e5038f15afe9c8f27d947b1353ed1bf52008fcf54c2",
+        "solved_query_set_sha256": "sha256:8164d02e59afe760186feabcdd8053ed635a259a9b8f3083d846b4fc2b99f28c",
+        "second_solver_agreed": 3,
+        "second_solver_ineligible": 0,
+        "verdict": "PROVED",
+        "cases": 288,
+        "solver": "Z3 version 5.1.0 - 64 bit",
+        "secondary": "0.11.1",
+        "emulated": {
+          "cases": 288,
+          "executions": 288,
+          "steps": 2304,
+          "reads": 0,
+          "writes": 0,
+          "exits": [
+            "ret"
+          ]
+        }
+      },
+      "9409": {
+        "profile": "smt-only",
+        "conditions": 3,
+        "code_sha256": "sha256:a91057f9a87b787fbbf4764dfaa31c2b1692aa3cf1a0a427a87f18e0a1f849d2",
+        "spec_sha256": "sha256:433fc319e4dd56b92ec439a26151ad6e29c0afd59f960729dec55f588c1833b7",
+        "hints_sha256": "sha256:90e58abe1302df8831b6c3986cb448d4165499b1fab85a46a2162ced427d2153",
+        "vc_set_sha256": "sha256:351b1e1ff14f82332a3a3e5038f15afe9c8f27d947b1353ed1bf52008fcf54c2",
+        "solved_query_set_sha256": "sha256:8164d02e59afe760186feabcdd8053ed635a259a9b8f3083d846b4fc2b99f28c",
+        "second_solver_agreed": 3,
+        "second_solver_ineligible": 0,
+        "verdict": "PROVED",
+        "cases": 288,
+        "solver": "Z3 version 5.1.0 - 64 bit",
+        "secondary": "0.11.1",
+        "emulated": {
+          "cases": 288,
+          "executions": 288,
+          "steps": 2304,
+          "reads": 0,
+          "writes": 0,
+          "exits": [
+            "ret"
+          ]
+        }
+      },
+      "release_vector": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 25155,
+        "reads": 2512,
+        "writes": 0,
+        "exits": [
+          "1732",
+          "9488"
+        ]
+      },
+      "trial_vector": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 25155,
+        "reads": 2512,
+        "writes": 0,
+        "exits": [
+          "1732",
+          "9488"
+        ]
+      }
+    },
+    "positive": {
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:24e20a87d42c102d4e1805a3e53ea0476a091809994ee438b877f007b7523ffe",
+      "spec_sha256": "sha256:7e8c041b48bc64d6f29f355a177838158f901b4e2d9566db1366cc124cc4b988",
+      "hints_sha256": "sha256:3ee57df8f5a14e31bca8993a93948a9398fdd42f788baabae5eac4fd5257c732",
+      "vc_set_sha256": "sha256:d4ac9386e29d45acbebaf4836f00a8982e6541f21f8c4cdab0400131897da822",
+      "solved_query_set_sha256": "sha256:229b2092c6e458887d765c21f59a99edb9d26e89d6b006df8f4abcfbbb05de7d",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2016,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "negative": {
+      "verdict": "VERIFY_FAILED",
+      "verify_code": "decode-error",
+      "offset": 8,
+      "message": "unallocated Advanced SIMD two-register misc instruction",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2016,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "unbounded_count": {
+      "verdict": "REFUTED",
+      "code_sha256": "sha256:24e20a87d42c102d4e1805a3e53ea0476a091809994ee438b877f007b7523ffe",
+      "inputs": {
+        "mask": 1,
+        "state": 4294967295
+      },
+      "actual": 0,
+      "incorrect_claim": 4294967296
+    }
+  }
+}

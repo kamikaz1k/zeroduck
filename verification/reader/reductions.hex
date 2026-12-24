@@ -1,0 +1,50 @@
+; Five standalone count witnesses. x14 = eight arbitrary bytes,
+; x9 = two running u32 subtotals. Snapshot the new state in x8,
+; then use the actual horizontal reduction and extract instructions.
+; 0  Reader 4526-4527 and 4660-4661
+c101679e
+2701679e
+2238302e
+e784a20e
+e800669e
+e7bca70e
+ee3c040e
+c0035fd6
+; 8  Reader 4568-4571 (including both UZP1s) and 4669-4670
+c501679e
+2701679e
+a638302e
+2118824e
+6318844e
+e784a60e
+e800669e
+e7bca70e
+e43c040e
+c0035fd6
+; 18  Reader 9328-9329 and 9366-9367
+c101679e
+2701679e
+2338302e
+e784a30e
+e800669e
+e7bca70e
+ee3c040e
+c0035fd6
+; 26  Reader 9380-9381 and 9366-9367 (input aliases the temporary)
+c301679e
+2701679e
+6338302e
+e784a30e
+e800669e
+e7bca70e
+ee3c040e
+c0035fd6
+; 34  Reader 9409-9410 and 9476,9479
+c401679e
+3601679e
+8538302e
+d686a50e
+c802669e
+d6beb60e
+d03e040e
+c0035fd6

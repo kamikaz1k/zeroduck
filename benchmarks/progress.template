@@ -324,6 +324,66 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
  #capTable .examples td{min-width:0;padding:12px}
 }
 #positionalTitle{margin:0 0 14px}
+#size{margin:0 0 38px}
+#size .segment{flex-shrink:0}
+#size .segment button{white-space:nowrap}
+#sizeIntro{margin-top:6px}
+.sizeSplit{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:28px;align-items:center;margin:20px 0 12px}
+#sizePlot{height:212px;width:100%;touch-action:pan-y;cursor:crosshair}
+#sizePlot>svg{display:block;width:100%;height:100%;overflow:visible}
+#sizePlot text{font:11px var(--mono);fill:var(--muted)}
+#sizePlot text.marked{font-weight:600;fill:var(--green)}
+#sizeChooser{min-width:0;display:flex;gap:9px;align-items:center}
+#sizeChooser input{accent-color:var(--green);flex:1;min-width:45px;cursor:pointer;margin:0}
+#sizeChooser select{max-width:67%;min-width:0;width:310px;font-size:13px;border-radius:6px;border:1px solid #ccd4ce;background:var(--card);padding:6px 8px;text-overflow:ellipsis}
+.sizeCompare{border-left:1px solid var(--line);padding-left:24px;min-width:0}
+#sizeFactor{display:block;font:normal 46px/1.2 var(--serif);color:var(--green);letter-spacing:-.04em;margin-bottom:5px}
+.sizeCompare .caption{color:var(--muted);text-transform:uppercase;margin:0}
+.sizePair{display:flex;align-items:baseline;gap:10px;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.sizePair b{font:600 16px var(--mono);white-space:nowrap}
+.sizePair small{display:block;font:11px/1.6 var(--mono);color:var(--muted)}
+#sizeChange{min-height:42px;line-height:1.45;color:var(--muted);font-size:13px}
+#size .sizeExplain{display:flex;align-items:start;justify-content:space-between;gap:18px;margin-top:19px}
+#size .sizeExplain a{font-size:13px;white-space:nowrap}
+#size details{padding:13px 0 0;margin:15px 0 0}
+#size summary{color:var(--green);font-size:13px;letter-spacing:0;font-weight:600}
+#size .sizeRecords{overflow:auto;max-height:460px;margin-top:15px;overscroll-behavior:contain}
+.sizeRecords th{position:sticky;top:0}
+.sizeRecords :is(td,th){padding:8px 12px}
+.sizeRecords td:nth-child(2),.sizeRecords th:nth-child(2){text-align:left}
+.sizeRecords td:nth-child(2){font:14px/1.4 "Avenir Next",Avenir,sans-serif}
+.sizeRecords td:first-child{font:13px var(--mono)}
+.sizeRecords button{text-decoration:underline;text-underline-offset:3px;color:var(--green)}
+.sizeRecords .current{background:#edf6df}
+.sizeRecords .side{background:#f1f0e8}
+.sizeRecords .side:first-of-type{border-top:2px solid var(--line)}
+@media(max-width:920px){
+ .sizeSplit{grid-template-columns:minmax(0,1fr) 243px;gap:14px}
+ .sizeCompare{padding-left:14px}
+ .sizePair b{font-size:14px}
+ .sizePair{gap:5px}
+}
+@media(max-width:760px){
+ .sizeSplit{grid-template-columns:100%;gap:18px}
+ .sizeCompare{border:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ .sizeCompare .caption,#sizeChange,#sizeFactor{grid-column:1/-1}
+ #sizeFactor{font-size:34px}
+ .sizePair{display:block}
+ .sizePair b{display:block;font-size:16px}
+ #sizeChange{min-height:0}
+ #size .sizeExplain{flex-direction:column;gap:5px;margin-top:14px}
+ .sizeRecords :is(td,th){padding:8px 4px;white-space:nowrap}
+ .sizeRecords td:nth-child(2){font-size:12px;white-space:normal}
+ .sizeRecords :is(td,th):nth-child(4){display:none}
+ #sizePlot{height:192px}
+}
+@media(max-width:435px){
+ .navlinks{gap:9px}.navlinks a{font-size:12px}
+ .navlinks a[href="#queries"]{display:none}
+ .sizeRecords :is(td,th){font-size:10px}
+ .sizeRecords td:first-child{font-size:11px}
+ #sizeChooser select{font-size:12px}
+}
 @media(max-width:960px){.sqlBoard{grid-template-columns:1fr}.sqlLead{padding:22px 24px;gap:15px}.sqlStats{justify-content:stretch}.sqlTrace{padding:20px 24px}.sqlLine{flex-direction:column;gap:6px}}
 @media(max-width:680px){.sqlLead,.sqlTrace{padding:19px 17px}.sqlStats b{font-size:21px}.sqlStats .caption{font-size:10px}.sqlPrimary{gap:13px}.sqlHero{font-size:clamp(49px,14vw,68px)}.sqlPrimary p b{font-size:14px}.sqlRun,.sqlAxis{grid-template-columns:68px minmax(10px,1fr) 47px;column-gap:7px}.sqlRun{font-size:11px}.sqlAxis{font-size:9px}.sqlHide{display:none}#sqlRows :is(th,td){padding:9px 4px;font-size:11px}#sqlRows th{letter-spacing:-.2px}#sqlRows td:first-child{width:37%}#sqlFocus{width:100%}.sqlLead .meta{font-size:10px}.sqlLead h2{font-size:18px}.sqlStats{gap:6px}.sqlLead .caption{letter-spacing:0}}
 </style>
@@ -332,7 +392,7 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
 <header>
 <nav aria-label="Document">
 <div class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#153e3c"/><path d="M6 24V17H11V24ZM13.5 24V12H18.5V24ZM21 24V7H26V24Z" fill="#d2ec72"/><path d="M6 8H15" stroke="#fff" stroke-width="2"/></svg>ZeroLang <small>Parquet / Lab notes</small></div>
-<div class="navlinks"><a href="#sqlStudy">SQL</a><a href="#progress">History</a><a href="#queries">Queries</a><a href="#log">Log</a><a href="#method">Method</a></div>
+<div class="navlinks"><a href="#sqlStudy">SQL</a><a href="#size">Size</a><a href="#progress">History</a><a href="#queries">Queries</a><a href="#log">Log</a><a href="#method">Method</a></div>
 </nav>
 </header>
 <main>
@@ -380,6 +440,43 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   <p class="explain" id="capSummary" aria-live="polite"></p>
   <table id="capTable" aria-label="Read SQL support in ZeroDuck"><thead><tr><th>Capability</th><th>v47</th><th>Now</th><th>Scope or remaining gap</th></tr></thead><tbody id="capBody"></tbody></table>
   <p><a href="engine/sql/CAPABILITIES.md">Capability table ↗</a> · <a href="engine/sql/README.md">SQL reference ↗</a> · <a href="benchmarks/results/sql/capabilities.json">Checked examples ↗</a></p>
+ </details>
+</section>
+<section id="size" class="board" aria-labelledby="sizeTitle">
+ <div class="panelline">
+  <h2 id="sizeTitle">Executable size by build</h2>
+  <div class="segment" role="group" aria-label="Executable size measure">
+   <button type="button" id="sizeFile" aria-pressed="true">Full file</button>
+   <button type="button" id="sizeMapped" aria-pressed="false">Loadable bytes</button>
+  </div>
+ </div>
+ <p id="sizeIntro" class="explain"></p>
+ <div class="sizeSplit">
+  <div>
+   <div id="sizePlot" role="img" aria-label="Packed ZeroDuck size in KiB by successive build"></div>
+   <div id="sizeChooser">
+    <input id="sizePoint" type="range" aria-label="Inspect a build" min="0" step="1">
+    <select id="sizeBuild" aria-label="Build and feature"></select>
+   </div>
+  </div>
+  <div class="sizeCompare" aria-live="polite" aria-atomic="true">
+   <p class="caption">DuckDB CLI ÷ ZeroDuck</p>
+   <b id="sizeFactor"></b>
+   <div class="sizePair" id="sizeZero"></div>
+   <div class="sizePair" id="sizeDuck"></div>
+   <div id="sizeChange"></div>
+  </div>
+ </div>
+ <div class="sizeExplain"><p id="sizeScope" class="explain"></p>
+  <a href="benchmarks/results/sizes/history.csv" download>Download sizes ↓</a></div>
+ <details id="sizeDetails">
+  <summary>Inspect every build and five separate experiments</summary>
+  <div class="sizeRecords" tabindex="0" role="region" aria-label="Executable size history">
+   <table><thead><tr><th>Build</th><th>Change</th><th>Bytes</th><th>Δ bytes</th><th>DuckDB ÷ ZD</th></tr></thead>
+    <tbody id="sizeRows"></tbody></table>
+  </div>
+  <p>Changes are relative to the previous build. The five shaded experiments follow separate paths. v6 is a failed memory layout fixture. Its size is measured without running it. v3 and v6 declare 256 and 8 fewer loadable bytes than their file sizes, respectively.</p>
+  <a href="benchmarks/results/sizes/README.md">Measurement notes ↗</a> · <a href="benchmarks/results/sizes/binaries.json">ELF records ↗</a>
  </details>
 </section>
 <h2 class="sectiontitle" id="positionalTitle">Positional reader · earlier experiments</h2>
@@ -693,6 +790,110 @@ function showCapabilities(rows){
  render();
 }
 showCapabilities(data.capabilities);
+function showSizes(s){
+ const {rows,extra,duck}=s, last=rows.length-1, slider=$('sizePoint'), choice=$('sizeBuild');
+ const plot=$('sizePlot'), table=$('sizeRows'), lookup=k=>rows.findIndex(r=>r.name===k);
+ const count=n=>n.toLocaleString('en-US'), multiplier=n=>count(Math.round(n))+'×';
+ const delta=n=>n===0?'0':(n>0?'+':'−')+count(Math.abs(n));
+ let metric='bytes', current=last, intersect=()=>last;
+ const gap=rows[last].bytes-rows[lookup('v47')].bytes;
+ $('sizeIntro').textContent=rows.length+' Linux ARM64 builds. SQL added '+count(gap)+' bytes over v47 ('+
+  (100*gap/rows[lookup('v47')].bytes).toFixed(1)+'%), including an 8 KiB frontend.';
+ const label=r=>r.name+' · '+r.feature;
+ const pair=(name,n,unit)=>'<div>'+esc(name)+'<small>'+count(n)+' B</small></div><b>'+
+  fmt(n/(unit==='KiB'?1024:1048576))+' '+unit+'</b>';
+ const diff=i=>rows[i][metric]-rows[i-1][metric];
+ slider.max=last;
+ rows.forEach((r,i)=>choice.add(new Option(label(r),i)));
+ function renderTable(){
+  table.innerHTML=[...rows,...extra].map((r,i)=>{
+   const side=i>last;
+   const name=side?esc(r.name):'<button type="button" data-index="'+i+'">'+esc(r.name)+'</button>';
+   return '<tr'+(side?' class="side"':'')+'><td>'+name+'</td><td>'+esc(r.feature)+
+     '</td><td>'+count(r[metric])+'</td><td>'+(i===0||side?'—':delta(diff(i)))+'</td><td>'+
+     multiplier(duck[metric]/r[metric])+'</td></tr>';
+  }).join('');
+ }
+ function pick(i){
+  table.rows[current]?.classList.remove('current');
+  current=i;
+  const r=rows[i], n=r[metric], v=duck[metric];
+  slider.value=choice.value=String(i);
+  slider.setAttribute('aria-valuetext',label(r)+', '+count(n)+' bytes');
+  $('sizeFactor').textContent=multiplier(v/n);
+  $('sizeZero').innerHTML=pair('ZeroDuck · '+r.name,n,'KiB');
+  $('sizeDuck').innerHTML=pair('DuckDB CLI '+s.version,v,'MiB');
+  const step=i===0?'First build':(diff(i)===0?'Same size as ':delta(diff(i))+' B from ')+rows[i-1].name;
+  $('sizeChange').textContent=step+' · '+(100*n/v).toFixed(4)+'% of DuckDB. '+r.feature+'.';
+  table.rows[i].classList.add('current');
+  const point=$('sizeDot'+i), x=point.getAttribute('cx'), y=point.getAttribute('cy');
+  $('sizeMark').setAttribute('cx',x);
+  $('sizeMark').setAttribute('cy',y);
+  $('sizeRule').setAttribute('x1',x);
+  $('sizeRule').setAttribute('x2',x);
+  $('sizeRule').setAttribute('y1',y);
+ }
+ function draw(){
+  const w=Math.max(230,plot.clientWidth),h=plot.clientHeight, left=35,right=w-12,bottom=h-31;
+  const x=i=>left+(right-left)*i/last, y=i=>bottom-rows[i][metric]/65536*(bottom-12);
+  const line=rows.map((_,i)=>x(i)+','+y(i)).join(' ');
+  const text=(x,y,t,pos='middle',cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+pos+'">'+esc(t)+'</text>';
+  const path=(a,b,c,d,color,style='')=>'<line x1="'+a+'" x2="'+c+'" y1="'+b+'" y2="'+d+'" stroke="'+color+'" '+style+'/>';
+  let svg='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'"><defs><linearGradient id="sizeShade" x2="0" y2="1">'+
+   '<stop stop-color="#007364" stop-opacity=".21"/><stop offset="1" stop-color="#007364" stop-opacity=".025"/></linearGradient></defs>';
+  for(const k of [0,16,32,48,64]){
+   const h=bottom-k/64*(bottom-12);
+   svg+=path(left,h,right,h,'#dae2db')+text(left-9,h+4,k,'end');
+  }
+  svg+=text(left+3,24,'KiB','start');
+  svg+='<polygon fill="url(#sizeShade)" points="'+left+','+bottom+' '+line+' '+right+','+bottom+'"/>'+
+       '<polyline fill="none" points="'+line+'" stroke="#007364" stroke-linejoin="round" stroke-width="2"/>';
+  const labels=w>550?['Probe','v1','v7','v15','v20','v26','v33','v40','v47','SQL']:
+                        ['Probe','v7','v20','v33','v47','SQL'];
+  for(const name of labels){
+    const i=lookup(name);
+    if(w<405&&name==='v47')continue;
+    svg+=text(x(i),bottom+19,name,i===0?'start':i===last?'end':'middle');
+  }
+  for(const [name,what] of (w>545?[['v7','Zstd'],['v20','DISTINCT'],['v26','DOUBLE'],['v47','v47']]:
+                                            [['v7','Zstd'],['v20','DISTINCT']])){
+    const i=lookup(name), pos=name==='v47'?y(i)+37:y(i)-33;
+    svg+=path(x(i),y(i),x(i),pos+(name==='v47'?-13:5),'#779993')+
+         text(x(i),pos,what,name==='v47'?'end':'middle','marked');
+  }
+  svg+=rows.map((r,i)=>'<circle id="sizeDot'+i+'" cx="'+x(i)+'" cy="'+y(i)+'" r="'+(w<550?1.95:2.75)+
+   '" fill="'+(r.name==='v6'?'#a74015':'#007364')+'" stroke="#fffefa" stroke-width=".7"/>').join('');
+  svg+='<line id="sizeRule" y2="'+bottom+'" stroke="#09534c" stroke-dasharray="3 4"/>'+
+   '<circle id="sizeMark" r="5" fill="#d2ec72" stroke="#123c3c" stroke-width="2"/></svg>';
+  plot.innerHTML=svg;
+  intersect=e=>Math.max(0,Math.min(last,Math.round((e.clientX-plot.getBoundingClientRect().left-left)*last/(right-left))));
+  pick(current);
+ }
+ function measure(key){
+  metric=key;
+  $('sizeFile').setAttribute('aria-pressed',key==='bytes');
+  $('sizeMapped').setAttribute('aria-pressed',key==='mapped');
+  $('sizeScope').textContent=(key==='bytes'?
+   'Full ELF files include DuckDB’s symbol table. ZeroDuck handles a subset of read SQL. DuckDB ships a general database and shell.':
+   'These are file bytes declared in ELF load segments. Other sections, including DuckDB’s static symbol table, are excluded.')+
+   ' Both views exclude datasets, external libraries and query memory.';
+  renderTable();
+  draw();
+ }
+ $('sizeFile').onclick=()=>measure('bytes');
+ $('sizeMapped').onclick=()=>measure('mapped');
+ slider.oninput=choice.onchange=e=>pick(Number(e.target.value));
+ plot.onpointermove=e=>{if(e.pointerType==='mouse'&&intersect(e)!==current)pick(intersect(e));};
+ plot.onclick=e=>pick(intersect(e));
+ table.onclick=e=>{
+  const button=e.target.closest('button');
+  if(button){pick(Number(button.dataset.index));$('size').scrollIntoView({block:'nearest'});}
+ };
+ measure('bytes');
+ if('ResizeObserver' in window)new ResizeObserver(draw).observe(plot);
+ else window.addEventListener('resize',draw);
+}
+showSizes(data.sizes);
 function head(key){
  const run=latest(key), hit=run.hit, diff=run.won-hit;
  const gap=run.z-run.d/2;

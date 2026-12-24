@@ -1,0 +1,8 @@
+; Isolate one eight-row update. x14 is eight bytes. x9 is two uint32 totals.
+c401679e ; fmov d4, x14
+3601679e ; fmov d22, x9
+8528202e ; uaddlp v5.4h, v4.8b
+b668602e ; uadalp v22.2s, v5.4h
+d6beb60e ; addp v22.2s, v22.2s, v22.2s
+d03e040e ; mov w16, v22.s[0]
+c0035fd6 ; ret

@@ -167,7 +167,7 @@ A **whole-reader proof** would have to establish that every caller
 actually supplies those valid buffers, failed reads propagate, workers
 agree on ownership, and the output implements the requested query.
 The proofs leave gaps in decompression, mask generation, synchronization
-and control flow. One SIMD instruction still stops the prover's decoder.
+and control flow. The vector count hits a decoder limit at `UADDLP`.
 
 The **ELF check** comes even earlier. ELF is the Executable and Linkable
 Format. Its headers tell Linux where to load the program and which
@@ -177,6 +177,19 @@ stops at file offset 64. One running Linux process showed a writable,
 non-executable stack. That observation applies to that process. A new
 binary would need the declaration and an accurate map of code, data and
 branch targets. **Use trusted, well-formed, immutable files only.**
+
+**Follow-up on the SQL build.** The [57,008-byte SQL executable](../benchmarks/results/sizes/README.md)
+declares stack permissions. Moving its constants out of executable code
+in a separate test preserved all 18 answers. That exposed [further limits
+in ZeroLang 0.17.0](../verification/reader/README.md), including the
+unsupported vector count and missing function-call semantics.
+
+We also [timed a different way to count](../benchmarks/results/verification/aggregate/README.md).
+The alternate count has a local arithmetic proof. Early results looked
+faster, but two queries that never ran the changed instructions accounted
+for 85% of the apparent gain. In 576 paired timings on the six queries
+that reached those instructions, the alternate won 285. We kept the
+original code.
 
 ## What happens if the next query is different?
 

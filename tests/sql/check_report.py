@@ -13,6 +13,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"benchmarks"))
 from sql import report as r
 from sql.capabilities import checked, markdown, PAGE
+from sizes import checked as size_history
 
 
 def damaged_inputs():
@@ -202,6 +203,13 @@ def run():
     panels=json.loads(raw)
     capabilities=checked()
     assert panels["sql"]==data and panels["capabilities"]==capabilities
+    assert panels["sizes"]==size_history() and "showSizes(data.sizes)" in script
+    sizes=panels["sizes"]
+    positional=[r["bytes"] for r in sizes["rows"] if r["group"]=="Positional" and r["name"]!="v6"]
+    changes=[b-a for a,b in zip(positional,positional[1:])]
+    assert len(changes)==45 and median(changes)==644 and sum(d<1024 for d in changes)==30
+    assert sizes["rows"][-1]["sha256"]==data["image"] and sizes["duck"]["sha256"]==r.DUCK
+    print("60 packed sizes and 5 separate experiments match the dashboard and DuckDB binary")
     assert PAGE.read_text()==markdown(capabilities)
     assert "showSQL(data.sql)" in script and "showCapabilities(data.capabilities)" in script
     print(len(capabilities),"read SQL rows and dashboard data match the saved comparisons")

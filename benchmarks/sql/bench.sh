@@ -21,10 +21,35 @@ case $design in
     engines=(sql duck v47)
     plan=(120 201 012 021 210 102)
     [[ $design != cross-lists ]] || list=1 ;;
-  change)
-    cp /binset/sql-proof "$tmp/base"
+  change|counts|reached)
+    if [[ $design != change ]]; then
+      [[ $reader == sql-counts && $source_mode == archive ]]
+      cp /binset/sql-release "$tmp/base"
+      if [[ $design == reached ]]; then
+        ONLY="taxi regions lineitem adcount original37 original38"
+        [[ $direction == forward ]] || ONLY="original38 original37 adcount lineitem regions taxi"
+      fi
+    else
+      cp /binset/sql-proof "$tmp/base"
+    fi
     engines=(sql duck base)
     plan=(120 201 012 021 210 102) ;;
+  aggregate|carry)
+    # Diagnostic, outside the release campaign. Balance all four engines
+    # in every position, including every ordered pair within each round.
+    [[ $source_mode == archive && $reader == sql-release ]]
+    cp /binset/sql-across "$tmp/across"
+    cp /binset/sql-scalar "$tmp/scalar"
+    ONLY="taxi regions lineitem"
+    [[ $direction == forward ]] || ONLY="lineitem regions taxi"
+    engines=(sql duck across scalar)
+    plan=(0123 1032 2301 3210 0312 1203 2130 3021
+          0231 1320 2013 3102 0321 1230 2103 3012
+          0213 1302 2031 3120 0132 1023 2310 3201)
+    if [[ $design == carry ]]; then
+      # Balance preceding calls across rounds, including the warmup.
+      plan=(0123 1032 3201 2310 2130 1203 0321 3012 3102 1320 2031 0213)
+    fi ;;
   neutral)
     # Diagnostic only. The two v47 calls differ in NULL treatment. Their
     # answers coincide on this input. Both must match the SQL result.
@@ -58,7 +83,8 @@ done < "$workload"
 if [[ -n ${ONLY:-} ]]; then read -ra cases <<<"$ONLY"; fi
 echo "SQL $source_mode $design $direction $rounds | ${engines[*]} | ${plan[*]}" >&2
 sha256sum "$tmp/sql" "$tmp/v47" ./duckdb "$workload" >&2
-if [[ $design == change ]]; then sha256sum "$tmp/base" >&2; fi
+if [[ -e $tmp/base ]]; then sha256sum "$tmp/base" >&2; fi
+if [[ -e $tmp/across ]]; then sha256sum "$tmp/across" "$tmp/scalar" >&2; fi
 ./duckdb --version >&2
 clock_start
 setup_case() {
@@ -111,7 +137,7 @@ measure() {
   clock_now
   start=$stamp
   case $engine in
-    sql|base) "$tmp/$engine" --sql "$sql" '' '' "${files[@]}" >"$tmp/actual" ;;
+    sql|base|across|scalar) "$tmp/$engine" --sql "$sql" '' '' "${files[@]}" >"$tmp/actual" ;;
     duck)
       printf '.once %s/actual\n%s\n.print DONE\n' "$tmp" "$sql" >&"$input"
       IFS= read -r -t 180 line <&"$output"

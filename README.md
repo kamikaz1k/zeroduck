@@ -18,6 +18,13 @@ show the full query mix, variability and controls. A separate 14-query
 set measured 1.81× summed. Open `PROGRESS.html` locally to explore
 the history and inspect which SQL forms work.
 
+The [size chart](PROGRESS.html#size) and [per-build table](benchmarks/results/sizes/README.md)
+track 60 Linux ARM64 builds. ZeroDuck grew from **48,740 bytes** before
+SQL to **57,008 bytes** with SQL. The DuckDB 2.0.1 CLI we timed is
+**75,508,568 bytes**. It includes a shell and a much broader database.
+Comparing just the file bytes in ELF load segments reduces the ratio
+from 1,325× to 1,000×. Neither ratio measures query memory or speed.
+
 ## Try SQL in a minute
 
 From this checkout, start the prompt on [five orders](examples/orders.sql).
@@ -976,9 +983,16 @@ ZeroLang 0.17.0 in a separate tools directory. After its one-time setup,
 run `bash tests/verify.sh`. Add `--with-emulation` for the independent
 ARM64 tests. The additional dictionary and literal search proofs run with
 `.venv/bin/python verification/fastpaths/verify.py --with-emulation`.
-Together the recorded runs produced 34 successful proof receipts across
-32 specifications. The three readers still fail whole-file verification because
-their ELF headers omit `PT_GNU_STACK`. Keep using trusted input files.
+Those positional tests produced 34 successful proof receipts across
+32 specifications. The three positional readers omit `PT_GNU_STACK`.
+
+The SQL reader adds that stack declaration and has [seven local
+proofs](verification/README.md#sql-frontend-and-workers). The [whole-reader
+check](verification/reader/README.md) is still blocked. Moving constants
+out of executable code exposed unsupported instructions, syscall policy
+and function calls. Run `.venv/bin/python verification/whole.py --with-emulation`
+to reproduce the checks. Add `--require-whole` to return a failure while
+that proof is missing. Keep using trusted input files.
 
 Check the selected readers and their examples with the local tools and
 Python environment below. Both tests use Docker on macOS. They need only

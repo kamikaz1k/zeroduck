@@ -1,0 +1,110 @@
+{
+  "DuckDB": {
+    "sha256": "d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627",
+    "bytes": 75508568,
+    "mapped": 57009392,
+    "segments": [
+      {
+        "offset": 0,
+        "file_bytes": 10087208,
+        "flags": 4,
+        "address": 2097152
+      },
+      {
+        "offset": 10087208,
+        "file_bytes": 46294408,
+        "flags": 5,
+        "address": 12249896
+      },
+      {
+        "offset": 56381616,
+        "file_bytes": 621680,
+        "flags": 6,
+        "address": 58609840
+      },
+      {
+        "offset": 57003384,
+        "file_bytes": 6096,
+        "flags": 6,
+        "address": 59297144
+      }
+    ],
+    "interpreter": true,
+    "symtab": true
+  },
+  "Bound": {
+    "sha256": "afda653081bd1f6ccd255b71677832b65500273c5aae20026c32bff1148779fa",
+    "bytes": 55792,
+    "mapped": 55792,
+    "segments": [
+      {
+        "offset": 0,
+        "file_bytes": 55792,
+        "flags": 5,
+        "address": 4194304
+      }
+    ],
+    "interpreter": false,
+    "symtab": false
+  },
+  "Files": {
+    "sha256": "088d099335b7fbbe34ed5d54bc68cce8d8c8738fde5f2b971040cf6449a97966",
+    "bytes": 56848,
+    "mapped": 56848,
+    "segments": [
+      {
+        "offset": 0,
+        "file_bytes": 56848,
+        "flags": 5,
+        "address": 4194304
+      }
+    ],
+    "interpreter": false,
+    "symtab": false
+  },
+  "Pages": {
+    "sha256": "2e5cc10b1b93ce0128150211915899ee422c79d7d60ae229726c373a34cf454f",
+    "bytes": 56848,
+    "mapped": 56848,
+    "segments": [
+      {
+        "offset": 0,
+        "file_bytes": 56848,
+        "flags": 5,
+        "address": 4194304
+      }
+    ],
+    "interpreter": false,
+    "symtab": false
+  },
+  "Workers": {
+    "sha256": "02bc850daa299ee8928a3e300c170f37cf1f6d69bb65812598aa9ae8bf778b3d",
+    "bytes": 56848,
+    "mapped": 56848,
+    "segments": [
+      {
+        "offset": 0,
+        "file_bytes": 56848,
+        "flags": 5,
+        "address": 4194304
+      }
+    ],
+    "interpreter": false,
+    "symtab": false
+  },
+  "SQL": {
+    "sha256": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+    "bytes": 57008,
+    "mapped": 57008,
+    "segments": [
+      {
+        "offset": 0,
+        "file_bytes": 57008,
+        "flags": 5,
+        "address": 4194304
+      }
+    ],
+    "interpreter": false,
+    "symtab": false
+  }
+}

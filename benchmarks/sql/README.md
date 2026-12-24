@@ -18,6 +18,8 @@ in `.build/runtime-bin`. Opening the HTML requires no additional files.
 ```sh
 .venv/bin/python benchmarks/sql/report.py --check
 .venv/bin/python tests/sql/check_report.py
+.venv/bin/python benchmarks/sizes.py
+.venv/bin/python benchmarks/sql/check_counts.py
 bash tests/sql/layout.sh
 .venv/bin/python tests/sql/check_queries.py
 .venv/bin/python tests/check_repl.py
@@ -28,6 +30,10 @@ prior v47 reader too. Run `.tools/zero pack --file engine/table.hex --out .build
 then `.venv/bin/python tests/sql/check_capabilities.py`. The 38 probes
 compare v47 and the SQL reader with DuckDB on the bundled data. The
 saved answers and support table were checked in Docker and the Apple VM.
+
+The [packed size history](../results/sizes/README.md) and [count
+diagnostics](../results/verification/aggregate/README.md) have separate
+audits. The supplemental timing runs never enter the release score.
 
 The differential test generates its own nullable shards with PyArrow.
 On an ARM64 Linux machine it can run the reader directly. On macOS the

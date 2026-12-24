@@ -13,6 +13,7 @@ from statistics import geometric_mean, median, quantiles
 
 from vm.goal_report import SUITE, EXPANDED, load
 from vm.retrospective import results as replay_results
+from sizes import checked as size_history
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'benchmarks/results/goal'
@@ -789,7 +790,7 @@ def main():
         return
     budgets={18:{},14:{}}
     candidate_times={}
-    payload = dict(fixed=core, expanded=expanded, trials=controls, history=history,
+    payload = dict(fixed=core, expanded=expanded, trials=controls, history=history, sizes=size_history(),
                    sweeps=sweeps('sweep47','v47'),
                    pressure=sweeps('press47','v47'),
                    standalone=standalone(),

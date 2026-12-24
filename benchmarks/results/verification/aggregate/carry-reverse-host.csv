@@ -1,0 +1,5 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-24T01:04:10+00:00,carry-reverse,start,0.00,10,14.76,10.35,10.27
+2026-12-24T01:04:15+00:00,carry-reverse,active,5.01,10,14.78,10.43,10.30
+2026-12-24T01:04:20+00:00,carry-reverse,active,10.01,10,15.60,10.67,10.38
+2026-12-24T01:04:23+00:00,carry-reverse,finish,12.86,10,15.55,10.74,10.41

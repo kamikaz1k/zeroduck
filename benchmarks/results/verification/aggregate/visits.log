@@ -1,0 +1,9 @@
+4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca  /binset/sql-release
+2b6bd906e91d191fcdb768945dee32e8d1ae1cdcf81f7531274e7fd64a8920c1  /binset/sql-visits
+fec996ced6c29efe32526c0b1660e0c3e379e2edebab9c951d00d1fa00c00c2b  /binset/sql-visit
+ca1f067ef88bc9ceb5b1138618c5d976419cf145a84697a1978eff6ec71345b7  /binset/control-across
+2a44902a04f5b6379563b58397892f83fa5bbb188162b9e2e92fb8d544f7ef58  /binset/control-pair
+9f968c8353e83a9592e8fd95e269a576bd493841393209548650680fb193ddab  /scripts/sql/cases.tsv
+across exited 1
+pair exited 1
+verified 18 statements twice

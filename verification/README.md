@@ -13,6 +13,16 @@ The [SQL executable](#sql-frontend-and-workers) has separate checks.
 The Python files here describe tests, reference results and proof obligations.
 The readers execute the original hand-authored instructions.
 
+## Whole SQL reader
+
+[The whole-reader investigation](reader/README.md) separates the
+executable layout, ZeroLang's instruction decoder, proof policy and
+functional correctness. Version 0.17.0 still blocks an end-to-end proof.
+The [small reproducer](reader/exit.hex) passes the ELF check and the
+five instructions leading up to exit have a local proof. Extending that
+proof through the exit syscall fails. The [count timing controls](../benchmarks/results/verification/aggregate/README.md)
+show how much the unsupported vector operation matters in real queries.
+
 ## SQL frontend and workers
 
 The [SQL report](../benchmarks/results/sql/release-proofs.json) binds

@@ -1,6 +1,6 @@
 # Replacing DuckDB for filtered Parquet reads
 
-Updated 2026-12-23 UTC · Direct Parquet performance against DuckDB
+Updated 2026-12-24 UTC · Direct Parquet performance against DuckDB
 
 Keep the [single HTML dashboard](PROGRESS.html) current at each milestone.
 Record experimental findings separately from complete suite results.
@@ -15,6 +15,23 @@ timings in [benchmark results](benchmarks/results/) and link them here.
 Track suspected DuckDB bugs with standalone reproduction steps in
 [BUGS.md](BUGS.md). Recheck them on each DuckDB upgrade and move verified
 resolutions to [FIXED.md](FIXED.md) with the version and evidence.
+
+## Verification and footprint · 24 December
+
+1. [x] [Track packed size](benchmarks/results/sizes/README.md) against
+   the exact DuckDB executable, with separate whole-file and load-segment
+   measures. Update the [chart](PROGRESS.html#size) with each SQL release.
+2. [x] [Separate constants](verification/reader/README.md), check all
+   instructions and direct edges, isolate verifier failures in tiny
+   programs, and compare count alternatives against DuckDB. Preserve the
+   measured 57,008-byte release and its seven local SQL proofs.
+3. [ ] **Whole reader blocked in ZeroLang 0.17.0.** Recheck when the
+   decoder, Linux syscall policy and call model change. Keep explicit
+   failure under `--require-whole`. A passing ELF layout would still need
+   semantics for file operations and worker synchronization, loop
+   invariants, and a SQL-to-result contract under stated input assumptions.
+   See the [reproduction](verification/reader/README.md) and
+   [timing controls](benchmarks/results/verification/aggregate/README.md).
 
 ## Read-only SQL roadmap · 23 December
 
@@ -2402,3 +2419,6 @@ also differ in selectivity and file size, and ran sequentially.
 | 2026-12-23 | [SQL proofs](benchmarks/results/sql/release-proofs.json) and [generated shards](benchmarks/results/sql/release-fixtures.json) | Seven local proofs, 28 solver checks and 1,308 bounded executions of the same snippets. Both page rules were refuted without the required premise. Five seeds gave 1,180 matching SQL calls and 260 expected rejections. The ELF scan still stops at inline data at byte 976. |
 | 2026-12-23 | [SQL vs DuckDB](benchmarks/results/sql/README.md), [six engine orders](benchmarks/results/sql/release-cross.csv) and [the other 14](benchmarks/results/sql/other.csv) | With SQL text on both sides, 864 release pairs scored 2.063× summed and 2.697× geometric. Q21 accounted for 37.8% of the savings. Three engines gave SQL 2.305× and v47 2.281× against the same DuckDB calls, then 1.971× and 2.159× for the complete-list medians. All 14 additional answers matched but summed speedup was 1.812×. Keep the comparison fixed and expand expression support next. |
 | 2026-12-23 | [Read SQL capabilities](engine/sql/CAPABILITIES.md) and [example results](benchmarks/results/sql/capabilities.json) | The same 38 DuckDB-valid examples gave one match on the v47 SQL prompt and 14 on the current reader. Docker and the Apple guest agreed. The rest are explicit boundaries for future phases. Keep this list separate from the 18-query timing target. |
+| 2026-12-24 | [Packed sizes](benchmarks/results/sizes/history.csv) and [dashboard](PROGRESS.html#size) | Measured eight prototypes, v1–47, five SQL builds and five separate experiments. SQL added 8,268 bytes over v47 (+16.96%). The DuckDB 2.0.1 Linux ARM64 CLI is 1,325× as large as the 57,008-byte SQL reader on disk, or 1,000× by file bytes in load segments. The shell and feature sets differ. |
+| 2026-12-24 | [Whole-reader checks](verification/reader/README.md), [site report](benchmarks/results/verification/reader.json) and [receipts](benchmarks/results/verification/reader-receipts.jsonl) | Separated 19 literal pools and preserved all 18 SQL results. ZeroLang 0.17.0 still blocks the proof. Static inventory found 37 decoder and 210 proof policy refusals. Even the first SQL call has no model. Five alternate reductions proved locally, an unbounded count was refuted and 2,593 emulator executions passed. |
+| 2026-12-24 | [Count timing and traces](benchmarks/results/verification/aggregate/README.md) | Only six queries reached the substitutions. Q14 and Q15 accounted for 85% of a misleading full-suite gain with neither reaching a changed site. Retest of those six gave 112.339 ms on release, 112.128 ms on the trial and 297.435 ms on DuckDB. Removing the aggregate vector loop took 21–74% longer. Keep the loop and unchanged release. |

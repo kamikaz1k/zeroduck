@@ -15,6 +15,7 @@ from vm.retrospective import PANELS, results  # noqa: E402
 from sql.report import snapshot as sql_snapshot  # noqa: E402
 from sql.capabilities import checked, markdown, PAGE  # noqa: E402
 import progress as dashboard  # noqa: E402
+from sizes import checked as size_history  # noqa: E402
 
 page = (ROOT/'PROGRESS.html').read_text()
 measurements, script = re.findall(r'<script[^>]*>(.*?)</script>', page,re.S)
@@ -25,6 +26,24 @@ assert '@@DATA@@' not in page
 assert len(re.findall(r' id="([^"]+)"',page.partition('<script')[0])) == len(
     set(re.findall(r' id="([^"]+)"',page.partition('<script')[0])))
 assert "select('history');" in script
+sizes = data['sizes']
+assert sizes == size_history()
+assert 'showSizes(data.sizes)' in script and 'href="#size"' in page
+assert all(f'id="{name}"' in page for name in ('sizePlot','sizeBuild','sizeFile','sizeMapped',
+                                              'sizeRows','sizePoint','sizeFactor','sizeChange'))
+assert [r['name'] for r in sizes['rows'][8:55]] == [h['name'] for h in data['history']]
+assert sizes['duck']['sha256'] == 'd889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627'
+assert [r['name'] for r in sizes['rows'] if r['mapped'] != r['bytes']] == ['v3','v6']
+assert sum(r['delta'] for r in sizes['rows'][55:]) == 8268
+for row in sizes['rows']+sizes['extra']:
+    assert (ROOT/row['source']).is_file() and len(row['sha256']) == 64
+    assert 0 < row['mapped'] <= row['bytes']
+    if row['name'].startswith('v') and row['name']!='v6':
+        suite = 'taxi' if int(row['name'][1:]) < 46 else 'release'+row['name'][1:]
+        log = ROOT/'benchmarks/results/goal'/('history-'+suite)/('a-'+row['name']+'.log')
+        assert row['sha256'] in log.read_text(), row['name']
+assert sizes['rows'][-1]['sha256'] == data['sql']['image']
+assert [round(sizes['duck'][k] / sizes['rows'][-1][k]) for k in ('bytes','mapped')] == [1325,1000]
 assert "['elapsed','ZeroLang time" in script and 'Math.log2(a)' in script
 assert 'id="axis"' in page and 'value="date"' in page and 'atDate(dates[i])' in script
 assert 'id="resetTrend"' in page and 'zeroTrend' in script
