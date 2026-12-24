@@ -1,8 +1,12 @@
 const $=i=>document.getElementById(i),W=132,H=108,N=14252,fmt=n=>n.toLocaleString('en-US');
-const Q={ads8:['Which ad engines?',"SELECT AdvEngineID, count(*) FROM t WHERE AdvEngineID <> 0 GROUP BY 1 ORDER BY count(*) DESC, 1"],
-google:['How many URLs mention Google?',"SELECT count(*) FROM t WHERE URL LIKE '%google%'"],
-users:['How many different users?',"SELECT count(DISTINCT UserID) FROM t"],
-phrases:['What do people search for?',"SELECT SearchPhrase, count(*) n FROM t WHERE SearchPhrase <> '' GROUP BY 1 ORDER BY n DESC LIMIT 10"]};
+const Q={ads8:['Which ads brought visitors?',"SELECT AdvEngineID, count(*) FROM t WHERE AdvEngineID <> 0 GROUP BY 1 ORDER BY count(*) DESC, 1"],
+google:['How many pages mention Google?',"SELECT count(*) FROM t WHERE URL LIKE '%google%'"],
+users:['How many different visitors?',"SELECT count(DISTINCT UserID) FROM t"],
+phrases:['What did people search for?',"SELECT SearchPhrase, count(*) n FROM t WHERE SearchPhrase <> '' GROUP BY 1 ORDER BY n DESC LIMIT 10"]};
+const ASK={ads8:'Count the page views that came from each ad system, biggest first. ZeroDuck’s answer: system 27, with 107,433 of the 8 million page views.',
+google:'Count the page views whose web address contains “google”. ZeroDuck’s answer: 95, out of 1 million page views.',
+users:'Count each visitor once, however many pages they opened. ZeroDuck’s answer: 79,842 visitors behind 1 million page views.',
+phrases:'List the 10 most common searches that led to a page view. ZeroDuck’s answer: the top one appeared 4,943 times in 1 million page views.'};
 const JOB=['Reads the SQL','Reads the file’s table of contents','Splits work between copies','Unpacks the data','Counts','Combines, sorts and prints'];
 const BUSY=['reading the SQL','reading the table of contents','splitting the work','unpacking data','counting','combining, sorting and printing'];
 const MARKS=[['Find the end of the file',61,'ads8'],['Split the SQL into words',12460,'ads8'],['Unpack the data',9782,'ads8'],['Count a whole run at once',9094,'ads8'],['Apply the WHERE',9143,'ads8'],['Search for “google”',11898,'google'],['Sort the answer',2144,'ads8'],['Zstandard support, unused here',3680,'ads8']];
@@ -63,7 +67,7 @@ function panel(){const k=hover>=0?hover:sel;
  $('where').textContent=k<44?`Slot ${fmt(k)} of 14,252`:`Slot ${fmt(k)} of 14,252 · byte ${fmt(k*4)} of the file`;
  $('plain').textContent=plain(k);$('why').textContent=WHY[k]||'';$('why').hidden=!WHY[k];const h=D.words.slice(k*8,k*8+8).match(/../g).join(' ');$('asm').textContent=(D.dis[k]?D.dis[k]+'  ·  ':'')+h;
  const j=D.jump[k];$('jumpp').hidden=j===undefined;$('jump').textContent=j===undefined?'':`Go to ${fmt(j)}: ${plain(j)}`;
- $('job').textContent=D.cat[k]>=0?JOB[D.cat[k]]:'Not labelled. The ad engine question barely used it, or not at all.';
+ $('job').textContent=D.cat[k]>=0?JOB[D.cat[k]]:'Not labelled. The ads question barely used it, or not at all.';
  const n=D.note[k],own=/->|→/.test(D.own[k]||'')?'':D.own[k];$('nb').hidden=n<0&&!own;$('note').textContent=[n>=0?D.notes[n].replace(/^s?\d+[.:]?\s+(?=\S)/,''):'',own&&`This line: ${own}`].filter(Boolean).join(' · ');
  const l=D.line[k];$('src').href=`https://github.com/kamikaz1k/zeroduck/blob/c0fc898a02908521d7192c816a925151b4854753/engine/sql/${l<0?'frontend':'reader'}.hex#L${Math.abs(l)}`;
  $('runs').replaceChildren(...Object.keys(Q).map(x=>{const r=document.createElement('tr');if(x===q)r.setAttribute('aria-current','true');for(const s of[Q[x][0],D.runs[x][k]?fmt(D.runs[x][k]):'never']){const d=document.createElement('td');d.textContent=s;r.append(d)}return r}))}
@@ -79,7 +83,7 @@ function tick(n){if(!playing)return;acc+=Math.min(500,n-last);last=n;let m=false
 $('go').onclick=()=>{if(playing){stop();return}if(bin+1>=T().n.length||bin<0){bin=-1;act.fill(0)}playing=true;$('go').textContent='Pause';acc=51;last=performance.now();requestAnimationFrame(tick)};
 $('t').oninput=e=>{stop();show(+e.target.value)};$('proc').onchange=()=>{stop();$('t').max=T().n.length-1;show(-1)};$('diff').onchange=draw;
 function save(){history.replaceState(null,'',`#i=${sel}&q=${q}`)}
-function pick(x){stop();q=x;document.querySelectorAll('#qs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===x));$('sql').textContent=Q[x][1];$('proc').replaceChildren(...D.traces[x].map((t,i)=>new Option(t.name,i)));$('proc').value=1;$('t').max=T().n.length-1;$('cmp').hidden=x==='ads8';show(-1);panel()}
+function pick(x){stop();q=x;document.querySelectorAll('#qs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===x));$('ask').textContent=ASK[x];$('sql').textContent=Q[x][1];$('proc').replaceChildren(...D.traces[x].map((t,i)=>new Option(t.name,i)));$('proc').value=1;$('t').max=T().n.length-1;$('cmp').hidden=x==='ads8';show(-1);panel()}
 function choose(k,keep){sel=Math.max(0,Math.min(N-1,k));hover=-1;panel();draw();if(!keep)save()}
 const hit=e=>{const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);return x>=0&&y>=0&&x<W&&y<H?at[y*W+x]:-1};
 cv.onpointermove=e=>{if(e.pointerType!=='mouse'||!D)return;const k=hit(e);if(k!==hover){hover=k;panel();draw()}};

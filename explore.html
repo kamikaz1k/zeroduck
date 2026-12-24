@@ -17,7 +17,11 @@ button,select{font:inherit;color:var(--ink);background:#231b2f;border:1px solid 
 button:hover,select:hover{border-color:#6d5a80}
 button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#191322;font-weight:650}
 code{font:14px/1.5 "SF Mono",Menlo,Consolas,monospace}
-#sql{display:block;color:var(--amber);margin:0 0 18px;overflow-wrap:anywhere}
+.tight{margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;margin:0 0 8px}
+.cols dt{color:var(--amber);font-weight:650}.cols dd{margin:2px 0 0;color:var(--dim);font-size:16px;line-height:1.45}
+#ask{margin:0 0 8px;max-width:75ch}
+#sql{display:block;color:var(--amber);margin:0 0 22px;overflow-wrap:anywhere}
 .work{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:28px;align-items:start}
 canvas{display:block;width:100%;aspect-ratio:132/108;cursor:crosshair;touch-action:manipulation;border-radius:6px}
 .play{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;margin:14px 0 6px}
@@ -39,7 +43,7 @@ tr[aria-current] td{color:var(--pink)}
 #jumpp{margin-top:10px}
 #jump{text-align:left;color:var(--pink);background:none;border:0;padding:0;min-height:0;text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
-@media(max-width:900px){.work{grid-template-columns:1fr}}
+@media(max-width:900px){.work{grid-template-columns:1fr}.cols{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.play{grid-template-columns:auto 1fr}.play input{grid-column:1/-1}}
 </style>
 </head>
@@ -47,15 +51,26 @@ tr[aria-current] td{color:var(--pink)}
 <main>
 <nav aria-label="Site"><a href="./">Video</a><a href="explore.html" aria-current="page">Explorer</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <h1>Explore the binary</h1>
-<p class="lede">Each dot is one 4-byte slot, almost always an instruction. Dots that sit together in the file sit together here. Pick a question to see what it used, then click any dot.</p>
+<p class="lede">ZeroDuck answers SQL questions about data stored in Parquet files. Here you can ask it a question and see which parts of the program do the work.</p>
+<h2>The data: a month of website visits</h2>
+<p class="lede tight">To give it something real to work on, we used <a href="https://github.com/ClickHouse/ClickBench">ClickBench</a>, a public, anonymized log of visits to real websites. Each row is one page view. This sample has 8 million of them, from July 2013. Every row has 105 columns, and the questions below use four:</p>
+<dl class="cols">
+<div><dt>URL</dt><dd>The page someone opened</dd></div>
+<div><dt>UserID</dt><dd>An anonymous number for the visitor</dd></div>
+<div><dt>SearchPhrase</dt><dd>What they searched for, if they came from a search</dd></div>
+<div><dt>AdvEngineID</dt><dd>A number for the ad system that sent them, or 0 if none did</dd></div>
+</dl>
+<h2>Ask a question</h2>
 <div class="qs" id="qs" role="group" aria-label="Question"></div>
+<p id="ask"></p>
 <code id="sql"></code>
+<p class="lede tight">This map is the whole program. Each dot is one tiny step it can take, called an instruction, and brighter dots ran more often. Click any dot to see what it does.</p>
 <div class="work">
 <div>
 <canvas id="c" tabindex="0" role="img" aria-label="Map of the program. Click a dot to inspect it. Left and right arrow keys step through the file."></canvas>
 <div class="play"><button id="go" disabled>Play</button><select id="proc" aria-label="Which copy of the program"></select><input id="t" type="range" min="0" max="359" value="0" aria-label="Position in the recording" disabled></div>
 <p id="when" aria-live="off">Loading…</p>
-<label class="check" id="cmp"><input type="checkbox" id="diff"> Show in amber what the ad engine question never used</label>
+<label class="check" id="cmp"><input type="checkbox" id="diff"> Show in amber what the ads question never used</label>
 </div>
 <aside aria-live="polite">
 <p class="small" id="where"></p>
@@ -75,8 +90,9 @@ tr[aria-current] td{color:var(--pink)}
 <h2>How to read this</h2>
 <div class="notes">
 <p>Names like x5 are registers: 31 small slots where the processor keeps the numbers it’s working on.</p>
-<p>The runs were recorded in an emulator, so they show the order of the work, not its speed. Playback covers 360 steps per copy and shows which instructions ran in each step. The ad engine question read 8 files. The other three read one.</p>
-<p>The highlighted areas were assigned by hand from the source notes, and only cover code that the ad engine question used. The plain-English lines are generated from each instruction. A few slots hold text or constants, so their descriptions won’t mean anything.</p>
+<p>Each dot is one 4-byte slot in the file. Dots that sit together in the file sit together on the map.</p>
+<p>The runs were recorded in an emulator, so they show the order of the work, not its speed. Playback covers 360 steps per copy and shows which instructions ran in each step. The ads question read all 8 files, or 8 million page views. The other three read one file of 1 million.</p>
+<p>The highlighted areas were assigned by hand from the source notes, and only cover code that the ads question used. The plain-English lines are generated from each instruction. A few slots hold text or constants, so their descriptions won’t mean anything.</p>
 <p>This is the 57,008-byte build. The current default adds joins and is 82,576 bytes.</p>
 </div>
 <h2>References</h2>
@@ -88,6 +104,6 @@ tr[aria-current] td{color:var(--pink)}
 <li><a href="https://github.com/jakubcerveny/gilbert">Generalized Hilbert curve</a>, used to lay out the map</li>
 </ul>
 </main>
-<script src="explore.js"></script>
+<script src="explore.js?2"></script>
 </body>
 </html>
