@@ -20,7 +20,7 @@
 <nav aria-label="Site"><a href="./" aria-current="page">Video</a><a href="explore.html">Explorer</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <h1>How ZeroDuck works</h1>
 <p class="lede">Follow one SQL question through a 57,008-byte program. The data is a public log of 8 million website page views, and the question is which ad systems show up most often.</p>
-<video id="v" controls playsinline preload="metadata" poster="poster.jpg?2" src="how-zeroduck-works.mp4?2">Your browser can’t play this video. <a href="how-zeroduck-works.mp4?2">Download it</a>.</video>
+<video id="v" controls playsinline preload="metadata" poster="poster.jpg?2" src="how-zeroduck-works.mp4?3">Your browser can’t play this video. <a href="how-zeroduck-works.mp4?3">Download it</a>.</video>
 <h2 id="chapters">Chapters</h2>
 <ol aria-labelledby="chapters">
 <li><a href="#t=0"><time>0:00</time><b>The whole engine</b><span>57,008 bytes, drawn as a map</span></a></li>
@@ -39,7 +39,7 @@
 <h2>Try it yourself</h2>
 <p class="notes"><a href="explore.html">Explore the binary</a>: pick a question, replay the run and click any instruction to see what it does.</p>
 <h2>About the recording</h2>
-<p class="notes">The lights come from real runs over <a href="https://github.com/ClickHouse/ClickBench">ClickBench</a> data, recorded in an emulator and slowed down. They show the order of the work, not its speed. The main query reads 8 files. The four maps at 2:19 all use the first file, so they compare like with like. The speed test after them is a separate benchmark on 100 million rows. The video shows the 57,008-byte build. The current default adds joins and is 82,576 bytes.</p>
+<p class="notes">The lights come from real runs over <a href="https://github.com/ClickHouse/ClickBench">ClickBench</a> data, recorded in an emulator and slowed down. They show the order of the work, not its speed. The main query reads 8 files. The four maps at 2:19 all use the first file, so they compare like with like. The speed test after them is a separate benchmark on 100 million rows. The video shows the 57,008-byte build. The current default adds joins and is 74,204 bytes.</p>
 <h2>References</h2>
 <ul class="refs">
 <li><a href="https://github.com/ClickHouse/ClickBench">ClickBench</a>, ClickHouse’s benchmark of real web analytics data, with <a href="https://benchmark.clickhouse.com/">published results</a> for many databases</li>
