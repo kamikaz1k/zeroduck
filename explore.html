@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore the binary · ZeroDuck</title>
+<meta name="description" content="Pick a SQL question, play the recording and inspect any of ZeroDuck’s 14,252 instructions.">
+<meta name="theme-color" content="#191322">
+<meta property="og:title" content="Explore the ZeroDuck binary">
+<meta property="og:description" content="Pick a SQL question, play the recording and inspect any of its 14,252 instructions.">
+<meta property="og:image" content="https://kamikaz1k.github.io/zeroduck/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+<style>
+main{max-width:1320px}
+.qs,.marks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button,select{font:inherit;color:var(--ink);background:#231b2f;border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover,select:hover{border-color:#6d5a80}
+button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#191322;font-weight:650}
+code{font:14px/1.5 "SF Mono",Menlo,Consolas,monospace}
+#sql{display:block;color:var(--amber);margin:0 0 18px;overflow-wrap:anywhere}
+.work{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:28px;align-items:start}
+canvas{display:block;width:100%;aspect-ratio:132/108;cursor:crosshair;touch-action:manipulation;border-radius:6px}
+.play{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;margin:14px 0 6px}
+#go{min-width:84px}
+input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
+#when,.small{color:var(--dim);font-size:15px;margin:0}
+#when{min-height:1.55em}
+.check{display:flex;gap:10px;align-items:center;margin:10px 0 0;color:var(--dim);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--amber)}
+aside{background:#211a2c;border-radius:12px;padding:22px}
+aside h2{margin:2px 0 14px;font-size:25px;line-height:1.25;overflow-wrap:anywhere}
+aside h3{font-size:15px;font-weight:600;color:var(--dim);margin:18px 0 4px}
+aside p{margin:0}
+#asm{color:var(--pink);font-size:16px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:5px 0;border-top:1px solid var(--line)}td:last-child{text-align:right}
+tr[aria-current] td{color:var(--pink)}
+.step{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+#jumpp{margin-top:10px}
+#jump{text-align:left;color:var(--pink);background:none;border:0;padding:0;min-height:0;text-decoration:underline;text-underline-offset:4px}
+[hidden]{display:none!important}
+@media(max-width:900px){.work{grid-template-columns:1fr}}
+@media(max-width:560px){.play{grid-template-columns:auto 1fr}.play input{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="./">Watch the video</a><a href="explore.html" aria-current="page">Explore the binary</a><a href="https://github.com/kamikaz1k/zeroduck">Code on GitHub</a></nav>
+<h1>Explore the binary</h1>
+<p class="lede">Each dot is one 4-byte slot, almost always an instruction. Dots that sit together in the file sit together here. Pick a question to see what it used, then click any dot.</p>
+<div class="qs" id="qs" role="group" aria-label="Question"></div>
+<code id="sql"></code>
+<div class="work">
+<div>
+<canvas id="c" tabindex="0" role="img" aria-label="Map of the program. Click a dot to inspect it. Left and right arrow keys step through the file."></canvas>
+<div class="play"><button id="go" disabled>Play</button><select id="proc" aria-label="Which copy of the program"></select><input id="t" type="range" min="0" max="359" value="0" aria-label="Position in the recording" disabled></div>
+<p id="when" aria-live="off">Loading…</p>
+<label class="check" id="cmp"><input type="checkbox" id="diff"> Show in amber what the ad engine question never used</label>
+</div>
+<aside aria-live="polite">
+<p class="small" id="where"></p>
+<h2 id="plain">Loading…</h2>
+<p><code id="asm"></code></p>
+<p id="why" style="margin-top:14px" hidden></p>
+<p id="jumpp" hidden><button id="jump"></button></p>
+<h3>What this area does</h3><p id="job"></p>
+<div id="nb"><h3>Nearest note in the source</h3><p id="note"></p></div>
+<p class="small" style="margin-top:8px"><a id="src">See the line on GitHub</a></p>
+<h3>Times it ran</h3><table><tbody id="runs"></tbody></table>
+<div class="step"><button id="prev">Previous</button><button id="next">Next</button></div>
+</aside>
+</div>
+<h2>Places to start</h2>
+<div class="marks" id="marks"></div>
+<h2>How to read this</h2>
+<div class="notes">
+<p>Names like x5 are registers: 31 small slots where the processor keeps the numbers it’s working on.</p>
+<p>The runs were recorded in an emulator, so they show the order of the work, not its speed. Playback covers 360 steps per copy and shows which instructions ran in each step. The ad engine question read 8 files. The other three read one.</p>
+<p>The highlighted areas were assigned by hand from the source notes, and only cover code that the ad engine question used. The plain-English lines are generated from each instruction. A few slots hold text or constants, so their descriptions won’t mean anything.</p>
+<p>This is the 57,008-byte build. The current default adds joins and is 82,576 bytes.</p>
+</div>
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://github.com/ClickHouse/ClickBench">ClickBench</a>, ClickHouse’s benchmark, and <a href="https://datasets.clickhouse.com/hits_compatible/athena_partitioned/hits_0.parquet">the first data file used here</a> (122 MB download)</li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/tree/c0fc898a02908521d7192c816a925151b4854753/engine/sql">The annotated source of this build</a></li>
+<li><a href="https://developer.arm.com/documentation/ddi0602/latest/">Arm’s reference for every instruction</a></li>
+<li><a href="https://www.qemu.org/docs/master/devel/tcg-plugins.html">QEMU plugins</a>, used to record the runs</li>
+<li><a href="https://github.com/jakubcerveny/gilbert">Generalized Hilbert curve</a>, used to lay out the map</li>
+</ul>
+</main>
+<script src="explore.js"></script>
+</body>
+</html>
