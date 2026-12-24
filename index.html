@@ -19,12 +19,12 @@
 <main>
 <nav aria-label="Site"><a href="./" aria-current="page">Video</a><a href="explore.html">Explorer</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <h1>How ZeroDuck works</h1>
-<p class="lede">Follow one SQL question through a 57,008-byte program. The data is a public log of 8 million website page views, and the question is which ad systems sent the most visitors.</p>
-<video id="v" controls playsinline preload="metadata" poster="poster.jpg" src="how-zeroduck-works.mp4">Your browser can’t play this video. <a href="how-zeroduck-works.mp4">Download it</a>.</video>
+<p class="lede">Follow one SQL question through a 57,008-byte program. The data is a public log of 8 million website page views, and the question is which ad systems show up most often.</p>
+<video id="v" controls playsinline preload="metadata" poster="poster.jpg?2" src="how-zeroduck-works.mp4?2">Your browser can’t play this video. <a href="how-zeroduck-works.mp4?2">Download it</a>.</video>
 <h2 id="chapters">Chapters</h2>
 <ol aria-labelledby="chapters">
 <li><a href="#t=0"><time>0:00</time><b>The whole engine</b><span>57,008 bytes, drawn as a map</span></a></li>
-<li><a href="#t=8"><time>0:08</time><b>The question</b><span>Which ad engines sent the most traffic?</span></a></li>
+<li><a href="#t=8"><time>0:08</time><b>The question</b><span>Which ad systems show up most often?</span></a></li>
 <li><a href="#t=16"><time>0:16</time><b>Look up</b><span>Jump to the end of the file and read its table of contents</span></a></li>
 <li><a href="#t=33"><time>0:33</time><b>Read the SQL</b><span>Turn the query into a short to-do list</span></a></li>
 <li><a href="#t=45"><time>0:45</time><b>Split</b><span>Eight copies share the files</span></a></li>
@@ -33,13 +33,13 @@
 <li><a href="#t=76"><time>1:16</time><b>Count</b><span>Add up runs of repeated values, not single rows</span></a></li>
 <li><a href="#t=107"><time>1:47</time><b>Apply the WHERE</b><span>Check 5 values, not 450,560 rows</span></a></li>
 <li><a href="#t=115"><time>1:55</time><b>Combine</b><span>Merge the tallies, sort and print</span></a></li>
-<li><a href="#t=127"><time>2:07</time><b>What lit up</b><span>178 instructions did 90% of the work</span></a></li>
-<li><a href="#t=139"><time>2:19</time><b>Other questions</b><span>Different queries light up different parts</span></a></li>
+<li><a href="#t=127"><time>2:07</time><b>What lit up</b><span>178 dots ran 90% of the instructions</span></a></li>
+<li><a href="#t=139"><time>2:19</time><b>Other questions</b><span>Different questions light up different parts, then a speed test</span></a></li>
 </ol>
 <h2>Try it yourself</h2>
 <p class="notes"><a href="explore.html">Explore the binary</a>: pick a question, replay the run and click any instruction to see what it does.</p>
 <h2>About the recording</h2>
-<p class="notes">The lights come from real runs over <a href="https://github.com/ClickHouse/ClickBench">ClickBench</a> data, recorded in an emulator and slowed down. They show the order of the work, not its speed. The main query reads 8 files; the three questions at 2:19 each read one. The video shows the 57,008-byte build. The current default adds joins and is 82,576 bytes.</p>
+<p class="notes">The lights come from real runs over <a href="https://github.com/ClickHouse/ClickBench">ClickBench</a> data, recorded in an emulator and slowed down. They show the order of the work, not its speed. The main query reads 8 files. The four maps at 2:19 all use the first file, so they compare like with like. The speed test after them is a separate benchmark on 100 million rows. The video shows the 57,008-byte build. The current default adds joins and is 82,576 bytes.</p>
 <h2>References</h2>
 <ul class="refs">
 <li><a href="https://github.com/ClickHouse/ClickBench">ClickBench</a>, ClickHouse’s benchmark of real web analytics data, with <a href="https://benchmark.clickhouse.com/">published results</a> for many databases</li>

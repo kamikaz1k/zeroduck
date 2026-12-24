@@ -58,7 +58,7 @@ tr[aria-current] td{color:var(--pink)}
 <div><dt>URL</dt><dd>The page someone opened</dd></div>
 <div><dt>UserID</dt><dd>An anonymous number for the visitor</dd></div>
 <div><dt>SearchPhrase</dt><dd>What they searched for, if they came from a search</dd></div>
-<div><dt>AdvEngineID</dt><dd>A number for the ad system that sent them, or 0 if none did</dd></div>
+<div><dt>AdvEngineID</dt><dd>A number for the ad system. Most rows are 0, which our question skips</dd></div>
 </dl>
 <h2>Ask a question</h2>
 <div class="qs" id="qs" role="group" aria-label="Question"></div>
@@ -92,7 +92,7 @@ tr[aria-current] td{color:var(--pink)}
 <p>Names like x5 are registers: 31 small slots where the processor keeps the numbers it’s working on.</p>
 <p>Each dot is one 4-byte slot in the file. Dots that sit together in the file sit together on the map.</p>
 <p>The runs were recorded in an emulator, so they show the order of the work, not its speed. Playback covers 360 steps per copy and shows which instructions ran in each step. The ads question read all 8 files, or 8 million page views. The other three read one file of 1 million.</p>
-<p>The highlighted areas were assigned by hand from the source notes, and only cover code that the ads question used. The plain-English lines are generated from each instruction. A few slots hold text or constants, so their descriptions won’t mean anything.</p>
+<p>The highlighted areas were assigned by hand from the source notes, and only cover code that the ads question used. The plain-English lines are generated from each instruction. About 460 slots hold a header, text or constants, so their descriptions won’t mean anything.</p>
 <p>This is the 57,008-byte build. The current default adds joins and is 82,576 bytes.</p>
 </div>
 <h2>References</h2>
@@ -104,6 +104,6 @@ tr[aria-current] td{color:var(--pink)}
 <li><a href="https://github.com/jakubcerveny/gilbert">Generalized Hilbert curve</a>, used to lay out the map</li>
 </ul>
 </main>
-<script src="explore.js?2"></script>
+<script src="explore.js?3"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 const $=i=>document.getElementById(i),W=132,H=108,N=14252,fmt=n=>n.toLocaleString('en-US');
-const Q={ads8:['Which ads brought visitors?',"SELECT AdvEngineID, count(*) FROM t WHERE AdvEngineID <> 0 GROUP BY 1 ORDER BY count(*) DESC, 1"],
+const Q={ads8:['Which ad systems show up most?',"SELECT AdvEngineID, count(*) FROM t WHERE AdvEngineID <> 0 GROUP BY 1 ORDER BY count(*) DESC, 1"],
 google:['How many pages mention Google?',"SELECT count(*) FROM t WHERE URL LIKE '%google%'"],
 users:['How many different visitors?',"SELECT count(DISTINCT UserID) FROM t"],
 phrases:['What did people search for?',"SELECT SearchPhrase, count(*) n FROM t WHERE SearchPhrase <> '' GROUP BY 1 ORDER BY n DESC LIMIT 10"]};
-const ASK={ads8:'Count the page views that came from each ad system, biggest first. ZeroDuck’s answer: system 27, with 107,433 of the 8 million page views.',
+const ASK={ads8:'Count the page views tagged with each ad system, biggest first. ZeroDuck’s answer: system 27, with 107,433 of the 8 million page views.',
 google:'Count the page views whose web address contains “google”. ZeroDuck’s answer: 95, out of 1 million page views.',
 users:'Count each visitor once, however many pages they opened. ZeroDuck’s answer: 79,842 visitors behind 1 million page views.',
 phrases:'List the 10 most common searches that led to a page view. ZeroDuck’s answer: the top one appeared 4,943 times in 1 million page views.'};
