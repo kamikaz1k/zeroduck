@@ -13,7 +13,14 @@ cp engine/repl.sh "$client/engine/"
 cp engine/sql/{reader,frontend}.hex "$client/engine/sql/"
 cp -R engine/sql/join "$client/engine/sql/"
 cp engine/join-by.hex "$client/engine/"
-cp .build/zeroduck-joins "$client/reader"
+case ${ZERODUCK_SQL_READER:-default} in
+  default|shared) image=zeroduck-shared ;;
+  buffered) image=zeroduck-joins ;;
+  decoder) image=zeroduck-decoder ;;
+  baseline) image=join-bounded ;;
+  *) exit 2 ;;
+esac
+cp ".build/$image" "$client/reader"
 case ${1:-} in
   "") ;;
   --joins)
@@ -22,4 +29,5 @@ case ${1:-} in
     .venv/bin/python benchmarks/sql/joins/holdout.py --manifest > "$client/holdout.tsv" ;;
   *) exit 2 ;;
 esac
-benchmarks/vm/guests.sh apple bash /scripts/sql/cli_guest.sh "/inputs/${client##*/}" "${1:-}"
+benchmarks/vm/guests.sh apple bash /scripts/sql/cli_guest.sh "/inputs/${client##*/}" "${1:-}" \
+  "${ZERODUCK_SQL_READER:-default}" "$image"

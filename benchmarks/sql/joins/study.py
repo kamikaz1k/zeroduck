@@ -52,7 +52,7 @@ def sha(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def join_data(folder, direction, rounds, *, suite="cases", image=JOINS, compare=False):
+def join_data(folder, direction, rounds, *, suite="cases", image=JOINS, compare=False, decoder=None):
     stem = folder/f"joins-{direction}"
     log = stem.with_suffix(".log").read_text().splitlines()
     assert log[0] == f"SQL joins {direction} {rounds}"
@@ -67,6 +67,10 @@ def join_data(folder, direction, rounds, *, suite="cases", image=JOINS, compare=
     assert log[4].split()[0] == sha(folder/"fixtures.sha256") and log[4].endswith("/fixtures.sha256")
     if compare:
         assert log[5].split()[0] == compare and log[5].endswith("/base")
+        del log[5]
+    if decoder:
+        assert compare and suite == "cases"
+        assert log[5].split()[0] == decoder and log[5].endswith("/decoder")
         del log[5]
     assert log[5] == "v2.0.1 (Cyanoptera) 8d78114e90" and log[6] == "CLOCK_MONOTONIC "+base.TIMER
     statements = {}
@@ -109,7 +113,11 @@ def join_data(folder, direction, rounds, *, suite="cases", image=JOINS, compare=
         expected.extend((f"text {case} {base.digest(statements[case])}  -", f"answer {case} {answers[case]}"))
     assert log[7:] == expected + [f"verified {len(names)} statements"]
     rows = base.contents(stem.with_suffix(".csv"))
-    if compare:
+    if decoder:
+        orders, engines, warm = base.DIAGNOSTIC, ("sql","duck","base","decoder"), "1023"
+        base.audit_crossover(orders)
+        assert rounds % len(orders) == 0
+    elif compare:
         assert rounds % 6 == 0
         orders, engines, warm = ("012", "120", "201", "021", "210", "102"), ("sql","duck","base"), "102"
     else:
@@ -217,7 +225,7 @@ def control_results(folder, jobs, image):
             data = base.pass_totals(pairs, labels=answers)
         else:
             data = base.summarize(pairs)[0]
-        if design in ("join-control","join-baseline"):
+        if design in ("join-control","join-baseline","compact-control"):
             data["old_over_new"] = base.summarize(pairs, reference="base")[0]
             data["old_over_new_orders"] = {order:base.summarize(
                 [p for p in pairs if p.order == order], reference="base")[0]["summed"]
@@ -280,7 +288,7 @@ def check_join_cli():
 
 def local_proofs(*, previous=False, promoted=None):
     assert not (previous and promoted)
-    flags = [] if promoted else ["--attribute"] if previous else ["--bounded"]
+    flags = ["--buffered"] if promoted else ["--attribute"] if previous else ["--bounded"]
     text = subprocess.check_output(["bash", ROOT/"engine/sql/join/source.sh", *flags], text=True)
     raw = bytes.fromhex(" ".join(line.partition(";")[0] for line in text.splitlines()))
     path = (promoted or OUT)/("grouped-proofs.json" if previous else "proofs.json")

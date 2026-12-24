@@ -52,9 +52,11 @@ if (( sql_mode )); then
   sql_src="$root/engine/sql"
   source_hex="$sql_src/reader.hex"
   case ${ZERODUCK_SQL_READER:-default} in
-    default)  bin="$root/.build/zeroduck-joins"; sql_build="" ;;
+    default|shared) bin="$root/.build/zeroduck-shared"; sql_build=--shared ;;
+    buffered) bin="$root/.build/zeroduck-joins"; sql_build=--buffered ;;
+    decoder) bin="$root/.build/zeroduck-decoder"; sql_build=--decoder ;;
     baseline) bin="$root/.build/join-bounded"; sql_build=--bounded ;;
-    *) echo 'ZERODUCK_SQL_READER must be default or baseline' >&2; exit 2 ;;
+    *) echo 'ZERODUCK_SQL_READER must be default, shared, decoder, buffered or baseline' >&2; exit 2 ;;
   esac
 fi
 pack=0
@@ -63,6 +65,11 @@ if (( sql_mode )); then
   for part in "$sql_src"/join/*.hex "$sql_src"/join/source.sh "$sql_src"/frontend.hex "$root/engine/join-by.hex"; do
     if [[ $part -nt $bin ]]; then pack=1; fi
   done
+  if [[ $sql_build == --shared || $sql_build == --decoder ]]; then
+    for part in "$sql_src"/join/compact/*.hex "$sql_src"/join/compact/copy.awk; do
+      if [[ $part -nt $bin ]]; then pack=1; fi
+    done
+  fi
 fi
 if (( pack )); then
   [[ -x $root/.tools/zero ]] || {

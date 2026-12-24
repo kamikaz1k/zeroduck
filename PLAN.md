@@ -20,7 +20,72 @@ Track suspected DuckDB bugs with standalone reproduction steps in
 [BUGS.md](BUGS.md). Recheck them on each DuckDB upgrade and move verified
 resolutions to [FIXED.md](FIXED.md) with the version and evidence.
 
+## Compact SQL reader · 24 December
+
+[Build comparison, raw timings and checks](benchmarks/results/sql-compact/README.md)
+· [Dashboard](PROGRESS.html#compact)
+
+1. [x] Keep the 82,576-byte buffered image runnable. Compare two
+   byte-identical copies alongside DuckDB 2.0.1 on the 18 joins before
+   interpreting small timing differences. Split wins 9–9, with a 2.6%
+   gap in the sums of per-query medians.
+2. [x] Share equivalent decoder and metadata paths. Retain distinct
+   dispatch, frame and output behavior. Check the packed images against
+   each other, including branch destinations, embedded data, failure
+   handling and workspace bounds. Estimate 4–5 KB saved in shared
+   code alone, with roughly neutral execution time.
+3. [x] Compare the 74,204-byte shared layout with the simpler
+   78,404-byte version that removes only the five duplicate Zstandard
+   regions. Preserve the original reader and front end. Retire the
+   68–73 KB estimate as a target. Further repacking solely to hit a size
+   cutoff would move thousands of sites with no extra routine sharing.
+4. [x] Gate default selection on the structural checks, local proofs,
+   differential tests, error cases, launchers and repeated timings on
+   the primary 18, separate 14 and 18 joins. Keep the two older readers
+   available and record regressions as well as wins.
+
+Both builds passed the 3,892-pair structural comparison, 27 local proof
+claims, three refutations and 2,063 emulated proof examples apiece.
+The two solvers agreed on all 67 conditions. The full-image blocker is
+unchanged at byte 976. The first shared trial routed a required-page
+check through common error cleanup. Restored the join-only exit and
+made the earlier branch a negative control. Rejected an interrupted
+timing run after an edit to the mounted shell script. Each join run
+now stages a private copy before timing starts.
+
+The smaller build saves 10.14% of the executable and 32.7% of the join
+increment. This required changes to four planner transfers and 891
+retained kernel words. All 2,383 generated SQL answers, six large-count
+checks and 521 rejections passed on each image. The default also passed
+132 launcher checks and the cold-cache demo. Across 15 emulated paths
+through one worker, dispatches fell by 0.50%. The same 1,002,870
+instructions ran in order after excluding direct jumps and no-ops.
+
+The 18 joins measured 2.47× DuckDB directly, or 2.39× without the eight
+short probes. Sharing changed summed time by +1.3%, −1.9% and +0.2%
+against Buffered. The 3.8 ms loss on grouped lineitem became a 7.8 ms
+win on swapping launch names. Three queries lost time in all three
+trials. The median matched loss on each was under 0.4 ms. Keep those
+cases visible. There is no clear overall speed change.
+
+The first two single-table directions reached 1.86× and 2.05×, yet
+pooling the samples before taking medians gave 2.41×. The host was
+swapping heavily. We repeated the entire comparison and retained
+all samples. The 18 primary and 14 additional statements measured
+2.02× and 1.52× DuckDB by pooled sums, 1.83× and 1.48× by adding
+run-level medians, and 1.93× and 1.81× across 24 full passes each.
+Removing the URL substring scan reduces the primary result to 1.51×.
+
+**Decision.** Use Shared for the CLI and REPL. Keep Buffered, the
+Zstandard-only comparison and the bounded baseline available. Stop
+size work at the boundary of the shared helpers. A smaller file alone
+does not justify moving the independent reader or changing its hot
+paths. Before making a general 2× claim, repeat on a quiet host.
+
 ## SQL default change · 24 December
+
+This earlier step selected the buffered layout. It remains available
+with `ZERODUCK_SQL_READER=buffered`.
 
 1. [x] Rebuild the 82,576-byte buffered reader and match the measured
    binary byte for byte. Check the prior bounded reader independently.

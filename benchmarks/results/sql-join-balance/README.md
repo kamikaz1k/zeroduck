@@ -2,8 +2,9 @@
 
 [Interactive comparison](../../../PROGRESS.html#joinBalance) · [Measurement method](method.md) · [SQL](../../sql/joins/cases.tsv) · [Reproduce](../../sql/joins/balance/README.md) · [Full summary](summary.json)
 
-The [new default](../sql-promotion/README.md) is called **candidate**
-in this archived comparison. **Current** refers to the previous bounded reader.
+The [buffered reader](../sql-promotion/README.md) is called **candidate**
+in this archived comparison. **Current** refers to the bounded reader.
+The [shared reader](../sql-compact/README.md) came later.
 
 **DuckDB distributes CPU work more evenly than the previous ZeroDuck CLI. The buffered reader closes the utilization gap and distributes work even more evenly than DuckDB in this study.** Once both engines keep about 7.6 of eight CPUs busy, total CPU time explains practically the entire difference in elapsed time.
 

@@ -3,8 +3,9 @@
 [Explore all 22 queries](../../../PROGRESS.html#dispatch) · [Counts by run](counts.csv) · [Native join timings](../sql-joins/README.md) · [Reproduce](../../footprint/README.md)
 
 These traces use the [bounded baseline](../sql-joins/README.md).
-The [buffered default](../sql-promotion/README.md) has the same file size
-and a different instruction stream. Its timings are reported separately.
+The [buffered build](../sql-promotion/README.md) has the same file size
+and a different instruction stream. The [shared reader](../sql-compact/README.md)
+is smaller. The traces below belong only to the bounded build.
 
 A Parquet query selects a small part of a database engine and then runs
 that part repeatedly. In two passes over 18 joins and four single-table

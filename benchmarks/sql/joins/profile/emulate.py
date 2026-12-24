@@ -7,7 +7,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path[:0] = [str(ROOT/"tests/sql"), str(ROOT/"tests")]
-from check_join_plans import DIM, GROUPED, STOP
+from check_join_plans import DIM, GROUPED
+from kernel_offsets import Kernel
 from machine import BASE, PlanMachine, REGISTER, STACK, words
 from snappy_commands import copy, literal, uint
 
@@ -63,6 +64,8 @@ def blocks():
 
 def decoder(image):
     p = PlanMachine("", executable=image)
+    kernel = Kernel(image)
+    entry = BASE+176+1244*4 if kernel.name == "shared" else BASE+kernel.offset(1244)
     src, dst, cap = 0x3000000, 0x4000000, 0x10000
     p.map(src-cap, cap, const=True)
     p.map(dst-cap, cap)
@@ -73,14 +76,14 @@ def decoder(image):
         # Input and destination end on unmapped page boundaries. Failure
         # cases must use the reader's error return, never an emulator fault.
         for dictionary in (False, True):
-            ret = K+4*(1438 if dictionary else 1367)
+            ret = BASE+kernel.offset(1437 if dictionary else 1366)+4
             p.m.mem_write(STACK+0x40, words(int(dictionary)))
             p.m.mem_write(STACK+0xc0, words(2+2*(i%2), 2))
             p.m.mem_write(dst-size-16, b"\xa5"*(size+16))
             registers(p,x0=src-len(payload),x6=src,x9=size,x12=dst-size,x30=ret,x19=i%2)
             saved = {j:p.x(j) for j in (7,8,9,11,12,*range(18,30))}
             p.status = None
-            p.run(start=K+4*1244, until=ret)
+            p.run(start=entry, until=ret)
             assert p.m.mem_read(dst-size-16,16) == b"\xa5"*16
             if expected is None:
                 assert p.status == 2, i
@@ -113,6 +116,7 @@ class Projection(PlanMachine):
 
 def projection(image, grouped, n, limit, columns, short=False):
     p = Projection(image, short)
+    resume = BASE+Kernel(image).offset(2188)
     ctx, src = 0x4000000, 0x5000000
     p.map(ctx, 2<<20)
     p.map(src, 4096)
@@ -129,14 +133,14 @@ def projection(image, grouped, n, limit, columns, short=False):
         raw = (",".join(fields[int(not grouped):])+"\n").encode()
         p.m.mem_write(src, raw)
         registers(p,x1=src,x2=len(raw),x20=n-i)
-        p.run(start=J+4*896,until=K+4*2188)
+        p.run(start=J+4*896,until=resume)
         if short:
             assert p.status == 2 and p.writes == 1
             return p.writes
         if limit is not None and i==limit:
             assert p.status == 0
             break
-        assert p.status is None and p.pc==K+4*2188
+        assert p.status is None and p.pc==resume
         want.extend((",".join(fields[c] for c in columns)+"\n").encode())
         assert p.u64(ctx+2040) < 32768
     assert p.output == want and p.u64(ctx+2040)==0, (n,limit,len(p.output),len(want))
@@ -189,11 +193,11 @@ def selection(image):
     print("Adaptive filter matched",runs,"pages with",masked,"masked and",runs-masked,"ordinary scans.")
 
 
-def main(folder):
-    old, new = folder/"files", folder/"buffered-policy"
+def check_buffered(old, new):
+    stop = BASE+Kernel(new).offset(4776)
     for n in (1, 2, 7, 8, 9, 15, 16, 17, 32, 100, 65535):
-        p = PlanMachine(GROUPED, files=["file"]*n, dimension=DIM, executable=new).run(until=STOP)
-        assert p.pc == STOP and p.u64(p.sp)==n+10
+        p = PlanMachine(GROUPED, files=["file"]*n, dimension=DIM, executable=new).run(until=stop)
+        assert p.pc == stop and p.u64(p.sp)==n+10
         ctx = p.u64(p.sp+80)
         assert p.text(ctx) == ("^#" if n <= 16 else "+#")
         assert p.u64(ctx+2040) == 0
@@ -215,10 +219,17 @@ def main(folder):
             assert 1 < before < 10
             print("Writes for 1543 complete rows fell from",1543,"to",before)
     print("Scalar and grouped CSV, zero/early/exact/late LIMIT, 32 fields and short writes passed.")
+
+
+def main(folder):
+    check_buffered(folder/"files", folder/"buffered-policy")
     selection(folder/"sampled")
 
 
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    main(Path(sys.argv[1]))
+    if sys.argv[1] == "--reader":
+        check_buffered(ROOT/".build/join-bounded", Path(sys.argv[2]))
+    else:
+        main(Path(sys.argv[1]))

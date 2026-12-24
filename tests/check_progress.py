@@ -35,8 +35,8 @@ assert all(f'id="{name}"' in page for name in ('sizePlot','sizeBuild','sizeFile'
 assert [r['name'] for r in sizes['rows'][8:55]] == [h['name'] for h in data['history']]
 assert sizes['duck']['sha256'] == 'd889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627'
 assert [r['name'] for r in sizes['rows'] if r['mapped'] != r['bytes']] == ['v3','v6']
-assert sum(r['delta'] for r in sizes['rows'][55:-6]) == 8268
-assert [r['delta'] for r in sizes['rows'][-6:]] == [24160,480,224,592,112,0]
+assert sum(r['delta'] for r in sizes['rows'][55:-8]) == 8268
+assert [r['delta'] for r in sizes['rows'][-8:]] == [24160,480,224,592,112,0,-4172,-4200]
 for row in sizes['rows']+sizes['extra']:
     assert (ROOT/row['source']).is_file() and len(row['sha256']) == 64
     assert 0 < row['mapped'] <= row['bytes']
@@ -44,10 +44,18 @@ for row in sizes['rows']+sizes['extra']:
         suite = 'taxi' if int(row['name'][1:]) < 46 else 'release'+row['name'][1:]
         log = ROOT/'benchmarks/results/goal'/('history-'+suite)/('a-'+row['name']+'.log')
         assert row['sha256'] in log.read_text(), row['name']
-assert sizes['rows'][-7]['sha256'] == data['sql']['image']
-assert sizes['rows'][-2]['sha256'] == data['joinStudy']['image'] == data['joinPromotion']['baseline']
-assert sizes['rows'][-1]['sha256'] == data['joinPromotion']['image'] == data['joinProfile']['repeat']['image']
+builds = {r['name']:r for r in sizes['rows']}
+assert builds['SQL']['sha256'] == data['sql']['image']
+assert builds['Joins']['sha256'] == data['joinStudy']['image'] == data['joinPromotion']['baseline']
+assert builds['Buffered']['sha256'] == data['joinPromotion']['image'] == data['joinProfile']['repeat']['image']
 assert data['joinPromotion']['joins']['summary'] == data['joinProfile']['repeat']['summary']
+assert builds['Shared']['sha256'] == data['compact']['image'] == data['compact']['joins']['image']
+assert builds['Buffered']['sha256'] == data['compact']['previous']
+assert builds['Decoder']['sha256'] == data['compact']['checks']['decoder']['image']
+assert data['compact']['duck'] == sizes['duck']['sha256']
+assert data['compact']['checks']['shared']['saved'] == builds['Buffered']['bytes']-builds['Shared']['bytes']
+assert all(f'id="{key}"' in page for key in ('compact','compactFinding','compactChecks','compactResults'))
+assert 'showCompact(data.compact)' in script
 assert all(f'id="{key}"' in page for key in ('sqlVersion','promotionFinding','promotionChecks'))
 assert data['dispatch']==instruction_counts()
 assert len(data['dispatch']['cases'])==22 and 'showDispatch(data.dispatch)' in script
@@ -73,8 +81,8 @@ for row in data['joinBalance']['rows'].values():
             assert values['ranks']==sorted(values['ranks'])
             assert 0<=values['cpu_needed']<=values['needed']<=1
             assert 0<=values['schedule_limit']<=1
-assert [round(sizes['duck'][k] / sizes['rows'][-7][k]) for k in ('bytes','mapped')] == [1325,1000]
-assert [round(sizes['duck'][k] / sizes['rows'][-1][k]) for k in ('bytes','mapped')] == [914,690]
+for name, ratios in [('SQL',[1325,1000]), ('Buffered',[914,690]), ('Decoder',[963,727]), ('Shared',[1018,768])]:
+    assert [round(sizes['duck'][k] / builds[name][k]) for k in ('bytes','mapped')] == ratios
 assert "['elapsed','ZeroLang time" in script and 'Math.log2(a)' in script
 assert 'id="axis"' in page and 'value="date"' in page and 'atDate(dates[i])' in script
 assert 'id="resetTrend"' in page and 'zeroTrend' in script

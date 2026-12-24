@@ -115,6 +115,36 @@ and a non-executable stack. The [build test](../tests/sql/join_layout.py)
 checks the exact changed positions, source blocks, branch destinations,
 literal pools, syscall sites and both decoder layouts.
 
+#### Sharing code between the two scans
+
+The [compact layouts](sql/join/compact/) keep the entry, the complete
+single-table code and constants, and all planner storage at their old
+addresses. The header changes only the two segment lengths. The planner
+changes at most four direct transfers into the join kernel. The decoder
+build has 4,325 words after byte 61,104. The shared build has 3,275,
+including the four-byte mode literal. Both retain one RX segment, an
+NX stack and the original scratch limits.
+
+The two scan paths have different stack frames and different continuations.
+Only helpers that agree on register, stack and return conventions can
+share code. For example, both codec entry points save the link register
+at SP+240. The Zstandard path still saves 208 bytes and reserves its
+private 256 KiB workspace on the calling worker's stack. No scratch space
+is shared across workers. The join-only required-page check between
+decoder fragments retains its own failure destination. Failures inside
+the common decoder go through the reader's existing child cleanup and
+exit with status 2.
+
+The [structural test](../tests/sql/compact_layout.py) follows the old and
+new control flows together from the four planner transfers. It follows
+calls and their continuations, checks normalized direct jumps and both
+conditional successors, and compares the exact constant pools reached
+by ADR and literal loads. The [offset map](../tests/sql/kernel_offsets.py)
+also binds the join proofs and emulator stops to their new locations.
+Return-register conventions are assumed, and the checks do not establish
+memory safety for arbitrary input. Source word numbers in the following
+discussion refer to the buffered layout.
+
 Only one plan runs per process. For joins the [15-region map](sql/join/memory.csv)
 uses the same 2 MiB zero-filled mapping. It holds two distinct schema
 contexts, one shared token array, separate filter buffers and a 64 KiB output area. The extra byte per token at token address + 0x110000 marks unquoted

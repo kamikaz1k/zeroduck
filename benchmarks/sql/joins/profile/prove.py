@@ -3,6 +3,7 @@ from hashlib import sha256
 from itertools import product
 from pathlib import Path
 from tempfile import mkdtemp
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -14,6 +15,8 @@ from proofs import command, evaluate, stage
 from receipts import check_receipt
 from specs import add, band, buf, choose, eq, integer, le, load, lt, mul, obligation, param, result, shr, sub
 from toolchain import ZERO_VERSION, proof_env, zero
+sys.path.append(str(ROOT/"tests/sql"))
+from kernel_offsets import Kernel
 
 
 def jobs():
@@ -81,11 +84,21 @@ def jobs():
 def run(images, out):
     z, env = zero(), proof_env(True)
     folder = Path(mkdtemp(prefix="proof-profile-",dir=ROOT/".build"))
+    compact = None
+    if images.is_file():
+        compact = Kernel(images).name
+        assert compact
+        source = folder/"reader.hex"
+        source.write_bytes(subprocess.check_output(["bash",ROOT/"engine/sql/join/source.sh","--"+compact]))
+        raw = images.read_bytes()
     results = []
     for name, base, o, cases in jobs():
+        if compact and name != "buffered-policy":
+            continue
         sub = folder/o.name
-        source = (images/(name+".hex")).resolve()
-        raw = (images/name).read_bytes()
+        if not compact:
+            source = (images/(name+".hex")).resolve()
+            raw = (images/name).read_bytes()
         assert raw == bytes.fromhex(" ".join(line.partition(";")[0] for line in source.read_text().splitlines()))
         start = base+4*o.start
         code = raw[start:base+4*o.end]
@@ -99,7 +112,7 @@ def run(images, out):
             f"--fragment-exit={len(code)}","--emit-smt2",sub/"smt2"]
         receipt = invoke(args,sub,env=env,output=sub/"receipt.json")
         checked = check_receipt(receipt,code,sub,"smt-only",True)
-        results.append(dict(name=o.name,reader=name,sha256=sha256(raw).hexdigest(),file_offset=start,
+        results.append(dict(name=o.name,reader=compact or name,sha256=sha256(raw).hexdigest(),file_offset=start,
                             bytes=len(code),examples=len(cases),verdict=receipt["verdict"],
                             solver=receipt["solver_version"],secondary=receipt["secondary_solver_version"],
                             **checked))

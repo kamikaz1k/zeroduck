@@ -1,6 +1,6 @@
 # From SQL text to checked Parquet answers
 
-See the [current results](../results/sql-promotion/README.md) and
+See the [current results](../results/sql-compact/README.md) and
 [SQL reference](../../engine/sql/README.md). Everything here is test
 equipment. ZeroDuck executes SQL entirely inside the packed Linux ARM64
 image. The scripts do not tokenize SQL, select physical operations for
@@ -9,8 +9,10 @@ the SQL reader or supply it with query identifiers.
 The [first 18-query run](../results/sql/README.md) uses the frozen
 single-table reader. The [join study](../results/sql-joins/README.md)
 measured the bounded reader. Its exact image is still available with
-`ZERODUCK_SQL_READER=baseline`. The [new study](../results/sql-promotion/README.md)
-checks both single-table panels and retains the separate 18-join comparison.
+`ZERODUCK_SQL_READER=baseline`. The [buffered study](../results/sql-promotion/README.md)
+uses `ZERODUCK_SQL_READER=buffered`. The [shared reader](../results/sql-compact/README.md)
+is the default. It has fresh two-engine measurements for both single-table
+panels and the 18 joins, plus matched trials with the buffered reader.
 
 ## Check the saved experiment offline
 
@@ -26,12 +28,14 @@ in `.build/runtime-bin`. Opening the HTML requires no additional files.
 .venv/bin/python tests/sql/check_report.py
 .venv/bin/python benchmarks/sql/joins/study.py
 .venv/bin/python benchmarks/sql/joins/promotion.py
+.venv/bin/python benchmarks/sql/joins/compact.py
 .venv/bin/python benchmarks/sizes.py
 .venv/bin/python benchmarks/sql/check_counts.py
 bash tests/sql/layout.sh
 .venv/bin/python tests/sql/check_queries.py
-.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-joins
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-shared
 .venv/bin/python tests/sql/check_joins.py
+.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-shared
 .venv/bin/python tests/check_repl.py
 ```
 
@@ -79,11 +83,27 @@ bash tests/sql/layout.sh --stages
 .venv/bin/python benchmarks/sql/joins/holdout.py | diff - benchmarks/sql/joins/holdout-answers.txt
 bash benchmarks/sql/check_cli.sh --joins
 bash benchmarks/sql/joins/run.sh
+bash benchmarks/sql/joins/control.sh --compact
+SQL_READER=.build/zeroduck-shared HASH_READER=.build/zeroduck-joins bash benchmarks/sql/joins/run.sh
+SQL_READER=.build/zeroduck-shared HASH_READER=.build/zeroduck-joins DECODER_READER=.build/zeroduck-decoder bash benchmarks/sql/joins/run.sh
+```
+
+The compact control runs the 18 and 14 single-table panels in all six
+orders with DuckDB and Buffered. It then runs direct pairs and full lists.
+Use `--compact-control` and `--compact-direct` to separate those phases.
+The last command above compares three ZeroDuck layouts and DuckDB in
+12 orders balancing both seats and immediate predecessors. See the
+[compact study](../results/sql-compact/README.md) for the identical-image
+control and additional joins.
+
+To reproduce the earlier buffered promotion and its launch-name test, run
+
+```sh
 bash benchmarks/sql/joins/control.sh --promote
 bash benchmarks/sql/joins/check_isolation.sh
 ```
 
-The last two commands must run in order. The first stages both SQL
+These two commands must run in order. The first stages both SQL
 executables by digest, checks 140 inputs and measures 18 primary and
 14 other statements in both directions. It tests every order of the two
 readers and DuckDB, then times direct pairs and complete lists.
@@ -97,7 +117,7 @@ Run `python3 -B benchmarks/sql/joins/promotion.py` to audit the saved
 controls without a guest, or pass a fresh controls directory and a fresh
 isolation directory to the two shell commands for new measurements.
 For a direct join comparison with the previous CLI, use
-`HASH_READER=.build/join-bounded bash benchmarks/sql/joins/run.sh`.
+`HASH_READER=.build/zeroduck-joins bash benchmarks/sql/joins/run.sh`.
 
 Each run prints a new output directory. Run one timing campaign at a time.
 `run.sh` takes an output directory, a round count and a suite. Use

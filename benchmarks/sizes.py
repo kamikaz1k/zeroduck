@@ -13,7 +13,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from sql.report import FIRST, NEXT, BASE, WORKERS, RELEASE, DUCK
-from sql.report import BOUNDED as JOINS, BUFFERED
+from sql.report import BOUNDED as JOINS, BUFFERED, DECODER, SHARED
 from sql.joins.study import HASH, RANGE, REDUCED, ATTRIBUTE
 from vm.retrospective import reader
 
@@ -31,9 +31,10 @@ PROTOTYPES = [
     ("Dict", "PLAIN and dictionary amounts", "orders"),
     ("Query", "Runtime selection of columns and predicate", "query"),
 ]
-# The original SQL campaign and six stages of the join reader.
+# The original SQL campaign and the join reader stages.
 JOIN_FLAGS = {"Hash": ["--hash"], "Range": ["--dense"], "Reduce": ["--reduce"],
-              "Groups": ["--attribute"], "Joins": ["--bounded"], "Buffered": ["--buffered"]}
+              "Groups": ["--attribute"], "Joins": ["--bounded"], "Buffered": ["--buffered"],
+              "Decoder": ["--decoder"], "Shared": ["--shared"]}
 SQL_BUILDS = [
     ("Bound", "SQL over a bound input table", "sql-first", FIRST),
     ("Files", "Original SQL with file lists", "sql-next", NEXT),
@@ -46,6 +47,8 @@ SQL_BUILDS = [
     ("Groups", "Direct group lookup for consecutive unique keys", "sql-join-attribute", ATTRIBUTE),
     ("Joins", "Direct lookup with missing keys in a bounded span", "sql-joins", JOINS),
     ("Buffered", "Row-group sharing, Snappy reuse and buffered join output", "sql-buffered", BUFFERED),
+    ("Decoder", "One Zstandard decoder for both SQL paths", "sql-decoder", DECODER),
+    ("Shared", "Shared decoder, metadata and formatting routines in the join kernel", "sql-shared", SHARED),
 ]
 BRANCHES = [
     ("Join", "Key filter on a dimension table", "engine/join.hex"),
@@ -174,11 +177,11 @@ def snapshot():
         add(name,feature,"SQL",proofdir/source,rec)
     for name,feature,p in BRANCHES:
         add(name,feature,"Separate",ROOT/p)
-    assert len(rows)==66 and len({r["name"] for r in rows})==len(rows)
+    assert len(rows)==68 and len({r["name"] for r in rows})==len(rows)
     v47 = next(r for r in rows if r["name"]=="v47")
-    assert rows[-7]["bytes"]-v47["bytes"] == 56+20+8192
-    assert [r["delta"] for r in rows[-6:]] == [4096+5016*4, 120*4, 56*4, 148*4, 28*4, 0]
-    assert rows[0]["bytes"]==456 and v47["bytes"]==48740 and rows[-1]["bytes"]==82576
+    assert rows[-9]["bytes"]-v47["bytes"] == 56+20+8192
+    assert [r["delta"] for r in rows[-8:]] == [4096+5016*4, 120*4, 56*4, 148*4, 28*4, 0, -4172, -4200]
+    assert rows[0]["bytes"]==456 and v47["bytes"]==48740 and rows[-1]["bytes"]==74204
     return dict(rows=rows,extra=extra,duck=duck,version="2.0.1")
 
 

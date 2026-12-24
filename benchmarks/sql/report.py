@@ -32,9 +32,11 @@ RELEASE = "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca"
 ACROSS = "7bb03dad158b29038287f3fed369b7cc6d24bb2f908bb5b7c67d4c60f90288f1"
 SCALAR = "b242146c7c19582e72580122096a7d9924c353d5d456c8e083f9be7a5dc8dac3"
 COUNTS = "739281163a9c32b2d56e5fb5b0f94cf9ed883d46ac6caf0fd8b25fa905e4c19f"
-# Distinct executable identities. Both join stages are 82,576 bytes.
+# Distinct executable identities. The first two have the same length.
 BOUNDED = "8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921"
 BUFFERED = "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6"
+DECODER = "6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b"
+SHARED = "16aedd848f3efb77f071e56a34ada2ffb1bb60ad0cce89edafd17b5c09897a63"
 CASES = ROOT/"benchmarks/sql/cases.tsv"
 OTHER = ROOT/"benchmarks/sql/other.tsv"
 LABELS = {**EXPANDED,**ALTERNATE}
@@ -127,6 +129,7 @@ class Pair:
     base: int=0
     across: int=0
     scalar: int=0
+    decoder: int=0
 
 
 def pressure(stem):
@@ -160,11 +163,14 @@ def read(stem,source,design,direction,rounds,sha,answers,hashes):
     rows=contents(stem.with_suffix(".csv"))
     plan={"cross":CROSS, "cross-lists":CROSS, "neutral":DIAGNOSTIC}.get(design,DIRECT)
     engines=("sql","duck","v47","inclusive")[:len(plan[0])]
-    if design in ("change","counts","reached","join-control","join-baseline"):
+    if design in ("change","counts","reached","join-control","join-baseline","compact-control"):
         plan=CROSS
         engines=("sql","duck","base")
         reference=BASE if design=="change" else RELEASE
-        if design=="join-baseline":
+        if design=="compact-control":
+            assert source in ("archive","other")
+            reference=BUFFERED
+        elif design=="join-baseline":
             assert source in ("archive","other") and sha==BUFFERED
             reference=BOUNDED
         elif design=="join-control":

@@ -1,9 +1,10 @@
 # SQL on Parquet
 
-The [current SQL results](results/sql-promotion/README.md) cover 18
+The [shared reader results](results/sql-compact/README.md) cover 18
 primary queries, 14 additional queries and 18 joins against DuckDB 2.0.1.
-All include parsing, planning and output. The [original SQL run](results/sql/README.md)
-and [bounded join study](results/sql-joins/README.md) remain available.
+All include parsing, planning and output. The [original SQL run](results/sql/README.md),
+[bounded join study](results/sql-joins/README.md) and [buffered
+comparison](results/sql-promotion/README.md) remain available.
 See the [reproduction instructions](sql/README.md) or
 [inspect each query on the dashboard](../PROGRESS.html#joinStudy).
 

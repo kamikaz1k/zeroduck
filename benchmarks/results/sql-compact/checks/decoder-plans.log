@@ -1,0 +1,6 @@
+Plan bindings, compound predicates, 800 terms, file order, duplicates and rejection checks passed
+pages.parquet defined / logical / masks [(1000, 1000, [7, 24]), (990, 1000, [7, 24]), (1000, 1000, [7, 24])]
+pages.parquet defined / logical / masks [(1000, 1000, [7]), (990, 1000, [7]), (1000, 1000, [7])]
+Compound signed DISTINCT filters traced through exact insertion with dictionary and plain keys
+0.parquet defined / logical / masks [(450560, 450560, [7, 24]), (549440, 549440, [7, 24])]
+0.parquet defined / logical / masks [(450560, 450560, [7]), (549440, 549440, [7])]

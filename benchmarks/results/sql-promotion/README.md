@@ -2,6 +2,10 @@
 
 [Dashboard](../../../PROGRESS.html#sqlStudy) · [Reproduction](../../sql/README.md) · [Raw measurements](controls/) · [Machine-readable summary](summary.json)
 
+This is the historical promotion of the buffered reader. The
+[shared-routine comparison](../sql-compact/README.md) uses that exact
+executable as its control. The numbers below refer to the earlier run.
+
 On 24 December 2026 we checked the buffered reader against the previous
 bounded reader. Both are 82,576-byte Linux ARM64 executables. The same
 SQL interfaces and data limits apply to both. The benchmark driver
@@ -10,7 +14,7 @@ ZeroLang handles the query.
 
 | SQL build | Exact SHA-256 | How to run |
 |---|---|---|
-| Buffered | `b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6` | `./zeroduck` |
+| Buffered | `b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6` | `ZERODUCK_SQL_READER=buffered ./zeroduck` |
 | Bounded | `8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921` | `ZERODUCK_SQL_READER=baseline ./zeroduck` |
 
 ## Direct pairs with DuckDB 2.0.1
@@ -204,9 +208,9 @@ for seed in 918284 295017 44709 778991 1288339; do
 done
 bash benchmarks/sql/joins/control.sh --promote
 bash benchmarks/sql/joins/check_isolation.sh
-HASH_READER=.build/join-bounded bash benchmarks/sql/joins/run.sh
-bash benchmarks/sql/joins/run.sh
-bash benchmarks/sql/check_cli.sh
-bash benchmarks/sql/check_cli.sh --joins
-.venv/bin/python -B tests/sql/check_capabilities.py --apple
+SQL_READER=.build/zeroduck-joins HASH_READER=.build/join-bounded bash benchmarks/sql/joins/run.sh
+SQL_READER=.build/zeroduck-joins bash benchmarks/sql/joins/run.sh
+ZERODUCK_SQL_READER=buffered bash benchmarks/sql/check_cli.sh
+ZERODUCK_SQL_READER=buffered bash benchmarks/sql/check_cli.sh --joins
+.venv/bin/python -B tests/sql/check_capabilities.py --apple --reader joins
 ```

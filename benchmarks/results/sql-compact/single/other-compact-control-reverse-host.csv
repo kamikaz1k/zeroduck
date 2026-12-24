@@ -1,0 +1,8 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-24T19:43:41+00:00,other-compact-control-reverse,start,0.00,10,26.44,31.30,31.13
+2026-12-24T19:43:46+00:00,other-compact-control-reverse,active,5.01,10,25.77,31.08,31.05
+2026-12-24T19:43:51+00:00,other-compact-control-reverse,active,10.02,10,25.46,30.93,31.00
+2026-12-24T19:43:56+00:00,other-compact-control-reverse,active,15.03,10,25.59,30.86,30.97
+2026-12-24T19:44:01+00:00,other-compact-control-reverse,active,20.04,10,28.26,31.33,31.14
+2026-12-24T19:44:06+00:00,other-compact-control-reverse,active,25.05,10,28.40,31.31,31.13
+2026-12-24T19:44:08+00:00,other-compact-control-reverse,finish,26.81,10,28.40,31.31,31.13

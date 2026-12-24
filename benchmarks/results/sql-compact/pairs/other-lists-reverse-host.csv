@@ -1,0 +1,8 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-24T20:15:13+00:00,other-lists-reverse,start,0.00,10,653.94,589.03,377.48
+2026-12-24T20:15:18+00:00,other-lists-reverse,active,5.01,10,648.66,589.01,378.72
+2026-12-24T20:15:23+00:00,other-lists-reverse,active,10.02,10,644.84,589.21,380.02
+2026-12-24T20:15:28+00:00,other-lists-reverse,active,15.03,10,642.45,589.64,381.39
+2026-12-24T20:15:33+00:00,other-lists-reverse,active,20.04,10,639.46,589.89,382.70
+2026-12-24T20:15:38+00:00,other-lists-reverse,active,25.04,10,637.34,590.27,384.05
+2026-12-24T20:15:41+00:00,other-lists-reverse,finish,27.71,10,637.34,590.27,384.05

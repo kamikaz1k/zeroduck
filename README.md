@@ -8,61 +8,63 @@ integer inner joins.
 ZeroDuck is an independent [MIT-licensed](LICENSE) research project
 with no affiliation to DuckDB.
 
-[SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-promotion/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
+[SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-compact/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
 
-**The buffered reader is now the default for SQL and the REPL.** On the
-same 18 joins it cut the sum of median query times by **37.3%**, from
-1,166 ms to 730 ms. DuckDB took 1,813 ms in that three-engine run.
-The change shares work by row group for up to 16 fact files, reuses
-the Snappy decoder and writes complete rows in batches. [Try a join](#join-two-parquet-tables).
+**The default SQL and REPL reader is 74,204 bytes.** Sharing Parquet
+decoding, metadata and formatting routines saved **8,372 bytes (10.1%)**
+from the buffered build. The reader keeps the same query support,
+worker scheduling and batched CSV output. [Try a join](#join-two-parquet-tables)
+or [compare the builds](#which-reader-to-use).
 
 | Direct Parquet reads | ZeroDuck | DuckDB 2.0.1 | Summed speedup | Geometric mean | At least 2× |
 |---|---:|---:|---:|---:|---:|
-| [18 primary SQL queries](benchmarks/results/sql/archive.tsv) | 3.455 s | 7.052 s | **2.04×** | 2.72× | 13/18 |
-| [14 additional queries](benchmarks/sql/other.tsv) | 1.129 s | 1.829 s | **1.62×** | 1.85× | 5/14 |
-| [18 aggregate joins](benchmarks/sql/joins/cases.tsv) | 0.746 s | 1.952 s | **2.62×** | 2.76× | 14/18 |
+| [18 primary SQL queries](benchmarks/results/sql/archive.tsv) | 5.144 s | 10.399 s | **2.02×** | 2.55× | 11/18 |
+| [14 additional queries](benchmarks/sql/other.tsv) | 1.454 s | 2.215 s | **1.52×** | 1.81× | 4/14 |
+| [18 aggregate joins](benchmarks/sql/joins/cases.tsv) | 0.771 s | 1.905 s | **2.47×** | 2.71× | 14/18 |
 
-These are separate, warm, two-engine comparisons on one Apple Silicon
-Mac with an eight-vCPU Linux guest. Each starts with SQL text and includes
-parsing, binding, planning, execution and CSV output. ZeroDuck launched
-per statement. DuckDB used a resident CLI. Times sum per-query medians.
-Geometric means and the 2× counts use median paired speedups.
-The two single-table panels ran again for this change. The join row
-uses the [independent repeat](benchmarks/results/sql-join-profile/repeat/)
-on the byte-identical executable.
+These are three separate warm comparisons on one Apple Silicon Mac with
+an eight-vCPU Linux guest. Both engines parsed, bound, planned and ran
+the same SQL and wrote CSV. ZeroDuck launched per statement. DuckDB
+used a resident CLI with the join views created before timing. Times
+sum per-query medians. The geometric mean and 2× counts use the
+median paired speedup of each query.
 
-**How much depends on the query mix?** Removing the URL substring scan
-drops the primary result to **1.70×**. Across 12 complete passes the
-median was 2.31×, ranging from 1.07× to 4.60× under heavy host load.
-Excluding eight short synthetic joins leaves **2.55×** on the longer ten.
-See [the regression checks and all runs](benchmarks/results/sql-promotion/README.md)
-and [the earlier single-table benchmark](benchmarks/results/sql/README.md).
+**How reliable is 2×?** The primary 18 reached 2.41× and 1.92× in
+two campaigns under heavy host load. Pooling the samples gives
+**2.02×**. Taking medians within each run before adding the times
+gives **1.83×**. Removing the URL substring scan gives **1.51×**.
+Running all 18 back to back, ZeroDuck was faster in 23 of 24 passes,
+with a **1.93×** median and 10 passes reaching 2×.
+Excluding eight short synthetic joins leaves **2.39×** on the longer ten.
+See [all trials and their limits](benchmarks/results/sql-compact/README.md).
 
-**Single-table regression check.** The new reader matched all 1,180
-generated queries and rejected all 260 unsupported cases. In the first
-three-engine test it took 14.7% longer than the baseline on the primary
-18. After swapping launch names it took 2.1% less time. All 32 queries
-also matched when a diagnostic replaced each changed instruction with
-an error exit. We found no reproducible single-table speed change.
+**Did sharing slow anything down?** Against the previous buffered
+reader, elapsed time on the 18 joins changed by +1.3%, −1.9% and
++0.2% in matched trials. Two copies of the same executable differed by
+2.6% in a control. We found no clear overall regression. Three queries
+lost time in all three trials. Shared matched 2,383 generated queries
+against DuckDB, passed six large-count checks and rejected all 521
+unsupported cases. [Local proofs](verification/README.md#sql-inner-joins)
+cover selected operations. Whole-reader verification remains open.
 
 The [size chart](PROGRESS.html#size) and [per-build table](benchmarks/results/sizes/README.md)
-track 66 Linux ARM64 builds. ZeroDuck grew from **48,740 bytes** before
-SQL to **57,008 bytes** with SQL and **82,576 bytes** with joins.
-The DuckDB 2.0.1 CLI we timed is
-**75,508,568 bytes**. It includes a shell and a much broader database.
-Comparing just the file bytes in ELF load segments reduces the ratio
-for the current build from 914× to 690×. Neither ratio measures query memory or speed.
+track 68 Linux ARM64 builds. ZeroDuck grew from **48,740 bytes** before
+SQL to **57,008 bytes** with SQL and **82,576 bytes** with joins. Sharing
+cut the extra cost of joins by **32.7%**. The DuckDB 2.0.1 CLI we timed
+is **75,508,568 bytes**. It includes a shell and a much broader database.
+The file size ratio is 1,018×. Comparing only file bytes in ELF load
+segments gives 768×. Neither figure measures query memory or speed.
 
 [Why the size gap shrinks at runtime](benchmarks/results/footprint/README.md)
-profiles the **previous baseline**. Across the 18 joins, DuckDB
+profiles the **bounded baseline**. Across the 18 joins, DuckDB
 dispatched 1.90× as many user-mode instructions in QEMU and took 1.58×
 as long by summed medians in separate native runs. [Explore all 22
 baseline traces](PROGRESS.html#dispatch).
 
 The [worker study](benchmarks/results/sql-join-balance/README.md)
-compares both readers with DuckDB. On ten longer joins the new default
-and DuckDB each kept about 7.7 of eight CPUs busy. The default used 60%
-less CPU time and finished in 644 ms versus 1,612 ms by summed medians
+compares earlier readers with DuckDB. On ten longer joins the buffered
+reader and DuckDB each kept about 7.7 of eight CPUs busy. Buffered used
+60% less CPU time and finished in 644 ms versus 1,612 ms by summed medians
 in that separate experiment. [Compare worker balance, scaling and two
 concurrent clients](PROGRESS.html#joinBalance).
 
@@ -166,7 +168,7 @@ Bash handles the prompt, line framing and file mounts. The [ZeroLang
 frontend](engine/sql/frontend.hex) tokenizes the input, binds names using
 the Parquet schema and picks a plan. A fresh native process runs each
 statement. Docker starts once per prompt. There is no DuckDB fallback.
-The [SQL measurements](benchmarks/results/sql-promotion/README.md) include parsing
+The [SQL measurements](benchmarks/results/sql-compact/README.md) include parsing
 and planning on both sides. The [positional reader](#query-one-sharded-table)
 and [experimental session reader](#several-requests-in-one-process) have
 separate interfaces and results.
@@ -268,15 +270,15 @@ git archive HEAD examples/orders.parquet sample.parquet | tar -x -C "$fixtures"
 
 ## Which reader to use
 
-**Use `./zeroduck` for SQL.** It builds the buffered reader automatically.
-For an exact comparison, prefix the same command with
-`ZERODUCK_SQL_READER=baseline`. This selects the previous bounded reader
-for that invocation. Both executables have independent caches and accept
-the same SQL, local files and GitHub aliases.
+**Use `./zeroduck` for SQL.** It builds the shared reader automatically.
+Prefix a command with `ZERODUCK_SQL_READER=buffered` to run the previous
+reader. The earlier bounded version is still `baseline`, and `decoder`
+shares just the five duplicate Zstandard regions. These [four builds](engine/sql/README.md#implementation-and-checks)
+have independent caches and accept the same SQL, local files and GitHub aliases.
 
 ```sh
 ./zeroduck -q 'SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id'
-ZERODUCK_SQL_READER=baseline ./zeroduck -q 'SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id'
+ZERODUCK_SQL_READER=buffered ./zeroduck -q 'SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id'
 # Both print 4,199
 ZERODUCK_SQL_READER=baseline ./zeroduck
 ```
@@ -307,10 +309,12 @@ Apple Linux VM, excluding container startup.
 ## Reading the dashboard
 
 Open the dashboard directly and refresh to see new results. In the SQL
-section, switch between the primary 18, the other 14 and the original
-SQL build. Choose a query to see both directions and its SQL. Expand
-**Compare the default with the previous reader** for the regression
-controls. Open **Compare read SQL support with DuckDB** for
+section, switch between the primary 18 and the other 14 for either
+Shared or Buffered, or select the original SQL build. Choose a query
+to see both directions and its SQL. Expand
+**Compare shared and buffered readers in the same runs** for the
+[regression checks](PROGRESS.html#compact).
+Open **Compare read SQL support with DuckDB** for
 working examples and current gaps. The historical panels use positional arguments. **Full
 history** starts with v1. **By date** uses each build’s original save
 time. Choose **Both engines · time (ms)** to compare median run times
@@ -1073,14 +1077,14 @@ For the SQL join reader, run these from the project root. The first
 command packs and checks every join build. The next two compare the
 default with DuckDB on generated Parquet files. The last two audit the
 [earlier join study](benchmarks/results/sql-joins/README.md) and
-[default reader results](benchmarks/results/sql-promotion/README.md) offline.
+[default reader results](benchmarks/results/sql-compact/README.md) offline.
 
 ```sh
 bash tests/sql/layout.sh --stages
-.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-joins
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-shared
 .venv/bin/python tests/sql/check_joins.py
 .venv/bin/python benchmarks/sql/joins/study.py
-.venv/bin/python benchmarks/sql/joins/promotion.py
+.venv/bin/python benchmarks/sql/joins/compact.py
 ```
 
 To check the reported results without a VM or benchmark datasets, run
@@ -1102,7 +1106,7 @@ frontend proofs](verification/README.md#sql-frontend-and-workers).
 The [join reader](verification/README.md#sql-inner-joins) adds 24 local
 proofs covering the output cap, probe bounds, interval membership,
 group references, worker state and wide addition. Three more
-[local proofs](benchmarks/results/sql-join-profile/proofs.json) cover the
+[local proofs](benchmarks/results/sql-compact/checks/shared-buffer.json) cover the
 scheduler decision, output cursor and a short literal step on the
 default image. The [whole-reader
 check](verification/reader/README.md) is still blocked. Moving constants

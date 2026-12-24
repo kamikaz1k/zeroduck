@@ -21,8 +21,11 @@ case $design in
     engines=(sql duck v47)
     plan=(120 201 012 021 210 102)
     [[ $design != cross-lists ]] || list=1 ;;
-  change|counts|reached|join-control|join-baseline)
-    if [[ $design == join-baseline ]]; then
+  change|counts|reached|join-control|join-baseline|compact-control)
+    if [[ $design == compact-control ]]; then
+      [[ $reader == sql-compact && ( $source_mode == archive || $source_mode == other ) ]]
+      cp /binset/sql-buffered "$tmp/base"
+    elif [[ $design == join-baseline ]]; then
       [[ $reader == sql-buffered && ( $source_mode == archive || $source_mode == other ) ]]
       cp /binset/sql-bounded "$tmp/base"
     elif [[ $design == join-control ]]; then

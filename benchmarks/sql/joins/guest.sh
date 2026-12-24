@@ -39,6 +39,15 @@ if [[ -e $tmp/base ]]; then
   warm=102
   orders=(012 120 201 021 210 102)
 fi
+if [[ -e $tmp/decoder ]]; then
+  # Three reader layouts and DuckDB, in the same time window. Balance
+  # every position and immediate predecessor across round boundaries.
+  chmod +x "$tmp/decoder"
+  sha256sum "$tmp/decoder" >&2
+  engines+=(decoder)
+  warm=1023
+  orders=(0123 1032 3201 2310 2130 1203 0321 3012 3102 1320 2031 0213)
+fi
 (( rounds % ${#orders[@]} == 0 )) || exit 2
 ./duckdb --version >&2
 declare -A statement fact dim expected
@@ -58,7 +67,7 @@ clock_start
 echo case,round,position,engine,us
 measure() {
   local engine=$1 start duration reader=reader
-  if [[ $engine == base ]]; then reader=base; fi
+  if [[ $engine == base || $engine == decoder ]]; then reader=$engine; fi
   : >"$tmp/actual"
   clock_now
   start=$stamp

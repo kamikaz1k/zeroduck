@@ -4,8 +4,9 @@ from itertools import product
 from pathlib import Path
 from struct import pack
 
-from check_join_range import CTX, DIM, HASH, HI, K, KEYS, LIST, LO, MASK, REFS
-from machine import PlanMachine, REGISTER, ROOT, STACK, words
+from check_join_range import CTX, DIM, HASH, HI, KEYS, LIST, LO, MASK, REFS
+from kernel_offsets import Kernel
+from machine import BASE, PlanMachine, REGISTER, ROOT, STACK, words
 
 ATTRIBUTES = DIM + (20 << 20)
 LOOKUP = DIM + (8 << 20)
@@ -15,7 +16,8 @@ INTERN = DIM + (4 << 20)
 def test(image):
     machine = PlanMachine("", executable=image)
     m = machine.m
-    bounded = image.stat().st_size > 61104+4*5340
+    kernel = Kernel(image)
+    bounded = kernel.words > 5340
     for addr in (CTX, DIM, DIM+LIST, ATTRIBUTES, HASH, KEYS, REFS):
         machine.map(addr, 4096)
     machine.map(LOOKUP, 131072*4)
@@ -25,8 +27,9 @@ def test(image):
     def execute(start, end, **registers):
         for name, value in registers.items():
             m.reg_write(REGISTER[int(name[1:])], value & MASK)
-        m.emu_start(K+4*start, K+4*end, count=10000)
-        assert machine.pc == K+4*end, (start, end, (machine.pc-K)//4)
+        stop = BASE+kernel.offset(end)
+        m.emu_start(BASE+kernel.offset(start), stop, count=10000)
+        assert machine.pc == stop, (start, end, hex(machine.pc))
 
     def build(first, labels, step):
         # Reverse the dimension key order and permute its hash positions.
@@ -114,5 +117,5 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--reader", type=Path, default=ROOT/".build/zeroduck-joins")
+    parser.add_argument("--reader", type=Path, default=ROOT/".build/zeroduck-shared")
     test(parser.parse_args().reader)

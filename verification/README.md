@@ -87,31 +87,39 @@ their own digests. Their overlapping proof ranges are counted once here.
 ## SQL inner joins
 
 The [join harness](joins.py) binds **24 local proofs** to 80 instruction
-positions in the [82,576-byte reader](../engine/MEMORY.md#sql-join-extension).
+positions in each [join layout](../engine/MEMORY.md#sql-join-extension).
 Z3 and Bitwuzla agreed on 59 conditions, including satisfiable premises.
-The [saved results](../benchmarks/results/sql-promotion/proofs.json) also cover
+The [shared reader results](../benchmarks/results/sql-compact/checks/shared-proof.json) also cover
 2,063 known answers and the same 2,063 independent ARM64 executions with 12,555
-instruction steps. The [offline audit](../benchmarks/sql/joins/promotion.py)
-checks the instruction hashes, including the unchanged slices used by
-the seven earlier SQL proofs. A matching slice preserves its local claim.
+instruction steps. The [offline audit](../benchmarks/sql/joins/compact.py)
+checks the instruction and specification hashes against the
+[buffered reader](../benchmarks/results/sql-promotion/proofs.json). The
+seven earlier SQL slices stay at the same addresses. A matching slice preserves its local claim.
 Every caller still has to establish the premises.
 
-Three [additional local proofs](../benchmarks/results/sql-join-profile/proofs.json)
-on the same default image cover eight conditions. They check selection
+Three [additional local proofs](../benchmarks/results/sql-compact/checks/shared-buffer.json)
+on the same image cover eight conditions. They check selection
 of shared work for 1–16 files, the append address given a prefix shorter
 than 32 KiB and a nonwrapping 64 KiB area, and advancement over one
-guarded short literal in the shared Snappy decoder. The other three
-entries in that file describe a separate experiment. The default has
+guarded short literal in the shared Snappy decoder. Each compact build has
 **27 join-related claims** and seven earlier frontend claims. This
 does not prove the entire decoder, output loop, worker protocol or ELF.
 
-The [isolation check](../benchmarks/sql/joins/check_isolation.sh) replaces
-every instruction changed from the bounded baseline with an error exit.
+The earlier [isolation check](../benchmarks/sql/joins/check_isolation.sh) replaces
+every instruction changed between the bounded and buffered builds with an error exit.
 Both fresh runs first require that a self-join fails on this diagnostic
 and succeeds on the two real readers. Producing every expected single-table
 result in both directions gives evidence about those 32 statements only.
 
-Word ranges are half-open. `j` starts at file byte 57,008 and `k` at 61,104.
+Word ranges are half-open and use the buffered source numbering.
+`j` starts at file byte 57,008 and `k` at 61,104. In compact builds the
+[offset table](../tests/sql/kernel_offsets.py) locates the retained kernel
+words. The prover checks that each fragment is contiguous and proves
+the bytes at its actual file offset. A separate [structural check](../tests/sql/compact_layout.py)
+follows both control flows, comparing both sides of conditions, call
+continuations and literal data. This assumes each return follows the
+calling convention. An error inside a reused helper can now reap workers
+before exiting with status 2. The join-specific error paths stay local.
 
 | Words | Local claim |
 |---|---|
@@ -151,6 +159,10 @@ All three deliberately false claims were **refuted**. Removing the carry,
 omitting wraparound, or restoring the old 131,072-row cap admits a
 counterexample. For the last one the solver chose exactly the 131,073
 rows that failed the [full-table regression](../FIXED.md).
+The false carry claim initially [timed out](../benchmarks/results/sql-compact/checks/shared-timeout.json).
+The [retry](../benchmarks/results/sql-compact/checks/shared-refutation.json)
+refuted it with the same instruction, specification, hint and verification
+condition hashes. An unknown result never counts as a pass.
 
 These fragments do not prove the overflow branches, the entire weighted
 128-bit multiplication, the correspondence between parsed columns and
@@ -160,11 +172,15 @@ byte 976. Use trusted Parquet files.
 
 ```sh
 bash tests/sql/layout.sh
-.venv/bin/python tests/sql/check_join_plans.py
-.venv/bin/python tests/sql/check_join_range.py
-.venv/bin/python tests/sql/check_join_attributes.py
-.venv/bin/python tests/sql/check_join_worker.py
-.venv/bin/python verification/joins.py --with-emulation
+for layout in shared decoder; do
+  reader=".build/zeroduck-$layout"
+  for check in plans range attributes worker; do
+    .venv/bin/python "tests/sql/check_join_$check.py" --reader "$reader"
+  done
+  .venv/bin/python benchmarks/sql/joins/profile/emulate.py --reader "$reader"
+  .venv/bin/python verification/joins.py "--$layout" --with-emulation --out ".build/$layout-proof.json"
+  .venv/bin/python benchmarks/sql/joins/profile/prove.py "$reader" ".build/$layout-buffer.json"
+done
 ```
 
 ## What passed

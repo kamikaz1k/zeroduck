@@ -1,0 +1,24 @@
+; Join-only compaction. Leave the original reader, SQL and planner
+; in place, except for the four transfers to the compact kernel.
+dc210100 dc210100 ; h 24 26
+950b0014 38060014 c4030014 c0b90054 ; j 797 891 965 1001
+; New destinations in the original reader or planner, including
+; literal references, and the three calls to the common codec path.
+97c4ff97 72c4ff97 6bc4ff97 62c4ff97 cc9bf810 49c4ff97 ; k 96 137 144 154 162 181
+cdc4ff97 17c4ff97 54ccff97 53ccff97 a1b9f85c 57c4ff97 ; k 285 295 379 380 610 653
+37c4ff97 35c4ff97 3dc4ff97 3ac4ff97 2dc4ff97 35c4ff97 ; k 703 705 707 710 714 716
+60c3ff97 eec7f810 9cc2ff97 17c6ff97 11c6ff97 cdcaff97 ; k 764 905 1031 1037 1044 1060
+22c3ff97 1fc3ff97 1ac3ff97 0ec3ff97 0cc3ff97 03c3ff97 ; k 1074 1078 1093 1095 1097 1113
+56c2ff97 cfc5ff97 c9c5ff97 f0c2ff97 43c2ff97 f5c2ff97 ; k 1114 1122 1128 1132 1133 1140
+f3c2ff97 f2c2ff97 d6c2ff97 d5c2ff97 57c6ff97 13c6ff97 ; k 1142 1143 1173 1174 1366 1437
+fbc6ff97 f5c6ff97 e9c6ff97 33c6ff97 38c7ff97 34c7ff97 ; k 1486 1492 1504 1768 1775 1779
+d2c5ff97 d4f9ff17 b0c4ff17 59c7ff97 58c7ff97 55c7ff97 ; k 2179 2181 2193 2275 2276 2279
+b1bfff97 9cbfff97 29c7ff97 28c7ff97 22c7ff97 21c7ff97 ; k 2294 2315 2344 2345 2351 2352
+ccbeff97 7ebfff97 71bfff97 79bfff97 73bfff97 6fbfff97 ; k 2360 2364 2367 2369 2375 2379
+6bbfff97 61bfff97 5ebfff97 e8c6ff97 e7c6ff97 16c3ff97 ; k 2383 2396 2399 2412 2413 2433
+210af910 3bc8ff97 010af910 38c8ff97 6109f910 2dc8ff97 ; k 2858 2859 2861 2862 2872 2873
+; The short required-page check still rejects at the local k73.
+04effeb5 a3bcff97 f6bbff97 9cbcff97 96bcff97 94bcff97 ; k 3763 4038 4039 4045 4051 4053
+90bcff97 5bc4ff97 8dbcff97 e0bbff97 88bcff97 69bbff97 ; k 4057 4058 4060 4061 4065 4392
+5cbbff97 aabaff97 4bbaff97 f5baff97 01bbff97 bdc2ff97 ; k 4406 4610 4722 4724 4733 4737
+f1baff97 ; k 4738

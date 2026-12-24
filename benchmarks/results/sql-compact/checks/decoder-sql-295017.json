@@ -1,0 +1,10 @@
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "seed": 295017,
+  "reader_sha256": "6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b",
+  "valid_queries": 236,
+  "expected_rejections": 52,
+  "failures": [],
+  "shards": 27
+}

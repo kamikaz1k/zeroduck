@@ -196,5 +196,35 @@
     ],
     "interpreter": false,
     "symtab": false
+  },
+  "Decoder": {
+    "sha256": "6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b",
+    "bytes": 78404,
+    "mapped": 78404,
+    "segments": [
+      {
+        "offset": 0,
+        "file_bytes": 78404,
+        "flags": 5,
+        "address": 4194304
+      }
+    ],
+    "interpreter": false,
+    "symtab": false
+  },
+  "Shared": {
+    "sha256": "16aedd848f3efb77f071e56a34ada2ffb1bb60ad0cce89edafd17b5c09897a63",
+    "bytes": 74204,
+    "mapped": 74204,
+    "segments": [
+      {
+        "offset": 0,
+        "file_bytes": 74204,
+        "flags": 5,
+        "address": 4194304
+      }
+    ],
+    "interpreter": false,
+    "symtab": false
   }
 }

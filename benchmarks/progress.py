@@ -745,8 +745,14 @@ def add_sql(payload):
     payload['joinStudy']=join_chart()
     from sql.joins.promotion import snapshot as promotion
     latest=payload['joinPromotion']=promotion()
-    assert payload['joinStudy']['image']==payload['sizes']['rows'][-2]['sha256']==latest['baseline']
-    assert latest['image']==payload['sizes']['rows'][-1]['sha256']
+    builds={r['name']:r['sha256'] for r in payload['sizes']['rows']}
+    assert payload['joinStudy']['image']==builds['Joins']==latest['baseline']
+    assert latest['image']==builds['Buffered']
+    from sql.joins.compact import snapshot as compact
+    compact_readers=payload['compact']=compact()
+    assert compact_readers['previous']==latest['image']
+    assert compact_readers['image']==builds['Shared']
+    assert compact_readers['checks']['decoder']['image']==builds['Decoder']
     from sql.joins.profile.report import chart as join_profile
     payload['joinProfile']=join_profile()
     assert latest['joins']['summary']==payload['joinProfile']['repeat']['summary']

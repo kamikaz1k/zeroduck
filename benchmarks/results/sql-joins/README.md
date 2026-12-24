@@ -6,9 +6,10 @@
 
 This is the archived **bounded baseline**. Use
 `ZERODUCK_SQL_READER=baseline ./zeroduck` to run it. The
-[new default and its regression results](../sql-promotion/README.md)
+[buffered build and its regression results](../sql-promotion/README.md)
 follow the [scheduling and decoder trials](../sql-join-profile/README.md).
-References to the current reader below refer to this earlier build.
+The [shared reader](../sql-compact/README.md) came later.
+References to the current reader below refer to the bounded build.
 
 The first hash implementation took longer than DuckDB on the combined
 workload. Two changes made the largest difference. When the dimension

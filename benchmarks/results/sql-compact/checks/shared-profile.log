@@ -1,0 +1,4 @@
+Planner selected both schedules, preserving all paths at 11 file counts through 65535.
+Each image passed 520 Snappy blocks matched and 216 invalid blocks rejected.
+Writes for 1543 complete rows fell from 1543 to 5
+Scalar and grouped CSV, zero/early/exact/late LIMIT, 32 fields and short writes passed.

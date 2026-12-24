@@ -5,6 +5,7 @@ from hashlib import sha256
 from itertools import product
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import mkdtemp
 
 from cases import Case, I64_MIN, I64_MAX, U64, poison, words
@@ -15,6 +16,8 @@ from sql import elf_probe
 from specs import (obligation, integer, buf, param, result, load, band, eq, le, lt, all_of, signed_key,
                    choose, add, sub, shl, shr, mul)
 from toolchain import ROOT, ZERO_VERSION, zero, proof_env
+sys.path.append(str(ROOT/"tests/sql"))
+from kernel_offsets import Kernel
 
 PLAN, KERNEL = 57008, 61104
 BUILD, WORKER = 4 << 20, 16 << 20
@@ -352,10 +355,16 @@ def emulate_fragment(o, code, cases):
     return runner(o, code).run([replace(c, exit_pc=o.end) for c in cases])
 
 
-def prove(z, folder, source, raw, env, o, *, reject=False, emulate=False):
+def prove(z, folder, source, raw, env, o, *, reject=False, emulate=False, kernel=None):
     sub = folder / (o.name+("-wrong" if reject else ""))
     stage(sub, o)
     start = (PLAN if o.image == "plan" else KERNEL) + 4*o.start
+    if kernel and kernel.name and o.image == "kernel":
+        # Specifications keep their published source PCs. Bind each
+        # contiguous fragment to its actual offset in this packed image.
+        start = kernel.offset(o.start)
+        require(all(kernel.offset(i) == start+4*(i-o.start) for i in range(o.start,o.end)),
+                "proof fragment is no longer contiguous")
     code = raw[start:start+4*(o.end-o.start)]
     args = command(z, "prove", sub) + [
         "--hex", source, "--offset", hex(start), "--length", str(len(code)),
@@ -394,34 +403,38 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--with-emulation", action="store_true")
     variants = parser.add_mutually_exclusive_group()
-    for flag in ("hash", "dense", "reduce", "attribute", "bounded"):
+    for flag in ("hash", "dense", "reduce", "attribute", "bounded", "buffered", "shared", "decoder"):
         variants.add_argument("--"+flag, action="store_const", const=flag, dest="build",
                               help="Check this isolated stage of the join reader")
+    parser.set_defaults(build="shared")
     args = parser.parse_args()
     z, env = zero(), proof_env(True)
     folder = Path(mkdtemp(prefix="proof-joins-", dir=ROOT/".build"))
     print(folder, flush=True)
     name = "fixed" if args.build == "hash" else args.build
-    image = ROOT/".build"/("join-"+name if name else "zeroduck-joins")
-    subprocess.run([ROOT/".venv/bin/python", "tests/sql/join_layout.py", image], cwd=ROOT, check=True)
+    compact = name in ("shared","decoder")
+    filename = "zeroduck-"+name if compact else "join-"+name
+    image = ROOT/".build"/("zeroduck-joins" if name=="buffered" else filename)
+    layout = "compact_layout" if compact else "join_layout"
+    subprocess.run([ROOT/".venv/bin/python", f"tests/sql/{layout}.py", image], cwd=ROOT, check=True)
+    kernel = Kernel(image)
     raw = image.read_bytes()
     source = folder/"reader.hex"
-    source.write_bytes(subprocess.check_output(["bash", "engine/sql/join/source.sh"]+
-                                               (["--"+args.build] if args.build else []), cwd=ROOT))
+    source.write_bytes(subprocess.check_output(["bash", "engine/sql/join/source.sh", "--"+args.build], cwd=ROOT))
     require(bytes.fromhex(" ".join(line.partition(";")[0] for line in source.read_text().splitlines())) == raw,
             "different source and packed reader")
     todo = (argv(), projection(), probe(), *counts(), carry(), extrema(), mirror(False), mirror(True),
             default_limit(1950), default_limit(2963), output_count())
-    if len(raw) >= KERNEL+4*5136:
+    if kernel.words >= 5136:
         todo += (endpoints(), membership(), membership(True), resume())
-    if len(raw) >= KERNEL+4*5192:
+    if kernel.words >= 5192:
         todo += (accumulate(),)
-    if len(raw) >= KERNEL+4*5340:
+    if kernel.words >= 5340:
         todo += (probe(attribute=True), *attribute_refs())
-    if len(raw) >= KERNEL+4*5368:
+    if kernel.words >= 5368:
         todo += tuple(bounded_map())
-    results = [prove(z, folder, source, raw, env, o, emulate=args.with_emulation) for o in todo]
-    controls = [prove(z, folder, source, raw, env, o, reject=True)
+    results = [prove(z, folder, source, raw, env, o, emulate=args.with_emulation, kernel=kernel) for o in todo]
+    controls = [prove(z, folder, source, raw, env, o, reject=True, kernel=kernel)
                 for o in (probe(False), carry(False), output_count(True))]
     report = dict(zerolang=ZERO_VERSION, sha256=sha256(raw).hexdigest(), elf=elf_probe(z, folder, raw), proofs=results,
                   refuted_specifications=controls)

@@ -1,6 +1,12 @@
 # How ZeroDuck skips work on Parquet reads
 
-**Buffered reader.** The [latest comparison](../benchmarks/results/sql-promotion/README.md)
+**Shared reader.** The [latest comparison](../benchmarks/results/sql-compact/README.md)
+checks how sharing Parquet routines reduced the executable from 82,576 to
+74,204 bytes. On the 18 joins the new build reached 2.47× DuckDB by summed
+medians. Its speed relative to the previous reader varied across matched
+runs. Both scans still call the decoder when they read compressed pages.
+
+**Buffered reader.** The [earlier comparison](../benchmarks/results/sql-promotion/README.md)
 records 2.04× by summed medians on the primary 18, 1.62× on the additional
 14 and 2.62× on 18 joins in independent two-engine runs. All three
 measurements include SQL and output. Host load and query selection matter.

@@ -1,0 +1,129 @@
+{
+  "images": {
+    "buffered": "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6",
+    "decoder": "6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b",
+    "shared": "16aedd848f3efb77f071e56a34ada2ffb1bb60ad0cce89edafd17b5c09897a63"
+  },
+  "cases": {
+    "uniform": {
+      "operations": 75379,
+      "path_sha256": "6fdd1b1457cfd4821ae190166daa155e9578095ed4c40b45b8f99b137a08e2e3",
+      "syscalls": 37,
+      "buffered": 80202,
+      "decoder": 80202,
+      "shared": 79794
+    },
+    "cutoff": {
+      "operations": 65819,
+      "path_sha256": "df7950561554bd690226f3a58e17083049d697e7526e2a234340e4f2e60fdb4d",
+      "syscalls": 37,
+      "buffered": 69906,
+      "decoder": 69906,
+      "shared": 69582
+    },
+    "compound": {
+      "operations": 68359,
+      "path_sha256": "c7667078f2de1082288bf501819921652ceebde4e083c7f832d644f5a4e0b86e",
+      "syscalls": 37,
+      "buffered": 72756,
+      "decoder": 72756,
+      "shared": 72380
+    },
+    "filtered": {
+      "operations": 65749,
+      "path_sha256": "063aa6a3dd60ba91881f94f160c84cb51ff53e96da15cf652be6367f32a9f286",
+      "syscalls": 37,
+      "buffered": 69843,
+      "decoder": 69843,
+      "shared": 69505
+    },
+    "gap": {
+      "operations": 56849,
+      "path_sha256": "7aceef79e7b7c3e95b905b69356f6be948fa4dfaded52cb9fc29889389bc87c6",
+      "syscalls": 37,
+      "buffered": 60442,
+      "decoder": 60442,
+      "shared": 60156
+    },
+    "weights": {
+      "operations": 64058,
+      "path_sha256": "abf4a28df383d2247ec052bbb9a46dc687a2daa8e235ef9486efdc7aff8536d8",
+      "syscalls": 37,
+      "buffered": 68158,
+      "decoder": 68158,
+      "shared": 67790
+    },
+    "endpoints": {
+      "operations": 57215,
+      "path_sha256": "353a13ac0742655a2a092b6a8aae5e84ff4b7c4624b775cb4d56c3c6a0bda983",
+      "syscalls": 37,
+      "buffered": 60840,
+      "decoder": 60840,
+      "shared": 60529
+    },
+    "grouped": {
+      "operations": 65910,
+      "path_sha256": "658f4160fc88e19b311e1b1b35ea138ceb359d4f956d445ad4e31e08ef577040",
+      "syscalls": 37,
+      "buffered": 70034,
+      "decoder": 70034,
+      "shared": 69684
+    },
+    "group-cutoff": {
+      "operations": 67924,
+      "path_sha256": "e47aeeb439edc1e2fa12518bb8671d275dc17826025cb493fdcc0a31c5ac3b22",
+      "syscalls": 37,
+      "buffered": 72081,
+      "decoder": 72081,
+      "shared": 71742
+    },
+    "group-gaps": {
+      "operations": 65935,
+      "path_sha256": "215add26be3722e37c9eeb088a508eb068ac0bdf782531ec0f3f1838af9c7461",
+      "syscalls": 37,
+      "buffered": 70060,
+      "decoder": 70060,
+      "shared": 69709
+    },
+    "group-duplicates": {
+      "operations": 73218,
+      "path_sha256": "6897615ccbde4f1ca4c98e2e449d1fba79c7035afbe0ef88c811d1b1cbf5620b",
+      "syscalls": 37,
+      "buffered": 77826,
+      "decoder": 77826,
+      "shared": 77398
+    },
+    "push": {
+      "operations": 66017,
+      "path_sha256": "498c2a6b7221a93b23f1e4cdda09d06bc3723f97abc33cf3d6fb76e98225ddfd",
+      "syscalls": 37,
+      "buffered": 70127,
+      "decoder": 70127,
+      "shared": 69782
+    },
+    "keep": {
+      "operations": 67975,
+      "path_sha256": "9b97d79e280050d8cbd8c046fe06cefc44b8bd0af55d833fb2ad94da9587311b",
+      "syscalls": 37,
+      "buffered": 72079,
+      "decoder": 72079,
+      "shared": 71752
+    },
+    "between": {
+      "operations": 67854,
+      "path_sha256": "fc7c599fb1ea981f6766b437fefdebb24f07137a00a2898aa76a3f63430e26c9",
+      "syscalls": 37,
+      "buffered": 72010,
+      "decoder": 72010,
+      "shared": 71653
+    },
+    "both": {
+      "operations": 74609,
+      "path_sha256": "d49e2d79575d909452b18f1c2f5b2a6360d1566398390aff6cdf33d825897155",
+      "syscalls": 37,
+      "buffered": 79168,
+      "decoder": 79168,
+      "shared": 78737
+    }
+  }
+}

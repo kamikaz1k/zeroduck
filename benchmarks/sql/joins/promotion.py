@@ -1,6 +1,7 @@
-"""Audit the default reader, its frozen baseline and the independent controls."""
+"""Audit the buffered reader, its frozen baseline and the independent controls."""
 from argparse import ArgumentParser
 from collections import defaultdict
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from statistics import geometric_mean, median
@@ -56,8 +57,6 @@ def binaries(guard=None):
         for offset in sites:
             word = int.from_bytes(raw[offset:offset+4], "little")
             assert word >> 26 == 5 and offset+4*(word-0x18000000) == target
-    else:
-        assert source() == new
     return len(sites)
 
 
@@ -157,15 +156,40 @@ def validation():
                 extra_claims=len(extra), extra_conditions=sum(p["conditions"] for p in extra))
 
 
-def controls(folder, jobs=JOBS):
+def controls(folder, jobs=JOBS, image=base.BUFFERED, *, repeat=None):
+    """Optionally pool two complete direct campaigns before taking medians."""
+    again = {} if repeat is None else {key:(stats,rows)
+        for key,stats,rows in study.control_results(repeat,jobs,image)}
     results = {}
-    for label, data, pairs in study.control_results(folder, jobs, base.BUFFERED):
+    for label, data, pairs in study.control_results(folder, jobs, image):
+        if repeat is not None:
+            assert label.endswith(("-lists","-pairs"))
+            second, more = again.pop(label)
+            # A full-list pass is keyed by (run, round). Give repetitions
+            # distinct names so calls from two passes cannot be combined.
+            pairs = [replace(p,run=f"{n}-{p.direction}")
+                     for n,group in enumerate((pairs,more),1) for p in group]
+            labels = base.EXPANDED if label.startswith("archive-") else base.ALTERNATE
+            pooled = base.pass_totals(pairs,labels=labels) if label.endswith("-lists") else base.stats(pairs)
+            pooled["host"] = data["host"]+second["host"]
+            pooled["campaigns"] = [data,second]
+            data = pooled
         results[label] = data
         if label.endswith("-lists"):
             continue
-        parts = {key:[p for p in pairs if p.direction == key] for key in study.DIRECTIONS}
+        parts = defaultdict(list)
+        for p in pairs:
+            parts[p.direction if repeat is None else p.run].append(p)
         data["runs"] = {key:base.stats(part) for key,part in parts.items()}
-        if label.endswith("-join-baseline"):
+        if repeat is not None:
+            # Keep each direction's medians separate for a sensitivity
+            # check. Pooling noisy runs can leave the range of both.
+            def separate(runs):
+                return sum(row["d"] for row in runs)/sum(row["z"] for row in runs)
+            data["separate"] = separate(data["runs"].values())
+            for n,trial in enumerate(data["campaigns"],1):
+                trial["separate"] = separate([data["runs"][f"{n}-{d}"] for d in study.DIRECTIONS])
+        if label.endswith(("-join-baseline","-compact-control")):
             data["duck_over_old"] = base.stats(pairs, field="base")
             data["baseline_directions"] = {key:base.stats(part, reference="base")["summed"]
                                            for key,part in parts.items()}
@@ -184,6 +208,7 @@ def controls(folder, jobs=JOBS):
             for line in base.OTHER.read_text().splitlines():
                 name, _, q = line.split("\t")
                 data["queries"][name].update(statement=q.replace(" FROM t", " FROM read_parquet([…])"), files=8)
+    assert not again
     return results
 
 
@@ -214,7 +239,7 @@ def audit(write=False):
             print(key, round(stats["summed"], 4), "x DuckDB, summed medians across", stats["pairs"], "pairs")
     print("Join repeat", round(data["joins"]["summary"]["summed"], 4),
           "x DuckDB, matched previous/default", round(data["matched"]["summed"], 4))
-    print("Default and baseline are distinct, both packed to 82,576 bytes")
+    print("Buffered and bounded readers are distinct, both packed to 82,576 bytes")
     return data
 
 

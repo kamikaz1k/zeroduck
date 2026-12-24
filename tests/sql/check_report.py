@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"benchmarks"))
 from sql import report as r
 from sql.capabilities import checked, markdown, PAGE
-from sql.joins import promotion, study
+from sql.joins import compact, promotion, study
 from sql.joins.profile import report as profile
 from sql.joins.balance import report as balance
 from sizes import checked as size_history
@@ -396,11 +396,11 @@ def check_join_balance(panels, page, script):
     print("Reconciled worker distributions, scaling, shard selection and two-client controls.")
 
 
-def check_default(panels):
+def check_buffered(panels):
     data = promotion.snapshot()
     assert data == json.loads((promotion.OUT/"summary.json").read_text()) == panels["joinPromotion"]
     assert data["changed"] == 24 and data["baseline"] == study.JOINS
-    assert data["image"] == profile.IMAGES["buffered-policy"] == panels["sizes"]["rows"][-1]["sha256"]
+    assert data["image"] == profile.IMAGES["buffered-policy"] == panels["sizes"]["rows"][-3]["sha256"]
     assert data["joins"]["summary"] == panels["joinProfile"]["repeat"]["summary"]
     assert data["matched"] == panels["joinProfile"]["policy"]["relative"]
     checks = data["checks"]
@@ -442,7 +442,91 @@ def check_default(panels):
             pass
         else:
             raise AssertionError("An unverified swapped image was accepted")
-    print("Buffered default, prior reader, 32 single-table queries and swapped launch names audited")
+    print("Buffered reader, prior reader, 32 single-table queries and swapped launch names audited")
+
+
+def check_compact(panels):
+    data = compact.snapshot()
+    assert data == json.loads((compact.OUT/"summary.json").read_text()) == panels["compact"]
+    assert compact.headlines(data) in (ROOT/"README.md").read_text()
+    report = (compact.OUT/"README.md").read_text()
+    assert study.timing_table(data["joins"]) in report
+    assert compact.matched_table() in report
+    # Round directly from the unrounded times in each trial. Rounding
+    # microseconds to two decimal places in ms first can change the integer.
+    rows = report.split("| Workload and raw calls |",1)[1].split("\n\n",1)[0].splitlines()[2:]
+    controls = [data["screening"]["identical"], data["balanced"]["decoder"],
+                data["balanced"]["sql"], data["repeat"], data["swapped"], data["holdout"]]
+    trials = [(t["control"],t["duck"]) for t in controls]
+    trials.extend((t["old_over_new"],t) for t in data["single"].values())
+    for row,(control,duck) in zip(rows,trials,strict=True):
+        assert isclose(control["z"],duck["z"])
+        cells = [x.strip() for x in row.split("|")[2:-1]]
+        times = [f"{v:,.0f}" for v in (control["d"],control["z"],duck["d"])]
+        change = f"{control['z']/control['d']-1:+.1%}".replace("-","−")
+        assert cells == [*times,change,f"{duck['summed']:.2f}×"],row
+    assert data["image"] == r.SHARED and data["previous"] == r.BUFFERED
+    assert data["duck"] == r.DUCK and data["checks"]["shared"]["cli"] == 132
+    assert data["worker_paths"] == dict(buffered=1065532,decoder=1065532,shared=1060193,operations=1002870)
+    for name,size in [("shared",74204), ("decoder",78404)]:
+        c = data["checks"][name]
+        assert c["bytes"] == size and c["saved"] == 82576-size
+        assert (c["valid"],c["closed_form"],c["rejected"]) == (2383,6,521)
+        assert (c["claims"],c["conditions"],c["emulated"]) == (27,67,2063)
+    for panel, names in (("archive",r.EXPANDED),("other",r.ALTERNATE)):
+        pairs = data["controls"][panel+"-pairs"]
+        assert list(pairs["queries"]) == list(names) and pairs["pairs"] == 32*len(names)
+        assert len(pairs["runs"])==4 and len(pairs["campaigns"])==2
+        assert isclose(pairs["separate"],sum(t["d"] for t in pairs["runs"].values())/
+                       sum(t["z"] for t in pairs["runs"].values()))
+        lists = data["controls"][panel+"-lists"]
+        assert lists["passes"] == 24 and all(c["passes"]==12 for c in lists["campaigns"])
+        assert len({(row["run"],row["trial"]) for row in lists["rows"]}) == 24
+        # Recompute without row pairing to check pooling by query, including
+        # cases where the overall ratio lies outside either campaign's ratio.
+        times = defaultdict(list)
+        for folder in ("pairs","pairs-repeat"):
+            for direction in study.DIRECTIONS:
+                for row in r.contents(compact.OUT/folder/f"{panel}-pairs-{direction}.csv"):
+                    if int(row["round"]):
+                        times[row["case"],row["engine"]].append(int(row["us"]))
+        for col,engine in (("z","sql"),("d","duck")):
+            assert all(len(times[name,engine])==32 for name in names)
+            assert isclose(pairs[col],sum(median(times[name,engine]) for name in names)/1000)
+        cross = data["single"][panel+"-compact-control"]
+        assert cross["pairs"] == 12*len(names) and len(cross["old_over_new_orders"]) == 6
+        assert isclose(cross["duck_over_old"]["summed"]*cross["old_over_new"]["summed"],cross["summed"])
+
+    # Independently reconstruct the summed medians from raw calls. Keep
+    # all warmups out and never pool the screening runs into a headline.
+    for folder, fields, samples in [
+            ("identical",("sql","duck","base"),12), ("balanced",("sql","duck","base","decoder"),24),
+            ("repeat",("sql","duck","base"),24), ("holdout",("sql","duck","base"),12),
+            ("swapped",("sql","duck","base"),24),
+            ("direct",("sql","duck"),24)]:
+        cells = defaultdict(lambda:defaultdict(list))
+        for direction in study.DIRECTIONS:
+            for row in r.contents(compact.OUT/folder/f"joins-{direction}.csv"):
+                if int(row["round"]):
+                    cells[row["case"]][row["engine"]].append(int(row["us"]))
+        assert len(cells) == (12 if folder=="holdout" else 18)
+        assert all(set(cell)==set(fields) and all(len(v)==samples for v in cell.values())
+                   for cell in cells.values())
+        times = {k:sum(median(cell[k]) for cell in cells.values()) for k in fields}
+        if folder == "balanced":
+            for k in ("sql","base","decoder"):
+                stats = data["balanced"][k]
+                assert isclose(stats["duck"]["summed"],times["duck"]/times[k])
+                if k != "base":
+                    assert isclose(stats["control"]["summed"],times["base"]/times[k])
+        elif folder == "direct":
+            assert isclose(data["joins"]["summary"]["summed"],times["duck"]/times["sql"])
+        else:
+            stats = data["screening"][folder] if folder=="identical" else data[folder]
+            old,new = ("sql","base") if folder=="swapped" else ("base","sql")
+            assert isclose(stats["duck"]["summed"],times["duck"]/times[new])
+            assert isclose(stats["control"]["summed"],times[old]/times[new])
+    print("Compact layouts, proofs, checks, separate paired SQL runs and four-way join control audited")
 
 
 def run():
@@ -466,7 +550,8 @@ def run():
     assert "showJoins(data.joinStudy)" in script and 'id="joinHistory"' in page
     check_join_profile(panels, page, script)
     check_join_balance(panels, page, script)
-    check_default(panels)
+    check_buffered(panels)
+    check_compact(panels)
     assert all(joined["extra"][k]["summary"]["pairs"] == 72 for k in ("dense","gap"))
     assert joined["joins"]["summary"]["pairs"] == 18*12*2
     remaining = joined["joins"]["without_scale"]
@@ -514,10 +599,13 @@ def run():
     positional=[r["bytes"] for r in sizes["rows"] if r["group"]=="Positional" and r["name"]!="v6"]
     changes=[b-a for a,b in zip(positional,positional[1:])]
     assert len(changes)==45 and median(changes)==644 and sum(d<1024 for d in changes)==30
-    assert sizes["rows"][-7]["sha256"]==data["image"] and sizes["duck"]["sha256"]==r.DUCK
-    assert sizes["rows"][-2]["name"]=="Joins" and sizes["rows"][-1]["name"]=="Buffered" and sizes["rows"][-1]["bytes"]==82576
-    assert [v["image"] for v in joined["history"].values()] == [v["sha256"] for v in sizes["rows"][-6:-1]]
-    print("66 packed sizes and 5 separate experiments match the dashboard and DuckDB binary")
+    builds = {x["name"]:x for x in sizes["rows"]}
+    assert builds["SQL"]["sha256"]==data["image"] and sizes["duck"]["sha256"]==r.DUCK
+    assert builds["Buffered"]["bytes"]==82576
+    assert [(x["name"],x["bytes"],x["sha256"]) for x in sizes["rows"][-2:]] == [
+        ("Decoder",78404,r.DECODER), ("Shared",74204,r.SHARED)]
+    assert [v["image"] for v in joined["history"].values()] == [v["sha256"] for v in sizes["rows"][-8:-3]]
+    print("68 packed sizes and 5 separate experiments match the dashboard and DuckDB binary")
     assert PAGE.read_text()==markdown(capabilities)
     assert "showSQL(data.sql)" in script and "showCapabilities(data.capabilities)" in script
     print(len(capabilities),"read SQL rows and dashboard data match the saved comparisons")

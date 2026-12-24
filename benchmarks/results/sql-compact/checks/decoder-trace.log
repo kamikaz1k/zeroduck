@@ -1,0 +1,5 @@
+Checking decoder
+Join plan fields, dual schemas, order, 65,535 shards, statement size, stack clearing and rejections passed.
+Range path matched the scalar model on 1643 builds, 768 pages and 144 general probes.
+Attribute mapping, group state and 11472 pages checked across 717 builds.
+Fifteen SQL-to-worker traces verified eligibility, both scans, probes, filter placement and scalar results.

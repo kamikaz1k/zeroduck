@@ -17,6 +17,13 @@ REMOTE = "SELECT count(*), sum(t.amount) FROM t JOIN d USING (customer_id)"
 PREFIX = "SELECT COUNT(*), SUM(amount) FROM t WHERE "
 SAMPLE = PREFIX + "customer_id >= 1000"
 V47 = "28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e"
+READERS = {
+    "baseline": ("join-bounded", "8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921"),
+    "buffered": ("zeroduck-joins", "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6"),
+    "decoder": ("zeroduck-decoder", "6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b"),
+    "shared": ("zeroduck-shared", "16aedd848f3efb77f071e56a34ada2ffb1bb60ad0cce89edafd17b5c09897a63"),
+}
+DEFAULT = "shared"
 
 
 def run(*args, stdin="", expected=0):
@@ -58,21 +65,20 @@ def demo_package(shards, expected):
         check(["--dimension", "examples/customer_segments.parquet", "-q", JOIN],
               "10,2,100\n20,2,219\n30,1,NULL\n")
         check(["--dimension", "github:orders", "-q", REMOTE, "github:orders-a", "github:orders-b"], expected)
-        default = root/".build/zeroduck-joins"
-        assert default.read_bytes() == (ROOT/".build/zeroduck-joins").read_bytes()
-        assert sha256(default.read_bytes()).hexdigest() == "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6"
-        env["ZERODUCK_SQL_READER"] = "baseline"
-        check(["--dimension", "github:orders", "-q", REMOTE, "github:orders-a", "github:orders-b"], expected)
-        check([], "3,100\n4,199\n", SAMPLE+";\n"+SELF+";\n.quit\n")
-        baseline = root/".build/join-bounded"
-        assert sha256(baseline.read_bytes()).hexdigest() == "8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921"
+        default = root/".build"/READERS[DEFAULT][0]
+        assert default.read_bytes() == (ROOT/".build"/default.name).read_bytes()
+        for choice, (binary, digest) in READERS.items():
+            env["ZERODUCK_SQL_READER"] = choice
+            check(["--dimension", "github:orders", "-q", REMOTE, "github:orders-a", "github:orders-b"], expected)
+            check([], "3,100\n4,199\n", SAMPLE+";\n"+SELF+";\n.quit\n")
+            assert sha256((root/".build"/binary).read_bytes()).hexdigest() == digest
         env.pop("ZERODUCK_SQL_READER")
         check(["-q", SAMPLE], "3,100\n")
-        assert default.read_bytes() == (ROOT/".build/zeroduck-joins").read_bytes()
+        assert default.read_bytes() == (ROOT/".build"/default.name).read_bytes()
         env["ZERODUCK_SQL_READER"] = "bad"
         p = subprocess.run([root/"zeroduck", "-q", SAMPLE], cwd=root, capture_output=True, env=env, text=True)
         assert p.returncode == 2 and not p.stdout and "ZERODUCK_SQL_READER" in p.stderr
-    print("The standalone demo rebuilt from the archive paths and joined three pinned blobs offline.")
+    print("The standalone demo rebuilt all four readers and joined three pinned blobs offline.")
 
 
 def main():
@@ -83,7 +89,7 @@ def main():
     base = bytes.fromhex(" ".join(line.partition(";")[0] for line in
                                  (ROOT / "engine/table.hex").read_text().splitlines()))
     assert sha256(base).hexdigest() == V47
-    sql = (ROOT / ".build/zeroduck-joins").read_bytes()
+    sql = (ROOT/".build"/READERS[DEFAULT][0]).read_bytes()
     source = subprocess.check_output(["bash", ROOT/"engine/sql/join/source.sh"], text=True)
     assert sql == bytes.fromhex(" ".join(line.partition(";")[0] for line in source.splitlines()))
     assert run("-q", SAMPLE, SOURCE, SOURCE).stdout == "6,200\n"

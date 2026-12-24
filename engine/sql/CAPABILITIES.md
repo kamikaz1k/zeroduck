@@ -4,7 +4,7 @@ The original ZeroDuck SQL prompt accepted one fixed aggregate template.
 The current reader parses, binds, plans and executes all [18 selected queries](../../benchmarks/sql/cases.tsv)
 in ZeroLang. Previously, none of the 18 worked through SQL. All 14
 [additional queries](../../benchmarks/sql/other.tsv) now work in equivalent forms.
-See the [benchmark](../../benchmarks/results/sql-promotion/README.md) for timing and data limits.
+See the [benchmark](../../benchmarks/results/sql-compact/README.md) for timing and data limits.
 
 **Working** means the stated operation works. **Limited** means the
 examples include both a working form and a form the reader rejects.
@@ -17,10 +17,10 @@ Every example is valid in DuckDB 2.0.1.
 The [five orders](../../examples/orders.sql) exercise these boundaries.
 Among 40 deliberately chosen statements, v47 matched one, the single-table
 SQL reader matched 14 and the current reader matched 16. The other 24
-returned status 2 with no output. See the [join tests and timings](../../benchmarks/results/sql-promotion/README.md).
+returned status 2 with no output. See the [join tests and timings](../../benchmarks/results/sql-compact/README.md).
 Those counts measure this test set only. They do not estimate SQL coverage.
 
-[All SQL examples and answers](../../benchmarks/results/sql-promotion/capabilities.json) · [SQL reference](README.md) · [Plan](../../PLAN.md) · [Interactive table](../../PROGRESS.html#sqlCapabilities)
+[All SQL examples and answers](../../benchmarks/results/sql-compact/checks/shared-capabilities.json) · [SQL reference](README.md) · [Plan](../../PLAN.md) · [Interactive table](../../PROGRESS.html#sqlCapabilities)
 
 ## 1. Parsing and file binding
 
@@ -78,9 +78,9 @@ Those counts measure this test set only. They do not estimate SQL coverage.
 ## What the syntax table leaves out
 
 - The prompt and `./zeroduck -q` accept the same SELECT statements.
-  All 72 [launch checks](../../benchmarks/results/sql-promotion/cli.log) passed across both entry points,
+  All 72 [launch checks](../../benchmarks/results/sql-compact/checks/shared-cli.log) passed across both entry points,
   with `FROM t` and explicit ordered paths for all 18 queries.
-  Another 60 [join checks](../../benchmarks/results/sql-promotion/join-cli.log)
+  Another 60 [join checks](../../benchmarks/results/sql-compact/checks/shared-join-cli.log)
   cover both entry points for 18 benchmarks and 12 variations.
 - Supply trusted, schema-compatible local Parquet files. GitHub aliases
   fetch pinned blobs into a local cache before execution. There is no

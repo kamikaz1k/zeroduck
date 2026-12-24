@@ -1,0 +1,639 @@
+{
+  "duckdb": "2.0.1",
+  "fixture": "8c5d711d84ac1c189b69d0101a494d5a324fa38e1b81ed927798f4897e232d7e",
+  "v47": "28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e",
+  "single": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+  "release": "16aedd848f3efb77f071e56a34ada2ffb1bb60ad0cce89edafd17b5c09897a63",
+  "checks": [
+    {
+      "feature": "Original filtered aggregate",
+      "sql": "SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000",
+      "answer": [
+        [
+          "3",
+          "100"
+        ]
+      ],
+      "before": true,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "SQL parsing and binding",
+      "sql": "seLECT  sum(\"Amount\") FROM t WHERE CUSTOMER_ID >= 1000",
+      "answer": [
+        [
+          "100"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "SQL parsing and binding",
+      "sql": "SELECT /* total */ sum(amount) FROM t",
+      "answer": [
+        [
+          "279"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Parquet input",
+      "sql": "SELECT count(*) FROM read_parquet(['orders/orders.parquet'])",
+      "answer": [
+        [
+          "5"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Parquet input",
+      "sql": "SELECT count(*) FROM read_parquet('orders/*.parquet')",
+      "answer": [
+        [
+          "5"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Integer aggregates",
+      "sql": "SELECT max(amount), count(*), min(amount), sum(amount), count(amount) FROM t",
+      "answer": [
+        [
+          "120",
+          "5",
+          "-20",
+          "279",
+          "4"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Exact distinct counts",
+      "sql": "SELECT count(DISTINCT customer_id) FROM t WHERE customer_id BETWEEN 999 AND 1050",
+      "answer": [
+        [
+          "3"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Exact distinct counts",
+      "sql": "SELECT count(DISTINCT region) FROM t WHERE amount > 0",
+      "answer": [
+        [
+          "2"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Ranges and sets",
+      "sql": "SELECT count(*) FROM t WHERE customer_id BETWEEN 999 AND 1050 AND region IN ('US','CA')",
+      "answer": [
+        [
+          "3"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "String matching",
+      "sql": "SELECT count(*) FROM t WHERE starts_with(region,'C') OR contains(region,'S')",
+      "answer": [
+        [
+          "5"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "String matching",
+      "sql": "SELECT count(*) FROM t WHERE region LIKE '_A'",
+      "answer": [
+        [
+          "3"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Count by one key",
+      "sql": "SELECT region,count(DISTINCT customer_id) n FROM t GROUP BY region ORDER BY n DESC",
+      "answer": [
+        [
+          "CA",
+          "2"
+        ],
+        [
+          "US",
+          "2"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Two-key grouping",
+      "sql": "SELECT customer_id,region,count(*) n FROM t WHERE region <> '' GROUP BY 1,2 ORDER BY n DESC LIMIT 10",
+      "answer": [
+        [
+          "1000",
+          "CA",
+          "1"
+        ],
+        [
+          "1050",
+          "CA",
+          "1"
+        ],
+        [
+          "1200",
+          "US",
+          "1"
+        ],
+        [
+          "999",
+          "US",
+          "1"
+        ],
+        [
+          "NULL",
+          "CA",
+          "1"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Two-key grouping",
+      "sql": "SELECT amount,region,customer_id,count(*) n FROM t GROUP BY 1,2,3 ORDER BY n DESC",
+      "answer": [
+        [
+          "120",
+          "CA",
+          "1000",
+          "1"
+        ],
+        [
+          "99",
+          "US",
+          "999",
+          "1"
+        ],
+        [
+          "NULL",
+          "CA",
+          "1050",
+          "1"
+        ],
+        [
+          "-20",
+          "US",
+          "1200",
+          "1"
+        ],
+        [
+          "80",
+          "CA",
+          "NULL",
+          "1"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Ordering and limits",
+      "sql": "SELECT region,count(*) n FROM t GROUP BY 1 ORDER BY n DESC LIMIT 1",
+      "answer": [
+        [
+          "CA",
+          "3"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Ordering and limits",
+      "sql": "SELECT region,count(*) n FROM t GROUP BY 1 ORDER BY n DESC LIMIT 1 OFFSET 1",
+      "answer": [
+        [
+          "US",
+          "2"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Ranked subqueries",
+      "sql": "SELECT '0x'||hex(region),n FROM (SELECT region,count(*) n FROM t WHERE region <> '' GROUP BY 1 ORDER BY n DESC LIMIT 2) ORDER BY n DESC",
+      "answer": [
+        [
+          "0x4341",
+          "3"
+        ],
+        [
+          "0x5553",
+          "2"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Ranked subqueries",
+      "sql": "SELECT count(*) FROM (SELECT * FROM t WHERE amount > 0) x",
+      "answer": [
+        [
+          "3"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Boolean expressions",
+      "sql": "SELECT count(*) FROM t WHERE amount > 0 AND region = 'CA' OR customer_id IS NULL",
+      "answer": [
+        [
+          "2"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Boolean expressions",
+      "sql": "SELECT count(*) FROM t WHERE region = 'CA' OR (amount < 0 AND customer_id > 1000)",
+      "answer": [
+        [
+          "4"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "NULL handling",
+      "sql": "SELECT count(*),sum(amount) FROM t WHERE amount IS NULL",
+      "answer": [
+        [
+          "1",
+          "NULL"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "NULL handling",
+      "sql": "SELECT count(*) FROM t WHERE region IS NULL",
+      "answer": [
+        [
+          "0"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Formatting and casts",
+      "sql": "SELECT concat(sum(amount),'/',count(amount)) FROM t",
+      "answer": [
+        [
+          "279/4"
+        ]
+      ],
+      "before": false,
+      "single": true,
+      "now": true
+    },
+    {
+      "feature": "Formatting and casts",
+      "sql": "SELECT sum(CAST(amount AS DOUBLE)) FROM t",
+      "answer": [
+        [
+          "279.0"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Row projection",
+      "sql": "SELECT customer_id,region FROM t",
+      "answer": [
+        [
+          "1000",
+          "CA"
+        ],
+        [
+          "999",
+          "US"
+        ],
+        [
+          "1050",
+          "CA"
+        ],
+        [
+          "1200",
+          "US"
+        ],
+        [
+          "NULL",
+          "CA"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Distinct rows",
+      "sql": "SELECT DISTINCT region FROM t",
+      "answer": [
+        [
+          "CA"
+        ],
+        [
+          "US"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Multiple measures",
+      "sql": "SELECT sum(amount), min(customer_id) FROM t",
+      "answer": [
+        [
+          "279",
+          "999"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Grouped measures and HAVING",
+      "sql": "SELECT b.amount,sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id GROUP BY 1 ORDER BY 1",
+      "answer": [
+        [
+          "-20",
+          "-20"
+        ],
+        [
+          "99",
+          "99"
+        ],
+        [
+          "120",
+          "120"
+        ],
+        [
+          "NULL",
+          "NULL"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": true
+    },
+    {
+      "feature": "Grouped measures and HAVING",
+      "sql": "SELECT region, sum(amount) FROM t GROUP BY region HAVING sum(amount)>50",
+      "answer": [
+        [
+          "CA",
+          "200"
+        ],
+        [
+          "US",
+          "79"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "AVG and other aggregates",
+      "sql": "SELECT avg(amount) FILTER (WHERE amount > 0) FROM t",
+      "answer": [
+        [
+          "99.66666666666667"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Computed expressions",
+      "sql": "SELECT sum(CASE WHEN region = 'CA' THEN coalesce(amount,0)*2 ELSE 0 END) FROM t",
+      "answer": [
+        [
+          "400"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Dates and timestamps",
+      "sql": "SELECT count(*) FROM t WHERE DATE '2026-01-01' + INTERVAL 1 DAY > DATE '2026-01-01'",
+      "answer": [
+        [
+          "5"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "SQL joins",
+      "sql": "SELECT count(*) FROM t a JOIN t b ON a.customer_id=b.customer_id",
+      "answer": [
+        [
+          "4"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": true
+    },
+    {
+      "feature": "SQL joins",
+      "sql": "SELECT count(*) FROM t a LEFT JOIN t b ON a.customer_id=b.customer_id",
+      "answer": [
+        [
+          "5"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "CTEs",
+      "sql": "WITH c AS (SELECT amount FROM t) SELECT sum(amount) FROM c",
+      "answer": [
+        [
+          "279"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Subquery predicates",
+      "sql": "SELECT count(*) FROM t WHERE amount > (SELECT avg(amount) FROM t)",
+      "answer": [
+        [
+          "3"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Window functions",
+      "sql": "SELECT region,row_number() OVER (PARTITION BY region ORDER BY amount) rn FROM t QUALIFY rn=1",
+      "answer": [
+        [
+          "CA",
+          "1"
+        ],
+        [
+          "US",
+          "1"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Set operations",
+      "sql": "SELECT count(*) FROM t UNION ALL SELECT count(*) FROM t",
+      "answer": [
+        [
+          "5"
+        ],
+        [
+          "5"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Grouping sets",
+      "sql": "SELECT region,count(*) FROM t GROUP BY ROLLUP(region)",
+      "answer": [
+        [
+          "NULL",
+          "5"
+        ],
+        [
+          "CA",
+          "3"
+        ],
+        [
+          "US",
+          "2"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    },
+    {
+      "feature": "Nested values",
+      "sql": "SELECT unnest([amount,customer_id]) FROM t",
+      "answer": [
+        [
+          "120"
+        ],
+        [
+          "1000"
+        ],
+        [
+          "99"
+        ],
+        [
+          "999"
+        ],
+        [
+          "NULL"
+        ],
+        [
+          "1050"
+        ],
+        [
+          "-20"
+        ],
+        [
+          "1200"
+        ],
+        [
+          "80"
+        ],
+        [
+          "NULL"
+        ]
+      ],
+      "before": false,
+      "single": false,
+      "now": false
+    }
+  ]
+}

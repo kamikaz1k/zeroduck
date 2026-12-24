@@ -6,8 +6,8 @@ from pathlib import Path
 from struct import pack
 
 from machine import BASE, PlanMachine, REGISTER, ROOT, STACK, words
+from kernel_offsets import Kernel
 
-K = BASE + 61104
 CTX, DIM, HASH, KEYS, REFS = 0x2000000, 0x3000000, 0x5000000, 0x7000000, 0x7001000
 LIST = 17 << 20
 MAP = DIM+(8 << 20)
@@ -17,15 +17,20 @@ LO, HI, MASK = -(1 << 63), (1 << 63)-1, (1 << 64)-1
 def test(image):
     machine = PlanMachine("", executable=image)
     m = machine.m
-    bounded = image.stat().st_size > 61104+4*5340
+    kernel = Kernel(image)
+    bounded = kernel.words > 5340
     machine.map(MAP, 131072*4)
     for address in (CTX, DIM, DIM+LIST, DIM+(20<<20), HASH, HASH+LIST, KEYS, REFS):
         machine.map(address, 4096)
     def execute(start, end, **registers):
         for register, value in registers.items():
             m.reg_write(REGISTER[int(register[1:])], value & MASK)
-        m.emu_start(K+4*start, K+4*end, count=10000)
-        assert machine.pc == K+4*end, (start, end, (machine.pc-K)//4)
+        # k123 used to be an unconditional jump to the scalar probe.
+        if start == 123 and kernel.name == "shared":
+            start = 5064
+        stop = BASE+kernel.offset(end)
+        m.emu_start(BASE+kernel.offset(start), stop, count=10000)
+        assert machine.pc == stop, (start, end, hex(machine.pc))
 
     def build(slots, grouped=False):
         m.mem_write(CTX, bytes(4096))
@@ -115,5 +120,5 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--reader", type=Path, default=ROOT/".build/zeroduck-joins")
+    parser.add_argument("--reader", type=Path, default=ROOT/".build/zeroduck-shared")
     test(parser.parse_args().reader)

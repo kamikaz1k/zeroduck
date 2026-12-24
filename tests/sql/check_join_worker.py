@@ -8,26 +8,27 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from machine import BASE, PlanMachine, REGISTER, ROOT, SQL, uc
+from kernel_offsets import Kernel
 
-K = BASE + 61104
 U64 = (1 << 64)-1
 HIGH = (1 << 63)-1
 LOW = -(1 << 63)
 
 
 class Worker(PlanMachine):
-    def __init__(self, image, sql, fact, dim):
+    def __init__(self, image, sql, fact, dim, kernel=None):
+        kernel = kernel or Kernel(image)
         self.mappings, self.seen = [], Counter()
         super().__init__(sql, path=fact, dimension=dim, executable=image)
         self.m.hook_add(uc.UC_HOOK_MEM_READ_UNMAPPED | uc.UC_HOOK_MEM_WRITE_UNMAPPED, self.lazy)
         for index in (1975, 2004, 4762, 4792, 4804, 4855, 4923, 5033, 5043, 5044,
                       5053, 5064, 5070, 5084, 5100, 5112, 5153, 5185,
                       5254, 5256, 5270, 5278, 5305, 5324, 5343, 5356):
-            pc = K+4*index
-            self.m.hook_add(uc.UC_HOOK_CODE, self.hit, begin=pc, end=pc)
+            pc = BASE+kernel.offset(index)
+            self.m.hook_add(uc.UC_HOOK_CODE, self.hit, index, begin=pc, end=pc)
 
     def hit(self, m, pc, size, data):
-        self.seen[(pc-K)//4] += 1
+        self.seen[data] += 1
 
     def lazy(self, m, kind, addr, size, value, data):
         page = addr & ~4095
@@ -54,15 +55,16 @@ class Worker(PlanMachine):
         self.calls.append(nr)
 
 
-def run(image, folder):
+def run(image, folder, trace=None):
     fact, dim = folder/"fact", folder/"dim"
     keys = [-3, -2, -1, 0, 1, 2, 3, 4, LOW, HIGH]*4
     keys[17] = None
     values = [None, 4, LOW, -5, HIGH, 0, -100, 2]*5
     pq.write_table(pa.table({"k": keys, "v": values}), fact, row_group_size=10)
-    reduced = image.stat().st_size > 61104+4*5136
-    attributes = image.stat().st_size > 61104+4*5192
-    bounded = image.stat().st_size > 61104+4*5340
+    kernel = Kernel(image)
+    reduced = kernel.words > 5136
+    attributes = kernel.words > 5192
+    bounded = kernel.words > 5340
     for name, build, suffix, accept in [
         ("uniform", [0,-1,1,1,0,-1,None], "", lambda k: True),
         ("cutoff", [-1,0,1], " WHERE t.k<0", lambda k: k<0),
@@ -82,10 +84,13 @@ def run(image, folder):
     ]:
         pq.write_table(pa.table({"dk": build, "attr": list(range(len(build)))}), dim, row_group_size=2)
         sql = "SELECT count(*),sum(t.v) FROM t JOIN d ON t.k=d.dk"+suffix
-        p = Worker(image, sql, fact, dim)
+        p = Worker(image, sql, fact, dim, kernel)
         grouped = name.startswith("group")
-        until = K+4*(4923 if grouped else 4849)
-        p.run(start=SQL, until=until)
+        until = BASE+kernel.offset(4923 if grouped else 4849)
+        if trace is None:
+            p.run(start=SQL, until=until)
+        else:
+            trace(name, p, until)
         assert p.pc == until and p.status is None, (name, hex(p.pc), p.status, p.seen)
         assert p.calls.count(220) == 1 and p.seen[4792] == p.seen[4762] == 1
         assert p.opened[:3] == [p.paths[0], p.dimension, p.dimension], p.opened
@@ -122,6 +127,6 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--reader", type=Path, default=ROOT/".build/zeroduck-joins")
+    parser.add_argument("--reader", type=Path, default=ROOT/".build/zeroduck-shared")
     with TemporaryDirectory(dir=ROOT/".build") as tmp:
         run(parser.parse_args().reader, Path(tmp))

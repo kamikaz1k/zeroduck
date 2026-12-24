@@ -1,6 +1,6 @@
 # Querying ZeroDuck with SQL
 
-[Compare the 28 read SQL capabilities with DuckDB](CAPABILITIES.md) · [Examples and checked answers](../../benchmarks/results/sql-promotion/capabilities.json)
+[Compare the 28 read SQL capabilities with DuckDB](CAPABILITIES.md) · [Examples and checked answers](../../benchmarks/results/sql-compact/checks/shared-capabilities.json)
 
 Run `./zeroduck` at the [project root](../../README.md#try-sql-in-a-minute)
 for a prompt on five orders. Give it file arguments to replace that
@@ -143,7 +143,7 @@ It then chooses a probe method using the selected keys.
   can contribute to several groups.
 
 All three paths avoid materializing the joined rows.
-[Tests and measurements](../../benchmarks/results/sql-promotion/README.md)
+[Tests and measurements](../../benchmarks/results/sql-compact/README.md)
 cover the limits and the cost of larger tables.
 
 ## Single-table predicates
@@ -208,12 +208,22 @@ preserves its on-disk spelling. String literals keep their case.
 the measured single-table image. The [default build](join/source.sh)
 also includes the [join planner](join/plan.hex) and the existing
 [grouped kernel](../join-by.hex) with [SQL entry and output paths](join/kernel.hex).
-The [buffered reader](join/buffered.hex) shares row groups for up to
-16 fact files, reuses the Snappy scan decoder and batches complete CSV rows.
-The previous bounded reader remains available for both one-shot queries
-and the prompt through `ZERODUCK_SQL_READER=baseline ./zeroduck`.
-Build its exact source with `bash engine/sql/join/source.sh --bounded`.
-The source script concatenates directly authored ranges. Bash supplies paths, line
+The [shared reader](join/compact/README.md) calls routines already in the
+single-table scan, including the Zstandard decoder. It keeps the
+[buffered path](join/buffered.hex) that shares row groups for up to
+16 fact files, reuses Snappy decoding and batches complete CSV rows.
+
+Set `ZERODUCK_SQL_READER` on either a one-shot query or the prompt to
+compare builds. Each selection has its own cache in `.build`.
+
+| Selection | Source flag for `bash engine/sql/join/source.sh` | Executable | Bytes |
+|---|---|---|---:|
+| `shared` (default) | `--shared` | `zeroduck-shared` | 74,204 |
+| `decoder` | `--decoder` | `zeroduck-decoder` | 78,404 |
+| `buffered` | `--buffered` | `zeroduck-joins` | 82,576 |
+| `baseline` | `--bounded` | `join-bounded` | 82,576 |
+
+The script selects directly authored hex words. Bash supplies paths, line
 framing and argv transport. Only the executable handles SQL tokens,
 schema binding, physical plan selection, page scans and result formatting.
 The first footer supplies the fact schema. For joins, the reader also
@@ -224,15 +234,16 @@ The benchmark does not precompute a SQL plan.
 
 See the [memory map](../MEMORY.md#sql-executable), [frontend proofs](../../verification/README.md#sql-frontend-and-workers),
 [join proofs](../../verification/README.md#sql-inner-joins) and timing
-results for [the default and baseline](../../benchmarks/results/sql-promotion/README.md).
+results for [the shared and buffered readers](../../benchmarks/results/sql-compact/README.md).
 
 ```sh
 bash tests/sql/layout.sh
-.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-joins
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-shared
 .venv/bin/python tests/sql/check_joins.py
+.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-shared
 .venv/bin/python tests/check_repl.py
 # With the optional verification tools installed
-.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-joins
+.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-shared
 .venv/bin/python tests/sql/check_join_plans.py
 .venv/bin/python tests/sql/check_join_range.py
 .venv/bin/python tests/sql/check_join_attributes.py

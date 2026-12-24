@@ -367,7 +367,7 @@ if __name__ == "__main__":
         raise SystemExit("Enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apple", action="store_true")
-    parser.add_argument("--reader", type=Path, default=ROOT / ".build/zeroduck-joins")
+    parser.add_argument("--reader", type=Path, default=ROOT / ".build/zeroduck-shared")
     parser.add_argument("--seed", type=int, default=93811)
     args = parser.parse_args()
     base = ROOT / (".build/vm-input" if args.apple else ".build")

@@ -13,8 +13,8 @@ batches CSV output. It measured **2.48×** against DuckDB in the
 [three-engine comparison](policy/) and **2.62×** in a fresh [two-engine
 repeat](repeat/). Both binaries are **82,576 bytes**. In these
 historical tables, current means the [bounded baseline](../sql-joins/README.md)
-and candidate means the [new default](../sql-promotion/README.md).
-The new study includes the single-table controls.
+and candidate means the [buffered reader](../sql-promotion/README.md).
+The [shared reader](../sql-compact/README.md) came later.
 
 ## How much each change bought
 
@@ -64,7 +64,7 @@ worker**, otherwise retaining file claims. The cutoff of 16 fits this
 eight-worker experiment. The [follow-up](../sql-join-balance/README.md#scaling-and-shard-sizes)
 tested unequal files and four workers. Sharing cost about 3% on five
 twelve-file queries at four workers and saved 17% at eight workers.
-The new default keeps this fixed cutoff. It can cost time at four workers.
+Both Buffered and Shared keep this fixed cutoff. It can cost time at four workers.
 
 ### 2. Reuse a decoder already in the executable
 

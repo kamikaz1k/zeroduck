@@ -11,7 +11,7 @@ while (( $# )); do
     echo "Usage: ./zeroduck [--dimension FILE.parquet] [-q|--sql 'SQL'] [--] [FACT.parquet ...]"
     echo "Without files, t is the bundled five-row examples/orders.parquet."
     echo "Bind one optional dimension d with --dimension. Fact files still form t."
-    echo "Set ZERODUCK_SQL_READER=baseline for the previous SQL reader."
+    echo "ZERODUCK_SQL_READER accepts shared (default), decoder, buffered or baseline."
     echo "Remote examples   github:orders  github:orders-a  github:orders-b  github:sample"
     prompt_help
     exit 0 ;;

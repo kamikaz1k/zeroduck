@@ -1,17 +1,23 @@
 #!/bin/bash
-# Concatenate complete, hand-written source blocks. No opcode generation,
-# assembly, relocation or SQL handling. Each range ends at a comment.
+# Select complete hand-written source words. All transfers and lengths are
+# literal hex. No instruction encoding or SQL handling occurs here.
 set -euo pipefail
 cd "$(dirname "$0")"
 export LC_ALL=C
 buffered=0
 case ${1:-} in
+  --decoder)
+    bash source.sh --buffered | awk -f compact/copy.awk - compact/decoder.hex
+    exit ;;
+  ""|--shared)
+    bash source.sh --buffered | awk -f compact/copy.awk - compact/common.hex compact/shared.hex
+    exit ;;
   --hash) dense=0; cat header.hex ;;
   --dense) dense=1; cat header-dense.hex ;;
   --reduce) dense=2; cat header-reduce.hex ;;
   --attribute) dense=3; cat header-attribute.hex ;;
   --bounded) dense=4; cat header-bounded.hex ;;
-  ""|--buffered) dense=4; buffered=1; cat header-bounded.hex ;;
+  --buffered) dense=4; buffered=1; cat header-bounded.hex ;;
   *) exit 2 ;;
 esac
 sed -n '/^; 0 lseek/,$p' ../reader.hex

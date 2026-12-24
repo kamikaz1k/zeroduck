@@ -14,10 +14,17 @@ echo "$out"
 stage=$(mktemp -d .build/vm-input/sql-join.XXXXXXXX)
 trap 'rm -rf "$stage"' EXIT
 chmod 755 "$stage"
+# Bash reads a script incrementally. Freeze it for both directions even if
+# a new benchmark mode is being developed on the shared scripts mount.
+cp benchmarks/sql/joins/guest.sh "$stage/guest.sh"
 .venv/bin/python benchmarks/sql/joins/fixtures.py "$stage" > "$out/fixtures.sha256"
 cp "$out/fixtures.sha256" "$stage/"
-cp "${SQL_READER:-.build/zeroduck-joins}" "$stage/reader"
+cp "${SQL_READER:-.build/zeroduck-shared}" "$stage/reader"
 if [[ -n ${HASH_READER:-} ]]; then cp "$HASH_READER" "$stage/base"; fi
+if [[ -n ${DECODER_READER:-} ]]; then
+  [[ -e $stage/base && $suite == cases ]]
+  cp "$DECODER_READER" "$stage/decoder"
+fi
 if [[ $suite == profile-* ]]; then
   .venv/bin/python benchmarks/sql/joins/profile/panels.py "$stage" "${suite#profile-}" > "$out/rows.csv"
   cp "$stage/profile.tsv" "$stage/profile-answers.txt" "$out/"
@@ -33,7 +40,7 @@ for direction in forward reverse; do
   tag=joins-$direction
   echo "Starting $tag"
   .venv/bin/python benchmarks/vm/host_memory.py "$out/$tag-host.csv" "$tag" \
-    benchmarks/vm/guests.sh apple bash /scripts/sql/joins/guest.sh \
+    benchmarks/vm/guests.sh apple bash "/inputs/${stage##*/}/guest.sh" \
       "/inputs/${stage##*/}" "$direction" "$rounds" "$suite" >"$out/$tag.csv" 2>"$out/$tag.log"
   tail -1 "$out/$tag.log"
   if (( ! rounds )); then break; fi

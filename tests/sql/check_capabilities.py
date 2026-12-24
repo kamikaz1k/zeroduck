@@ -14,8 +14,8 @@ import duckdb
 from check_queries import ROOT, execute
 
 sys.path.insert(0,str(ROOT/"benchmarks"))
-from sql.capabilities import DEMO, JOINS, OUT, PAGE, ROWS, checked, examples, markdown
-from sql.report import RELEASE, V47
+from sql.capabilities import DEMO, REPORT, PAGE, ROWS, checked, examples, markdown
+from sql.report import RELEASE, V47, BUFFERED, DECODER, SHARED
 
 
 def read_rows(payload,ranked):
@@ -26,7 +26,8 @@ def read_rows(payload,ranked):
     return rows
 
 
-def compare(root,apple):
+def compare(root,apple,reader="shared"):
+    expected_digest = {"joins":BUFFERED, "shared":SHARED, "decoder":DECODER}[reader]
     queries=list(examples())
     root.chmod(0o755)
     (root/"orders").mkdir()
@@ -50,7 +51,7 @@ def compare(root,apple):
         os.chdir(cwd)
     errors=[]
     for name,field,digest in (("v47","before",V47),("zeroduck-sql","single",RELEASE),
-                              ("zeroduck-joins","now",JOINS)):
+                              ("zeroduck-"+reader,"now",expected_digest)):
         binary=(ROOT/".build"/name).read_bytes()
         assert sha256(binary).hexdigest()==digest
         (root/"reader").write_bytes(binary)
@@ -69,7 +70,7 @@ def compare(root,apple):
         print(name,sum(r[field] for r in results),"matches in",len(queries),"valid DuckDB statements")
     assert not errors,errors
     return dict(duckdb=duckdb.__version__,fixture=sha256(DEMO.read_bytes()).hexdigest(),
-                v47=V47,single=RELEASE,release=JOINS,checks=results)
+                v47=V47,single=RELEASE,release=expected_digest,checks=results)
 
 
 if __name__=="__main__":
@@ -77,17 +78,21 @@ if __name__=="__main__":
         raise SystemExit("Enable assertions")
     ap=ArgumentParser(description=__doc__)
     ap.add_argument("--apple",action="store_true")
+    ap.add_argument("--reader",choices=("joins","shared","decoder"),default="shared")
+    ap.add_argument("--out",type=Path,help="Write an independent comparison after the checks pass")
     ap.add_argument("--save",action="store_true",help="Write the checked answers to the project")
     args=ap.parse_args()
     base=ROOT/(".build/vm-input" if args.apple else ".build")
     base.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=base,prefix="cap-") as tmp:
-        data=compare(Path(tmp),args.apple)
-    path=OUT/"capabilities.json"
+        data=compare(Path(tmp),args.apple,args.reader)
     if args.save:
-        OUT.mkdir(exist_ok=True)
-        path.write_text(json.dumps(data,indent=2)+"\n")
-    assert json.loads(path.read_text())==data
+        assert args.reader=="shared", "Use --out for an earlier reader"
+        REPORT.parent.mkdir(exist_ok=True,parents=True)
+        REPORT.write_text(json.dumps(data,indent=2)+"\n")
+    assert json.loads(REPORT.read_text())==dict(data,release=SHARED)
+    if args.out:
+        args.out.write_text(json.dumps(data,indent=2)+"\n")
     rows=checked()
     if args.save:
         PAGE.write_text(markdown(rows))

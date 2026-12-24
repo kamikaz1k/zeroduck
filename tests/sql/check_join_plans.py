@@ -1,9 +1,11 @@
 """Check schema binding and the hand-off from native SQL to the join kernel."""
+from argparse import ArgumentParser
+from pathlib import Path
+from kernel_offsets import Kernel
 from machine import BASE, PlanMachine, ROOT, STACK
 
-IMAGE = ROOT / ".build/zeroduck-joins"
+IMAGE = ROOT / ".build/zeroduck-shared"
 DIM = ROOT / "examples/customer_segments.parquet"
-STOP = BASE + 61104 + 4776*4
 GROUPED = ("SELECT d.segment_id, count(*), sum(f.amount) FROM t f JOIN d USING(customer_id) "
            "WHERE f.customer_id>=1000 AND d.customer_id BETWEEN 1 AND 1200 GROUP BY 1 ORDER BY 1")
 SCALAR = "SELECT count(*) FROM t f JOIN t b ON f.customer_id=b.customer_id"
@@ -11,11 +13,14 @@ KEY = "customer_id"
 
 
 def run(sql, files=None, dim=DIM):
-    return PlanMachine(sql, dimension=dim, executable=IMAGE, files=files).run(until=STOP)
+    stop = BASE + Kernel(IMAGE).offset(4776)
+    plan = PlanMachine(sql, dimension=dim, executable=IMAGE, files=files).run(until=stop)
+    assert plan.status is not None or plan.pc == stop
+    return plan
 
 
 def inspect(p, grouped):
-    assert p.status is None and p.pc == STOP
+    assert p.status is None
     base = p.sp
     assert base % 16 == 0 and base == STACK - 16*((len(p.paths)+13)//2)
     assert p.u64(base) == len(p.paths)+10
@@ -62,4 +67,7 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--reader", type=Path, default=IMAGE)
+    IMAGE = parser.parse_args().reader
     main()

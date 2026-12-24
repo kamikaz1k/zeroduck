@@ -243,6 +243,22 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
 #promotionChecks table{min-width:0;width:100%;margin:12px 0}
 #promotionChecks :is(td,th){padding:9px 7px;white-space:normal}
 #promotionChecks :is(td,th):first-child{text-align:left}
+#compact{margin:20px 0 0;padding:15px 18px;background:var(--card);border:1px solid var(--line);border-radius:10px;scroll-margin-top:20px}
+#compact h3{margin:0;font-size:19px;letter-spacing:-.03em}
+#compact p{line-height:1.5;margin:8px 0}
+#compact summary{font:inherit;font-size:14px;font-weight:600;line-height:1.4;color:var(--green);letter-spacing:0}
+#compact .panelline{align-items:baseline;gap:10px;flex-wrap:wrap}
+#compactBar{height:10px;display:flex;gap:2px;border-radius:4px;overflow:hidden;margin-top:14px}
+#compactKey{display:flex;flex-wrap:wrap;gap:6px 19px;color:var(--muted);margin:10px 0 14px;font-size:13px}
+#compactKey i{display:inline-block;height:9px;width:9px;border-radius:2px;margin-right:5px}
+#compact table{margin:14px 0;width:100%;min-width:0;table-layout:fixed}
+#compact :is(td,th){font-size:13px;padding:8px 4px;white-space:normal}
+#compact :is(td,th):first-child{width:30%;text-align:left;min-width:0;font-family:inherit}
+@media(max-width:610px){#compact{padding:12px}#compact :is(td,th){font-size:11px;padding:6px 2px;overflow-wrap:anywhere}
+#compact h3{font-size:clamp(15px,4.4vw,19px);text-wrap:balance}
+#compact th{font-family:inherit;font-size:clamp(10px,2.94vw,11px);letter-spacing:0;text-transform:none}
+#compact :is(td,th):first-child{width:28%}
+#compactKey{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;font-size:12px}}
 @media(max-width:650px){.sqlView a{margin-left:0}#promotionChecks table{table-layout:fixed}
 #promotionChecks :is(td,th){font-size:11px;padding:7px 2px;overflow-wrap:anywhere}
 #promotionChecks :is(td,th):first-child{width:20%;min-width:0}
@@ -570,9 +586,11 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   <select id="sqlVersion">
    <option value="archive">Default · 18 primary queries</option>
    <option value="other">Default · 14 additional queries</option>
+   <option value="buffered-archive">Buffered · 18 primary queries</option>
+   <option value="buffered-other">Buffered · 14 additional queries</option>
    <option value="original">Original SQL reader · 18 queries</option>
   </select>
-  <a href="benchmarks/results/sql-promotion/README.md">Default reader study ↗</a>
+  <a href="benchmarks/results/sql-compact/README.md">Default reader study ↗</a>
  </div>
  <div class="sqlBoard">
   <div class="sqlLead">
@@ -596,22 +614,32 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   <p id="sqlDetails" class="explain"></p>
   <div id="sqlComparisons"></div>
  </details>
- <p class="explain" id="promotionFinding"></p>
+ <section id="compact" aria-labelledby="compactTitle">
+  <div class="panelline"><h3 id="compactTitle">Sharing code between scans</h3><a href="#size">Size history ↘</a></div>
+  <p class="explain" id="compactFinding"></p>
+  <div id="compactBar" aria-hidden="true"></div><div id="compactKey"></div>
+  <details id="compactChecks">
+   <summary>Compare shared and buffered readers in the same runs</summary>
+   <div id="compactResults"></div>
+   <a href="benchmarks/results/sql-compact/README.md">Every run and verification limits ↗</a>
+  </details>
+ </section>
  <details id="promotionChecks">
-  <summary>Compare the default with the previous reader</summary>
+  <summary>Earlier change · buffered vs. bounded</summary>
+  <p class="explain" id="promotionFinding"></p>
   <div id="promotionResults"></div>
   <a href="benchmarks/results/sql-promotion/README.md">Regression checks and timings ↗</a>
  </details>
  <section id="joinStudy" aria-labelledby="joinTitle" hidden>
-  <div class="panelline"><h3 id="joinTitle">Integer inner joins · default reader</h3><a href="benchmarks/results/sql-promotion/README.md">Join study ↗</a></div>
+  <div class="panelline"><h3 id="joinTitle">Integer inner joins · default reader</h3><a href="benchmarks/results/sql-compact/README.md">Join study ↗</a></div>
   <div id="joinStats"></div>
   <p class="explain" id="joinFinding"></p>
   <section id="joinProfile" hidden aria-labelledby="profileTitle">
-   <div class="panelline"><h4 class="profileTitle" id="profileTitle">What changed from the baseline</h4><a href="benchmarks/results/sql-join-profile/README.md">Profiling notes ↗</a></div>
+   <div class="panelline"><h4 class="profileTitle" id="profileTitle">Earlier profile · buffered vs. bounded</h4><a href="benchmarks/results/sql-join-profile/README.md">Profiling notes ↗</a></div>
    <p id="profileLead" class="explain"></p>
    <div class="profileTools">
     <select id="profileView" aria-label="Show profiled joins"><option value="focus">Largest time savings and remaining gaps</option><option value="slow">Below 2× in the repeat</option><option value="all">All 18 joins</option></select>
-    <span class="profileLegend">Median ms<span class="trackKey"> · gray baseline · green default</span></span>
+    <span class="profileLegend">Median ms<span class="trackKey"> · gray bounded · green buffered</span></span>
    </div>
    <div id="profileRows" aria-live="polite"></div>
    <p class="explain" id="profileNote"></p>
@@ -619,7 +647,7 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   </section>
   <section id="joinBalance" aria-labelledby="balanceTitle" hidden>
    <div class="panelline"><h4 id="balanceTitle">Where the CPU time goes</h4><a href="benchmarks/results/sql-join-balance/README.md">Worker study ↗</a></div>
-   <p class="explain">Baseline is the previous CLI. Decoder only adds the shared Snappy decoder. The default also shares row groups on up to 16 files and batches output. All four readers run the same SQL.</p>
+   <p class="explain">This earlier profile uses the bounded baseline. Decoder adds Snappy reuse. Buffered also shares row groups on up to 16 files and batches output. All four readers run the same SQL.</p>
    <div class="controls">
     <select id="balanceQuery" aria-label="Choose joins for the CPU comparison"></select>
     <select id="balanceClients" hidden aria-label="Choose joins for two clients"></select>
@@ -659,7 +687,7 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   </div>
   <p class="explain" id="capSummary" aria-live="polite"></p>
   <table id="capTable" aria-label="Read SQL support in ZeroDuck"><thead><tr><th>Capability</th><th>v47</th><th>Now</th><th>Scope or remaining gap</th></tr></thead><tbody id="capBody"></tbody></table>
-  <p><a href="engine/sql/CAPABILITIES.md">Capability table ↗</a> · <a href="engine/sql/README.md">SQL reference ↗</a> · <a href="benchmarks/results/sql-promotion/capabilities.json">Checked examples ↗</a></p>
+  <p><a href="engine/sql/CAPABILITIES.md">Capability table ↗</a> · <a href="engine/sql/README.md">SQL reference ↗</a> · <a href="benchmarks/results/sql-compact/checks/shared-capabilities.json">Checked examples ↗</a></p>
  </details>
 </section>
 <section id="size" class="board" aria-labelledby="sizeTitle">
@@ -915,8 +943,8 @@ const queryKeys=Object.keys(data.labels), extra=queryKeys.filter(k=>!latest('fix
 $('updated').textContent='Updated '+time(data.updated);
 function showSQL(report){
  if(!report?.direct)return;
- const version=$('sqlVersion'),panel=version.value,archive=panel==='original',other=panel==='other';
- const c=data.joinPromotion.controls;
+ const version=$('sqlVersion'),panel=version.value.replace(/^buffered-/,''),archive=panel==='original',other=panel==='other';
+ const buffered=version.value.startsWith('buffered-'),c=(buffered?data.joinPromotion:data.compact).controls;
  version.onchange=()=>showSQL(data.sql);
  if(!archive){
   const run=c[panel+'-pairs'];
@@ -933,13 +961,14 @@ function showSQL(report){
  const keys=Object.keys(queries), passes=Object.entries(runs), finished=!!lists;
  const ms=x=>fmt(x)+' ms', sec=x=>(x/1000).toFixed(2)+' s';
  $('sqlStudy').hidden=false;
- $('sqlPairs').textContent=s.pairs+' pairs · '+(archive?report.campaigns.length+' campaigns':'Buffered reader');
+ $('sqlPairs').textContent=s.pairs+' pairs · '+(archive?report.campaigns.length+' campaigns':buffered?'Buffered reader':'Shared reader');
  $('sqlPrimary').innerHTML='<span class="sqlHero">'+esc(ratio(s.summed))+'</span><p><b>Summed medians</b><span>'+sec(s.z)+' vs. '+sec(s.d)+'</span></p>';
  const tile=(v,label)=>'<div><b>'+esc(v)+'</b><small class="caption">'+esc(label)+'</small></div>';
  $('sqlStats').innerHTML=tile(ratio(s.geometric),'Geometric mean')+tile(lists?ratio(lists.median):'Pending','Median full list')+tile(s.double+' / '+s.count,'At least 2×');
  $('sqlObservation').textContent=s.wins+' of '+s.pairs+' pairs were faster with ZeroDuck. The raw total was '+ratio(s.raw)+'. '+
   (finished?lists.double+' of '+lists.passes+' full lists reached 2×. ':'The complete-list comparison is still pending. ')+
   (!archive?'List range '+ratio(Math.min(...lists.rows.map(x=>x.r)))+' to '+ratio(Math.max(...lists.rows.map(x=>x.r)))+' under heavy host load. ':'')+
+  (s.campaigns?'The two campaigns measured '+s.campaigns.map(t=>ratio(t.summed)).join(' and ')+' summed. Taking medians within each run before adding times gives '+ratio(s.separate)+'. ':'')+
   (report.release_lists?'Rotating three engines gave '+ratio(report.release_lists.median)+' per list at the median. ':'')+
   (archive?'The separate 14 queries reached '+ratio(report.other.summary.summed)+' summed.':(other?'The primary 18 reached '+ratio(c['archive-pairs'].summed):'The separate 14 reached '+ratio(c['other-pairs'].summed))+' summed.'+omitted);
  select.innerHTML='<option value="">All '+s.count+' · summed</option>'+
@@ -959,14 +988,15 @@ function showSQL(report){
   const axis='<div class="sqlAxis" aria-hidden="true"><b>ORDER</b><div><span>0</span><span style="left:'+percent(2)+';color:var(--rust)">2×</span><span style="right:0;transform:none">'+peak+'×</span></div></div>';
   const lines=values.map((r,i)=>{
    const pass=whole?.rows[i], forward=pass?pass.direction==='forward':runs[i][0].endsWith('forward');
-   const name=(pass?pass.trial+' ':runs.length>2?Math.ceil((i+1)/2)+' ':'')+(forward?'Forward':'Reverse');
+   const trial=pass&&whole.campaigns?pass.trial+Math.floor(i/whole.campaigns[0].passes)*whole.campaigns[0].passes/2:pass?.trial;
+   const name=(pass?trial+' ':runs.length>2?Math.ceil((i+1)/2)+' ':'')+(forward?'Forward':'Reverse');
    const detail=pass?sec(pass.z)+' vs. '+sec(pass.d)+' · '+pass.order.split(' ').map(k=>({sql:'SQL',duck:'DuckDB',v47:'v47'})[k]).join(' → '):name;
    return '<div class="sqlRun '+(r>=2?'met':'')+'" title="'+esc(detail)+'"><span>'+name+'</span><div class="sqlBand" style="--goal:'+percent(2)+';--v:'+percent(r)+'"><i></i></div><strong>'+esc(ratio(r))+'</strong></div>';
   });
   const note=whole?(key==='control'?'ZeroDuck SQL vs. DuckDB in all six orders with v47. ':'')+'Median full-list speedup '+ratio(whole.median)+'. '+whole.double+' of '+whole.passes+' passes reached 2×. Hover for times and engine order.':
    key==='baseline'?'First SQL build before the worker fix. Pooled speedup '+ratio(report.baseline.summary.summed)+' summed. The headline shows the release.':
    q?'Paired median '+ratio(q.r)+' · '+ms(q.z)+' vs. '+ms(q.d)+' · '+q.wins+' of '+q.pairs+' faster.':
-   'Eight rounds per query in each run. The headline pools samples before taking medians.'+(archive?omitted:' Both engines received the same SQL, including file paths.');
+   'Eight rounds per query in each run. The headline pools samples before taking medians.'+(s.campaigns?' This can place it outside the range of the individual runs.':'')+(archive?omitted:' Both engines received the same SQL, including file paths.');
   $('sqlRuns').innerHTML=axis+lines.join('')+'<p class="explain">'+esc(note)+'</p>';
   $('sqlCode').innerHTML=q?'<span class="tiny">'+esc(q.label)+' · '+q.files+' paths abbreviated</span><pre>'+esc(q.statement)+'</pre>':
    '<span class="tiny">Select a query below for a preview. SQL is shown with the file lists abbreviated.</span>';
@@ -993,7 +1023,7 @@ function showSQL(report){
  select.onchange=()=>{draw();if(queries[select.value])$('sqlRows').open=true};
  $('sqlSort').onchange=renderRows;
  $('sqlDetails').innerHTML=esc('The table shows median elapsed times and the median of matched speedups. Summed speedup was '+ratio(cuts['duck first'].summed)+' with DuckDB first and '+ratio(cuts['sql first'].summed)+' with ZeroDuck first.'+omitted+' Each statement launched a new ZeroDuck process against a resident DuckDB CLI. Both included parsing, binding, planning, execution and CSV output. ')+
-   (!archive?'<a href="benchmarks/results/sql-promotion/README.md">Measurements and raw data ↗</a>':finished?'<a href="benchmarks/results/sql/queries.csv">Query timings ↗</a> · <a href="benchmarks/results/sql/lists.csv">List timings ↗</a> · <a href="benchmarks/results/sql/pressure.csv">Host load ↗</a>':'');
+   (!archive?'<a href="benchmarks/results/sql-'+(buffered?'promotion':'compact')+'/README.md">Measurements and raw data ↗</a>':finished?'<a href="benchmarks/results/sql/queries.csv">Query timings ↗</a> · <a href="benchmarks/results/sql/lists.csv">List timings ↗</a> · <a href="benchmarks/results/sql/pressure.csv">Host load ↗</a>':'');
  $('sqlComparisons').replaceChildren();
  if(report.baseline){
   const rows=[
@@ -1014,38 +1044,64 @@ function showSQL(report){
  renderRows();
 }
 showSQL(data.sql);
+function showCompact(p){
+ const c=p.checks.shared, layout=c.layout, initial=c.bytes+c.saved, n=x=>x.toLocaleString('en-US');
+ const ms=x=>n(Math.round(x)), change=r=>{const d=100*(1/r-1);return (d>0?'+':'')+d.toFixed(1)+'%'};
+ const control=p.screening.identical.control, balanced=p.balanced.sql, repeat=p.repeat, swapped=p.swapped, paths=p.worker_paths;
+ $('compactTitle').textContent=n(initial)+' → '+n(c.bytes)+' bytes · '+(100*c.saved/initial).toFixed(1)+'% smaller';
+ $('compactFinding').textContent='The shared reader removes '+n(c.saved)+' bytes. Across 18 joins its elapsed time changed by '+
+   change(balanced.control.summed)+', '+change(repeat.control.summed)+' and '+change(swapped.control.summed)+' in three comparisons with the buffered reader. Two identical copies differed by '+
+   (100*Math.abs(1/control.summed-1)).toFixed(1)+'%. Small changes here are hard to separate from timing noise.';
+ const parts=[['Shared code',layout.reused,'#0b655b'],['Constants',layout.constants,'#72a590'],
+    ['Jumps and NOPs',layout.forwarding,'#be672f'],['Unreachable',layout.unreachable,'#89979a']];
+ $('compactBar').innerHTML=parts.map(([,v,color])=>'<span style="background:'+color+';flex:'+v+'"></span>').join('');
+ $('compactKey').innerHTML=parts.map(([label,v,color])=>'<span><i style="background:'+color+'"></i>'+label+' · '+n(4*v)+' B</span>').join('');
+ const row=(label,old,duck)=>'<tr><td>'+esc(label)+'</td><td>'+ms(old.d)+'</td><td>'+ms(old.z)+'</td><td>'+ms(duck.d)+'</td><td>'+change(old.summed)+'</td></tr>';
+ const single=(label,key)=>{const t=p.single[key+'-compact-control'];return row(label,t.old_over_new,t)};
+ $('compactResults').innerHTML='<table aria-label="Same-run sums of per-query medians in milliseconds"><thead><tr><th>Queries</th><th>Buffered<br>ms</th><th>Shared<br>ms</th><th>DuckDB<br>ms</th><th>Time change</th></tr></thead><tbody>'+
+   row('18 joins · four engines',balanced.control,balanced.duck)+row('18 joins · repeat',repeat.control,repeat.duck)+
+   row('18 joins · swapped',swapped.control,swapped.duck)+
+   row('12 extra joins',p.holdout.control,p.holdout.duck)+single('18 primary','archive')+single('14 additional','other')+'</tbody></table>'+
+   '<p class="explain">Positive values mean Shared took longer than Buffered. The four-engine trial also measured the '+n(p.checks.decoder.bytes)+
+   '-byte build that shares only Zstandard at '+ms(p.balanced.decoder.duck.z)+' ms. The dashboard headlines use separate two-engine runs.</p>'+
+   '<p class="explain">In 15 emulated paths from SQL through one worker, sharing cut instruction dispatches by '+
+   (100*(1-paths.shared/paths.buffered)).toFixed(2)+'%. After removing unconditional jumps and no-ops, all '+n(paths.operations)+
+   ' instructions followed the same paths. The file shrank much more than the work per query.</p>'+
+   '<p class="explain">The reader matched '+n(c.valid)+' generated answers from DuckDB, passed '+c.closed_form+' large-count checks and rejected '+c.rejected+' unsupported cases. Two solvers agreed on '+c.conditions+' conditions across '+c.claims+' local claims. Whole-reader verification remains open.</p>';
+}
+showCompact(data.compact);
 function showPromotion(p){
  const c=p.controls,i=p.isolation;
  const change=r=>{const pct=100*(1/r-1);return (pct>0?'+':'')+pct.toFixed(1)+'%'};
  const first=c['archive-join-baseline'],second=c['other-join-baseline'];
- $('promotionFinding').textContent='Default vs. baseline · Join time fell '+(100*(1-1/p.matched.summed)).toFixed(1)+
+ $('promotionFinding').textContent='Buffered vs. bounded · Join time fell '+(100*(1-1/p.matched.summed)).toFixed(1)+
   '% in a matched run. On the 18 single-table queries, elapsed time changed by '+change(first.old_over_new.summed)+
   ' with DuckDB present and '+change(i.archive.pooled.ratio)+' when both readers used both launch names. Host load varied substantially.';
  const ms=n=>Math.round(n).toLocaleString('en-US');
  const row=(title,trial,x)=>'<tr><td>'+esc(title)+'</td><td>'+ms(trial.old_over_new.d)+'</td><td>'+ms(trial.z)+'</td><td>'+ms(trial.d)+'</td><td>'+change(trial.old_over_new.summed)+'</td><td>'+change(x.pooled.ratio)+'</td></tr>';
- $('promotionResults').innerHTML='<table aria-label="Single-table regression controls"><thead><tr><th>Panel</th><th>Prior<br>ms</th><th>Default<br>ms</th><th>DuckDB<br>ms</th><th>Change</th><th>Swapped</th></tr></thead><tbody>'+
+ $('promotionResults').innerHTML='<table aria-label="Single-table regression controls"><thead><tr><th>Panel</th><th>Prior<br>ms</th><th>Buffered<br>ms</th><th>DuckDB<br>ms</th><th>Change</th><th>Swapped</th></tr></thead><tbody>'+
   row('Primary 18',first,i.archive)+row('Other 14',second,i.other)+'</tbody></table>'+
-  '<p class="explain">The first three columns sum query medians with all six engine orders. Positive change means the default took longer than the previous reader. Swapped shows a separate four-way run with both launch names for both readers, without DuckDB. Neither control enters the headline above.</p>'+
+  '<p class="explain">The first three columns sum query medians with all six engine orders. Positive change means the buffered reader took longer than the previous reader. Swapped shows a separate four-way run with both launch names for both readers, without DuckDB. Neither control enters the headline above.</p>'+
   '<p class="explain">The files are both 82,576 bytes. All 32 queries still matched with the '+p.changed+' changed instructions replaced by exits. A real join triggered an exit as expected. '+p.checks.matched.toLocaleString('en-US')+' generated single-table queries matched DuckDB, and '+p.checks.rejected+' expected rejections produced no rows.</p>';
 }
 showPromotion(data.joinPromotion);
 function showJoins(study){
  if(!study)return;
- const {queries,summary:s,projected,supplier,scale,without_scale}=data.joinPromotion.joins;
+ const {queries,summary:s,projected,supplier,scale,without_scale}=data.compact.joins;
  $('joinStudy').hidden=false;
  $('joinStats').innerHTML=[[ratio(s.summed),'summed medians'],[ratio(s.geometric),'geometric mean'],
   [s.faster+' / '+s.count,'faster'],[s.pairs,'timed pairs']].map(([n,label])=>
   '<div><strong>'+esc(n)+'</strong><span>'+label+'</span></div>').join('');
- $('joinFinding').textContent='The two-engine repeat used the exact binary now shipped. Four TPC-H supplier joins reached '+
+ $('joinFinding').textContent='The two-engine run used the shared reader. Four TPC-H supplier joins reached '+
   ratio(supplier.summed)+' by summed medians. Six joins using synthetic lookup tables reached '+ratio(projected.summed)+
   ' and eight controlled tests reached '+ratio(scale.summed)+'. '+s.double+' queries reached 2×, including '+scale.double+
   ' of the short controlled tests. Excluding those eight tests leaves '+ratio(without_scale.summed)+
-  ' summed. Timings include SQL, build, probe, reduction and output.';
+  ' summed. Timings include SQL, build, probe, reduction and output. DuckDB created its two views before timing.';
  const h=study.history, stages=[['Hash join',h.hash],['Range check',h.interval],['Page reduction',h.reduce],
   ['Group lookup',h.grouped],['Group repeat',study.grouped_repeat],['Bounded lookup',h.bounded],['Baseline repeat',study.joins]];
  const tests=data.joinProfile;
  if(tests){
-  stages.push(['Share groups',tests.claims],['Decoder only',tests['decoder-only']],['Decoder + groups',tests.codec],['Both vs baseline',tests.combined],['Default vs baseline',tests.policy],['Default repeat',tests.repeat],['Adaptive filter',tests.switch]);
+  stages.push(['Share groups',tests.claims],['Snappy only',tests['decoder-only']],['Snappy + groups',tests.codec],['Both vs baseline',tests.combined],['Buffered',tests.policy],['Buffered repeat',tests.repeat],['Adaptive filter',tests.switch]);
   $('joinProfile').hidden=false;
   const trial=tests.policy, repeat=tests.repeat;
   $('profileLead').textContent='Scheduling work by file count, reusing the single-table Snappy decoder and batching output cut summed medians from '+
@@ -1058,7 +1114,7 @@ function showJoins(study){
   function drawProfile(){
    const rows=keys.filter((key,i)=>view.value==='all'||(view.value==='focus'&&i<4)||repeat.queries[key].r<2);
    const high=Math.max(...rows.flatMap(k=>[q[k].old,q[k].z]));
-   $('profileRows').innerHTML='<div><span>Join</span><span class="track"></span><b>Prior</b><b>Default</b><b>Duck</b><b>Paired</b></div>'+
+   $('profileRows').innerHTML='<div><span>Join</span><span class="track"></span><b>Prior</b><b>Buffered</b><b>Duck</b><b>Paired</b></div>'+
     rows.map(key=>{const row=q[key];
      const bars='<span class="track" aria-hidden="true"><i class="original" style="width:'+100*row.old/high+'%"></i><i class="candidate" style="width:'+100*row.z/high+'%"></i></span>';
      return '<div><span>'+esc(row.label)+'</span>'+bars+'<b>'+row.old.toFixed(1)+'</b><b>'+row.z.toFixed(1)+'</b><b>'+row.d.toFixed(1)+'</b><b class="'+(row.r>=2?'target':'under')+'">'+esc(ratio(row.r))+'</b></div>';
@@ -1067,7 +1123,7 @@ function showJoins(study){
   view.onchange=drawProfile;
   drawProfile();
   const extra=tests.switch.queries['lineitem-groups'];
-  $('profileNote').textContent='The table shows the three-engine run. Paired is the median of the DuckDB-to-default time ratios by round. '+
+  $('profileNote').textContent='The table shows the three-engine run. Paired is the median of the DuckDB-to-Buffered time ratios by round. '+
     repeat.summary.double+' of '+repeat.summary.count+' reached 2× in the two-engine repeat. A separate adaptive filter test cut grouped lineitem from '+
     Math.round(extra.old)+' to '+Math.round(extra.z)+' ms, but added overhead on sorted keys. See its results in the build history.';
   const more=tests['check-extra'],gap=more.queries['supplier-total-gap'];
@@ -1075,6 +1131,12 @@ function showJoins(study){
     ' summed. Removing one supplier key previously put ZeroDuck behind. The same query moved from '+ratio(gap.old_vs_duck)+
     ' to '+ratio(gap.r)+' against DuckDB ('+Math.round(gap.old)+' → '+Math.round(gap.z)+' ms, DuckDB '+Math.round(gap.d)+' ms).';
  }
+ const compactStage=(label,trial)=>stages.push([label,{summary:trial.duck,queries:trial.duck.queries}]);
+ compactStage('Zstd reuse',data.compact.balanced.decoder);
+ compactStage('Shared',data.compact.balanced.sql);
+ compactStage('Shared repeat',data.compact.repeat);
+ compactStage('Swapped labels',data.compact.swapped);
+ stages.push(['Shared direct',data.compact.joins]);
  const focus=$('joinFocus');
  focus.add(new Option('All 18 joins',''));
  for(const [key,q] of Object.entries(queries))focus.add(new Option(q.label,key));
@@ -1094,14 +1156,14 @@ function showJoins(study){
     '<b>'+esc(ratio(q.speed))+'</b><b>'+esc(q.secondary)+'</b><b>'+q.wins+'</b></div>').join('');
   const unit=key?'Paired speedup compares DuckDB with ZeroDuck. Time is the ZeroDuck median. Wins count individual pairs. ':
    'Bars show the ratio of summed query medians. Wins count queries with a faster paired median. ';
-  $('joinHistoryNote').textContent=unit+'Hash and repeats used two engines. The other trials included a reference reader in all six orders. The adaptive filter remains experimental. Host load varied across trials.';
+  $('joinHistoryNote').textContent=unit+'Zstd reuse and Shared used four engines together. Shared repeat and Swapped labels used three. Shared direct used two. The adaptive filter remains experimental. Host load varied across trials.';
  }
  focus.onchange=renderJoinHistory;
  renderJoinHistory();
- const gapTrial=tests['check-extra'];
+ const gapTrial=data.compact.holdout;
  $('joinSensitivity').textContent='The 12 extra joins with gaps and large results reached '+
-  ratio(gapTrial.summary.summed)+' against DuckDB and '+ratio(gapTrial.relative.summed)+' against the baseline. They are outside the 18-join score.';
- const controls=data.joinPromotion.controls;
+  ratio(gapTrial.duck.summed)+' against DuckDB and '+ratio(gapTrial.control.summed)+' against Buffered. They are outside the 18-join score.';
+ const controls=data.compact.controls;
  $('joinControl').textContent='The same executable reached '+ratio(controls['archive-pairs'].summed)+
   ' on the original single-table queries and '+ratio(controls['other-pairs'].summed)+' on the additional 14. The single-table view includes the complete-list and baseline checks.';
  const entries=Object.values(queries), extent=Math.max(1,...entries.map(q=>Math.abs(Math.log2(q.r))));
@@ -1126,7 +1188,7 @@ function showBalance(study){
  if(!study)return;
  $('joinBalance').hidden=false;
  const select=$('balanceQuery'),mode=$('balanceMode'),clients=$('balanceClients');
- const labels={...study.labels,files:'Baseline','buffered-policy':'Default'},engines=['duck','files','files-codec','buffered-policy'];
+ const labels={...study.labels,files:'Baseline','buffered-policy':'Buffered'},engines=['duck','files','files-codec','buffered-policy'];
  const tones=['#345db3','#778a89','#577c83','#007364'];
  const ms=x=>x.toLocaleString('en-US',{maximumFractionDigits:x>=100?0:1});
  const pct=x=>(100*x).toFixed(1)+'%';
@@ -1145,10 +1207,10 @@ function showBalance(study){
    const body=engines.map(e=>'<tr><td class="cpuName">'+esc(labels[e])+'</td>'+test[e].map(m=>
     '<td>'+m.qps.toFixed(2)+'<small>'+pct(m.finish_fraction)+' gap</small></td>').join('')+'</tr>').join('');
    grid.innerHTML='<table class="cpuClients" aria-label="Answers per second and finish gaps for '+esc(test.label)+'"><thead><tr><th class="cpuEngine">Answers/s</th><th>8 each</th><th>4 each</th><th>4 pinned</th></tr></thead><tbody>'+body+'</tbody></table>';
-   insight.textContent='With four workers per client instead of eight, throughput changed by '+change(d[1].qps/d[0].qps-1)+' for DuckDB and '+change(t[1].qps/t[0].qps-1)+' for the default. They kept '+d[1].busy.toFixed(2)+' and '+t[1].busy.toFixed(2)+' CPUs busy with four each.';
+   insight.textContent='With four workers per client instead of eight, throughput changed by '+change(d[1].qps/d[0].qps-1)+' for DuckDB and '+change(t[1].qps/t[0].qps-1)+' for the buffered reader. They kept '+d[1].busy.toFixed(2)+' and '+t[1].busy.toFixed(2)+' CPUs busy with four each.';
    const orders=t[1].orders.map((n,i)=>n/t[2].orders[i]-1);
    goal.classList.toggle('tight',orders[0]*orders[1]<0);
-   goal.textContent='Pinning each client to four separate virtual CPUs changed throughput by '+change(d[2].qps/d[1].qps-1)+' for DuckDB and '+change(t[2].qps/t[1].qps-1)+' for the default. Its two run orders gave '+orders.map(change).join(' and ')+'.';
+   goal.textContent='Pinning each client to four separate virtual CPUs changed throughput by '+change(d[2].qps/d[1].qps-1)+' for DuckDB and '+change(t[2].qps/t[1].qps-1)+' for the buffered reader. Its two run orders gave '+orders.map(change).join(' and ')+'.';
    note.textContent='Two clients each submit two copies of the same query on eight virtual CPUs. Rates use the median time for all four answers per query, summed across the selection. Gap is the median difference in client finish times as a share of burst duration. There were 12 bursts per query and configuration. These short bursts do not establish sustained throughput or physical cache placement.';
    return;
   }
@@ -1167,11 +1229,11 @@ function showBalance(study){
    const one=sample.one_to_eight;
    const orderFlip=(one.duck[0]-one['buffered-policy'][0])*(one.duck[1]-one['buffered-policy'][1])<0;
    insight.textContent='Going from four to eight CPUs gives '+ratio(d[1]/d[2])+' with DuckDB and '+
-    ratio(ratio4)+' with the default. Against DuckDB the default reaches '+
+    ratio(ratio4)+' with the buffered reader. Against DuckDB the buffered reader reaches '+
     ratio(d[0]/t[0])+' on one CPU and '+ratio(d[2]/t[2])+' on eight.';
    const fast=ratio4<1?1:2,slow=3-fast;
    goal.classList.toggle('tight',ratio4<1);
-   goal.textContent='For the default, '+(fast===1?'four':'eight')+' workers take '+
+   goal.textContent='For the buffered reader, '+(fast===1?'four':'eight')+' workers take '+
     pct(1-t[fast]/t[slow])+' less time and use '+pct(Math.abs(1-costs[fast]/costs[slow]))+
     (costs[fast]>costs[slow]?' more':' less')+' CPU time than '+(fast===1?'eight':'four')+
     '. The two query orders gave '+ratio(changes[0])+' and '+ratio(changes[1])+' from four to eight.'+
@@ -1192,16 +1254,16 @@ function showBalance(study){
   }).join('');
   grid.innerHTML='<table aria-label="CPU use on '+w+' CPUs for '+caption+'"><thead><tr><th class="cpuEngine">Reader</th><th>Time ms</th><th>CPU ms</th><th class="cpuLoad">Busy CPUs</th><th class="cpuWork">Worker load</th><th class="cpuLast">Busiest</th></tr></thead><tbody>'+body+'</tbody></table>';
   const work=1-t.sum_cpu/d.sum_cpu;
-  insight.textContent='The default takes '+ms(t.sum_ms)+' ms versus '+ms(d.sum_ms)+' ms for DuckDB. It uses '+
+  insight.textContent='The buffered reader takes '+ms(t.sum_ms)+' ms versus '+ms(d.sum_ms)+' ms for DuckDB. It uses '+
     pct(Math.abs(work))+(work>=0?' less':' more')+' CPU time. DuckDB’s helpers account for '+pct(d.helper_share)+' of its total CPU time.'+
-    (t.sum_tail/t.sum_ms>.1?' Work after the last worker finishes takes '+ms(t.sum_tail)+' ms in the default.':'');
+    (t.sum_tail/t.sum_ms>.1?' Work after the last worker finishes takes '+ms(t.sum_tail)+' ms in the buffered reader.':'');
   if(d.other_peak!==undefined){
    const calls=(w===8?24:16)*({main:18,long:10,short:8}[key]||1);
    insight.textContent+=' DuckDB’s lead thread was busiest in '+d.lead_busiest+' of '+calls+' calls. Excluding it, the busiest of the other '+(w-1)+' workers ran '+pct(d.other_peak)+' above their mean.';
   }
   const speed=d.sum_ms/t.sum_ms;
   goal.classList.toggle('tight',t.needed>0);
-  goal.textContent=(t.needed>0?'To reach 2× from '+ratio(speed)+', cut '+pct(t.needed)+' off the default’s elapsed time. ':'The default reaches '+ratio(speed)+' against DuckDB. ')+
+  goal.textContent=(t.needed>0?'To reach 2× from '+ratio(speed)+', cut '+pct(t.needed)+' off the buffered reader’s elapsed time. ':'The buffered reader reaches '+ratio(speed)+' against DuckDB. ')+
     'At the same CPU cost, perfect parallelism could save at most '+pct(t.schedule_limit)+' of that time.'+
     (t.cpu_needed>0?' Even then it needs '+pct(t.cpu_needed)+' less CPU work to reach 2×.':'');
   note.textContent='Time and CPU sum per-query medians. Busy CPUs use total CPU time divided by elapsed time across all calls, including helpers and coordinators. Bars rank query workers by CPU load, including DuckDB’s lead and excluding ZeroDuck’s separate parent. Each bar is the median at that rank. The dashed line marks the average. Busiest shows the excess above it. '+(w===8?'24':'16')+' measured calls per reader and query, with worker probes.';
@@ -1294,8 +1356,8 @@ function showSizes(s){
   svg+=text(left+3,24,'KiB','start');
   svg+='<polygon fill="url(#sizeShade)" points="'+left+','+bottom+' '+line+' '+right+','+bottom+'"/>'+
        '<polyline fill="none" points="'+line+'" stroke="#007364" stroke-linejoin="round" stroke-width="2"/>';
-  const labels=w>550?['Probe','v1','v7','v15','v20','v26','v33','v40','v47','Buffered']:
-                        ['Probe','v7','v20','v33','v47','Buffered'];
+  const labels=w>550?['Probe','v1','v7','v15','v20','v26','v33','v40','v47','Shared']:
+                        ['Probe','v7','v20','v33','v47','Shared'];
   for(const name of labels){
     const i=lookup(name);
     if(w<405&&name==='v47')continue;

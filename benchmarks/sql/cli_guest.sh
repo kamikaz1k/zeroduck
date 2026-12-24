@@ -7,9 +7,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp -R "$1/." "$tmp/"
 mkdir -p "$tmp/.build"
-cp "$tmp/reader" "$tmp/.build/zeroduck-joins"
-chmod +x "$tmp/.build/zeroduck-joins" "$tmp/table" "$tmp/zeroduck"
-echo "reader $(sha256sum < "$tmp/.build/zeroduck-joins")"
+export ZERODUCK_SQL_READER=${3:-default}
+image="$tmp/.build/${4:-zeroduck-shared}"
+cp "$tmp/reader" "$image"
+chmod +x "$image" "$tmp/table" "$tmp/zeroduck"
+echo "reader $(sha256sum < "$image")"
 if [[ ${2:-} == --joins ]]; then
   source /scripts/sql/joins/cli.sh
   exit 0

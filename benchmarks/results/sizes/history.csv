@@ -65,6 +65,8 @@ Reduce,SQL,Page reduction and selective key filters,81872,224,75508568,922.27585
 Groups,SQL,Direct group lookup for consecutive unique keys,82464,592,75508568,915.65493,82464,57009392,691.32460,48d78b447d26cf94d296fe2d54472790deebef2a5d5046cc8cba05a8bfeb7de7,engine/sql/join/source.sh
 Joins,SQL,Direct lookup with missing keys in a bounded span,82576,112,75508568,914.41300,82576,57009392,690.38694,8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921,engine/sql/join/source.sh
 Buffered,SQL,"Row-group sharing, Snappy reuse and buffered join output",82576,0,75508568,914.41300,82576,57009392,690.38694,b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6,engine/sql/join/source.sh
+Decoder,SQL,One Zstandard decoder for both SQL paths,78404,-4172,75508568,963.07035,78404,57009392,727.12351,6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b,engine/sql/join/source.sh
+Shared,SQL,"Shared decoder, metadata and formatting routines in the join kernel",74204,-4200,75508568,1017.58083,74204,57009392,768.27923,16aedd848f3efb77f071e56a34ada2ffb1bb60ad0cce89edafd17b5c09897a63,engine/sql/join/source.sh
 Join,Separate,Key filter on a dimension table,19640,,75508568,3844.63177,19640,57009392,2902.71853,e309f6aa2fab75e9d4d68d8d82b7dde0a4abbc133e93d98a297afeb6213f265e,engine/join.hex
 Join by,Separate,Group by an independent dimension attribute,20184,,75508568,3741.01110,20184,57009392,2824.48434,b14b6fb83c5a019a239db13912302e9f62e03fc1534e88afe78fd985feae6f67,engine/join-by.hex
 CLI trial,Separate,Alternate positional key storage,48944,,75508568,1542.75433,48944,57009392,1164.78817,739e9460556b8cd924068f42047c44a28e118538a52e4333a3d6b0adf562690c,experiments/direct-index-next.hex
