@@ -1,26 +1,38 @@
 #!/bin/bash
-# One statement or an interactive prompt with t bound to fixed inputs.
+# One statement or an interactive prompt with fixed input relations.
 set -eu
 root=$(cd "$(dirname "$0")" && pwd)
 source "$root/engine/repl.sh"
 mode=--repl
-case ${1:-} in
+dimension=
+while (( $# )); do
+  case $1 in
   -h|--help)
-    echo "Usage: ./zeroduck [--sql 'SQL'] [--] [FILE.parquet ...]"
+    echo "Usage: ./zeroduck [--dimension FILE.parquet] [-q|--sql 'SQL'] [--] [FACT.parquet ...]"
     echo "Without files, t is the bundled five-row examples/orders.parquet."
+    echo "Bind one optional dimension d with --dimension. Fact files still form t."
+    echo "Set ZERODUCK_SQL_READER=baseline for the previous SQL reader."
     echo "Remote examples   github:orders  github:orders-a  github:orders-b  github:sample"
     prompt_help
     exit 0 ;;
   -q|--sql)
+    [[ $mode == --repl ]] || { echo 'Supply one SQL string.' >&2; exit 2; }
     (( $# >= 2 )) || { echo 'Missing SQL string. Try ./zeroduck --help.' >&2; exit 2; }
     mode=--sql
     statement "$2" || { prompt_error >&2; exit 2; }
     shift 2 ;;
-  --) ;;
+  --dimension)
+    [[ -z $dimension && -n ${2:-} ]] || { echo 'Supply one --dimension file.' >&2; exit 2; }
+    dimension=$2
+    shift 2 ;;
+  --) shift; break ;;
   -*) echo 'Unknown option. Try ./zeroduck --help.' >&2; exit 2 ;;
-esac
-if [[ ${1:-} == -- ]]; then shift; fi
+  *) break ;;
+  esac
+done
 if (( !$# )); then set -- "$root/examples/orders.parquet"; fi
+launcher=("$root/table")
+if [[ -n $dimension ]]; then launcher+=(--dimension "$dimension"); fi
 if [[ $mode == --sql ]]; then
   # Prevent an input called + or @ from becoming a positional mode.
   files=()
@@ -28,9 +40,9 @@ if [[ $mode == --sql ]]; then
     [[ $f == /* || $f == github:* ]] || f="$PWD/$f"
     files+=("$f")
   done
-  "$root/table" --sql "$sql" "${files[@]}" && exit 0
+  "${launcher[@]}" --sql "$sql" "${files[@]}" && exit 0
   code=$?
   if (( code == 2 )); then echo 'Query rejected. Try ./zeroduck --help.' >&2; fi
   exit "$code"
 fi
-exec "$root/table" --repl "$@"
+exec "${launcher[@]}" --repl "$@"

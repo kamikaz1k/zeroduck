@@ -741,6 +741,20 @@ def add_sql(payload):
     rows=checked()
     assert PAGE.read_text()==markdown(rows), 'Regenerate the SQL capability table'
     payload['capabilities']=rows
+    from sql.joins.study import chart as join_chart
+    payload['joinStudy']=join_chart()
+    from sql.joins.promotion import snapshot as promotion
+    latest=payload['joinPromotion']=promotion()
+    assert payload['joinStudy']['image']==payload['sizes']['rows'][-2]['sha256']==latest['baseline']
+    assert latest['image']==payload['sizes']['rows'][-1]['sha256']
+    from sql.joins.profile.report import chart as join_profile
+    payload['joinProfile']=join_profile()
+    assert latest['joins']['summary']==payload['joinProfile']['repeat']['summary']
+    assert latest['matched']==payload['joinProfile']['policy']['relative']
+    from sql.joins.balance.report import chart as join_balance
+    payload['joinBalance']=join_balance()
+    from footprint.report import checked as instruction_counts
+    payload['dispatch']=instruction_counts()
 
 
 def main():

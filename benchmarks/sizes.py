@@ -13,6 +13,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from sql.report import FIRST, NEXT, BASE, WORKERS, RELEASE, DUCK
+from sql.report import BOUNDED as JOINS, BUFFERED
+from sql.joins.study import HASH, RANGE, REDUCED, ATTRIBUTE
 from vm.retrospective import reader
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,13 +31,21 @@ PROTOTYPES = [
     ("Dict", "PLAIN and dictionary amounts", "orders"),
     ("Query", "Runtime selection of columns and predicate", "query"),
 ]
-# These are the five separate binary identities in the SQL campaign logs.
+# The original SQL campaign and six stages of the join reader.
+JOIN_FLAGS = {"Hash": ["--hash"], "Range": ["--dense"], "Reduce": ["--reduce"],
+              "Groups": ["--attribute"], "Joins": ["--bounded"], "Buffered": ["--buffered"]}
 SQL_BUILDS = [
     ("Bound", "SQL over a bound input table", "sql-first", FIRST),
     ("Files", "Original SQL with file lists", "sql-next", NEXT),
     ("Pages", "Page predicate shortcut and proof checks", "sql-proof", BASE),
     ("Workers", "Carry compound filters into workers", "sql-workers", WORKERS),
     ("SQL", "Compound filters before DISTINCT and LIKE '%'", "sql-release", RELEASE),
+    ("Hash", "SQL inner joins with integer keys and grouped aggregates", "sql-join-hash", HASH),
+    ("Range", "Scalar range checks and empty-file handling", "sql-join-dense", RANGE),
+    ("Reduce", "Page reduction and selective key filters", "sql-join-reduce", REDUCED),
+    ("Groups", "Direct group lookup for consecutive unique keys", "sql-join-attribute", ATTRIBUTE),
+    ("Joins", "Direct lookup with missing keys in a bounded span", "sql-joins", JOINS),
+    ("Buffered", "Row-group sharing, Snappy reuse and buffered join output", "sql-buffered", BUFFERED),
 ]
 BRANCHES = [
     ("Join", "Key filter on a dimension table", "engine/join.hex"),
@@ -105,6 +115,10 @@ def repack():
     (ROOT/".build").mkdir(exist_ok=True)
     with TemporaryDirectory(dir=ROOT/".build") as folder:
         tmp = Path(folder)
+        for name, flags in JOIN_FLAGS.items():
+            joined = tmp/(name+".hex")
+            joined.write_bytes(subprocess.check_output(["bash", ROOT/"engine/sql/join/source.sh", *flags]))
+            paths.append(joined)
         for p in paths:
             r = subprocess.check_output([ROOT/".tools/zero","pack","--file",p,"--out",tmp/"file"])
             raw = (tmp/"file").read_bytes()
@@ -143,6 +157,13 @@ def snapshot():
     for name,feature,_,check in SQL_BUILDS:
         rec = records[name]
         assert rec["sha256"] == check
+        if name in JOIN_FLAGS:
+            script = ROOT/"engine/sql/join/source.sh"
+            src = subprocess.check_output(["bash", script, *JOIN_FLAGS[name]], text=True)
+            raw = bytes.fromhex(" ".join(line.partition(";")[0] for line in src.splitlines()))
+            assert elf(raw) == rec
+            add(name,feature,"SQL",script,rec)
+            continue
         proofdir = ROOT/"benchmarks/results/sql"
         source = {"Bound":"bringup/bound-check.log","Files":"bringup/archive-check.log",
                   "Pages":"proofs.json","Workers":"worker-proofs.json","SQL":"release-proofs.json"}[name]
@@ -153,10 +174,11 @@ def snapshot():
         add(name,feature,"SQL",proofdir/source,rec)
     for name,feature,p in BRANCHES:
         add(name,feature,"Separate",ROOT/p)
-    assert len(rows)==60 and len({r["name"] for r in rows})==len(rows)
+    assert len(rows)==66 and len({r["name"] for r in rows})==len(rows)
     v47 = next(r for r in rows if r["name"]=="v47")
-    assert rows[-1]["bytes"]-v47["bytes"] == 56+20+8192
-    assert rows[0]["bytes"]==456 and v47["bytes"]==48740 and rows[-1]["bytes"]==57008
+    assert rows[-7]["bytes"]-v47["bytes"] == 56+20+8192
+    assert [r["delta"] for r in rows[-6:]] == [4096+5016*4, 120*4, 56*4, 148*4, 28*4, 0]
+    assert rows[0]["bytes"]==456 and v47["bytes"]==48740 and rows[-1]["bytes"]==82576
     return dict(rows=rows,extra=extra,duck=duck,version="2.0.1")
 
 

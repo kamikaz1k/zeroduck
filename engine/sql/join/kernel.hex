@@ -1,0 +1,82 @@
+; k1506. Both reductions reach the complete row here. Project it before
+; the original checked write. k1507..1519 retain their original offsets.
+ 9ef9ff17 080880d2 010000d4 1f0002eb
+ a1deff54 a5020014 a80b80d2 010000d4
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5
+; k2968. Fact mode points at the SQL context, whose first bytes are
+; the mode string. Only grouped queries need shared attribute slots.
+ ea1b42f9 4a2540f9 8a0000b4 0102a2d2
+ 09feff17 1f2003d5 010090d2 06feff17
+; k2976. Reduce private fact groups before publishing. The grouped
+; parent sorts its merged attributes. Scalar workers resume at k2978.
+ eb3f40f9 8be200b5 470100f9 6cfeff17
+ f60315aa 90fcff17 1f2003d5 1f2003d5
+; k2984. Slice allocation must agree with the k2968 decision.
+ e9d701f9 e9060014 1f2003d5 0b02a0d2
+ 6b020b8b 6b65148b 2b1d00f9 25feff17
+ ead741f9 8a90ffb4 eb0315aa 59000014
+; k2996. The parent has checked worker status and schemas.
+ ef1b42f9 ef2540f9 6f0000b5 df060014
+ 1f2003d5
+; k4750. Only the native planner enters k4776. Reuse the old CLI
+; validation space for scalar publication and mode selection.
+ ead741f9 6a22ffb5 38f3ff17 1f2003d5
+; k4754. Grouped worker slice, then scalar parent finalization.
+ eb1b42f9 6b2540f9 eb22ffb5 1af9ff17
+ ff3f00f9 f33701f9 ea2b01f9 6af7ff17
+; k4762. Reduce via the dimension records or the occupied fact list.
+ e11b42f9 212440f9 e11300b5 27000014
+; k4766. Grouped first hit. x2 = 0. Only the dimension list is walked.
+ 2f0000f9 0300f0d2 231800f9 630400d1
+ 231400f9 46f5ff17 1f2003d5 1f2003d5
+; k4774. Rejection and inline serial mode.
+ a3edff17 23000000
+; k4776. Build in an 80-byte private argv, use the optional attribute.
+ e10b40f9 e20f40f9 e31340f9 e41740f9
+ 65ffff10 ff4301d1 e60080d2 e67f00a9
+ e20f01a9 67000014 e50703a9 ff2300f9
+ c4f0ff17
+; k4789. After build, remove four dimension arguments, store the
+; inherited table at fact argv[0] and clear the entire new reader frame.
+ f63f40f9 f70742f9 77fcffb5 74f2ff17
+ e9035ef8 291100d1 e95b00a9 e1030091
+ 020880d2 3f7cbfa9 420400f1 c1ffff54
+ b7f0ff17 e02341f9 93f3ff17
+; k4804. Scalar reduction over occupied non-NULL keys.
+ f4c341f9 1322a0d2 d302138b 070080d2
+ 080080d2 090080d2 0a0080d2 0c00f0d2
+ 8b0500d1 940400b4 758640f8 a41e40f9
+ 0d000014
+; k4817. Mirror a compact dimension slot in the private fact hash.
+; A scalar first hit also caches its dimension multiplicity at +56.
+ 410011cb c10b018b 220440f9 a2a2feb5
+ f11b42f9 312640f9 f1f8ffb5 231c00f9
+ 2f0000f9 02f5ff17 1f2003d5 1f2003d5
+; k4829. Reject count overflow before the weighted signed 128-bit sum.
+ a08640a9 057cc49b e5f8ffb5 007c049b
+ e70000ab 82f8ff54 2924049b a08641a9
+ 057cc49b 2514049b 007c049b 080100ab
+ 4a01059a a08642a9 1f000beb 0bb08b9a
+ 3f000ceb 2cc08c9a
+; k4847. Publish scalar results, then the original read-only probe.
+ 940600f1 c1fbff54 ea2b01f9 eb2f01f9
+ ec3301f9 ff3f00f9 f63701f9 98ffff17
+; k4855. The build pass has no inherited dimension pointer.
+ f10742f9 110200b4 4e0200b4 22001ecb
+ 220a428b 410c40a9 c30100b4 3f000feb
+ 40faff54 42400091 430011cb 63544092
+ 2202038b f8ffff17 1f2003d5 1f2003d5
+ 1f2003d5 020080d2 2f0000f9 d6f4ff17
+ bf4500b8 040080d2 3f0900f1 c0eaff54
+ 7ef4ff17
+; k4880. No positional entry. The scalar build skips measure arithmetic
+; but still advances logical and physical cursors over a nullable page.
+ 39edff17 ad010b8b 000c188b 0b0080d2
+ 16f5ff17 e12f42f9 410100b5 faffff17
+; k4888. Original argv[0] holds a dimension attribute pointer or zero.
+; Use the join key as the unused build measure for a scalar result.
+ e62f40f9 df0000f1 c610829a e41b02a9
+ 96ffff17
+; k4893. Only build pages use the special attribute record path.
+ e10742f9 e1feffb4 eef4ff17

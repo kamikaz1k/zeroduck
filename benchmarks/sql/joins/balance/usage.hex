@@ -1,0 +1,10 @@
+; Parent-only control. Keep x1 pointing at the existing child-status
+; slot. Obtain the complete 144-byte Linux ARM64 rusage on this wait4.
+; k5368. The aligned 160-byte frame is live only across these syscalls.
+ ff8302d1 e3030091 010000d4 4001f8b7
+; k5372. One fixed-size diagnostic record per successfully waited child.
+ 400080d2 e1030091 021280d2 080880d2
+ 010000d4 1f0002eb 61000054 ff830291
+; k5380. Resume at the existing child-status check. On error use the
+; original wait failure path after restoring the stack.
+ c4f4ff17 ff830291 c9f4ff17 1f2003d5

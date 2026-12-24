@@ -1,0 +1,1731 @@
+{
+  "image": "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6",
+  "baseline": "8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921",
+  "duck": "d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627",
+  "changed": 24,
+  "checks": {
+    "seeds": 5,
+    "matched": 1180,
+    "rejected": 260,
+    "cli": 132,
+    "capabilities": 40,
+    "proof": {
+      "proved": 24,
+      "conditions": 59,
+      "executions": 2063,
+      "words": 80,
+      "steps": 12555,
+      "unchanged": 7,
+      "refuted": 3
+    },
+    "extra_claims": 3,
+    "extra_conditions": 8
+  },
+  "isolation": {
+    "timed": 1024,
+    "guard_runs": 64,
+    "host": [
+      {
+        "run": "forward",
+        "start": "2026-12-24T17:16:31+00:00",
+        "finish": "2026-12-24T17:18:38+00:00",
+        "samples": 27,
+        "low": 68.08,
+        "high": 82.79,
+        "median": 72.4,
+        "swap_in_mib": 600.1,
+        "swap_out_mib": 97.2
+      },
+      {
+        "run": "reverse",
+        "start": "2026-12-24T17:18:38+00:00",
+        "finish": "2026-12-24T17:20:41+00:00",
+        "samples": 26,
+        "low": 79.05,
+        "high": 90.68,
+        "median": 81.965,
+        "swap_in_mib": 234.2,
+        "swap_out_mib": 688.5
+      }
+    ],
+    "archive": {
+      "pooled": {
+        "left": 3580.1875,
+        "right": 3656.8775,
+        "ratio": 1.0214206658170837,
+        "geometric": 1.0272923742832725
+      },
+      "forward": {
+        "left": 3824.007,
+        "right": 3793.2075,
+        "ratio": 0.9919457521913532,
+        "geometric": 0.9961551778522236
+      },
+      "reverse": {
+        "left": 3534.9135,
+        "right": 3860.058,
+        "ratio": 1.091980892884649,
+        "geometric": 1.0507536057553755
+      },
+      "sql": {
+        "left": 3550.258,
+        "right": 4072.146,
+        "ratio": 1.1470000208435558,
+        "geometric": 1.0311760266730006
+      },
+      "base": {
+        "left": 3743.9115,
+        "right": 3710.8345,
+        "ratio": 0.9911651223593292,
+        "geometric": 1.0214161340450048
+      },
+      "same_new": {
+        "left": 3550.258,
+        "right": 3743.9115,
+        "ratio": 1.0545463174788987,
+        "geometric": 1.0119839862796378
+      },
+      "same_old": {
+        "left": 4072.146,
+        "right": 3710.8345,
+        "ratio": 0.911272459288051,
+        "geometric": 1.0024057428063025
+      }
+    },
+    "other": {
+      "pooled": {
+        "left": 1070.8425,
+        "right": 1086.578,
+        "ratio": 1.0146945045606615,
+        "geometric": 1.0312679488612877
+      },
+      "forward": {
+        "left": 1083.567,
+        "right": 1188.527,
+        "ratio": 1.0968652607545266,
+        "geometric": 1.093116424037564
+      },
+      "reverse": {
+        "left": 1042.251,
+        "right": 1107.9225000000001,
+        "ratio": 1.0630092943062661,
+        "geometric": 1.0363981718657604
+      },
+      "sql": {
+        "left": 1062.8325,
+        "right": 1112.148,
+        "ratio": 1.0464000677435061,
+        "geometric": 1.0219680082076084
+      },
+      "base": {
+        "left": 1090.1705,
+        "right": 1060.4055,
+        "ratio": 0.9726969313515639,
+        "geometric": 1.0303348987361312
+      },
+      "same_new": {
+        "left": 1062.8325,
+        "right": 1090.1705,
+        "ratio": 1.0257218329322824,
+        "geometric": 0.9703616516643885
+      },
+      "same_old": {
+        "left": 1112.148,
+        "right": 1060.4055,
+        "ratio": 0.9534751669741799,
+        "geometric": 0.9783060390105168
+      }
+    }
+  },
+  "controls": {
+    "archive-join-baseline": {
+      "pairs": 216,
+      "wins": 204,
+      "count": 18,
+      "faster": 18,
+      "double": 12,
+      "summed": 1.8917161196462824,
+      "geometric": 2.627454742291835,
+      "raw": 1.9400465450226383,
+      "z": 3720.032,
+      "d": 7037.2445,
+      "old_over_new": {
+        "pairs": 216,
+        "wins": 95,
+        "count": 18,
+        "faster": 7,
+        "double": 0,
+        "summed": 0.8715777176110313,
+        "geometric": 0.954237328980416,
+        "raw": 0.8453841764514037,
+        "z": 3720.032,
+        "d": 3242.297
+      },
+      "old_over_new_orders": {
+        "base duck sql": 0.9005057228254795,
+        "base sql duck": 0.805995988050741,
+        "duck base sql": 0.9234265912274771,
+        "duck sql base": 0.8253596891651689,
+        "sql base duck": 0.8191963134584052,
+        "sql duck base": 0.8016269102834054
+      },
+      "host": [
+        {
+          "run": "archive-join-baseline-forward",
+          "start": "2026-12-24T16:56:18+00:00",
+          "finish": "2026-12-24T16:58:18+00:00",
+          "samples": 25,
+          "low": 9.35,
+          "high": 43.54,
+          "median": 30.5,
+          "swap_in_mib": 237.1,
+          "swap_out_mib": 0.0
+        },
+        {
+          "run": "archive-join-baseline-reverse",
+          "start": "2026-12-24T16:58:18+00:00",
+          "finish": "2026-12-24T17:00:20+00:00",
+          "samples": 26,
+          "low": 39.32,
+          "high": 53.57,
+          "median": 44.745000000000005,
+          "swap_in_mib": 819.8,
+          "swap_out_mib": 308.3
+        }
+      ],
+      "runs": {
+        "forward": {
+          "pairs": 108,
+          "wins": 106,
+          "count": 18,
+          "faster": 18,
+          "double": 12,
+          "summed": 2.058727540063335,
+          "geometric": 2.7999150298809736,
+          "raw": 2.171920155512293,
+          "z": 3622.951,
+          "d": 7458.669
+        },
+        "reverse": {
+          "pairs": 108,
+          "wins": 98,
+          "count": 18,
+          "faster": 18,
+          "double": 11,
+          "summed": 1.8143627201215615,
+          "geometric": 2.4241808415806223,
+          "raw": 1.745866738819812,
+          "z": 4036.1504999999997,
+          "d": 7323.041
+        }
+      },
+      "duck_over_old": {
+        "pairs": 216,
+        "wins": 212,
+        "count": 18,
+        "faster": 18,
+        "double": 11,
+        "summed": 2.1704503011291068,
+        "geometric": 2.714269368802697,
+        "raw": 2.2948697161167653,
+        "z": 3242.297,
+        "d": 7037.2445
+      },
+      "baseline_directions": {
+        "forward": 0.8422835417867921,
+        "reverse": 0.8508004099450703
+      }
+    },
+    "other-join-baseline": {
+      "pairs": 168,
+      "wins": 149,
+      "count": 14,
+      "faster": 14,
+      "double": 7,
+      "summed": 1.9784272230246587,
+      "geometric": 2.0853461363764256,
+      "raw": 1.7850161205979256,
+      "z": 720.3755,
+      "d": 1425.2105,
+      "old_over_new": {
+        "pairs": 168,
+        "wins": 83,
+        "count": 14,
+        "faster": 7,
+        "double": 0,
+        "summed": 0.981742160859163,
+        "geometric": 1.0063488681795083,
+        "raw": 1.0200476508312006,
+        "z": 720.3755,
+        "d": 707.223
+      },
+      "old_over_new_orders": {
+        "base duck sql": 0.9917456783630075,
+        "base sql duck": 1.330431634915209,
+        "duck base sql": 1.07433366668116,
+        "duck sql base": 0.8732075457816167,
+        "sql base duck": 0.9868754411836653,
+        "sql duck base": 0.9154412803344916
+      },
+      "host": [
+        {
+          "run": "other-join-baseline-forward",
+          "start": "2026-12-24T17:00:20+00:00",
+          "finish": "2026-12-24T17:00:48+00:00",
+          "samples": 7,
+          "low": 49.92,
+          "high": 53.75,
+          "median": 52.09,
+          "swap_in_mib": 32.8,
+          "swap_out_mib": 0.0
+        },
+        {
+          "run": "other-join-baseline-reverse",
+          "start": "2026-12-24T17:00:48+00:00",
+          "finish": "2026-12-24T17:01:12+00:00",
+          "samples": 6,
+          "low": 48.34,
+          "high": 49.92,
+          "median": 48.92,
+          "swap_in_mib": 33.1,
+          "swap_out_mib": 0.0
+        }
+      ],
+      "runs": {
+        "forward": {
+          "pairs": 84,
+          "wins": 77,
+          "count": 14,
+          "faster": 14,
+          "double": 6,
+          "summed": 2.2463188801931797,
+          "geometric": 2.0683418778593703,
+          "raw": 2.049514724683578,
+          "z": 769.0255,
+          "d": 1727.4765
+        },
+        "reverse": {
+          "pairs": 84,
+          "wins": 72,
+          "count": 14,
+          "faster": 13,
+          "double": 7,
+          "summed": 1.9119890582203907,
+          "geometric": 1.9963898754445024,
+          "raw": 1.5356632529611305,
+          "z": 713.2295,
+          "d": 1363.6870000000001
+        }
+      },
+      "duck_over_old": {
+        "pairs": 168,
+        "wins": 149,
+        "count": 14,
+        "faster": 14,
+        "double": 7,
+        "summed": 2.0152208002284993,
+        "geometric": 2.055986419162681,
+        "raw": 1.74993405371149,
+        "z": 707.223,
+        "d": 1425.2105
+      },
+      "baseline_directions": {
+        "forward": 1.0501706380347595,
+        "reverse": 0.9446938187497853
+      }
+    },
+    "archive-pairs": {
+      "pairs": 288,
+      "wins": 270,
+      "count": 18,
+      "faster": 18,
+      "double": 13,
+      "summed": 2.041045495858363,
+      "geometric": 2.722469892116909,
+      "raw": 2.009073938645636,
+      "z": 3455.3365,
+      "d": 7052.499,
+      "host": [
+        {
+          "run": "archive-pairs-forward",
+          "start": "2026-12-24T17:01:12+00:00",
+          "finish": "2026-12-24T17:03:17+00:00",
+          "samples": 26,
+          "low": 48.31,
+          "high": 64.93,
+          "median": 62.6,
+          "swap_in_mib": 88.4,
+          "swap_out_mib": 0.0
+        },
+        {
+          "run": "archive-pairs-reverse",
+          "start": "2026-12-24T17:03:17+00:00",
+          "finish": "2026-12-24T17:05:18+00:00",
+          "samples": 26,
+          "low": 61.6,
+          "high": 138.2,
+          "median": 74.44,
+          "swap_in_mib": 115.5,
+          "swap_out_mib": 0.0
+        }
+      ],
+      "runs": {
+        "forward": {
+          "pairs": 144,
+          "wins": 137,
+          "count": 18,
+          "faster": 18,
+          "double": 14,
+          "summed": 1.9465666173552774,
+          "geometric": 2.793365396728524,
+          "raw": 2.32592968327669,
+          "z": 3645.2025,
+          "d": 7095.6295
+        },
+        "reverse": {
+          "pairs": 144,
+          "wins": 133,
+          "count": 18,
+          "faster": 18,
+          "double": 13,
+          "summed": 2.113415214913103,
+          "geometric": 2.7482984304501685,
+          "raw": 1.7326089935100493,
+          "z": 3359.73,
+          "d": 7100.5045
+        }
+      },
+      "queries": {
+        "taxi": {
+          "label": "NYC taxi",
+          "pairs": 16,
+          "z": 19.9105,
+          "d": 53.656,
+          "r": 2.8879790406877053,
+          "wins": 16,
+          "delta": 33.7455,
+          "without": 2.0372562238278453,
+          "share": 0.009381144165713949,
+          "statement": "SELECT count(*),sum(cents),count(cents),min(cents),max(cents),sum(cents)::VARCHAR||'/'||count(cents)::VARCHAR FROM read_parquet([…]) WHERE PULocationID<100;",
+          "files": 12
+        },
+        "regions": {
+          "label": "Hits regions",
+          "pairs": 16,
+          "z": 5.979,
+          "d": 11.697,
+          "r": 2.001461450339864,
+          "wins": 15,
+          "delta": 5.718,
+          "without": 2.0411923090024735,
+          "share": 0.0015895862363738086,
+          "statement": "SELECT count(*),sum(width_px),count(width_px),min(width_px),max(width_px),sum(width_px)::VARCHAR||'/'||count(width_px)::VARCHAR FROM read_parquet([…]) WHERE RegionID<100;",
+          "files": 8
+        },
+        "lineitem": {
+          "label": "SF10 lineitem",
+          "pairs": 16,
+          "z": 70.0325,
+          "d": 171.5535,
+          "r": 2.770689473567009,
+          "wins": 16,
+          "delta": 101.521,
+          "without": 2.032593084697859,
+          "share": 0.0282225226133098,
+          "statement": "SELECT count(*),sum(cents),count(cents),min(cents),max(cents),sum(cents)::VARCHAR||'/'||count(cents)::VARCHAR FROM read_parquet([…]) WHERE quantity<25;",
+          "files": 12
+        },
+        "adcount": {
+          "label": "Q2 count",
+          "pairs": 16,
+          "z": 5.4195,
+          "d": 39.8335,
+          "r": 7.718163798892628,
+          "wins": 15,
+          "delta": 34.414,
+          "without": 2.0327055694383374,
+          "share": 0.009566985088941632,
+          "statement": "SELECT count(*) FROM read_parquet([…]) WHERE AdvEngineID<>0;",
+          "files": 100
+        },
+        "adgroups": {
+          "label": "Q8 grouped count",
+          "pairs": 16,
+          "z": 4.3435,
+          "d": 36.0045,
+          "r": 8.823782753871985,
+          "wins": 16,
+          "delta": 31.661,
+          "without": 2.033181319115976,
+          "share": 0.008801659641453507,
+          "statement": "SELECT AdvEngineID,count(*) FROM read_parquet([…]) WHERE AdvEngineID<>0 GROUP BY 1 ORDER BY count(*) DESC,1;",
+          "files": 100
+        },
+        "URL": {
+          "label": "URL nonempty",
+          "pairs": 16,
+          "z": 15.693,
+          "d": 88.8955,
+          "r": 5.616074793192108,
+          "wins": 16,
+          "delta": 73.2025,
+          "without": 2.024513150854151,
+          "share": 0.020350067587994704,
+          "statement": "SELECT count(*) FROM read_parquet([…]) WHERE URL<>'';",
+          "files": 8
+        },
+        "Title": {
+          "label": "Title nonempty",
+          "pairs": 16,
+          "z": 51.702,
+          "d": 161.574,
+          "r": 2.9030327079372586,
+          "wins": 16,
+          "delta": 109.872,
+          "without": 2.0245784322611606,
+          "share": 0.030544074669965563,
+          "statement": "SELECT count(*) FROM read_parquet([…]) WHERE Title<>'';",
+          "files": 8
+        },
+        "MobilePhoneModel": {
+          "label": "Model nonempty",
+          "pairs": 16,
+          "z": 1.1945,
+          "d": 4.6805,
+          "r": 4.1605352953721475,
+          "wins": 16,
+          "delta": 3.486,
+          "without": 2.04039628365018,
+          "share": 0.0009690971703391215,
+          "statement": "SELECT count(*) FROM read_parquet([…]) WHERE MobilePhoneModel<>'';",
+          "files": 8
+        },
+        "original37": {
+          "label": "Q37 URL ranking",
+          "pairs": 16,
+          "z": 30.6895,
+          "d": 64.8755,
+          "r": 2.072575899667105,
+          "wins": 16,
+          "delta": 34.186,
+          "without": 2.0403923382468325,
+          "share": 0.009503601797249916,
+          "statement": "SELECT '0x'||hex(URL),n FROM (SELECT URL,count(*) n FROM read_parquet([…]) WHERE CounterID=62 AND EventDate>=15887 AND EventDate<15918 AND DontCountHits=0 AND IsRefresh=0 AND URL<>'' GROUP BY 1 ORDER BY n DESC LIMIT 10) ORDER BY n DESC;",
+          "files": 100
+        },
+        "original38": {
+          "label": "Q38 Title ranking",
+          "pairs": 16,
+          "z": 13.636,
+          "d": 36.979,
+          "r": 2.694214203255328,
+          "wins": 16,
+          "delta": 23.343,
+          "without": 2.0383877097963636,
+          "share": 0.0064892814822794355,
+          "statement": "SELECT '0x'||hex(Title),n FROM (SELECT Title,count(*) n FROM read_parquet([…]) WHERE CounterID=62 AND EventDate>=15887 AND EventDate<15918 AND DontCountHits=0 AND IsRefresh=0 AND Title<>'' GROUP BY 1 ORDER BY n DESC LIMIT 10) ORDER BY n DESC;",
+          "files": 100
+        },
+        "users100": {
+          "label": "Q5 distinct users",
+          "pairs": 16,
+          "z": 161.619,
+          "d": 391.5505,
+          "r": 2.462899527786984,
+          "wins": 16,
+          "delta": 229.9315,
+          "without": 2.022319309412541,
+          "share": 0.06392024269128793,
+          "statement": "SELECT count(DISTINCT UserID) FROM read_parquet([…]);",
+          "files": 100
+        },
+        "phrases100": {
+          "label": "Q6 distinct phrases",
+          "pairs": 16,
+          "z": 417.812,
+          "d": 518.2175,
+          "r": 1.4391492715442027,
+          "wins": 13,
+          "delta": 100.4055,
+          "without": 2.1511864348748464,
+          "share": 0.027912417078739146,
+          "statement": "SELECT count(DISTINCT SearchPhrase) FROM read_parquet([…]);",
+          "files": 100
+        },
+        "top100": {
+          "label": "Q13 phrase ranking",
+          "pairs": 16,
+          "z": 496.68,
+          "d": 612.8765,
+          "r": 1.2156666893054051,
+          "wins": 11,
+          "delta": 116.1965,
+          "without": 2.176536039246191,
+          "share": 0.0323022660221772,
+          "statement": "SELECT '0x'||hex(SearchPhrase),n FROM (SELECT SearchPhrase,count(*) n FROM read_parquet([…]) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY n DESC LIMIT 10) ORDER BY n DESC;",
+          "files": 100
+        },
+        "google100": {
+          "label": "Q21 URL contains",
+          "pairs": 16,
+          "z": 512.2635,
+          "d": 2037.971,
+          "r": 3.684796852605062,
+          "wins": 16,
+          "delta": 1525.7075,
+          "without": 1.7038408493435264,
+          "share": 0.42414194521376225,
+          "statement": "SELECT count(*) FROM read_parquet([…],binary_as_string=true) WHERE URL LIKE '%google%';",
+          "files": 100
+        },
+        "report-Q9-100": {
+          "label": "Q9 distinct users by region",
+          "pairs": 16,
+          "z": 338.4885,
+          "d": 566.9935,
+          "r": 1.7901393451160668,
+          "wins": 13,
+          "delta": 228.505,
+          "without": 2.0807897914816507,
+          "share": 0.06352368012287463,
+          "statement": "SELECT RegionID,count(DISTINCT UserID) n FROM read_parquet([…],binary_as_string=true) GROUP BY 1 ORDER BY n DESC LIMIT 10;",
+          "files": 100
+        },
+        "report-Q11-100": {
+          "label": "Q11 distinct users by model",
+          "pairs": 16,
+          "z": 70.143,
+          "d": 178.392,
+          "r": 2.410964971973291,
+          "wins": 16,
+          "delta": 108.249,
+          "without": 2.030639312051143,
+          "share": 0.03009288571200217,
+          "statement": "SELECT '0x'||hex(MobilePhoneModel),n FROM (SELECT MobilePhoneModel,count(DISTINCT UserID) n FROM read_parquet([…],binary_as_string=true) WHERE MobilePhoneModel<>'' GROUP BY 1 ORDER BY n DESC LIMIT 10) ORDER BY n DESC;",
+          "files": 100
+        },
+        "report-Q14-100": {
+          "label": "Q14 distinct users by phrase",
+          "pairs": 16,
+          "z": 661.016,
+          "d": 1237.2925,
+          "r": 1.6489461221823027,
+          "wins": 13,
+          "delta": 576.2765,
+          "without": 2.081080713540197,
+          "share": 0.16020307673061757,
+          "statement": "SELECT '0x'||hex(SearchPhrase),n FROM (SELECT SearchPhrase,count(DISTINCT UserID) n FROM read_parquet([…],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1 ORDER BY n DESC LIMIT 10) ORDER BY n DESC;",
+          "files": 100
+        },
+        "report-Q15-100": {
+          "label": "Q15 engine and phrase ranking",
+          "pairs": 16,
+          "z": 578.7145,
+          "d": 839.4565,
+          "r": 1.4460930028902836,
+          "wins": 14,
+          "delta": 260.742,
+          "without": 2.1598397356343657,
+          "share": 0.07248546597491774,
+          "statement": "SELECT SearchEngineID,'0x'||hex(SearchPhrase),n FROM (SELECT SearchEngineID,SearchPhrase,count(*) n FROM read_parquet([…],binary_as_string=true) WHERE SearchPhrase<>'' GROUP BY 1,2 ORDER BY n DESC LIMIT 10) ORDER BY n DESC;",
+          "files": 100
+        }
+      },
+      "series": {
+        "taxi": [
+          3.206758526190259,
+          2.717239162191685
+        ],
+        "regions": [
+          1.8303318641380313,
+          2.296052498212376
+        ],
+        "lineitem": [
+          2.5591669237959205,
+          3.065400768690589
+        ],
+        "adcount": [
+          6.877990847626194,
+          7.9872869490522955
+        ],
+        "adgroups": [
+          9.002815642231193,
+          8.790748403982528
+        ],
+        "URL": [
+          5.308618229153308,
+          5.993600985514756
+        ],
+        "Title": [
+          3.1107286540504973,
+          2.6394229560553493
+        ],
+        "MobilePhoneModel": [
+          4.534427873358444,
+          4.052491668923613
+        ],
+        "original37": [
+          2.175403413066652,
+          2.0483874024070152
+        ],
+        "original38": [
+          2.668482646757914,
+          2.7130730001564025
+        ],
+        "users100": [
+          3.147731039073882,
+          2.346209809341138
+        ],
+        "phrases100": [
+          1.369796084097628,
+          1.5184855317642834
+        ],
+        "top100": [
+          1.2156666893054051,
+          1.2570886487919297
+        ],
+        "google100": [
+          3.792018084040034,
+          3.5282032682276685
+        ],
+        "report-Q9-100": [
+          2.1232147602395446,
+          1.766399683135315
+        ],
+        "report-Q11-100": [
+          2.16437874248062,
+          2.470289678656651
+        ],
+        "report-Q14-100": [
+          2.0078563807406904,
+          1.6489461221823027
+        ],
+        "report-Q15-100": [
+          1.4460930028902836,
+          1.4709404146655092
+        ]
+      },
+      "cuts": {
+        "sql first": {
+          "pairs": 144,
+          "wins": 139,
+          "count": 18,
+          "faster": 18,
+          "double": 13,
+          "summed": 2.1000146625763376,
+          "geometric": 2.796877201853791,
+          "raw": 2.2429023652678444,
+          "z": 3335.0209999999997,
+          "d": 7003.593
+        },
+        "duck first": {
+          "pairs": 144,
+          "wins": 131,
+          "count": 18,
+          "faster": 18,
+          "double": 13,
+          "summed": 1.9210534018481171,
+          "geometric": 2.647192633719384,
+          "raw": 1.8257736351716856,
+          "z": 3860.578,
+          "d": 7416.3765
+        },
+        "without Q21": {
+          "pairs": 272,
+          "wins": 254,
+          "count": 17,
+          "faster": 17,
+          "double": 12,
+          "summed": 1.7038408493435264,
+          "geometric": 2.674426736792165,
+          "raw": 1.6234557371824396,
+          "z": 2943.073,
+          "d": 5014.528
+        }
+      }
+    },
+    "archive-lists": {
+      "passes": 12,
+      "median": 2.3137666640346364,
+      "summed": 2.287832567688145,
+      "double": 6,
+      "wins": 12,
+      "z": 11058.0295,
+      "d": 26144.3985,
+      "rows": [
+        {
+          "run": "archive-lists-forward",
+          "trial": 1,
+          "order": "duck sql",
+          "direction": "forward",
+          "z": 12052.122,
+          "d": 12853.477,
+          "r": 1.066490780627677
+        },
+        {
+          "run": "archive-lists-forward",
+          "trial": 2,
+          "order": "sql duck",
+          "direction": "forward",
+          "z": 10744.215,
+          "d": 30250.952,
+          "r": 2.815557209158603
+        },
+        {
+          "run": "archive-lists-forward",
+          "trial": 3,
+          "order": "duck sql",
+          "direction": "forward",
+          "z": 19063.869,
+          "d": 27513.532,
+          "r": 1.4432291787149818
+        },
+        {
+          "run": "archive-lists-forward",
+          "trial": 4,
+          "order": "sql duck",
+          "direction": "forward",
+          "z": 20390.521,
+          "d": 40365.644,
+          "r": 1.9796278868990154
+        },
+        {
+          "run": "archive-lists-forward",
+          "trial": 5,
+          "order": "duck sql",
+          "direction": "forward",
+          "z": 7458.347,
+          "d": 34331.53,
+          "r": 4.6031017328638635
+        },
+        {
+          "run": "archive-lists-forward",
+          "trial": 6,
+          "order": "sql duck",
+          "direction": "forward",
+          "z": 15294.81,
+          "d": 29578.785,
+          "r": 1.9339099341541346
+        },
+        {
+          "run": "archive-lists-reverse",
+          "trial": 1,
+          "order": "duck sql",
+          "direction": "reverse",
+          "z": 13562.689,
+          "d": 35912.718,
+          "r": 2.6479054411702574
+        },
+        {
+          "run": "archive-lists-reverse",
+          "trial": 2,
+          "order": "sql duck",
+          "direction": "reverse",
+          "z": 11371.844,
+          "d": 20738.171,
+          "r": 1.8236418825302212
+        },
+        {
+          "run": "archive-lists-reverse",
+          "trial": 3,
+          "order": "duck sql",
+          "direction": "reverse",
+          "z": 6614.551,
+          "d": 21902.382,
+          "r": 3.311242441096909
+        },
+        {
+          "run": "archive-lists-reverse",
+          "trial": 4,
+          "order": "sql duck",
+          "direction": "reverse",
+          "z": 6066.014,
+          "d": 23415.623,
+          "r": 3.860133359402072
+        },
+        {
+          "run": "archive-lists-reverse",
+          "trial": 5,
+          "order": "duck sql",
+          "direction": "reverse",
+          "z": 9954.099,
+          "d": 18327.319,
+          "r": 1.8411831146143915
+        },
+        {
+          "run": "archive-lists-reverse",
+          "trial": 6,
+          "order": "sql duck",
+          "direction": "reverse",
+          "z": 7282.17,
+          "d": 24775.265,
+          "r": 3.402181629926244
+        }
+      ],
+      "host": [
+        {
+          "run": "archive-lists-forward",
+          "start": "2026-12-24T17:05:18+00:00",
+          "finish": "2026-12-24T17:10:01+00:00",
+          "samples": 58,
+          "low": 73.84,
+          "high": 120.19,
+          "median": 80.415,
+          "swap_in_mib": 1990.8,
+          "swap_out_mib": 2156.6
+        },
+        {
+          "run": "archive-lists-reverse",
+          "start": "2026-12-24T17:10:01+00:00",
+          "finish": "2026-12-24T17:14:05+00:00",
+          "samples": 50,
+          "low": 66.89,
+          "high": 100.67,
+          "median": 88.69,
+          "swap_in_mib": 2384.4,
+          "swap_out_mib": 2807.6
+        }
+      ]
+    },
+    "other-pairs": {
+      "pairs": 224,
+      "wins": 189,
+      "count": 14,
+      "faster": 14,
+      "double": 5,
+      "summed": 1.6206873788850915,
+      "geometric": 1.8459692564164623,
+      "raw": 1.4671849564483597,
+      "z": 1128.577,
+      "d": 1829.0705,
+      "host": [
+        {
+          "run": "other-pairs-forward",
+          "start": "2026-12-24T17:14:05+00:00",
+          "finish": "2026-12-24T17:14:45+00:00",
+          "samples": 9,
+          "low": 64.97,
+          "high": 67.66,
+          "median": 66.68,
+          "swap_in_mib": 525.9,
+          "swap_out_mib": 742.3
+        },
+        {
+          "run": "other-pairs-reverse",
+          "start": "2026-12-24T17:14:45+00:00",
+          "finish": "2026-12-24T17:15:26+00:00",
+          "samples": 10,
+          "low": 66.48,
+          "high": 73.29,
+          "median": 70.91,
+          "swap_in_mib": 599.1,
+          "swap_out_mib": 491.0
+        }
+      ],
+      "runs": {
+        "forward": {
+          "pairs": 112,
+          "wins": 95,
+          "count": 14,
+          "faster": 13,
+          "double": 6,
+          "summed": 1.5680629086216011,
+          "geometric": 1.9512508144381273,
+          "raw": 1.5626033323359059,
+          "z": 1141.7195,
+          "d": 1790.288
+        },
+        "reverse": {
+          "pairs": 112,
+          "wins": 94,
+          "count": 14,
+          "faster": 14,
+          "double": 6,
+          "summed": 1.555373219200775,
+          "geometric": 1.8114204377695302,
+          "raw": 1.3930123347801564,
+          "z": 1255.616,
+          "d": 1952.9515000000001
+        }
+      },
+      "queries": {
+        "check-os": {
+          "label": "Users by OS",
+          "pairs": 16,
+          "z": 34.1455,
+          "d": 59.481,
+          "r": 1.739518897039168,
+          "wins": 15,
+          "delta": 25.3355,
+          "without": 1.6169029308823806,
+          "share": 0.036168072937150735,
+          "statement": "SELECT OS,count(DISTINCT UserID) n FROM read_parquet([…]) WHERE OS IS NOT NULL GROUP BY OS ORDER BY n DESC;",
+          "files": 8
+        },
+        "check-agent": {
+          "label": "Users by agent",
+          "pairs": 16,
+          "z": 30.25,
+          "d": 61.164,
+          "r": 1.9482085870455759,
+          "wins": 15,
+          "delta": 30.914,
+          "without": 1.6096358370503503,
+          "share": 0.04413174426315162,
+          "statement": "SELECT UserAgent,count(DISTINCT UserID) n FROM read_parquet([…]) WHERE UserAgent IS NOT NULL GROUP BY UserAgent ORDER BY n DESC;",
+          "files": 8
+        },
+        "check-language": {
+          "label": "Users by language",
+          "pairs": 16,
+          "z": 44.7725,
+          "d": 84.3985,
+          "r": 2.0593894836944115,
+          "wins": 14,
+          "delta": 39.626,
+          "without": 1.6097663370100421,
+          "share": 0.056568690501767674,
+          "statement": "SELECT '0x'||hex(BrowserLanguage),count(DISTINCT UserID) n FROM read_parquet([…]) WHERE octet_length(BrowserLanguage)>0 GROUP BY BrowserLanguage ORDER BY n DESC;",
+          "files": 8
+        },
+        "check-source": {
+          "label": "Users by campaign source",
+          "pairs": 16,
+          "z": 19.6105,
+          "d": 22.136,
+          "r": 1.1185396979446613,
+          "wins": 12,
+          "delta": 2.5255,
+          "without": 1.6293860094060553,
+          "share": 0.003605315395503313,
+          "statement": "SELECT '0x'||hex(UTMSource),count(DISTINCT UserID) n FROM read_parquet([…]) WHERE octet_length(UTMSource)>0 GROUP BY UTMSource ORDER BY n DESC;",
+          "files": 8
+        },
+        "check-visitors": {
+          "label": "Top titles by users",
+          "pairs": 16,
+          "z": 290.654,
+          "d": 514.733,
+          "r": 1.9664332152860295,
+          "wins": 15,
+          "delta": 224.079,
+          "without": 1.5685659660851894,
+          "share": 0.3198873365705749,
+          "statement": "SELECT '0x'||hex(Title),count(DISTINCT UserID) n FROM read_parquet([…]) WHERE octet_length(Title)>0 GROUP BY Title ORDER BY n DESC LIMIT 10;",
+          "files": 8
+        },
+        "check-country": {
+          "label": "Country and OS",
+          "pairs": 16,
+          "z": 35.256,
+          "d": 38.9955,
+          "r": 1.067701224614877,
+          "wins": 9,
+          "delta": 3.7395,
+          "without": 1.6372821888539597,
+          "share": 0.005338379299736543,
+          "statement": "SELECT OS,'0x'||hex(BrowserCountry),count(*) n FROM read_parquet([…]) WHERE octet_length(BrowserCountry)>0 GROUP BY OS,BrowserCountry ORDER BY n DESC LIMIT 10;",
+          "files": 8
+        },
+        "check-minor": {
+          "label": "Minor version and OS",
+          "pairs": 16,
+          "z": 40.734,
+          "d": 39.567,
+          "r": 1.1192604850812513,
+          "wins": 9,
+          "delta": -1.167,
+          "without": 1.6450016224767727,
+          "share": -0.0016659683494564903,
+          "statement": "SELECT OS,'0x'||hex(UserAgentMinor),count(*) n FROM read_parquet([…]) WHERE octet_length(UserAgentMinor)>0 GROUP BY OS,UserAgentMinor ORDER BY n DESC LIMIT 10;",
+          "files": 8
+        },
+        "check-pages": {
+          "label": "Original URL and search engine",
+          "pairs": 16,
+          "z": 232.8505,
+          "d": 254.877,
+          "r": 1.2197797458782138,
+          "wins": 12,
+          "delta": 22.0265,
+          "without": 1.7574488418060648,
+          "share": 0.03144426036786922,
+          "statement": "SELECT SearchEngineID,'0x'||hex(OriginalURL),count(*) n FROM read_parquet([…]) WHERE octet_length(OriginalURL)>0 GROUP BY SearchEngineID,OriginalURL ORDER BY n DESC LIMIT 10;",
+          "files": 8
+        },
+        "check-original": {
+          "label": "Distinct original URLs",
+          "pairs": 16,
+          "z": 108.216,
+          "d": 127.665,
+          "r": 1.1867576233873292,
+          "wins": 14,
+          "delta": 19.449,
+          "without": 1.6674544597451295,
+          "share": 0.02776471159261292,
+          "statement": "SELECT count(DISTINCT OriginalURL) FROM read_parquet([…]) WHERE octet_length(OriginalURL)>0;",
+          "files": 8
+        },
+        "check-titles": {
+          "label": "Distinct titles",
+          "pairs": 16,
+          "z": 193.567,
+          "d": 269.4585,
+          "r": 1.2093976326326294,
+          "wins": 11,
+          "delta": 75.8915,
+          "without": 1.668016384851499,
+          "share": 0.10834004883699848,
+          "statement": "SELECT count(DISTINCT Title) FROM read_parquet([…]) WHERE octet_length(Title)>0;",
+          "files": 8
+        },
+        "check-campaign": {
+          "label": "Distinct campaigns",
+          "pairs": 16,
+          "z": 4.6885,
+          "d": 16.642,
+          "r": 3.053169933646622,
+          "wins": 15,
+          "delta": 11.9535,
+          "without": 1.612640844710129,
+          "share": 0.017064398170718215,
+          "statement": "SELECT count(DISTINCT UTMCampaign) FROM read_parquet([…]) WHERE octet_length(UTMCampaign)>0;",
+          "files": 8
+        },
+        "check-ip": {
+          "label": "Distinct client addresses",
+          "pairs": 16,
+          "z": 19.8545,
+          "d": 46.2425,
+          "r": 2.056618551115448,
+          "wins": 16,
+          "delta": 26.388,
+          "without": 1.608002002304454,
+          "share": 0.03767058509465113,
+          "statement": "SELECT count(DISTINCT ClientIP) FROM read_parquet([…]) WHERE ClientIP IS NOT NULL;",
+          "files": 8
+        },
+        "check-referer": {
+          "label": "Referer contains www.",
+          "pairs": 16,
+          "z": 55.8845,
+          "d": 176.826,
+          "r": 3.730125223914941,
+          "wins": 16,
+          "delta": 120.9415,
+          "without": 1.5402778522269893,
+          "share": 0.17265185187300097,
+          "statement": "SELECT count(*) FROM read_parquet([…]) WHERE contains(decode(Referer),'www.');",
+          "files": 8
+        },
+        "check-prefix": {
+          "label": "Original URL starts with https://",
+          "pairs": 16,
+          "z": 18.0935,
+          "d": 116.8845,
+          "r": 7.092301392586945,
+          "wins": 16,
+          "delta": 98.791,
+          "without": 1.541838307367917,
+          "share": 0.14103057344572076,
+          "statement": "SELECT count(*) FROM read_parquet([…]) WHERE starts_with(decode(OriginalURL),'https://');",
+          "files": 8
+        }
+      },
+      "series": {
+        "check-os": [
+          1.8425006220126328,
+          1.522638962743605
+        ],
+        "check-agent": [
+          2.1532727749422675,
+          1.765850708116753
+        ],
+        "check-language": [
+          2.0747816056218245,
+          2.008700913293217
+        ],
+        "check-source": [
+          1.4409619379556937,
+          1.073652779125033
+        ],
+        "check-visitors": [
+          1.6984191946709895,
+          2.4972138603441154
+        ],
+        "check-country": [
+          1.2994576062449323,
+          1.0080853694349308
+        ],
+        "check-minor": [
+          1.1192604850812513,
+          1.1104059115909648
+        ],
+        "check-pages": [
+          1.254771613948204,
+          1.2197797458782138
+        ],
+        "check-original": [
+          1.2859971137131847,
+          1.0772645762822752
+        ],
+        "check-titles": [
+          0.9719852735022769,
+          1.5778507340109122
+        ],
+        "check-campaign": [
+          3.6110723655921397,
+          2.835533423446768
+        ],
+        "check-ip": [
+          2.1193478353847617,
+          2.056618551115448
+        ],
+        "check-referer": [
+          3.771880989828544,
+          3.2386888575185897
+        ],
+        "check-prefix": [
+          8.742845775505959,
+          6.451747505059149
+        ]
+      },
+      "cuts": {
+        "sql first": {
+          "pairs": 112,
+          "wins": 99,
+          "count": 14,
+          "faster": 14,
+          "double": 5,
+          "summed": 1.7254316564218342,
+          "geometric": 1.8762797583028095,
+          "raw": 1.6216281880270467,
+          "z": 1123.0865,
+          "d": 1937.809
+        },
+        "duck first": {
+          "pairs": 112,
+          "wins": 90,
+          "count": 14,
+          "faster": 13,
+          "double": 5,
+          "summed": 1.597235382883836,
+          "geometric": 1.9076001563609477,
+          "raw": 1.339209038290294,
+          "z": 1157.701,
+          "d": 1849.1209999999999
+        }
+      }
+    },
+    "other-lists": {
+      "passes": 12,
+      "median": 1.3897101716957327,
+      "summed": 1.1626283454197206,
+      "double": 3,
+      "wins": 9,
+      "z": 1356.0335,
+      "d": 2070.053,
+      "rows": [
+        {
+          "run": "other-lists-forward",
+          "trial": 1,
+          "order": "duck sql",
+          "direction": "forward",
+          "z": 2247.218,
+          "d": 1902.067,
+          "r": 0.8464096496201081
+        },
+        {
+          "run": "other-lists-forward",
+          "trial": 2,
+          "order": "sql duck",
+          "direction": "forward",
+          "z": 1711.664,
+          "d": 2220.46,
+          "r": 1.297252264463119
+        },
+        {
+          "run": "other-lists-forward",
+          "trial": 3,
+          "order": "duck sql",
+          "direction": "forward",
+          "z": 3223.227,
+          "d": 1824.375,
+          "r": 0.5660088476548503
+        },
+        {
+          "run": "other-lists-forward",
+          "trial": 4,
+          "order": "sql duck",
+          "direction": "forward",
+          "z": 5913.26,
+          "d": 2394.588,
+          "r": 0.4049522598363678
+        },
+        {
+          "run": "other-lists-forward",
+          "trial": 5,
+          "order": "duck sql",
+          "direction": "forward",
+          "z": 1331.252,
+          "d": 1717.426,
+          "r": 1.2900833200626178
+        },
+        {
+          "run": "other-lists-forward",
+          "trial": 6,
+          "order": "sql duck",
+          "direction": "forward",
+          "z": 848.7,
+          "d": 3559.788,
+          "r": 4.1944008483563096
+        },
+        {
+          "run": "other-lists-reverse",
+          "trial": 1,
+          "order": "duck sql",
+          "direction": "reverse",
+          "z": 1396.027,
+          "d": 1428.208,
+          "r": 1.0230518464184433
+        },
+        {
+          "run": "other-lists-reverse",
+          "trial": 2,
+          "order": "sql duck",
+          "direction": "reverse",
+          "z": 1052.803,
+          "d": 1560.431,
+          "r": 1.4821680789283465
+        },
+        {
+          "run": "other-lists-reverse",
+          "trial": 3,
+          "order": "duck sql",
+          "direction": "reverse",
+          "z": 1380.815,
+          "d": 2081.639,
+          "r": 1.5075437332300128
+        },
+        {
+          "run": "other-lists-reverse",
+          "trial": 4,
+          "order": "sql duck",
+          "direction": "reverse",
+          "z": 1065.754,
+          "d": 2842.635,
+          "r": 2.667252480403546
+        },
+        {
+          "run": "other-lists-reverse",
+          "trial": 5,
+          "order": "duck sql",
+          "direction": "reverse",
+          "z": 1250.467,
+          "d": 2421.2,
+          "r": 1.9362366219980212
+        },
+        {
+          "run": "other-lists-reverse",
+          "trial": 6,
+          "order": "sql duck",
+          "direction": "reverse",
+          "z": 951.641,
+          "d": 2058.467,
+          "r": 2.163070947973028
+        }
+      ],
+      "host": [
+        {
+          "run": "other-lists-forward",
+          "start": "2026-12-24T17:15:27+00:00",
+          "finish": "2026-12-24T17:16:02+00:00",
+          "samples": 8,
+          "low": 68.82,
+          "high": 75.09,
+          "median": 73.30000000000001,
+          "swap_in_mib": 306.3,
+          "swap_out_mib": 215.5
+        },
+        {
+          "run": "other-lists-reverse",
+          "start": "2026-12-24T17:16:02+00:00",
+          "finish": "2026-12-24T17:16:27+00:00",
+          "samples": 6,
+          "low": 72.31,
+          "high": 75.09,
+          "median": 73.265,
+          "swap_in_mib": 200.2,
+          "swap_out_mib": 176.9
+        }
+      ]
+    }
+  },
+  "joins": {
+    "image": "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6",
+    "summary": {
+      "pairs": 432,
+      "wins": 429,
+      "count": 18,
+      "faster": 18,
+      "double": 14,
+      "summed": 2.6163070074733246,
+      "geometric": 2.761148716446412,
+      "raw": 2.526957123579935,
+      "z": 746.0535,
+      "d": 1951.905
+    },
+    "queries": {
+      "taxi": {
+        "label": "Taxi · unique keys",
+        "pairs": 24,
+        "z": 27.3635,
+        "d": 49.8055,
+        "r": 1.8497760908683287,
+        "wins": 23,
+        "delta": 22.442,
+        "without": 2.6466202396026106,
+        "share": 0.018610915191464288,
+        "sql": "SELECT count(*), sum(f.cents), count(f.cents), min(f.cents), max(f.cents) FROM t f INNER JOIN d ON f.PULocationID=d.dk WHERE d.dk < 100;"
+      },
+      "taxi-multi": {
+        "label": "Taxi · duplicate keys",
+        "pairs": 24,
+        "z": 39.655,
+        "d": 58.996,
+        "r": 1.5033691677632297,
+        "wins": 22,
+        "delta": 19.341,
+        "without": 2.679661692373356,
+        "share": 0.016039288419842743,
+        "sql": "SELECT count(*), sum(f.cents), count(f.cents), min(f.cents), max(f.cents) FROM t f INNER JOIN d ON f.PULocationID=d.dk WHERE d.dk < 100;"
+      },
+      "taxi-groups": {
+        "label": "Taxi · duplicate keys by group",
+        "pairs": 24,
+        "z": 38.5495,
+        "d": 69.9495,
+        "r": 1.8395449337489682,
+        "wins": 24,
+        "delta": 31.4,
+        "without": 2.659992735023406,
+        "share": 0.026039690625255265,
+        "sql": "SELECT d.attr, count(*), sum(f.cents), count(f.cents), min(f.cents), max(f.cents) FROM t f JOIN d ON d.dk=f.PULocationID WHERE f.PULocationID < 100 GROUP BY d.attr ORDER BY 1;"
+      },
+      "lineitem": {
+        "label": "Lineitem · filtered",
+        "pairs": 24,
+        "z": 73.138,
+        "d": 171.5235,
+        "r": 2.234816377629448,
+        "wins": 24,
+        "delta": 98.3855,
+        "without": 2.6457727604728976,
+        "share": 0.08159006312137107,
+        "sql": "SELECT count(*), sum(t.cents), count(t.cents), min(t.cents), max(t.cents) FROM t JOIN d ON t.quantity=d.dk WHERE t.quantity < 25;"
+      },
+      "lineitem-groups": {
+        "label": "Lineitem · by group",
+        "pairs": 24,
+        "z": 142.523,
+        "d": 237.66,
+        "r": 1.6284058814522382,
+        "wins": 24,
+        "delta": 95.137,
+        "without": 2.8403618375541915,
+        "share": 0.07889611614697166,
+        "sql": "SELECT d.attr, count(*), sum(t.cents), count(t.cents), min(t.cents), max(t.cents) FROM t JOIN d ON t.quantity=d.dk WHERE t.quantity < 25 GROUP BY d.attr ORDER BY 1;"
+      },
+      "clickbench": {
+        "label": "ClickBench · 100 shards",
+        "pairs": 24,
+        "z": 92.699,
+        "d": 248.7645,
+        "r": 2.7731606917646636,
+        "wins": 24,
+        "delta": 156.0655,
+        "without": 2.6067632502722486,
+        "share": 0.12942348207884635,
+        "sql": "SELECT count(*), sum(f.ResolutionWidth), count(f.ResolutionWidth), min(f.ResolutionWidth), max(f.ResolutionWidth) FROM t f JOIN d ON f.RegionID=d.dk WHERE d.dk < 1000;"
+      },
+      "supplier1": {
+        "label": "TPC-H · 10k suppliers",
+        "pairs": 24,
+        "z": 10.661,
+        "d": 22.1815,
+        "r": 2.043578444292004,
+        "wins": 24,
+        "delta": 11.5205,
+        "without": 2.624072859051459,
+        "share": 0.0095538298040845,
+        "sql": "SELECT count(*), sum(l.price_cents), count(l.price_cents), min(l.price_cents), max(l.price_cents) FROM t l JOIN d s ON l.l_suppkey=s.s_suppkey;"
+      },
+      "nation1": {
+        "label": "TPC-H · 10k by nation",
+        "pairs": 24,
+        "z": 9.848,
+        "d": 25.252,
+        "r": 2.5366232747556374,
+        "wins": 24,
+        "delta": 15.404,
+        "without": 2.617004355441517,
+        "share": 0.012774375617561532,
+        "sql": "SELECT s.s_nationkey, count(*), sum(l.price_cents), count(l.price_cents), min(l.price_cents), max(l.price_cents) FROM t l JOIN d s ON l.l_suppkey=s.s_suppkey GROUP BY s.s_nationkey ORDER BY 1;"
+      },
+      "supplier10": {
+        "label": "TPC-H · 100k suppliers",
+        "pairs": 24,
+        "z": 115.893,
+        "d": 374.1445,
+        "r": 2.910259795270299,
+        "wins": 24,
+        "delta": 258.2515,
+        "without": 2.503743887469938,
+        "share": 0.21416525998433475,
+        "sql": "SELECT count(*), sum(l.price_cents), count(l.price_cents), min(l.price_cents), max(l.price_cents) FROM t l JOIN d s ON l.l_suppkey=s.s_suppkey;"
+      },
+      "nation10": {
+        "label": "TPC-H · 100k by nation",
+        "pairs": 24,
+        "z": 135.1665,
+        "d": 488.927,
+        "r": 3.6979768698901605,
+        "wins": 24,
+        "delta": 353.7605,
+        "without": 2.39484225396841,
+        "share": 0.2933698718291597,
+        "sql": "SELECT s.s_nationkey, count(*), sum(l.price_cents), count(l.price_cents), min(l.price_cents), max(l.price_cents) FROM t l JOIN d s ON l.l_suppkey=s.s_suppkey GROUP BY s.s_nationkey ORDER BY 1;"
+      },
+      "small": {
+        "label": "256 keys · random",
+        "pairs": 24,
+        "z": 3.6195,
+        "d": 19.819,
+        "r": 4.821741883646015,
+        "wins": 24,
+        "delta": 16.1995,
+        "without": 2.602367348478114,
+        "share": 0.013434075423051679,
+        "sql": "SELECT count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk;"
+      },
+      "small-groups": {
+        "label": "256 keys · random by group",
+        "pairs": 24,
+        "z": 3.855,
+        "d": 19.159,
+        "r": 5.073297760530358,
+        "wins": 24,
+        "delta": 15.304,
+        "without": 2.6040823310745034,
+        "share": 0.012691446666525687,
+        "sql": "SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk GROUP BY d.attr ORDER BY 1;"
+      },
+      "random": {
+        "label": "131,072 keys · random",
+        "pairs": 24,
+        "z": 6.9925,
+        "d": 25.8115,
+        "r": 3.9123150971128346,
+        "wins": 24,
+        "delta": 18.819,
+        "without": 2.606136029366994,
+        "share": 0.01560639929543563,
+        "sql": "SELECT count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk;"
+      },
+      "random-groups": {
+        "label": "131,072 keys · random by group",
+        "pairs": 24,
+        "z": 8.941,
+        "d": 31.949,
+        "r": 3.836176447867926,
+        "wins": 24,
+        "delta": 23.008,
+        "without": 2.6046987400159405,
+        "share": 0.01908029305432717,
+        "sql": "SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk GROUP BY d.attr ORDER BY 1;"
+      },
+      "ordered": {
+        "label": "131,072 keys · sorted",
+        "pairs": 24,
+        "z": 6.9255,
+        "d": 21.61,
+        "r": 3.167697177273608,
+        "wins": 24,
+        "delta": 14.6845,
+        "without": 2.611584191100865,
+        "share": 0.01217770181485863,
+        "sql": "SELECT count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk;"
+      },
+      "ordered-groups": {
+        "label": "131,072 keys · sorted by group",
+        "pairs": 24,
+        "z": 9.388,
+        "d": 32.545,
+        "r": 3.5223032915505113,
+        "wins": 24,
+        "delta": 23.157,
+        "without": 2.6054701896586714,
+        "share": 0.01920385719137058,
+        "sql": "SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk GROUP BY d.attr ORDER BY 1;"
+      },
+      "miss": {
+        "label": "131,072 keys · half miss",
+        "pairs": 24,
+        "z": 7.956,
+        "d": 26.5285,
+        "r": 3.363466086433986,
+        "wins": 24,
+        "delta": 18.5725,
+        "without": 2.608566618908749,
+        "share": 0.015401979431132275,
+        "sql": "SELECT count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk;"
+      },
+      "miss-groups": {
+        "label": "131,072 keys · half miss by group",
+        "pairs": 24,
+        "z": 12.8795,
+        "d": 27.279,
+        "r": 2.1928767467872614,
+        "wins": 24,
+        "delta": 14.3995,
+        "without": 2.625060354022374,
+        "share": 0.011941354304406472,
+        "sql": "SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk GROUP BY d.attr ORDER BY 1;"
+      }
+    },
+    "runs": [
+      {
+        "pairs": 216,
+        "wins": 214,
+        "count": 18,
+        "faster": 18,
+        "double": 14,
+        "summed": 2.579702653173754,
+        "geometric": 2.8147573432552817,
+        "raw": 2.610356272735277,
+        "z": 739.944,
+        "d": 1908.8355
+      },
+      {
+        "pairs": 216,
+        "wins": 215,
+        "count": 18,
+        "faster": 18,
+        "double": 13,
+        "summed": 2.6232527420715823,
+        "geometric": 2.736023214120442,
+        "raw": 2.4544408698022817,
+        "z": 801.7205,
+        "d": 2103.1155
+      }
+    ],
+    "host": [
+      {
+        "run": "joins-forward",
+        "start": "2026-12-24T14:38:58+00:00",
+        "finish": "2026-12-24T14:39:45+00:00",
+        "samples": 11,
+        "low": 40.36,
+        "high": 45.16,
+        "median": 43.16,
+        "swap_in_mib": 191.9,
+        "swap_out_mib": 271.8
+      },
+      {
+        "run": "joins-reverse",
+        "start": "2026-12-24T14:39:45+00:00",
+        "finish": "2026-12-24T14:40:34+00:00",
+        "samples": 11,
+        "low": 33.84,
+        "high": 40.36,
+        "median": 36.3,
+        "swap_in_mib": 39.1,
+        "swap_out_mib": 0.0
+      }
+    ],
+    "projected": {
+      "pairs": 144,
+      "wins": 141,
+      "count": 6,
+      "faster": 6,
+      "double": 2,
+      "summed": 2.0213636187936066,
+      "geometric": 1.9296525785401217,
+      "raw": 2.0828035235893925,
+      "z": 413.928,
+      "d": 836.6990000000001
+    },
+    "supplier": {
+      "pairs": 96,
+      "wins": 96,
+      "count": 4,
+      "faster": 4,
+      "double": 4,
+      "summed": 3.3527636673620096,
+      "geometric": 2.732975944249165,
+      "raw": 2.920521565433844,
+      "z": 271.56850000000003,
+      "d": 910.505
+    },
+    "scale": {
+      "pairs": 192,
+      "wins": 192,
+      "count": 8,
+      "faster": 8,
+      "double": 8,
+      "summed": 3.380302855161253,
+      "geometric": 3.6309878782546336,
+      "raw": 3.565857473876495,
+      "z": 60.557,
+      "d": 204.701
+    },
+    "without_scale": {
+      "pairs": 240,
+      "wins": 237,
+      "count": 10,
+      "faster": 10,
+      "double": 6,
+      "summed": 2.5488153477078295,
+      "geometric": 2.217899168480502,
+      "raw": 2.441181421507856,
+      "z": 685.4965,
+      "d": 1747.204
+    },
+    "sql_first": {
+      "pairs": 216,
+      "wins": 215,
+      "count": 18,
+      "faster": 18,
+      "double": 14,
+      "summed": 2.60280365999119,
+      "geometric": 2.8102552776715894,
+      "raw": 2.524620061390652,
+      "z": 745.7395,
+      "d": 1941.0135
+    },
+    "duck_first": {
+      "pairs": 216,
+      "wins": 214,
+      "count": 18,
+      "faster": 18,
+      "double": 14,
+      "summed": 2.7320756724147683,
+      "geometric": 2.7304724814663657,
+      "raw": 2.529219236354553,
+      "z": 742.622,
+      "d": 2028.8995
+    }
+  },
+  "matched": {
+    "pairs": 432,
+    "wins": 357,
+    "count": 18,
+    "faster": 18,
+    "double": 2,
+    "summed": 1.5961530561664208,
+    "geometric": 1.323177176537464,
+    "raw": 1.5038117315307153,
+    "z": 730.294,
+    "d": 1165.661
+  }
+}

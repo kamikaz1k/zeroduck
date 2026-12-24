@@ -3,37 +3,80 @@
 ZeroDuck is an experimental Linux ARM64 reader for analytical queries on
 trusted Parquet files. The query path is hand-authored machine code in
 [ZeroLang](https://github.com/vercel-labs/zerolang). It supports a subset
-of filtered aggregates, grouping, exact distinct counts and ranking.
-It is an independent research project with no affiliation to DuckDB.
+of filtered aggregates, grouping, exact distinct counts, ranking and
+integer inner joins.
+ZeroDuck is an independent [MIT-licensed](LICENSE) research project
+with no affiliation to DuckDB.
 
-[SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
+[SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-promotion/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
 
-**All 18 selected queries now run from SQL text.** On an eight-vCPU
-Apple Silicon Linux guest after warmup, summed query medians were
-**2.83 s vs. 5.84 s** for DuckDB 2.0.1, **2.06×** including parsing,
-binding, planning and output. The geometric mean was **2.70×**.
-13 of 18 reached 2×. Omitting the URL substring scan brings the
-summed result to 1.785×. The [SQL results](benchmarks/results/sql/README.md)
-show the full query mix, variability and controls. A separate 14-query
-set measured 1.81× summed. Open `PROGRESS.html` locally to explore
-the history and inspect which SQL forms work.
+**The buffered reader is now the default for SQL and the REPL.** On the
+same 18 joins it cut the sum of median query times by **37.3%**, from
+1,166 ms to 730 ms. DuckDB took 1,813 ms in that three-engine run.
+The change shares work by row group for up to 16 fact files, reuses
+the Snappy decoder and writes complete rows in batches. [Try a join](#join-two-parquet-tables).
+
+| Direct Parquet reads | ZeroDuck | DuckDB 2.0.1 | Summed speedup | Geometric mean | At least 2× |
+|---|---:|---:|---:|---:|---:|
+| [18 primary SQL queries](benchmarks/results/sql/archive.tsv) | 3.455 s | 7.052 s | **2.04×** | 2.72× | 13/18 |
+| [14 additional queries](benchmarks/sql/other.tsv) | 1.129 s | 1.829 s | **1.62×** | 1.85× | 5/14 |
+| [18 aggregate joins](benchmarks/sql/joins/cases.tsv) | 0.746 s | 1.952 s | **2.62×** | 2.76× | 14/18 |
+
+These are separate, warm, two-engine comparisons on one Apple Silicon
+Mac with an eight-vCPU Linux guest. Each starts with SQL text and includes
+parsing, binding, planning, execution and CSV output. ZeroDuck launched
+per statement. DuckDB used a resident CLI. Times sum per-query medians.
+Geometric means and the 2× counts use median paired speedups.
+The two single-table panels ran again for this change. The join row
+uses the [independent repeat](benchmarks/results/sql-join-profile/repeat/)
+on the byte-identical executable.
+
+**How much depends on the query mix?** Removing the URL substring scan
+drops the primary result to **1.70×**. Across 12 complete passes the
+median was 2.31×, ranging from 1.07× to 4.60× under heavy host load.
+Excluding eight short synthetic joins leaves **2.55×** on the longer ten.
+See [the regression checks and all runs](benchmarks/results/sql-promotion/README.md)
+and [the earlier single-table benchmark](benchmarks/results/sql/README.md).
+
+**Single-table regression check.** The new reader matched all 1,180
+generated queries and rejected all 260 unsupported cases. In the first
+three-engine test it took 14.7% longer than the baseline on the primary
+18. After swapping launch names it took 2.1% less time. All 32 queries
+also matched when a diagnostic replaced each changed instruction with
+an error exit. We found no reproducible single-table speed change.
 
 The [size chart](PROGRESS.html#size) and [per-build table](benchmarks/results/sizes/README.md)
-track 60 Linux ARM64 builds. ZeroDuck grew from **48,740 bytes** before
-SQL to **57,008 bytes** with SQL. The DuckDB 2.0.1 CLI we timed is
+track 66 Linux ARM64 builds. ZeroDuck grew from **48,740 bytes** before
+SQL to **57,008 bytes** with SQL and **82,576 bytes** with joins.
+The DuckDB 2.0.1 CLI we timed is
 **75,508,568 bytes**. It includes a shell and a much broader database.
 Comparing just the file bytes in ELF load segments reduces the ratio
-from 1,325× to 1,000×. Neither ratio measures query memory or speed.
+for the current build from 914× to 690×. Neither ratio measures query memory or speed.
+
+[Why the size gap shrinks at runtime](benchmarks/results/footprint/README.md)
+profiles the **previous baseline**. Across the 18 joins, DuckDB
+dispatched 1.90× as many user-mode instructions in QEMU and took 1.58×
+as long by summed medians in separate native runs. [Explore all 22
+baseline traces](PROGRESS.html#dispatch).
+
+The [worker study](benchmarks/results/sql-join-balance/README.md)
+compares both readers with DuckDB. On ten longer joins the new default
+and DuckDB each kept about 7.7 of eight CPUs busy. The default used 60%
+less CPU time and finished in 644 ms versus 1,612 ms by summed medians
+in that separate experiment. [Compare worker balance, scaling and two
+concurrent clients](PROGRESS.html#joinBalance).
 
 ## Try SQL in a minute
 
-From this checkout, start the prompt on [five orders](examples/orders.sql).
+Clone the repository and start the prompt on [five orders](examples/orders.sql).
 The setup script verifies the ZeroLang 0.14.1 packer and downloads it if
 missing. Use Bash and either GitHub CLI or curl. On glibc Linux ARM64 the
 reader runs directly. Other supported hosts need a running Docker with
 Linux ARM64 support. The first run may pull the container image.
 
 ```sh
+git clone https://github.com/kamikaz1k/zeroduck.git
+cd zeroduck
 bash examples/setup.sh
 ./zeroduck
 ```
@@ -76,12 +119,43 @@ shards. Every file argument contributes once, including duplicates.
 Supply paths on the command line. SQL cannot open a path or change the
 table binding. With no file arguments, the launcher uses the bundled orders.
 
+### Join two Parquet tables
+
+Bind a dimension as `d` and one or more fact files as `t`. Try the
+[customer segments](examples/customer_segments.sql) with the bundled orders.
+
+```sh
+./zeroduck --dimension examples/customer_segments.parquet -q \
+  'SELECT d.segment_id, count(*), sum(f.amount)
+   FROM t f JOIN d USING (customer_id)
+   GROUP BY 1 ORDER BY 1' examples/orders.parquet
+# 10,2,100
+# 20,2,219
+# 30,1,NULL
+```
+
+Customer 1000 belongs to both segments 10 and 20. Both get the same
+order. Segment 30 has one order with a NULL amount. The two missing
+customer IDs do not match. For the prompt, run
+`./zeroduck --dimension examples/customer_segments.parquet`.
+You can also self-join a single file without a second binding.
+
+```sh
+./zeroduck -q 'SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id'
+# 4,199
+```
+
+See [SQL joins](engine/sql/README.md#inner-joins) for the supported
+filters, aggregates and limits. The join returns aggregate results only.
+
+### Other SQL features
+
 **The SQL subset covers all [18 benchmark queries](benchmarks/sql/cases.tsv).**
 Use `COUNT(*)`, exact `COUNT(DISTINCT key)`, integer aggregates, byte
 predicates, multiple filters, grouped counts and ranked limits. Keywords
 and column names accept mixed ASCII case. The [SQL reference](engine/sql/README.md)
 describes supported combinations and limits. Row projection, arbitrary
-expressions, SQL joins, CTEs and windows are still out of scope.
+expressions, outer joins, CTEs and windows are still out of scope.
 
 Submit one statement per line in the prompt. A final semicolon is optional.
 An invalid query prints an error and leaves the prompt open. When piping
@@ -92,7 +166,7 @@ Bash handles the prompt, line framing and file mounts. The [ZeroLang
 frontend](engine/sql/frontend.hex) tokenizes the input, binds names using
 the Parquet schema and picks a plan. A fresh native process runs each
 statement. Docker starts once per prompt. There is no DuckDB fallback.
-The [SQL measurements](benchmarks/results/sql/README.md) include parsing
+The [SQL measurements](benchmarks/results/sql-promotion/README.md) include parsing
 and planning on both sides. The [positional reader](#query-one-sharded-table)
 and [experimental session reader](#several-requests-in-one-process) have
 separate interfaces and results.
@@ -101,11 +175,12 @@ Use trusted files only. See [what the proofs cover](verification/README.md).
 ### Query Parquet files hosted on GitHub
 
 The [sample catalog](examples/github-blobs.txt) pins four Git blobs by
-object ID, byte count and SHA-256. A private checkout requires `gh`
-authenticated to GitHub with read access. The launcher downloads each
-missing blob **in full**, verifies it, then gives the reader a local path.
-There are no range requests during a query. The reader does not handle
-GitHub credentials. Use only sources you trust.
+object ID, byte count and SHA-256. All four public fixtures work without
+a GitHub login. The launcher uses an authenticated GitHub CLI if available
+and falls back to curl when signed out. It downloads each missing blob
+**in full**, verifies it, then gives the reader a local path. There are no
+range requests during a query. The reader does not handle GitHub credentials.
+Use only sources you trust.
 
 ```sh
 ./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;' github:orders
@@ -119,6 +194,12 @@ GitHub credentials. Use only sources you trust.
 
 ./zeroduck -q 'SELECT count(DISTINCT customer_id) FROM t WHERE customer_id BETWEEN 49990 AND 50010' github:orders-a github:orders-b
 # 21
+
+# Use the five sample IDs as a lookup table against both large shards.
+./zeroduck --dimension github:orders -q \
+  'SELECT count(*), sum(t.amount) FROM t JOIN d USING (customer_id)' \
+  github:orders-a github:orders-b
+# 4,231
 
 # Start a prompt on those same two cached files, with downloads disabled.
 ZERODUCK_OFFLINE=1 ./zeroduck github:orders-a github:orders-b
@@ -146,15 +227,16 @@ benchmark data outside Git. See [GitHub's file size guidance](https://docs.githu
 
 ### Package the small demo
 
-To carry just the default reader, prompt, [quickstart](DEMO.md) and
-five-row example, create a source archive from the committed revision.
+To carry both SQL readers, the prompt, [quickstart](DEMO.md), orders
+and customer segments, create a source archive from the committed revision.
 This omits the research history, large test shards and downloaded tools.
 
 ```sh
 mkdir -p output
 git archive --format=tar.gz --prefix=ZeroDuck/ -o output/ZeroDuck-demo.tar.gz HEAD \
-  DEMO.md zeroduck table engine/repl.sh engine/table.hex examples/setup.sh \
-  engine/sql/reader.hex engine/sql/frontend.hex \
+  LICENSE DEMO.md zeroduck table engine/repl.sh engine/table.hex examples/setup.sh \
+  engine/sql/reader.hex engine/sql/frontend.hex engine/sql/join engine/join-by.hex \
+  examples/customer_segments.sql examples/customer_segments.parquet \
   examples/github.sh examples/github-blobs.txt examples/orders.parquet examples/orders.sql
 ```
 
@@ -168,9 +250,8 @@ bash examples/setup.sh
 ./zeroduck
 ```
 
-The local query works
-without access to the private repository. The optional GitHub inputs
-require read access.
+After setup, the bundled example works offline. The optional GitHub
+inputs need a network connection on the first download.
 
 ### Extract the test files from Git
 
@@ -187,8 +268,18 @@ git archive HEAD examples/orders.parquet sample.parquet | tar -x -C "$fixtures"
 
 ## Which reader to use
 
-**Use `./zeroduck` for SQL.** The [SQL benchmark](benchmarks/results/sql/README.md)
-feeds the same statements to both engines.
+**Use `./zeroduck` for SQL.** It builds the buffered reader automatically.
+For an exact comparison, prefix the same command with
+`ZERODUCK_SQL_READER=baseline`. This selects the previous bounded reader
+for that invocation. Both executables have independent caches and accept
+the same SQL, local files and GitHub aliases.
+
+```sh
+./zeroduck -q 'SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id'
+ZERODUCK_SQL_READER=baseline ./zeroduck -q 'SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id'
+# Both print 4,199
+ZERODUCK_SQL_READER=baseline ./zeroduck
+```
 
 **Use `./table` for the v47 positional interface.** On one Apple Silicon
 Mac this reader reached 2.13× DuckDB 2.0.1 by summed median time and 2.70× by
@@ -216,8 +307,10 @@ Apple Linux VM, excluding container startup.
 ## Reading the dashboard
 
 Open the dashboard directly and refresh to see new results. In the SQL
-section, choose a query to compare both directions of each campaign and
-inspect the SQL. Open **Compare read SQL support with DuckDB** for
+section, switch between the primary 18, the other 14 and the original
+SQL build. Choose a query to see both directions and its SQL. Expand
+**Compare the default with the previous reader** for the regression
+controls. Open **Compare read SQL support with DuckDB** for
 working examples and current gaps. The historical panels use positional arguments. **Full
 history** starts with v1. **By date** uses each build’s original save
 time. Choose **Both engines · time (ms)** to compare median run times
@@ -287,6 +380,9 @@ cover the previous Linux reader, URL profiles and DuckDB native storage.
 Apple Silicon, Linux ARM64, TPC-H projections and Apache compatibility.
 
 ## Filtered inner join
+
+For SQL use [`./zeroduck --dimension`](#join-two-parquet-tables). The
+following commands use the separate positional interface.
 
 Use `./join [--by ATTRIBUTE] DIM DKEY DOP DVALUE FKEY FOP FVALUE MEASURE MODE FACT...`.
 The first path is a single dimension Parquet file. Each key has its own
@@ -388,8 +484,8 @@ Use `./table [--also MEASURE2] [--by KEY] [--and COL OP VALUE | --or COL OP VALU
 The executable accepts
 the same positional arguments. It opens files, checks the flat schema across
 shards and workers, projects columns and produces CSV. The launcher packs
-and mounts files for Docker on macOS. It pads SQL argv with two empty
-arguments for the native parser. Docker startup and individual bind mounts
+and mounts files for Docker on macOS. SQL argv includes a reserved empty
+argument and the optional dimension path. Docker startup and individual bind mounts
 can dominate small reads. Use an already running Linux ARM64 environment
 for interactive timing. The benchmark scripts run inside that environment.
 
@@ -472,8 +568,9 @@ exclude `--also`.
 Use a Parquet FLOAT or DOUBLE as either measure in extended or grouped
 output. FLOAT values widen to binary64 before aggregation. Both may be
 paired with another floating-point value, a signed integer or a supported
-DECIMAL. Floating-point group keys, distinct values, compact measures
-and joins remain unsupported.
+DECIMAL. Floating-point group keys, distinct values and compact measures
+remain unsupported. The [join path](#join-two-parquet-tables) uses signed
+integer keys, attributes and measures.
 
 SUM uses a compensated binary64 accumulator. AVG divides the compensated
 sum by the number of defined values and prints a floating-point number.
@@ -970,7 +1067,21 @@ With the [test dependencies](#recreate-the-local-tools) installed, run
 `.venv/bin/python tests/check_repl.py` to compare SQL answers with DuckDB,
 check the v47 digest and exercise rejected queries and recovery.
 Run `python3 tests/check_github.py` for local cache tests, or add
-`--live` to download and compare the four blobs from the private repo.
+`--live` to download and compare the four public blobs with the bundled files.
+
+For the SQL join reader, run these from the project root. The first
+command packs and checks every join build. The next two compare the
+default with DuckDB on generated Parquet files. The last two audit the
+[earlier join study](benchmarks/results/sql-joins/README.md) and
+[default reader results](benchmarks/results/sql-promotion/README.md) offline.
+
+```sh
+bash tests/sql/layout.sh --stages
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-joins
+.venv/bin/python tests/sql/check_joins.py
+.venv/bin/python benchmarks/sql/joins/study.py
+.venv/bin/python benchmarks/sql/joins/promotion.py
+```
 
 To check the reported results without a VM or benchmark datasets, run
 `python3 publication/audit.py` and `python3 publication/evidence.py`.
@@ -987,7 +1098,13 @@ Those positional tests produced 34 successful proof receipts across
 32 specifications. The three positional readers omit `PT_GNU_STACK`.
 
 The SQL reader adds that stack declaration and has [seven local
-proofs](verification/README.md#sql-frontend-and-workers). The [whole-reader
+frontend proofs](verification/README.md#sql-frontend-and-workers).
+The [join reader](verification/README.md#sql-inner-joins) adds 24 local
+proofs covering the output cap, probe bounds, interval membership,
+group references, worker state and wide addition. Three more
+[local proofs](benchmarks/results/sql-join-profile/proofs.json) cover the
+scheduler decision, output cursor and a short literal step on the
+default image. The [whole-reader
 check](verification/reader/README.md) is still blocked. Moving constants
 out of executable code exposed unsupported instructions, syscall policy
 and function calls. Run `.venv/bin/python verification/whole.py --with-emulation`
@@ -1046,3 +1163,8 @@ bash examples/setup.sh
 uv venv
 uv pip install -r tests/requirements.txt
 ```
+
+## License
+
+ZeroDuck is available under the [MIT License](LICENSE).
+External tools and benchmark datasets retain their respective licenses.

@@ -1,0 +1,16 @@
+ordered131072-16384	ordered131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 16384 GROUP BY d.attr ORDER BY 1;
+ordered131072-32768	ordered131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 32768 GROUP BY d.attr ORDER BY 1;
+ordered131072-49152	ordered131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 49152 GROUP BY d.attr ORDER BY 1;
+ordered131072-65536	ordered131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 65536 GROUP BY d.attr ORDER BY 1;
+ordered131072-81920	ordered131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 81920 GROUP BY d.attr ORDER BY 1;
+ordered131072-98304	ordered131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 98304 GROUP BY d.attr ORDER BY 1;
+ordered131072-114688	ordered131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 114688 GROUP BY d.attr ORDER BY 1;
+ordered131072-131072	ordered131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 131072 GROUP BY d.attr ORDER BY 1;
+miss131072-16384	miss131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 16384 GROUP BY d.attr ORDER BY 1;
+miss131072-32768	miss131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 32768 GROUP BY d.attr ORDER BY 1;
+miss131072-49152	miss131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 49152 GROUP BY d.attr ORDER BY 1;
+miss131072-65536	miss131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 65536 GROUP BY d.attr ORDER BY 1;
+miss131072-81920	miss131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 81920 GROUP BY d.attr ORDER BY 1;
+miss131072-98304	miss131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 98304 GROUP BY d.attr ORDER BY 1;
+miss131072-114688	miss131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 114688 GROUP BY d.attr ORDER BY 1;
+miss131072-131072	miss131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE t.fk < 131072 GROUP BY d.attr ORDER BY 1;

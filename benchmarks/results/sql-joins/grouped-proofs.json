@@ -1,0 +1,724 @@
+{
+  "zerolang": "0.17.0",
+  "sha256": "48d78b447d26cf94d296fe2d54472790deebef2a5d5046cc8cba05a8bfeb7de7",
+  "elf": {
+    "ok": false,
+    "code": "elf-inline-data",
+    "offset": 976,
+    "message": "range reader_944 byte at offset 32 does not decode as an instruction: unsupported load/store pair mode=0",
+    "hardening": {
+      "wx": true,
+      "nx_stack": true,
+      "guard_gaps": true,
+      "cet_ibt": false,
+      "cet_shstk": false,
+      "entry_endbr64": false,
+      "entry_bti": false
+    }
+  },
+  "proofs": [
+    {
+      "name": "argv",
+      "verdict": "PROVED",
+      "cases": 9,
+      "file_offset": 60048,
+      "part": "plan",
+      "pc": [
+        760,
+        763
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:160e90cf49e9d403dbfecfb3bcb853281d0e0a8973a10decdeb81a343645a88c",
+      "spec_sha256": "sha256:4bb2c8a58f584bd27107c6e701aa71a8b967f4ca711a79d0b7e32e2af2288e57",
+      "hints_sha256": "sha256:85118173962e5efb9d5396e213f75ca445d149f925cee9fac3fc05e27acaa9dc",
+      "vc_set_sha256": "sha256:1a5c3f23f2110939bf24e0dd7d39584f778773a196bcf9152dfdde9cb6a24aed",
+      "solved_query_set_sha256": "sha256:afb170dc1569e34d7f0856a5508abc6765cbc08e8fa210e59f073dc02d38f0c5",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 9,
+        "executions": 9,
+        "steps": 27,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "763"
+        ]
+      }
+    },
+    {
+      "name": "projection",
+      "verdict": "PROVED",
+      "cases": 5,
+      "file_offset": 60176,
+      "part": "plan",
+      "pc": [
+        792,
+        796
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:365bfc636e7575866179175e639a7c77eb3689847e4062259bdbac56f1678387",
+      "spec_sha256": "sha256:d739204281c043313b14f8aa25df8d51828232f94e197a28c7b4400b17ca3a0a",
+      "hints_sha256": "sha256:8435558ee79eb30b23b53c5ac07a2b8d00466f98f8cc9114b545374e2c94e8bb",
+      "vc_set_sha256": "sha256:b38b6f00c499f7f45a69d6c40fbf9f0ab912c35fd6f7ab33986e8c358f9f3c62",
+      "solved_query_set_sha256": "sha256:37a76bb6f4d7f0fe439508e0a6ed5259d98ec6b8cab1f32c58cd00545d1289fa",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 5,
+        "executions": 5,
+        "steps": 20,
+        "reads": 5,
+        "writes": 0,
+        "exits": [
+          "796"
+        ]
+      }
+    },
+    {
+      "name": "probe",
+      "verdict": "PROVED",
+      "cases": 18,
+      "file_offset": 80560,
+      "part": "kernel",
+      "pc": [
+        4864,
+        4868
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:8d4178fceff205cdd31f8b4e69ee6d952313275f8e662fc3ab82daacbd6b5386",
+      "spec_sha256": "sha256:7b968af8be19cb62e124eb6bd6029855206b2c7191099e19d61e85a71b7b776f",
+      "hints_sha256": "sha256:434cbf7e527981285220d7c8ccf09c362348affce2acedb079170de636de798d",
+      "vc_set_sha256": "sha256:e394ca2e36f6a77e46b3a273682d61e8f4cd2e8123c74b31eacd266404b0b178",
+      "solved_query_set_sha256": "sha256:035ce9b13b2cd5089886e0d330d240edd7a6a8218d2c4d93b776478d0bbc7e00",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 18,
+        "executions": 18,
+        "steps": 72,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "4868"
+        ]
+      }
+    },
+    {
+      "name": "rows",
+      "verdict": "PROVED",
+      "cases": 80,
+      "file_offset": 80432,
+      "part": "kernel",
+      "pc": [
+        4832,
+        4834
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:989359b8a4b69ced34d1913911de08749c684e84ac86f763cf229af14d080b78",
+      "spec_sha256": "sha256:0ee9d2a2e079a1d438bf91e1c100b51b1498dda90686160ea2950938baea5eb6",
+      "hints_sha256": "sha256:b4663f6811e85a43dd017d2965829897bc070abf4eaf3e83b55d77fecb47b2b4",
+      "vc_set_sha256": "sha256:4faa4120acb6b19fd733ec6f0664e896f631221b00199a3f1e1e2d5662d7bd7f",
+      "solved_query_set_sha256": "sha256:3b4b1a6945b1929a6e5d13437d5a8ecdbde99aa8e1762cc66f1cb451027dce43",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 80,
+        "executions": 80,
+        "steps": 160,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "4834"
+        ]
+      }
+    },
+    {
+      "name": "defined",
+      "verdict": "PROVED",
+      "cases": 80,
+      "file_offset": 80444,
+      "part": "kernel",
+      "pc": [
+        4835,
+        4836
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:3dfa79184b9500b96f9afa761d721f18aabfc2fe2cb18727208534ce802389a0",
+      "spec_sha256": "sha256:0ee9d2a2e079a1d438bf91e1c100b51b1498dda90686160ea2950938baea5eb6",
+      "hints_sha256": "sha256:7975f8aaa20b78f1366538adbc217e08499c2ab6aec23ad2100d06a537351812",
+      "vc_set_sha256": "sha256:baf70b1f0318b1dbbea2bbbf6041a353d3f619bbf1f99d059b643fd8417da9c8",
+      "solved_query_set_sha256": "sha256:68f7d82d6e8d5dfda55502582d343d646a2defeb5fd9a4b9a307838ac33a1979",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 80,
+        "executions": 80,
+        "steps": 80,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "4836"
+        ]
+      }
+    },
+    {
+      "name": "carry",
+      "verdict": "PROVED",
+      "cases": 64,
+      "file_offset": 80464,
+      "part": "kernel",
+      "pc": [
+        4840,
+        4842
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:c64db059d95f8f9397222ea46695842c6880bc47ac8bdec1fcb5036ebb6c648b",
+      "spec_sha256": "sha256:24096e94e7066717a7a9a65923ca6387b1178a5de544b0aa9b2187c39b18bf6e",
+      "hints_sha256": "sha256:c6318eb88c13ae71b8d4156536c155d8b579ed5d2b2a8d8c10310ab44ea5b707",
+      "vc_set_sha256": "sha256:2603f06e5b82993a0673c1f21c099333ef8e73d9c85b340fb492b04415810a77",
+      "solved_query_set_sha256": "sha256:9082d754ae973fb5b0a00f855e6a82487439a932e7c1af4b6f606d02ceb4bac5",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 64,
+        "executions": 64,
+        "steps": 128,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "4842"
+        ]
+      }
+    },
+    {
+      "name": "extrema",
+      "verdict": "PROVED",
+      "cases": 256,
+      "file_offset": 80472,
+      "part": "kernel",
+      "pc": [
+        4842,
+        4847
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 4,
+      "code_sha256": "sha256:98664cdf1384b3647ea371368d85a00c07896e67f80b94b82c2dde59fed8c588",
+      "spec_sha256": "sha256:5ac2f07d4a8b000b830dbcc17822bcb650b88990e8f763a34d354cf705d99391",
+      "hints_sha256": "sha256:b8350e5189fcd9ae2f49bde71f028d3ae1b47f05fa98ff1df1e8ec161a43ff6a",
+      "vc_set_sha256": "sha256:ba27526d4c1324810827b6c2ccbc573c50ed9ee6e5a2abc9a809b26645674fd3",
+      "solved_query_set_sha256": "sha256:d8b0a1e0841ef7c15fdd834207252af13073f3eb1df14dc872e011c028092509",
+      "second_solver_agreed": 4,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 256,
+        "executions": 256,
+        "steps": 1280,
+        "reads": 512,
+        "writes": 0,
+        "exits": [
+          "4847"
+        ]
+      }
+    },
+    {
+      "name": "to_worker",
+      "verdict": "PROVED",
+      "cases": 36,
+      "file_offset": 80372,
+      "part": "kernel",
+      "pc": [
+        4817,
+        4819
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:417a85b412c9930e2c65c49768484b8c8a7c89f5c5b86c0695a7aa8dc039856e",
+      "spec_sha256": "sha256:af860677befefa9c173629856ac3348cef8dc5e1423eb3258f53dc4815019fd3",
+      "hints_sha256": "sha256:35fc5a44a3eab2d1f379a77d8a8f83c86b58a32871b8bd9443dd148eac39dcc5",
+      "vc_set_sha256": "sha256:92e48e0636dfee01c8fde4cff9868c8b2fe030ffd1c7411a7a56e585eb28533d",
+      "solved_query_set_sha256": "sha256:dbef83d9145115d830444a5c16451766c4e90cc5128522d83253ac1d8941416e",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 36,
+        "executions": 36,
+        "steps": 72,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "4819"
+        ]
+      }
+    },
+    {
+      "name": "to_build",
+      "verdict": "PROVED",
+      "cases": 36,
+      "file_offset": 80536,
+      "part": "kernel",
+      "pc": [
+        4858,
+        4860
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:3c7ecd16b7b3890b633b15693145aed2ef247d92f91bf68b7a73a58f660e81db",
+      "spec_sha256": "sha256:e2c0eef467827ffcee79111e7aa5fa5abf6fd96d3cefee6e0789f7d5d1cef3b5",
+      "hints_sha256": "sha256:705a690eb027b48d4352b6c630b9195f28d0c2dae2c6da1739c18314e497784d",
+      "vc_set_sha256": "sha256:c8ad5daf798f570e4a26eb75861a763b554c1d8c24479646a0ba3c5751805a52",
+      "solved_query_set_sha256": "sha256:cebd970c41725efe3fe507008163fd4740c096b4cbe45bf9cff88a085934d928",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 36,
+        "executions": 36,
+        "steps": 72,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "4860"
+        ]
+      }
+    },
+    {
+      "name": "default_1950",
+      "verdict": "PROVED",
+      "cases": 1,
+      "file_offset": 68904,
+      "part": "kernel",
+      "pc": [
+        1950,
+        1951
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:1141eaf7c6d09c53af5f1bbc22708bb9ba717b1ff5f905c39c04b82591675b04",
+      "spec_sha256": "sha256:3319c93806e52e24d12e5e59d2af10859e6105f62ff21bbee231b4039a31136d",
+      "hints_sha256": "sha256:c1d0e89830de5dcee4c10b3c824d372911dc5e9feb88aab840bd41960f60f3c9",
+      "vc_set_sha256": "sha256:cd458cebea7b2022de25bc996ffb08b395a5ba13217066c416f0e42a4f07b874",
+      "solved_query_set_sha256": "sha256:8e51e520b859f6a5938585e879a47ca31f7deaf479e76187bf83cdefa56c3f3c",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 1,
+        "executions": 1,
+        "steps": 1,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "1951"
+        ]
+      }
+    },
+    {
+      "name": "default_2963",
+      "verdict": "PROVED",
+      "cases": 1,
+      "file_offset": 72956,
+      "part": "kernel",
+      "pc": [
+        2963,
+        2964
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:1141eaf7c6d09c53af5f1bbc22708bb9ba717b1ff5f905c39c04b82591675b04",
+      "spec_sha256": "sha256:3319c93806e52e24d12e5e59d2af10859e6105f62ff21bbee231b4039a31136d",
+      "hints_sha256": "sha256:c1d0e89830de5dcee4c10b3c824d372911dc5e9feb88aab840bd41960f60f3c9",
+      "vc_set_sha256": "sha256:cd458cebea7b2022de25bc996ffb08b395a5ba13217066c416f0e42a4f07b874",
+      "solved_query_set_sha256": "sha256:8e51e520b859f6a5938585e879a47ca31f7deaf479e76187bf83cdefa56c3f3c",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 1,
+        "executions": 1,
+        "steps": 1,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "2964"
+        ]
+      }
+    },
+    {
+      "name": "output_count",
+      "verdict": "PROVED",
+      "cases": 5,
+      "file_offset": 69756,
+      "part": "kernel",
+      "pc": [
+        2163,
+        2165
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:3c5d6f7965f4a45a551487b8e27d67f3f04242e0199588cc99aae170c5b3aa28",
+      "spec_sha256": "sha256:349628b180e63c80a4a6725a747d008b2bed236959182f55218425af9926d79a",
+      "hints_sha256": "sha256:faac283db23b1b4f8d206dc8c80d8200c0c8a1e603b4691e4b54f73fb0731a20",
+      "vc_set_sha256": "sha256:1a165a686f0e5c38a53d0c41aea308b5e73197eda27e8bcd6c8693fbabbbdde3",
+      "solved_query_set_sha256": "sha256:21102555e7b7112817c0c9f03e8d1491d850d22a05823b9fb8d4de6a67e2d2d7",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 5,
+        "executions": 5,
+        "steps": 10,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "2165"
+        ]
+      }
+    },
+    {
+      "name": "endpoints",
+      "verdict": "PROVED",
+      "cases": 125,
+      "file_offset": 81240,
+      "part": "kernel",
+      "pc": [
+        5034,
+        5038
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:7a7c7e864ab51fb5ffc25f793c84c6712e1c236b8b8e4279ce93f1f106c15382",
+      "spec_sha256": "sha256:242c8f153cfcb5f3ee5f7a1099209e2c34a16bfd301a7c0bbc11181ce48f44b9",
+      "hints_sha256": "sha256:c36dc95800768f977dd50ecc7ea3bf074211608d64c125c5471cb2849c01f201",
+      "vc_set_sha256": "sha256:d1863c8e8190909bc466f5eacdd87075b2cba3d1f6d36cc17ac86cdc087d07dd",
+      "solved_query_set_sha256": "sha256:4972c541936ab2de10a5dbd78fd4f7ee194e5c5e5b9658a5ce6f400c50c6a3c9",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 125,
+        "executions": 125,
+        "steps": 500,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "5038"
+        ]
+      }
+    },
+    {
+      "name": "membership",
+      "verdict": "PROVED",
+      "cases": 36,
+      "file_offset": 81508,
+      "part": "kernel",
+      "pc": [
+        5101,
+        5104
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:b861f709227c1253063ff4bab5a3f5ed892c35b41137156dde3fe5b054a65134",
+      "spec_sha256": "sha256:8af16b5d9409431d90244c19e6808e3fd042934a5b57711486213a97f803a59a",
+      "hints_sha256": "sha256:8bd2e869a38cd71416488b65ff5a06136b75fbdf094301094a0c6b7d1aaf3518",
+      "vc_set_sha256": "sha256:d818ca11e3dcd28e68304c7f6779cc9d7fb1bb6790305aae9fe9facfd5db16d6",
+      "solved_query_set_sha256": "sha256:c3a26a79df9b84fcdcfb4455cf339f20d717e8c56649a2e89dd08211ae73fb53",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 36,
+        "executions": 36,
+        "steps": 108,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "5104"
+        ]
+      }
+    },
+    {
+      "name": "filtered_membership",
+      "verdict": "PROVED",
+      "cases": 972,
+      "file_offset": 81444,
+      "part": "kernel",
+      "pc": [
+        5085,
+        5093
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:8d355bfbb129a0b6ea7fc438846d9bc0210a87cd74d06f532ce70828dd2ce061",
+      "spec_sha256": "sha256:a5f3d536b06771dab52f74d2a4ec9120f9cc63742eb842f8b7e482d6a4b3b611",
+      "hints_sha256": "sha256:68f18d3813252c16ba7ddc663999246a21e53252f5de3752fa3a87024df9a487",
+      "vc_set_sha256": "sha256:19286a46d56f1e097e727376884923077a0934db60d84d347be343a8b7524bf5",
+      "solved_query_set_sha256": "sha256:11892cba2e5be18a92423d42c563cb622e7ce0a762807d8bec585d9ec9ba5445",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 972,
+        "executions": 972,
+        "steps": 7776,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "5093"
+        ]
+      }
+    },
+    {
+      "name": "resume",
+      "verdict": "PROVED",
+      "cases": 20,
+      "file_offset": 81312,
+      "part": "kernel",
+      "pc": [
+        5052,
+        5059
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 9,
+      "code_sha256": "sha256:f3cb2c40e8f8c27844c593e5864b265232cac68e7185ff4e96a56a0d66183d8f",
+      "spec_sha256": "sha256:f137fc4497f9fa1c209f516da06fb92274a3ad31eb9e3b5b18fb25f974fc4436",
+      "hints_sha256": "sha256:fed350139e2d569486890121374f02bbb2499ee55c9c2bf0b19a817cee32a632",
+      "vc_set_sha256": "sha256:1a2d4c08190360c02bdf5c615d5c617d30a053b8492bb6edff68e8b5db69e9d5",
+      "solved_query_set_sha256": "sha256:284ef745bf99e609146b82f886e0f4af54393a9d947f2ea75838f4327384d456",
+      "second_solver_agreed": 9,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 20,
+        "executions": 20,
+        "steps": 60,
+        "reads": 24,
+        "writes": 12,
+        "exits": [
+          "5059"
+        ]
+      }
+    },
+    {
+      "name": "accumulate",
+      "verdict": "PROVED",
+      "cases": 150,
+      "file_offset": 81716,
+      "part": "kernel",
+      "pc": [
+        5153,
+        5165
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:f7641c99d94ced6804805e728e7da217f1c6d49d4d0adbd2b0229c2829918746",
+      "spec_sha256": "sha256:47f1ab094180c700fb404d63ccf25516a92cc25dba62a8f175759d7a549af8b4",
+      "hints_sha256": "sha256:165820f5476ff923896a5727d6e5f4cfe263b37c685dafabecc814164bde8ba0",
+      "vc_set_sha256": "sha256:8608e2921dc2f84613e5215fef1f5270a1f9467737555915dcc612961fcf2e18",
+      "solved_query_set_sha256": "sha256:24ef64536c722b4ce85202da253cee12271f080c5196df710c5f65b4d431db95",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 150,
+        "executions": 150,
+        "steps": 1800,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "5165"
+        ]
+      }
+    },
+    {
+      "name": "attribute_probe",
+      "verdict": "PROVED",
+      "cases": 18,
+      "file_offset": 82032,
+      "part": "kernel",
+      "pc": [
+        5232,
+        5236
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:7658416c3ef09a8589b31bd891695d2d98794c596d84a5fff412bb8f392d4e1f",
+      "spec_sha256": "sha256:7b968af8be19cb62e124eb6bd6029855206b2c7191099e19d61e85a71b7b776f",
+      "hints_sha256": "sha256:630a811fdb2423ff3232590953d06f8015bb300fb27b679c0e99b024f6840e52",
+      "vc_set_sha256": "sha256:6e466f47e4f6363e8b6d18cb0e8e9e5bfe800a03c409eec84919453c32a4082e",
+      "solved_query_set_sha256": "sha256:8b7bd4e96c49a1f29ea7c72750c37239fa958e141873ef34fd679e327a1967ce",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 18,
+        "executions": 18,
+        "steps": 72,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "5236"
+        ]
+      }
+    },
+    {
+      "name": "compact",
+      "verdict": "PROVED",
+      "cases": 14,
+      "file_offset": 82072,
+      "part": "kernel",
+      "pc": [
+        5242,
+        5245
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:95ae1a6f89d11e2a8308d6bb8a2851193f7c804ad6386ab6fa635517a0149691",
+      "spec_sha256": "sha256:28b1b81e8e8ce755c738565b58eba218fc776c45a6b1aeeb601888dc5ee9e420",
+      "hints_sha256": "sha256:a913a2b25e622ce967a7f9f054618b46328b4e1095877c744eaac5362a647f95",
+      "vc_set_sha256": "sha256:d2d639944ec1b19a5c08b4649b93aa41841ad90669609e46c04ab130812314d2",
+      "solved_query_set_sha256": "sha256:fa43e981425244da06cebbdf0f8eb0e58c720af7bcb2cdc0ea2cde2f4468ff5b",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 14,
+        "executions": 14,
+        "steps": 42,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "5245"
+        ]
+      }
+    },
+    {
+      "name": "measure_ref",
+      "verdict": "PROVED",
+      "cases": 7,
+      "file_offset": 82112,
+      "part": "kernel",
+      "pc": [
+        5252,
+        5254
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:f5cc4b6d231bde7594ec68766f722e2bdd706acb460d6df9b16c14b9c2a8160f",
+      "spec_sha256": "sha256:bce76582efb1214b2c2bc0963b10708351ef4e71e1fae5cfd4b983fb425bc7a2",
+      "hints_sha256": "sha256:1fffcdb44bbd45d97583f0eabc616236151113a02fab5474f412291a524bb1d4",
+      "vc_set_sha256": "sha256:1176fb6378dbfef567354ed04ad3c6b69fd02d10fa5806fa9736186303a96b93",
+      "solved_query_set_sha256": "sha256:7b16446eac2425bcb57c72fcf509cd74cb9febc114e50ab54340d87f65c235bc",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 7,
+        "executions": 7,
+        "steps": 14,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "5254"
+        ]
+      }
+    },
+    {
+      "name": "group_slot",
+      "verdict": "PROVED",
+      "cases": 42,
+      "file_offset": 80884,
+      "part": "kernel",
+      "pc": [
+        4945,
+        4947
+      ],
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:33234055423d832e6f44ef9dd27bf9c87a4f7b9ec5326f8728e79b6c12efdda8",
+      "spec_sha256": "sha256:5180429cc334357c596ec3afc48cfddb6fbb26e5312d1fb0fe9e4b54130e8ec8",
+      "hints_sha256": "sha256:866dccd4ea9b9d917cf99627ae752a0ec23e1d6189bb2d3a1912d225d39eb72a",
+      "vc_set_sha256": "sha256:3ea8499c26d241d93e25e6414b2263eff93dc7ff80323bd8874123b8cfbb9be6",
+      "solved_query_set_sha256": "sha256:f602bbc7a6ed4b9933f30cc61c67c8ed095cd4748951eda24a3099c5f91b2401",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "emulation": {
+        "cases": 42,
+        "executions": 42,
+        "steps": 84,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "4947"
+        ]
+      }
+    }
+  ],
+  "refuted_specifications": [
+    {
+      "name": "probe",
+      "verdict": "REFUTED",
+      "code_sha256": "sha256:8d4178fceff205cdd31f8b4e69ee6d952313275f8e662fc3ab82daacbd6b5386",
+      "inputs": {
+        "x17": 0,
+        "x2": 4194288
+      }
+    },
+    {
+      "name": "carry",
+      "verdict": "REFUTED",
+      "code_sha256": "sha256:c64db059d95f8f9397222ea46695842c6880bc47ac8bdec1fcb5036ebb6c648b",
+      "inputs": {
+        "x8": 18446744073709551615,
+        "x10": 18446744073709551615,
+        "x0": 18446744073709551615,
+        "x5": 18446744073709551615
+      }
+    },
+    {
+      "name": "output_count",
+      "verdict": "REFUTED",
+      "code_sha256": "sha256:3c5d6f7965f4a45a551487b8e27d67f3f04242e0199588cc99aae170c5b3aa28",
+      "inputs": {
+        "x20": 131073,
+        "x25": 131072
+      }
+    }
+  ]
+}

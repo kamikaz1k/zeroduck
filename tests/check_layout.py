@@ -9,10 +9,15 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
-def validate(path, historical=False, *, compact_join=False, table=False, session=False, sql=False):
+def validate(path, historical=False, *, compact_join=False, table=False, session=False, sql=False,
+             embedded_join=None):
     require(not session or (table and not historical), 'sessions require the current table layout')
     require(not sql or (table and not session and not historical), 'SQL uses a separate table image')
     reader_start = 176 if sql else 120
+    if embedded_join is not None:
+        require(compact_join and not (table or historical) and embedded_join % 4 == 0,
+                'embedded join requires the compact join layout')
+        reader_start = embedded_join
     raw=Path(path).read_bytes()
     require(raw[:6]==b'\x7fELF\x02\x01' and int.from_bytes(raw[18:20],'little')==183,
             'wrong ELF layout')

@@ -84,6 +84,89 @@ The [first SQL image](../benchmarks/results/sql/proofs.json) and
 [worker revision](../benchmarks/results/sql/worker-proofs.json) retain
 their own digests. Their overlapping proof ranges are counted once here.
 
+## SQL inner joins
+
+The [join harness](joins.py) binds **24 local proofs** to 80 instruction
+positions in the [82,576-byte reader](../engine/MEMORY.md#sql-join-extension).
+Z3 and Bitwuzla agreed on 59 conditions, including satisfiable premises.
+The [saved results](../benchmarks/results/sql-promotion/proofs.json) also cover
+2,063 known answers and the same 2,063 independent ARM64 executions with 12,555
+instruction steps. The [offline audit](../benchmarks/sql/joins/promotion.py)
+checks the instruction hashes, including the unchanged slices used by
+the seven earlier SQL proofs. A matching slice preserves its local claim.
+Every caller still has to establish the premises.
+
+Three [additional local proofs](../benchmarks/results/sql-join-profile/proofs.json)
+on the same default image cover eight conditions. They check selection
+of shared work for 1–16 files, the append address given a prefix shorter
+than 32 KiB and a nonwrapping 64 KiB area, and advancement over one
+guarded short literal in the shared Snappy decoder. The other three
+entries in that file describe a separate experiment. The default has
+**27 join-related claims** and seven earlier frontend claims. This
+does not prove the entire decoder, output loop, worker protocol or ELF.
+
+The [isolation check](../benchmarks/sql/joins/check_isolation.sh) replaces
+every instruction changed from the bounded baseline with an error exit.
+Both fresh runs first require that a self-join fails on this diagnostic
+and succeeds on the two real readers. Producing every expected single-table
+result in both directions gives evidence about those 32 statements only.
+
+Word ranges are half-open. `j` starts at file byte 57,008 and `k` at 61,104.
+
+| Words | Local claim |
+|---|---|
+| j760–763 | For 1–65,535 files the argument count and stack allocation cover all slots and the trailing NULL, with at most eight bytes of padding. |
+| j792–796 | With an 80-byte readable context, the formatter skips the group field exactly for a scalar result. |
+| k1950–1951, k2963–2964 | The serial and parallel defaults each set the output cap to the largest unsigned word. |
+| k2163–2165 | With that default, all counts from zero through 131,073 survive clipping. The extra row is the separate NULL group. |
+| k4817–4819, k4858–4860 | Starting at an aligned slot in appropriately sized, nonwrapping tables, both address conversions preserve its ordinal, relative alignment and bounds. |
+| k4832–4834, k4835–4836 | The low words of the row count and defined-value count each add the bucket count times dimension multiplicity modulo 2⁶⁴. |
+| k4840–4842 | A two-word addition propagates the unsigned low-word carry to the high word, modulo 2¹²⁸. |
+| k4842–4847 | With a readable 56-byte record the two output extrema are the signed minimum and maximum across the two inputs. |
+| k4864–4868 | Advancing an aligned 16-byte probe in a 4 MiB build hash wraps precisely at the final slot and stays in bounds. |
+| k4945–4947 | A valid compact dimension record addresses its 64-byte worker slot within the first 8 MiB, irrespective of the high validity word. |
+| k5034–5038 | Each signed key updates the two signed endpoints correctly. |
+| k5040–5042 | For ordered signed endpoints, the inclusive span is zero exactly for the full 2⁶⁴ domain. Checking for a span from 1 through 131,072 agrees with comparing the nonnegative distance with 131,072. |
+| k5052–5059 | For a readable plan and a writable 64-byte slot, starting another file preserves every byte of a nonempty slot. With zero rows, only the two extrema and the weight are initialized. |
+| k5085–5093, k5101–5104 | On a signed interval of length 1–131,072 with a representable upper endpoint, the unsigned offset test agrees with signed interval membership. The filtered version also applies the signed comparison mask. |
+| k5153–5165 | For a 0/1 indicator combining match and validity, one scalar update advances the defined count, sign-extended wide sum and signed extrema, using modular arithmetic. |
+| k5232–5236 | The 16-byte attribute probe wraps within its separate 4 MiB table. |
+| k5242–5245 | For a group number below 131,072 and Boolean validity, the record packs a biased 16-byte offset in the low word and validity in the high word. |
+| k5252–5254 | Converting a valid biased record offset yields the biased reference to the same 64-byte slot, nonzero and below 8 MiB. |
+| k5349–5351 | Given the end of a valid list of up to 131,072 occupied pointers, rewind by exactly eight bytes per entry, at most 1 MiB, and set the scalar mark to one. |
+| k5352–5354 | For an occupied key in range, its signed distance from the minimum indexes a complete four-byte reference in the 512 KiB table. |
+
+The two table address conversions use `x30` as the worker table base.
+The join emulator sets it to that address and checks that each conversion
+falls through after two instructions without touching data memory.
+
+For the worker restart proof the only writable buffer is 64 bytes.
+Its first five words stay unchanged, and the postconditions specify
+the last three individually. These eight equalities cover every byte.
+The original quantified frame condition passed Z3 but was ineligible
+for two Bitwuzla checks. Explicit words allowed both solvers to check
+both paths. The reader bytes stayed identical.
+
+All three deliberately false claims were **refuted**. Removing the carry,
+omitting wraparound, or restoring the old 131,072-row cap admits a
+counterexample. For the last one the solver chose exactly the 131,073
+rows that failed the [full-table regression](../FIXED.md).
+
+These fragments do not prove the overflow branches, the entire weighted
+128-bit multiplication, the correspondence between parsed columns and
+file contents, hash termination, completeness of the attribute map or
+worker synchronization. The ELF probe still stops at inline data at
+byte 976. Use trusted Parquet files.
+
+```sh
+bash tests/sql/layout.sh
+.venv/bin/python tests/sql/check_join_plans.py
+.venv/bin/python tests/sql/check_join_range.py
+.venv/bin/python tests/sql/check_join_attributes.py
+.venv/bin/python tests/sql/check_join_worker.py
+.venv/bin/python verification/joins.py --with-emulation
+```
+
 ## What passed
 
 Across [the original run](../benchmarks/results/verification/results.json)

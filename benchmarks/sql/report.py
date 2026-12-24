@@ -32,6 +32,9 @@ RELEASE = "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca"
 ACROSS = "7bb03dad158b29038287f3fed369b7cc6d24bb2f908bb5b7c67d4c60f90288f1"
 SCALAR = "b242146c7c19582e72580122096a7d9924c353d5d456c8e083f9be7a5dc8dac3"
 COUNTS = "739281163a9c32b2d56e5fb5b0f94cf9ed883d46ac6caf0fd8b25fa905e4c19f"
+# Distinct executable identities. Both join stages are 82,576 bytes.
+BOUNDED = "8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921"
+BUFFERED = "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6"
 CASES = ROOT/"benchmarks/sql/cases.tsv"
 OTHER = ROOT/"benchmarks/sql/other.tsv"
 LABELS = {**EXPANDED,**ALTERNATE}
@@ -157,11 +160,16 @@ def read(stem,source,design,direction,rounds,sha,answers,hashes):
     rows=contents(stem.with_suffix(".csv"))
     plan={"cross":CROSS, "cross-lists":CROSS, "neutral":DIAGNOSTIC}.get(design,DIRECT)
     engines=("sql","duck","v47","inclusive")[:len(plan[0])]
-    if design in ("change","counts","reached"):
+    if design in ("change","counts","reached","join-control","join-baseline"):
         plan=CROSS
         engines=("sql","duck","base")
         reference=BASE if design=="change" else RELEASE
-        if design!="change":
+        if design=="join-baseline":
+            assert source in ("archive","other") and sha==BUFFERED
+            reference=BOUNDED
+        elif design=="join-control":
+            assert source=="archive"
+        elif design!="change":
             assert source=="archive" and sha==COUNTS
         assert log[5].split()[0]==reference and log[5].endswith("/base")
         del log[5]
@@ -192,20 +200,26 @@ def read(stem,source,design,direction,rounds,sha,answers,hashes):
     for case in labels:
         checks.extend([f"text {case} {hashes[case][source]}  -",f"answer {case} {answers[case]}"])
     assert log[7:-1]==checks and log[-1]==f"verified {len(labels)} statements",stem
+    return schedule(rows,labels,plan,engines,direction,rounds,design,stem)
+
+
+def schedule(rows,labels,plan,engines,direction,rounds,design,stem,initial=None):
+    """Check query and engine order, including warmups, before pairing results."""
     assert list(rows[0])==["case","round","position","engine","us"]
     pairs=defaultdict(dict)
     order_key={}
-    schedule=[]
+    seats=[]
+    warmup=initial or "".join(str(i) for i in range(len(engines)))
     for trial in range(rounds+1):
-        order="".join(str(i) for i in range(len(engines))) if trial==0 else plan[(trial-1)%len(plan)]
+        order=warmup if trial==0 else plan[(trial-1)%len(plan)]
         order_key[trial]=" ".join(engines[int(i)] for i in order)
-        schedule.extend((trial,seat,engines[int(i)]) for seat,i in enumerate(order))
+        seats.extend((trial,seat,engines[int(i)]) for seat,i in enumerate(order))
     if design in ("lists","cross-lists"):
-        sequence=[(q,*s) for s in schedule for q in labels]
+        sequence=[(q,*s) for s in seats for q in labels]
     else:
-        sequence=[(q,*s) for q in labels for s in schedule]
+        sequence=[(q,*s) for q in labels for s in seats]
     for row,expected in zip(rows,sequence,strict=True):
-        assert None not in row and re.fullmatch("[0-9]+",row["us"])
+        assert None not in row and None not in row.values() and re.fullmatch("[0-9]+",row["us"])
         q,r,position,engine=expected
         assert (row["case"],int(row["round"]),int(row["position"]),row["engine"])==expected,(stem,row,expected)
         us=int(row["us"])
@@ -216,21 +230,21 @@ def read(stem,source,design,direction,rounds,sha,answers,hashes):
     return [Pair(stem.name,direction,q,r,order_key[r],**p) for (q,r),p in pairs.items()]
 
 
-def summarize(pairs, field="sql", reference="duck"):
+def summarize(pairs, field="sql", reference="duck", labels=LABELS):
     a=lambda row:getattr(row,field)
     b=lambda row:getattr(row,reference)
     grouped=defaultdict(list)
     for p in pairs:
         grouped[p.case].append(p)
     queries={}
-    for name in LABELS:
+    for name in labels:
         if name not in grouped:
             continue
         cases=grouped[name]
         z=median(a(p) for p in cases)
         d=median(b(p) for p in cases)
         ratios=[b(p)/a(p) for p in cases]
-        queries[name]=dict(label=LABELS[name], pairs=len(cases), z=z/1000, d=d/1000,
+        queries[name]=dict(label=labels[name], pairs=len(cases), z=z/1000, d=d/1000,
                            r=median(ratios), wins=sum(r>1 for r in ratios), delta=(d-z)/1000)
     assert queries.keys()==grouped.keys() and queries
     z=sum(p["z"] for p in queries.values())

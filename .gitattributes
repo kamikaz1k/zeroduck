@@ -1,0 +1,4 @@
+# Host memory snapshots include a final blank line from the capture script.
+# Keep their recorded bytes intact for benchmark checksum verification.
+benchmarks/results/**/*-host-start.txt -text whitespace=-blank-at-eof
+benchmarks/results/**/*-host-end.txt -text whitespace=-blank-at-eof

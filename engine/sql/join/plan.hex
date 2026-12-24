@@ -1,0 +1,349 @@
+; Joint SQL plan. j0 = s2048. x19 primary context, x20 token cursor,
+; x21 shared SQL constants. Only the native argv supplies file paths.
+; j0. Ordinary FROM t, read_parquet and derived tables keep s608.
+; After FROM <name>, an alias or a new keyword can begin a join.
+ f60314aa c20641b8 62010034 5f040171
+ a1ffff54 c20240b9 5f040071 c1000054
+ c21240b9 5f040071 c0000054 5f240171
+ 80000054 53faff17 1f2003d5 2df8ff17
+; j16. Only rescan the relation clause through ON or USING. A quoted
+; identifier never becomes a keyword. Do not reserve names in a SELECT,
+; predicate or ordinary one-table query. The original token text stays.
+ f40316aa 743600f9 c20240b9 5f240171
+ 20020054 5f040071 21ffff54 cd424491
+ a0014039 80010034 c00640f9 ad060010
+ 0f0c8052 e1030daa a2f9ff97 20010054
+ ad410091 ef050011 ffb90171 41ffff54
+ 1f2003d5 d6420091 ecffff17 1f2003d5
+; j40. Reject every unsupported join type before an alias could hide it.
+ cf0200b9 ff890171 63ffff54 ff8d0171
+ 68fcff54 83000094 f70300aa f80301aa
+ 200c8052 9ff9ff97 000c8052 a3f9ff97
+ 7c000094 9f000014 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j64. s442 marks only unquoted ordinary names. The parallel byte
+; lives at token + 0x110000, disjoint from all text and row buffers.
+ 0d434491 af010039 2f008052 dff8ff17
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j80. Slots 96..99 JOIN INNER ON USING. Slots 100..109 reject
+; LEFT RIGHT FULL CROSS NATURAL OUTER SEMI ANTI ASOF POSITIONAL.
+ 6a6f696e000000000000000000000000 696e6e65720000000000000000000000
+ 6f6e0000000000000000000000000000 7573696e670000000000000000000000
+ 6c656674000000000000000000000000 72696768740000000000000000000000
+ 66756c6c000000000000000000000000 63726f73730000000000000000000000
+ 6e61747572616c000000000000000000 6f757465720000000000000000000000
+ 73656d69000000000000000000000000 616e7469000000000000000000000000
+ 61736f66000000000000000000000000 706f736974696f6e616c000000000000
+; j136. Relation names, then explicit NULLS LAST. The name t is s120.
+ 66616374000000000000000000000000 64000000000000000000000000000000
+ 64696d00000000000000000000000000 64696d656e73696f6e00000000000000
+ 6e756c6c730000000000000000000000 6c617374000000000000000000000000
+; j160. The second schema pass clobbered all caller registers. Recover
+; the first context and resume at the saved ON or USING token.
+ 73020cd1 f5f3fe10 743240f9 4d000014
+; j164. Optional [AS] alias, returned in x1. AS requires a name.
+ fe0f1ff8 20098052 2af9ff97 a0000054
+ 20008052 27f9ff97 21009f9a 02000014
+ a4f9ff97 fe0741f8 c0035fd6 1f2003d5
+; j176. Bind one relation. x0 = 0 fact or 1 dimension. x1 = alias.
+ fe0f1ff8 9ff9ff97 f90301aa e00301aa
+ a1820391 0bf9ff97 c0020054 21faff10
+ 08f9ff97 60020054 3a0080d2 21faff10
+ 04f9ff97 e0000054 41faff10 01f9ff97
+ 80000054 61faff10 fef8ff97 a1010054
+; j196. A present alias replaces the table name. Empty aliases fail.
+ e0ffff97 3f0000f1 2103819a 20004039
+ 00010034 e0031aaa fe0741f8 c0035fd6
+ 1a0080d2 f7ffff17 1f2003d5 1f2003d5
+; j208. Common rejection. The caller cannot supply a second file in SQL.
+ 6cf7ff17 1f2003d5 1f2003d5 1f2003d5
+; j212. The right t in a self-join must denote the entire fact relation.
+; Two dimension references or a sharded self-join cannot use this plan.
+ ff0200eb e1000054 57ffffb5 620640f9
+ 5f0400f1 e1feff54 620240f9 02000014
+ e2a30091 590040f9 22034039 22feff34
+ e00318aa dff8ff97 c0fdff54 770000b5
+ 780605a9 02000014 616205a9 743200f9
+ 73020c91 790200f9 e20313aa 1f2003d5
+ 2df7ff17 1f2003d5 1f2003d5 1f2003d5
+; j240. Each ON operand identifies its own relation. Reversed operands
+; work, two references to the same side would overwrite the first key.
+ 400c8052 dff8ff97 c1090054 1d000094
+ 400000f9 a0078052 e0f8ff97 19000094
+ 430040f9 e30100b5 400000f9 05000014
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j256. Rewind to SELECT. Preserve the tail and check that parsing the
+; projection reaches exactly the FROM clause already bound above.
+ 743a00f9 74064091 00088052 d3f8ff97
+ 76020491 170080d2 180080d2 59000014
+; j264. Rejection before a build or probe can start.
+ 34f7ff17 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j272. A qualifier selects exactly one schema. Probe both if absent.
+; Return x0 canonical name, x1 physical type, x2 side descriptor.
+ fe0f1ff8 0f020014 e00301aa 612a40f9
+ acf8ff97 e0010054 612e40f9 a9f8ff97
+ 01feff54 c0058052 bcf8ff97 73020c91
+ c4f8ff97 73020cd1 62020391 09000014
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j292. Fact schema. Thrift zigzag values 2 and 4 mean INT32 and INT64.
+ c0058052 b1f8ff97 baf8ff97 62820291
+ 3f080071 60000054 3f100071 a1fbff54
+ fe0741f8 c0035fd6 1f2003d5 1f2003d5
+; j304. All named aggregates must share a single fact measure.
+ fe0f1ff8 dfffff97 63820291 5f0003eb
+ 81460054 612240f9 810000b5 602200f9
+ 04000014 1f2003d5 86f8ff97 a1f9ff54
+ fe0741f8 c0035fd6 1f2003d5 1f2003d5
+; j320. USING (name). Copy the first canonical spelling before the
+; second bind can change its case. One identifier fits in 128 KiB.
+ 600c8052 95f8ff97 98f8ff97 11000094
+ 7c824191 7c5200f9 cef9ff97 944200d1
+ 73020c91 0b000094 73020cd1 606200f9
+ 90f8ff97 744a00f9 b2ffff17 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j340. Validate each USING operand with the same signed type guard.
+ fe0f1ff8 8bf8ff97 d2ffff17 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j352. SELECT list. x23 counts all slots, x24 only aggregates. Keep
+; selectors in SQL order even when the group key is in the middle.
+ 820240b9 5f040071 c0030054 5f2c0171
+ 80050054 5f300171 c0070054 5f340171
+ 80060054 5f380171 c0060054 5f3c0171
+ 00100054 0f000014 1f2003d5 1f2003d5
+; j368. Store one of at most 32 selectors and the key's one-based
+; ordinal and optional alias. An explicit empty alias is invalid.
+ ff8200f1 62010054 d96a3738 f7060091
+ 30ffff97 610000b4 22004039 a2000034
+ 190800b5 614200f9 773e00f9 3d000014
+; j380. Common SELECT rejection.
+ c0f6ff17 1f2003d5 1f2003d5 1f2003d5
+; j384. At most one bare signed dimension attribute or join key.
+ d4010094 63020391 5f0003eb 21ffff54
+ 612640f9 e1feffb5 602600f9 190080d2
+ e8ffff17 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j400. COUNT(*) = field 1. COUNT(measure) = field 3.
+ 94420091 49f8ff97 40058052 3df8ff97
+ 390080d2 60000054 56020094 1f2003d5
+ 44f8ff97 18070091 d6ffff17 1f2003d5
+; j412. MIN, MAX, SUM. The latter may begin an exact fraction.
+ 990080d2 0b000014 1f2003d5 1f2003d5
+ b90080d2 07000014 1f2003d5 1f2003d5
+ 590080d2 03000014 1f2003d5 1f2003d5
+ 94420091 31f8ff97 86ffff97 31f8ff97
+ 3f0b00f1 81fdff54 00018052 21f8ff97
+ 21fdff54 1f000014 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j440. No row projection, extra FROM or skipped text.
+ 80058052 17f8ff97 c0f4ff54 38f8ffb4
+ 774600f9 6ff9ff97 603640f9 1f0014eb
+ 81f7ff54 743a40f9 46000014 1f2003d5
+; j452. Both exact expressions require COUNT of the same fact measure.
+ fe0f1ff8 85f8ff97 14f8ff97 69ffff97
+ 14f8ff97 fe0741f8 c0035fd6 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j464. SUM(m)::VARCHAR || '/' || COUNT(m)::VARCHAR propagates NULL.
+ 84f8ff97 7df8ff97 86f8ff97 7bf8ff97
+ f0ffff97 00018052 00f8ff97 7df8ff97
+ d90080d2 c0ffff17 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j492. CONCAT(SUM(m), '/', COUNT(m)) skips NULL, returning /0.
+ 94420091 edf7ff97 5ef8ff97 ebf7ff97
+ 40ffff97 ebf7ff97 ecf7ff97 65f8ff97
+ eaf7ff97 cfffff97 e6f7ff97 f90080d2
+ a1ffff17 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j520. ON may continue with AND terms. USING must go straight to
+; WHERE or grouping. x26 records whether WHERE was already consumed.
+ 1b0080d2 1a0080d2 604a40f9 200100b5
+ e00a8052 c3f7ff97 c0010054 3a0b00b5
+ 04000014 1f2003d5 1f2003d5 1f2003d5
+; j532. Only conjunctive filters on the two join keys may be pushed.
+ 40088052 bbf7ff97 410a0054 3a0080d2
+ 04000014 1f2003d5 1f2003d5 1f2003d5
+; j540. Use the existing integer comparison, BETWEEN, IN and NULL
+; parsers. A dedicated temporary descriptor at +224 holds one term.
+ f4feff97 f80302aa f70301aa 010340f9
+ a0f7ff97 61060054 76820391 7c024291
+ 48f9ff17 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j556. Each side has a separate packed expression. Copy each literal
+; once into its destination, at most three connector bytes per term.
+ c00640f9 1c0f40f9 dc0100b5 61820291
+ 1f0301eb 7c024591 61424691 9c03819a
+ 00f300a9 13000014 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j572. IN expands to a disjunction. Do not append to an existing IN
+; or append IN to another term. Preserve the kernel's AND semantics.
+ 010740f9 a2020291 1f0002eb a0020054
+ 3f0002eb 60020054 c2048052 82170038
+ d0f8ff97 1f2003d5 1f2003d5 1f2003d5
+; j584. s788 leaves the cursor on the NUL for the next connector.
+ c00a40f9 cbf8ff97 1c0f00f9 c1ffff17
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j596. Reject unsupported predicates.
+ e8f5ff17 1f2003d5 1f2003d5 1f2003d5
+; j600. Return point at s1168. Original single-table x27 is the
+; nonzero descriptor arena. Only the join planner sets x27 to zero.
+ 9bfaffb4 5a070091 37faff17 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j616. An aggregate row cannot project a bare ungrouped attribute.
+ 782640f9 60088052 66f7ff97 a0000054
+ 980700b5 6b000014 1f2003d5 1f2003d5
+; j624. GROUP BY, then optional ORDER BY the same key ascending.
+ e2f7ff97 27000094 a0088052 5df7ff97
+ 810c0054 ddf7ff97 22000094 e0088052
+ 58f7ff97 820240b9 5f040071 a10b0054
+; j636. The radix output places NULL last. Match any explicit request.
+ d4f7ff97 e00301aa 41c3ff10 41f7ff97
+ 01050054 cff7ff97 e00301aa 21c3ff10
+ 3cf7ff97 61040054 52000014 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j664. Compare actual dimension columns or the selected key ordinal.
+ fe0f1ff8 40008052 36f7ff97 a0030054
+ b8000094 63020391 5f0003eb 21010054
+ 612640f9 610100b4 1ef7ff97 a1000054
+ fe0741f8 c0035fd6 1f2003d5 1f2003d5
+; j680. Invalid group, order or trailing input.
+ 94f5ff17 1f2003d5 1f2003d5 1f2003d5
+; j684. The dimension key need not appear in the SELECT list.
+ 602600f9 f7ffff17 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j696. Accumulate a positive ordinal no larger than the slot bound.
+ 633e40f9 e3fdffb4 040080d2 450180d2
+ 22144038 02010034 42c00051 5f240071
+ 08fdff54 8408059b 9f8000f1 29ffff54
+ e4ffff17 9f0003eb 41fcff54 ddffff17
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j728. LIMIT, a single optional terminator, then token zero.
+ f8000014 f7f6ff97 820240b9 a2f9ff35
+ 04000014 1f2003d5 1f2003d5 1f2003d5
+; j736. Every matching fact has a defined key, so it is a safe unused
+; measure for COUNT(*). An unfiltered inner equality ignores NULL keys.
+ 602240f9 600000b5 605240f9 602200f9
+ a0420191 a1220291 625640f9 420000b5
+ 60860aa9 626640f9 420000b5 60860ca9
+; j748. Release both bind mappings. The canonical names are independent
+; of these mappings, including the first spelling of the USING name.
+ 600643a9 001000d1 e81a80d2 010000d4
+ 63020c91 600443a9 001000d1 e81a80d2
+ 010000d4 6a2e40a9 7f4140f1 22f6ff54
+; j760. argc = files + 10. Reserve argc + 2 words rounded up to 16
+; bytes. The first two words hold argc and the optional attribute.
+ 60290091 010c0091 21fc41d3 e2030091
+ 421001cb 5f000091 612640f9 e00700a9
+; j768. Dimension path and key, both key filters, fact measure.
+ 608241f9 616240f9 e00701a9 60864ca9
+ e00702a9 60064aa9 e00703a9 605a40f9
+; j776. The baseline claims whole files.
+ 612240f9 e00704a9 a05e40f9 600200f9
+; j780. Replace the consumed file-vector pointer with the selected mode.
+; Every fact worker sees this context at sp+0x430, inherited by fork.
+ f32b00f9 e9630191 408540f8 208500f8
+ 6b0500f1 a1ffff54 3f0100f9 e1030091
+; j788. The schema prepasses used the stack. Explicitly clear the
+; 80-byte dimension argv and 1024-byte frame before entering k4776.
+ a20880d2 3f7cbfa9 420400f1 c1ffff54
+ 602640f9 010280d2 1f0000f1 20009f9a
+ 604e00f9 8b130014 1f2003d5 1f2003d5
+; j800. A dot follows a table qualifier. The lexer leaves room for
+; lookahead after the final zero token, including a truncated reference.
+ 801240b9 1fb80071 c1000054 2df7ff97
+ eefdff17 1f2003d5 1f2003d5 1f2003d5
+; j808. Missing-field probes are enabled only during the two calls.
+; Store the first match, rewind one token, and consult the other file.
+ 747e01f9 b7f6ff97 607201f9 617601f9
+ 7f7e01f9 944200d1 73020c91 747e01f9
+ b0f6ff97 7f7e01f9 73020cd1 637241f9
+ 830100b4 600200b4 634a40f9 630300b4
+; j824. Only USING merges two same-named keys. The second probe
+; canonicalized this token to the dimension's spelling.
+ e70301aa 616240f9 86f6ff97 e1020054
+ 606240f9 e10307aa 1f2003d5 1f2003d5
+; j832. Require exactly one match, then check the physical type.
+ 400200b4 62020391 e6fdff17 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ e00303aa 617641f9 62820291 ddfdff17
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 eaf4ff17 1f2003d5
+; j852. A fact join key equals the dimension key on every selected
+; pair. Remember the requested side so GROUP BY must match SELECT.
+ fe0f1ff8 bbfdff97 636e41f9 630000b4
+ 7f0002eb 21ffff54 626e01f9 63020391
+ 5f0003eb e0000054 615240f9 61f6ff97
+ 41feff54 606240f9 62020391 1f2003d5
+ fe0741f8 c0035fd6 1f2003d5 1f2003d5
+; j872. Only a dimension key can serve as the equivalent fact measure.
+ 616240f9 57f6ff97 01fdff54 605240f9
+; j876. The baseline leaves padding before projection.
+ c9fdff17 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j896. Only the parent writes output. Borrow the numeric projection
+; loop from s1648. Scalar rows start at span 1. Grouped rows include
+; the leading dimension value at span 0. Keep x19..x25 for k2188.
+ e91b42f9 2a6941f9 ca0c00b5 5f0010f1
+ 88080054 2300028b 24010891 e50301aa
+ 264d40f9 3f0003eb c2070054 27144038
+ ffb00071 a0000054 ff280071 41ffff54
+ 1f2003d5 1f2003d5 8700068b 280005cb
+ 080500d1 e52000a9 480600b4 1f2003d5
+; j920. Exactly six aggregates, possibly preceded by a group value.
+ e50301aa c6400091 dfc001f1 c3fdff54
+; j924. The baseline starts each row at the beginning of the buffer.
+ 3f0003eb 61050054 2b014491 ec030baa
+; j928. Project the selected fields.
+ 2d010491 2e4540f9 af154038 ff1d0071
+ 41010054 903040f9 00024039 1f380171
+ a1000054 e3058652 1f2003d5 83250078
+ 08000014 cf008052 87100f8b f04440a9
+ 00164038 80150038 310600f1 a1ffff54
+ ce0500f1 80000054 80058052 80150038
+ eaffff17 40018052 80150038 e1030baa
+; j956. The baseline writes each complete row.
+ 82010bcb 07000014 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j964. Checked write, or reject a malformed internal row.
+ 200080d2 1e060014 1f2003d5 1f2003d5
+ 74f4ff17 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j976. Optional LIMIT 0..131072. Store n+1 to distinguish LIMIT 0
+; from an omitted limit. All build, probe and merge checks run first.
+ 00098052 fff5ff97 c1000054 83f6ff97
+ 030080d2 450180d2 06000014 1f2003d5
+ 60078052 00ffff17 1f2003d5 1f2003d5
+ 22144038 02010034 42c00051 5f240071
+ 08d9ff54 6308059b 7f8040f1 29ffff54
+ c4feff17 63040091 636a01f9 f1ffff17
+; j1000. Only the parent decrements the limit after radix sorting.
+ 4a0500f1 e0140154 2a6901f9 98ffff17
+; j1004. Both joined keys are defined on every matching row. COUNT
+; of either key reuses COUNT(*) and needs no second fact measure.
+ fe0f1ff8 23fdff97 e80302aa 410040f9
+ d0f5ff97 e0000054 e20308aa 790080d2
+ 3efdff17 1f2003d5 1f2003d5 1f2003d5
+; j1016. Return after resolving the aggregate.
+ fe0741f8 c0035fd6 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5

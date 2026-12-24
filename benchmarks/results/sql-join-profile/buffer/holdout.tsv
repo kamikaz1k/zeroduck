@@ -1,0 +1,12 @@
+random-total-dense	random131072	d131072	SELECT count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk;
+random-total-gap	random131072	d131072	SELECT count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE d.dk <> 6173;
+random-attribute-dense	random131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk GROUP BY d.attr ORDER BY 1;
+random-attribute-gap	random131072	d131072	SELECT d.attr, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE d.dk <> 6173 GROUP BY d.attr ORDER BY 1;
+random-key-dense	random131072	d131072	SELECT d.dk, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk GROUP BY d.dk ORDER BY 1;
+random-key-gap	random131072	d131072	SELECT d.dk, count(*), sum(t.amount), count(t.amount), min(t.amount), max(t.amount) FROM t JOIN d ON t.fk=d.dk WHERE d.dk <> 6173 GROUP BY d.dk ORDER BY 1;
+supplier-total-dense	sf10	supplier10	SELECT count(*), sum(t.price_cents), count(t.price_cents), min(t.price_cents), max(t.price_cents) FROM t JOIN d ON t.l_suppkey=d.s_suppkey;
+supplier-total-gap	sf10	supplier10	SELECT count(*), sum(t.price_cents), count(t.price_cents), min(t.price_cents), max(t.price_cents) FROM t JOIN d ON t.l_suppkey=d.s_suppkey WHERE d.s_suppkey <> 6173;
+supplier-attribute-dense	sf10	supplier10	SELECT d.s_nationkey, count(*), sum(t.price_cents), count(t.price_cents), min(t.price_cents), max(t.price_cents) FROM t JOIN d ON t.l_suppkey=d.s_suppkey GROUP BY d.s_nationkey ORDER BY 1;
+supplier-attribute-gap	sf10	supplier10	SELECT d.s_nationkey, count(*), sum(t.price_cents), count(t.price_cents), min(t.price_cents), max(t.price_cents) FROM t JOIN d ON t.l_suppkey=d.s_suppkey WHERE d.s_suppkey <> 6173 GROUP BY d.s_nationkey ORDER BY 1;
+supplier-key-dense	sf10	supplier10	SELECT d.s_suppkey, count(*), sum(t.price_cents), count(t.price_cents), min(t.price_cents), max(t.price_cents) FROM t JOIN d ON t.l_suppkey=d.s_suppkey GROUP BY d.s_suppkey ORDER BY 1;
+supplier-key-gap	sf10	supplier10	SELECT d.s_suppkey, count(*), sum(t.price_cents), count(t.price_cents), min(t.price_cents), max(t.price_cents) FROM t JOIN d ON t.l_suppkey=d.s_suppkey WHERE d.s_suppkey <> 6173 GROUP BY d.s_suppkey ORDER BY 1;

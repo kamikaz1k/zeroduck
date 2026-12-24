@@ -1,0 +1,9 @@
+; j877. Use the unused 8 bytes at SQL context+2040 for length.
+; Each query gets a fresh zeroed context. X11 stays at context+1 MiB.
+ 2cfd43f9 6c010c8b 31000014
+; j880. Flush on a scalar row, 32 KiB threshold, final row or final
+; LIMIT row. Keep the existing checked write and error path.
+ e33f40f9 e30000b4 5f2040f1 a2000054
+ 9f0600f1 441941fa 40000054 03000014
+ 3ffd03f9 4b000014 22fd03f9 11090014
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5

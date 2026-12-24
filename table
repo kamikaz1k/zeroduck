@@ -2,6 +2,12 @@
 # Only transports argv and input paths. All query processing is in the ELF.
 set -eu
 args=()
+dimension=
+if [[ ${1:-} == --dimension ]]; then
+  [[ -n ${2:-} && ( ${3:-} == --sql || ${3:-} == --repl ) ]] || exit 2
+  dimension=$2
+  shift 2
+fi
 if [[ ${1:-} == --also ]]; then
   (( $# >= 2 )) || exit 2
   args+=("$1" "$2")
@@ -43,10 +49,22 @@ case ${ZEROLANG_READER:-default} in
 esac
 if (( sql_mode )); then
   [[ ${ZEROLANG_READER:-default} == default ]] || { echo 'Experimental positional readers cannot execute SQL.' >&2; exit 2; }
-  source_hex="$root/engine/sql/reader.hex"
-  bin="$root/.build/zeroduck-sql"
+  sql_src="$root/engine/sql"
+  source_hex="$sql_src/reader.hex"
+  case ${ZERODUCK_SQL_READER:-default} in
+    default)  bin="$root/.build/zeroduck-joins"; sql_build="" ;;
+    baseline) bin="$root/.build/join-bounded"; sql_build=--bounded ;;
+    *) echo 'ZERODUCK_SQL_READER must be default or baseline' >&2; exit 2 ;;
+  esac
 fi
-if [[ ! -x $bin || "$source_hex" -nt $bin || ( $sql_mode == 1 && "$root/engine/sql/frontend.hex" -nt $bin ) ]]; then
+pack=0
+if [[ ! -x $bin || "$source_hex" -nt $bin ]]; then pack=1; fi
+if (( sql_mode )); then
+  for part in "$sql_src"/join/*.hex "$sql_src"/join/source.sh "$sql_src"/frontend.hex "$root/engine/join-by.hex"; do
+    if [[ $part -nt $bin ]]; then pack=1; fi
+  done
+fi
+if (( pack )); then
   [[ -x $root/.tools/zero ]] || {
     echo 'Missing .tools/zero. Run bash examples/setup.sh from the project root.' >&2
     exit 2
@@ -56,7 +74,7 @@ if [[ ! -x $bin || "$source_hex" -nt $bin || ( $sql_mode == 1 && "$root/engine/s
   tmp=$(mktemp -d "$root/.build/pack.XXXXXXXX")
   trap 'rm -f "$tmp/reader" "$tmp/sql.hex"; rmdir "$tmp"' EXIT
   if (( sql_mode )); then
-    cat "$source_hex" "$root/engine/sql/frontend.hex" > "$tmp/sql.hex"
+    bash "$sql_src/join/source.sh" "$sql_build" > "$tmp/sql.hex"
     source_hex="$tmp/sql.hex"
   fi
   "$root/.tools/zero" pack --file "$source_hex" --out "$tmp/reader" --executable >&2
@@ -75,30 +93,40 @@ fi
 (( $# )) || { echo 'Missing input files' >&2; exit 2; }
 native=$(uname -sm)
 mounts=(-v "$bin:/table:ro")
-i=0
-for path in "$@"; do
+bind_input() {
+  local path=$1 target=$2
   if [[ $path == github:* ]]; then path=$(bash "$root/examples/github.sh" "$path"); fi
   [[ -f $path && -r $path ]] || { echo "Cannot read $path" >&2; exit 2; }
   [[ $path == /* ]] || path="$PWD/$path"
   path="$(cd "$(dirname "$path")" && pwd)/$(basename "$path")"
   if [[ $native == 'Linux aarch64' ]]; then
-    args+=("$path")
+    bound=$path
   else
     [[ $path != *:* ]] || { echo 'Docker bind paths cannot contain a colon.' >&2; exit 2; }
-    mounts+=(-v "$path:/part$i:ro")
-    args+=("/part$i")
-    ((i+=1))
+    mounts+=(-v "$path:$target:ro")
+    bound=$target
   fi
+}
+if [[ -n $dimension ]]; then
+  bind_input "$dimension" /dimension
+  dimension=$bound
+  if (( !repl )); then args[3]=$dimension; fi
+fi
+i=0
+for path in "$@"; do
+  bind_input "$path" "/part$i"
+  args+=("$bound")
+  ((i+=1))
 done
 if [[ $native == 'Linux aarch64' ]]; then
-  if (( repl )); then exec /bin/bash "$root/engine/repl.sh" "$bin" "${args[@]}"; fi
+  if (( repl )); then exec /bin/bash "$root/engine/repl.sh" "$bin" "$dimension" "${args[@]}"; fi
   exec "$bin" "${args[@]}"
 fi
 command=(/table)
 if (( repl )); then
   mounts+=(-i -v "$root/engine/repl.sh:/repl.sh:ro")
   if [[ -t 0 && -t 1 && -t 2 ]]; then mounts+=(-t); fi
-  command=(/bin/bash /repl.sh /table)
+  command=(/bin/bash /repl.sh /table "$dimension")
 fi
 exec docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
   --user 65534:65534 --platform linux/arm64 "${mounts[@]}" rust:1.90-slim-bookworm "${command[@]}" "${args[@]}"

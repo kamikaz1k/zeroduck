@@ -8,7 +8,7 @@ validate(path,compact_join=True)
 b=path.read_bytes()
 assert len(b)==120+5016*4==int.from_bytes(b[96:104],'little')==int.from_bytes(b[104:112],'little')
 assert base[:96]==b[:96] and base[112:120]==b[112:120]
-assert {i for i in range(4880) if base[120+4*i:124+4*i]!=b[120+4*i:124+4*i]}=={0,51,52,53,*range(1193,1197),2968,2980,2981,2982,2985,2992,2993,2994,2995,2996,2997,3083,4785,4791,*range(4821,4827),4854}
+assert {i for i in range(4880) if base[120+4*i:124+4*i]!=b[120+4*i:124+4*i]}=={0,51,52,53,*range(1193,1197),1950,2963,2968,2980,2981,2982,2985,2992,2993,2994,2995,2996,2997,3083,4785,4791,*range(4821,4827),4854}
 decoder=cs.Cs(cs.CS_ARCH_ARM64,0)
 decoder.detail=True
 def at(i):
@@ -21,6 +21,7 @@ for i,m,target in [(0,'b',4880),(1193,'b',4893),(4785,'b',4890),(4791,'cbnz',492
     ins=at(i)
     assert ins.mnemonic==m and ins.operands[-1].imm==4*target,(i,ins.op_str)
 for i,s in {106:'mov x1, #0x25000000',1971:'mov x10, #0x22000000',
+            1950:'mov x13, #-1',2963:'mov x13, #-1',
             4896:'mov x4, #0x1400000',4912:'cmp x5, #0x100, lsl #12',
             4914:'add x1, x4, x5, lsl #4',4915:'orr x2, x2, x14, lsl #32',
             4916:'stp x2, x16, [x1, #0x10]',4925:'mov x19, #0x1400000',

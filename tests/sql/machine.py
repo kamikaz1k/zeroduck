@@ -22,7 +22,7 @@ def words(*args):
 
 class PlanMachine:
     """Only serve the bind pass. Stop before any actual query is executed."""
-    def __init__(self, query, path=None, files=None, trace=False, executable=None):
+    def __init__(self, query, path=None, files=None, trace=False, executable=None, dimension=None):
         path = path or ROOT / "examples/orders.parquet"
         self.file = self.read_input(path)
         self.calls = []
@@ -38,8 +38,8 @@ class PlanMachine:
                          for name in ("reader.hex", "frontend.hex"))
         self.map(BASE, len(raw), raw, const=True)
         self.map(STACK - 0x100000, 0x200000, b"\xa5" * 0x100000)
-        ptr = STACK+0x20000
-        argv = ["sql", "--sql", query, "", "", *(files or [str(path)])]
+        argv = ["sql", "--sql", query, "", str(dimension or ""), *(files or [str(path)])]
+        ptr = STACK+max(0x20000, (len(argv)+2)*8)
         addresses = []
         for arg in argv:
             text = arg.encode() + b"\0"
@@ -47,6 +47,11 @@ class PlanMachine:
             machine.mem_write(ptr, text)
             ptr += len(text)
         self.paths = addresses[5:]
+        self.dimension = addresses[4] if dimension else None
+        self.inputs = {self.paths[0]: self.file}
+        if dimension:
+            self.inputs[self.dimension] = self.read_input(dimension)
+        self.opened = []
         machine.mem_write(STACK, words(len(argv), *addresses, 0))
         machine.reg_write(arm.UC_ARM64_REG_SP, STACK)
         machine.hook_add(uc.UC_HOOK_INTR, self.syscall)
@@ -95,7 +100,9 @@ class PlanMachine:
         nr, result = self.x(8), 0
         self.calls.append(nr)
         if nr == 56:
-            assert self.x(1) == self.paths[0] and self.x(2) == 0
+            assert self.x(1) in self.inputs and self.x(2) == 0
+            self.opened.append(self.x(1))
+            self.file = self.inputs[self.x(1)]
             result = 3
         elif nr == 62:
             assert self.x(0) == 3

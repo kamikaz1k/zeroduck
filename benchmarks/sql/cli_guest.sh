@@ -7,9 +7,13 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp -R "$1/." "$tmp/"
 mkdir -p "$tmp/.build"
-cp "$tmp/reader" "$tmp/.build/zeroduck-sql"
-chmod +x "$tmp/.build/zeroduck-sql" "$tmp/table" "$tmp/zeroduck"
-echo "reader $(sha256sum < "$tmp/.build/zeroduck-sql")"
+cp "$tmp/reader" "$tmp/.build/zeroduck-joins"
+chmod +x "$tmp/.build/zeroduck-joins" "$tmp/table" "$tmp/zeroduck"
+echo "reader $(sha256sum < "$tmp/.build/zeroduck-joins")"
+if [[ ${2:-} == --joins ]]; then
+  source /scripts/sql/joins/cli.sh
+  exit 0
+fi
 seen=0
 while IFS=$'\t' read -r name expected statement; do
   scan_setup "$name"

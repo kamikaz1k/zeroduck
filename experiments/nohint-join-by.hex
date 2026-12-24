@@ -2051,7 +2051,7 @@ ffd701f9
 213f0054
 2b040091
 6c154038
-4d00a0d2
+0d008092 ; 1950 no LIMIT. Allow the separate NULL group after 131072 keys.
 8c010034
 0d0080d2
 4e0180d2
@@ -3128,7 +3128,7 @@ e5ff40f9
 5f8d0071
 c1c7ff54
 0d00a0d2
-4d00a0d2
+0d008092 ; 2963 parallel mode. The group cap excludes the NULL slot.
 ed3f01f9
 05feff17
 1f2003d5

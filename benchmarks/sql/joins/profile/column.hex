@@ -1,0 +1,7 @@
+; k5444. Only log categories. Saved X19 identifies the active descriptor
+; in both Snappy loops. 0 = key, 1 = measure, 2 = not a descriptor.
+; Pack the category into the two zero low bits of the interrupted PC.
+ 43a840f9 440080d2 7f0400f1 6390849a
+ 41dc40f9 210003aa 881580d2 010000d4
+ e007bfa9 400080d2 e1030091 020280d2
+ 080880d2 010000d4 e007c1a8 c0035fd6

@@ -1,0 +1,7 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-24T17:00:48+00:00,other-join-baseline-reverse,start,0.00,10,49.92,34.60,26.55
+2026-12-24T17:00:53+00:00,other-join-baseline-reverse,active,5.00,10,49.13,34.69,26.62
+2026-12-24T17:00:58+00:00,other-join-baseline-reverse,active,10.01,10,48.88,34.88,26.74
+2026-12-24T17:01:03+00:00,other-join-baseline-reverse,active,15.03,10,48.89,35.11,26.87
+2026-12-24T17:01:08+00:00,other-join-baseline-reverse,active,20.04,10,48.34,35.23,26.96
+2026-12-24T17:01:12+00:00,other-join-baseline-reverse,finish,24.08,10,48.95,35.57,27.13

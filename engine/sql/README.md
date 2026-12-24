@@ -1,6 +1,6 @@
 # Querying ZeroDuck with SQL
 
-[Compare the 28 read SQL capabilities with DuckDB](CAPABILITIES.md) · [Examples and checked answers](../../benchmarks/results/sql/capabilities.json)
+[Compare the 28 read SQL capabilities with DuckDB](CAPABILITIES.md) · [Examples and checked answers](../../benchmarks/results/sql-promotion/capabilities.json)
 
 Run `./zeroduck` at the [project root](../../README.md#try-sql-in-a-minute)
 for a prompt on five orders. Give it file arguments to replace that
@@ -33,6 +33,7 @@ Unsupported plans fail with status 2. There is no SQL engine fallback.
 
 | Query | Supported shape |
 |---|---|
+| Aggregate inner join | One signed integer equality with optional filters on either key. One fact measure, optionally grouped by a signed integer dimension attribute. See [inner joins](#inner-joins). |
 | Scalar count | `SELECT count(*) FROM t` with an optional filter. Without a filter this needs an eligible integer column and counts its NULL rows as well. |
 | Numeric aggregation | Up to 32 expressions in projection order over **one** signed integer measure. Combine `count(*)`, `count(m)`, `sum(m)`, `min(m)` and `max(m)`. One scan computes them together. Repeating or reordering expressions is allowed. |
 | Exact scalar distinct | `count(DISTINCT k)` alone on an integer or byte column. With a filter, the filter must use that same key and fit one physical predicate. This includes integer `BETWEEN`, `IN` and an adjacent pair of compatible comparisons. |
@@ -66,7 +67,86 @@ FROM (
 ORDER BY n DESC;
 ```
 
-## Predicates
+## Inner joins
+
+Use `./zeroduck --dimension DIMENSION.parquet [FACT.parquet ...]` to
+open a prompt. The fact files form `t` and the single dimension file
+forms `d`. Omitting the fact list selects the five bundled orders.
+Single-table statements can still use `t` in the same session.
+
+```sh
+./zeroduck --dimension examples/customer_segments.parquet -q '
+  SELECT d.segment_id, count(*), sum(f.amount), count(f.amount)
+  FROM t AS f INNER JOIN d ON f.customer_id = d.customer_id
+  WHERE f.customer_id >= 1000
+  GROUP BY d.segment_id ORDER BY 1 ASC NULLS LAST'
+# 10,2,100,2
+# 20,1,120,1
+# 30,1,NULL,0
+```
+
+The customer with order amount 120 belongs to two segments. Both receive
+the full amount. The last group has a match but no defined amount. NULL
+join keys never match. Duplicate input files and duplicate dimension
+rows count as many times as they occur.
+
+- Use `JOIN` or `INNER JOIN`. Supply one `ON a.k=b.k` equality or
+  `USING(k)`. Either relation or equality operand can come first. The
+  names `fact`, `dim` and `dimension` also work. Bare and `AS` aliases
+  replace their original relation names. Qualify ambiguous columns.
+  `USING` merges the named key for unqualified references.
+- For a self-join use two different aliases of a **single** fact file.
+  For example, `SELECT count(*), sum(a.amount) FROM t a JOIN t b ON
+  a.customer_id=b.customer_id` gives `4,199` on the orders. Binding a
+  dimension does not change which file a self-join reads.
+- Apply conjunctive filters on either join key with `WHERE` or with
+  `AND` after the `ON` equality. Comparisons, `BETWEEN`, `IS NULL`,
+  `IS NOT NULL` and one `IN` list per side are available. Each side has
+  a 16-term limit. Use `IN` by itself on that side. Non-key filters and
+  `OR` are unsupported for joins.
+- Project up to 32 fields in any order. At least one aggregate is
+  required. Use `count(*)`, `count` of either key, or `sum`, `count`,
+  `min` and `max` of one fact measure. The joined keys have equal
+  values, so either key can serve as that measure. The two exact
+  sum/count expressions above also work. There is no join `AVG`,
+  `DISTINCT`, arbitrary row projection or post-aggregation filter.
+- Optionally group by one dimension column or by the join key. Use its
+  name or SELECT ordinal. The group can be omitted from the projection.
+  Only ascending group-key order with NULL last is supported. `LIMIT`
+  accepts 0 through 131,072 and applies after merging results.
+- Use flat signed INT32 or INT64 keys, attributes and measures. Supply
+  integer values with signed semantics. Physical storage width alone
+  cannot distinguish unsigned values, dates or scaled decimals, and
+  the reader does not implement general logical type conversion.
+  One build file may supply at most 131,072 distinct non-NULL keys after
+  filtering. Grouping also caps selected non-NULL-key dimension rows at
+  1,048,576 and distinct non-NULL output groups at 131,072. No spilling,
+  outer joins, chains, composite keys, string keys or non-equality joins.
+  Supply both relations on the command line. Explicit `read_parquet`
+  file lists are available only on the single-table path.
+
+The reader builds a dimension hash table before starting the fact workers.
+It then chooses a probe method using the selected keys.
+
+* If the keys fill an integer interval and each occurs equally often, a
+  scalar query can use a range check and a single accumulator per worker.
+  The reduction multiplies the counts and sum by the common multiplicity.
+* If the interval spans at most 131,072 values, a lookup table can
+  represent holes with zero. Scalar queries still require equal
+  multiplicity and use one accumulator. With one row per selected key,
+  grouped queries map keys to compact group numbers. Many keys may map
+  to the same attribute, including the separate NULL group. Every
+  present key gets a nonzero reference.
+* Otherwise each worker keeps counts, a signed 128-bit sum and extrema
+  per matched key. Scalar reduction uses the exact multiplicity of each
+  key. Grouped reduction visits the stored dimension rows so one key
+  can contribute to several groups.
+
+All three paths avoid materializing the joined rows.
+[Tests and measurements](../../benchmarks/results/sql-promotion/README.md)
+cover the limits and the cost of larger tables.
+
+## Single-table predicates
 
 - Compare a column with a literal using `=`, `<>`, `!=`, `<`, `<=`,
   `>` or `>=`. Integer literals are signed base-10 values in the
@@ -119,28 +199,44 @@ preserves its on-disk spelling. String literals keep their case.
   syntactically valid query. Reject partial output if the process exits
   with a failure.
 - General row projection, arbitrary arithmetic, casts and expressions,
-  `HAVING`, joins, general subqueries, CTEs, set operations and window
+  `HAVING`, general joins, subqueries, CTEs, set operations and window
   functions are tracked in the [roadmap](../../PLAN.md).
 
 ## Implementation and checks
 
-[reader.hex](reader.hex) and [frontend.hex](frontend.hex) are two
-directly authored parts of one executable. Bash supplies paths, line
+[reader.hex](reader.hex) and [frontend.hex](frontend.hex) still reproduce
+the measured single-table image. The [default build](join/source.sh)
+also includes the [join planner](join/plan.hex) and the existing
+[grouped kernel](../join-by.hex) with [SQL entry and output paths](join/kernel.hex).
+The [buffered reader](join/buffered.hex) shares row groups for up to
+16 fact files, reuses the Snappy scan decoder and batches complete CSV rows.
+The previous bounded reader remains available for both one-shot queries
+and the prompt through `ZERODUCK_SQL_READER=baseline ./zeroduck`.
+Build its exact source with `bash engine/sql/join/source.sh --bounded`.
+The source script concatenates directly authored ranges. Bash supplies paths, line
 framing and argv transport. Only the executable handles SQL tokens,
 schema binding, physical plan selection, page scans and result formatting.
-The first footer supplies the schema. Once a plan is bound the engine
-releases that file mapping and enters the scan with native descriptors
-and the original ordered paths. It checks subsequent schemas as it scans.
+The first footer supplies the fact schema. For joins, the reader also
+binds the dimension footer. Once a plan is bound the engine releases
+those mappings and enters the scan with native descriptors and the
+original ordered paths. It checks subsequent schemas as it scans.
 The benchmark does not precompute a SQL plan.
 
-See the [memory map](../MEMORY.md#sql-executable), [local proofs](../../verification/README.md#sql-frontend-and-workers)
-and [end-to-end measurements](../../benchmarks/results/sql/README.md).
+See the [memory map](../MEMORY.md#sql-executable), [frontend proofs](../../verification/README.md#sql-frontend-and-workers),
+[join proofs](../../verification/README.md#sql-inner-joins) and timing
+results for [the default and baseline](../../benchmarks/results/sql-promotion/README.md).
 
 ```sh
 bash tests/sql/layout.sh
-.venv/bin/python tests/sql/check_queries.py
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-joins
+.venv/bin/python tests/sql/check_joins.py
 .venv/bin/python tests/check_repl.py
 # With the optional verification tools installed
-.venv/bin/python tests/sql/check_plans.py
+.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-joins
+.venv/bin/python tests/sql/check_join_plans.py
+.venv/bin/python tests/sql/check_join_range.py
+.venv/bin/python tests/sql/check_join_attributes.py
+.venv/bin/python tests/sql/check_join_worker.py
 .venv/bin/python verification/sql.py
+.venv/bin/python verification/joins.py --with-emulation
 ```

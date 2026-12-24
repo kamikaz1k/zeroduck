@@ -41,8 +41,9 @@ index, validate arbitrary control flow or check unrelated engine buffers.
 
 ## SQL executable
 
-The [SQL command](sql/README.md) packs [reader.hex](sql/reader.hex)
-followed by [frontend.hex](sql/frontend.hex). Its Linux AArch64 ELF
+The single-table SQL study packs [reader.hex](sql/reader.hex)
+followed by [frontend.hex](sql/frontend.hex). The current [SQL command](sql/README.md)
+also includes the [join extension](#sql-join-extension). The Linux AArch64 ELF
 has a 176-byte header, one RX load and an explicit RW stack. Reader word
 zero starts at byte 176. SQL word zero is the entry at byte 48,816.
 The SQL part contains 2,048 words, including constant slots 64–255 and
@@ -98,6 +99,116 @@ page. They leave the original terms intact for later pages.
 These layout checks, the [local proofs](../verification/README.md#sql-frontend-and-workers)
 and the [worker traces](../tests/sql/check_plans.py) cover different
 properties. They do not make arbitrary files safe.
+
+### SQL join extension
+
+The [build script](sql/join/source.sh) preserves the single-table reader at
+bytes [176, 48816) and the SQL entry at 48816. It changes 15 frontend words,
+adds a 4,096-byte [planner](sql/join/plan.hex) at byte 57008 and places the
+5,016-word [join kernel](join-by.hex) at byte 61104. The kernel omits its
+standalone header, changes 68 existing words and adds 352 at the end.
+The [baseline](sql/join/source.sh) changes 67. Comparing the two packed
+readers, the [buffered path](sql/join/buffered.hex) changes 23 planner
+words and one kernel word. The first 57,008 bytes are identical.
+The 82,576-byte executable retains one RX segment
+and a non-executable stack. The [build test](../tests/sql/join_layout.py)
+checks the exact changed positions, source blocks, branch destinations,
+literal pools, syscall sites and both decoder layouts.
+
+Only one plan runs per process. For joins the [15-region map](sql/join/memory.csv)
+uses the same 2 MiB zero-filled mapping. It holds two distinct schema
+contexts, one shared token array, separate filter buffers and a 64 KiB output area. The extra byte per token at token address + 0x110000 marks unquoted
+identifiers so quoted join keywords remain names. The fact key's original
+case in `USING` survives the second schema lookup in its own 128 KiB range.
+The two key filters and the workspace used to format each individual term
+can each hold 128 KiB of text plus eight extra bytes per token. No
+single-table predicate array or string dictionary is live in a join.
+
+The native argv carries an optional dimension in slot 4 and the ordered
+fact files from slot 5. Only the first fact footer and the dimension
+footer are opened during binding. A self-join takes the only fact file
+twice. Both schema mappings are released before the build. For `f` fact
+files (1–65,535), the planner reserves `16 * floor((f + 13) / 2)` stack
+bytes for the count, ten fixed slots, file pointers and a NULL sentinel.
+The first slot carries an optional attribute. The mode string shares the
+start of the context, which stays live for projection and worker selection.
+The 80-byte dimension vector and 1,024-byte kernel frame below it are
+cleared before use. The [planner emulator](../tests/sql/check_join_plans.py)
+checks this with a nonzero initial stack, including both size boundaries.
+
+See the [compact hash](#aggregate-join) and [attribute reduction](#join-grouped-by-an-independent-attribute)
+for the table layouts. SQL selects the scalar or grouped worker allocation
+at kernel words 2968 and 4754. Scalar workers publish a record each.
+Grouped workers publish one partial per output attribute. At word 1506 the
+parent transfers a complete numeric CSV row to the SQL formatter. Seven
+16-byte spans cover the optional key and the six aggregate fields. The
+formatter may repeat or reorder up to 32 fields. The limit counter belongs
+to the parent, after worker completion and sorting.
+
+In the default reader, the parent records the number of retained bytes at
+context + 2,040. The first output address is context + 1 MiB. A retained
+prefix is shorter than 32,768 bytes and the next complete row takes at
+most 32 × 1,024 bytes, including delimiters. Together they use at most
+65,535 of the reserved 65,536 bytes. The formatter flushes at the
+threshold, at the final row or LIMIT, and on a scalar result. A short
+write follows the existing error path. The [layout test](../tests/sql/join_layout.py)
+checks the actual bounds, cursor accesses and branch destinations.
+
+The planner chooses shared row groups for 1–16 fact paths and whole files
+for 17–65,535. This only changes work assignment. At k1251 the Snappy
+decoder resumes in the existing single-table decoder after the length
+varint. It checks the expected decoded length before reading the first tag.
+
+#### Choosing a probe after dimension filtering
+
+Kernel words 5016–5045 scan occupied build slots, recording signed
+endpoints and checking for a common multiplicity. For a nonempty set of
+`n` distinct keys, `max - min + 1 == n` proves there are no holes. A span
+covering every signed 64-bit value wraps to zero and fails this check.
+For any other span `s`, the [range code](sql/join/dense.hex) uses unsigned
+`key - min < s` so either sign and intervals crossing zero need just one
+bounds comparison. A complete scalar interval needs no lookup table.
+The five 64-bit fields beginning at SQL context byte 288 hold the length,
+first key, scalar weight, optional map address and group count. A zero
+length selects the hash probe. For a simple dimension comparison the
+[hash path](sql/join/reduce.hex) also filters the fact key when it has no
+predicate of its own. An inner equality requires both values to match.
+
+For incomplete intervals the [span check](sql/join/bounded.hex) at
+5340–5342 accepts lengths 1 through 131,072. A scalar build with common
+weight revisits the occupied pointers at 5348–5359 and stores 1 only for
+these keys in the zero-filled map at +8 MiB. Grouped builds store the
+biased references below. Both probes reject out-of-range offsets before
+loading and skip a zero reference before updating a worker slot. Even
+the final four-byte load ends within the reserved 512 KiB. The parent
+finishes this map before starting workers. Each process runs one query.
+
+With a common weight the scalar probe writes only 0 or 1 as the reference
+for each logical row. At words 5136–5170 the measure pass intersects
+those bits with validity, accumulates in registers, then stores one worker
+record per page. Claiming another file preserves the earlier counts and
+extrema. The scalar reducer applies the common weight once.
+
+For [grouped joins](sql/join/attribute.hex), words 5192–5259 additionally
+require one dimension record per distinct non-NULL key. Only the build
+process writes the following regions. Offsets are relative to its 48 MiB
+workspace and all intervals exclude their upper bound.
+
+| Region | Use |
+|---|---|
+| 0–4 MiB | Original 262,144 key slots of 16 bytes each |
+| 4–8 MiB | 262,144 slots for interning arbitrary signed attributes. NULL has a separate reference. |
+| 8–8.5 MiB | Up to 131,072 four-byte references indexed by `key - min` |
+| 17–18 MiB | Original list of occupied key pointers |
+| From 20 MiB | Count, padding and the 16-byte dimension rows, compacted in place to one per distinct group |
+
+The output cursor advances only on the first appearance of a group, so
+it never overtakes the input cursor. Group `g` has a biased record offset
+`16*g + 1` and a fact reference `64*g + 1`, leaving zero for a miss. Each
+worker initializes at most 8 MiB of 64-byte slots once. The reducer uses the
+same ordinal to recover each partial. The [layout audit](../tests/sql/join_layout.py),
+[map model](../tests/sql/check_join_attributes.py) and [proofs](../verification/README.md#sql-inner-joins)
+check complementary parts of that argument.
 
 ## Scan frame and parallel ownership
 

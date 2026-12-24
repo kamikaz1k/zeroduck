@@ -215,7 +215,9 @@ if __name__=="__main__":
         raise RuntimeError("Enable Python assertions")
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--real",action="store_true")
+    parser.add_argument("--reader",type=Path,default=IMAGE,help="Packed SQL executable to check")
     options=parser.parse_args()
+    IMAGE=options.reader
     with tempfile.TemporaryDirectory(dir=ROOT/".build") as tmp:
         plans(Path(tmp))
         page_gate(Path(tmp),False)

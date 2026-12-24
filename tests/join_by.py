@@ -36,6 +36,8 @@ check('wrapattrs',['wrapfact']*8)
 # Each file fits in isolation, but their union must fail before output.
 write('splitattrs',[0]*65536+[1]*65537,range(131073))
 check('splitattrs',['split0','split1'],error=True)
+write('maxplusnull',[0]*65536+[1]*65537,[*range(-65536,65536),None])
+check('maxplusnull',['split0','split1'])
 write('attributes',[None,0,0,0,0,1,-1,-1,2,3,1<<26,hi,lo],
       [17,None,1,1,-9,7,None,1<<26,7,-9,0,hi,lo])
 for op,val,sql in [('nn','0','IS NOT NULL'),('nu','0','IS NULL'),('eq','0','=0'),('eq','5','=5'),

@@ -1,0 +1,32 @@
+{
+  "DictionaryDecoder::Filter": {
+    "address": 55236724,
+    "size": 796,
+    "name": "_ZN6duckdb17DictionaryDecoder6FilterEPhmRNS_6VectorERNS_15SelectionVectorERm"
+  },
+  "DictionaryDecoder::Read": {
+    "address": 55234068,
+    "size": 1640,
+    "name": "_ZN6duckdb17DictionaryDecoder4ReadEPhmRNS_6VectorEm"
+  },
+  "Snappy::DecompressBranchless": {
+    "address": 56632456,
+    "size": 1524,
+    "name": "_ZN13duckdb_snappy20DecompressBranchlessIPcEESt4pairIPKhlES4_S4_lT_l"
+  },
+  "JoinHashTable::TryProbeDictionary": {
+    "address": 39917996,
+    "size": 2960,
+    "name": "_ZN6duckdb13JoinHashTable18TryProbeDictionaryERNS0_13ScanStructureERNS_9DataChunkERNS_19TupleDataChunkStateERNS0_10ProbeStateE"
+  },
+  "JoinHashTable::GetRowPointers": {
+    "address": 39889352,
+    "size": 4292,
+    "name": "_ZN6duckdb13JoinHashTable14GetRowPointersERNS_9DataChunkERNS_19TupleDataChunkStateERNS0_10ProbeStateERNS_6VectorENS_12optional_ptrIKNS_15SelectionVectorELb1EEERmS8_RSA_b"
+  },
+  "PerfectAggregateHashTable::AddChunk": {
+    "address": 39971156,
+    "size": 6116,
+    "name": "_ZN6duckdb25PerfectAggregateHashTable8AddChunkERNS_9DataChunkES2_"
+  }
+}

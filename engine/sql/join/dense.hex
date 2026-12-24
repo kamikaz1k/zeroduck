@@ -1,0 +1,59 @@
+; k119. Generic path. Only defined fact keys reach k123. Ordinary
+; dimension inserts and build collisions still use compact buckets.
+ f10742f9 710000b5 c113018b 5a070014
+ 4d130014 58070014 21400091 23001ecb
+ 3b070014
+; k1968. Get the private table for this file, then dispatch a page.
+ e02301f9 ea3f41f9 8a0000b4 0a40a4d2
+ 0a000a8b ea3f00f9 010c0014 f10742f9
+ 918301b5 f4fcff17 63544092 34000014
+; k4789. A completed build still has its entire populated slot list.
+; Inspect it before k1324 reuses the first pointer for a count.
+ f63f40f9 f70742f9 77fcffb5 e0000014
+ e9035ef8 291100d1 e95b00a9 e1030091
+ 020880d2 3f7cbfa9 420400f1 c1ffff54
+ b7f0ff17 e02341f9 93f3ff17
+; k5016. Zero length disables the shortcut. Require a scalar aggregate,
+; at least one distinct non-NULL key and one common positive weight.
+ eb5342f9 7f9100f9 6c2540f9 2c32feb5
+ ecc341f9 ec31feb4 0d22a0d2 cd020d8b
+ b18540f8 2e3e40a9 f0030eaa e1030caa
+; k5028. x12 distinct count, x14 signed min, x16 signed max, x15 weight.
+ 210400f1 60010054 b18540f8 220e40a9
+ 7f000feb 6130fe54 5f000eeb 4eb08e9a
+ 5f0010eb 50c0909a f6ffff17 1f2003d5
+; k5040. A set of n distinct integers fills its inclusive interval iff
+; max - min + 1 = n. A full-width interval wraps to zero, never n.
+ 10020ecb 10060091 1f020ceb 212ffe54
+ 6c3912a9 6f9900f9 76f1ff17
+; k5047. Keep normal build and hash scans. Skip the 16 MiB hint when
+; a worker needs one slot. Repeated file claims reuse that slot.
+ e10742f9 612efeb4 e11b42f9 229040f9
+ a22cfeb4 420540f9 c20000b5 229840f9
+; k5055. Initialize the weight and extrema only while row count is zero.
+ 421d00f9 0200f0d2 410400d1 418902a9
+ 0222a0d2 4a6922f8 220080d2 e2c301f9
+ fbfeff17
+; k5064. Nullable and compound filters have already selected this key.
+; A dense match updates slot zero. A miss writes a rejected reference.
+ f11b42f9 220e52a9 020100b4 e10103cb
+ 3f0002eb c2e7ff54 e1031eaa 220440f9
+ 19f4ff17 1f2003d5 c11b018b 01f4ff17
+; k5076. Single comparison. Keep nullable pages on the general path.
+; Store hit references as one, the biased offset of slot zero.
+ f11b42f9 310e52a9 b1ceffb4 29770637
+ e10307aa 42094092 5f1c00f1 20020054
+; k5084. Preserve the original signed comparison mask. The second
+; comparison tests the entire signed join interval with one subtraction.
+ 0f8440f8 ff0110eb e2a79f9a 42c4829a
+ 4425c29a 84004092 e20103cb 5f0011eb
+ 84309f9a a44500b8 e700048b 6b0500f1
+ 81feff54 0f000014 1f2003d5 1f2003d5
+; k5100. Every defined key passes the SQL predicate. Only test membership.
+ 0f8440f8 e20103cb 5f0011eb e4279f9a
+ a44500b8 e700048b 6b0500f1 21ffff54
+ 04000014 1f2003d5 1f2003d5 1f2003d5
+; k5112. Accumulate this page's qualified row count once. The unchanged
+; measure pass consumes one reference per logical fact row.
+ e20001cb c10740f9 2100028b c10700f9
+ faf3ff17 1f2003d5 1f2003d5 1f2003d5

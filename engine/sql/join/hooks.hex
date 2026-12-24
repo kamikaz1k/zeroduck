@@ -1,0 +1,36 @@
+; s32. Keep s32..45. A second schema has its own context with no SQL
+; string. Resume at j160 after closing its descriptor, before tokenization.
+ f10344f9 510000b4 85edff17 f30744f9
+ ea5340f9 609a01a9 6a1600f9 741a00f9
+ f00b41f9 701e00f9 e00b42b9 280780d2
+ 010000d4 ff432091 690a40f9 290e01b4
+ 15020010 74064091 ce000014 1f2003d5
+; s416. EOF. Inspect the FROM clause before binding any SELECT item.
+ 60060014 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; s432. Continue the keyword search at j64 for unquoted names only.
+ 0f088052 ad020491 e0030eaa e1030daa
+ 0c000094 a0edff54 ad410091 ef050011
+ ff810171 21ffff54 86060014 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; s532. An unqualified column must be looked up on both sides. Return
+; a miss only for an explicit probe. Duplicate names, invalid types,
+; malformed metadata and ordinary missing names still fail immediately.
+ 0000018b 290080d2 0b0280d2 8c0180d2
+ afefff97 f70600f1 41faff54 d80000b4
+ e00316aa e10318aa f763c1a8 fe5bc1a8
+ c0035fd6 617e41f9 c10100b4 000080d2
+ 010080d2 f9ffff17 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; s1168. Numeric predicate complete. A join uses two fixed descriptors
+; and a null x27. The single-table path retains its original precedence.
+ c8050014 e00a8052 3efdff97 c1000054
+ a0620091 1f0300eb c0d3ff54 b8420091
+ c8feff17 000b8052 36fdff97 a1020054
+ b8620091 c3feff17 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5

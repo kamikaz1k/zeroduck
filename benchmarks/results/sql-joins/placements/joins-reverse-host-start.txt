@@ -1,0 +1,25 @@
+2026-12-24T06:35:27.688638+00:00
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                    12018.
+Pages active:                                 332127.
+Pages inactive:                               326345.
+Pages speculative:                              4982.
+Pages throttled:                                   0.
+Pages wired down:                             454980.
+Pages purgeable:                                   2.
+"Translation faults":                   308742926401.
+Pages copy-on-write:                     30278178373.
+Pages zero filled:                       87945868973.
+Pages reactivated:                       68788040919.
+Pages purged:                             2445470471.
+File-backed pages:                            222193.
+Anonymous pages:                              441261.
+Pages stored in compressor:                  5584174.
+Pages occupied by compressor:                 911580.
+Decompressions:                          78522607369.
+Compressions:                            82846370725.
+Pageins:                                  8786927055.
+Pageouts:                                   57089580.
+Swapins:                                   186473585.
+Swapouts:                                  205031786.
+

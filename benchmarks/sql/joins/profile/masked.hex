@@ -1,0 +1,16 @@
+; Measurement variant. Only a filtered, fully present grouped map.
+; k5368. Weight != 0 means scalar. Retain the existing 0/1 references.
+; For groups use the first private 64-byte slot after all 131072 legal
+; groups. Its biased reference is 8 MiB + 1. It is never published.
+ ee1b42f9 ce9940f9 cef6ffb5 0e10a0d2
+ ce050091 1f2003d5 1f2003d5 1f2003d5
+; k5376. Original signed predicate. Clamp an out-of-range index to 0
+; before the load. Clear the predicate if we used that replacement.
+ 0f8440f8 ff0110eb e2a79f9a 42c4829a
+ 4425c29a e20103cb 5f0011eb 42309f9a
+ 227862b8 84309f9a 9f000072 441840fa
+; k5388. A missing entry or failed comparison selects the scratch
+; reference. Increment the global row count only for a real match.
+ 44108e9a e704879a c203048b 4f7040f8
+ ef050091 4f7000f8 a44500b8 6b0500f1
+ 81fdff54 e1f2ff17 1f2003d5 1f2003d5

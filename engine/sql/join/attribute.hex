@@ -1,0 +1,86 @@
+; k5016. Decide after building the dimension. For a grouped operation
+; k5192 also requires one record for every distinct, non-NULL build key.
+ eb5342f9 7f9100f9 2b010014 ac1500b5
+ ecc341f9 ec31feb4 0d22a0d2 cd020d8b
+ b18540f8 2e3e40a9 f0030eaa e1030caa
+; k5028. Signed min and max over the occupied pointers and uniform weight.
+ 210400f1 60010054 b18540f8 220e40a9
+ 7f000feb 61110054 5f000eeb 4eb08e9a
+ 5f0010eb 50c0909a f6ffff17 1f2003d5
+; k5040. The complete-interval build sends gaps to the ordinary hash.
+ 10020ecb 10060091 1f020ceb 21100054
+ 6c3912a9 9b000014 76f1ff17
+; k5047. One pass per file. At k5260 distinguish the group map from
+; the single accumulator. Never reset extrema on a new file claim.
+ e10742f9 612efeb4 e11b42f9 d2000014
+ a22cfeb4 420540f9 c20000b5 229840f9
+ 421d00f9 0200f0d2 410400d1 418902a9
+ 0222a0d2 4a6922f8 220080d2 e2c301f9
+ fbfeff17
+; k5064. Generic path for nullable and multi-term fact predicates.
+ f11b42f9 220e52a9 020100b4 e10103cb
+ 3f0002eb c2e7ff54 ce000014 220440f9
+ 19f4ff17 1f2003d5 c11b018b 01f4ff17
+; k5076. Page dispatch. Only k5284 checks for the attribute map here.
+ f11b42f9 310e52a9 b1ceffb4 29770637
+ cc000014 42094092 5f1c00f1 20020054
+; k5136. Only a positive common scalar weight enables register reduction.
+ e21b42f9 429840f9 627ffeb4 de070091
+ c11341a9 c52b42a9 cf1b40f9 ad010b8b
+; k5192. Check one-to-one build keys using the recorded non-NULL rows.
+ ecc341f9 6c1cfeb4 0d28a0d2 c7020d8b
+ ee0040f9 9f010eeb c1fcff54 4fffff17
+; k5200. Publish a common scalar weight, or convert dimension attributes.
+ 612540f9 610000b5 6f9900f9 d9f0ff17
+ ff0500f1 21caff54 f1030caa e8400091
+ e90308aa 0a0080d2 0d0080d2 cf025091
+ d0026091 1f2003d5 1f2003d5 1f2003d5
+; k5216. Read old (biased build offset, validity, attribute) at x8.
+; The output cursor x9 never passes x8. x3 is the zero-based key rank.
+ 0109c1a8 23040051 c36a63f8 63000ecb
+ 7f0011eb 22c8ff54 24fc60d3 c40100b4
+; k5224. Intern a signed attribute through 262144 compact 16-byte slots
+; at build +4 MiB. Zero reference means unused. The NULL group bypasses it.
+ 450802ca a52045ca a5444092 e511058b
+ a11840a9 660100b4 3f0002eb a0020054
+ a5400091 a5000fcb a5544092 e501058b
+ f8ffff17 e6030daa c60100b5 1f2003d5
+; k5240. Allocate one dimension record per group in first appearance
+; order. Its low word 16*g+1 addresses private slot 64*g in k4945.
+ 5f0111eb a2c5ff54 46ed7cd3 c6040091
+ c18004aa 210981a8 4a050091 640000b4
+ a21800a9 03000014 ed0306aa 1f2003d5
+; k5252. Store the matching 64*g+1 as a 32-bit measure reference.
+; Each occupied rank is filled once before any worker can claim input.
+ c6f47ed3 c60c00d1 067a23b8 8c0500f1
+ 01fbff54 ea0000f9 70a913a9 a1f0ff17
+; k5260. Initialize compact group extrema only on this worker's first
+; file. The existing reducer clears the private count after the last file.
+ 228c53a9 620000b5 229040f9 2cffff17
+ e2c341f9 22c6ffb5 e3c301f9 e2030aaa
+ 0100f0d2 240400d1 448402a9 42000191
+ 630400f1 a1ffff54 28feff17 1f2003d5
+; k5276. Generic matched key, already in range. Use the group reference
+; or scalar slot zero, then the existing row count and reference writer.
+ 229e40f9 a20000b4 427861b8 c103028b
+ 210400d1 2effff17 e1031eaa 2cffff17
+; k5284. Test for the map once per all-defined fact page.
+ e11b42f9 219c40f9 810000b5 e10307aa
+ 31ffff17 1f2003d5 42094092 5f1c00f1
+ 80030054 03000014 1f2003d5 1f2003d5
+; k5296. The comparison mask must select the row before indexing.
+ 0f8440f8 ff0110eb e2a79f9a 42c4829a
+ 4425c29a 64010036 e20103cb 5f0011eb
+ 02010054 247862b8 c203048b 4f7040f8
+ ef050091 4f7000f8 e7040091 02000014
+ 040080d2 a44500b8 6b0500f1 a1fdff54
+ 32f3ff17
+; k5317. Enter from k5018 only. Clear the weight and map together.
+ 7f7d13a9 6c2540f9 d4feff17
+; k5320. Every defined key is selected. Check the range, advance the
+; group's count, and publish a biased reference or zero for the measure.
+ 0f8440f8 e20103cb 5f0011eb 22010054
+ 247862b8 c203048b 4f7040f8 ef050091
+ 4f7000f8 e7040091 03000014 1f2003d5
+ 040080d2 a44500b8 6b0500f1 21feff54
+ 1ef3ff17 1f2003d5 1f2003d5 1f2003d5

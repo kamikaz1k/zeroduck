@@ -41,7 +41,8 @@ if ! verify "$file"; then
   trap 'rm -f "$tmp"' EXIT
   endpoint="repos/$repo/git/blobs/$blob"
   accept='Accept: application/vnd.github.raw+json'
-  if command -v gh >/dev/null; then
+  # A public checkout also works when gh is installed but signed out.
+  if command -v gh >/dev/null && gh auth status --hostname github.com >/dev/null 2>&1; then
     gh api --hostname github.com -H "$accept" "$endpoint" >"$tmp"
   else
     curl -fsSL --proto '=https' --proto-redir '=https' -H "$accept" \

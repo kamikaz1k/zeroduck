@@ -1,0 +1,26 @@
+; j776. X11 holds the number of fact paths. Select the scheduler at j1018.
+ 612240f9 e00704a9 f0000014 600200f9
+; j876. Resume the equivalent fact-measure check.
+ c9fdff17
+; j877. The fresh context at X9+2040 holds the retained byte count.
+; Start after the last complete row. X11 stays at context+1 MiB.
+ 2cfd43f9 6c010c8b 31000014
+; j880. Flush on a scalar row, 32 KiB threshold, final row or final
+; LIMIT row. Keep the existing checked write and error path.
+ e33f40f9 e30000b4 5f2040f1 a2000054
+ 9f0600f1 441941fa 40000054 03000014
+ 3ffd03f9 4b000014 22fd03f9 11090014
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j924. Append at j877 and resume projection at j928.
+ 3f0003eb 61050054 2b014491 ceffff17
+; j956. Count bytes including the final newline before deciding to flush.
+ 82010bcb b3ffff17 1f2003d5 1f2003d5
+ 1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; j1016. Return after resolving the aggregate.
+ fe0741f8 c0035fd6
+; j1018. At most 16 files use shared row groups (^#), else whole files (+#).
+; Restore the mode in X0 and branch to j779. X1 is dead until j787.
+ a05e40f9 c16b84d2 7f4100f1 2090809a 0dffff17 1f2003d5
+; k1251. After the length varint, r8778 rechecks the expected decoded
+; size before consuming the first tag. Both paths return via [sp+0xf0].
+ e7e1ff17 e1feff54

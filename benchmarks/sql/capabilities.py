@@ -8,8 +8,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from sql.report import BUFFERED as JOINS
+
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT/"benchmarks/results/sql"
+OUT = ROOT/"benchmarks/results/sql-promotion"
 DEMO = ROOT/"examples/orders.parquet"
 
 
@@ -70,7 +72,8 @@ ROWS = [
         gap="SELECT DISTINCT region FROM t"),
     Row(3, "Multiple measures", "Combining independent numeric columns in a single aggregate list.",
         gap="SELECT sum(amount), min(customer_id) FROM t"),
-    Row(3, "Grouped measures and HAVING", "Grouped SUM, MIN, MAX and post-aggregation filters.",
+    Row(3, "Grouped measures and HAVING", "Join aggregates can group a fact measure by one dimension attribute. Single-table grouped SUM and HAVING remain open.",
+        "SELECT b.amount,sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id GROUP BY 1 ORDER BY 1",
         gap="SELECT region, sum(amount) FROM t GROUP BY region HAVING sum(amount)>50"),
     Row(3, "AVG and other aggregates", "AVG, aggregate FILTER clauses, quantiles and statistical functions.",
         gap="SELECT avg(amount) FILTER (WHERE amount > 0) FROM t"),
@@ -78,8 +81,9 @@ ROWS = [
         gap="SELECT sum(CASE WHEN region = 'CA' THEN coalesce(amount,0)*2 ELSE 0 END) FROM t"),
     Row(3, "Dates and timestamps", "Calendar literals, casts and date operations.",
         gap="SELECT count(*) FROM t WHERE DATE '2026-01-01' + INTERVAL 1 DAY > DATE '2026-01-01'"),
-    Row(4, "SQL joins", "No SQL joins. A filtered integer-key inner join exists via the positional interface.",
-        gap="SELECT count(*) FROM t a JOIN t b ON a.customer_id=b.customer_id"),
+    Row(4, "SQL joins", "One inner equijoin on a signed integer key. Bind d or self-join one file. Aggregates only.",
+        "SELECT count(*) FROM t a JOIN t b ON a.customer_id=b.customer_id",
+        "SELECT count(*) FROM t a LEFT JOIN t b ON a.customer_id=b.customer_id"),
     Row(4, "CTEs", "WITH and recursive common table expressions.",
         gap="WITH c AS (SELECT amount FROM t) SELECT sum(amount) FROM c"),
     Row(4, "Subquery predicates", "Scalar and correlated subqueries, IN (SELECT ...) and EXISTS.",
@@ -105,12 +109,13 @@ def examples():
 def checked():
     from sql.report import RELEASE, V47
     report = json.loads((OUT/"capabilities.json").read_text())
-    assert report["v47"] == V47 and report["release"] == RELEASE
+    assert report["v47"] == V47 and report["single"] == RELEASE and report["release"] == JOINS
     assert report["duckdb"] == "2.0.1" and report["fixture"] == sha256(DEMO.read_bytes()).hexdigest()
     assert len(set(row.feature for row in ROWS)) == len(ROWS)
     for (i,kind,sql),record in zip(examples(),report["checks"],strict=True):
         assert record["feature"] == ROWS[i].feature and record["sql"] == sql
         assert record["before"] == (kind == "works" and ROWS[i].old)
+        assert record["single"] == (kind == "works" and " JOIN " not in sql)
         assert record["now"] == (kind == "works")
         assert isinstance(record["answer"],list) and record["answer"]
     return [dict(phase=row.phase,feature=row.feature,scope=row.scope,works=row.works,gap=row.gap,
@@ -123,6 +128,8 @@ PAGE = ROOT/"engine/sql/CAPABILITIES.md"
 
 
 def markdown(rows):
+    working = sum(bool(r["works"]) for r in rows)
+    gaps = sum(bool(r["gap"]) for r in rows)
     sections = [
         "Parsing and file binding",
         "Analytical SELECT",
@@ -137,7 +144,7 @@ def markdown(rows):
         "The current reader parses, binds, plans and executes all [18 selected queries](../../benchmarks/sql/cases.tsv)",
         "in ZeroLang. Previously, none of the 18 worked through SQL. All 14",
         "[additional queries](../../benchmarks/sql/other.tsv) now work in equivalent forms.",
-        "See the [benchmark](../../benchmarks/results/sql/README.md) for timing and data limits.",
+        "See the [benchmark](../../benchmarks/results/sql-promotion/README.md) for timing and data limits.",
         "",
         "**Working** means the stated operation works. **Limited** means the",
         "examples include both a working form and a form the reader rejects.",
@@ -148,11 +155,12 @@ def markdown(rows):
         "Every example is valid in DuckDB 2.0.1.",
         "",
         "The [five orders](../../examples/orders.sql) exercise these boundaries.",
-        "Among 38 deliberately chosen statements, v47 matched one and the current",
-        "reader matched 14. The remaining 24 returned status 2 with no output.",
+        f"Among {working+gaps} deliberately chosen statements, v47 matched one, the single-table",
+        f"SQL reader matched 14 and the current reader matched {working}. The other {gaps}",
+        "returned status 2 with no output. See the [join tests and timings](../../benchmarks/results/sql-promotion/README.md).",
         "Those counts measure this test set only. They do not estimate SQL coverage.",
         "",
-        "[All SQL examples and answers](../../benchmarks/results/sql/capabilities.json) · "
+        "[All SQL examples and answers](../../benchmarks/results/sql-promotion/capabilities.json) · "
         "[SQL reference](README.md) · [Plan](../../PLAN.md) · [Interactive table](../../PROGRESS.html#sqlCapabilities)",
         "",
     ]
@@ -167,8 +175,10 @@ def markdown(rows):
     lines.extend([
         "## What the syntax table leaves out", "",
         "- The prompt and `./zeroduck -q` accept the same SELECT statements.",
-        "  All 72 [launch checks](../../benchmarks/results/sql/cli.log) passed across both entry points,",
+        "  All 72 [launch checks](../../benchmarks/results/sql-promotion/cli.log) passed across both entry points,",
         "  with `FROM t` and explicit ordered paths for all 18 queries.",
+        "  Another 60 [join checks](../../benchmarks/results/sql-promotion/join-cli.log)",
+        "  cover both entry points for 18 benchmarks and 12 variations.",
         "- Supply trusted, schema-compatible local Parquet files. GitHub aliases",
         "  fetch pinned blobs into a local cache before execution. There is no",
         "  remote range scan, SQL catalog, CSV or JSON reader, or native DuckDB storage reader.",

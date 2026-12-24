@@ -1,0 +1,37 @@
+; k4893. Build, hash probe or single-slot measure accumulation.
+ e10742f9 e1feffb4 f1000014
+; k5016. Send grouped, nonuniform or gapped keys to k5172. Run this
+; decision after validating the full build and before forking workers.
+ eb5342f9 7f9100f9 6c2540f9 2c1300b5
+ ecc341f9 ec31feb4 0d22a0d2 cd020d8b
+ b18540f8 2e3e40a9 f0030eaa e1030caa
+; k5028. Maintain a common weight and signed key endpoints.
+ 210400f1 60010054 b18540f8 220e40a9
+ 7f000feb 61110054 5f000eeb 4eb08e9a
+ 5f0010eb 50c0909a f6ffff17 1f2003d5
+; k5040. A hole makes a single interval unsound.
+ 10020ecb 10060091 1f020ceb 21100054
+ 6c3912a9 6f9900f9 76f1ff17
+; k5136. An eligible range has just one aggregate per worker. Undo the
+; offset bias and carry the five live fields in registers over this page.
+ e21b42f9 429040f9 627ffeb4 de070091
+ c11341a9 c52b42a9 cf1b40f9 ad010b8b
+; k5144. The probe wrote one 0/1 word per logical row. On nullable
+; pages intersect the reference with the measure validity bit.
+ 624440b8 f10000b4 2e164038 000c0e8b
+ 10805ff8 42000e8a 03000014 1f2003d5
+; k5152. x1 defined count, x4/x5 wide sum, x10 minimum, x15 maximum.
+; A masked row offers the existing extrema and zero to the reduction.
+ 108440f8 2100028b 5f0000f1 0e128a9a
+ 02128f9a 10129f9a df010aeb cab18a9a
+ 5f000feb 4fc08f9a 0efe7f93 840010ab
+ a5000e9a 6b0500f1 41fdff54 c11301a9
+ c52b02a9 cf1b00f9 f8f3ff17 1f2003d5
+; k5172. On an inner equality, P(d.key) implies P(t.key) for every match.
+; Preserve explicit fact predicates. Copy only a single dimension comparison
+; with a nontrivial mask. The slot list, build and weight stay unchanged.
+ 6c5d40f9 ec1efeb5 6c6d40f9 ac1efeb4
+ ec3b41f9 ed430a91 9f010deb 211efe54
+ ec4741f9 8c094092 cc1dfeb4 9f1d00f1
+ 801dfe54 6cb54ca9 ec4702f9 ed4b02f9
+ e8f0ff17 1f2003d5 1f2003d5 1f2003d5

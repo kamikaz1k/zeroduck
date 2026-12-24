@@ -1,0 +1,11 @@
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "seed": 93811,
+  "reader_sha256": "a759364c60fc5dbc6defb3e472260262359885750dede5aa005a27fbfbac6c30",
+  "duckdb_queries": 401,
+  "joins": 400,
+  "closed_form": 2,
+  "expected_rejections": 87,
+  "failures": []
+}

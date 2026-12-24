@@ -1,0 +1,50 @@
+; k5040. Preserve the no-lookup scalar path for complete intervals.
+; For holes, k5340 checks that the entire span fits before indexing.
+ 10020ecb 10060091 1f020ceb 21250054
+ 6c3912a9 9b000014 76f1ff17
+; k5200. Publish a common scalar weight, or convert dimension attributes.
+; x17 spans the whole interval. x12 counts only actual dimension records.
+ 612540f9 610000b5 6f9900f9 d9f0ff17
+ ff0500f1 21caff54 f10310aa e8400091
+ e90308aa 0a0080d2 0d0080d2 cf025091
+ d0026091 1f2003d5 1f2003d5 1f2003d5
+; k5260. A nonzero map address may refer to scalar or grouped entries.
+ 228c53a9 620c00b5 229040f9 2cffff17
+ e2c341f9 22c6ffb5 e3c301f9 e2030aaa
+ 0100f0d2 240400d1 448402a9 42000191
+ 630400f1 a1ffff54 28feff17 1f2003d5
+; k5276. A zero reference is a hole. Test before subtracting its bias.
+ 229e40f9 e20a00b4 427861b8 82cdff34
+ c103028b 210400d1 2dffff17 1f2003d5
+; k5284. Scalar complete intervals still use the two arithmetic loops.
+ e11b42f9 219c40f9 810000b5 e10307aa
+ 31ffff17 1f2003d5 42094092 5f1c00f1
+ 80030054 03000014 040080d2 12000014
+; k5296. Apply the predicate, check membership and update a live slot.
+ 0f8440f8 ff0110eb e2a79f9a 42c4829a
+ 4425c29a 24ff0736 e20103cb 5f0011eb
+ c2feff54 247862b8 e4000034 c203048b
+ 4f7040f8 ef050091 4f7000f8 e7040091
+ 1f2003d5 a44500b8 6b0500f1 a1fdff54
+ 32f3ff17
+; k5317. Enter from k5018 only. Clear both weight and map address.
+ 7f7d13a9 6c2540f9 d4feff17
+; k5320. With no filter only a bounds check and a nonzero entry are needed.
+ 0f8440f8 e20103cb 5f0011eb 22010054
+ 247862b8 04010034 c203048b 4f7040f8
+ ef050091 4f7000f8 e7040091 02000014
+ 040080d2 a44500b8 6b0500f1 21feff54
+ 1ef3ff17 1f2003d5 1f2003d5 1f2003d5
+; k5340. An unsigned zero span denotes all 2^64 possible keys. Reject
+; it and every span above the existing 131072-entry capacity to hashing.
+ 10ebffb4 1f8240f1 c8eaff54 703912a9
+ 612540f9 61eeffb5 f10310aa d0026091
+; k5348. The anonymous lookup space starts zero. For each live key set
+; the scalar reference to 1. The first traversal left x13 at list end.
+ 6f4113a9 ad0d0ccb 26008052 a18540f8
+ 230040f9 63000ecb 7f0011eb 62b7ff54
+ 067a23b8 8c0500f1 21ffff54 3df0ff17
+; k5360. A common nonzero weight implies a single scalar accumulator.
+ 229840f9 62d9ffb5 9effff17 1f2003d5
+; k5364. Scalar complete interval without a map.
+ e1031eaa dafeff17 1f2003d5 1f2003d5

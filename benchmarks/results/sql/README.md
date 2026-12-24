@@ -1,5 +1,8 @@
 # ZeroDuck and DuckDB starting from the same SQL
 
+This study uses the 57,008-byte single-table release. For the current
+82,576-byte reader, see [SQL joins and the single-table reruns](../sql-promotion/README.md).
+
 On **18 selected Parquet queries** after warmup, ZeroDuck took
 **2.832 s** by summed query medians versus **5.844 s** for
 [DuckDB 2.0.1](https://github.com/duckdb/duckdb/releases/tag/v2.0.1).

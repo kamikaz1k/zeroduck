@@ -5,7 +5,10 @@ prompt_help() {
     'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;' \
     'SELECT count(DISTINCT region) FROM t;' \
     "SELECT '0x' || hex(region), count(*) n FROM t WHERE region <> '' GROUP BY region ORDER BY n DESC LIMIT 5;" \
-    'One read-only SELECT on t. The SQL subset includes counts, integer aggregates and ranked groups.' \
+    'SELECT count(*), sum(f.amount) FROM t f JOIN t b ON f.customer_id = b.customer_id;' \
+    'With --dimension examples/customer_segments.parquet, try' \
+    'SELECT d.segment_id, count(*), sum(t.amount) FROM t JOIN d USING (customer_id) GROUP BY 1 ORDER BY 1;' \
+    'One read-only SELECT. Includes integer aggregate inner joins, counts and ranked groups.' \
     'Output        CSV without headers, NULL for missing values' \
     'Commands      .help  .quit  .exit   /   one statement per line'
 }
@@ -27,7 +30,8 @@ if [[ ${BASH_SOURCE[0]} != "$0" ]]; then return 0; fi
 set -eu
 export LC_ALL=C
 reader=$1
-shift
+dimension=$2
+shift 2
 tty=0
 status=0
 options=(-r)
@@ -36,6 +40,7 @@ if [[ -t 0 && -t 1 ]]; then
   unset HISTFILE
   options+=(-e -p 'zeroduck> ')
   printf 'ZeroDuck   /   t spans %d Parquet file(s)   /   trusted inputs only\n' "$#"
+  if [[ -n $dimension ]]; then printf 'd is bound to one dimension file.\n'; fi
   prompt_help
 fi
 while :; do
@@ -50,7 +55,7 @@ while :; do
   if (( tty )); then history -s "$line"; fi
   if statement "$line"; then
     # SQL travels as one argv string. Never run user input as shell code.
-    if "$reader" --sql "$sql" '' '' "$@" </dev/null; then
+    if "$reader" --sql "$sql" '' "$dimension" "$@" </dev/null; then
       continue
     else
       code=$?

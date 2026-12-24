@@ -1,0 +1,32 @@
+; Diagnostic code only. No timings from this reader enter the SQL comparisons.
+; k5368. Parent starts before s0. A worker starts at k2513 after clone.
+; k5370 and k5374 enable ITIMER_PROF in the sampling variant only.
+ 010080d2 13000094 2a000094 05dfff17
+ 210080d2 0f000094 26000094 54fcff17
+; k5376. Worker and parent exits. Restore the original exit status.
+ 410080d2 0b000094 000080d2 19f5ff17
+ e07bbfa9 610080d2 06000094 e07bc1a8
+ a80b80d2 e0f0ff17 1f2003d5 1f2003d5
+; k5388. One write to fd 2 per marker. pid, event, virtual counter,
+; frequency, process CPU seconds and nanoseconds. No query data is logged.
+ ffc300d1 43e03bd5 04e03bd5 881580d2
+ 010000d4 e00700a9 e31301a9 400080d2
+ e1830091 280e80d2 010000d4 600100b5
+ 400080d2 e1030091 020680d2 080880d2
+ 010000d4 1fc000f1 81000054 ffc30091
+ c0035fd6 1f2003d5 27ebff17 1f2003d5
+; k5412. Install the same SIGPROF action as sampler-v47 and request
+; 500 microseconds of CPU time per tick. Failure rejects the trace.
+ e007baa9 e20f01a9 e82702a9 ea7b03a9
+ 89030010 8a0080d2 0a00a2f2 e92b04a9
+ ff7f05a9 600380d2 e1030191 020080d2
+ 030180d2 c81080d2 010000d4 e0fdffb5
+ 893e80d2 ff2704a9 ff2705a9 400080d2
+ e1030191 020080d2 e80c80d2 010000d4
+ c0fcffb5 e82742a9 ea7b43a9 e20f41a9
+ e007c6a8 c0035fd6 1f2003d5 1f2003d5
+; k5444. The saved PC is at ucontext+440. The signal return restores
+; all registers. The handler writes one pid,pc pair to fd 2.
+ 41dc40f9 881580d2 010000d4 e007bfa9
+ 400080d2 e1030091 020280d2 080880d2
+ 010000d4 e007c1a8 c0035fd6 1f2003d5

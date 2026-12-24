@@ -12,11 +12,198 @@ Use this file to choose the next experiment. At the end of each iteration,
 update the priority list, check off validated work, record newly exposed gaps,
 and append a dated entry with the finding, evidence and decision. Keep raw
 timings in [benchmark results](benchmarks/results/) and link them here.
+For every performance recommendation, give a ballpark gain and name the
+comparison and workload. Label a measured change, an estimate and a
+fixed-work upper bound separately. Check the tradeoff on a second layout
+and avoid adding percentages from different baselines.
 Track suspected DuckDB bugs with standalone reproduction steps in
 [BUGS.md](BUGS.md). Recheck them on each DuckDB upgrade and move verified
 resolutions to [FIXED.md](FIXED.md) with the version and evidence.
 
+## SQL default change · 24 December
+
+1. [x] Rebuild the 82,576-byte buffered reader and match the measured
+   binary byte for byte. Check the prior bounded reader independently.
+   Reuse the five single-table seeds. All 1,180 valid cases and 260
+   expected rejections passed. Repeat the decoder and output checks.
+2. [x] Run the primary 18 and separate 14 single-table statements
+   in both orders. Compare with the bounded reader in all six orders
+   alongside DuckDB. Keep direct pairs and complete-list results separate.
+3. [x] Investigate the initial 14.7% slowdown on the primary panel.
+   Check for execution of any changed word with an untimed diagnostic.
+   In one additional crossover, put each binary in each of the two
+   launch positions, balance order, and keep every observation. Compare
+   like slots including the identical-image control. The 14 additional
+   statements showed a much smaller 1.9% time difference.
+4. [x] Promote the verified buffered image in both public SQL entry
+   points and retain the bounded image as a runnable baseline. All 132
+   launch checks and 40 capability examples passed. Rechecked the layout,
+   24 local join claims and three additional claims for the buffered reader.
+   Preserve the old measurements and the four-worker scheduling caveat.
+
+**Decision.** The [default reader study](benchmarks/results/sql-promotion/README.md)
+reports 2.04× on the primary 18 and 1.62× on the separate 14. Removing
+Q21 leaves 1.70×. Keep the initial 14.7% timing loss in the record.
+All 64 checks with changed words redirected to error exits still matched.
+With swapped names the default took 2.1% less time on the 18 and 1.4%
+less on the 14. The sign changed and identical executable copies varied
+by up to 9.7%. We found no repeatable change to single-table speed.
+Do not pool these controls with the DuckDB comparison.
+
+On 18 joins, the matched reduction was 37.3% from 1,166 to 730 ms.
+The two-engine repeat reached 2.62× and 2.55× without eight short
+controls. Both the previous and new CLI are 82,576 bytes. The baseline
+is available as `ZERODUCK_SQL_READER=baseline ./zeroduck`. The adaptive
+filter and the other loop experiments stay out of the default.
+
+## Worker balance · 24 December
+
+1. [x] Check Linux CPU accounting and separate DuckDB's query pool
+   from its asynchronous helpers by verifying the surviving threads.
+   Compare elapsed time, CPU cost and the busiest worker's CPU load.
+2. [x] Compare the current join reader, decoder-only build, scheduling
+   candidate and unchanged DuckDB on the original 18 SQL joins. Keep
+   the four large-output and missing-key controls separate.
+3. [x] Repeat without reader probes and compare the default DuckDB
+   helper pool with 8 and 0 helpers on the same eight virtual CPUs.
+4. [x] Test four workers and deliberately uneven files. Estimate the
+   remaining benefit of balancing using measured CPU time and matched
+   trials. Record exceptions as well as wins on the dashboard.
+   - Before the size sweep, fix a diagnostic for the scheduling decision.
+     Simulate file claims in input order with row groups as the weight.
+     Compare sharing when projected idle capacity exceeds 20% against
+     the fixed 16-path policy and both unconditional schedules. Reuse
+     the same threshold at four and eight workers. This is an offline
+     estimate that assumes the file weights are already known.
+   - [x] Repeat all 13 eight-CPU layouts once after the other studies.
+     The first reverse order overlapped 249.5 MiB of host swap-out,
+     and the result for ten equal shards disagreed between estimators.
+     Report both runs without discarding either.
+5. [x] Interleave the same SQL and answers at one, four and eight
+   virtual CPUs. A 2× speedup from four to eight would indicate ideal
+   scaling at fixed CPU cost. Check the actual time and CPU cost at
+   each width, since full utilization can also reflect additional work.
+6. [x] Check the projected 5% CPU-capacity tradeoff with a pair of
+   clients. Run two requests apiece on taxi duplicates, grouped lineitem,
+   the 100-file scan and SF10 supplier. Test shared eight and four workers
+   per client, then four on disjoint CPU sets. Report burst throughput
+   and finish gaps independently of the isolated 18-query result.
+7. [x] Count actual group partials from each worker on identical input
+   grouped by key versus an attribute. Four workers saved 16–24% time
+   and 51–57% CPU versus eight on two large-output random-key joins.
+   Check how that changes on a larger supplier scan before proposing
+   any worker limit.
+8. [x] Hold all eight CPUs available for each reader and vary only the
+   number of ZeroDuck workers. Include ordered keys, a LIMIT 1 control
+   and two supplier queries. Keep the faster default for scanning if a
+   lower limit only benefits some large outputs. Four saved 18–20%
+   on the 131k-key controls, including LIMIT 1. Four cost 15–60%
+   on the supplier queries. Keep eight as the default.
+
+**Decision.** The [worker study](benchmarks/results/sql-join-balance/README.md)
+and [dashboard](PROGRESS.html#joinBalance) distinguish worker load from
+total CPU work. On the ten longer joins, the current CLI kept 6.03 CPUs
+busy to DuckDB's 7.64. The candidate reached 7.60. Budget 0–2% for
+further scheduling work on that set, with an idealized 5% ceiling.
+Prioritize the decoder (26% measured time saved on the 18) before
+scheduling and buffering (another 17% at eight workers, 5% at four).
+For two clients, four workers each instead of eight gave the candidate
+3.3% higher burst throughput. Budget 0–5% on similar work. Pinning
+alone gave 1.4% with an order reversal. Treat it as a 0–2% prospect
+with downside risk. Keep both policies experimental.
+
+## SQL joins · 24 December
+
+1. [x] Bind one optional dimension file as `d` alongside the ordered
+   fact shards `t`. Accept a single-file self-join, table aliases and
+   either order of the ON equality. Keep SQL in the native reader.
+2. [x] Reuse the checked integer hash join and worker reductions. Carry
+   duplicate multiplicity and NULL semantics through independent key
+   filters, aggregate projection and grouping by a dimension attribute.
+3. [x] Exercise the prompt, one-shot queries, invalid plans, memory
+   layout and differential cases against DuckDB. Keep the measured
+   single-table image and its evidence reproducible.
+4. [x] Time the new SQL path including binding, planning and output,
+   report its size, and update the capability table and dashboard.
+   - [x] [Benchmark 18 SQL joins](benchmarks/results/sql-joins/README.md)
+     with two orders and compare each change in the same trial as DuckDB
+     and the preceding reader. Keep the single-table campaign separate.
+   - [x] Check scalar intervals with equal multiplicity, page reduction
+     and compact lookup by a dimension attribute. Regress the lost
+     extrema on later shards and missing NULL group at the output cap.
+   - [x] Remove one interior key and test high-cardinality output on
+     both controlled data and the TPC-H supplier projections. The strict
+     interval reader dropped from 1.79× to 0.76× by summed medians.
+   - [x] Compare direct lookup with explicit holes when the entire
+     signed span fits the existing array. Across six queries with a gap
+     it took 1.156 s versus 1.700 s for the preceding reader. Across
+     the 18 original joins both took about 1.118 s. Keep this change.
+     Wide and unequal-multiplicity cases stay on the hash path.
+   - [x] Check the final reader through the CLI and REPL on real data.
+     Both interfaces matched all 30 answers. Archive the [24 local
+     proofs](benchmarks/results/sql-joins/proofs.json) with the exact
+     image digest and keep the whole-reader limitation explicit.
+   - [x] Audit the [single-table controls](benchmarks/results/sql-joins/README.md#effect-on-single-table-reads)
+     and [reproduce the reports](tests/sql/check_report.py) from a clean
+     source tree without local benchmark tools.
+
+**Previous CLI baseline.** In 432 pairs the 82,576-byte reader
+won all 18 join medians, 1.58× by summed medians and 2.06× geometrically.
+Removing the eight short controlled probes leaves 1.48× summed on ten
+queries. The 2× summed target would require about 239 ms less total time.
+Prioritize the long lineitem and supplier scans over microbenchmarks.
+Check how much time the decoder spends on each column before considering
+new paths. Keep sparse and variable-weight build tables in any comparison.
+
+The frozen reader took 1.038× as long as the new reader by summed medians
+and 0.994× geometrically on single-table queries. Neither reader showed a
+consistent advantage across the six engine orders.
+
+## Slower join profiles · 24 December
+
+The [buffered reader](benchmarks/results/sql-join-profile/README.md)
+clears 2× by summed medians on the 18 joins. The single-table panels
+are scored independently. See the
+[per-query dashboard](PROGRESS.html#joinProfile).
+
+1. [x] Collect independent worker clocks and program counter samples.
+   Tag key and measure decompression separately. Validate profile output
+   against DuckDB and strip all probes from timed builds.
+2. [x] Test row-group scheduling, reuse the existing Snappy path, and
+   measure the two changes together against the current reader and
+   DuckDB in all six orders. Test 1–64 input paths and the 100-file scan.
+3. [x] Test a 32 KiB CSV buffer on large sorted output and verify LIMIT,
+   complete-row boundaries and short writes. Repeat the combined
+   candidate on the original 18 joins with DuckDB alone.
+4. [x] Sweep grouped and scalar filters, half-missing and sorted keys.
+   Retain the adaptive grouped filter as a separate prototype. Reject
+   both scalar loop edits on current evidence.
+5. [x] Check the 24 previously proved instruction ranges. Add local
+   proofs for the scheduling rule, output cursor, literal step,
+   index clamp, conditional accumulator and sampling stride.
+6. [x] Isolate the [decoder-only change](benchmarks/results/sql-join-profile/decoder-only/)
+   with the original file claims. It cut summed time by 26% to 842 ms,
+   reaching 2.12× against DuckDB and 2.03× on the ten longer queries.
+7. [x] Before promotion, repeat the single-table controls on the exact
+   proposed release. Preserve the existing checks on malformed compressed
+   data and the known whole-reader verification gap.
+   - [x] Retest the schedule on unequal files and another core count.
+     The [worker study](benchmarks/results/sql-join-balance/README.md)
+     shows a 17% time saving at eight workers and a 3% cost at four on
+     the same five twelve-file joins, relative to decoder reuse alone.
+8. [ ] If duplicate-key taxi joins matter, test dictionary-ID lookup
+   with unequal build multiplicities. Preserve NULL and multiple
+   attribute contributions. Avoid tuning the sampler to one cutoff.
+   An estimated 10–20% cut in probe and update time would save about
+   7–15% on the duplicate taxi total and under 1% across all 18.
+
 ## Verification and footprint · 24 December
+
+- [x] [Measure executed instructions](benchmarks/results/footprint/README.md)
+  on the actual Linux ARM64 binaries. Keep emulated dispatch counts separate
+  from native time and hardware counters. Check the new reader against
+  the frozen single-table reader and show all 22 queries on the
+  [dashboard](PROGRESS.html#dispatch).
 
 1. [x] [Track packed size](benchmarks/results/sizes/README.md) against
    the exact DuckDB executable, with separate whole-file and load-segment
@@ -105,6 +292,10 @@ and the ZeroDuck prompt rejected all of them after binding the input as
    casts, CASE, coalescing and date functions.
 4. [ ] **Relational execution.** General joins, derived tables, CTEs,
    intermediate results, cost-based planning and bounded memory.
+   - [x] One filtered integer inner join with aggregate output and
+     optional grouping by an independent dimension attribute.
+   - [ ] Filters on separate fact and dimension columns, multiple
+     measures, outer joins, strings, composite keys and join chains.
 5. [ ] **Advanced analytics.** Windows, set operations, grouping sets,
    nested types, spilling and further DuckDB read compatibility.
 
@@ -2058,9 +2249,12 @@ also differ in selectivity and file size, and ran sequentially.
       file claims and row-group claims. Sample memory across workers.
 - [x] Compare nine workloads with DuckDB using the same Parquet files.
 - [x] Vary build size, access order, skew and join hit rate.
-- [ ] Sweep independent predicate selectivity at fixed join hit rate.
+- [x] [Sweep fact-key predicate selectivity](benchmarks/results/sql-join-profile/sampled/)
+      at fixed unfiltered join coverage, holding each dimension constant.
 - [x] Group by an independent signed integer dimension attribute, including NULL.
-
+- [x] Bind the same plans from SQL and keep the positional interface.
+- [x] Check uniform multiplicities and unique attribute maps with
+      missing keys, signed endpoints and many-to-one assignments.
 - [x] Eliminate parent fact-key merges and compare against original and DuckDB.
 - [x] Check duplicate keys, colliding probes, union limits and output cardinality.
 - [x] Isolate serial build costs from probe costs and measure worker CPU.
@@ -2452,3 +2646,14 @@ also differ in selectivity and file size, and ran sequentially.
 | 2026-12-24 | [Whole-reader checks](verification/reader/README.md), [site report](benchmarks/results/verification/reader.json) and [receipts](benchmarks/results/verification/reader-receipts.jsonl) | Separated 19 literal pools and preserved all 18 SQL results. ZeroLang 0.17.0 still blocks the proof. Static inventory found 37 decoder and 210 proof policy refusals. Even the first SQL call has no model. Five alternate reductions proved locally, an unbounded count was refuted and 2,593 emulator executions passed. |
 | 2026-12-24 | [Count timing and traces](benchmarks/results/verification/aggregate/README.md) | Only six queries reached the substitutions. Q14 and Q15 accounted for 85% of a misleading full-suite gain with neither reaching a changed site. Retest of those six gave 112.339 ms on release, 112.128 ms on the trial and 297.435 ms on DuckDB. Removing the aggregate vector loop took 21–74% longer. Keep the loop and unchanged release. |
 | 2026-12-24 | [ZeroLang #847](https://github.com/vercel-labs/zerolang/pull/847), [proofs](verification/reader/PAIRWISE.md) and [remaining work](#whole-reader-verification-roadmap) | Two fresh runs agreed on all 11 local proofs and 32 conditions. The new model covers 16 original instruction sites. The decoder still rejects 21 positions and policy rejects 210. The next separate-layout refusal is `SSHLL` at PC 4573. Keep the release unchanged and the end-to-end proof gate closed. |
+| 2026-12-24 | [Aggregate inner joins from SQL](engine/sql/README.md#inner-joins) matched 400 DuckDB queries at each of two seeds. The [full-table test](FIXED.md) caught a lost NULL group at the cap. | Bind a single dimension or self-join one fact file. Carry exact multiplicity through a signed 128-bit sum. Check [both entry points](benchmarks/results/sql-joins/join-cli.log). |
+| 2026-12-24 | [Five join builds](benchmarks/results/sql-joins/README.md#where-time-went) moved from 0.95× to 1.58× summed against DuckDB. Range checks improved nine joins 1.62× and direct group lookup improved seven joins 1.56× versus their predecessors in the same trials. | Choose by the selected dimension keys and multiplicity. Preserve worker state across file claims. Use hashing when the stronger conditions fail. |
+| 2026-12-24 | [Removing one key](benchmarks/results/sql-joins/README.md#keeping-holes-in-the-lookup-table) forced a full hash probe. Keeping a zero in the map for a missing key improved all six affected queries, 1.47× summed, for 112 additional bytes. | Keep the existing span bound. Compare two readers in the same trial to distinguish improvements from changes in host load. |
+| 2026-12-24 | [Single-table controls](benchmarks/results/sql-joins/README.md#effect-on-single-table-reads) on the join reader measured 2.28× summed on the original 18 queries and 1.60× on the other 14. Median complete passes were 2.19× and 1.62×. | Keep the earlier results tied to the frozen image. Both solvers agreed on 59 conditions in [24 local join proofs](verification/README.md#sql-inner-joins). The reports reproduced from a clean source tree. |
+| 2026-12-24 | [Instruction profiles](benchmarks/results/footprint/README.md) reached 2.63% of DuckDB's available instruction positions across 22 statements. Its 18 joins dispatched 1.90× as many instructions as ZeroDuck and took 1.58× as long on the separate native clock. | Track file size and performance independently. The new join kernel never ran on the four single-table controls. On the unique-key taxi join DuckDB dispatched fewer instructions but took longer. Check native cycles, stalls and worker balance before attributing that difference to a specific bottleneck. |
+| 2026-12-24 | [Native profiles](benchmarks/results/sql-join-profile/profile.md) placed 87.5% of supplier worker samples in Snappy. Sharing row groups cut finish spread from 106 to 2.6 ms. [Two instruction changes](benchmarks/results/sql-join-profile/combined/) took 18 joins from 1.56× to 2.50× against DuckDB in the same run. | Test the decoder separately. Use whole-file claims when many paths already supply enough parallelism. |
+| 2026-12-24 | [Scheduling, decoder and output buffer](benchmarks/results/sql-join-profile/README.md) measured 2.48× and 2.62× with unchanged size. Excluding short controls gave 2.40× and 2.55×. [Adaptive grouping](benchmarks/results/sql-join-profile/switch/) cut grouped lineitem from 128 to 79 ms but cost 1–5% on sorted keys. | Keep the CLI unchanged. Prioritize the first two changes, batch large results and keep the adaptive path experimental. Both scalar rewrites regressed the sweep. |
+| 2026-12-24 | [Twelve extra queries](benchmarks/results/sql-join-profile/check-extra/) measured 2.55×. The missing supplier case improved from 0.72× to 1.44×. [Decoder alone](benchmarks/results/sql-join-profile/decoder-only/) reached 2.12× on the original 18. | Adopt decoder reuse first when preparing a release. The gain held with both schedules. Keep the machine-dependent policy separate. |
+| 2026-12-24 | [Worker accounting](benchmarks/results/sql-join-balance/README.md) agreed on a more even distribution for DuckDB than the current CLI on nine of ten longer joins. Without probes the experimental reader and DuckDB used 7.67 and 7.66 busy CPUs. The candidate used 60% less CPU time, finishing in 644 versus 1,612 ms by summed medians. | Expect about 0–2% more from load balancing on this mix. The 20% projected-idle rule saved 8.6% and 4.9% on two eight-CPU layout runs but cost 1.4% at four. Keep the CLI unchanged. |
+| 2026-12-24 | [Two clients](benchmarks/results/sql-join-balance/README.md#when-two-queries-compete) with four workers each narrowed finish gaps from about 5% to 1–2% for both engines. Burst rates rose 3.3% for the candidate and 8.3% for DuckDB. | Compare worker counts before pinning workers. Pinning alone changed candidate throughput by +9.0% and −2.8% in the two orders. The guest cannot establish physical cache sharing. |
+| 2026-12-24 | [Buffered reader promoted](benchmarks/results/sql-promotion/README.md). The same 82,576 bytes cut join time by 37.3% in a matched run. The repeat gave 2.62× vs DuckDB, the primary single-table panel 2.04× and the additional 14 queries 1.62×. Five seeds passed. An initial 14.7% single-table loss did not repeat in the swapped-name comparison. All 64 diagnostic answers matched. The previous CLI remains selectable with `ZERODUCK_SQL_READER=baseline`. |

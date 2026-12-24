@@ -1,3 +1,12 @@
+# SQL on Parquet
+
+The [current SQL results](results/sql-promotion/README.md) cover 18
+primary queries, 14 additional queries and 18 joins against DuckDB 2.0.1.
+All include parsing, planning and output. The [original SQL run](results/sql/README.md)
+and [bounded join study](results/sql-joins/README.md) remain available.
+See the [reproduction instructions](sql/README.md) or
+[inspect each query on the dashboard](../PROGRESS.html#joinStudy).
+
 # Exact adaptive top-K and range pruning
 
 Run `bash benchmarks/buckets.sh` with `checks`, `cost`, `small`, `full`

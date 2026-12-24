@@ -1,0 +1,15 @@
+; k1150. A normal chunk begins at or beyond the previous end.
+ e90340f9 29010b8b 3f0114eb e3ef0154
+ bf0209eb 23f6ff54 ac0209cb 9f010aeb
+ c3f5ff54
+; k1187. Test the group row count after parsing its complete metadata.
+ fa0300aa f47f00f9 130080d2 620f0014
+; k5120. PyArrow may encode zero for a missing data page offset. Only
+; accept it with zero values and no rows left. Count any dictionary
+; bytes against the remaining file extent before moving the cursor.
+ 8b06feb5 7606feb5 5c06feb5 e90314aa
+ 7ef0ff17 1f2003d5 1f2003d5 1f2003d5
+; k5128. Never visit empty page streams. Both column descriptors must
+; also be empty. Keep the normal claim and decoder for nonempty groups.
+ e90f40f9 e9c8feb5 e99f40f9 eabf40f9
+ 29010aaa e904feb5 cbf0ff17 1f2003d5

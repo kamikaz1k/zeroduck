@@ -1,0 +1,4 @@
+The standalone demo rebuilt from the archive paths and joined three pinned blobs offline.
+11 small and 8 two-shard SQL answers matched DuckDB 2.0.1.
+11 extended statements and 16 rejections passed, plus recovery, file binding, duplicates, EOF, v47 digest and SQL image bytes.
+Self-join, separate dimension, repeated shards, argument errors and mixed prompt passed.

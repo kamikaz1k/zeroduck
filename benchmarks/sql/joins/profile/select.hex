@@ -1,0 +1,14 @@
+; k5400. Once per fully present filtered page on the grouped map.
+; Below 1024 keys keep the original loop. Otherwise read 64 keys at
+; indices i*floor(rows/64), with 0 <= i < 64. No accumulator writes.
+ 6efd46d3 df4100f1 c3f2ff54 e51bbfa9
+ e723bfa9 e50300aa 060880d2 070080d2
+; k5408. Count matches in the sample, including the map's hole check.
+ af0040f9 ff0110eb e2a79f9a 42c4829a
+ 4425c29a e20103cb 5f0011eb 42309f9a
+ 227862b8 84309f9a 9f000072 441840fa
+ e704879a a50c0e8b c60400f1 21feff54
+; k5424. Use the masked loop only for 16..48 hits. Both choices
+; process the entire page again from its unchanged initial pointers.
+ e24000d1 5f8000f1 e723c1a8 e51bc1a8
+ 88efff54 0e10a0d2 c6ffff17 1f2003d5

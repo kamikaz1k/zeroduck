@@ -1,0 +1,7 @@
+; Diagnostic only. Before k3015 the parent reads a new worker's
+; shared slice. Write its count (including the reserved NULL slot).
+; k5368. Save all write arguments in a 32-byte aligned frame.
+ e007bea9 e22301a9 400080d2 e10313aa
+ 020180d2 080880d2 010000d4 e22341a9
+; k5376. Restore the rest, replay k3015 and resume at k3016.
+ e007c2a8 771e40f9 c6f6ff17 1f2003d5

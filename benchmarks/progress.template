@@ -232,7 +232,24 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
 #outlook .stay{grid-column:1/-1}
 #outlook a{font-weight:600;white-space:nowrap}
 @media(max-width:1060px){#outlook{grid-template-columns:1fr;gap:6px}#outlook button{grid-area:auto;justify-self:start;padding:2px 0}}
-#sqlStudy{margin:0 0 38px}
+#sqlStudy{margin:0 0 38px;scroll-margin-top:20px}
+#sqlVersion{max-width:100%;padding:6px 9px;background:var(--card);border:1px solid #bdcec7;border-radius:6px;color:var(--ink);font:inherit;font-size:14px}
+.sqlView{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 12px}
+.sqlView a{margin-left:auto;font-size:14px}
+.sqlView label{font-weight:600}
+#promotionFinding{line-height:1.5;margin:9px 0 0}
+#promotionChecks{margin-top:12px;padding:13px 0 0}
+#promotionChecks summary{font-size:15px;line-height:1.4;color:var(--green);font-family:inherit;font-weight:600;letter-spacing:0}
+#promotionChecks table{min-width:0;width:100%;margin:12px 0}
+#promotionChecks :is(td,th){padding:9px 7px;white-space:normal}
+#promotionChecks :is(td,th):first-child{text-align:left}
+@media(max-width:650px){.sqlView a{margin-left:0}#promotionChecks table{table-layout:fixed}
+#promotionChecks :is(td,th){font-size:11px;padding:7px 2px;overflow-wrap:anywhere}
+#promotionChecks :is(td,th):first-child{width:20%;min-width:0}
+#promotionChecks td:not(:first-child){white-space:nowrap}
+#promotionChecks th{font-size:10px}}
+@media(max-width:370px){#promotionChecks :is(th,td){font-size:10px}
+#promotionChecks th{font-size:9px}}
 .sqlBoard{display:grid;grid-template-columns:minmax(330px, .92fr) minmax(0,1.22fr);border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--card)}
 .sqlLead{background:#103a39;color:#fffefa;padding:25px 29px 23px;display:flex;flex-direction:column;justify-content:space-between;gap:17px}
 .sqlLead h2{font-size:20px;line-height:1.35;letter-spacing:-.5px;margin:0;font-weight:600}
@@ -308,6 +325,151 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
 #capTable .examples b{font:12px/1.5 var(--mono);color:var(--muted)}
 #capTable tr:has(button[aria-expanded=true]) td{background:#e7efe9;border-color:#d7e1db}
 #capSummary{padding-top:6px}
+#dispatch{border-top:1px solid var(--line);margin-top:19px;padding-top:19px;scroll-margin-top:40px}
+#dispatch h3{margin:0;font-size:20px;letter-spacing:-.45px}
+#dispatch .controls{max-width:100%}
+#dispatch .controls select{min-width:0}
+#dispatchNote{font-size:15px;line-height:1.55;margin:12px 0;max-width:92ch}
+#dispatchChart{margin:10px 0 12px}
+.dRow{display:grid;grid-template-columns:minmax(155px,1.2fr) 122px 122px 2.9fr 81px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.dRow b,.dRow small,.dRow strong{text-align:right;font:13px var(--mono);min-width:0}
+.dRow b{color:var(--green)}
+.dRow strong{font-weight:650}
+.dRow:last-child{font-weight:600}
+.dRow.dHead{padding-bottom:5px;border:none;color:var(--muted);font-size:12px}
+.dRow.dHead :is(b,small,strong){font-size:12px}
+.dRow .dRail{display:block;position:relative;min-width:0;height:19px}
+.dRail i{position:absolute;top:0;height:19px;border-left:1px solid #dce1db}
+.dRail i:first-child{border-color:#8fa49b}
+.dRail em{position:absolute;height:6px;top:6px;background:#80acaa;border-radius:0 3px 3px 0}
+.dRow:last-child .dRail em{background:var(--green)}
+.dRail span{position:absolute;transform:translateX(-50%);font:11px var(--mono);color:var(--muted);top:3px}
+.dRail span:last-child{transform:translateX(-100%)}
+#dispatch .dMeta{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:860px){
+ .dRow{grid-template-columns:minmax(120px,1fr) 100px 100px 1.9fr 70px;gap:6px;font-size:13px}
+ .dRow b,.dRow small,.dRow strong{font-size:12px}
+}
+@media(max-width:710px){
+ .dRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 61px;grid-template-rows:auto auto auto;gap:4px 6px;padding:10px 0}
+ .dRow .dName{grid-column:1/3;grid-row:1;font-weight:600}
+ .dRow b,.dRow small{text-align:left;grid-row:3;font-size:11px}
+ .dRow b{grid-column:1}
+ .dRow small{grid-column:2/4}
+ .dRow strong{grid-column:3;grid-row:1}
+ .dRow .dRail{grid-row:2;grid-column:1/-1}
+ .dRow.dHead .dName,.dRow.dHead strong{font-size:11px}
+ #dispatch .controls,#dispatchQuery{width:100%}
+ #dispatchNote{font-size:14px}
+}
+#joinStudy{margin-top:20px;border-block:1px solid var(--line);padding:18px 0;scroll-margin-top:90px}
+#joinStudy .panelline{align-items:baseline;gap:12px;flex-wrap:wrap}
+#joinStudy h3{font-size:21px;letter-spacing:-.03em;margin:0}
+#joinStudy .explain{line-height:1.5;margin:8px 0 12px}
+#joinStats{display:flex;gap:10px 25px;flex-wrap:wrap;margin:14px 0}
+#joinStats div{display:flex;align-items:baseline;gap:7px}
+#joinStats strong{font:600 21px var(--mono);color:var(--ink)}
+#joinStats span{font-size:13px;color:var(--muted)}
+#joinStudy details{margin-top:13px}
+#joinStudy summary{font-family:inherit;font-size:15px;font-weight:600;color:var(--green)}
+#joinProfile{border-block:1px solid var(--line);padding:17px 0;margin-top:17px;scroll-margin-top:85px}
+#joinProfile h4{margin:0;font-size:18px;letter-spacing:-.02em}
+#joinProfile .profileTitle{color:var(--green)}
+#joinProfile .profileTools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:12px 0 5px}
+#joinProfile .profileLegend{font:12px var(--mono);color:var(--muted)}
+#profileView{min-width:0;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:7px 8px;font-size:13px}
+#profileRows>div{display:grid;grid-template-columns:minmax(145px,1.6fr) 2fr repeat(4,70px);align-items:center;gap:10px;min-height:35px;border-top:1px solid var(--line);padding:6px 0;font-size:13px}
+#profileRows>div:first-child{border:0;color:var(--muted)}
+#profileRows b{text-align:right;font:600 13px var(--mono)}
+#profileRows i{display:block;height:4px;margin:2px 0}
+#profileRows .original{background:#90a39a}
+#profileRows .candidate{background:var(--green)}
+#profileRows .target{color:var(--green)}
+#profileRows .under{color:var(--rust)}
+@media(max-width:790px){
+ #profileRows>div{grid-template-columns:minmax(80px,1fr) 53px 53px 53px 56px;gap:5px;font-size:12px}
+ #profileRows .track,.profileLegend .trackKey{display:none}
+ #profileRows b{font-size:11px}
+}
+@media(max-width:440px){
+ #profileRows>div{grid-template-columns:minmax(80px,1fr) repeat(4,43px);gap:3px;font-size:11px}
+ #profileRows b{font-size:10px}
+}
+#joinBalance{margin:18px 0;padding-bottom:10px;scroll-margin-top:70px}
+#joinBalance h4{color:var(--green);font-size:18px;letter-spacing:-.02em;margin:0}
+#joinBalance .controls{margin:12px 0}
+#joinBalance .controls select{max-width:100%}
+#joinBalance table{border-block:1px solid var(--line);table-layout:fixed}
+#joinBalance td,#joinBalance th{padding:8px 10px}
+#joinBalance th{letter-spacing:.025em;text-transform:none;font-size:12px;font-family:inherit}
+#joinBalance .cpuLoad{width:31%}
+#joinBalance .cpuWork{width:19%}
+#joinBalance .cpuEngine{width:17%}
+#joinBalance .cpuLast{width:12%}
+#joinBalance tr:last-child td{background:#edf5f0;color:var(--green);font-weight:600}
+#joinBalance .cpuName{font:600 13px/1.2 "Avenir Next",Avenir,sans-serif}
+#joinBalance .cpuAmount{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:10px;align-items:center}
+#joinBalance .cpuRail{display:flex;align-items:stretch;gap:2px;height:10px}
+#joinBalance .cpuRail i{flex:1;border-radius:1px;background:linear-gradient(to right,var(--tone) var(--pct),#dbe4de var(--pct))}
+#joinBalance .cpuRanks{position:relative;height:31px;display:flex;gap:3px;align-items:flex-end}
+#joinBalance .cpuRanks:after{content:"";position:absolute;width:100%;bottom:var(--mid);left:0;border-top:1px dashed #415752}
+#joinBalance .cpuRanks i{background:var(--tone);flex:1;border-radius:2px 2px 0 0;opacity:.76}
+#joinBalance #balanceGoal{padding:10px 14px;border-left:3px solid var(--green);background:#edf5f0;color:var(--ink);font-size:14px}
+#joinBalance #balanceGoal.tight{background:#f9f1e8;border-color:var(--rust)}
+#balanceInsight{max-width:1000px;font-size:14px;line-height:1.55;margin:12px 0 0}
+#joinBalance .cpuScaling .cpuEngine{width:22%}
+#joinBalance .cpuScaling td{padding-block:14px}
+#joinBalance .cpuClients .cpuEngine{width:25%}
+#joinBalance .cpuClients small{display:block;font:12px/1.5 "Avenir Next",Avenir,sans-serif;color:var(--muted)}
+@media(max-width:800px){
+ #joinBalance td,#joinBalance th{padding-inline:5px;font-size:12px}
+ #joinBalance .cpuLoad{width:24%}
+ #joinBalance .cpuWork{width:17%}
+ #joinBalance .cpuLast{width:13%}
+ #joinBalance .cpuEngine{width:19%}
+ #joinBalance .cpuAmount{gap:4px}
+}
+@media(max-width:610px){
+ #joinBalance .cpuName,#joinBalance th{white-space:normal;font-size:11px;line-height:1.2}
+ #joinBalance td,#joinBalance th{padding:7px 2px;font-size:11px;overflow-wrap:anywhere}
+ #joinBalance .cpuLoad{width:15%}
+ #joinBalance .cpuEngine{width:20%}
+ #joinBalance .cpuLast{width:16%}
+ #joinBalance .cpuWork{width:15%}
+ #joinBalance .cpuRail{height:6px;gap:1px;margin-bottom:4px}
+ #joinBalance .cpuAmount{display:block}
+ #joinBalance .cpuRanks{gap:1px}
+ #joinBalance .controls select{width:100%}
+ #joinBalance .cpuScaling th:last-child,#joinBalance .cpuScaling td:last-child{display:none}
+ #joinBalance .cpuClients small{font-size:10px}
+}
+#joinFocus{font:inherit;font-size:13px;background:var(--card);border:1px solid #bdcec7;border-radius:6px;padding:6px 8px;margin-top:10px;max-width:100%;color:var(--ink)}
+#joinHistory .joinRow{display:grid;align-items:center;grid-template-columns:minmax(128px,1.7fr) 2fr 66px 85px 64px;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+#joinHistory .joinRow b{font:600 13px var(--mono);text-align:right}
+#joinHistory .joinRow:first-child{color:var(--muted);margin-top:8px}
+#joinHistory .joinRow:last-child{color:var(--green);font-weight:600}
+#joinHistory .joinRow i{display:block;background:var(--green);height:6px;border-radius:2px}
+#joinHistory .joinRow .joinTrail{background:#edf0eb;border-radius:2px;position:relative}
+#joinHistory .joinRow:not(:first-child) .joinTrail:after{position:absolute;content:"";top:-4px;bottom:-4px;left:var(--equal);border-left:1px solid #71847a}
+#joinHistory .joinRow .joinTrail i.loss{background:var(--rust)}
+.joinCase{display:grid;width:100%;grid-template-columns:minmax(220px,1fr) 3fr 70px;gap:12px;align-items:center;padding:8px 6px;text-align:left;font:inherit;font-size:14px}
+.joinCase[aria-pressed=true],.joinCase:hover{background:#e7efe9;border-radius:4px}
+.joinCase b{text-align:right;font:600 13px var(--mono)}
+.joinTrack{display:block;position:relative;height:6px;background:#edf0eb;border-radius:2px}
+.joinTrack:after{content:"";position:absolute;top:-5px;bottom:-5px;left:50%;border-left:1px solid #71847a}
+.joinTrack i{position:absolute;left:var(--start);width:var(--bar);height:100%;background:var(--green)}
+.joinTrack i.loss{background:var(--rust)}
+#joinCode{background:#e7efe9;border-radius:6px;padding:12px 16px;margin:10px 0;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .joinCase{grid-template-columns:minmax(105px,1.7fr) 1fr 53px;gap:5px;font-size:12px}
+ #joinStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+ #joinStats div{flex-direction:column;gap:2px}
+ #joinFocus{width:100%}
+ #joinHistory .joinRow{grid-template-columns:minmax(96px,1fr) 53px 61px 41px;gap:6px;font-size:12px}
+ #joinHistory .joinRow b{font-size:11px}
+ #joinHistory .joinTrail{display:none}
+}
+@media(max-width:530px){.navlinks a[href="#joinStudy"]{display:none}}
 @media(max-width:840px){
  #capTable th:first-child{width:32%}
  #capTable th:nth-child(2),#capTable th:nth-child(3){width:14%}
@@ -392,7 +554,7 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
 <header>
 <nav aria-label="Document">
 <div class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#153e3c"/><path d="M6 24V17H11V24ZM13.5 24V12H18.5V24ZM21 24V7H26V24Z" fill="#d2ec72"/><path d="M6 8H15" stroke="#fff" stroke-width="2"/></svg>ZeroLang <small>Parquet / Lab notes</small></div>
-<div class="navlinks"><a href="#sqlStudy">SQL</a><a href="#size">Size</a><a href="#progress">History</a><a href="#queries">Queries</a><a href="#log">Log</a><a href="#method">Method</a></div>
+<div class="navlinks"><a href="#sqlStudy">SQL</a><a href="#joinStudy">Joins</a><a href="#size">Size</a><a href="#progress">History</a><a href="#queries">Queries</a><a href="#log">Log</a><a href="#method">Method</a></div>
 </nav>
 </header>
 <main>
@@ -403,10 +565,19 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   <div class="stamp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 3v5l3 2"/></svg><span id="updated"></span></div></div>
 </div>
 <section id="sqlStudy" aria-labelledby="sqlTitle" hidden>
+ <div class="sqlView">
+  <label for="sqlVersion">Single-table SQL</label>
+  <select id="sqlVersion">
+   <option value="archive">Default · 18 primary queries</option>
+   <option value="other">Default · 14 additional queries</option>
+   <option value="original">Original SQL reader · 18 queries</option>
+  </select>
+  <a href="benchmarks/results/sql-promotion/README.md">Default reader study ↗</a>
+ </div>
  <div class="sqlBoard">
   <div class="sqlLead">
-   <div class="meta"><span class="sqlBadge">18 / 18 answers verified</span><span id="sqlPairs"></span></div>
-   <h2 id="sqlTitle">SQL from parsing through output</h2>
+   <div class="meta"><span class="sqlBadge" id="sqlVerified"></span><span id="sqlPairs"></span></div>
+   <h2 id="sqlTitle">Single-table SQL through output</h2>
    <div class="sqlPrimary" id="sqlPrimary"></div>
    <div class="sqlStats" id="sqlStats"></div>
   </div>
@@ -415,9 +586,9 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
    <div id="sqlRuns" aria-live="polite"></div>
   </div>
  </div>
- <div class="sqlLine"><p class="sqlNote" id="sqlObservation"></p><a href="benchmarks/results/sql/archive.tsv">Original SQL ↗</a></div>
+ <div class="sqlLine"><p class="sqlNote" id="sqlObservation"></p><a id="sqlSource" href="benchmarks/results/sql/archive.tsv">Original SQL ↗</a></div>
  <details id="sqlRows">
-  <summary>Inspect the 18 SQL queries and their timings</summary>
+  <summary id="sqlRowsLabel">Inspect the SQL queries and their timings</summary>
   <div class="panelline sqlRowOptions"><span class="explain">Select a query to see its SQL and update the chart.</span>
    <select id="sqlSort" aria-label="Order SQL results"><option value="position">Suite order</option><option value="z">ZeroDuck time</option><option value="delta">Time saved</option><option value="r">Paired speedup</option></select></div>
   <div id="sqlCode" aria-live="polite"></div>
@@ -425,6 +596,55 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   <p id="sqlDetails" class="explain"></p>
   <div id="sqlComparisons"></div>
  </details>
+ <p class="explain" id="promotionFinding"></p>
+ <details id="promotionChecks">
+  <summary>Compare the default with the previous reader</summary>
+  <div id="promotionResults"></div>
+  <a href="benchmarks/results/sql-promotion/README.md">Regression checks and timings ↗</a>
+ </details>
+ <section id="joinStudy" aria-labelledby="joinTitle" hidden>
+  <div class="panelline"><h3 id="joinTitle">Integer inner joins · default reader</h3><a href="benchmarks/results/sql-promotion/README.md">Join study ↗</a></div>
+  <div id="joinStats"></div>
+  <p class="explain" id="joinFinding"></p>
+  <section id="joinProfile" hidden aria-labelledby="profileTitle">
+   <div class="panelline"><h4 class="profileTitle" id="profileTitle">What changed from the baseline</h4><a href="benchmarks/results/sql-join-profile/README.md">Profiling notes ↗</a></div>
+   <p id="profileLead" class="explain"></p>
+   <div class="profileTools">
+    <select id="profileView" aria-label="Show profiled joins"><option value="focus">Largest time savings and remaining gaps</option><option value="slow">Below 2× in the repeat</option><option value="all">All 18 joins</option></select>
+    <span class="profileLegend">Median ms<span class="trackKey"> · gray baseline · green default</span></span>
+   </div>
+   <div id="profileRows" aria-live="polite"></div>
+   <p class="explain" id="profileNote"></p>
+   <p class="explain" id="profileGap"></p>
+  </section>
+  <section id="joinBalance" aria-labelledby="balanceTitle" hidden>
+   <div class="panelline"><h4 id="balanceTitle">Where the CPU time goes</h4><a href="benchmarks/results/sql-join-balance/README.md">Worker study ↗</a></div>
+   <p class="explain">Baseline is the previous CLI. Decoder only adds the shared Snappy decoder. The default also shares row groups on up to 16 files and batches output. All four readers run the same SQL.</p>
+   <div class="controls">
+    <select id="balanceQuery" aria-label="Choose joins for the CPU comparison"></select>
+    <select id="balanceClients" hidden aria-label="Choose joins for two clients"></select>
+    <select id="balanceMode" aria-label="Choose worker comparison"><option value="8">8 CPUs · worker balance</option><option value="4">4 CPUs · worker balance</option><option value="scaling">1 → 4 → 8 CPUs · scaling</option><option value="clients">2 clients · CPU sharing</option></select>
+   </div>
+   <div id="balanceGrid"></div>
+   <p id="balanceInsight" aria-live="polite"></p>
+   <p id="balanceGoal" class="explain"></p>
+   <p id="balanceNote" class="explain"></p>
+  </section>
+  <details>
+   <summary>How performance changed across join builds</summary>
+   <select id="joinFocus" aria-label="Select a join to compare across builds"></select>
+   <div id="joinHistory" aria-live="polite"></div>
+   <p id="joinHistoryNote" class="explain"></p>
+   <p id="joinSensitivity" class="explain"></p>
+   <p id="joinControl" class="explain"></p>
+  </details>
+  <details id="joinBars">
+   <summary>Compare the 18 joins and inspect their SQL</summary>
+   <p class="explain">Each bar shows the median paired speedup on a log scale. Left of the center line favors DuckDB. Right favors ZeroDuck. Select a row for times and SQL.</p>
+   <pre id="joinCode" aria-live="polite"></pre>
+   <div id="joinQueries"></div>
+  </details>
+ </section>
  <details id="sqlCapabilities">
   <summary>Compare read SQL support with DuckDB</summary>
   <div class="panelline">
@@ -439,7 +659,7 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   </div>
   <p class="explain" id="capSummary" aria-live="polite"></p>
   <table id="capTable" aria-label="Read SQL support in ZeroDuck"><thead><tr><th>Capability</th><th>v47</th><th>Now</th><th>Scope or remaining gap</th></tr></thead><tbody id="capBody"></tbody></table>
-  <p><a href="engine/sql/CAPABILITIES.md">Capability table ↗</a> · <a href="engine/sql/README.md">SQL reference ↗</a> · <a href="benchmarks/results/sql/capabilities.json">Checked examples ↗</a></p>
+  <p><a href="engine/sql/CAPABILITIES.md">Capability table ↗</a> · <a href="engine/sql/README.md">SQL reference ↗</a> · <a href="benchmarks/results/sql-promotion/capabilities.json">Checked examples ↗</a></p>
  </details>
 </section>
 <section id="size" class="board" aria-labelledby="sizeTitle">
@@ -478,6 +698,19 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
   <p>Changes are relative to the previous build. The five shaded experiments follow separate paths. v6 is a failed memory layout fixture. Its size is measured without running it. v3 and v6 declare 256 and 8 fewer loadable bytes than their file sizes, respectively.</p>
   <a href="benchmarks/results/sizes/README.md">Measurement notes ↗</a> · <a href="benchmarks/results/sizes/binaries.json">ELF records ↗</a>
  </details>
+ <section id="dispatch" aria-labelledby="dispatchTitle" hidden>
+  <div class="panelline">
+   <h3 id="dispatchTitle">Which instructions ran on the baseline?</h3>
+   <div class="controls"><select aria-label="Choose an instruction trace" id="dispatchQuery"></select></div>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+   <p id="dispatchNote"></p>
+   <div id="dispatchChart"></div>
+  </div>
+  <p class="explain">Log scale. Each position is a four-byte ARM64 slot and may contain padding. Addresses cover the main executable. Dispatches count repeats and include shared libraries.</p>
+  <p class="explain">Counts average two QEMU traces. The eight-CPU timings were measured separately. The median of paired ratios can differ from the ratio of medians.</p>
+  <p class="explain dMeta"><a href="benchmarks/results/footprint/README.md">Read the analysis ↗</a><a href="benchmarks/results/footprint/counts.csv" download>Download the counts ↓</a></p>
+ </section>
 </section>
 <h2 class="sectiontitle" id="positionalTitle">Positional reader · earlier experiments</h2>
 <div id="outlook" aria-label="Progress toward 2× for positional plans" role="group"></div>
@@ -682,20 +915,35 @@ const queryKeys=Object.keys(data.labels), extra=queryKeys.filter(k=>!latest('fix
 $('updated').textContent='Updated '+time(data.updated);
 function showSQL(report){
  if(!report?.direct)return;
+ const version=$('sqlVersion'),panel=version.value,archive=panel==='original',other=panel==='other';
+ const c=data.joinPromotion.controls;
+ version.onchange=()=>showSQL(data.sql);
+ if(!archive){
+  const run=c[panel+'-pairs'];
+  report={direct:{...run,summary:run},series:run.series,lists:c[panel+'-lists']};
+ }
  const {queries,summary:s,runs,cuts}=report.direct, select=$('sqlFocus'), lists=report.lists;
+ const omitted=cuts['without Q21']?' Without Q21 the result is '+ratio(cuts['without Q21'].summed)+'.':'';
+ const label=archive?'Original single-table build':other?'Additional single-table queries':'Single-table SQL through output';
+ $('sqlTitle').textContent=label;
+ $('sqlVerified').textContent=s.count+' / '+s.count+' answers verified';
+ $('sqlRowsLabel').textContent='Inspect the '+s.count+' SQL queries and their timings';
+ $('sqlSource').href=other?'benchmarks/sql/other.tsv':'benchmarks/results/sql/archive.tsv';
+ $('sqlSource').textContent=other?'SQL templates ↗':'Original SQL ↗';
  const keys=Object.keys(queries), passes=Object.entries(runs), finished=!!lists;
  const ms=x=>fmt(x)+' ms', sec=x=>(x/1000).toFixed(2)+' s';
  $('sqlStudy').hidden=false;
- $('sqlPairs').textContent=s.pairs+' pairs · '+report.campaigns.length+' / 3 campaigns';
+ $('sqlPairs').textContent=s.pairs+' pairs · '+(archive?report.campaigns.length+' campaigns':'Buffered reader');
  $('sqlPrimary').innerHTML='<span class="sqlHero">'+esc(ratio(s.summed))+'</span><p><b>Summed medians</b><span>'+sec(s.z)+' vs. '+sec(s.d)+'</span></p>';
  const tile=(v,label)=>'<div><b>'+esc(v)+'</b><small class="caption">'+esc(label)+'</small></div>';
- $('sqlStats').innerHTML=tile(ratio(s.geometric),'Geometric mean')+tile(lists?ratio(lists.median):'Pending','Median full list')+tile(s.double+' / 18','At least 2×');
+ $('sqlStats').innerHTML=tile(ratio(s.geometric),'Geometric mean')+tile(lists?ratio(lists.median):'Pending','Median full list')+tile(s.double+' / '+s.count,'At least 2×');
  $('sqlObservation').textContent=s.wins+' of '+s.pairs+' pairs were faster with ZeroDuck. The raw total was '+ratio(s.raw)+'. '+
   (finished?lists.double+' of '+lists.passes+' full lists reached 2×. ':'The complete-list comparison is still pending. ')+
+  (!archive?'List range '+ratio(Math.min(...lists.rows.map(x=>x.r)))+' to '+ratio(Math.max(...lists.rows.map(x=>x.r)))+' under heavy host load. ':'')+
   (report.release_lists?'Rotating three engines gave '+ratio(report.release_lists.median)+' per list at the median. ':'')+
-  (report.other?'The separate 14 queries reached '+ratio(report.other.summary.summed)+' summed. ':'Both engines received identical SQL on every call.');
- select.innerHTML='<option value="">All 18 · summed</option>'+
-  (finished?'<option value="lists">All 18 · full lists</option>':'')+
+  (archive?'The separate 14 queries reached '+ratio(report.other.summary.summed)+' summed.':(other?'The primary 18 reached '+ratio(c['archive-pairs'].summed):'The separate 14 reached '+ratio(c['other-pairs'].summed))+' summed.'+omitted);
+ select.innerHTML='<option value="">All '+s.count+' · summed</option>'+
+  (finished?'<option value="lists">All '+s.count+' · full lists</option>':'')+
   (report.release_lists?'<option value="control">All 18 · three engines</option>':'')+
   (report.baseline?'<option value="baseline">First SQL build · summed</option>':'')+
   (report.other?'<option value="other">Other 14 · full lists</option>':'')+
@@ -711,17 +959,17 @@ function showSQL(report){
   const axis='<div class="sqlAxis" aria-hidden="true"><b>ORDER</b><div><span>0</span><span style="left:'+percent(2)+';color:var(--rust)">2×</span><span style="right:0;transform:none">'+peak+'×</span></div></div>';
   const lines=values.map((r,i)=>{
    const pass=whole?.rows[i], forward=pass?pass.direction==='forward':runs[i][0].endsWith('forward');
-   const name=(pass?pass.trial:Math.ceil((i+1)/2))+' '+(forward?'Forward':'Reverse');
+   const name=(pass?pass.trial+' ':runs.length>2?Math.ceil((i+1)/2)+' ':'')+(forward?'Forward':'Reverse');
    const detail=pass?sec(pass.z)+' vs. '+sec(pass.d)+' · '+pass.order.split(' ').map(k=>({sql:'SQL',duck:'DuckDB',v47:'v47'})[k]).join(' → '):name;
    return '<div class="sqlRun '+(r>=2?'met':'')+'" title="'+esc(detail)+'"><span>'+name+'</span><div class="sqlBand" style="--goal:'+percent(2)+';--v:'+percent(r)+'"><i></i></div><strong>'+esc(ratio(r))+'</strong></div>';
   });
   const note=whole?(key==='control'?'ZeroDuck SQL vs. DuckDB in all six orders with v47. ':'')+'Median full-list speedup '+ratio(whole.median)+'. '+whole.double+' of '+whole.passes+' passes reached 2×. Hover for times and engine order.':
    key==='baseline'?'First SQL build before the worker fix. Pooled speedup '+ratio(report.baseline.summary.summed)+' summed. The headline shows the release.':
    q?'Paired median '+ratio(q.r)+' · '+ms(q.z)+' vs. '+ms(q.d)+' · '+q.wins+' of '+q.pairs+' faster.':
-   'Eight rounds per query in each run. The headline pools samples before taking medians. Without Q21 the result is '+ratio(cuts['without Q21'].summed)+'.';
+   'Eight rounds per query in each run. The headline pools samples before taking medians.'+(archive?omitted:' Both engines received the same SQL, including file paths.');
   $('sqlRuns').innerHTML=axis+lines.join('')+'<p class="explain">'+esc(note)+'</p>';
   $('sqlCode').innerHTML=q?'<span class="tiny">'+esc(q.label)+' · '+q.files+' paths abbreviated</span><pre>'+esc(q.statement)+'</pre>':
-   '<span class="tiny">Select a query below for a preview. The original SQL link includes every file path.</span>';
+   '<span class="tiny">Select a query below for a preview. SQL is shown with the file lists abbreviated.</span>';
   for(const button of all('#sqlTable button')){
    const active=button.dataset.case===key;
    button.setAttribute('aria-pressed',String(active));
@@ -744,8 +992,9 @@ function showSQL(report){
  }
  select.onchange=()=>{draw();if(queries[select.value])$('sqlRows').open=true};
  $('sqlSort').onchange=renderRows;
- $('sqlDetails').innerHTML=esc('The table shows median elapsed times and the median of matched speedups. Summed speedup was '+ratio(cuts['duck first'].summed)+' with DuckDB first and '+ratio(cuts['sql first'].summed)+' with ZeroDuck first. Without Q21 it was '+ratio(cuts['without Q21'].summed)+'. Each statement launched a new ZeroDuck process against a resident DuckDB CLI. Both included parsing, binding, planning, execution and CSV output. ')+
-   (finished?'<a href="benchmarks/results/sql/queries.csv">Query timings ↗</a> · <a href="benchmarks/results/sql/lists.csv">List timings ↗</a> · <a href="benchmarks/results/sql/pressure.csv">Host load ↗</a>':'');
+ $('sqlDetails').innerHTML=esc('The table shows median elapsed times and the median of matched speedups. Summed speedup was '+ratio(cuts['duck first'].summed)+' with DuckDB first and '+ratio(cuts['sql first'].summed)+' with ZeroDuck first.'+omitted+' Each statement launched a new ZeroDuck process against a resident DuckDB CLI. Both included parsing, binding, planning, execution and CSV output. ')+
+   (!archive?'<a href="benchmarks/results/sql-promotion/README.md">Measurements and raw data ↗</a>':finished?'<a href="benchmarks/results/sql/queries.csv">Query timings ↗</a> · <a href="benchmarks/results/sql/lists.csv">List timings ↗</a> · <a href="benchmarks/results/sql/pressure.csv">Host load ↗</a>':'');
+ $('sqlComparisons').replaceChildren();
  if(report.baseline){
   const rows=[
    ['First SQL build',report.baseline.summary,report.baseline_lists],
@@ -765,6 +1014,202 @@ function showSQL(report){
  renderRows();
 }
 showSQL(data.sql);
+function showPromotion(p){
+ const c=p.controls,i=p.isolation;
+ const change=r=>{const pct=100*(1/r-1);return (pct>0?'+':'')+pct.toFixed(1)+'%'};
+ const first=c['archive-join-baseline'],second=c['other-join-baseline'];
+ $('promotionFinding').textContent='Default vs. baseline · Join time fell '+(100*(1-1/p.matched.summed)).toFixed(1)+
+  '% in a matched run. On the 18 single-table queries, elapsed time changed by '+change(first.old_over_new.summed)+
+  ' with DuckDB present and '+change(i.archive.pooled.ratio)+' when both readers used both launch names. Host load varied substantially.';
+ const ms=n=>Math.round(n).toLocaleString('en-US');
+ const row=(title,trial,x)=>'<tr><td>'+esc(title)+'</td><td>'+ms(trial.old_over_new.d)+'</td><td>'+ms(trial.z)+'</td><td>'+ms(trial.d)+'</td><td>'+change(trial.old_over_new.summed)+'</td><td>'+change(x.pooled.ratio)+'</td></tr>';
+ $('promotionResults').innerHTML='<table aria-label="Single-table regression controls"><thead><tr><th>Panel</th><th>Prior<br>ms</th><th>Default<br>ms</th><th>DuckDB<br>ms</th><th>Change</th><th>Swapped</th></tr></thead><tbody>'+
+  row('Primary 18',first,i.archive)+row('Other 14',second,i.other)+'</tbody></table>'+
+  '<p class="explain">The first three columns sum query medians with all six engine orders. Positive change means the default took longer than the previous reader. Swapped shows a separate four-way run with both launch names for both readers, without DuckDB. Neither control enters the headline above.</p>'+
+  '<p class="explain">The files are both 82,576 bytes. All 32 queries still matched with the '+p.changed+' changed instructions replaced by exits. A real join triggered an exit as expected. '+p.checks.matched.toLocaleString('en-US')+' generated single-table queries matched DuckDB, and '+p.checks.rejected+' expected rejections produced no rows.</p>';
+}
+showPromotion(data.joinPromotion);
+function showJoins(study){
+ if(!study)return;
+ const {queries,summary:s,projected,supplier,scale,without_scale}=data.joinPromotion.joins;
+ $('joinStudy').hidden=false;
+ $('joinStats').innerHTML=[[ratio(s.summed),'summed medians'],[ratio(s.geometric),'geometric mean'],
+  [s.faster+' / '+s.count,'faster'],[s.pairs,'timed pairs']].map(([n,label])=>
+  '<div><strong>'+esc(n)+'</strong><span>'+label+'</span></div>').join('');
+ $('joinFinding').textContent='The two-engine repeat used the exact binary now shipped. Four TPC-H supplier joins reached '+
+  ratio(supplier.summed)+' by summed medians. Six joins using synthetic lookup tables reached '+ratio(projected.summed)+
+  ' and eight controlled tests reached '+ratio(scale.summed)+'. '+s.double+' queries reached 2×, including '+scale.double+
+  ' of the short controlled tests. Excluding those eight tests leaves '+ratio(without_scale.summed)+
+  ' summed. Timings include SQL, build, probe, reduction and output.';
+ const h=study.history, stages=[['Hash join',h.hash],['Range check',h.interval],['Page reduction',h.reduce],
+  ['Group lookup',h.grouped],['Group repeat',study.grouped_repeat],['Bounded lookup',h.bounded],['Baseline repeat',study.joins]];
+ const tests=data.joinProfile;
+ if(tests){
+  stages.push(['Share groups',tests.claims],['Decoder only',tests['decoder-only']],['Decoder + groups',tests.codec],['Both vs baseline',tests.combined],['Default vs baseline',tests.policy],['Default repeat',tests.repeat],['Adaptive filter',tests.switch]);
+  $('joinProfile').hidden=false;
+  const trial=tests.policy, repeat=tests.repeat;
+  $('profileLead').textContent='Scheduling work by file count, reusing the single-table Snappy decoder and batching output cut summed medians from '+
+    Math.round(trial.relative.d).toLocaleString('en-US')+' to '+Math.round(trial.summary.z)+' ms in the same run. That is '+
+    ratio(trial.summary.summed)+' against DuckDB. A separate two-engine repeat measured '+ratio(repeat.summary.summed)+
+    ' across 18 joins and '+ratio(repeat.long.summed)+' without the eight short synthetic probes. Decoder reuse alone reached '+
+    ratio(tests['decoder-only'].summary.summed)+' with the original scheduler.';
+  const view=$('profileView'),q=trial.queries;
+  const keys=Object.keys(q).sort((a,b)=>(q[b].old-q[b].z)-(q[a].old-q[a].z));
+  function drawProfile(){
+   const rows=keys.filter((key,i)=>view.value==='all'||(view.value==='focus'&&i<4)||repeat.queries[key].r<2);
+   const high=Math.max(...rows.flatMap(k=>[q[k].old,q[k].z]));
+   $('profileRows').innerHTML='<div><span>Join</span><span class="track"></span><b>Prior</b><b>Default</b><b>Duck</b><b>Paired</b></div>'+
+    rows.map(key=>{const row=q[key];
+     const bars='<span class="track" aria-hidden="true"><i class="original" style="width:'+100*row.old/high+'%"></i><i class="candidate" style="width:'+100*row.z/high+'%"></i></span>';
+     return '<div><span>'+esc(row.label)+'</span>'+bars+'<b>'+row.old.toFixed(1)+'</b><b>'+row.z.toFixed(1)+'</b><b>'+row.d.toFixed(1)+'</b><b class="'+(row.r>=2?'target':'under')+'">'+esc(ratio(row.r))+'</b></div>';
+    }).join('');
+  }
+  view.onchange=drawProfile;
+  drawProfile();
+  const extra=tests.switch.queries['lineitem-groups'];
+  $('profileNote').textContent='The table shows the three-engine run. Paired is the median of the DuckDB-to-default time ratios by round. '+
+    repeat.summary.double+' of '+repeat.summary.count+' reached 2× in the two-engine repeat. A separate adaptive filter test cut grouped lineitem from '+
+    Math.round(extra.old)+' to '+Math.round(extra.z)+' ms, but added overhead on sorted keys. See its results in the build history.';
+  const more=tests['check-extra'],gap=more.queries['supplier-total-gap'];
+  $('profileGap').textContent='Separate check on 12 joins with gaps or large results · '+ratio(more.summary.summed)+
+    ' summed. Removing one supplier key previously put ZeroDuck behind. The same query moved from '+ratio(gap.old_vs_duck)+
+    ' to '+ratio(gap.r)+' against DuckDB ('+Math.round(gap.old)+' → '+Math.round(gap.z)+' ms, DuckDB '+Math.round(gap.d)+' ms).';
+ }
+ const focus=$('joinFocus');
+ focus.add(new Option('All 18 joins',''));
+ for(const [key,q] of Object.entries(queries))focus.add(new Option(q.label,key));
+ function renderJoinHistory(){
+  const key=focus.value;
+  const rows=stages.map(([label,run])=>{
+   const q=key?run.queries[key]:run.summary;
+   return {label,speed:key?q.r:q.summed,secondary:key?fmt(q.z):ratio(q.geometric),
+    wins:key?q.wins+'/'+q.pairs:q.faster+'/'+q.count};
+  });
+  const top=Math.max(2,...rows.map(q=>q.speed));
+  $('joinHistory').style.setProperty('--equal',100/top+'%');
+  $('joinHistory').innerHTML='<div class="joinRow"><span>Build</span><span class="joinTrail"></span>'+
+   (key?'<b>Paired</b><b>Time, ms</b>':'<b>Summed</b><b>Geomean</b>')+'<b>Wins</b></div>'+
+   rows.map(q=>'<div class="joinRow"><span>'+esc(q.label)+'</span>'+
+    '<span class="joinTrail" aria-hidden="true"><i class="'+(q.speed<1?'loss':'')+'" style="width:'+100*q.speed/top+'%"></i></span>'+
+    '<b>'+esc(ratio(q.speed))+'</b><b>'+esc(q.secondary)+'</b><b>'+q.wins+'</b></div>').join('');
+  const unit=key?'Paired speedup compares DuckDB with ZeroDuck. Time is the ZeroDuck median. Wins count individual pairs. ':
+   'Bars show the ratio of summed query medians. Wins count queries with a faster paired median. ';
+  $('joinHistoryNote').textContent=unit+'Hash and repeats used two engines. The other trials included a reference reader in all six orders. The adaptive filter remains experimental. Host load varied across trials.';
+ }
+ focus.onchange=renderJoinHistory;
+ renderJoinHistory();
+ const gapTrial=tests['check-extra'];
+ $('joinSensitivity').textContent='The 12 extra joins with gaps and large results reached '+
+  ratio(gapTrial.summary.summed)+' against DuckDB and '+ratio(gapTrial.relative.summed)+' against the baseline. They are outside the 18-join score.';
+ const controls=data.joinPromotion.controls;
+ $('joinControl').textContent='The same executable reached '+ratio(controls['archive-pairs'].summed)+
+  ' on the original single-table queries and '+ratio(controls['other-pairs'].summed)+' on the additional 14. The single-table view includes the complete-list and baseline checks.';
+ const entries=Object.values(queries), extent=Math.max(1,...entries.map(q=>Math.abs(Math.log2(q.r))));
+ const buttons=entries.map(q=>{
+  const button=document.createElement('button'), size=Math.abs(Math.log2(q.r))/extent*50;
+  button.type='button';
+  button.className='joinCase';
+  button.setAttribute('aria-controls','joinCode');
+  button.innerHTML='<span>'+esc(q.label)+'</span><span aria-hidden="true" class="joinTrack"><i class="'+
+   (q.r<1?'loss':'')+'" style="--start:'+(q.r<1?50-size:50)+'%;--bar:'+size+'%"></i></span><b>'+esc(ratio(q.r))+'</b>';
+  button.onclick=()=>{
+   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+   $('joinCode').textContent=q.label+'  ·  ZeroDuck '+fmt(q.z)+' ms  ·  DuckDB '+fmt(q.d)+' ms  ·  '+q.wins+'/'+q.pairs+' wins\n'+q.sql;
+  };
+  $('joinQueries').appendChild(button);
+  return button;
+ });
+ buttons[0].click();
+}
+showJoins(data.joinStudy);
+function showBalance(study){
+ if(!study)return;
+ $('joinBalance').hidden=false;
+ const select=$('balanceQuery'),mode=$('balanceMode'),clients=$('balanceClients');
+ const labels={...study.labels,files:'Baseline','buffered-policy':'Default'},engines=['duck','files','files-codec','buffered-policy'];
+ const tones=['#345db3','#778a89','#577c83','#007364'];
+ const ms=x=>x.toLocaleString('en-US',{maximumFractionDigits:x>=100?0:1});
+ const pct=x=>(100*x).toFixed(1)+'%';
+ for(const [key,q] of Object.entries(study.rows))select.add(new Option(q.label,key));
+ select.value='long';
+ for(const [key,q] of Object.entries(study.clients))clients.add(new Option(q.label,key));
+ clients.value='all';
+ function drawBalance(){
+  const view=mode.value;
+  const grid=$('balanceGrid'),insight=$('balanceInsight'),note=$('balanceNote'),goal=$('balanceGoal');
+  select.hidden=view==='clients';
+  clients.hidden=!select.hidden;
+  if(view==='clients'){
+   const test=study.clients[clients.value],d=test.duck,t=test['buffered-policy'];
+   const change=x=>(x>=0?'+':'−')+pct(Math.abs(x));
+   const body=engines.map(e=>'<tr><td class="cpuName">'+esc(labels[e])+'</td>'+test[e].map(m=>
+    '<td>'+m.qps.toFixed(2)+'<small>'+pct(m.finish_fraction)+' gap</small></td>').join('')+'</tr>').join('');
+   grid.innerHTML='<table class="cpuClients" aria-label="Answers per second and finish gaps for '+esc(test.label)+'"><thead><tr><th class="cpuEngine">Answers/s</th><th>8 each</th><th>4 each</th><th>4 pinned</th></tr></thead><tbody>'+body+'</tbody></table>';
+   insight.textContent='With four workers per client instead of eight, throughput changed by '+change(d[1].qps/d[0].qps-1)+' for DuckDB and '+change(t[1].qps/t[0].qps-1)+' for the default. They kept '+d[1].busy.toFixed(2)+' and '+t[1].busy.toFixed(2)+' CPUs busy with four each.';
+   const orders=t[1].orders.map((n,i)=>n/t[2].orders[i]-1);
+   goal.classList.toggle('tight',orders[0]*orders[1]<0);
+   goal.textContent='Pinning each client to four separate virtual CPUs changed throughput by '+change(d[2].qps/d[1].qps-1)+' for DuckDB and '+change(t[2].qps/t[1].qps-1)+' for the default. Its two run orders gave '+orders.map(change).join(' and ')+'.';
+   note.textContent='Two clients each submit two copies of the same query on eight virtual CPUs. Rates use the median time for all four answers per query, summed across the selection. Gap is the median difference in client finish times as a share of burst duration. There were 12 bursts per query and configuration. These short bursts do not establish sustained throughput or physical cache placement.';
+   return;
+  }
+  const key=select.value,q=study.rows[key][view];
+  const caption=esc(study.rows[key].label);
+  if(view==='scaling'){
+   const body=engines.map(e=>{
+    const [one,four,eight]=q[e];
+    return '<tr><td class="cpuName">'+esc(labels[e])+'</td>'+q[e].map(t=>'<td>'+ms(t)+'</td>').join('')+
+     '<td>'+ratio(one/eight)+'</td><td>'+ratio(four/eight)+'</td></tr>';
+   }).join('');
+   grid.innerHTML='<table class="cpuScaling" aria-label="Scaling by CPU budget for '+caption+'"><thead><tr><th class="cpuEngine">Reader</th><th>1 CPU</th><th>4 CPUs</th><th>8 CPUs</th><th>1 → 8</th><th>4 → 8</th></tr></thead><tbody>'+body+'</tbody></table>';
+   const d=q.duck,t=q['buffered-policy'],sample=study.rows[key];
+   const costs=sample.scaling_cpu['buffered-policy'],ratio4=t[1]/t[2];
+   const changes=sample.four_to_eight['buffered-policy'];
+   const one=sample.one_to_eight;
+   const orderFlip=(one.duck[0]-one['buffered-policy'][0])*(one.duck[1]-one['buffered-policy'][1])<0;
+   insight.textContent='Going from four to eight CPUs gives '+ratio(d[1]/d[2])+' with DuckDB and '+
+    ratio(ratio4)+' with the default. Against DuckDB the default reaches '+
+    ratio(d[0]/t[0])+' on one CPU and '+ratio(d[2]/t[2])+' on eight.';
+   const fast=ratio4<1?1:2,slow=3-fast;
+   goal.classList.toggle('tight',ratio4<1);
+   goal.textContent='For the default, '+(fast===1?'four':'eight')+' workers take '+
+    pct(1-t[fast]/t[slow])+' less time and use '+pct(Math.abs(1-costs[fast]/costs[slow]))+
+    (costs[fast]>costs[slow]?' more':' less')+' CPU time than '+(fast===1?'eight':'four')+
+    '. The two query orders gave '+ratio(changes[0])+' and '+ratio(changes[1])+' from four to eight.'+
+    ((changes[0]-1)*(changes[1]-1)<0?' The faster width changed with the order.':'')+
+    (orderFlip?' Which engine scaled better from one to eight CPUs depended on the run order.':'');
+   note.textContent='Elapsed milliseconds, summed per-query medians. A separate test rotates each reader and CPU count through all 12 positions. The same eight virtual CPUs host all runs. Each process can use only its assigned CPU budget.';
+   return;
+  }
+  const w=Number(view),d=q.duck,t=q['buffered-policy'];
+  const high=1.05*Math.max(...engines.map(e=>q[e].ranks[w-1]));
+  const body=engines.map((e,i)=>{
+   const m=q[e];
+   const bars=m.ranks.map((v,k)=>'<i style="height:'+100*v/high+'%" title="Rank '+(k+1)+' · '+v.toFixed(2)+'× the mean"></i>').join('');
+   const slots=m.ranks.map((v,k)=>'<i style="--pct:'+100*Math.min(1,Math.max(0,m.pooled_busy-k))+'%"></i>').join('');
+   return '<tr style="--tone:'+tones[i]+'"><td class="cpuName">'+esc(labels[e])+'</td><td>'+ms(m.sum_ms)+'</td><td>'+ms(m.sum_cpu)+'</td>'+
+    '<td><div class="cpuAmount"><span class="cpuRail" aria-hidden="true">'+slots+'</span>'+m.pooled_busy.toFixed(2)+'</div></td>'+
+    '<td><div class="cpuRanks" role="img" aria-label="Worker CPU relative to mean, lowest to highest, '+m.ranks.map(x=>x.toFixed(2)).join(', ')+'" style="--mid:'+100/high+'%">'+bars+'</div></td><td>+'+pct(m.peak)+'</td></tr>';
+  }).join('');
+  grid.innerHTML='<table aria-label="CPU use on '+w+' CPUs for '+caption+'"><thead><tr><th class="cpuEngine">Reader</th><th>Time ms</th><th>CPU ms</th><th class="cpuLoad">Busy CPUs</th><th class="cpuWork">Worker load</th><th class="cpuLast">Busiest</th></tr></thead><tbody>'+body+'</tbody></table>';
+  const work=1-t.sum_cpu/d.sum_cpu;
+  insight.textContent='The default takes '+ms(t.sum_ms)+' ms versus '+ms(d.sum_ms)+' ms for DuckDB. It uses '+
+    pct(Math.abs(work))+(work>=0?' less':' more')+' CPU time. DuckDB’s helpers account for '+pct(d.helper_share)+' of its total CPU time.'+
+    (t.sum_tail/t.sum_ms>.1?' Work after the last worker finishes takes '+ms(t.sum_tail)+' ms in the default.':'');
+  if(d.other_peak!==undefined){
+   const calls=(w===8?24:16)*({main:18,long:10,short:8}[key]||1);
+   insight.textContent+=' DuckDB’s lead thread was busiest in '+d.lead_busiest+' of '+calls+' calls. Excluding it, the busiest of the other '+(w-1)+' workers ran '+pct(d.other_peak)+' above their mean.';
+  }
+  const speed=d.sum_ms/t.sum_ms;
+  goal.classList.toggle('tight',t.needed>0);
+  goal.textContent=(t.needed>0?'To reach 2× from '+ratio(speed)+', cut '+pct(t.needed)+' off the default’s elapsed time. ':'The default reaches '+ratio(speed)+' against DuckDB. ')+
+    'At the same CPU cost, perfect parallelism could save at most '+pct(t.schedule_limit)+' of that time.'+
+    (t.cpu_needed>0?' Even then it needs '+pct(t.cpu_needed)+' less CPU work to reach 2×.':'');
+  note.textContent='Time and CPU sum per-query medians. Busy CPUs use total CPU time divided by elapsed time across all calls, including helpers and coordinators. Bars rank query workers by CPU load, including DuckDB’s lead and excluding ZeroDuck’s separate parent. Each bar is the median at that rank. The dashed line marks the average. Busiest shows the excess above it. '+(w===8?'24':'16')+' measured calls per reader and query, with worker probes.';
+ }
+ select.onchange=mode.onchange=clients.onchange=drawBalance;
+ drawBalance();
+}
+showBalance(data.joinBalance);
 function showCapabilities(rows){
  const filter=$('capFilter'),body=$('capBody');
  function render(){
@@ -797,8 +1242,8 @@ function showSizes(s){
  const delta=n=>n===0?'0':(n>0?'+':'−')+count(Math.abs(n));
  let metric='bytes', current=last, intersect=()=>last;
  const gap=rows[last].bytes-rows[lookup('v47')].bytes;
- $('sizeIntro').textContent=rows.length+' Linux ARM64 builds. SQL added '+count(gap)+' bytes over v47 ('+
-  (100*gap/rows[lookup('v47')].bytes).toFixed(1)+'%), including an 8 KiB frontend.';
+ $('sizeIntro').textContent=rows.length+' Linux ARM64 builds. SQL and joins added '+count(gap)+' bytes over v47 ('+
+  (100*gap/rows[lookup('v47')].bytes).toFixed(1)+'%). The join planner and execution code account for '+count(rows[last].bytes-rows[lookup('SQL')].bytes)+' bytes.';
  const label=r=>r.name+' · '+r.feature;
  const pair=(name,n,unit)=>'<div>'+esc(name)+'<small>'+count(n)+' B</small></div><b>'+
   fmt(n/(unit==='KiB'?1024:1048576))+' '+unit+'</b>';
@@ -835,21 +1280,22 @@ function showSizes(s){
  }
  function draw(){
   const w=Math.max(230,plot.clientWidth),h=plot.clientHeight, left=35,right=w-12,bottom=h-31;
-  const x=i=>left+(right-left)*i/last, y=i=>bottom-rows[i][metric]/65536*(bottom-12);
+  const maxKiB=Math.ceil(Math.max(...rows.map(r=>r[metric]))/16384)*16;
+  const x=i=>left+(right-left)*i/last, y=i=>bottom-rows[i][metric]/(maxKiB*1024)*(bottom-12);
   const line=rows.map((_,i)=>x(i)+','+y(i)).join(' ');
   const text=(x,y,t,pos='middle',cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+pos+'">'+esc(t)+'</text>';
   const path=(a,b,c,d,color,style='')=>'<line x1="'+a+'" x2="'+c+'" y1="'+b+'" y2="'+d+'" stroke="'+color+'" '+style+'/>';
   let svg='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'"><defs><linearGradient id="sizeShade" x2="0" y2="1">'+
    '<stop stop-color="#007364" stop-opacity=".21"/><stop offset="1" stop-color="#007364" stop-opacity=".025"/></linearGradient></defs>';
-  for(const k of [0,16,32,48,64]){
-   const h=bottom-k/64*(bottom-12);
+  for(let k=0;k<=maxKiB;k+=16){
+   const h=bottom-k/maxKiB*(bottom-12);
    svg+=path(left,h,right,h,'#dae2db')+text(left-9,h+4,k,'end');
   }
   svg+=text(left+3,24,'KiB','start');
   svg+='<polygon fill="url(#sizeShade)" points="'+left+','+bottom+' '+line+' '+right+','+bottom+'"/>'+
        '<polyline fill="none" points="'+line+'" stroke="#007364" stroke-linejoin="round" stroke-width="2"/>';
-  const labels=w>550?['Probe','v1','v7','v15','v20','v26','v33','v40','v47','SQL']:
-                        ['Probe','v7','v20','v33','v47','SQL'];
+  const labels=w>550?['Probe','v1','v7','v15','v20','v26','v33','v40','v47','Buffered']:
+                        ['Probe','v7','v20','v33','v47','Buffered'];
   for(const name of labels){
     const i=lookup(name);
     if(w<405&&name==='v47')continue;
@@ -894,6 +1340,47 @@ function showSizes(s){
  else window.addEventListener('resize',draw);
 }
 showSizes(data.sizes);
+function showDispatch(s){
+ if(!s?.cases)return;
+ const pick=$('dispatchQuery'),a=s.sizes;
+ const num=x=>Math.round(x).toLocaleString('en-US');
+ const big=x=>x>=1e9?(x/1e9).toFixed(3)+' B':(x/1e6).toFixed(2)+' M';
+ const ms=x=>(x/1000).toFixed(2)+' ms';
+ const span=(r,k,f)=>{
+  const v=r.trials.map(run=>run[k][f]);
+  return v[0]===v[1]?num(v[0]):num(Math.min(...v))+'–'+num(Math.max(...v));
+ };
+ for(const [key,r] of Object.entries(s.cases))pick.add(new Option(r.label,key));
+ const axis=x=>100*(Math.log10(x)+.17)/3.23;
+ const ticks=[1,10,100,1000];
+ function render(){
+  const r=s.cases[pick.value],z=r.avg.sql,d=r.avg.duck,t=r.native;
+  $('dispatchNote').textContent='DuckDB reached '+(100*d.sites/(a.rx/4)).toFixed(2)+
+   '% of its instruction positions. Half of all dispatches within each executable came from '+
+   span(r,'duck','hot50')+' addresses in DuckDB and '+span(r,'sql','hot50')+' in ZeroDuck.';
+  const rows=[
+    ['File bytes',a.sql,a.duck,num],
+    ['Instruction positions',a.code/4,a.rx/4,num],
+    ['Addresses reached',z.sites,d.sites,num],
+    ['Total dispatches',z.total,d.total,big],
+    ['Native time',t.sql,t.duck,ms,t.ratio]
+  ];
+  const header='<div class="dRow dHead"><span class="dName">DuckDB ÷ ZeroDuck</span><b>ZeroDuck</b><small>DuckDB</small>'+
+   '<span aria-hidden="true" class="dRail">'+ticks.map(x=>'<span style="left:'+axis(x)+'%">'+num(x)+'×</span>').join('')+
+   '</span><strong>Ratio</strong></div>';
+  $('dispatchChart').innerHTML=header+rows.map(([name,left,right,format,v=right/left])=>{
+   const start=Math.min(axis(v),axis(1)),width=Math.abs(axis(v)-axis(1));
+   const bar='<span class="dRail" aria-hidden="true">'+ticks.map(x=>'<i style="left:'+axis(x)+'%"></i>').join('')+
+     '<em style="left:'+start+'%;width:'+width+'%;min-width:1px;'+(v<1?'background:var(--rust)':'')+'"></em></span>';
+   return '<div class="dRow"><span class="dName">'+name+'</span><b>'+format(left)+'</b><small>'+format(right)+'</small>'+bar+'<strong>'+
+     (v>=100?v.toFixed(1)+'×':ratio(v))+'</strong></div>';
+  }).join('');
+ }
+ pick.onchange=render;
+ render();
+ $('dispatch').hidden=false;
+}
+showDispatch(data.dispatch);
 function head(key){
  const run=latest(key), hit=run.hit, diff=run.won-hit;
  const gap=run.z-run.d/2;

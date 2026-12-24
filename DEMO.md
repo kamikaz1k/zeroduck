@@ -39,13 +39,42 @@ Use one analytical `SELECT` per prompt line. Keywords and column names
 accept mixed ASCII case. The subset includes integer aggregates over
 one measure, byte comparisons, `IN`, `starts_with`, `contains`, ordered
 counts and exact distinct counts. General row projection, arbitrary
-expressions, SQL joins and windows remain unsupported. An invalid
+expressions, outer joins and windows remain unsupported. An invalid
 statement prints an error and leaves the prompt open.
+
+The default SQL reader and the previous baseline accept the same SQL.
+To compare them, run the same command with `ZERODUCK_SQL_READER=baseline`
+in front. For example, `ZERODUCK_SQL_READER=baseline ./zeroduck` starts
+the earlier prompt. Both readers build locally from this archive.
+
+## Join orders to customer segments
+
+```sh
+./zeroduck --dimension examples/customer_segments.parquet
+```
+
+```text
+zeroduck> SELECT d.segment_id, count(*), sum(f.amount) FROM t f JOIN d USING(customer_id) GROUP BY 1 ORDER BY 1;
+10,2,100
+20,2,219
+30,1,NULL
+zeroduck> SELECT count(*) FROM t f INNER JOIN d ON f.customer_id=d.customer_id WHERE d.customer_id >= 1000;
+4
+zeroduck> SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id;
+4,199
+zeroduck> .quit
+```
+
+The first query counts the order from customer 1000 in both segments.
+The second filters the join key. The last self-joins the orders alone.
+Use one signed integer key, one dimension file and one or more fact
+files. Only a single fact file can be self-joined. Results are aggregates
+with optional grouping by one signed integer dimension attribute.
 
 ## Query two Parquet shards from GitHub
 
-Use `gh` with read access to the private repository named in
-`examples/github-blobs.txt`. The first command downloads two synthetic
+The public fixtures in `examples/github-blobs.txt` work with curl without
+a GitHub login. The first command downloads two synthetic
 50,000-row files, verifies the size and SHA-256 of each and runs the
 query locally. With the cache populated, the second command opens a
 prompt without downloading data.
@@ -54,6 +83,17 @@ prompt without downloading data.
 ./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 49000;' github:orders-a github:orders-b
 # 49756,-1285
 ZERODUCK_OFFLINE=1 ./zeroduck github:orders-a github:orders-b
+```
+
+The same aliases can supply both sides of a join. This example uses
+the five original orders as the dimension and both larger shards as
+the fact table. The first run downloads one additional small blob.
+
+```sh
+./zeroduck --dimension github:orders -q \
+  'SELECT count(*), sum(t.amount) FROM t JOIN d USING (customer_id)' \
+  github:orders-a github:orders-b
+# 4,231
 ```
 
 For your own compatible local shards run `./zeroduck /path/to/orders/*.parquet`.

@@ -1,0 +1,6 @@
+utc,order,point,elapsed_s,cpus,load_1m,load_5m,load_15m
+2026-12-24T14:46:25+00:00,joins-forward,start,0.00,10,21.29,24.93,24.09
+2026-12-24T14:46:30+00:00,joins-forward,active,5.01,10,19.66,24.53,23.96
+2026-12-24T14:46:35+00:00,joins-forward,active,10.01,10,19.37,24.39,23.91
+2026-12-24T14:46:40+00:00,joins-forward,active,15.02,10,19.02,24.23,23.86
+2026-12-24T14:46:43+00:00,joins-forward,finish,17.36,10,19.02,24.23,23.86

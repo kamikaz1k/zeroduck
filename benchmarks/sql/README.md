@@ -1,10 +1,16 @@
 # From SQL text to checked Parquet answers
 
-See the [results](../results/sql/README.md) and
+See the [current results](../results/sql-promotion/README.md) and
 [SQL reference](../../engine/sql/README.md). Everything here is test
 equipment. ZeroDuck executes SQL entirely inside the packed Linux ARM64
 image. The scripts do not tokenize SQL, select physical operations for
 the SQL reader or supply it with query identifiers.
+
+The [first 18-query run](../results/sql/README.md) uses the frozen
+single-table reader. The [join study](../results/sql-joins/README.md)
+measured the bounded reader. Its exact image is still available with
+`ZERODUCK_SQL_READER=baseline`. The [new study](../results/sql-promotion/README.md)
+checks both single-table panels and retains the separate 18-join comparison.
 
 ## Check the saved experiment offline
 
@@ -18,17 +24,21 @@ in `.build/runtime-bin`. Opening the HTML requires no additional files.
 ```sh
 .venv/bin/python benchmarks/sql/report.py --check
 .venv/bin/python tests/sql/check_report.py
+.venv/bin/python benchmarks/sql/joins/study.py
+.venv/bin/python benchmarks/sql/joins/promotion.py
 .venv/bin/python benchmarks/sizes.py
 .venv/bin/python benchmarks/sql/check_counts.py
 bash tests/sql/layout.sh
 .venv/bin/python tests/sql/check_queries.py
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-joins
+.venv/bin/python tests/sql/check_joins.py
 .venv/bin/python tests/check_repl.py
 ```
 
 For the [capability table](../../engine/sql/CAPABILITIES.md), pack the
 prior v47 reader too. Run `.tools/zero pack --file engine/table.hex --out .build/v47 --executable`,
-then `.venv/bin/python tests/sql/check_capabilities.py`. The 38 probes
-compare v47 and the SQL reader with DuckDB on the bundled data. The
+then `.venv/bin/python tests/sql/check_capabilities.py`. The 40 probes
+compare v47 and both SQL readers with DuckDB on the bundled data. The
 saved answers and support table were checked in Docker and the Apple VM.
 
 The [packed size history](../results/sizes/README.md) and [count
@@ -42,6 +52,79 @@ to change predicate combinations. The tests include identifiers with
 quotes, reordered columns, signed endpoints, CSV escaping, NULL groups,
 out-of-order file lists, composite groups and errors. The proof and
 emulation commands are [separate](../../verification/README.md#sql-frontend-and-workers).
+
+## Repeat the SQL joins
+
+The [profiling guide](joins/profile/README.md) uses these inputs to
+measure the experimental schedulers, decoder and grouped output.
+The [worker comparison](joins/balance/README.md) repeats the same SQL
+with CPU accounting, different worker counts and two clients. Its
+[results](../results/sql-join-balance/README.md) separate CPU work,
+parallelism and elapsed time.
+
+Use the same Apple guest and 140 original input files as the timed
+workload below. The [fixture builder](joins/fixtures.py) adds 60 Parquet
+files, all copied into the guest before measurement. The scripts use
+DuckDB 2.0.1 with its signed TPC-H extension for input generation and
+reference answers. Keep the generated files in `.build`. The benchmark
+uses the original paths only for the taxi, ClickBench and lineitem
+projections.
+
+```sh
+bash tests/sql/layout.sh --stages
+.venv/bin/python tests/join_scale.py
+# If the extension is absent from both DuckDB and .build
+.venv/bin/python -c 'import duckdb; duckdb.execute("INSTALL tpch")'
+.venv/bin/python benchmarks/sql/joins/tpch.py
+.venv/bin/python benchmarks/sql/joins/holdout.py | diff - benchmarks/sql/joins/holdout-answers.txt
+bash benchmarks/sql/check_cli.sh --joins
+bash benchmarks/sql/joins/run.sh
+bash benchmarks/sql/joins/control.sh --promote
+bash benchmarks/sql/joins/check_isolation.sh
+```
+
+The last two commands must run in order. The first stages both SQL
+executables by digest, checks 140 inputs and measures 18 primary and
+14 other statements in both directions. It tests every order of the two
+readers and DuckDB, then times direct pairs and complete lists.
+Omit `--promote` to reproduce the older bounded vs. single-table study.
+
+The isolation check first runs a real join against a diagnostic with
+all 24 changed instructions replaced by error exits. It then runs each
+single-table answer through the diagnostic and checks both binaries
+under both launch names. Its timings stay outside the DuckDB score.
+Run `python3 -B benchmarks/sql/joins/promotion.py` to audit the saved
+controls without a guest, or pass a fresh controls directory and a fresh
+isolation directory to the two shell commands for new measurements.
+For a direct join comparison with the previous CLI, use
+`HASH_READER=.build/join-bounded bash benchmarks/sql/joins/run.sh`.
+
+Each run prints a new output directory. Run one timing campaign at a time.
+`run.sh` takes an output directory, a round count and a suite. Use
+`cases` for the 18 joins, `placements` for the 18 equivalent filter
+placements, and `holdout` for the 12 sensitivity checks. The optional
+`SQL_READER` selects a candidate. `HASH_READER` adds a comparison
+executable in all six permutations with DuckDB. For example, to repeat
+the comparison of group lookup against per-key reduction, run
+
+```sh
+SQL_READER=.build/join-attribute HASH_READER=.build/join-reduce \
+  bash benchmarks/sql/joins/run.sh "$(mktemp -d .build/grouping.XXXXXXXX)" 12 cases
+```
+
+To see how a gap in the selected dimension keys changes performance,
+compare both builds on the same inputs with and without one key. This
+also checks large result sets by grouping on the entire supplier key.
+
+```sh
+SQL_READER=.build/join-bounded HASH_READER=.build/join-attribute \
+  bash benchmarks/sql/joins/run.sh "$(mktemp -d .build/gaps.XXXXXXXX)" 6 holdout
+```
+
+The [study](joins/study.py) verifies the saved comparisons and controls
+offline. The [join report](../results/sql-joins/README.md) explains the
+inputs, baselines, size, verification and limits. The 18 join queries
+are separate from the single-table campaign.
 
 ## Repeat the timed workload
 

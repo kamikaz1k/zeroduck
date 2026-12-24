@@ -1,12 +1,29 @@
 # How ZeroDuck skips work on Parquet reads
 
-**SQL follow-up.** The new [end-to-end comparison](../benchmarks/results/sql/README.md)
+**Buffered reader.** The [latest comparison](../benchmarks/results/sql-promotion/README.md)
+records 2.04× by summed medians on the primary 18, 1.62× on the additional
+14 and 2.62× on 18 joins in independent two-engine runs. All three
+measurements include SQL and output. Host load and query selection matter.
+The prior figures below stay with their original executables.
+
+**SQL follow-up.** The first [end-to-end comparison](../benchmarks/results/sql/README.md)
 starts both engines from the same SQL. On the 18 repeated queries it
 measured **2.06×** by summed medians and **2.70×** by geometric mean.
 The [SQL thread and charts](sql-thread.md) include the separate 14-query
 result and how the findings changed when we rotated three engines.
 This article preserves the original positional v47 experiment so the
 figures and their underlying measurements stay together.
+
+**Join follow-up.** On a separate set of [18 SQL inner joins](../benchmarks/results/sql-joins/README.md),
+the first hash implementation reached 0.95× by summed medians. The
+82,576-byte bounded baseline reached **1.58× summed** and **2.06× geometric**.
+The key observation was that 100,000 unique supplier keys identified
+just 25 nations. For an aggregate by nation, each worker could update
+25 totals directly. A supplier assigned to two nations would break that
+shortcut. ZeroDuck checks uniqueness after filtering and preserves
+every matching dimension row when keys repeat. The [local proofs](../verification/README.md#sql-inner-joins)
+cover selected arithmetic, indexing and worker-state updates. The
+complete join still relies on differential tests and trusted inputs.
 
 ZeroDuck took 3.44 milliseconds at the median to count hits by nonzero
 advertising engine ID across 99,997,497 rows. A single column held the

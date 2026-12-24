@@ -59,8 +59,14 @@ Files,SQL,Original SQL with file lists,56848,1056,75508568,1328.25373,56848,5700
 Pages,SQL,Page predicate shortcut and proof checks,56848,0,75508568,1328.25373,56848,57009392,1002.83901,2e5cc10b1b93ce0128150211915899ee422c79d7d60ae229726c373a34cf454f,benchmarks/results/sql/proofs.json
 Workers,SQL,Carry compound filters into workers,56848,0,75508568,1328.25373,56848,57009392,1002.83901,02bc850daa299ee8928a3e300c170f37cf1f6d69bb65812598aa9ae8bf778b3d,benchmarks/results/sql/worker-proofs.json
 SQL,SQL,Compound filters before DISTINCT and LIKE '%',57008,160,75508568,1324.52582,57008,57009392,1000.02442,4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca,benchmarks/results/sql/release-proofs.json
+Hash,SQL,SQL inner joins with integer keys and grouped aggregates,81168,24160,75508568,930.27508,81168,57009392,702.36290,9b88e08388274d090a4a820833ec273673d2317ac58956bc5340b92f92e20ea2,engine/sql/join/source.sh
+Range,SQL,Scalar range checks and empty-file handling,81648,480,75508568,924.80609,81648,57009392,698.23378,851ee2571a7ea8a817bee6600331033ef38bf0408b5d238367ee0370f2827be6,engine/sql/join/source.sh
+Reduce,SQL,Page reduction and selective key filters,81872,224,75508568,922.27585,81872,57009392,696.32343,c3de02e0817694775e30a4c2fbfeec966a4154c246a031c4a60ec74a38bec3b9,engine/sql/join/source.sh
+Groups,SQL,Direct group lookup for consecutive unique keys,82464,592,75508568,915.65493,82464,57009392,691.32460,48d78b447d26cf94d296fe2d54472790deebef2a5d5046cc8cba05a8bfeb7de7,engine/sql/join/source.sh
+Joins,SQL,Direct lookup with missing keys in a bounded span,82576,112,75508568,914.41300,82576,57009392,690.38694,8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921,engine/sql/join/source.sh
+Buffered,SQL,"Row-group sharing, Snappy reuse and buffered join output",82576,0,75508568,914.41300,82576,57009392,690.38694,b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6,engine/sql/join/source.sh
 Join,Separate,Key filter on a dimension table,19640,,75508568,3844.63177,19640,57009392,2902.71853,e309f6aa2fab75e9d4d68d8d82b7dde0a4abbc133e93d98a297afeb6213f265e,engine/join.hex
-Join by,Separate,Group by an independent dimension attribute,20184,,75508568,3741.01110,20184,57009392,2824.48434,4e7b83e641f5e87d5219ea09570497d74703c02ea2dbc24c3bbeb367b2654518,engine/join-by.hex
+Join by,Separate,Group by an independent dimension attribute,20184,,75508568,3741.01110,20184,57009392,2824.48434,b14b6fb83c5a019a239db13912302e9f62e03fc1534e88afe78fd985feae6f67,engine/join-by.hex
 CLI trial,Separate,Alternate positional key storage,48944,,75508568,1542.75433,48944,57009392,1164.78817,739e9460556b8cd924068f42047c44a28e118538a52e4333a3d6b0adf562690c,experiments/direct-index-next.hex
 Session,Separate,Persistent positional session,49956,,75508568,1511.50148,49956,57009392,1141.19209,94651f83b7773eab6d4abc64cbafa46ea62137b1ac53ee171137518b34c5cbd0,experiments/channel-idle.hex
 Split ELF,Separate,Separate constants and trap padding,122368,,75508568,617.06139,114176,57009392,499.31152,055be9165249bc1cbef21b092320453447d3964b0df2fab6d0f598bf7cf9ad60,experiments/sql-separated.hex

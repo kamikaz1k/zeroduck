@@ -11,5 +11,15 @@ mkdir -p "$client/engine/sql"
 cp table zeroduck "$client/"
 cp engine/repl.sh "$client/engine/"
 cp engine/sql/{reader,frontend}.hex "$client/engine/sql/"
-cp .build/zeroduck-sql "$client/reader"
-benchmarks/vm/guests.sh apple bash /scripts/sql/cli_guest.sh "/inputs/${client##*/}"
+cp -R engine/sql/join "$client/engine/sql/"
+cp engine/join-by.hex "$client/engine/"
+cp .build/zeroduck-joins "$client/reader"
+case ${1:-} in
+  "") ;;
+  --joins)
+    mkdir "$client/data"
+    .venv/bin/python benchmarks/sql/joins/fixtures.py "$client/data" > "$client/data/fixtures.sha256"
+    .venv/bin/python benchmarks/sql/joins/holdout.py --manifest > "$client/holdout.tsv" ;;
+  *) exit 2 ;;
+esac
+benchmarks/vm/guests.sh apple bash /scripts/sql/cli_guest.sh "/inputs/${client##*/}" "${1:-}"

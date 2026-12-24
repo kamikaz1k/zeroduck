@@ -1,0 +1,6 @@
+Grouped join frame, scratch capacity, hash masks and checked merge verified
+210 join cases, DuckDB 2.0.1
+189 grouped join cases
+210 cases, 0 unexpected
+Empty dimension key and empty measure rejected
+189 grouped cases, 0 unexpected

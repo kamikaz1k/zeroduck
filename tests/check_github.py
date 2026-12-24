@@ -31,8 +31,26 @@ def main():
         if not args.live:
             # A mock endpoint serves the known content, never touching the network.
             stub = tmp / "gh"
-            stub.write_text('#!/bin/bash\nset -eu\n[[ $1 == api && $6 == "$ENDPOINT" ]]\ncat "$TEST_BLOB"\n')
+            stub.write_text("""#!/bin/bash
+set -eu
+if [[ $1 == auth ]]; then
+  [[ $2 == status && $3 == --hostname && $4 == github.com && $TEST_LOGIN == yes ]]
+  exit
+fi
+[[ $TEST_LOGIN == yes && $1 == api && $6 == "$ENDPOINT" ]]
+cat "$TEST_BLOB"
+""")
             stub.chmod(0o700)
+            public = tmp / "curl"
+            public.write_text("""#!/bin/bash
+set -eu
+[[ $TEST_LOGIN == no && $3 == =https && $5 == =https ]]
+[[ $7 == 'Accept: application/vnd.github.raw+json' ]]
+[[ $8 == "https://api.github.com/$ENDPOINT" && $9 == -o ]]
+cat "$TEST_BLOB" > "${10}"
+""")
+            public.chmod(0o700)
+            env["TEST_LOGIN"] = "yes"
             env["PATH"] = str(tmp) + os.pathsep + env["PATH"]
 
         def fetch(alias, offline=False, ok=True):
@@ -59,6 +77,8 @@ def main():
             cache.write_bytes(bytes([content[0] ^ 1]) + content[1:])
             fetch(alias, offline=True, ok=False)
             if not args.live:
+                # Exercise the public path with gh installed and signed out.
+                env["TEST_LOGIN"] = "no"
                 wrong = tmp / "bad.parquet"
                 wrong.write_bytes(cache.read_bytes())
                 env["TEST_BLOB"] = str(wrong)
@@ -66,6 +86,7 @@ def main():
                 assert not list(cache.parent.glob("download.*"))
                 env["TEST_BLOB"] = str(source)
                 assert fetch(alias).read_bytes() == content
+                env["TEST_LOGIN"] = "yes"
         print(f"{len(records)} GitHub blobs verified. Offline hits, misses and equal-size corruption checked.")
 
 

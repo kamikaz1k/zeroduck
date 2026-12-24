@@ -2,6 +2,7 @@
 from hashlib import sha256
 import os
 from pathlib import Path
+from shutil import copy2, copytree
 import subprocess
 import tempfile
 
@@ -9,6 +10,10 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "examples/orders.parquet"
+DIMENSION = ROOT / "examples/customer_segments.parquet"
+JOIN = "SELECT d.segment_id, count(*), sum(f.amount) FROM t f JOIN d USING(customer_id) GROUP BY 1 ORDER BY 1"
+SELF = "SELECT count(*), sum(f.amount) FROM t f JOIN t b ON f.customer_id=b.customer_id"
+REMOTE = "SELECT count(*), sum(t.amount) FROM t JOIN d USING (customer_id)"
 PREFIX = "SELECT COUNT(*), SUM(amount) FROM t WHERE "
 SAMPLE = PREFIX + "customer_id >= 1000"
 V47 = "28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e"
@@ -17,10 +22,57 @@ V47 = "28edb8cf1e3c066f330be43dc1406c947771fa963993c51f03be1386b039bf0e"
 def run(*args, stdin="", expected=0):
     env = os.environ.copy()
     env.pop("ZEROLANG_READER", None)
+    env.pop("ZERODUCK_SQL_READER", None)
     p = subprocess.run([ROOT / "zeroduck", *args], input=stdin, cwd=ROOT.parent,
                        capture_output=True, timeout=90, text=True, env=env)
     assert p.returncode == expected, p
     return p
+
+
+def demo_package(shards, expected):
+    # Assemble exactly the paths in the small archive. Do not depend on a
+    # committed HEAD, files in the main build directory or GitHub access.
+    recipe = (ROOT/"README.md").read_text().split("ZeroDuck-demo.tar.gz HEAD", 1)[1].split("```", 1)[0]
+    paths = [Path(name) for name in recipe.split() if name != "\\"]
+    with tempfile.TemporaryDirectory(dir=ROOT/".build") as name:
+        root = Path(name)/"ZeroDuck"
+        for path in paths:
+            assert not path.is_absolute() and ".." not in path.parts
+            (root/path).parent.mkdir(parents=True, exist_ok=True)
+            if (ROOT/path).is_dir():
+                copytree(ROOT/path, root/path)
+            else:
+                copy2(ROOT/path, root/path)
+        assert (root/"LICENSE").read_bytes() == (ROOT/"LICENSE").read_bytes()
+        (root/".tools").mkdir()
+        copy2(ROOT/".tools/zero", root/".tools/zero")
+        cache = root/".build/github"
+        cache.mkdir(parents=True)
+        for path in [SOURCE, *shards]:
+            copy2(path, cache/(sha256(path.read_bytes()).hexdigest()+".parquet"))
+        env = dict(os.environ, ZERODUCK_OFFLINE="1", ZEROLANG_READER="default", ZERODUCK_SQL_READER="default")
+        def check(args, result, stdin=""):
+            p = subprocess.run([root/"zeroduck", *args], cwd=root, capture_output=True, timeout=90,
+                               env=env, text=True, input=stdin)
+            assert p.returncode == 0 and p.stdout == result, p
+        check(["--dimension", "examples/customer_segments.parquet", "-q", JOIN],
+              "10,2,100\n20,2,219\n30,1,NULL\n")
+        check(["--dimension", "github:orders", "-q", REMOTE, "github:orders-a", "github:orders-b"], expected)
+        default = root/".build/zeroduck-joins"
+        assert default.read_bytes() == (ROOT/".build/zeroduck-joins").read_bytes()
+        assert sha256(default.read_bytes()).hexdigest() == "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6"
+        env["ZERODUCK_SQL_READER"] = "baseline"
+        check(["--dimension", "github:orders", "-q", REMOTE, "github:orders-a", "github:orders-b"], expected)
+        check([], "3,100\n4,199\n", SAMPLE+";\n"+SELF+";\n.quit\n")
+        baseline = root/".build/join-bounded"
+        assert sha256(baseline.read_bytes()).hexdigest() == "8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921"
+        env.pop("ZERODUCK_SQL_READER")
+        check(["-q", SAMPLE], "3,100\n")
+        assert default.read_bytes() == (ROOT/".build/zeroduck-joins").read_bytes()
+        env["ZERODUCK_SQL_READER"] = "bad"
+        p = subprocess.run([root/"zeroduck", "-q", SAMPLE], cwd=root, capture_output=True, env=env, text=True)
+        assert p.returncode == 2 and not p.stdout and "ZERODUCK_SQL_READER" in p.stderr
+    print("The standalone demo rebuilt from the archive paths and joined three pinned blobs offline.")
 
 
 def main():
@@ -31,14 +83,24 @@ def main():
     base = bytes.fromhex(" ".join(line.partition(";")[0] for line in
                                  (ROOT / "engine/table.hex").read_text().splitlines()))
     assert sha256(base).hexdigest() == V47
-    sql = (ROOT / ".build/zeroduck-sql").read_bytes()
-    assert sql == bytes.fromhex(" ".join(line.partition(";")[0] for f in ("reader", "frontend")
-                               for line in (ROOT / f"engine/sql/{f}.hex").read_text().splitlines()))
+    sql = (ROOT / ".build/zeroduck-joins").read_bytes()
+    source = subprocess.check_output(["bash", ROOT/"engine/sql/join/source.sh"], text=True)
+    assert sql == bytes.fromhex(" ".join(line.partition(";")[0] for line in source.splitlines()))
     assert run("-q", SAMPLE, SOURCE, SOURCE).stdout == "6,200\n"
     assert not run("--sql", expected=2).stdout
     assert not run("--sql", "", expected=2).stdout
     assert not run("--sql", SAMPLE, "github:unknown-fixture", expected=2).stdout
     assert not run(SOURCE.parent / "no-such-input.parquet", expected=2).stdout
+    assert run("-q", SELF).stdout == "4,199\n"
+    assert run("--dimension", DIMENSION, "-q", SELF).stdout == "4,199\n"
+    assert run("--dimension", DIMENSION, "-q", JOIN).stdout == "10,2,100\n20,2,219\n30,1,NULL\n"
+    assert run("-q", JOIN, "--dimension", DIMENSION, "--", SOURCE, SOURCE).stdout == (
+        "10,4,200\n20,4,438\n30,2,NULL\n")
+    for args in [("--dimension",), ("--dimension", ""), ("-q", JOIN),
+                 ("--dimension", DIMENSION, "--dimension", SOURCE, "-q", JOIN),
+                 ("--dimension", SOURCE.parent/"missing.parquet", "-q", JOIN),
+                 ("-q", SELF, SOURCE, SOURCE)]:
+        assert not run(*args, expected=2).stdout
 
     queries = [PREFIX + "customer_id " + op + " 1000"
                for op in ("=", "<>", "<", "<=", ">", ">=")]
@@ -62,6 +124,10 @@ def main():
         db.read_parquet(list(map(str, shards))).create_view("t", replace=True)
         combined = "".join(map(answer, sharded))
         assert combined.startswith("49756,-1285\n")
+        db.read_parquet(str(SOURCE)).create_view("d")
+        remote = answer(REMOTE)
+        assert remote == "4,231\n"
+    demo_package(shards, remote)
     assert run(*shards, stdin=";\n".join(sharded) + ";\n.quit\n").stdout == combined
     # Exercise CRLF, empty lines, both terminators and EOF without a newline.
     data = "\r\n".join(["", "  ", *(q + (";" if i % 2 else "") for i, q in enumerate(queries))])
@@ -102,10 +168,16 @@ def main():
         p = run("--", path, stdin=data, expected=2)
         assert p.stdout == "3,100\n3,100\n", p
         assert p.stderr.count("Query rejected") == len(invalid), p
+        path.write_bytes(DIMENSION.read_bytes())
+        lines = (SAMPLE, JOIN, JOIN.replace("JOIN", "LEFT JOIN"), SELF, SAMPLE, ".quit")
+        p = run("--dimension", path, SOURCE, stdin="\n".join(lines) + "\n", expected=2)
+        assert p.stdout == "3,100\n10,2,100\n20,2,219\n30,1,NULL\n4,199\n3,100\n", p
+        assert p.stderr.count("Query rejected") == 1, p
     assert run(stdin=".exit\n" + SAMPLE).stdout == ""
     print(f"{len(queries)} small and {len(sharded)} two-shard SQL answers matched DuckDB {duckdb.__version__}.")
     print(f"{len(extra)} extended statements and {len(invalid)} rejections passed, plus recovery,"
           " file binding, duplicates, EOF, v47 digest and SQL image bytes.")
+    print("Self-join, separate dimension, repeated shards, argument errors and mixed prompt passed.")
 
 
 if __name__ == "__main__":

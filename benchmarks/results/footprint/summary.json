@@ -1,0 +1,2139 @@
+{
+  "sizes": {
+    "duck": 75508568,
+    "sql": 82576,
+    "mapped": 57009392,
+    "symbols": 18429717,
+    "rx": 46294408,
+    "unwind": 7012228,
+    "code": 79884
+  },
+  "cases": {
+    "taxi": {
+      "label": "Taxi \u00b7 filtered aggregate",
+      "native": {
+        "pairs": 16,
+        "ratio": 2.590733749138254,
+        "sql": 15611.0,
+        "duck": 42500.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 3488.0,
+          "once": 839.0,
+          "hot50": 55.0,
+          "hot90": 133.0,
+          "hot99": 262.0,
+          "main": 821802685.0,
+          "external": 0.0,
+          "total": 821802685.0,
+          "plan": 204.0,
+          "plan_pcs": 16.0,
+          "kernel": 0.0,
+          "kernel_pcs": 0.0
+        },
+        "duck": {
+          "sites": 180002.5,
+          "once": 46938.5,
+          "hot50": 69.5,
+          "hot90": 1777.5,
+          "hot99": 11114.5,
+          "main": 1243140609.0,
+          "external": 120906864.5,
+          "total": 1364047473.5
+        },
+        "old": {
+          "sites": 3471.0,
+          "once": 829.0,
+          "hot50": 55.0,
+          "hot90": 133.5,
+          "hot99": 262.5,
+          "main": 822039172.5,
+          "external": 0.0,
+          "total": 822039172.5,
+          "plan": 0.0,
+          "plan_pcs": 0.0,
+          "kernel": 0.0,
+          "kernel_pcs": 0.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3488,
+            "once": 839,
+            "hot50": 55,
+            "hot90": 133,
+            "hot99": 262,
+            "main": 821802685,
+            "external": 0,
+            "total": 821802685,
+            "plan": 204,
+            "plan_pcs": 16,
+            "kernel": 0,
+            "kernel_pcs": 0
+          },
+          "duck": {
+            "sites": 180056,
+            "once": 46864,
+            "hot50": 70,
+            "hot90": 1790,
+            "hot99": 11084,
+            "main": 1244140008,
+            "external": 121559738,
+            "total": 1365699746
+          },
+          "old": {
+            "sites": 3471,
+            "once": 829,
+            "hot50": 55,
+            "hot90": 133,
+            "hot99": 261,
+            "main": 821630443,
+            "external": 0,
+            "total": 821630443,
+            "plan": 0,
+            "plan_pcs": 0,
+            "kernel": 0,
+            "kernel_pcs": 0
+          }
+        },
+        {
+          "sql": {
+            "sites": 3488,
+            "once": 839,
+            "hot50": 55,
+            "hot90": 133,
+            "hot99": 262,
+            "main": 821802685,
+            "external": 0,
+            "total": 821802685,
+            "plan": 204,
+            "plan_pcs": 16,
+            "kernel": 0,
+            "kernel_pcs": 0
+          },
+          "duck": {
+            "sites": 179949,
+            "once": 47013,
+            "hot50": 69,
+            "hot90": 1765,
+            "hot99": 11145,
+            "main": 1242141210,
+            "external": 120253991,
+            "total": 1362395201
+          },
+          "old": {
+            "sites": 3471,
+            "once": 829,
+            "hot50": 55,
+            "hot90": 134,
+            "hot99": 264,
+            "main": 822447902,
+            "external": 0,
+            "total": 822447902,
+            "plan": 0,
+            "plan_pcs": 0,
+            "kernel": 0,
+            "kernel_pcs": 0
+          }
+        }
+      ]
+    },
+    "lineitem": {
+      "label": "Lineitem \u00b7 filtered aggregate",
+      "native": {
+        "pairs": 16,
+        "ratio": 2.69080196925445,
+        "sql": 57673.5,
+        "duck": 152540.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 3267.0,
+          "once": 843.0,
+          "hot50": 26.0,
+          "hot90": 84.0,
+          "hot99": 134.0,
+          "main": 3076041534.5,
+          "external": 0.0,
+          "total": 3076041534.5,
+          "plan": 204.0,
+          "plan_pcs": 16.0,
+          "kernel": 0.0,
+          "kernel_pcs": 0.0
+        },
+        "duck": {
+          "sites": 180268.0,
+          "once": 46419.0,
+          "hot50": 47.0,
+          "hot90": 156.0,
+          "hot99": 4694.0,
+          "main": 5552173714.0,
+          "external": 219433787.5,
+          "total": 5771607501.5
+        },
+        "old": {
+          "sites": 3250.0,
+          "once": 833.0,
+          "hot50": 26.0,
+          "hot90": 84.0,
+          "hot99": 134.5,
+          "main": 3076900295.5,
+          "external": 0.0,
+          "total": 3076900295.5,
+          "plan": 0.0,
+          "plan_pcs": 0.0,
+          "kernel": 0.0,
+          "kernel_pcs": 0.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3267,
+            "once": 843,
+            "hot50": 26,
+            "hot90": 84,
+            "hot99": 134,
+            "main": 3076041536,
+            "external": 0,
+            "total": 3076041536,
+            "plan": 204,
+            "plan_pcs": 16,
+            "kernel": 0,
+            "kernel_pcs": 0
+          },
+          "duck": {
+            "sites": 180224,
+            "once": 46478,
+            "hot50": 47,
+            "hot90": 156,
+            "hot99": 4697,
+            "main": 5552945305,
+            "external": 219705823,
+            "total": 5772651128
+          },
+          "old": {
+            "sites": 3250,
+            "once": 833,
+            "hot50": 26,
+            "hot90": 84,
+            "hot99": 135,
+            "main": 3077759257,
+            "external": 0,
+            "total": 3077759257,
+            "plan": 0,
+            "plan_pcs": 0,
+            "kernel": 0,
+            "kernel_pcs": 0
+          }
+        },
+        {
+          "sql": {
+            "sites": 3267,
+            "once": 843,
+            "hot50": 26,
+            "hot90": 84,
+            "hot99": 134,
+            "main": 3076041533,
+            "external": 0,
+            "total": 3076041533,
+            "plan": 204,
+            "plan_pcs": 16,
+            "kernel": 0,
+            "kernel_pcs": 0
+          },
+          "duck": {
+            "sites": 180312,
+            "once": 46360,
+            "hot50": 47,
+            "hot90": 156,
+            "hot99": 4691,
+            "main": 5551402123,
+            "external": 219161752,
+            "total": 5770563875
+          },
+          "old": {
+            "sites": 3250,
+            "once": 833,
+            "hot50": 26,
+            "hot90": 84,
+            "hot99": 134,
+            "main": 3076041334,
+            "external": 0,
+            "total": 3076041334,
+            "plan": 0,
+            "plan_pcs": 0,
+            "kernel": 0,
+            "kernel_pcs": 0
+          }
+        }
+      ]
+    },
+    "adcount": {
+      "label": "ClickBench \u00b7 ad filter",
+      "native": {
+        "pairs": 16,
+        "ratio": 7.29714844934465,
+        "sql": 4284.5,
+        "duck": 31044.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 2936.0,
+          "once": 825.0,
+          "hot50": 35.0,
+          "hot90": 213.0,
+          "hot99": 446.0,
+          "main": 138841027.0,
+          "external": 0.0,
+          "total": 138841027.0,
+          "plan": 36.0,
+          "plan_pcs": 16.0,
+          "kernel": 0.0,
+          "kernel_pcs": 0.0
+        },
+        "duck": {
+          "sites": 162496.0,
+          "once": 54638.0,
+          "hot50": 17.0,
+          "hot90": 2522.5,
+          "hot99": 12750.0,
+          "main": 1503728410.0,
+          "external": 271321969.5,
+          "total": 1775050379.5
+        },
+        "old": {
+          "sites": 2919.0,
+          "once": 812.0,
+          "hot50": 35.0,
+          "hot90": 213.0,
+          "hot99": 446.0,
+          "main": 139875823.0,
+          "external": 0.0,
+          "total": 139875823.0,
+          "plan": 0.0,
+          "plan_pcs": 0.0,
+          "kernel": 0.0,
+          "kernel_pcs": 0.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2936,
+            "once": 825,
+            "hot50": 35,
+            "hot90": 213,
+            "hot99": 446,
+            "main": 138284941,
+            "external": 0,
+            "total": 138284941,
+            "plan": 36,
+            "plan_pcs": 16,
+            "kernel": 0,
+            "kernel_pcs": 0
+          },
+          "duck": {
+            "sites": 162485,
+            "once": 54515,
+            "hot50": 17,
+            "hot90": 2539,
+            "hot99": 12836,
+            "main": 1504728738,
+            "external": 271905653,
+            "total": 1776634391
+          },
+          "old": {
+            "sites": 2919,
+            "once": 812,
+            "hot50": 35,
+            "hot90": 213,
+            "hot99": 446,
+            "main": 139422036,
+            "external": 0,
+            "total": 139422036,
+            "plan": 0,
+            "plan_pcs": 0,
+            "kernel": 0,
+            "kernel_pcs": 0
+          }
+        },
+        {
+          "sql": {
+            "sites": 2936,
+            "once": 825,
+            "hot50": 35,
+            "hot90": 213,
+            "hot99": 446,
+            "main": 139397113,
+            "external": 0,
+            "total": 139397113,
+            "plan": 36,
+            "plan_pcs": 16,
+            "kernel": 0,
+            "kernel_pcs": 0
+          },
+          "duck": {
+            "sites": 162507,
+            "once": 54761,
+            "hot50": 17,
+            "hot90": 2506,
+            "hot99": 12664,
+            "main": 1502728082,
+            "external": 270738286,
+            "total": 1773466368
+          },
+          "old": {
+            "sites": 2919,
+            "once": 812,
+            "hot50": 35,
+            "hot90": 213,
+            "hot99": 446,
+            "main": 140329610,
+            "external": 0,
+            "total": 140329610,
+            "plan": 0,
+            "plan_pcs": 0,
+            "kernel": 0,
+            "kernel_pcs": 0
+          }
+        }
+      ]
+    },
+    "URL": {
+      "label": "ClickBench \u00b7 nonempty URL",
+      "native": {
+        "pairs": 16,
+        "ratio": 4.904802637305139,
+        "sql": 12746.5,
+        "duck": 64963.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 3377.0,
+          "once": 811.0,
+          "hot50": 35.5,
+          "hot90": 73.5,
+          "hot99": 219.5,
+          "main": 307155720.0,
+          "external": 0.0,
+          "total": 307155720.0,
+          "plan": 36.0,
+          "plan_pcs": 16.0,
+          "kernel": 0.0,
+          "kernel_pcs": 0.0
+        },
+        "duck": {
+          "sites": 164769.5,
+          "once": 53977.0,
+          "hot50": 47.0,
+          "hot90": 131.0,
+          "hot99": 1660.0,
+          "main": 2143207008.0,
+          "external": 54002612.5,
+          "total": 2197209620.5
+        },
+        "old": {
+          "sites": 3360.0,
+          "once": 798.0,
+          "hot50": 35.0,
+          "hot90": 73.0,
+          "hot99": 219.0,
+          "main": 307148754.0,
+          "external": 0.0,
+          "total": 307148754.0,
+          "plan": 0.0,
+          "plan_pcs": 0.0,
+          "kernel": 0.0,
+          "kernel_pcs": 0.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3377,
+            "once": 811,
+            "hot50": 36,
+            "hot90": 74,
+            "hot99": 221,
+            "main": 307195005,
+            "external": 0,
+            "total": 307195005,
+            "plan": 36,
+            "plan_pcs": 16,
+            "kernel": 0,
+            "kernel_pcs": 0
+          },
+          "duck": {
+            "sites": 164479,
+            "once": 53831,
+            "hot50": 46,
+            "hot90": 128,
+            "hot99": 1464,
+            "main": 2118638008,
+            "external": 36950902,
+            "total": 2155588910
+          },
+          "old": {
+            "sites": 3360,
+            "once": 798,
+            "hot50": 35,
+            "hot90": 73,
+            "hot99": 219,
+            "main": 307150084,
+            "external": 0,
+            "total": 307150084,
+            "plan": 0,
+            "plan_pcs": 0,
+            "kernel": 0,
+            "kernel_pcs": 0
+          }
+        },
+        {
+          "sql": {
+            "sites": 3377,
+            "once": 811,
+            "hot50": 35,
+            "hot90": 73,
+            "hot99": 218,
+            "main": 307116435,
+            "external": 0,
+            "total": 307116435,
+            "plan": 36,
+            "plan_pcs": 16,
+            "kernel": 0,
+            "kernel_pcs": 0
+          },
+          "duck": {
+            "sites": 165060,
+            "once": 54123,
+            "hot50": 48,
+            "hot90": 134,
+            "hot99": 1856,
+            "main": 2167776008,
+            "external": 71054323,
+            "total": 2238830331
+          },
+          "old": {
+            "sites": 3360,
+            "once": 798,
+            "hot50": 35,
+            "hot90": 73,
+            "hot99": 219,
+            "main": 307147424,
+            "external": 0,
+            "total": 307147424,
+            "plan": 0,
+            "plan_pcs": 0,
+            "kernel": 0,
+            "kernel_pcs": 0
+          }
+        }
+      ]
+    },
+    "join-taxi": {
+      "label": "Join \u00b7 Taxi \u00b7 unique keys",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.4944709875332778,
+        "sql": 27101.0,
+        "duck": 40609.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 3088.0,
+          "once": 591.0,
+          "hot50": 23.0,
+          "hot90": 71.0,
+          "hot99": 148.0,
+          "main": 1878740738.0,
+          "external": 0.0,
+          "total": 1878740738.0,
+          "plan": 2230.0,
+          "plan_pcs": 404.0,
+          "kernel": 1878647301.0,
+          "kernel_pcs": 2106.0
+        },
+        "duck": {
+          "sites": 226975.5,
+          "once": 58789.0,
+          "hot50": 86.0,
+          "hot90": 2031.0,
+          "hot99": 12255.5,
+          "main": 1669016862.5,
+          "external": 141945580.0,
+          "total": 1810962442.5
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3088,
+            "once": 591,
+            "hot50": 23,
+            "hot90": 71,
+            "hot99": 148,
+            "main": 1878740738,
+            "external": 0,
+            "total": 1878740738,
+            "plan": 2230,
+            "plan_pcs": 404,
+            "kernel": 1878647301,
+            "kernel_pcs": 2106
+          },
+          "duck": {
+            "sites": 226838,
+            "once": 58788,
+            "hot50": 86,
+            "hot90": 2032,
+            "hot99": 12234,
+            "main": 1669079390,
+            "external": 141957301,
+            "total": 1811036691
+          }
+        },
+        {
+          "sql": {
+            "sites": 3088,
+            "once": 591,
+            "hot50": 23,
+            "hot90": 71,
+            "hot99": 148,
+            "main": 1878740738,
+            "external": 0,
+            "total": 1878740738,
+            "plan": 2230,
+            "plan_pcs": 404,
+            "kernel": 1878647301,
+            "kernel_pcs": 2106
+          },
+          "duck": {
+            "sites": 227113,
+            "once": 58790,
+            "hot50": 86,
+            "hot90": 2030,
+            "hot99": 12277,
+            "main": 1668954335,
+            "external": 141933859,
+            "total": 1810888194
+          }
+        }
+      ]
+    },
+    "join-taxi-multi": {
+      "label": "Join \u00b7 Taxi \u00b7 duplicate keys",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.2788639717427523,
+        "sql": 44138.0,
+        "duck": 57531.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 3114.0,
+          "once": 593.0,
+          "hot50": 28.0,
+          "hot90": 96.0,
+          "hot99": 176.0,
+          "main": 1719218728.0,
+          "external": 0.0,
+          "total": 1719218728.0,
+          "plan": 2259.0,
+          "plan_pcs": 404.0,
+          "kernel": 1719125262.0,
+          "kernel_pcs": 2132.0
+        },
+        "duck": {
+          "sites": 228331.0,
+          "once": 58970.5,
+          "hot50": 80.0,
+          "hot90": 1855.0,
+          "hot99": 10794.0,
+          "main": 2056497940.5,
+          "external": 151222816.0,
+          "total": 2207720756.5
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3114,
+            "once": 593,
+            "hot50": 28,
+            "hot90": 96,
+            "hot99": 176,
+            "main": 1719218787,
+            "external": 0,
+            "total": 1719218787,
+            "plan": 2259,
+            "plan_pcs": 404,
+            "kernel": 1719125321,
+            "kernel_pcs": 2132
+          },
+          "duck": {
+            "sites": 228280,
+            "once": 59373,
+            "hot50": 80,
+            "hot90": 1858,
+            "hot99": 10782,
+            "main": 2056226286,
+            "external": 151328408,
+            "total": 2207554694
+          }
+        },
+        {
+          "sql": {
+            "sites": 3114,
+            "once": 593,
+            "hot50": 28,
+            "hot90": 96,
+            "hot99": 176,
+            "main": 1719218669,
+            "external": 0,
+            "total": 1719218669,
+            "plan": 2259,
+            "plan_pcs": 404,
+            "kernel": 1719125203,
+            "kernel_pcs": 2132
+          },
+          "duck": {
+            "sites": 228382,
+            "once": 58568,
+            "hot50": 80,
+            "hot90": 1852,
+            "hot99": 10806,
+            "main": 2056769595,
+            "external": 151117224,
+            "total": 2207886819
+          }
+        }
+      ]
+    },
+    "join-taxi-groups": {
+      "label": "Join \u00b7 Taxi \u00b7 duplicate keys by group",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.6082829160771333,
+        "sql": 45819.5,
+        "duck": 73914.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 3413.0,
+          "once": 571.0,
+          "hot50": 28.0,
+          "hot90": 96.0,
+          "hot99": 176.0,
+          "main": 1719321205.0,
+          "external": 0.0,
+          "total": 1719321205.0,
+          "plan": 13964.0,
+          "plan_pcs": 467.0,
+          "kernel": 1719211728.0,
+          "kernel_pcs": 2366.0
+        },
+        "duck": {
+          "sites": 256987.0,
+          "once": 69735.0,
+          "hot50": 132.5,
+          "hot90": 1965.5,
+          "hot99": 10709.0,
+          "main": 2753208378.5,
+          "external": 165276149.5,
+          "total": 2918484528.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3413,
+            "once": 571,
+            "hot50": 28,
+            "hot90": 96,
+            "hot99": 176,
+            "main": 1719321162,
+            "external": 0,
+            "total": 1719321162,
+            "plan": 13964,
+            "plan_pcs": 467,
+            "kernel": 1719211685,
+            "kernel_pcs": 2366
+          },
+          "duck": {
+            "sites": 256998,
+            "once": 69619,
+            "hot50": 132,
+            "hot90": 1949,
+            "hot99": 10708,
+            "main": 2750615687,
+            "external": 163179725,
+            "total": 2913795412
+          }
+        },
+        {
+          "sql": {
+            "sites": 3413,
+            "once": 571,
+            "hot50": 28,
+            "hot90": 96,
+            "hot99": 176,
+            "main": 1719321248,
+            "external": 0,
+            "total": 1719321248,
+            "plan": 13964,
+            "plan_pcs": 467,
+            "kernel": 1719211771,
+            "kernel_pcs": 2366
+          },
+          "duck": {
+            "sites": 256976,
+            "once": 69851,
+            "hot50": 133,
+            "hot90": 1982,
+            "hot99": 10710,
+            "main": 2755801070,
+            "external": 167372574,
+            "total": 2923173644
+          }
+        }
+      ]
+    },
+    "join-lineitem": {
+      "label": "Join \u00b7 Lineitem \u00b7 filtered",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.3833101128595624,
+        "sql": 128896.0,
+        "duck": 192770.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 3067.0,
+          "once": 617.0,
+          "hot50": 40.0,
+          "hot90": 90.0,
+          "hot99": 151.0,
+          "main": 6477256965.0,
+          "external": 0.0,
+          "total": 6477256965.0,
+          "plan": 2150.0,
+          "plan_pcs": 404.0,
+          "kernel": 6477089777.0,
+          "kernel_pcs": 2085.0
+        },
+        "duck": {
+          "sites": 228763.0,
+          "once": 57896.0,
+          "hot50": 59.0,
+          "hot90": 205.0,
+          "hot99": 5615.0,
+          "main": 7012766354.0,
+          "external": 243497541.5,
+          "total": 7256263895.5
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3067,
+            "once": 617,
+            "hot50": 40,
+            "hot90": 90,
+            "hot99": 151,
+            "main": 6477256965,
+            "external": 0,
+            "total": 6477256965,
+            "plan": 2150,
+            "plan_pcs": 404,
+            "kernel": 6477089777,
+            "kernel_pcs": 2085
+          },
+          "duck": {
+            "sites": 228718,
+            "once": 57610,
+            "hot50": 59,
+            "hot90": 206,
+            "hot99": 5679,
+            "main": 7016347636,
+            "external": 245241111,
+            "total": 7261588747
+          }
+        },
+        {
+          "sql": {
+            "sites": 3067,
+            "once": 617,
+            "hot50": 40,
+            "hot90": 90,
+            "hot99": 151,
+            "main": 6477256965,
+            "external": 0,
+            "total": 6477256965,
+            "plan": 2150,
+            "plan_pcs": 404,
+            "kernel": 6477089777,
+            "kernel_pcs": 2085
+          },
+          "duck": {
+            "sites": 228808,
+            "once": 58182,
+            "hot50": 59,
+            "hot90": 204,
+            "hot99": 5551,
+            "main": 7009185072,
+            "external": 241753972,
+            "total": 7250939044
+          }
+        }
+      ]
+    },
+    "join-lineitem-groups": {
+      "label": "Join \u00b7 Lineitem \u00b7 by group",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.0764630023800947,
+        "sql": 194804.0,
+        "duck": 213905.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 3438.0,
+          "once": 637.0,
+          "hot50": 40.0,
+          "hot90": 105.0,
+          "hot99": 166.0,
+          "main": 6477251217.0,
+          "external": 0.0,
+          "total": 6477251217.0,
+          "plan": 15885.0,
+          "plan_pcs": 467.0,
+          "kernel": 6477065413.0,
+          "kernel_pcs": 2391.0
+        },
+        "duck": {
+          "sites": 257206.0,
+          "once": 69235.0,
+          "hot50": 101.0,
+          "hot90": 460.0,
+          "hot99": 6135.0,
+          "main": 9989042520.0,
+          "external": 282660514.5,
+          "total": 10271703034.5
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3438,
+            "once": 637,
+            "hot50": 40,
+            "hot90": 105,
+            "hot99": 166,
+            "main": 6477251217,
+            "external": 0,
+            "total": 6477251217,
+            "plan": 15885,
+            "plan_pcs": 467,
+            "kernel": 6477065413,
+            "kernel_pcs": 2391
+          },
+          "duck": {
+            "sites": 257085,
+            "once": 69082,
+            "hot50": 101,
+            "hot90": 459,
+            "hot99": 6079,
+            "main": 9985964429,
+            "external": 280299743,
+            "total": 10266264172
+          }
+        },
+        {
+          "sql": {
+            "sites": 3438,
+            "once": 637,
+            "hot50": 40,
+            "hot90": 105,
+            "hot99": 166,
+            "main": 6477251217,
+            "external": 0,
+            "total": 6477251217,
+            "plan": 15885,
+            "plan_pcs": 467,
+            "kernel": 6477065413,
+            "kernel_pcs": 2391
+          },
+          "duck": {
+            "sites": 257327,
+            "once": 69388,
+            "hot50": 101,
+            "hot90": 461,
+            "hot99": 6191,
+            "main": 9992120611,
+            "external": 285021286,
+            "total": 10277141897
+          }
+        }
+      ]
+    },
+    "join-clickbench": {
+      "label": "Join \u00b7 ClickBench \u00b7 100 shards",
+      "native": {
+        "pairs": 24,
+        "ratio": 2.2187103519027893,
+        "sql": 100443.0,
+        "duck": 211947.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 3091.0,
+          "once": 613.0,
+          "hot50": 27.0,
+          "hot90": 140.0,
+          "hot99": 224.0,
+          "main": 5154876365.0,
+          "external": 0.0,
+          "total": 5154876365.0,
+          "plan": 2514.0,
+          "plan_pcs": 402.0,
+          "kernel": 5154547090.0,
+          "kernel_pcs": 2094.0
+        },
+        "duck": {
+          "sites": 234028.0,
+          "once": 57688.0,
+          "hot50": 87.0,
+          "hot90": 437.5,
+          "hot99": 7246.5,
+          "main": 15799701838.5,
+          "external": 409354018.5,
+          "total": 16209055857.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3091,
+            "once": 613,
+            "hot50": 27,
+            "hot90": 140,
+            "hot99": 224,
+            "main": 5154876368,
+            "external": 0,
+            "total": 5154876368,
+            "plan": 2514,
+            "plan_pcs": 402,
+            "kernel": 5154547093,
+            "kernel_pcs": 2094
+          },
+          "duck": {
+            "sites": 233967,
+            "once": 57583,
+            "hot50": 87,
+            "hot90": 439,
+            "hot99": 7302,
+            "main": 15808284580,
+            "external": 412359256,
+            "total": 16220643836
+          }
+        },
+        {
+          "sql": {
+            "sites": 3091,
+            "once": 613,
+            "hot50": 27,
+            "hot90": 140,
+            "hot99": 224,
+            "main": 5154876362,
+            "external": 0,
+            "total": 5154876362,
+            "plan": 2514,
+            "plan_pcs": 402,
+            "kernel": 5154547087,
+            "kernel_pcs": 2094
+          },
+          "duck": {
+            "sites": 234089,
+            "once": 57793,
+            "hot50": 87,
+            "hot90": 436,
+            "hot99": 7191,
+            "main": 15791119097,
+            "external": 406348781,
+            "total": 16197467878
+          }
+        }
+      ]
+    },
+    "join-supplier1": {
+      "label": "Join \u00b7 TPC-H \u00b7 10k suppliers",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.2032001385121176,
+        "sql": 15637.5,
+        "duck": 19122.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 2853.0,
+          "once": 509.0,
+          "hot50": 37.0,
+          "hot90": 87.0,
+          "hot99": 147.0,
+          "main": 652899629.0,
+          "external": 0.0,
+          "total": 652899629.0,
+          "plan": 2304.0,
+          "plan_pcs": 379.0,
+          "kernel": 652859683.0,
+          "kernel_pcs": 1956.0
+        },
+        "duck": {
+          "sites": 215738.5,
+          "once": 54625.0,
+          "hot50": 78.0,
+          "hot90": 281.0,
+          "hot99": 6644.5,
+          "main": 985371798.0,
+          "external": 35260771.0,
+          "total": 1020632569.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2853,
+            "once": 509,
+            "hot50": 37,
+            "hot90": 87,
+            "hot99": 147,
+            "main": 652899629,
+            "external": 0,
+            "total": 652899629,
+            "plan": 2304,
+            "plan_pcs": 379,
+            "kernel": 652859683,
+            "kernel_pcs": 1956
+          },
+          "duck": {
+            "sites": 216036,
+            "once": 55016,
+            "hot50": 78,
+            "hot90": 280,
+            "hot99": 6655,
+            "main": 985205901,
+            "external": 35144499,
+            "total": 1020350400
+          }
+        },
+        {
+          "sql": {
+            "sites": 2853,
+            "once": 509,
+            "hot50": 37,
+            "hot90": 87,
+            "hot99": 147,
+            "main": 652899629,
+            "external": 0,
+            "total": 652899629,
+            "plan": 2304,
+            "plan_pcs": 379,
+            "kernel": 652859683,
+            "kernel_pcs": 1956
+          },
+          "duck": {
+            "sites": 215441,
+            "once": 54234,
+            "hot50": 78,
+            "hot90": 282,
+            "hot99": 6634,
+            "main": 985537695,
+            "external": 35377043,
+            "total": 1020914738
+          }
+        }
+      ]
+    },
+    "join-nation1": {
+      "label": "Join \u00b7 TPC-H \u00b7 10k by nation",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.6179457047344181,
+        "sql": 16179.5,
+        "duck": 26129.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 3174.0,
+          "once": 519.0,
+          "hot50": 43.0,
+          "hot90": 95.0,
+          "hot99": 158.0,
+          "main": 730683670.0,
+          "external": 0.0,
+          "total": 730683670.0,
+          "plan": 20362.0,
+          "plan_pcs": 442.0,
+          "kernel": 730620214.0,
+          "kernel_pcs": 2207.0
+        },
+        "duck": {
+          "sites": 244799.5,
+          "once": 67367.5,
+          "hot50": 119.0,
+          "hot90": 275.0,
+          "hot99": 5843.0,
+          "main": 1505138336.5,
+          "external": 35973617.5,
+          "total": 1541111954.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3174,
+            "once": 519,
+            "hot50": 43,
+            "hot90": 95,
+            "hot99": 158,
+            "main": 730683670,
+            "external": 0,
+            "total": 730683670,
+            "plan": 20362,
+            "plan_pcs": 442,
+            "kernel": 730620214,
+            "kernel_pcs": 2207
+          },
+          "duck": {
+            "sites": 244918,
+            "once": 67418,
+            "hot50": 119,
+            "hot90": 270,
+            "hot99": 5861,
+            "main": 1502555854,
+            "external": 33765697,
+            "total": 1536321551
+          }
+        },
+        {
+          "sql": {
+            "sites": 3174,
+            "once": 519,
+            "hot50": 43,
+            "hot90": 95,
+            "hot99": 158,
+            "main": 730683670,
+            "external": 0,
+            "total": 730683670,
+            "plan": 20362,
+            "plan_pcs": 442,
+            "kernel": 730620214,
+            "kernel_pcs": 2207
+          },
+          "duck": {
+            "sites": 244681,
+            "once": 67317,
+            "hot50": 119,
+            "hot90": 280,
+            "hot99": 5825,
+            "main": 1507720819,
+            "external": 38181538,
+            "total": 1545902357
+          }
+        }
+      ]
+    },
+    "join-supplier10": {
+      "label": "Join \u00b7 TPC-H \u00b7 100k suppliers",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.3945102714107926,
+        "sql": 234024.0,
+        "duck": 329088.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 2679.0,
+          "once": 518.0,
+          "hot50": 29.0,
+          "hot90": 71.0,
+          "hot99": 87.0,
+          "main": 9167650490.0,
+          "external": 0.0,
+          "total": 9167650490.0,
+          "plan": 2351.0,
+          "plan_pcs": 379.0,
+          "kernel": 9167525141.0,
+          "kernel_pcs": 1778.0
+        },
+        "duck": {
+          "sites": 214820.5,
+          "once": 54926.5,
+          "hot50": 63.0,
+          "hot90": 164.0,
+          "hot99": 2604.5,
+          "main": 14822270640.0,
+          "external": 261708082.5,
+          "total": 15083978722.5
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2679,
+            "once": 518,
+            "hot50": 29,
+            "hot90": 71,
+            "hot99": 87,
+            "main": 9167650490,
+            "external": 0,
+            "total": 9167650490,
+            "plan": 2351,
+            "plan_pcs": 379,
+            "kernel": 9167525141,
+            "kernel_pcs": 1778
+          },
+          "duck": {
+            "sites": 214942,
+            "once": 55025,
+            "hot50": 63,
+            "hot90": 164,
+            "hot99": 2715,
+            "main": 14831132879,
+            "external": 266009011,
+            "total": 15097141890
+          }
+        },
+        {
+          "sql": {
+            "sites": 2679,
+            "once": 518,
+            "hot50": 29,
+            "hot90": 71,
+            "hot99": 87,
+            "main": 9167650490,
+            "external": 0,
+            "total": 9167650490,
+            "plan": 2351,
+            "plan_pcs": 379,
+            "kernel": 9167525141,
+            "kernel_pcs": 1778
+          },
+          "duck": {
+            "sites": 214699,
+            "once": 54828,
+            "hot50": 63,
+            "hot90": 164,
+            "hot99": 2494,
+            "main": 14813408401,
+            "external": 257407154,
+            "total": 15070815555
+          }
+        }
+      ]
+    },
+    "join-nation10": {
+      "label": "Join \u00b7 TPC-H \u00b7 100k by nation",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.5492607321858798,
+        "sql": 248129.0,
+        "duck": 395715.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 3209.0,
+          "once": 637.0,
+          "hot50": 32.0,
+          "hot90": 83.0,
+          "hot99": 100.0,
+          "main": 9944475122.0,
+          "external": 0.0,
+          "total": 9944475122.0,
+          "plan": 21537.0,
+          "plan_pcs": 442.0,
+          "kernel": 9944325135.0,
+          "kernel_pcs": 2238.0
+        },
+        "duck": {
+          "sites": 244864.0,
+          "once": 68177.5,
+          "hot50": 103.0,
+          "hot90": 236.0,
+          "hot99": 2047.5,
+          "main": 19993664493.5,
+          "external": 292389264.5,
+          "total": 20286053758.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 3209,
+            "once": 637,
+            "hot50": 32,
+            "hot90": 83,
+            "hot99": 100,
+            "main": 9944475122,
+            "external": 0,
+            "total": 9944475122,
+            "plan": 21537,
+            "plan_pcs": 442,
+            "kernel": 9944325135,
+            "kernel_pcs": 2238
+          },
+          "duck": {
+            "sites": 244990,
+            "once": 68210,
+            "hot50": 103,
+            "hot90": 236,
+            "hot99": 2034,
+            "main": 19993853495,
+            "external": 291695240,
+            "total": 20285548735
+          }
+        },
+        {
+          "sql": {
+            "sites": 3209,
+            "once": 637,
+            "hot50": 32,
+            "hot90": 83,
+            "hot99": 100,
+            "main": 9944475122,
+            "external": 0,
+            "total": 9944475122,
+            "plan": 21537,
+            "plan_pcs": 442,
+            "kernel": 9944325135,
+            "kernel_pcs": 2238
+          },
+          "duck": {
+            "sites": 244738,
+            "once": 68145,
+            "hot50": 103,
+            "hot90": 236,
+            "hot99": 2061,
+            "main": 19993475492,
+            "external": 293083289,
+            "total": 20286558781
+          }
+        }
+      ]
+    },
+    "join-small": {
+      "label": "Join \u00b7 256 keys \u00b7 random",
+      "native": {
+        "pairs": 24,
+        "ratio": 3.5427197043038605,
+        "sql": 4765.5,
+        "duck": 19076.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 2607.0,
+          "once": 519.0,
+          "hot50": 19.0,
+          "hot90": 33.0,
+          "hot99": 96.0,
+          "main": 152908672.0,
+          "external": 0.0,
+          "total": 152908672.0,
+          "plan": 1850.0,
+          "plan_pcs": 379.0,
+          "kernel": 152876596.0,
+          "kernel_pcs": 1708.0
+        },
+        "duck": {
+          "sites": 211751.0,
+          "once": 56180.5,
+          "hot50": 95.0,
+          "hot90": 213.0,
+          "hot99": 6182.5,
+          "main": 810934250.5,
+          "external": 24380105.5,
+          "total": 835314356.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2607,
+            "once": 519,
+            "hot50": 19,
+            "hot90": 33,
+            "hot99": 96,
+            "main": 152908672,
+            "external": 0,
+            "total": 152908672,
+            "plan": 1850,
+            "plan_pcs": 379,
+            "kernel": 152876596,
+            "kernel_pcs": 1708
+          },
+          "duck": {
+            "sites": 211872,
+            "once": 56184,
+            "hot50": 95,
+            "hot90": 217,
+            "hot99": 6175,
+            "main": 812886985,
+            "external": 26026383,
+            "total": 838913368
+          }
+        },
+        {
+          "sql": {
+            "sites": 2607,
+            "once": 519,
+            "hot50": 19,
+            "hot90": 33,
+            "hot99": 96,
+            "main": 152908672,
+            "external": 0,
+            "total": 152908672,
+            "plan": 1850,
+            "plan_pcs": 379,
+            "kernel": 152876596,
+            "kernel_pcs": 1708
+          },
+          "duck": {
+            "sites": 211630,
+            "once": 56177,
+            "hot50": 95,
+            "hot90": 209,
+            "hot99": 6190,
+            "main": 808981516,
+            "external": 22733828,
+            "total": 831715344
+          }
+        }
+      ]
+    },
+    "join-small-groups": {
+      "label": "Join \u00b7 256 keys \u00b7 random by group",
+      "native": {
+        "pairs": 24,
+        "ratio": 4.389146511476575,
+        "sql": 5142.0,
+        "duck": 23536.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 2933.0,
+          "once": 527.0,
+          "hot50": 25.0,
+          "hot90": 45.0,
+          "hot99": 106.0,
+          "main": 205198797.0,
+          "external": 0.0,
+          "total": 205198797.0,
+          "plan": 54374.0,
+          "plan_pcs": 442.0,
+          "kernel": 205109316.0,
+          "kernel_pcs": 1964.0
+        },
+        "duck": {
+          "sites": 241714.0,
+          "once": 66914.0,
+          "hot50": 101.5,
+          "hot90": 242.5,
+          "hot99": 7977.0,
+          "main": 878569664.5,
+          "external": 25212863.5,
+          "total": 903782528.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2933,
+            "once": 527,
+            "hot50": 25,
+            "hot90": 45,
+            "hot99": 106,
+            "main": 205198797,
+            "external": 0,
+            "total": 205198797,
+            "plan": 54374,
+            "plan_pcs": 442,
+            "kernel": 205109316,
+            "kernel_pcs": 1964
+          },
+          "duck": {
+            "sites": 241355,
+            "once": 66952,
+            "hot50": 102,
+            "hot90": 248,
+            "hot99": 7941,
+            "main": 879770298,
+            "external": 26547197,
+            "total": 906317495
+          }
+        },
+        {
+          "sql": {
+            "sites": 2933,
+            "once": 527,
+            "hot50": 25,
+            "hot90": 45,
+            "hot99": 106,
+            "main": 205198797,
+            "external": 0,
+            "total": 205198797,
+            "plan": 54374,
+            "plan_pcs": 442,
+            "kernel": 205109316,
+            "kernel_pcs": 1964
+          },
+          "duck": {
+            "sites": 242073,
+            "once": 66876,
+            "hot50": 101,
+            "hot90": 237,
+            "hot99": 8013,
+            "main": 877369031,
+            "external": 23878530,
+            "total": 901247561
+          }
+        }
+      ]
+    },
+    "join-random": {
+      "label": "Join \u00b7 131,072 keys \u00b7 random",
+      "native": {
+        "pairs": 24,
+        "ratio": 3.5518345444541293,
+        "sql": 7378.5,
+        "duck": 25808.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 2634.0,
+          "once": 503.0,
+          "hot50": 20.0,
+          "hot90": 58.0,
+          "hot99": 169.0,
+          "main": 163673937.0,
+          "external": 0.0,
+          "total": 163673937.0,
+          "plan": 1850.0,
+          "plan_pcs": 379.0,
+          "kernel": 163641701.0,
+          "kernel_pcs": 1735.0
+        },
+        "duck": {
+          "sites": 210623.5,
+          "once": 54032.5,
+          "hot50": 101.0,
+          "hot90": 283.0,
+          "hot99": 6131.5,
+          "main": 870477942.0,
+          "external": 29612131.5,
+          "total": 900090073.5
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2634,
+            "once": 503,
+            "hot50": 20,
+            "hot90": 58,
+            "hot99": 169,
+            "main": 163673937,
+            "external": 0,
+            "total": 163673937,
+            "plan": 1850,
+            "plan_pcs": 379,
+            "kernel": 163641701,
+            "kernel_pcs": 1735
+          },
+          "duck": {
+            "sites": 210740,
+            "once": 54031,
+            "hot50": 102,
+            "hot90": 311,
+            "hot99": 6066,
+            "main": 877174059,
+            "external": 34296953,
+            "total": 911471012
+          }
+        },
+        {
+          "sql": {
+            "sites": 2634,
+            "once": 503,
+            "hot50": 20,
+            "hot90": 58,
+            "hot99": 169,
+            "main": 163673937,
+            "external": 0,
+            "total": 163673937,
+            "plan": 1850,
+            "plan_pcs": 379,
+            "kernel": 163641701,
+            "kernel_pcs": 1735
+          },
+          "duck": {
+            "sites": 210507,
+            "once": 54034,
+            "hot50": 100,
+            "hot90": 255,
+            "hot99": 6197,
+            "main": 863781825,
+            "external": 24927310,
+            "total": 888709135
+          }
+        }
+      ]
+    },
+    "join-random-groups": {
+      "label": "Join \u00b7 131,072 keys \u00b7 random by group",
+      "native": {
+        "pairs": 24,
+        "ratio": 3.494484865298861,
+        "sql": 9422.5,
+        "duck": 31901.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 2960.0,
+          "once": 517.0,
+          "hot50": 27.0,
+          "hot90": 70.0,
+          "hot99": 220.0,
+          "main": 221583269.0,
+          "external": 0.0,
+          "total": 221583269.0,
+          "plan": 54536.0,
+          "plan_pcs": 442.0,
+          "kernel": 221493466.0,
+          "kernel_pcs": 1991.0
+        },
+        "duck": {
+          "sites": 240896.5,
+          "once": 65784.0,
+          "hot50": 142.0,
+          "hot90": 314.0,
+          "hot99": 6697.5,
+          "main": 1246431987.0,
+          "external": 32852691.5,
+          "total": 1279284678.5
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2960,
+            "once": 517,
+            "hot50": 27,
+            "hot90": 70,
+            "hot99": 220,
+            "main": 221583269,
+            "external": 0,
+            "total": 221583269,
+            "plan": 54536,
+            "plan_pcs": 442,
+            "kernel": 221493466,
+            "kernel_pcs": 1991
+          },
+          "duck": {
+            "sites": 240888,
+            "once": 65751,
+            "hot50": 141,
+            "hot90": 299,
+            "hot99": 6740,
+            "main": 1238792463,
+            "external": 26124948,
+            "total": 1264917411
+          }
+        },
+        {
+          "sql": {
+            "sites": 2960,
+            "once": 517,
+            "hot50": 27,
+            "hot90": 70,
+            "hot99": 220,
+            "main": 221583269,
+            "external": 0,
+            "total": 221583269,
+            "plan": 54536,
+            "plan_pcs": 442,
+            "kernel": 221493466,
+            "kernel_pcs": 1991
+          },
+          "duck": {
+            "sites": 240905,
+            "once": 65817,
+            "hot50": 143,
+            "hot90": 329,
+            "hot99": 6655,
+            "main": 1254071511,
+            "external": 39580435,
+            "total": 1293651946
+          }
+        }
+      ]
+    },
+    "join-ordered": {
+      "label": "Join \u00b7 131,072 keys \u00b7 sorted",
+      "native": {
+        "pairs": 24,
+        "ratio": 2.898520564711101,
+        "sql": 8304.0,
+        "duck": 23450.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 2634.0,
+          "once": 503.0,
+          "hot50": 19.0,
+          "hot90": 48.0,
+          "hot99": 165.0,
+          "main": 159663840.0,
+          "external": 0.0,
+          "total": 159663840.0,
+          "plan": 1850.0,
+          "plan_pcs": 379.0,
+          "kernel": 159631604.0,
+          "kernel_pcs": 1735.0
+        },
+        "duck": {
+          "sites": 210441.0,
+          "once": 53828.0,
+          "hot50": 98.5,
+          "hot90": 233.5,
+          "hot99": 6297.5,
+          "main": 852815766.5,
+          "external": 26037235.0,
+          "total": 878853001.5
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2634,
+            "once": 503,
+            "hot50": 19,
+            "hot90": 48,
+            "hot99": 165,
+            "main": 159663840,
+            "external": 0,
+            "total": 159663840,
+            "plan": 1850,
+            "plan_pcs": 379,
+            "kernel": 159631604,
+            "kernel_pcs": 1735
+          },
+          "duck": {
+            "sites": 210404,
+            "once": 53806,
+            "hot50": 98,
+            "hot90": 229,
+            "hot99": 6323,
+            "main": 850926591,
+            "external": 25053849,
+            "total": 875980440
+          }
+        },
+        {
+          "sql": {
+            "sites": 2634,
+            "once": 503,
+            "hot50": 19,
+            "hot90": 48,
+            "hot99": 165,
+            "main": 159663840,
+            "external": 0,
+            "total": 159663840,
+            "plan": 1850,
+            "plan_pcs": 379,
+            "kernel": 159631604,
+            "kernel_pcs": 1735
+          },
+          "duck": {
+            "sites": 210478,
+            "once": 53850,
+            "hot50": 99,
+            "hot90": 238,
+            "hot99": 6272,
+            "main": 854704942,
+            "external": 27020621,
+            "total": 881725563
+          }
+        }
+      ]
+    },
+    "join-ordered-groups": {
+      "label": "Join \u00b7 131,072 keys \u00b7 sorted by group",
+      "native": {
+        "pairs": 24,
+        "ratio": 3.160460878755675,
+        "sql": 10965.0,
+        "duck": 33999.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 2960.0,
+          "once": 517.0,
+          "hot50": 26.0,
+          "hot90": 61.0,
+          "hot99": 216.0,
+          "main": 217573172.0,
+          "external": 0.0,
+          "total": 217573172.0,
+          "plan": 54536.0,
+          "plan_pcs": 442.0,
+          "kernel": 217483369.0,
+          "kernel_pcs": 1991.0
+        },
+        "duck": {
+          "sites": 241189.5,
+          "once": 65871.0,
+          "hot50": 138.5,
+          "hot90": 319.5,
+          "hot99": 6767.5,
+          "main": 1217138140.5,
+          "external": 28323621.5,
+          "total": 1245461762.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2960,
+            "once": 517,
+            "hot50": 26,
+            "hot90": 61,
+            "hot99": 216,
+            "main": 217573172,
+            "external": 0,
+            "total": 217573172,
+            "plan": 54536,
+            "plan_pcs": 442,
+            "kernel": 217483369,
+            "kernel_pcs": 1991
+          },
+          "duck": {
+            "sites": 241599,
+            "once": 65934,
+            "hot50": 138,
+            "hot90": 308,
+            "hot99": 6650,
+            "main": 1210622366,
+            "external": 22838778,
+            "total": 1233461144
+          }
+        },
+        {
+          "sql": {
+            "sites": 2960,
+            "once": 517,
+            "hot50": 26,
+            "hot90": 61,
+            "hot99": 216,
+            "main": 217573172,
+            "external": 0,
+            "total": 217573172,
+            "plan": 54536,
+            "plan_pcs": 442,
+            "kernel": 217483369,
+            "kernel_pcs": 1991
+          },
+          "duck": {
+            "sites": 240780,
+            "once": 65808,
+            "hot50": 139,
+            "hot90": 331,
+            "hot99": 6885,
+            "main": 1223653915,
+            "external": 33808465,
+            "total": 1257462380
+          }
+        }
+      ]
+    },
+    "join-miss": {
+      "label": "Join \u00b7 131,072 keys \u00b7 half miss",
+      "native": {
+        "pairs": 24,
+        "ratio": 3.0652385281155814,
+        "sql": 7894.5,
+        "duck": 24044.5
+      },
+      "avg": {
+        "sql": {
+          "sites": 2629.0,
+          "once": 503.0,
+          "hot50": 20.0,
+          "hot90": 58.0,
+          "hot99": 169.0,
+          "main": 163673909.0,
+          "external": 0.0,
+          "total": 163673909.0,
+          "plan": 1832.0,
+          "plan_pcs": 379.0,
+          "kernel": 163641691.0,
+          "kernel_pcs": 1730.0
+        },
+        "duck": {
+          "sites": 211770.0,
+          "once": 54299.0,
+          "hot50": 105.5,
+          "hot90": 508.0,
+          "hot99": 9628.0,
+          "main": 538640071.5,
+          "external": 26927117.5,
+          "total": 565567189.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2629,
+            "once": 503,
+            "hot50": 20,
+            "hot90": 58,
+            "hot99": 169,
+            "main": 163673909,
+            "external": 0,
+            "total": 163673909,
+            "plan": 1832,
+            "plan_pcs": 379,
+            "kernel": 163641691,
+            "kernel_pcs": 1730
+          },
+          "duck": {
+            "sites": 211594,
+            "once": 53991,
+            "hot50": 106,
+            "hot90": 524,
+            "hot99": 9584,
+            "main": 540968419,
+            "external": 28604090,
+            "total": 569572509
+          }
+        },
+        {
+          "sql": {
+            "sites": 2629,
+            "once": 503,
+            "hot50": 20,
+            "hot90": 58,
+            "hot99": 169,
+            "main": 163673909,
+            "external": 0,
+            "total": 163673909,
+            "plan": 1832,
+            "plan_pcs": 379,
+            "kernel": 163641691,
+            "kernel_pcs": 1730
+          },
+          "duck": {
+            "sites": 211946,
+            "once": 54607,
+            "hot50": 105,
+            "hot90": 492,
+            "hot99": 9672,
+            "main": 536311724,
+            "external": 25250145,
+            "total": 561561869
+          }
+        }
+      ]
+    },
+    "join-miss-groups": {
+      "label": "Join \u00b7 131,072 keys \u00b7 half miss by group",
+      "native": {
+        "pairs": 24,
+        "ratio": 1.9709293459251356,
+        "sql": 13704.5,
+        "duck": 25907.0
+      },
+      "avg": {
+        "sql": {
+          "sites": 2961.0,
+          "once": 517.0,
+          "hot50": 21.0,
+          "hot90": 105.0,
+          "hot99": 224.0,
+          "main": 174463641.0,
+          "external": 0.0,
+          "total": 174463641.0,
+          "plan": 54147.0,
+          "plan_pcs": 442.0,
+          "kernel": 174374227.0,
+          "kernel_pcs": 1992.0
+        },
+        "duck": {
+          "sites": 242235.5,
+          "once": 65934.5,
+          "hot50": 160.0,
+          "hot90": 552.0,
+          "hot99": 10581.5,
+          "main": 781134121.0,
+          "external": 32103158.0,
+          "total": 813237279.0
+        }
+      },
+      "trials": [
+        {
+          "sql": {
+            "sites": 2961,
+            "once": 517,
+            "hot50": 21,
+            "hot90": 105,
+            "hot99": 224,
+            "main": 174463641,
+            "external": 0,
+            "total": 174463641,
+            "plan": 54147,
+            "plan_pcs": 442,
+            "kernel": 174374227,
+            "kernel_pcs": 1992
+          },
+          "duck": {
+            "sites": 242541,
+            "once": 66089,
+            "hot50": 160,
+            "hot90": 553,
+            "hot99": 10557,
+            "main": 780973818,
+            "external": 32315370,
+            "total": 813289188
+          }
+        },
+        {
+          "sql": {
+            "sites": 2961,
+            "once": 517,
+            "hot50": 21,
+            "hot90": 105,
+            "hot99": 224,
+            "main": 174463641,
+            "external": 0,
+            "total": 174463641,
+            "plan": 54147,
+            "plan_pcs": 442,
+            "kernel": 174374227,
+            "kernel_pcs": 1992
+          },
+          "duck": {
+            "sites": 241930,
+            "once": 65780,
+            "hot50": 160,
+            "hot90": 551,
+            "hot99": 10606,
+            "main": 781294424,
+            "external": 31890946,
+            "total": 813185370
+          }
+        }
+      ]
+    }
+  }
+}

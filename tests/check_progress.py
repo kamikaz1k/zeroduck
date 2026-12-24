@@ -16,6 +16,7 @@ from sql.report import snapshot as sql_snapshot  # noqa: E402
 from sql.capabilities import checked, markdown, PAGE  # noqa: E402
 import progress as dashboard  # noqa: E402
 from sizes import checked as size_history  # noqa: E402
+from footprint.report import checked as instruction_counts  # noqa: E402
 
 page = (ROOT/'PROGRESS.html').read_text()
 measurements, script = re.findall(r'<script[^>]*>(.*?)</script>', page,re.S)
@@ -34,7 +35,8 @@ assert all(f'id="{name}"' in page for name in ('sizePlot','sizeBuild','sizeFile'
 assert [r['name'] for r in sizes['rows'][8:55]] == [h['name'] for h in data['history']]
 assert sizes['duck']['sha256'] == 'd889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627'
 assert [r['name'] for r in sizes['rows'] if r['mapped'] != r['bytes']] == ['v3','v6']
-assert sum(r['delta'] for r in sizes['rows'][55:]) == 8268
+assert sum(r['delta'] for r in sizes['rows'][55:-6]) == 8268
+assert [r['delta'] for r in sizes['rows'][-6:]] == [24160,480,224,592,112,0]
 for row in sizes['rows']+sizes['extra']:
     assert (ROOT/row['source']).is_file() and len(row['sha256']) == 64
     assert 0 < row['mapped'] <= row['bytes']
@@ -42,8 +44,37 @@ for row in sizes['rows']+sizes['extra']:
         suite = 'taxi' if int(row['name'][1:]) < 46 else 'release'+row['name'][1:]
         log = ROOT/'benchmarks/results/goal'/('history-'+suite)/('a-'+row['name']+'.log')
         assert row['sha256'] in log.read_text(), row['name']
-assert sizes['rows'][-1]['sha256'] == data['sql']['image']
-assert [round(sizes['duck'][k] / sizes['rows'][-1][k]) for k in ('bytes','mapped')] == [1325,1000]
+assert sizes['rows'][-7]['sha256'] == data['sql']['image']
+assert sizes['rows'][-2]['sha256'] == data['joinStudy']['image'] == data['joinPromotion']['baseline']
+assert sizes['rows'][-1]['sha256'] == data['joinPromotion']['image'] == data['joinProfile']['repeat']['image']
+assert data['joinPromotion']['joins']['summary'] == data['joinProfile']['repeat']['summary']
+assert all(f'id="{key}"' in page for key in ('sqlVersion','promotionFinding','promotionChecks'))
+assert data['dispatch']==instruction_counts()
+assert len(data['dispatch']['cases'])==22 and 'showDispatch(data.dispatch)' in script
+assert all(f'id="{name}"' in page for name in ('dispatch','dispatchQuery','dispatchChart','dispatchNote'))
+assert len(data['joinStudy']['joins']['queries']) == 18 and 'showJoins(data.joinStudy)' in script
+assert 'showBalance(data.joinBalance)' in script
+assert all(f'id="{key}"' in page for key in ('joinBalance','balanceQuery','balanceMode','balanceGrid','balanceInsight','balanceGoal'))
+assert len(data['joinBalance']['rows'])==25
+assert 'id="balanceClients"' in page and 'value="clients"' in page
+assert set(data['joinBalance']['clients'])=={'all','taxi-multi','lineitem-groups','clickbench','supplier10'}
+for test in data['joinBalance']['clients'].values():
+    for engine in data['joinBalance']['labels']:
+        assert len(test[engine])==3
+        for row in test[engine]:
+            assert 0<row['busy']<=8 and row['qps']>0
+            assert 0<=row['finish_fraction']<=1 and len(row['orders'])==2 and min(row['orders'])>0
+for row in data['joinBalance']['rows'].values():
+    for engine in data['joinBalance']['labels']:
+        assert len(row['scaling'][engine])==3 and min(row['scaling'][engine])>0
+        for width in (4,8):
+            values=row[str(width)][engine]
+            assert 0<values['pooled_busy']<=width and len(values['ranks'])==width
+            assert values['ranks']==sorted(values['ranks'])
+            assert 0<=values['cpu_needed']<=values['needed']<=1
+            assert 0<=values['schedule_limit']<=1
+assert [round(sizes['duck'][k] / sizes['rows'][-7][k]) for k in ('bytes','mapped')] == [1325,1000]
+assert [round(sizes['duck'][k] / sizes['rows'][-1][k]) for k in ('bytes','mapped')] == [914,690]
 assert "['elapsed','ZeroLang time" in script and 'Math.log2(a)' in script
 assert 'id="axis"' in page and 'value="date"' in page and 'atDate(dates[i])' in script
 assert 'id="resetTrend"' in page and 'zeroTrend' in script
@@ -61,7 +92,7 @@ assert all(len(s) == 6 for s in sql['series'].values())
 assert 'showSQL(data.sql)' in script and 'sqlSelected' in script
 assert data['capabilities']==checked() and markdown(checked())==PAGE.read_text()
 assert 'showCapabilities(data.capabilities)' in script and 'id="capFilter"' in page
-assert len(data['capabilities'])==28 and sum(bool(r['works']) for r in data['capabilities'])==14
+assert len(data['capabilities'])==28 and sum(bool(r['works']) for r in data['capabilities'])==16
 assert len({r['feature'] for r in data['capabilities'] if r['gap']})==24
 assert all(f'id="{name}"' in page for name in ('sqlStudy', 'sqlFocus', 'sqlObservation',
            'sqlSort', 'sqlRows', 'sqlTable', 'sqlRuns', 'sqlCode', 'sqlComparisons'))

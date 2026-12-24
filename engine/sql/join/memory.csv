@@ -1,0 +1,16 @@
+region,offset,end,description
+context,0,256,Fact schema and plan including two key descriptors and one pending predicate
+selectors,256,288,One byte for each SQL output field
+dense,288,328,Span and first key plus scalar weight and optional map address and group count
+spans,512,624,Seven address and length pairs including the optional group
+binding,720,768,Limit and name lookup state
+dimension,768,1536,Second schema context and missing-name probe marker
+pending,2040,2048,Retained byte count for the parent output buffer
+tokens,4096,135168,8192 token records including an end sentinel
+text,139264,286720,SQL text and token terminators
+using,393216,524288,Independent copy of the canonical fact name for USING
+temporary,524288,1048576,One formatted numeric predicate
+rows,1048576,1114112,Retained CSV prefix below 32 KiB and space for one complete projected row
+unquoted,1118208,1249280,Parallel unquoted-name flag at a stride of 16 bytes
+fact_filter,1310720,1638400,Packed fact expression
+dimension_filter,1638400,1966080,Packed dimension expression
