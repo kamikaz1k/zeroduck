@@ -25,13 +25,41 @@ resolutions to [FIXED.md](FIXED.md) with the version and evidence.
    instructions and direct edges, isolate verifier failures in tiny
    programs, and compare count alternatives against DuckDB. Preserve the
    measured 57,008-byte release and its seven local SQL proofs.
-3. [ ] **Whole reader blocked in ZeroLang 0.17.0.** Recheck when the
+3. [x] **Submit the three pairwise adds upstream.** [ZeroLang PR #847](https://github.com/vercel-labs/zerolang/pull/847)
+   covers `UADDLP`, `UADALP` and `SADALP`. The [patch run](verification/reader/PAIRWISE.md)
+   cleared all 16 affected sites. Both solvers agreed on 32 conditions
+   across 11 local proofs. The release and the 0.17.0 baseline stay fixed.
+4. [ ] **Whole reader blocked on both builds.** Recheck when the
    decoder, Linux syscall policy and call model change. Keep explicit
    failure under `--require-whole`. A passing ELF layout would still need
    semantics for file operations and worker synchronization, loop
    invariants, and a SQL-to-result contract under stated input assumptions.
    See the [reproduction](verification/reader/README.md) and
    [timing controls](benchmarks/results/verification/aggregate/README.md).
+
+### Whole-reader verification roadmap
+
+This is our proposed order. We found no dated upstream commitments in
+[ZeroLang's milestones](https://github.com/vercel-labs/zerolang/milestones)
+or its [proof documentation](https://zerolang.ai/docs/prove) on 24 December.
+The [current inventory](benchmarks/results/verification/pairwise.json)
+counts static instruction positions. A call, loop or syscall can matter far
+more to a proof than many instances of a missing arithmetic instruction.
+
+| Order | Work | What would count as progress |
+|---|---|---|
+| 1 | Widening shifts and variable shifts | Start with `SSHLL` at PC 4573 in the separate layout and PC 9412 in the eight-row aggregate. Add `SSHLL2`, `USHLL` and `USHL` with signed, high-half and out-of-range shift tests. These cover 14 of 21 remaining decode refusals. Then prove one complete vector update including its count, value sum and tail bounds. |
+| 2 | Remaining decoding and executable layout | Account for five `PRFM` hints and two CRC operations with explicit CPU assumptions. Check the separate-code image against all 224 ranges. Preserve the measured release until a candidate also passes the 18-query differential and timing checks. |
+| 3 | Addresses, ABI and calls | Decide which of 28 `ADR` sites, 33 uses of `x18` and six unconventional returns can use the normal ABI. Establish a checked caller/callee contract for one real `BL`, then compose the parser, decoder and aggregate. The 430 direct calls need separate treatment from the refusal counts. |
+| 4 | File input and outputs | Reconcile the ELF policy for `fadvise64`. Specify mapping bounds, read failures, output and exit for an immutable file. Check the single-worker path first, with a precise statement of which Linux behavior is assumed. The binary has 60 `SVC` sites. |
+| 5 | Workers | Model all 83 atomic or ordered memory sites and prove ownership, publication, completion and merging without lost or duplicate rows. Retain scheduler and worker-failure controls. |
+| 6 | End-to-end result | Start with one filtered count on a bounded, well-formed Parquet file. Prove the SQL-to-plan mapping, page and row bounds, loop invariants, NULL behavior, arithmetic bounds and exact output. Expand by operator and encoding. Track malformed-input rejection separately. |
+
+In parallel with instruction work, try a minimal two-routine call proof as
+soon as the prover models `BL`. Re-run the [pinned controls](verification/reader/README.md#reproduce)
+and the [patch checks](verification/reader/PAIRWISE.md#reproduce) on future
+ZeroLang versions. Keep `--require-whole` failing until the complete
+contract holds. Continue using DuckDB for independent result checks.
 
 ## Read-only SQL roadmap · 23 December
 
@@ -147,8 +175,9 @@ Reopen the performance question on a second host with a different workload.
   and supply an accurate code and data map. All three frozen images currently
   fail the ELF header gate. Keep `--require-elf` separate from local proofs.
 - [ ] Establish caller preconditions and error propagation around the
-  Compact Protocol decoder. Revisit the complete SIMD aggregate once
-  ZeroLang decodes `uaddlp` at PC 9409. Continue DuckDB differential tests
+  Compact Protocol decoder. The [patched prover](verification/reader/PAIRWISE.md)
+  handles `uaddlp` at PC 9409. The complete SIMD aggregate still needs
+  shifts, loop bounds and caller invariants. Continue DuckDB differential tests
   for query semantics and worker behavior.
 
 ## Reproduction and sharing · 23 December
@@ -2422,3 +2451,4 @@ also differ in selectivity and file size, and ran sequentially.
 | 2026-12-24 | [Packed sizes](benchmarks/results/sizes/history.csv) and [dashboard](PROGRESS.html#size) | Measured eight prototypes, v1–47, five SQL builds and five separate experiments. SQL added 8,268 bytes over v47 (+16.96%). The DuckDB 2.0.1 Linux ARM64 CLI is 1,325× as large as the 57,008-byte SQL reader on disk, or 1,000× by file bytes in load segments. The shell and feature sets differ. |
 | 2026-12-24 | [Whole-reader checks](verification/reader/README.md), [site report](benchmarks/results/verification/reader.json) and [receipts](benchmarks/results/verification/reader-receipts.jsonl) | Separated 19 literal pools and preserved all 18 SQL results. ZeroLang 0.17.0 still blocks the proof. Static inventory found 37 decoder and 210 proof policy refusals. Even the first SQL call has no model. Five alternate reductions proved locally, an unbounded count was refuted and 2,593 emulator executions passed. |
 | 2026-12-24 | [Count timing and traces](benchmarks/results/verification/aggregate/README.md) | Only six queries reached the substitutions. Q14 and Q15 accounted for 85% of a misleading full-suite gain with neither reaching a changed site. Retest of those six gave 112.339 ms on release, 112.128 ms on the trial and 297.435 ms on DuckDB. Removing the aggregate vector loop took 21–74% longer. Keep the loop and unchanged release. |
+| 2026-12-24 | [ZeroLang #847](https://github.com/vercel-labs/zerolang/pull/847), [proofs](verification/reader/PAIRWISE.md) and [remaining work](#whole-reader-verification-roadmap) | Two fresh runs agreed on all 11 local proofs and 32 conditions. The new model covers 16 original instruction sites. The decoder still rejects 21 positions and policy rejects 210. The next separate-layout refusal is `SSHLL` at PC 4573. Keep the release unchanged and the end-to-end proof gate closed. |

@@ -167,7 +167,7 @@ A **whole-reader proof** would have to establish that every caller
 actually supplies those valid buffers, failed reads propagate, workers
 agree on ownership, and the output implements the requested query.
 The proofs leave gaps in decompression, mask generation, synchronization
-and control flow. The vector count hits a decoder limit at `UADDLP`.
+and control flow. ZeroLang 0.17.0 stops at `UADDLP` in the vector count.
 
 The **ELF check** comes even earlier. ELF is the Executable and Linkable
 Format. Its headers tell Linux where to load the program and which
@@ -190,6 +190,14 @@ faster, but two queries that never ran the changed instructions accounted
 for 85% of the apparent gain. In 576 paired timings on the six queries
 that reached those instructions, the alternate won 285. We kept the
 original code.
+
+**Proof update for the original loop.** [ZeroLang PR #847](https://github.com/vercel-labs/zerolang/pull/847)
+adds the three pairwise addition instructions the reader uses. The
+[separate proof run](../verification/reader/PAIRWISE.md) checked how the
+original code updates each counter and accumulates signed and unsigned
+values. All 16 affected instruction sites now have a model. The rest
+of the loop still requires widening shifts and invariants. The timing
+figures above use the same executable as before.
 
 ## What happens if the next query is different?
 

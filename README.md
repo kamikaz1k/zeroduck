@@ -994,6 +994,12 @@ and function calls. Run `.venv/bin/python verification/whole.py --with-emulation
 to reproduce the checks. Add `--require-whole` to return a failure while
 that proof is missing. Keep using trusted input files.
 
+[ZeroLang PR #847](https://github.com/vercel-labs/zerolang/pull/847)
+adds three ARM64 vector operations used by the unmodified reader. The
+[separate patch check](verification/reader/PAIRWISE.md) proved the original
+counter and sum updates in isolation. See the [remaining proof roadmap](PLAN.md#whole-reader-verification-roadmap)
+for the open decoder, call, file and worker obligations.
+
 Check the selected readers and their examples with the local tools and
 Python environment below. Both tests use Docker on macOS. They need only
 the small bundled file.

@@ -10,6 +10,9 @@ The three earlier repacked files matched the [CLI](../benchmarks/results/goal/sa
 and [session](../benchmarks/results/goal/sample48-open-selection.json) benchmark
 digests. The positional reader and the 0.14.1 packer are unchanged.
 The [SQL executable](#sql-frontend-and-workers) has separate checks.
+The [pairwise reduction study](reader/PAIRWISE.md) uses a pinned source
+build from [ZeroLang PR #847](https://github.com/vercel-labs/zerolang/pull/847)
+and leaves the 0.17.0 evidence intact.
 The Python files here describe tests, reference results and proof obligations.
 The readers execute the original hand-authored instructions.
 
@@ -217,6 +220,9 @@ or establish how other kernels will map these files.
 **The eight-row SIMD aggregate has a decoder gap.** ZeroLang 0.17.0
 refuses `uaddlp v5.4h, v4.8b` at PC 9409, 48 bytes into the attempted
 range starting at PC 9397. The [probe](controls.py) saves the refusal.
+On the [PR build](reader/PAIRWISE.md), those same 89 instructions
+reach `sshll v4.8h, v4.8b, #0` at PC 9412, byte 60. The local count
+proof now covers the original pair of instructions.
 The arithmetic that merges the vector subtotals has its own proof.
 The complete aggregate remains covered by execution tests.
 

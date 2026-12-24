@@ -6,6 +6,12 @@ records `whole_reader_proved: false`. A user should still supply trusted
 files. We kept the [57,008-byte release](../../benchmarks/results/sizes/README.md)
 unchanged. All new executable variants live outside the release path.
 
+**Update for [ZeroLang PR #847](https://github.com/vercel-labs/zerolang/pull/847).**
+The [source build](PAIRWISE.md) handles all 16 pairwise instructions.
+The separate-layout check now reaches `SSHLL` at word 4,573. The remaining
+sections below document the **0.17.0 baseline** for comparison. See the
+[verification roadmap](../../PLAN.md#whole-reader-verification-roadmap).
+
 A whole-reader proof would relate every supported SQL statement and
 well-formed input within documented bounds to the returned rows, including
 NULL handling, arithmetic, ordering and errors. It would have to establish

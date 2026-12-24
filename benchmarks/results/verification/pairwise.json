@@ -1,0 +1,492 @@
+{
+  "zerolang_commit": "c4c6503c08b3b81d2f3b129434b17905773535e2",
+  "tool_sha256": "sha256:dd95a5924966b35957747db3df884dc280870417cd53facb1226048d679079a4",
+  "totals": {
+    "proved": 11,
+    "conditions": 32,
+    "emulator_executions": 2881
+  },
+  "release_sha256": "sha256:4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca",
+  "whole_reader_proved": false,
+  "layout": {
+    "release": {
+      "ok": false,
+      "code": "elf-inline-data",
+      "offset": 976,
+      "message": "range reader_944 byte at offset 32 does not decode as an instruction: unsupported load/store pair mode=0",
+      "hardening": {
+        "wx": true,
+        "nx_stack": true,
+        "guard_gaps": true,
+        "cet_ibt": false,
+        "cet_shstk": false,
+        "entry_endbr64": false,
+        "entry_bti": false
+      }
+    },
+    "separated": {
+      "sha256": "sha256:055be9165249bc1cbef21b092320453447d3964b0df2fab6d0f598bf7cf9ad60",
+      "audit": {
+        "code_words": 13793,
+        "literal_regions": 19,
+        "literal_bytes": 1660,
+        "references": 30,
+        "direct_edges": 4382,
+        "calls": 430,
+        "returns": 68,
+        "svc_words": 60,
+        "apparent_numbers": {
+          "lseek": 1,
+          "mmap": 20,
+          "write": 3,
+          "exit": 5,
+          "openat": 1,
+          "close": 3,
+          "madvise": 4,
+          "clone": 7,
+          "wait4": 5,
+          "munmap": 4,
+          "mprotect": 2,
+          "fadvise64": 2,
+          "fstat": 1,
+          "nanosleep": 1
+        },
+        "orphan_svc": [
+          2589
+        ]
+      },
+      "full_policy": {
+        "ok": false,
+        "code": "project-invalid",
+        "message": "unknown syscall \"fadvise64\" in allowed_syscalls for target linux-aarch64"
+      },
+      "forbid_all_syscalls": {
+        "ok": false,
+        "code": "elf-inline-data",
+        "message": "range pc_4512 byte at offset 244 does not decode as an instruction: unallocated SIMD/floating-point instruction",
+        "offset": 83828,
+        "violatedInvariant": "inline data"
+      }
+    },
+    "aggregate": {
+      "start": 9397,
+      "end": 9486,
+      "sha256": "sha256:80873b1c223f5d2e725952010646006935a5fb32d9d74542b88555333b2b6aa0",
+      "baseline": {
+        "ok": false,
+        "verdict": "VERIFY_FAILED",
+        "code": "prove-verify-failed",
+        "verify_code": "decode-error",
+        "profile": "smt-only",
+        "offset": 48,
+        "message": "unallocated Advanced SIMD two-register misc instruction",
+        "experimental": "prove"
+      },
+      "patched": {
+        "ok": false,
+        "verdict": "VERIFY_FAILED",
+        "code": "prove-verify-failed",
+        "verify_code": "decode-error",
+        "profile": "smt-only",
+        "offset": 60,
+        "message": "unallocated SIMD/floating-point instruction",
+        "experimental": "prove"
+      }
+    }
+  },
+  "harness": {
+    "verification/pairwise.py": "sha256:4c2951d93813d336f4defe3391c62ca95129cd0e2baac484ece2657e1f4ecd9b",
+    "verification/reader/pairwise.hex": "sha256:3fcdc4cb2d4f4bbcadcfec6a244d42d48bf8515a4f7db3257f9bb3ae8c0816ea",
+    "verification/reader/count-pair.hex": "sha256:73ba4e8c027f988bd1f6d5b0904066530627cd61c45618ae8db9af0616121267",
+    "verification/reader/pair.hex": "sha256:72bfbeb7ac27a1eb9f6cac49809ce6a99078f39d8eff437d140370337dcf7ace",
+    "verification/controls.py": "sha256:4ab052d0d3afa842b7c9d99cbe67934190771879824e05af59bed82555a9b72a",
+    "benchmarks/results/verification/reader.json": "sha256:dee5f6a09e29d3fa473b7266eca773826050be872e3b2ef9c55fe54087c83329"
+  },
+  "admission": {
+    "instruction_words": 13793,
+    "range_probes": 500,
+    "newly_modeled": [
+      4526,
+      4527,
+      4568,
+      4571,
+      4578,
+      4579,
+      9328,
+      9329,
+      9380,
+      9381,
+      9409,
+      9410,
+      9435,
+      9436,
+      9453,
+      9454
+    ],
+    "remaining": {
+      "decode-error": {
+        "sshll": 6,
+        "sshll2": 4,
+        "crc32x": 1,
+        "crc32b": 1,
+        "ushll": 2,
+        "ushl": 2,
+        "prfm": 5
+      },
+      "opcode-not-allowed": {
+        "svc": 60,
+        "adr": 28,
+        "x18": 33,
+        "ret": 6,
+        "ldxr": 31,
+        "stxr": 31,
+        "ldar": 5,
+        "ldaxr": 6,
+        "stlxr": 6,
+        "stlr": 4
+      }
+    },
+    "sql_call": {
+      "verdict": "UNMODELED",
+      "code": "prove-unmodeled-insn",
+      "message": "interprocedural bl calls are not modeled ('bl' at offset 0x0)"
+    }
+  },
+  "controls": {
+    "elf": {
+      "ok": true,
+      "code": "verified",
+      "message": "ELF64 image verified",
+      "offset": null,
+      "violatedInvariant": null
+    },
+    "elf_sha256": "sha256:2a44902a04f5b6379563b58397892f83fa5bbb188162b9e2e92fb8d544f7ef58",
+    "prefix": {
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:5790292372f33e026edcb1196d4981022327c0a7a05e7d5debe00731f968de38",
+      "spec_sha256": "sha256:c98a061bef6f506d118a610084457d02632cfdfc64c8354284cce55674a3c5b4",
+      "hints_sha256": "sha256:3dca160af362d58290511914ea990c1f84c26a62b0dcb36d1f9ed89f622c7914",
+      "vc_set_sha256": "sha256:e240e3bbb3cc9840ef08e42c616bb3787e9aa880610c93229a473a2244cae628",
+      "solved_query_set_sha256": "sha256:ae0dadea062e83b86aba68cb8c549d12500a0d127f19b38cd54fde12e61b76c5",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 1,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 1,
+        "executions": 1,
+        "steps": 5,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "5"
+        ]
+      }
+    },
+    "through_exit": {
+      "verdict": "VERIFY_FAILED",
+      "verify_code": "opcode-not-allowed",
+      "offset": 20,
+      "message": "svc is forbidden under --smt-only"
+    },
+    "count": {
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:d0c3e6d1c72020ceb2cde60832354885e3f5342a12e6330f0a4def3f86099c30",
+      "spec_sha256": "sha256:7e8c041b48bc64d6f29f355a177838158f901b4e2d9566db1366cc124cc4b988",
+      "hints_sha256": "sha256:3ee57df8f5a14e31bca8993a93948a9398fdd42f788baabae5eac4fd5257c732",
+      "vc_set_sha256": "sha256:2ab0d425a31db564e07010d666557f1186fb5770bee594d09d7a5cff0dcb0268",
+      "solved_query_set_sha256": "sha256:c3aaecc224f757364b8756bbfdb680c25f614cc3daa1d003e36a7987ac5663ef",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2016,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "overflow": {
+      "verdict": "REFUTED",
+      "code_sha256": "sha256:d0c3e6d1c72020ceb2cde60832354885e3f5342a12e6330f0a4def3f86099c30",
+      "inputs": {
+        "mask": 1,
+        "state": 4294967295
+      },
+      "actual": 0,
+      "incorrect_claim": 4294967296
+    }
+  },
+  "witnesses": {
+    "count_4526": {
+      "pcs": [
+        4526,
+        4527
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:9802045a295200356ebc0ef7379e48a9a15f3032f27cdca7e736872161a6b7d4",
+      "spec_sha256": "sha256:94d1e15cc60653ede5d19c15f7be9b27417dc8fad147fbfa996b96a8e17bc220",
+      "hints_sha256": "sha256:1bde8e984fe6da69ced19f3946671efeb7cd6c56fe540ed648fbf68c2c111580",
+      "vc_set_sha256": "sha256:267b4dc2f9d950481af57b18528f522696b3aec5992405b5de4c5d2ef665fc86",
+      "solved_query_set_sha256": "sha256:f7283f9bb2737a8341376fa19e6972d5367e244b44766de5fa9fdbca4742b2b7",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2304,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "count_4568": {
+      "pcs": [
+        4568,
+        4571
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:f842b4261f7e067223f95176098f96b2b5d1c5b49f73b2557626cd2c7421f408",
+      "spec_sha256": "sha256:94d1e15cc60653ede5d19c15f7be9b27417dc8fad147fbfa996b96a8e17bc220",
+      "hints_sha256": "sha256:d98fe2692c8abc1cc0c9198851986bf1cdbc9a6cc7ee775fbfd61182644998fc",
+      "vc_set_sha256": "sha256:dbf0c55821ef07441ecbc15f55cdaa1e9590fe19fe847d344e93639870ac0118",
+      "solved_query_set_sha256": "sha256:3748dc1fc5e3608940066efb24facc8de3310b912e2b2cc68b51112fe4a1fbe1",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2880,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "count_9328": {
+      "pcs": [
+        9328,
+        9329
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:e2b60678c9321d197f5497069e89a268768e137c5ca8d86e67d1039b17f881b0",
+      "spec_sha256": "sha256:94d1e15cc60653ede5d19c15f7be9b27417dc8fad147fbfa996b96a8e17bc220",
+      "hints_sha256": "sha256:1bde8e984fe6da69ced19f3946671efeb7cd6c56fe540ed648fbf68c2c111580",
+      "vc_set_sha256": "sha256:267b4dc2f9d950481af57b18528f522696b3aec5992405b5de4c5d2ef665fc86",
+      "solved_query_set_sha256": "sha256:f7283f9bb2737a8341376fa19e6972d5367e244b44766de5fa9fdbca4742b2b7",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2304,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "count_9380": {
+      "pcs": [
+        9380,
+        9381
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:1d24f70dbc99594afc5c9bd53b674d0e266bae2ba4626a749f56013a564dd15a",
+      "spec_sha256": "sha256:94d1e15cc60653ede5d19c15f7be9b27417dc8fad147fbfa996b96a8e17bc220",
+      "hints_sha256": "sha256:1bde8e984fe6da69ced19f3946671efeb7cd6c56fe540ed648fbf68c2c111580",
+      "vc_set_sha256": "sha256:267b4dc2f9d950481af57b18528f522696b3aec5992405b5de4c5d2ef665fc86",
+      "solved_query_set_sha256": "sha256:f7283f9bb2737a8341376fa19e6972d5367e244b44766de5fa9fdbca4742b2b7",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2304,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "count_9409": {
+      "pcs": [
+        9409,
+        9410
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:367526020a6ec23ba6999a45f1443d19ba487f8e4e04fe3206bd4b8839b64dbd",
+      "spec_sha256": "sha256:94d1e15cc60653ede5d19c15f7be9b27417dc8fad147fbfa996b96a8e17bc220",
+      "hints_sha256": "sha256:90e58abe1302df8831b6c3986cb448d4165499b1fab85a46a2162ced427d2153",
+      "vc_set_sha256": "sha256:267b4dc2f9d950481af57b18528f522696b3aec5992405b5de4c5d2ef665fc86",
+      "solved_query_set_sha256": "sha256:f7283f9bb2737a8341376fa19e6972d5367e244b44766de5fa9fdbca4742b2b7",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2304,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "sum_4578": {
+      "pcs": [
+        4578
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:66c0f8d057b830c8574fce428dd07d2d024e5e93746c576cd48120efa45863ea",
+      "spec_sha256": "sha256:295c402acf262386a53e6211adcb2f9ca6ad2a2d5b571affc1f7a01600e788bd",
+      "hints_sha256": "sha256:3f23b4076a231c3fc0873e5bebb1b743f4f51f79a99733a94b8cefd777e84668",
+      "vc_set_sha256": "sha256:6c11af1153a9e52e6ce165d76db54e89aa7d2d607b020512937599aaf33ec8fa",
+      "solved_query_set_sha256": "sha256:be75ba14a59097b4acd32783c62a7f2e62b36c1774eb4c180a7d9b41386b391e",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2304,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "sum_4579": {
+      "pcs": [
+        4579
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:bd4527aaa228ea50cd278ad7e707671f7d4c6c4152578624ecbd7c1bcac0dcc2",
+      "spec_sha256": "sha256:295c402acf262386a53e6211adcb2f9ca6ad2a2d5b571affc1f7a01600e788bd",
+      "hints_sha256": "sha256:3f23b4076a231c3fc0873e5bebb1b743f4f51f79a99733a94b8cefd777e84668",
+      "vc_set_sha256": "sha256:6c11af1153a9e52e6ce165d76db54e89aa7d2d607b020512937599aaf33ec8fa",
+      "solved_query_set_sha256": "sha256:be75ba14a59097b4acd32783c62a7f2e62b36c1774eb4c180a7d9b41386b391e",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2304,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "sum_9435": {
+      "pcs": [
+        9435,
+        9453
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:61e162436c0abb7922886f6b265635151410a13c96a30dd14b33ab95c40737b6",
+      "spec_sha256": "sha256:6c80f7018cc1070c3c70eac5b00ca2a9d07a1686fc559e7b5a29a70c7ec07337",
+      "hints_sha256": "sha256:3f23b4076a231c3fc0873e5bebb1b743f4f51f79a99733a94b8cefd777e84668",
+      "vc_set_sha256": "sha256:f1bf1684b58615e0bda30fbf6742008bce335e837cc782e652fcc8f7a4727f53",
+      "solved_query_set_sha256": "sha256:cb7e0aafa80e8e3e23794ee53e3c708b5bd7f09dedb70a3c207aa3de5843067d",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2304,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    },
+    "sum_9436": {
+      "pcs": [
+        9436,
+        9454
+      ],
+      "profile": "smt-only",
+      "conditions": 3,
+      "code_sha256": "sha256:eea3ba4599a7f647e994212384944ff41b949071cebe2e5eb5d705e4a8761e59",
+      "spec_sha256": "sha256:295c402acf262386a53e6211adcb2f9ca6ad2a2d5b571affc1f7a01600e788bd",
+      "hints_sha256": "sha256:3f23b4076a231c3fc0873e5bebb1b743f4f51f79a99733a94b8cefd777e84668",
+      "vc_set_sha256": "sha256:6c11af1153a9e52e6ce165d76db54e89aa7d2d607b020512937599aaf33ec8fa",
+      "solved_query_set_sha256": "sha256:be75ba14a59097b4acd32783c62a7f2e62b36c1774eb4c180a7d9b41386b391e",
+      "second_solver_agreed": 3,
+      "second_solver_ineligible": 0,
+      "verdict": "PROVED",
+      "cases": 288,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "emulated": {
+        "cases": 288,
+        "executions": 288,
+        "steps": 2304,
+        "reads": 0,
+        "writes": 0,
+        "exits": [
+          "ret"
+        ]
+      }
+    }
+  }
+}

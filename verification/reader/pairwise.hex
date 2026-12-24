@@ -1,0 +1,89 @@
+; Original reader updates, with setup, observation and return instructions.
+; Counts take x14 = 8 bytes and x9 = two u32 totals. Observe both
+; lanes in x8 and use the reader's final ADDP and MOV for the total.
+; 0  Reader 4526-4527 and 4660-4661
+c101679e
+2701679e
+2228202e
+4768602e
+e800669e
+e7bca70e
+ee3c040e
+c0035fd6
+; 8  Reader 4568-4571, including both UZP1s, and 4669-4670
+c501679e
+2701679e
+a628202e
+2118824e
+6318844e
+c768602e
+e800669e
+e7bca70e
+e43c040e
+c0035fd6
+; 18  Reader 9328-9329 and 9366-9367
+c101679e
+2701679e
+2328202e
+6768602e
+e800669e
+e7bca70e
+ee3c040e
+c0035fd6
+; 26  Reader 9380-9381 and 9366-9367, source aliases the temporary
+c301679e
+2701679e
+6328202e
+6768602e
+e800669e
+e7bca70e
+ee3c040e
+c0035fd6
+; 34  Reader 9409-9410 and 9476,9479
+c401679e
+3601679e
+8528202e
+b668602e
+c802669e
+d6beb60e
+d03e040e
+c0035fd6
+
+; Wide sums take x0,x1 = two u64 totals and x2,x3 = four packed
+; u32 or i32 items. Observe the resulting u64 totals in x4,x5.
+; 42  Reader 4578  sadalp v0.2d, v1.4s
+0000679e
+201c184e
+4100679e
+611c184e
+2068a04e
+0400669e
+053c184e
+c0035fd6
+; 50  Reader 4579  sadalp v0.2d, v3.4s
+0000679e
+201c184e
+4300679e
+631c184e
+6068a04e
+0400669e
+053c184e
+c0035fd6
+; 58  Reader 9435,9453  uadalp v20.2d, v14.4s
+1400679e
+341c184e
+4e00679e
+6e1c184e
+d469a06e
+8402669e
+853e184e
+c0035fd6
+; 66  Reader 9436,9454  sadalp v21.2d, v15.4s
+1500679e
+351c184e
+4f00679e
+6f1c184e
+f569a04e
+a402669e
+a53e184e
+c0035fd6
