@@ -1,0 +1,27 @@
+name: ZeroDuck on hosted ARM64
+on:
+  push:
+    branches: [bench/hosted-arm64]
+    paths: ['.github/workflows/hosted-arm64.yml', 'benchmarks/hosted/**']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    if: startsWith(github.event.head_commit.message, 'Run hosted ARM64')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Record the VM and verify the release binaries
+        run: bash benchmarks/hosted/setup.sh
+      - name: Check eight original Parquet shards and 14 SQL answers
+        run: bash benchmarks/hosted/pilot.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: hosted-arm64-pilot
+          path: .build/hosted
+          if-no-files-found: error
+          retention-days: 14

@@ -6,6 +6,8 @@ export LC_ALL=C HOME=/tmp ORIGINAL=$PWD/hits
 source /scripts/vm/scan_cases.sh
 source /scripts/vm/clock.sh
 reader=$1 source_mode=$2 design=$3 direction=$4 rounds=$5
+duck_threads=${DUCKDB_THREADS:-8}
+[[ $duck_threads =~ ^[1-9][0-9]*$ ]] || exit 2
 [[ $reader =~ ^[a-zA-Z0-9-]+$ && $rounds =~ ^[0-9]+$ ]]
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -125,9 +127,9 @@ declare -A seen
 db_start() {
   coproc DB { exec stdbuf -oL -eL ./duckdb -batch -bail -csv -noheader -nullvalue NULL 2>&1; }
   input=${DB[1]} output=${DB[0]} pid=$DB_PID
-  printf "SET threads=8; SELECT current_setting('threads');\n" >&"$input"
+  printf "SET threads=%s; SELECT current_setting('threads');\n" "$duck_threads" >&"$input"
   IFS= read -r -t 90 line <&"$output"
-  [[ $line == 8 ]]
+  [[ $line == "$duck_threads" ]]
   if [[ $source_mode == bound ]]; then
     printf 'CREATE TEMP VIEW t AS SELECT * FROM %s;\n.print READY\n' "$relation" >&"$input"
     IFS= read -r -t 90 line <&"$output"
