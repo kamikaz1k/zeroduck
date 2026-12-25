@@ -5,6 +5,8 @@ export HOME=/tmp LC_ALL=C
 source /scripts/vm/clock.sh
 source /scripts/sql/joins/inputs.sh
 src=$1 direction=$2 rounds=$3
+duck_threads=${DUCKDB_THREADS:-8}
+[[ $duck_threads =~ ^[1-9][0-9]*$ ]] || exit 2
 [[ $direction == forward || $direction == reverse ]]
 [[ $rounds =~ ^[0-9]+$ ]] || exit 2
 tmp=$(mktemp -d)
@@ -114,9 +116,9 @@ for name in "${cases[@]}"; do
   printf -v paths "'%s'," "${files[@]}"
   coproc DB { exec stdbuf -oL -eL ./duckdb -batch -bail -csv -noheader -nullvalue NULL 2>&1; }
   input=${DB[1]} output=${DB[0]} pid=$DB_PID
-  printf "SET threads=8; CREATE TEMP VIEW t AS SELECT * FROM read_parquet([%s]); CREATE TEMP VIEW d AS SELECT * FROM read_parquet('%s'); SELECT current_setting('threads');\n" "${paths%,}" "$dimension" >&"$input"
+  printf "SET threads=%s; CREATE TEMP VIEW t AS SELECT * FROM read_parquet([%s]); CREATE TEMP VIEW d AS SELECT * FROM read_parquet('%s'); SELECT current_setting('threads');\n" "$duck_threads" "${paths%,}" "$dimension" >&"$input"
   IFS= read -r -t 90 line <&"$output"
-  [[ $line == 8 ]] || { echo "Binding error on $name: $line" >&2; exit 1; }
+  [[ $line == "$duck_threads" ]] || { echo "Binding error on $name: $line" >&2; exit 1; }
   : > "$tmp/want"
   for ((pass=0;pass<=rounds;++pass)); do
     order=$warm

@@ -52,7 +52,8 @@ def sha(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def join_data(folder, direction, rounds, *, suite="cases", image=JOINS, compare=False, decoder=None):
+def join_data(folder, direction, rounds, *, suite="cases", image=JOINS, compare=False, decoder=None,
+              host_stats=base.pressure):
     stem = folder/f"joins-{direction}"
     log = stem.with_suffix(".log").read_text().splitlines()
     assert log[0] == f"SQL joins {direction} {rounds}"
@@ -123,7 +124,7 @@ def join_data(folder, direction, rounds, *, suite="cases", image=JOINS, compare=
     else:
         orders, engines, warm = ("01", "10"), ("sql", "duck"), "10"
     pairs = base.schedule(rows, names, orders, engines, direction, rounds, "pairs", stem, initial=warm)
-    return pairs, base.pressure(stem), statements
+    return pairs, host_stats(stem), statements
 
 
 def timed_joins(folder, rounds=12, image=JOINS, compare=False, affected=DENSE):

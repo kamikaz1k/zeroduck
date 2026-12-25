@@ -1,6 +1,7 @@
 """Prepare benchmark data only. Never used by the reader."""
 import hashlib
 import subprocess
+import sys
 from pathlib import Path
 import duckdb
 import pyarrow.parquet as pq
@@ -16,7 +17,8 @@ def record(f,url):
           m.row_group(0).column(0).compression,digest(f),m.created_by,url,sep='\t')
     return m.num_rows
 print('path','rows','fields','groups','bytes','first_codec','sha256','writer','source',sep='\t')
-for name in ('fhv','yellow','hits'):
+# The hosted SQL panel doesn't use the 12 for-hire vehicle shards.
+for name in (('yellow','hits') if sys.argv[1:]==['--sql-only'] else ('fhv','yellow','hits')):
     files=[]
     for i in (range(8) if name=='hits' else range(1,13)):
         url=(f'https://datasets.clickhouse.com/hits_compatible/athena_partitioned/hits_{i}.parquet'
