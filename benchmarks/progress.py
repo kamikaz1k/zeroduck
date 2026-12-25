@@ -761,6 +761,9 @@ def add_sql(payload):
     payload['joinBalance']=join_balance()
     from footprint.report import checked as instruction_counts
     payload['dispatch']=instruction_counts()
+    if (DATA.parent/'hosted-arm64/chart.json').is_file():
+        from hosted.campaign import verify as hosted
+        payload['hosted']=hosted()
 
 
 def main():

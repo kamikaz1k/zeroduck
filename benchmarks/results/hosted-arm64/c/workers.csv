@@ -1,0 +1,5 @@
+reader,case,peak_children
+sql-compact,google100,8
+sql-compact,clickbench,8
+sql-four,google100,4
+sql-four,clickbench,4

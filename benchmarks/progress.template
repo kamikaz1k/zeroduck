@@ -232,6 +232,50 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
 #outlook .stay{grid-column:1/-1}
 #outlook a{font-weight:600;white-space:nowrap}
 @media(max-width:1060px){#outlook{grid-template-columns:1fr;gap:6px}#outlook button{grid-area:auto;justify-self:start;padding:2px 0}}
+#hosted{margin:0 0 24px;scroll-margin-top:20px}
+#hosted h2{margin:0}
+#hostedMetric{background:var(--card);color:var(--ink);border:1px solid #bdcec7;border-radius:6px;padding:6px 9px;font:inherit;font-size:14px}
+#hosted .eyebrow{margin:0 0 6px;color:var(--green)}
+#hostedPlot{margin:14px 0 6px}
+.hostedLine{display:grid;grid-template-columns:170px 87px 124px 1fr 89px;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line);text-align:right}
+.hostedLine>:first-child{text-align:left}
+.hostedLine .shortName{display:none}
+.hostedLine strong{color:var(--green);font-size:22px;letter-spacing:-.04em}
+.hostedLine .range{color:var(--muted);font:12px var(--mono)}
+.hostedLine .appleValue{color:var(--rust);font-weight:600}
+.hostedLine.heading{border:0;color:var(--muted);font-size:12px;padding:0 0 7px}
+.hostedStrip{position:relative;height:26px;margin:0 12px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.hostedStrip span,.hostedStrip i{position:absolute;transform:translateX(-50%)}
+.hostedStrip i{width:8px;height:8px;border-radius:100%;background:var(--green);border:1px solid var(--card);box-shadow:0 0 0 .5px var(--green)}
+.hostedStrip .appleMark{width:2px;height:22px;top:2px;background:var(--rust)}
+.hostedStrip .target{top:-5px;height:36px;border-left:1px dashed #80918e}
+.hostedLine.heading .hostedStrip{background:none;height:16px;font:11px var(--mono)}
+#hostedInfo{margin:6px 0;color:var(--muted);font-size:14px}
+#hosted .panelline:last-child{color:var(--muted);font-size:13px}
+#hostedMachines{margin:12px 0 0;padding:12px 0 0}
+#hostedMachines summary{font:inherit;font-size:14px;font-weight:600;color:var(--green);text-transform:none;letter-spacing:0}
+#hostedMachines table{min-width:0;width:100%;table-layout:fixed;margin:10px 0}
+#hostedMachines :is(td,th){font:inherit;font-size:14px;text-transform:none;letter-spacing:0;white-space:normal;padding:8px 5px;text-align:right}
+#hostedMachines :is(td,th):first-child{text-align:left;min-width:0;width:35%}
+#hostedMachines tfoot td{font-weight:600;background:#edf3ed}
+#hostedMachines p{margin:0 0 10px}
+@media(max-width:850px){
+ .hostedLine{grid-template-columns:1.3fr .76fr 1fr .8fr;gap:6px;font-size:14px}
+ .hostedStrip{display:none}
+ .hostedLine .range{font:inherit;font-size:13px}
+ .hostedLine strong{font-size:18px}
+ #hosted .keymarks{display:none}
+}
+@media(max-width:540px){
+ #hosted{padding:14px}
+ #hosted h2{font-size:19px}
+ .hostedLine{font-size:13px;grid-template-columns:1.45fr .9fr 1.02fr .8fr}
+ .hostedLine .shortName{display:inline}
+ .hostedLine .longName{display:none}
+ .hostedLine.heading,.hostedLine .range{font-size:12px}
+ .hostedLine strong{font-size:16px}
+ #hostedMachines :is(td,th){font-size:12px;padding:7px 2px;overflow-wrap:anywhere}
+}
 #sqlStudy{margin:0 0 38px;scroll-margin-top:20px}
 #sqlVersion{max-width:100%;padding:6px 9px;background:var(--card);border:1px solid #bdcec7;border-radius:6px;color:var(--ink);font:inherit;font-size:14px}
 .sqlView{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 12px}
@@ -576,11 +620,32 @@ details{padding:20px 0;border-top:1px solid var(--line);margin:32px 0 16px}summa
 <main>
 <div class="head">
   <div><h1>ZeroDuck <em>vs.</em> DuckDB</h1>
-  <p>Direct Parquet reads · DuckDB 2.0.1 · Apple VM · 8 vCPUs · Local files after warmup</p></div>
+  <p>Direct Parquet reads · DuckDB 2.0.1 · Linux ARM64 · Local files after warmup</p></div>
   <div class="asof"><span class="goal">Target <b>2×</b> faster</span>
   <div class="stamp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 3v5l3 2"/></svg><span id="updated"></span></div></div>
 </div>
+<section class="board" id="hosted" aria-labelledby="hostedTitle" hidden>
+ <div class="eyebrow">GitHub Actions · 4 fresh Linux VMs</div>
+ <div class="panelline">
+  <h2 id="hostedTitle">Does the 2× result hold on GitHub?</h2>
+  <select id="hostedMetric" aria-label="Speedup measure">
+   <option value="summed">Summed medians</option>
+   <option value="geometric">Geometric mean</option>
+   <option value="passes">Back-to-back passes</option>
+  </select>
+ </div>
+ <div id="hostedPlot" aria-live="polite"></div>
+ <p id="hostedInfo"></p>
+ <details id="hostedMachines">
+  <summary>Compare individual VMs and CPU models</summary>
+  <table aria-label="Speedup on each GitHub runner" id="hostedTable"></table>
+  <p>Pooling combines all samples before calculating the score. It can give a different result from taking the median of the VM scores.</p>
+ </details>
+ <div class="panelline" style="margin-top:12px"><span>GitHub had 4 vCPUs and the Apple VM had 8. <span class="keymarks">Each dot is a GitHub VM. The orange mark shows the pooled Apple result.</span></span>
+  <a href="benchmarks/results/hosted-arm64/README.md">Runs and worker controls ↗</a></div>
+</section>
 <section id="sqlStudy" aria-labelledby="sqlTitle" hidden>
+ <div class="eyebrow" style="margin:0 0 10px">Apple VM · 8 vCPUs · Original measurements</div>
  <div class="sqlView">
   <label for="sqlVersion">Single-table SQL</label>
   <select id="sqlVersion">
@@ -941,6 +1006,44 @@ const title=key=>key==='fixed'?'Core 14':'Expanded 18';
 const paints=['#007364','#315dc0','#a84b19','#823b76','#606d25'];
 const queryKeys=Object.keys(data.labels), extra=queryKeys.filter(k=>!latest('fixed').cases[k]);
 $('updated').textContent='Updated '+time(data.updated);
+function showHosted(report){
+ if(!report)return;
+ const select=$('hostedMetric');
+ const note={
+  summed:'For each VM, divide the sum of DuckDB’s per-query medians by ZeroDuck’s sum. The GitHub column shows the median of those four ratios.',
+  geometric:'Each query has equal weight. The GitHub column shows the median of four VM-level geometric means of paired speedups.',
+  passes:'Each engine finishes the entire list before switching. GitHub shows the median of four VM-level medians. Joins ran only in per-query blocks.'
+ };
+ function draw(){
+  const mode=select.value,rows=Object.values(report.panels).filter(r=>r[mode]);
+  const cap=Math.ceil(Math.max(2.2,...rows.flatMap(r=>[r[mode].apple,...r[mode].perVM]))+.05);
+  const x=v=>'left:'+(100*v/cap)+'%';
+  const tick=v=>'<span style="'+x(v)+'">'+v+'×</span>';
+  const axis=Array.from({length:cap+1},(_,i)=>tick(i)).join('');
+  const head='<div class="hostedLine heading"><span>Workload</span><span>GitHub</span><span>VM range</span><div class="hostedStrip" aria-hidden="true">'+axis+'</div><span>Apple VM</span></div>';
+  $('hostedPlot').innerHTML=head+rows.map(r=>{
+   const {perVM:v,median,apple}=r[mode];
+   const marks=v.map((n,i)=>'<i style="'+x(n)+';top:'+(6*i)+'px"></i>').join('');
+   const scale='<div class="hostedStrip" aria-hidden="true"><span class="target" style="'+x(2)+'"></span><span class="appleMark" style="'+x(apple)+'"></span>'+marks+'</div>';
+   const values=v.map(ratio).join(', ');
+   const short=r.label.replace(' SQL','').replace('Aggregate joins','Joins');
+   const label='<span><span class="longName">'+esc(r.label)+'</span><span class="shortName">'+esc(short)+'</span> ·&nbsp;'+r.count+'</span>';
+   return '<div class="hostedLine" title="GitHub VMs in reference, A, B, C order — '+esc(values)+'">'+label+'<strong>'+esc(ratio(median))+'</strong>'+
+    '<span class="range">'+esc(speedText(Math.min(...v)))+'–<wbr>'+esc(ratio(Math.max(...v)))+'</span>'+scale+'<span class="appleValue">'+esc(ratio(apple))+'</span></div>';
+  }).join('');
+  $('hostedInfo').textContent=note[mode];
+  const names=['Primary','Extra','Joins'];
+  const tr=(title,cells)=>'<tr><td>'+esc(title)+'</td>'+cells.map(value=>'<td>'+esc(ratio(value))+'</td>').join('')+'</tr>';
+  const machines=Object.entries(report.machines).map(([vm,cpu],i)=>
+   tr((vm==='reference'?'Reference':vm.toUpperCase())+' · '+cpu,rows.map(r=>r[mode].perVM[i])));
+  $('hostedTable').innerHTML='<thead><tr><th>VM · CPU</th>'+rows.map((r,i)=>'<th>'+names[i]+'</th>').join('')+'</tr></thead>'+
+   '<tbody>'+machines.join('')+'</tbody><tfoot>'+tr('Pooled',rows.map(r=>r[mode].pooled))+'</tfoot>';
+ }
+ $('hosted').hidden=false;
+ select.addEventListener('change',draw);
+ draw();
+}
+showHosted(data.hosted);
 function showSQL(report){
  if(!report?.direct)return;
  const version=$('sqlVersion'),panel=version.value.replace(/^buffered-/,''),archive=panel==='original',other=panel==='other';

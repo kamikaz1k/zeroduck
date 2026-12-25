@@ -1,6 +1,6 @@
 # Replacing DuckDB for filtered Parquet reads
 
-Updated 2026-12-24 UTC · Direct Parquet performance against DuckDB
+Updated 2026-12-25 UTC · Direct Parquet performance against DuckDB
 
 Keep the [single HTML dashboard](PROGRESS.html) current at each milestone.
 Record experimental findings separately from complete suite results.
@@ -19,6 +19,37 @@ and avoid adding percentages from different baselines.
 Track suspected DuckDB bugs with standalone reproduction steps in
 [BUGS.md](BUGS.md). Recheck them on each DuckDB upgrade and move verified
 resolutions to [FIXED.md](FIXED.md) with the version and evidence.
+
+## GitHub-hosted Linux ARM64 · 25 December
+
+[Results and raw timings](benchmarks/results/hosted-arm64/README.md) · [Method](benchmarks/hosted/README.md) · [Workflow](.github/workflows/hosted-arm64.yml)
+
+1. [x] Use a native runner and the unmodified 74,204-byte SQL reader.
+   Check both release executables, the clock and all 200 Parquet files
+   against the original hashes. Exclude the eight-shard pilot from the study.
+2. [x] Repeat the 18 primary, 14 additional and 18 join comparisons on
+   four fresh VMs. Report the range across VMs and the pooled result.
+   Measure full-list passes separately and check sensitivity to Q21.
+3. [x] On three of the four VMs, rotate the release configuration with
+   two controls. Match both engines at four workers, then repeat the old
+   eight-worker settings within the same four-vCPU budget. Record child
+   counts outside the timed runs and verify every answer.
+4. [x] Keep hosted CPU results separate from Apple guest history. Record
+   missed targets, timing variation, and limitations of each comparison.
+
+**Finding.** The release scored 1.90× on primary SQL, 1.62× on additional
+queries and 2.54× on joins by median VM speedup. Only one of 48 full
+primary passes reached 2×, despite 48 wins. Repeated timings on one VM
+were much tighter than on the Mac. The same runner label returned two
+N2 and two V3 machines. Keep per-VM results and CPU models visible.
+
+**Decision.** Keep the release unchanged. Reducing the worker cap to four
+changed primary time by −2.6% to +2.0% across three hosts. It saved
+2.6–4.4% on joins. On the primary workload the four SearchPhrase
+statements account for 58–62% of ZeroDuck time. If their combined elapsed
+time fell 10% with everything else fixed, primary speedup would be
+1.96–2.07×. That calculation only describes how much time would need to change.
+Any follow-up should recheck the other 14 cases and both CPU models.
 
 ## Compact SQL reader · 24 December
 

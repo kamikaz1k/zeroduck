@@ -98,6 +98,10 @@ assert sql['other']['summary']['pairs'] == 224 and sql['other']['lists']['passes
 assert set(sql['series']) == set(sql['direct']['queries'])
 assert all(len(s) == 6 for s in sql['series'].values())
 assert 'showSQL(data.sql)' in script and 'sqlSelected' in script
+if (ROOT/'benchmarks/results/hosted-arm64/chart.json').is_file():
+    from hosted.campaign import verify as hosted
+    assert data['hosted']==hosted()
+    assert 'id="hostedMetric"' in page and 'showHosted(data.hosted)' in script
 assert data['capabilities']==checked() and markdown(checked())==PAGE.read_text()
 assert 'showCapabilities(data.capabilities)' in script and 'id="capFilter"' in page
 assert len(data['capabilities'])==28 and sum(bool(r['works']) for r in data['capabilities'])==16

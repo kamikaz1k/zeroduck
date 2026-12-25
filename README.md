@@ -16,6 +16,13 @@ from the buffered build. The reader keeps the same query support,
 worker scheduling and batched CSV output. [Try a join](#join-two-parquet-tables)
 or [compare the builds](#which-reader-to-use).
 
+**[GitHub-hosted Linux ARM64 results](benchmarks/results/hosted-arm64/README.md)**
+on four fresh VMs give median speedups of **1.90×** on 18 primary SQL
+queries, **1.62×** on 14 additional cases and **2.54×** on 18 aggregate
+joins. The released reader won all 48 back-to-back primary passes.
+Only one pass reached 2×. The earlier Apple results below used the same
+executables and input files on a different CPU and memory budget.
+
 | Direct Parquet reads | ZeroDuck | DuckDB 2.0.1 | Summed speedup | Geometric mean | At least 2× |
 |---|---:|---:|---:|---:|---:|
 | [18 primary SQL queries](benchmarks/results/sql/archive.tsv) | 5.144 s | 10.399 s | **2.02×** | 2.55× | 11/18 |

@@ -1,0 +1,10 @@
+1798173034.789822393
+cpu  230029 0 36538 215101 16754 0 983 0 0 0
+pgpgin 16582971
+pgpgout 25743358
+pswpin 0
+pswpout 36
+pgmajfault 48376
+MemAvailable:   14283440 kB
+SwapTotal:       3145724 kB
+SwapFree:        3145584 kB
