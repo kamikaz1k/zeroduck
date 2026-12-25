@@ -14,7 +14,9 @@ mkdir -p .build/{hosted,binset,real/hits}
   df -h . /tmp /dev/shm
   head -5 /proc/meminfo
   head -1 /proc/stat
-  cat /sys/fs/cgroup/{cpu,memory}.max
+  for f in /sys/fs/cgroup/{cpu,memory}.max; do
+    if [[ -r $f ]]; then echo "$f $(cat "$f")"; fi
+  done
 } | tee .build/hosted/machine.txt
 bash examples/setup.sh
 bash engine/sql/join/source.sh > .build/shared.hex
