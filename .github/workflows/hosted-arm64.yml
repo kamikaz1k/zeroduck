@@ -8,22 +8,52 @@ permissions:
 jobs:
   benchmark:
     if: startsWith(github.event.head_commit.message, 'Run hosted ARM64')
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - vm: a
+            direction: reverse
+            order: release four eight
+          - vm: b
+            direction: forward
+            order: four eight release
+          - vm: c
+            direction: reverse
+            order: eight release four
+    name: VM ${{ matrix.vm }} · ${{ matrix.order }}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 65
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Record the VM and verify the release binaries
-        run: bash benchmarks/hosted/setup.sh
+        run: |
+          bash benchmarks/hosted/setup.sh
+          bash benchmarks/hosted/control.sh
       - name: Recreate and verify 200 local Parquet inputs
         run: bash benchmarks/hosted/inputs.sh
-      - name: Compare all 50 queries with DuckDB at its Linux default
-        run: bash benchmarks/hosted/run.sh release forward
+      - name: Compare all 50 queries under all three worker settings
+        env:
+          ORDER: ${{ matrix.order }}
+          FIRST: ${{ matrix.direction }}
+        shell: bash
+        run: |
+          echo "$ORDER" > .build/hosted/order.txt
+          for config in $ORDER; do
+            bash benchmarks/hosted/run.sh "$config" "$FIRST"
+            python3 -B benchmarks/hosted/report.py "$config" .build/hosted \
+              --json ".build/hosted/$config.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Confirm the worker caps outside the timing windows
+        shell: bash
+        run: python3 -B benchmarks/hosted/workers.py | tee .build/hosted/workers.csv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: hosted-arm64-reference
+          name: hosted-arm64-${{ matrix.vm }}
           path: .build/hosted
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
