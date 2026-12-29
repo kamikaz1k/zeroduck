@@ -1,0 +1,82 @@
+{
+  "scope": "One data manifest in a pinned version. Assumes authoritative zero counts, correct current status and immutable history. No proof of parsing, storage or implementation.",
+  "conditions": [
+    {
+      "name": "preserve-membership-and-changes",
+      "expected": "unsat",
+      "formula": "d66b4eab9348473693562b37b4b3519e87083af138e2cc252f59a1b88e78fa68",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "leave-uncertain-open",
+      "expected": "unsat",
+      "formula": "5014c273083acbbe51717bdda9e3e97d8d90b463831362d93224b75f3c666c0c",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "old-retirement",
+      "expected": "sat",
+      "formula": "5f0544eb8e1ff736ad498c40cb5fdb521835f8f603e17324bb5b0388e513a9fc",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "current-removal",
+      "expected": "sat",
+      "formula": "4671c4fb344710667f7b92b197a205d73661bc9c673f54ef6c264fe27c194675",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "live-empty-file",
+      "expected": "sat",
+      "formula": "023a88e329bfbc30487f2fe033fc3b4d64311332ceec7297390acc43f598bc0c",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-drop-current",
+      "expected": "sat",
+      "formula": "09019bc03f644dfff2dbcad13f69b65c1427371d07c8564173c29ae4f5bbbd6d",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-allow-delete-manifest",
+      "expected": "sat",
+      "formula": "2d1ac32af5edd0072b7d43c8c4bbdcccb21c2c348ec7d5ced16bf3e7ba6f1f15",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-only-row-counts",
+      "expected": "sat",
+      "formula": "04e9b44585c444a62afa1a713fb33117d518616df029691e5ffdf7a7cc0d2a87",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-ignore-existing",
+      "expected": "sat",
+      "formula": "96044f95cd7dc22edd921b3e01d08c70d179bad5b6e4ee2e32ab991fe3cec09e",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-missing-means-zero",
+      "expected": "sat",
+      "formula": "bf76eec1aa253a58c0c6e549f5ca1e96a5fbbb847e0a7edfd8dd842c54506b23",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-lying-summary",
+      "expected": "sat",
+      "formula": "80b38be2829324427263db83ff29486f54ecc163ecc33abd3c2edfde42b49e8b",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+; Untimed profiling only. File event after openat (argv pointer,0) and
+; group event after claim and pruning (0,remaining groups). One 16-byte
+; record per event on stderr. Only counts ever leave the Linux guest.
+e007bda9 e22301a9 e17f02a9 05000014
+e007bda9 e22301a9 ff7702a9 1f2003d5
+e1830091 400080d2 020280d2 080880d2
+010000d4 e01340f9 a00000b4 e22341a9
+e007c3a8 bebcff17 1f2003d5 e22341a9
+e007c3a8 aed0ff17 1f2003d5 1f2003d5

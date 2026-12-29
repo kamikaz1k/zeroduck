@@ -1,0 +1,119 @@
+build 225 new instruction words checked
+probe 120 new instruction words checked
+fold 245 new instruction words checked
+pbuild 224 new instruction words checked
+delta 160 new instruction words checked
+ingest 156 new instruction words checked
+groups 64 new instruction words checked
+bound 208 new instruction words checked
+segments 92 new instruction words checked
+grouped 312 new instruction words checked
+capped 332 new instruction words checked
+cut 140 new instruction words checked
+paged 416 new instruction words checked
+one 92 new instruction words checked
+cut-one 140 new instruction words checked
+keys 92 new instruction words checked
+1046 plan and route checks passed
+probe midpoint PROVED
+probe stride PROVED
+probe union PROVED
+build ordinal PROVED
+grouped membership PROVED
+pbuild posting-stride PROVED
+pbuild page-bit PROVED
+paged page-test PROVED
+delta slot-address PROVED
+delta live-midpoint PROVED
+delta mark-candidate PROVED
+ingest validity-width PROVED
+ingest decoded-frame PROVED
+ingest signed-order PROVED
+probe wrong-midpoint REFUTED
+verified delta frames
+verified ingest frames
+24b2d0bb21398f98b9abedf58e9320d4e9f747d3c701c7721d19b511a29065ff  groups
+2604784b8574e8a31210de8858e71bf7ba3a5ad91491ce7a394c69b2475c3931  bound
+name,wall_ns,user_us,system_us,peak_kib
+g256-build,7633737212,2054332,5916824,52356
+g256-fold,93195500,69706,21968,52356
+verified g256
+verified group transport
+93ca05dd76cb0286aa824518a5083f9be0a3b94c6c39bb3f70aa16de0a2c74dc  grouped
+verified group spans
+extract,24392616636,6559458,19710444,17700
+fold,3002896751,953913,2047192,149632
+ 6527148 u32.zdi.zdp
+43113300 total
+verified page catalog
+extract,26325648137,4475512,21276712,17804
+fold,884893500,296218,587998,149508
+ 6527148 u32.zdi.zdp
+43113300 total
+verified page catalog
+verified manifest separators
+published ff0ee1504fbc642e10d1951b098bec4d7166d7812344ec0679168ddced46b8cc new=3 files=3
+published 28466e63eb888b7bae0270d9b4c3852f924b89bbedb6a906f97f4c48194c4fcf new=0 files=4
+verified files CLI
+published d1e9e27acda1d96230064da0917041cdedb91faf0564b9728e27dc4c4b6cd6a4 new=3 files=3
+published c542fb874e476e4695c8c4243390f13b04a0a794c8e182f9ad293fe8fd89cdcd new=0 files=4
+verified groups CLI
+published 394e9e236ebb2d4838c3c7d7d3bc716945c6712212e45cbbae48ade10146d410 new=3 files=3
+published 7d7c8c1ef29af9d337071667f135130e3a3c79826488d8684b0239ea4c36c911 new=0 files=4
+verified pages CLI
+verified identity rejection
+SQL regression · bound
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "seed": 918284,
+  "reader_sha256": "2604784b8574e8a31210de8858e71bf7ba3a5ad91491ce7a394c69b2475c3931",
+  "valid_queries": 236,
+  "expected_rejections": 52,
+  "failures": [],
+  "shards": 27
+}
+SQL regression · grouped
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "seed": 918284,
+  "reader_sha256": "93ca05dd76cb0286aa824518a5083f9be0a3b94c6c39bb3f70aa16de0a2c74dc",
+  "valid_queries": 236,
+  "expected_rejections": 52,
+  "failures": [],
+  "shards": 27
+}
+SQL regression · groups
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "seed": 918284,
+  "reader_sha256": "24b2d0bb21398f98b9abedf58e9320d4e9f747d3c701c7721d19b511a29065ff",
+  "valid_queries": 236,
+  "expected_rejections": 52,
+  "failures": [],
+  "shards": 27
+}
+SQL regression · capped
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "seed": 918284,
+  "reader_sha256": "6d9c80107cb2812a90fd7318a11c3b5d848f9c08b0091bfcfa8a143dd41a1aac",
+  "valid_queries": 236,
+  "expected_rejections": 52,
+  "failures": [],
+  "shards": 27
+}
+SQL regression · paged
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "seed": 918284,
+  "reader_sha256": "22887d5d4d2c035bde01da6589bedc4193555f42bfb922849b43fffec8036d04",
+  "valid_queries": 236,
+  "expected_rejections": 52,
+  "failures": [],
+  "shards": 27
+}

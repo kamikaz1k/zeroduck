@@ -1,0 +1,20 @@
+; 176 ZDP1. Store (key,byte offset,group bitset) with a byte of page
+; membership per positive group. Stable key sort keeps groups contiguous
+; and ascending within each key. Scratch for the byte stream starts at
+; arena+992 MiB. At most 2^24 postings and 2^24 records of <=40 bytes.
+498b8852 092aa672 e9620029 fd0a00b9
+ea420091 eb0313aa 0c0080d2 11c0a7d2
+3102138b f20311aa 7f0114eb a2f3ff54
+; 188 New key. Offset is relative to the start of the posting stream.
+6d0140b9 ae010152 4e0100b9 8c050091
+4e0211cb 4e0500b9 05208052 1f2003d5
+; 196 New group sets a bit and reserves a single byte.
+6f0540b9 e41d0012 bf00046b 60010054
+e503042a 907c0353 5001108b 86080012
+27008052 e620c61a 07224039 e700062a
+07220039 5f160038
+; 210 Union all page tags for this (key,group).
+ef7d0853 26008052 c620cf1a 47f25f38
+e700062a 47f21f38 6b210091 7f0114eb
+82000054 6e0140b9 df010d6b e0fcff54
+4a011d8b dbffff17

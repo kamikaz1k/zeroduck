@@ -1,0 +1,1 @@
+{"files":107,"groups":3416,"features":22301,"present":21304,"tested":76180216,"false_negative":0,"wrong":0,"parts":32,"over":0,"extra":0,"extra_max":0,"all":17299,"median":32.0,"rows":1781883877,"positive_pairs":50145208,"dictionary_bytes":200669967,"layout":"packed","source":"full local Parquet data pages","network":"offline"}

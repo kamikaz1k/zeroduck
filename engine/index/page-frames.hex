@@ -1,0 +1,17 @@
+; 60 Each input is one row group, with eight frames. Each frame starts
+; with its byte size (including 4-byte header) then signed INT32 keys.
+0c008052 8a0309cb 5f1100f1 c3f8ff54
+2b0140b9 7f1100f1 63f8ff54 7f050072
+21f8ff54 7f010aeb e8f7ff54 6b01098b
+29110091 2d230c2a 3f010beb e2000054
+9f0215eb 02f7ff54 2a4540b8 4a010152
+8a368128 f9ffff17 8c050011 9f210071
+23fdff54 3f011ceb e1f5ff54 1d000014
+; 88 Write the sorted record array, then the packed membership bytes.
+ec0e00b9 e10317aa 420117cb 030080d2
+200080d2 080880d2 010000d4 1f0000f1
+adf4ff54 2100008b 420000eb 21ffff54
+c30000b5 230080d2 e10311aa 420211cb
+82feffb5 1f2003d5 000080d2 9bffff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

@@ -1,0 +1,1 @@
+{"histories":4096,"masks":64,"queries":262144,"files":3,"groups_per_file":2,"queries_broken_if_additions_omitted":121536,"queries_broken_if_retirements_ignored":121536,"assumptions":"3 immutable files, 4 snapshots including empty, all two-bit per-file masks. Fake committed deltas, actual collapse and fallback."}

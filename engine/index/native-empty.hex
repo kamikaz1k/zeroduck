@@ -1,0 +1,9 @@
+; 440 No projected byte exists after a completed plan. This binder
+; accepts exactly count(*), sum(value_count) or that ordered pair.
+01020010 420080d2 5f060071 20010054
+c1010010 a20080d2 5f0a0071 a0000054
+81010010 e20080d2 1f2003d5 1f2003d5
+90feff97 a7feff17 1f2003d5 1f2003d5
+; 456 "0\n", "NULL\n", "0,NULL\n"
+300a0000 00000000 4e554c4c 0a000000
+302c4e55 4c4c0a00 00000000 00000000

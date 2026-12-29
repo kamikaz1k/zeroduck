@@ -1,0 +1,15 @@
+; 174 x24 -> 32 byte membership mask. Compact into SQL context+0x1f0000.
+; Original order and repeated path arguments matter. An empty mask falls
+; back to the untouched list for the original scanner's empty-set semantics.
+e13b40f9 220c40a9 24c04791 050080d2
+060080d2 1f2003d5
+; 180
+a7fc45d3 077b67b8 e724c51a 87000036
+477865f8 877826f8 c6040091 a5040091
+bf0003eb e3feff54 460000b4 241800a9
+; 192 unmap, close, restore
+e10314aa e81a80d2 010000d4 1f2003d5
+e00319aa 280780d2 010000d4 1f2003d5
+; 200
+f35347a9 f55b48a9 f76349a9 f96b4aa9
+fb734ba9 fd7b4ca9 ff430391 c0035fd6

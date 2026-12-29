@@ -1,0 +1,89 @@
+{
+  "scope": "Per-path inductive model of accepted manifest changes and conservative group selection. Assumes an authoritative first action, immutable descriptors and complete original postings. No proof of code, catalog, traversal, capacity or liveness.",
+  "conditions": [
+    {
+      "name": "initial",
+      "expected": "unsat",
+      "formula": "9db609ed69426dea7b0c7bb2d56b10a92ef4e9cadf00785e751ae1668ae11977",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "delta-induction",
+      "expected": "unsat",
+      "formula": "3c20ee209a722df30401d87c6ba6a64537721a7e8055334dc392d59448de5644",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "added-reachable",
+      "expected": "sat",
+      "formula": "1c22344c99fe2a7705035d0766bbb994045523095414c58dd1a68d951f39cff0",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "removed-reachable",
+      "expected": "sat",
+      "formula": "79c80917153500ae4ccded23e59a11b0b567dbc534c6625519b801a30607d72c",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "restored-reachable",
+      "expected": "sat",
+      "formula": "06789d8da3805348bfffcefdc03fd6b2f311f2228b5a7ac06e2539eedfc26f49",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "transient-reachable",
+      "expected": "sat",
+      "formula": "26bb414e7ac39058a556582956c9042764b948f70241012c2345764a0e0d6425",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-invalid-first-action",
+      "expected": "sat",
+      "formula": "7944bcca2b3c15b7cd39886c20dfe89a4141d0709e50639fbbdd6cba8ca7e786",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-forget-cancelled-direction",
+      "expected": "sat",
+      "formula": "03f962d1c2a7577a1c67b24cf49d8b5d4fd8459ba0c51e7dc2f627bee72083aa",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-ignore-changed-descriptor",
+      "expected": "sat",
+      "formula": "4fb3a62c602f752c4a8682362e602a5845a1b7f3e3611eaabbe579679020bafb",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-erase-cancellation",
+      "expected": "sat",
+      "formula": "72cb5ce2db12cbc4a5f026832530c7bcb46712adecf857f7418537062f49af66",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-skip-new-group",
+      "expected": "sat",
+      "formula": "af85aef8ae71bd138566d8f5e500445a57f94287898708c80ae7351c394e9877",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-keep-retired-group",
+      "expected": "sat",
+      "formula": "7504c7f604447abf093d534a8fafea70637e8350966072c51e1c571143afcb19",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    }
+  ]
+}

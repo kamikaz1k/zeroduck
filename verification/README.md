@@ -16,6 +16,45 @@ and leaves the 0.17.0 evidence intact.
 The Python files here describe tests, reference results and proof obligations.
 The readers execute the original hand-authored instructions.
 
+## Distributed index validation
+
+The [validation plan](../INDEX-VALIDATION.md) separates independent
+answer checks, protocol modelling, trace replay and deployment tests.
+The [TLA+ pilot](retirement/README.md) includes two cleanup races, both
+reproduced with the in-memory store. Its finite model and the ZeroLang
+instruction contracts below cover different parts of the system.
+
+## Secondary index creation
+
+Run `.venv/bin/python verification/index_creation.py --save .build/census/index_creation.json`
+after preparing the pinned builder and fold images. The [receipts](../benchmarks/results/census/index_creation.json)
+bind 13 local contracts to those two guest executables. The new mask update
+checks a variable slot, a single changed bit and preservation of the other
+bytes. Z3 discharged 39 conditions. Bitwuzla agreed on all 37 eligible
+conditions. A deliberately wrong overwrite rule was refuted. The independent
+specification checks covered 1,204 concrete examples.
+
+One rerun proved the real writer rule but failed to return the expected
+counterexample for the false one. The temporary solver details were lost
+and a direct replay succeeded, so the reason for that miss is unknown.
+The negative test now supplies a reachable witness. With two groups,
+mark the second bit of a byte containing `01`. Correct output is `11`.
+The false rule gives `10` and silently loses the first group. The **positive**
+contract still ranges over all admitted slots and initial bytes.
+
+For both writer and SQL controls the script now checks the exact return
+condition, solver input digest and two satisfiable results on the unweakened
+query. A failure during a memory access cannot count as refuting the return
+value. Five isolated runs reproduced the writer counterexample. Two full
+runs produced identical proof summaries, including the new negative tests.
+Both preserve all earlier positive contract and binary digests.
+
+These are local contracts. They assume the stated input and memory bounds.
+They do not prove that every caller establishes those bounds, or prove
+decompression, loop termination, metadata, persistence, query planning or
+complete SQL correctness. The [protocol checks](../INDEX-PROTOCOL.md) cover
+different failure modes with tests and an independent full data audit.
+
 ## Whole SQL reader
 
 [The whole-reader investigation](reader/README.md) separates the
@@ -390,3 +429,144 @@ The next high-value work is to verify the boundaries between blocks.
 Start with the caller that establishes the cursor and length for the
 Compact Protocol decoder, then prove how a failed decode propagates.
 Keep comparing full query results against DuckDB as those checks expand.
+
+## Secondary-index SQL selection
+
+Run `.venv/bin/python verification/index_protocol.py --save .build/census/index_protocol.json`.
+The [receipts](../benchmarks/results/census/index_protocol.json) bind to the
+entire packed experimental SQL planner image. Ten local contracts covering
+1,389 executable spec examples passed 22 proof conditions. Z3 and Bitwuzla
+agreed on all 22. The combined membership decision includes its branches,
+the retired-file override and hit accounting for the delay heuristic. A
+negative control drops the mandatory flag and was refuted. These proofs
+assume valid frame inputs, including slots below 64 and an admitted byte
+increment. They do not prove the network, lineage, SQL parser or complete
+reader. See [protocol tests and limits](../INDEX-PROTOCOL.md#protocol-evidence).
+
+## Publication protocol model
+
+Run `.venv/bin/python verification/index_publication.py --save .build/census/index_publication.json`.
+The [14 results](../benchmarks/results/census/index_publication.json) are
+SMT checks on an **abstract** state machine, separate from the ZeroLang
+instruction proofs. Z3 and Bitwuzla each establish the initial condition,
+preservation over one arbitrary transition and the single-group coverage
+property by ruling out counterexamples. Four reachable paths rule out an
+empty model. Seven deliberately broken rules produce counterexamples.
+For example, checking ownership on a separate object allows a stale seal.
+
+The model assumes immutable data and distinct identifiers, valid work
+receipts and a storage service that enforces conditional writes atomically.
+It says nothing about availability or how quickly a root appears.
+[Implementation exploration](../benchmarks/census/test_publication.py)
+and the [protocol notes](../INDEX-PROTOCOL.md#the-stale-writer-race)
+connect these obligations to the actual code. The catalog, Python adapter,
+storage service and complete SQL engine remain outside the proof.
+
+## A lost catalog reply
+
+Run `.venv/bin/python verification/index_catalog.py --save .build/census/index_catalog.json`.
+The [model](index_catalog.py) orders one conditional write, one successful
+rival and one read. Either writer can be absent. It also allows the first
+write to reach storage after the read. It assumes a linearizable catalog,
+unique immutable metadata locations and reliable definite replies.
+[Z3 and Bitwuzla](../benchmarks/results/census/index_catalog.json) agreed
+on four safety checks, six reachable outcomes and six counterexamples
+to broken rules. A different head is consistent with both acceptance
+and rejection. An unchanged head is consistent with later delivery.
+
+The [adapter tests](../benchmarks/census/test_catalog_ack.py) independently
+exercise the actual conditional write and its retry policy. The model does
+not execute the adapter, verify R2 or guarantee that a lost operation will
+eventually be resolved. No cryptographic property is assumed beyond
+distinct opaque names for distinct writes.
+
+## Reconciling a sequence of changes
+
+Run `.venv/bin/python verification/index_lineage.py --save .build/census/index_lineage.json`.
+For a single immutable file path, the [model](index_lineage.py) relates
+the checkpoint inventory to the current inventory by induction. An
+addition or retirement can reverse a previous operation. When two
+operations cancel, retain the last direction and descriptor so that the
+next operation still has to be valid. The initial and inductive checks
+cover conservative membership for one arbitrary group. Four reachability
+queries and six broken rules check that the assumptions have teeth.
+[Both solvers agreed](../benchmarks/results/census/index_lineage.json).
+
+The first change for a path must come from a valid catalog. The model
+assumes immutable identity, complete original postings, disjoint changes
+within a commit and independent paths. It omits parsing and resource
+bounds. [Tests of the actual reducer](../benchmarks/census/test_protocol.py)
+check all 16 follow-up action and identity classes for previously touched
+paths and a finite enumeration of 4,096 multi-file histories.
+
+## Skipping old manifests
+
+Run `.venv/bin/python verification/index_manifests.py --save .build/census/index_manifests.json`.
+For a pinned snapshot, the [model](index_manifests.py) considers one
+manifest among arbitrary other contributions to a live inventory.
+Omitting an older data manifest with known zero additions and existing
+files preserves the live set and current removals. A mask represents an
+arbitrary slice of file identities. It says nothing about the binary
+representation of manifests on disk.
+
+[Both solvers](../benchmarks/results/census/index_manifests.json) rejected
+two safety violations, admitted three examples and found counterexamples
+for six broken rules or assumptions. One example contains a live file
+with zero rows. Another shows why unknown counters cannot mean zero.
+This assumes truthful counters and snapshot identity. A lying catalog
+can hide a file. The [adapter tests](../benchmarks/census/test_manifests.py)
+exercise the actual predicate on 16,000 combinations of three entries,
+partial counts, current versus historical origin and data versus delete
+manifests. The [read-only check](../benchmarks/results/census/inventory-r2.json)
+opened all 158 manifests it proposed to skip on one R2 version.
+
+## Membership across word boundaries
+
+Run `.venv/bin/python verification/index_membership.py --save .build/census/index_membership.json`.
+The [format checks](../benchmarks/results/census/index_membership.json) link
+the writer's byte-level postcondition, a merger reading words of 32 bits and
+a native selector reading words of 64 bits. Both solvers verified three
+implications over arbitrary 256-bit posting contents and two arbitrary
+positions. Marking a slot preserves every other bit. Both word views read
+the requested bit. A reversed byte and two wrong word boundaries each
+produced counterexamples.
+
+This is an SMT model of little-endian layout. The local machine proofs
+above cover the actual mark and selection instructions separately.
+[The guest round trip](../benchmarks/census/test_membership.py) also
+builds the dictionaries, tests all 256 positions, recovers 204 surviving
+groups, folds them into a new block and checks both blocks against the
+original independent sets. Its [480,240 decisions](../benchmarks/results/census/slot-roundtrip.json)
+include negative keys, signed extremes, missing keys, forced scans and
+retired groups. Using a 32-bit offset in a 64-bit word changed 448
+decisions. The test stops at SQL selection. The real data tests execute
+the final aggregates.
+
+## Reusing subdirectories
+
+Run `.venv/bin/python verification/index_regions.py --save .build/census/index_regions.json`.
+The [regional model](index_regions.py) fixes one predicate and an arbitrary
+64-slot slice of one region. A matching ordered set of partition IDs and
+immutable child identities implies unchanged physical membership. A
+different generation requires a fresh header. The model includes mandatory
+scans and stale positive postings. When a routed piece is missing, invalid
+or over budget, no partial result may be accepted. The proof assumes
+conservative upstream routing and complete postings or a mandatory scan
+for every matching live group.
+
+The second check covers the lower bound in [the writer](../benchmarks/census/ice_lists.py).
+A list header needs ten integers and a 64-character digest. Each entry
+represents at most 64 file slices, and an indexed entry draws from at
+most 256 group positions. Within the input bounds, the arithmetic cannot
+reject a fitting header on this basis. A mandatory scan packet may cover
+more than 256 groups. The checker excludes such groups from the stripe
+bound. No claim is made that passing the check guarantees a fit.
+
+[Z3 and Bitwuzla](../benchmarks/results/census/index_regions.json) checked two
+safety claims, four reachable examples and seven intentionally broken
+rules. These include reusing a header based on length, accepting a missing
+piece as empty and counting a 4,096-group mandatory file as sixteen stripes.
+The models abstract the implementation. [Guest tests](../benchmarks/census/test_lists.py)
+exercise the concrete packing, checksums, selective reads, interrupted
+writes and warm repeats. The split format reuses the existing ZeroLang
+posting and range operations.

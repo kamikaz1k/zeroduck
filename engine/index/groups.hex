@@ -1,0 +1,26 @@
+; Experimental SQL group-mask transport. Each live argv cell has a shadow
+; pointer 128 KiB above its successor. The planner reserves both regions.
+; argv3 has one comma-terminated bitmap per occurrence, last group first,
+; or is empty to scan all groups. Only the checked benchmark harness supplies
+; masks. This interface does not infer that user-provided masks are sound.
+; 0 s1612. Original SP before shim allocation. Limit to 256 source paths.
+ec1340f9 6d0640f9 bf0104f1 e8050054
+8d014039 bf010071 8c119f9a 421001cb
+428040d1 79edff17 1f2003d5 1f2003d5
+; 12 s1637. Validate grammar while copying path arguments.
+208500f8 2d814091 ac0100f9 ac0100b4
+8d154038 bfb10071 c0000054 adc10051
+bf050071 69ffff54 1c000014 1f2003d5
+7f0500f1 a1000054 8d014039 ed020035
+1f2003d5 1f2003d5 7dedff17 1f2003d5
+; 32 r298. Before sharing work, check length against each footer. Repeated
+; paths, owners and helpers all use the same occurrence-specific pointer.
+e90341f9 29814091 290140f9 a90100b4
+ea031daa ca0000b4 2b154038 7fb10071
+40010054 4a0500d1 fbffff17 2b014039
+7fb10071 a1000054 1f2003d5 1f2003d5
+60e0ff17 1f2003d5 ccb7ff17 1f2003d5
+; 52 r2642. Apply *after* the work claim and ordinary statistics pruning.
+ea0341f9 4a814091 4a0140f9 ca0000b4
+4a697d38 8a000037 1f2003d5 1f2003d5
+52bcff17 c4caff17 1f2003d5 1f2003d5

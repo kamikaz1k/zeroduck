@@ -1,0 +1,47 @@
+; Remote study. Enter at the normal s1604 after binding. The launcher's
+; schema witness is the admitted, fixed signed INT32 table. Reject a join,
+; group, extra term, IN, DISTINCT, non-equality or different projection.
+; 0
+5f0700f1 e10c0054 d80c00b5 b90c00b5
+a9c20291 ff0209eb 410c0054 a9820091
+6a0740f9 5f0109eb c10b0054 600340f9
+810c0010 53000094 694640f9 6a024279
+; 16 projection count and first two bytes. 0 count(*), 1 sum.
+3f0500f1 61010054 ca000035 6b2240f9
+8b0a00b5 35008052 12000014 1f2003d5
+5f050071 e1090054 55008052 09000014
+3f0900f1 61090054 5f010471 21090054
+; 32 SUM requires the advertised measure.
+75008052 03000014 1f2003d5 1f2003d5
+e00316aa e1090010 3a000094 1f2003d5
+; 40 single normalized decimal. Reject any intermediate over 32 bits
+; and check signed truncation after applying the sign.
+6c0b40f9 090080d2 8a154038 5fb50071
+ed179f1a 41000054 8a154038 4bc10051
+7f250071 e8060054 4e018052 292d0e9b
+2ffd60d3 6f0600b5 8a154038 0affff35
+bf0100f1 290589da 2a7d4093 3f010aeb
+81050054 f403092a 74560029 e10313aa
+; 64 signed bound key, projection flags, then query protocol
+020180d2 13000094 3e000014 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 72 read exactly x2 at x1. EOF inside a transaction is an error.
+000080d2 e80780d2 010000d4 1f0400f1
+8b030054 2100008b 420000eb 21ffff54
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; 84 write exactly
+200080d2 080880d2 010000d4 1f0400f1
+0b020054 2100008b 420000eb 21ffff54
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; 96 exact bound name
+09144038 2a144038 3f010a6b a1000054
+89ffff35 c0035fd6 1f2003d5 1f2003d5
+; 104 fail closed, 108 success
+400080d2 a80b80d2 010000d4 1f2003d5
+000080d2 a80b80d2 010000d4 1f2003d5
+; 112 feature_id, value_count
+66656174 7572655f 69640000 00000000
+76616c75 655f636f 756e7400 00000000
+; 120 reserved
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

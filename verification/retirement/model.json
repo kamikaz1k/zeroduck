@@ -1,0 +1,220 @@
+{
+  "checks": {
+    "after_confirmation": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"check\"",
+        "    Duplicate = FALSE",
+        "    RespectPins = TRUE",
+        "    ProtectSeal = TRUE",
+        "    FairRecovery = TRUE",
+        "INVARIANTS TypeOK OldReadable NewReadable",
+        "PROPERTY Progress"
+      ],
+      "distinct": 54,
+      "generated": 141,
+      "property": "NewReadable",
+      "remaining": 3,
+      "result": "counterexample",
+      "steps": [
+        "Expire",
+        "Mark",
+        "Confirm",
+        "Stage",
+        "Seal",
+        "Publish",
+        "Delete"
+      ]
+    },
+    "delayed_retry": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"hold\"",
+        "    Duplicate = TRUE",
+        "    RespectPins = TRUE",
+        "    ProtectSeal = TRUE",
+        "    FairRecovery = TRUE",
+        "INVARIANTS TypeOK OldReadable NewReadable",
+        "PROPERTY Progress"
+      ],
+      "distinct": 56,
+      "generated": 147,
+      "property": "NewReadable",
+      "remaining": 1,
+      "result": "counterexample",
+      "steps": [
+        "Expire",
+        "Mark",
+        "Confirm",
+        "Delete",
+        "Stage",
+        "Seal",
+        "Publish",
+        "DeliverRetry"
+      ]
+    },
+    "forget_seal": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"retire\"",
+        "    Duplicate = TRUE",
+        "    RespectPins = TRUE",
+        "    ProtectSeal = FALSE",
+        "    FairRecovery = TRUE",
+        "INVARIANTS TypeOK OldReadable NewReadable DraftReadable",
+        "PROPERTY Progress"
+      ],
+      "distinct": 55,
+      "generated": 139,
+      "property": "DraftReadable",
+      "remaining": 7,
+      "result": "counterexample",
+      "steps": [
+        "Expire",
+        "Stage",
+        "Seal",
+        "Mark",
+        "Confirm",
+        "Delete"
+      ]
+    },
+    "ignore_reader": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"retire\"",
+        "    Duplicate = TRUE",
+        "    RespectPins = FALSE",
+        "    ProtectSeal = TRUE",
+        "    FairRecovery = TRUE",
+        "INVARIANTS TypeOK OldReadable NewReadable DraftReadable",
+        "PROPERTY Progress"
+      ],
+      "distinct": 51,
+      "generated": 120,
+      "property": "OldReadable",
+      "remaining": 15,
+      "result": "counterexample",
+      "steps": [
+        "Pin",
+        "Expire",
+        "Mark",
+        "Confirm",
+        "Delete"
+      ]
+    },
+    "no_fair_recovery": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"retire\"",
+        "    Duplicate = TRUE",
+        "    RespectPins = TRUE",
+        "    ProtectSeal = TRUE",
+        "    FairRecovery = FALSE",
+        "INVARIANTS TypeOK OldReadable NewReadable DraftReadable",
+        "PROPERTY Progress"
+      ],
+      "distinct": 56,
+      "generated": 156,
+      "property": "Progress",
+      "remaining": 0,
+      "result": "counterexample",
+      "steps": [
+        "Expire",
+        "Stage",
+        "Seal",
+        "Stuttering"
+      ]
+    },
+    "reserve_name": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"retire\"",
+        "    Duplicate = TRUE",
+        "    RespectPins = TRUE",
+        "    ProtectSeal = TRUE",
+        "    FairRecovery = TRUE",
+        "INVARIANTS TypeOK OldReadable NewReadable DraftReadable",
+        "PROPERTY Progress"
+      ],
+      "distinct": 56,
+      "generated": 156,
+      "remaining": 0,
+      "result": "completed"
+    },
+    "serialized": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"hold\"",
+        "    Duplicate = FALSE",
+        "    RespectPins = TRUE",
+        "    ProtectSeal = TRUE",
+        "    FairRecovery = TRUE",
+        "INVARIANTS TypeOK OldReadable NewReadable DraftReadable",
+        "PROPERTY Progress"
+      ],
+      "distinct": 47,
+      "generated": 133,
+      "remaining": 0,
+      "result": "completed"
+    },
+    "witness_retry": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"retire\"",
+        "    Duplicate = TRUE",
+        "    RespectPins = TRUE",
+        "    ProtectSeal = TRUE",
+        "    FairRecovery = TRUE",
+        "INVARIANTS TypeOK OldReadable NewReadable DraftReadable NoOverlap",
+        "PROPERTY Progress"
+      ],
+      "distinct": 56,
+      "generated": 151,
+      "property": "NoOverlap",
+      "remaining": 3,
+      "result": "witness",
+      "steps": [
+        "Expire",
+        "Mark",
+        "Confirm",
+        "Stage",
+        "Seal",
+        "Publish",
+        "Delete"
+      ]
+    },
+    "witness_two_pins": {
+      "configuration": [
+        "SPECIFICATION Spec",
+        "CONSTANTS",
+        "    Policy = \"retire\"",
+        "    Duplicate = TRUE",
+        "    RespectPins = TRUE",
+        "    ProtectSeal = TRUE",
+        "    FairRecovery = TRUE",
+        "INVARIANTS TypeOK OldReadable NewReadable DraftReadable NoOldReaders",
+        "PROPERTY Progress"
+      ],
+      "distinct": 15,
+      "generated": 23,
+      "property": "NoOldReaders",
+      "remaining": 8,
+      "result": "witness",
+      "steps": [
+        "Pin",
+        "Pin",
+        "Expire"
+      ]
+    }
+  },
+  "jar_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+  "model_sha256": "0b7324f8241ed86895b64617e01902144ef5df5cc306d3d6b1cf9d36c14d1abe"
+}

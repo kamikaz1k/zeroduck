@@ -1,0 +1,96 @@
+{
+  "scope": "Abstract regional coverage and size floor. Assumes trusted source identities, posting coverage and routing. No proof of the adapter, storage or liveness.",
+  "conditions": [
+    {
+      "name": "regional-coverage",
+      "expected": "unsat",
+      "formula": "6751f7948ad7fff2a9551c9ed9d688491cf2b7eed8005074fec3d98fe3e52f46",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "example-reuse",
+      "expected": "sat",
+      "formula": "67e6d24e629c0140267e55effdd5e5d8d471738afd2bf8d90e362875e62190a3",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "example-rebuild",
+      "expected": "sat",
+      "formula": "897179983c755dd0f83e4619796b406c5ad3760e2f6787dadc42c9be2f35ef52",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "example-skip",
+      "expected": "sat",
+      "formula": "1eb4a8da00acef783bc2ca6799459c77ddf16cdfc5a5d9f7a53932ba1be2a617",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "example-refusal",
+      "expected": "sat",
+      "formula": "fdf8fa7745fcf19d2b80f69f999b845c638a871b7ca4c6f8914ae25e69b2a487",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-same-length",
+      "expected": "sat",
+      "formula": "1db7ef75fbb38f74eb9ba9517502c1280b13112db1e75f35b3281642fdfa2609",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-omit-required",
+      "expected": "sat",
+      "formula": "137ec097d292af60a5e6c598338425dcdc3faf2602ca132609a6f761d2d0bf11",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-missing-means-empty",
+      "expected": "sat",
+      "formula": "133120f846df29e6e51466b0eb75a308f9ed73b691d5afd8f3195f141f711997",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-skip-validation",
+      "expected": "sat",
+      "formula": "3d293c250b90784d6a034e1cd62265072807d303790b87c1300e77f9decec273",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-include-retired",
+      "expected": "sat",
+      "formula": "8bb17ecf6c4406ea867794347a7ea14090cf9f95edeef4bcbb88659ca1ae72ab",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-ignore-budget",
+      "expected": "sat",
+      "formula": "ed51ffc127fb1c2f95758a6fe087c4325fe1706af2faedc880ab597a26811650",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "safe-size-floor",
+      "expected": "unsat",
+      "formula": "9436f80d2de663615a6fa90638528361a4de8678ee126b719b35d5f3ffa4b093",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-count-mandatory",
+      "expected": "sat",
+      "formula": "38163432fc237241ebc16fee32cbd1143662a2c4003712741a81474f26622604",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    }
+  ]
+}

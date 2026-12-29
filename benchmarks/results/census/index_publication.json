@@ -1,0 +1,103 @@
+{
+  "scope": "Abstract safety model only. No proof of implementation, storage or progress.",
+  "conditions": [
+    {
+      "name": "initial-state",
+      "expected": "unsat",
+      "formula": "37dd2017ee11b995ff3937d68f8b6fc69e4b6d2d68ed850206b98e91be002c8e",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "one-step-preserves-safety",
+      "expected": "unsat",
+      "formula": "2d0cec318d01c717edf92ce2d042b0f679f99a3472b3f61b0dfc9d180c21fa31",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "claim-reachable",
+      "expected": "sat",
+      "formula": "49ce4a4fe13befe8de29828886612c20f159cb564a964433716e3b1f4060c648",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "takeover-reachable",
+      "expected": "sat",
+      "formula": "b65100858524eeef1030d5fc1baa01a430250b0686106be2e5c01708ddd04e3d",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "seal-reachable",
+      "expected": "sat",
+      "formula": "04d9ec7ae1731e0a9c482e036964ac85341ed865cfb7e57799cbe453ec799c51",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "install-reachable",
+      "expected": "sat",
+      "formula": "13689634fd1fb4c235a32c21f92b179d3b6dd7f0be97207c61439a53c7b8a2b2",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-detached-ownership-check",
+      "expected": "sat",
+      "formula": "a3c4b2e580e77b1fc43d63f2dbd344816a2a8c4eda73baf08425e19589f13cd6",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-accept-unverified-draft",
+      "expected": "sat",
+      "formula": "59d4b11d50422e16ad88d7d5e40af64937fbb6324badc8965d2d375b3dc15e14",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-install-different-root",
+      "expected": "sat",
+      "formula": "9ea5800447310f9384ecad168d98184c76de244d7c7a8a54b5dabd0dbd9999c6",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "pinned-group-coverage",
+      "expected": "unsat",
+      "formula": "74215a54325a31af5047a375b22b82dad5a71f1e8668b89757b11be4f91a172a",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-stale-version",
+      "expected": "sat",
+      "formula": "3ce80c3868f9f22a70a695f994f5b7d34ecd4d19311335bea54a1dc1d71a565c",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-different-query",
+      "expected": "sat",
+      "formula": "716e631f1559212216a265b667d3193c16dfa63695f4626a9810d98653eb7086",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-skip-uncovered-addition",
+      "expected": "sat",
+      "formula": "0c7611c599e78e32c4723f777133c4dd08ce49009d937866e7dcec0476c39d1a",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-keep-retirements",
+      "expected": "sat",
+      "formula": "c0869794b653b39337c82703acd45c9a9cd5d4b5d575e325a31aed9a0b83a407",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    }
+  ]
+}

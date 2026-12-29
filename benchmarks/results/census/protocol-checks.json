@@ -1,0 +1,3499 @@
+{
+  "inputs": {
+    "creation-audit": "38e04f089dc6a02317fe53f02dce957c79cdabb0bb40574dbf587e697e3cb1f2",
+    "index_creation": "eff8217e3cdf2c0b549da9dfefb8ad8b341ca4d0bf7969a09ec730ce762727e8",
+    "index_protocol": "c61b34b0e9dabfcc04242a1b06483d376c31542c379cb8a20115e80ca67df849",
+    "index_publication": "75d1639e3cc8ee75aef547c9e1f29ffd556e7565e20bf5d00df3383c8fee3b49",
+    "slot-roundtrip": "bfe3adca36b5a725bbf9141aed71d3244c10621948d0e4d7528cb61c850583cd",
+    "index_membership": "8697ea3fb92c97aab6b36ebb919ed30f93018ae537e65cad5a7188927b8e7d9b",
+    "index_lineage": "3ecec2315609a3883aae871cdb9ff015bbb35e85a976bcfee23b66959984c300",
+    "lineage": "be9b01e9b6baa5349fcb07afd9d6c08c26b9222df58c219a69b21f61fcd62e6b",
+    "publication": "33e89bde558972fc48d4b57ffdec0439b318b836b08c368c800b1133807bddae",
+    "creation-after": "b11b3aed7a42da7ecfab287a55ad82d3f6aaa0c2d2caf4023828a79544917f68",
+    "creation-512": "08868e7a045b92c1f74a224adce107e7155b412c2bd747df7b525da03feb3a7e",
+    "index_catalog": "da503c69616107357daa4427f1d57095c6340ec0c921112ff41cb64abe3fb58e",
+    "index_manifests": "eaaf9723ae789c387611e16939076ee9ce396af10e7eb29d879ffdf013a7c94b",
+    "index_regions": "b2a3e38afd0096603599a8d9e0c2d504abd21003c12962345aa0d119759e185e",
+    "live-pilot": "1f97030b690150d1b27f24024084a73d430ba5c54e6d7dd8ddced1fc2e7a82bb",
+    "live-stage-small": "1009301e90a2e213381c870d4434950e0a15780c2430d80b8be0edfc73ccac69",
+    "live-stage-large": "4c8acf6b675c6068a4e533c5905dc09ffc75c34d279bd6691f4c8f7caa0192cd",
+    "native-r2": "563391b776d40e05aae189a9f6d99d05191d1ca96e4fb9b1ab8003408aca84e2",
+    "prepared-r2": "255f6ae870f068274769ea5e6fa03b1fe45905ccdc978c826a565ab3eba2b789",
+    "prepared-large": "a247254a8d443f419c5f8dd72f3a11f455ecc417c06ee3ba01bdede5c0e68590",
+    "read-protocol": "b702d386f18a7c351624b1b92fe6b5aa6b6d7b208c1c41ffe1e8fdd6c1e75072",
+    "worker-race": "4133a7e01b78a1bdc20466425876172a038aff94588768d9ff6595fcc2e0b745",
+    "worker-lists": "51c3dbeee1771a8f734bfa52bd71f2594f8697920968d978201e2c69f30df8b9",
+    "worker-fixed": "8137c03e94fd9f6d5e2136d8a992911a1addd97a15bbd3f146b721db80eaffb9",
+    "worker-local": "5e19bc49b41b4fa9978f3237021a702b858546223dd227711f19fb926512bb1e",
+    "worker-arrivals": "9616c0cb9e2193d22e69da7c6347c615401b6985c71abf81b2b7fbad9629fd9e",
+    "lists-large": "b26dc17a94e4faf2689a7c8707b30b4466b5f6667ef02a52c8648be602c0c63a",
+    "lists-embedded": "83194119bfa85d1c3f2360d4f912c71d8d3e20fab71421e6a5b25a1cd7049bc5",
+    "lists-sweep": "462f6e86c34cc41353d4644f2ff4f5e7939daaec3a35253f0e15ab2b9324b2e1",
+    "lists-movielens": "a5579f9ae66e76038924fadab71e6e4a8b3dd09dfaab748eb7cd01fc7fb570b9",
+    "overlap-local": "e640403526ddc5adc342943e01103771c504b70d216b39946c7166cf7501c37c",
+    "early-bursts-local": "c2ac3b898b94a51ddd742feb07fe0634a3c8759fae1ca85ca16e83e110228248",
+    "live-stage-trials": "f10c57559a146894b7ff456f010fd8baa49ffa0d6b43343c7bda0c06fb657e6d",
+    "early-bursts-r2": "5638abd0259ce93fbe29a8cf4dbe6843268772a6b7a5b0e71683969c05293237",
+    "worker-arrivals-r2": "4b67f513903450272c514e2a4eb713b032501ef06782ea1e676a25a7e6ea5151",
+    "worker-continuous-r2": "41bbe3c2ccf724aae29e691c38ec0bee0c69dbd1a21dd4fb323fba11cef7912a",
+    "worker-slots-local": "c183172750fb968ac56dcb0a7d705823d37a2982c19d31ea2cd07d05ff4d987d",
+    "worker-slots-r2": "f8334aea2791a0d32d8dcbb3a2ff084979a24d23c3db47789edc671baafc42d1",
+    "worker-blocks-local": "7d287b0588ec97c5acc4b550d8808db043c9f8d16910d0f8d80889dfbf24df3c",
+    "worker-blocks-r2": "30145ff30d1dbc4263ebdcb20556a8e2a5f2295cbb6860f60b1c4731332bb4fb",
+    "overlap-r2": "75e639fce1e59327f241392171075341f3d91c32dd67b7fe17f566c40164152d",
+    "producer-recheck": "e28ce2027296686d49fca17b9c060e11e1dc4a050f67b0184c03a9b85e08b9f0",
+    "manifest-local": "9c43ae13da3d7761d958ecba854a75c49c2f110673b1a2bdedb3f0edc4c26505",
+    "manifest-sql-local": "e80e9ae46c38799bf234f277d5bde82c1996cf7afa35ccdff459ea417b0ebe95",
+    "manifest-r2": "183706f573f908aed9ec308a51a3555a1bcae36cbd79681964da85cb4f54d456",
+    "compactors-local": "319774133c5059afcf69b8bbb3cdafe1b99851217722b801175da9482ab9e232",
+    "compactors-r2": "26313dfb8144114681c0562715c381e8795b192377aeb4046d778f472571113b",
+    "catalog-local": "6809a5ad5cabda6757479fc8d5dccb590f1db2fb601540fcae60e97c31f151dd",
+    "catalog-r2": "e837d0883e9e58c4ce793578f7f574e2977b5ee13e7ebc4fd32beb03f6b1e23e",
+    "inventory-local": "be7dae2e029ae05243a3cb00210f01ca23a7e364efd5f90d561646ec61de4ece",
+    "inventory-r2": "5d58dd3c6cab2abbf0e5e275eb90e61801977466ea1cbf059fe024c669bbe28c",
+    "shape-r2": "198f8022f3d7984f49b455edf2f741fe7fea96a8a2ca58f6fff492f4d2b0a0c5",
+    "prepared-head": "91ae8b1490635d48c9cf97e964577dae6f9b2e3ee47ac2a07f4c1b23d432b58f",
+    "change-local": "482b15b4cca61c099117b00cf95fc0432de967f1aad41bcaca6729380baa6e2d",
+    "change-r2": "22ed61565ad40203dbf9bf01bcb6a9817b17bd09840f52748294a9cfbcccd1a6",
+    "change-smoke": "18b8849e7b0307b3e7681b0e149aaaf812dd0b2568884b2c4bd69a471a9e70f8",
+    "change-edge": "c105c2f5e57712a17288e3689f9d0b42a547a2a0715e9796314b538f1afd718a",
+    "change-large": "73c57058f6517c45f1d82c3e90857ceb4b73fc6cf3428c8a56d67c93cf72c1ed",
+    "change-double": "f9d5847f936f6321be198e99f80aa7fe21f4ddcaa89c099899807beb5f844d9b",
+    "regional-smoke": "ab3f5858681fff80770f96cc56e12c8de15ef83c8051cd34e042391131b81009",
+    "regional-local": "3c53ee86eb029b6fb900d921762fa23dd0a15d4d52991d4f09015fb521aa2151",
+    "regional-r2": "b97941a6bcf4e9864e27afdb8900ab90573112693cf01479205279d7eea20b34",
+    "flat-replay-r2": "fbc8ba40d14cbac0a5933fdde039e82e068d66d262589dd08ab77195d4c03c66",
+    "split-replay-r2": "d8da90ddeab091180e7f11a740254bfbb01699496f03af9e24555db750478536",
+    "regional-quad": "8522aecba869fd3510de5a2bff6310e48225e8dca8e12a09f9081e17d8fb0192",
+    "regional-movielens": "8348bb274c662fd532e450bf4b018f4a1146418b105090934f6acb095b409572",
+    "read-final": "30381bfa4b2e90559f958a52287c7e530c43cb08e533c531348105bf0f22e7de"
+  },
+  "scope": "Offline consistency of saved observations. No replay of data or proofs.",
+  "creation": {
+    "bits_checked": 76180216,
+    "fragments": 23,
+    "model_conditions": 14,
+    "catalog_conditions": 16,
+    "manifest_conditions": 11,
+    "regional_conditions": 13,
+    "format_conditions": 6,
+    "slot_decisions": 480240,
+    "lineage_conditions": 12,
+    "lineages": 4096,
+    "decisions": 262144,
+    "transitions": 1990,
+    "peak_rare_requests": {
+      "32": 7,
+      "512": 52
+    }
+  },
+  "publish": {
+    "checks": 24,
+    "statements": 84
+  },
+  "small": {
+    "visible_s": 1.640012584,
+    "sql_s": 2.018367334,
+    "producer_s": 2.74379975,
+    "publisher": {
+      "GET": 8,
+      "HEAD": 0,
+      "PUT": 1,
+      "rx": 24333,
+      "tx": 2782,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "publisher_operations_usd": 7.38e-06
+  },
+  "fresh": {
+    "visible_s": 1.996545125,
+    "sql_s": 3.203114958,
+    "producer_s": 526.497390167,
+    "publisher": {
+      "GET": 7,
+      "HEAD": 0,
+      "PUT": 1,
+      "rx": 79329,
+      "tx": 8987,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "publisher_operations_usd": 7.02e-06
+  },
+  "queries": 133,
+  "fast_paths_passed": true,
+  "race_checks": 22,
+  "remote": {
+    "throughput": {
+      "1": 36.68962192016396,
+      "2": 52.425457826030176,
+      "4": 76.87274668347219
+    },
+    "speedup": 2.095217738976599,
+    "proof": "00fe93b09fd62a7538d08c48d3b11e31742e3b777d60cf8c0107141c2b52e7c2"
+  },
+  "local": {
+    "throughput": {
+      "1": 284.50501467500885,
+      "2": 394.8896548764552,
+      "4": 352.2292236313499
+    },
+    "speedup": 1.2380422328713703,
+    "proof": "00fe93b09fd62a7538d08c48d3b11e31742e3b777d60cf8c0107141c2b52e7c2"
+  },
+  "local_arrivals": [
+    {
+      "every_s": 60,
+      "accepted": 5,
+      "rejected": 0,
+      "peak_outstanding": 0,
+      "lag": {
+        "n": 5,
+        "p50": 4.130857625,
+        "p95": 5.032639875,
+        "maximum": 5.032639875
+      }
+    },
+    {
+      "every_s": 30,
+      "accepted": 5,
+      "rejected": 0,
+      "peak_outstanding": 0,
+      "lag": {
+        "n": 5,
+        "p50": 3.965356458,
+        "p95": 4.618498416,
+        "maximum": 4.618498416
+      }
+    },
+    {
+      "every_s": 10,
+      "accepted": 5,
+      "rejected": 0,
+      "peak_outstanding": 0,
+      "lag": {
+        "n": 5,
+        "p50": 4.570519166,
+        "p95": 6.896847041,
+        "maximum": 6.896847041
+      }
+    },
+    {
+      "every_s": 0,
+      "accepted": 3,
+      "rejected": 2,
+      "peak_outstanding": 3,
+      "lag": {
+        "n": 3,
+        "p50": 8.748771,
+        "p95": 13.961681792,
+        "maximum": 13.961681792
+      }
+    }
+  ],
+  "scale": {
+    "lists-large": {
+      "cold_s": {
+        "n": 3,
+        "p50": 7.76745025,
+        "p95": 13.382364209,
+        "maximum": 13.382364209
+      },
+      "bytes": 5786356
+    },
+    "lists-embedded": {
+      "cold_s": {
+        "n": 3,
+        "p50": 8.23273625,
+        "p95": 8.664275833,
+        "maximum": 8.664275833
+      },
+      "bytes": 5786449
+    },
+    "distributions": 2,
+    "movie_cases": 5
+  },
+  "local_overlap": {
+    "visible_s": {
+      "n": 4,
+      "p50": 0.1553235835,
+      "p95": 0.19878475,
+      "maximum": 0.19878475,
+      "met": 4
+    },
+    "stage": {
+      "GET": 4,
+      "HEAD": 8,
+      "PUT": 16,
+      "rx": 9548,
+      "tx": 140280,
+      "failed": 8,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "publisher": {
+      "GET": 28,
+      "HEAD": 0,
+      "PUT": 4,
+      "rx": 96895,
+      "tx": 11131,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "discovery": {
+      "GET": 48,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 126226,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "producer": {
+      "GET": 72,
+      "HEAD": 0,
+      "PUT": 20,
+      "rx": 296462,
+      "tx": 72656,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "logical_ops": [
+      20
+    ],
+    "validation_sql": {
+      "GET": 24,
+      "HEAD": 8,
+      "PUT": 0,
+      "rx": 2201992,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "resets": {
+      "GET": 188,
+      "HEAD": 0,
+      "PUT": 24,
+      "rx": 770810,
+      "tx": 78312,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "controls": {
+      "GET": 0,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 0,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "additional_operations_usd": 0.0,
+    "handoff_operations_usd": 0.0,
+    "timed_operations_usd": 0.0,
+    "publisher_s": {
+      "n": 4,
+      "p50": 0.0886496255,
+      "p95": 0.137003792,
+      "maximum": 0.137003792
+    },
+    "sql_s": {
+      "n": 4,
+      "p50": 0.2599802915,
+      "p95": 0.386239584,
+      "maximum": 0.386239584
+    },
+    "sql_by_3s": 4,
+    "arms": {
+      "serial": {
+        "n": 2,
+        "p50": 0.1370755625,
+        "p95": 0.148465084,
+        "maximum": 0.148465084,
+        "met": 2
+      },
+      "overlap": {
+        "n": 2,
+        "p50": 0.1804834165,
+        "p95": 0.19878475,
+        "maximum": 0.19878475,
+        "met": 2
+      }
+    },
+    "paired_reduction_pct": -33.69948802462066,
+    "wins": 0,
+    "pair_reductions": [
+      -9.239208728700143,
+      -58.15976732054118
+    ],
+    "without_one_pair": [
+      -58.15976732054118,
+      -9.239208728700143
+    ]
+  },
+  "local_bursts": {
+    "covered": 40,
+    "immediate": 213705590,
+    "fully_covered": 209709000,
+    "network_target": true,
+    "ordinary": {
+      "requests": {
+        "n": 2,
+        "p50": 111.0,
+        "p95": 111,
+        "maximum": 111
+      },
+      "traffic": {
+        "GET": 202,
+        "HEAD": 20,
+        "PUT": 0,
+        "rx": 5916438,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "data": 4194180,
+      "operations_usd": 0.0,
+      "waited_ms": {
+        "n": 20,
+        "p50": 0.0039165,
+        "p95": 7.818459,
+        "maximum": 14.213667
+      },
+      "finished_ms": {
+        "n": 20,
+        "p50": 770.580875,
+        "p95": 988.476666,
+        "maximum": 988.55225
+      },
+      "entered_before_publication": 4,
+      "started_before_publication": 20,
+      "worst_projection": 209709000,
+      "publisher": {
+        "GET": 14,
+        "HEAD": 0,
+        "PUT": 2,
+        "rx": 48459,
+        "tx": 5567,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "producer": {
+        "GET": 36,
+        "HEAD": 0,
+        "PUT": 10,
+        "rx": 148228,
+        "tx": 36336,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "stage": {
+        "GET": 2,
+        "HEAD": 4,
+        "PUT": 8,
+        "rx": 4778,
+        "tx": 70142,
+        "failed": 4,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      }
+    },
+    "joined": {
+      "requests": {
+        "n": 2,
+        "p50": 35.0,
+        "p95": 36,
+        "maximum": 36
+      },
+      "traffic": {
+        "GET": 66,
+        "HEAD": 4,
+        "PUT": 0,
+        "rx": 4569586,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 157
+      },
+      "data": 4194180,
+      "operations_usd": 0.0,
+      "waited_ms": {
+        "n": 20,
+        "p50": 0.0043545,
+        "p95": 0.049166,
+        "maximum": 0.101333
+      },
+      "finished_ms": {
+        "n": 20,
+        "p50": 617.1246665,
+        "p95": 859.533791,
+        "maximum": 859.598958
+      },
+      "entered_before_publication": 4,
+      "started_before_publication": 20,
+      "worst_projection": 209709000,
+      "publisher": {
+        "GET": 14,
+        "HEAD": 0,
+        "PUT": 2,
+        "rx": 48447,
+        "tx": 5564,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "producer": {
+        "GET": 36,
+        "HEAD": 0,
+        "PUT": 10,
+        "rx": 148250,
+        "tx": 36331,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "stage": {
+        "GET": 2,
+        "HEAD": 4,
+        "PUT": 8,
+        "rx": 4778,
+        "tx": 70138,
+        "failed": 4,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      }
+    }
+  },
+  "original": {
+    "visible_s": {
+      "n": 30,
+      "p50": 1.7545341250000002,
+      "p95": 2.8699375,
+      "maximum": 3.784171625,
+      "met": 29
+    },
+    "stage": {
+      "GET": 30,
+      "HEAD": 60,
+      "PUT": 120,
+      "rx": 1366920,
+      "tx": 61611307,
+      "failed": 60,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "publisher": {
+      "GET": 210,
+      "HEAD": 0,
+      "PUT": 30,
+      "rx": 3533098,
+      "tx": 270336,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "discovery": {
+      "GET": 360,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 3978130,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "producer": {
+      "GET": 2592,
+      "HEAD": 1350,
+      "PUT": 150,
+      "rx": 71430327,
+      "tx": 2977580,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "logical_ops": [
+      20
+    ],
+    "validation_sql": {
+      "GET": 180,
+      "HEAD": 60,
+      "PUT": 0,
+      "rx": 155001600,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "resets": {
+      "GET": 7945,
+      "HEAD": 0,
+      "PUT": 210,
+      "rx": 217815895,
+      "tx": 3689846,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "controls": {
+      "GET": 138,
+      "HEAD": 225,
+      "PUT": 25,
+      "rx": 3468264,
+      "tx": 356070,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "additional_operations_usd": 0.004134779999999999,
+    "handoff_operations_usd": 0.0003402,
+    "timed_operations_usd": 0.00300672,
+    "publisher_s": {
+      "n": 30,
+      "p50": 1.0754343954999999,
+      "p95": 1.576694917,
+      "maximum": 2.478747125
+    },
+    "sql_s": {
+      "n": 30,
+      "p50": 2.5398981034999997,
+      "p95": 4.458558917,
+      "maximum": 5.162044833
+    },
+    "sql_by_3s": 26,
+    "freshness_target": true,
+    "reader_interval_s": {
+      "n": 30,
+      "p50": 0.6416029165,
+      "p95": 1.293242583,
+      "maximum": 1.3054245
+    },
+    "metadata_gets": {
+      "producer": [
+        13,
+        17,
+        29,
+        33,
+        45,
+        49,
+        53,
+        57,
+        61,
+        65,
+        69,
+        73,
+        77,
+        81,
+        85,
+        89,
+        93,
+        97,
+        101,
+        105,
+        109,
+        113,
+        117,
+        121,
+        125,
+        129,
+        133,
+        137,
+        141,
+        145
+      ],
+      "publisher": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "overheads_pct": [
+      27.495790654976094,
+      58.84450453968901,
+      -27.177323038723923,
+      5.084666779308078,
+      -31.256272662992778
+    ],
+    "median_overhead_pct": 5.084666779308078,
+    "producer_target": false,
+    "without_one_pair": [
+      -11.046328129707923,
+      -11.046328129707923,
+      16.290228717142085,
+      0.15923380812608556,
+      16.290228717142085
+    ]
+  },
+  "bursts": {
+    "covered": 80,
+    "immediate": 38495592040,
+    "fully_covered": 2517820000,
+    "network_target": true,
+    "ordinary": {
+      "requests": {
+        "n": 4,
+        "p50": 113.5,
+        "p95": 114,
+        "maximum": 114
+      },
+      "traffic": {
+        "GET": 414,
+        "HEAD": 40,
+        "PUT": 0,
+        "rx": 107463564,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "data": 100712800,
+      "operations_usd": 0.00016344,
+      "waited_ms": {
+        "n": 40,
+        "p50": 321.22385399999996,
+        "p95": 459.14125,
+        "maximum": 461.281875
+      },
+      "finished_ms": {
+        "n": 40,
+        "p50": 3269.8787705,
+        "p95": 5003.53275,
+        "maximum": 5534.245125
+      },
+      "entered_before_publication": 8,
+      "started_before_publication": 40,
+      "worst_projection": 2517820000,
+      "publisher": {
+        "GET": 28,
+        "HEAD": 0,
+        "PUT": 4,
+        "rx": 619051,
+        "tx": 36052,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "producer": {
+        "GET": 656,
+        "HEAD": 0,
+        "PUT": 20,
+        "rx": 18432456,
+        "tx": 544967,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "stage": {
+        "GET": 4,
+        "HEAD": 8,
+        "PUT": 16,
+        "rx": 182256,
+        "tx": 8214898,
+        "failed": 8,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      }
+    },
+    "joined": {
+      "requests": {
+        "n": 4,
+        "p50": 34.0,
+        "p95": 34,
+        "maximum": 34
+      },
+      "traffic": {
+        "GET": 128,
+        "HEAD": 8,
+        "PUT": 0,
+        "rx": 102542806,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 320
+      },
+      "data": 100712800,
+      "operations_usd": 4.896e-05,
+      "waited_ms": {
+        "n": 40,
+        "p50": 336.4806465,
+        "p95": 421.685083,
+        "maximum": 423.527458
+      },
+      "finished_ms": {
+        "n": 40,
+        "p50": 2660.421833,
+        "p95": 3226.522959,
+        "maximum": 3254.793042
+      },
+      "entered_before_publication": 8,
+      "started_before_publication": 40,
+      "worst_projection": 2517820000,
+      "publisher": {
+        "GET": 28,
+        "HEAD": 0,
+        "PUT": 4,
+        "rx": 619098,
+        "tx": 36052,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "producer": {
+        "GET": 656,
+        "HEAD": 0,
+        "PUT": 20,
+        "rx": 18432617,
+        "tx": 545014,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "stage": {
+        "GET": 4,
+        "HEAD": 8,
+        "PUT": 16,
+        "rx": 182256,
+        "tx": 8214869,
+        "failed": 8,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      }
+    }
+  },
+  "remote_arrivals": [
+    {
+      "every_s": 60,
+      "accepted": 5,
+      "rejected": 0,
+      "peak_outstanding": 0,
+      "lag": {
+        "n": 5,
+        "p50": 17.733935542,
+        "p95": 20.451132792,
+        "maximum": 20.451132792
+      },
+      "max_dispatch_ms": 28.740542,
+      "traffic": {
+        "GET": 7420,
+        "HEAD": 225,
+        "PUT": 0,
+        "rx": 464556855,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "operations_usd": 0.0027522
+    },
+    {
+      "every_s": 30,
+      "accepted": 5,
+      "rejected": 0,
+      "peak_outstanding": 0,
+      "lag": {
+        "n": 5,
+        "p50": 21.711095458,
+        "p95": 30.1250085,
+        "maximum": 30.1250085
+      },
+      "max_dispatch_ms": 23.418083,
+      "traffic": {
+        "GET": 7420,
+        "HEAD": 225,
+        "PUT": 0,
+        "rx": 464556855,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "operations_usd": 0.0027522
+    },
+    {
+      "every_s": 10,
+      "accepted": 4,
+      "rejected": 1,
+      "peak_outstanding": 3,
+      "lag": {
+        "n": 4,
+        "p50": 59.67204608349999,
+        "p95": 74.85054575,
+        "maximum": 74.85054575
+      },
+      "max_dispatch_ms": 23.203625,
+      "traffic": {
+        "GET": 5936,
+        "HEAD": 180,
+        "PUT": 0,
+        "rx": 371645484,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "operations_usd": 0.0022017599999999997
+    },
+    {
+      "every_s": 0,
+      "accepted": 3,
+      "rejected": 2,
+      "peak_outstanding": 3,
+      "lag": {
+        "n": 3,
+        "p50": 36.428269833,
+        "p95": 61.322985167,
+        "maximum": 61.322985167
+      },
+      "max_dispatch_ms": 1.384958,
+      "traffic": {
+        "GET": 4452,
+        "HEAD": 135,
+        "PUT": 0,
+        "rx": 278734113,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "operations_usd": 0.00165132
+    }
+  ],
+  "continuous": {
+    "blocks": [
+      34.78910995541437,
+      56.1330532839849,
+      48.54392704480849,
+      39.23276004301682
+    ],
+    "pairs": [
+      1.6135236962349675,
+      1.2373314289278254
+    ],
+    "throughput": {
+      "1": 36.877555323037,
+      "4": 52.06338270097327
+    },
+    "speedup": 1.411790511733023,
+    "met": false,
+    "traffic": {
+      "GET": 17808,
+      "HEAD": 540,
+      "PUT": 0,
+      "rx": 1114936452,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    }
+  },
+  "slots_local": {
+    "modes": {
+      "one": {
+        "seconds": {
+          "n": 6,
+          "p50": 6.0007077505,
+          "p95": 9.270884792,
+          "maximum": 9.270884792
+        },
+        "throughput": 233.05745617998258,
+        "worker_s": 4.946252145833333,
+        "serial_s": 1.2097183265,
+        "mean_occupied": 0.32684564858435766,
+        "mean_call_ms": 1.0573322371920646,
+        "optimistic_mean_s": 1.3292322565833334,
+        "optimistic_saving_pct": 78.47202999362824,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 16.140869140625,
+          "p95": 16.97412109375,
+          "maximum": 16.97412109375
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        }
+      },
+      "fixed": {
+        "seconds": {
+          "n": 6,
+          "p50": 2.9211157915,
+          "p95": 3.685614834,
+          "maximum": 3.685614834
+        },
+        "throughput": 483.6024382164221,
+        "worker_s": 1.5582087293333333,
+        "serial_s": 1.3832414655,
+        "mean_occupied": 1.1638549713271746,
+        "mean_call_ms": 1.1860882773054284,
+        "optimistic_mean_s": 1.5307214985,
+        "optimistic_saving_pct": 48.557286386039245,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 15.69140625,
+          "p95": 17.65478515625,
+          "maximum": 17.65478515625
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        }
+      },
+      "shared": {
+        "seconds": {
+          "n": 6,
+          "p50": 2.7424494580000003,
+          "p95": 3.33016675,
+          "maximum": 3.33016675
+        },
+        "throughput": 505.9542580201729,
+        "worker_s": 1.4877531806666666,
+        "serial_s": 1.3397605141666666,
+        "mean_occupied": 1.4294047860011274,
+        "mean_call_ms": 1.3908446807281447,
+        "optimistic_mean_s": 1.48929003896875,
+        "optimistic_saving_pct": 47.63636993444973,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 15.673095703125,
+          "p95": 19.21826171875,
+          "maximum": 19.21826171875
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        }
+      }
+    },
+    "paired_reduction_pct": 10.21759718726754,
+    "pairs": [
+      12.437616884572133,
+      10.790993881282995,
+      -5.560774316009209,
+      9.644200493252086,
+      -20.988486363245997,
+      14.471029559059101
+    ],
+    "wins": 4,
+    "promising": true,
+    "speedup": 2.170942162989375,
+    "fixed": 2.0750352558682006,
+    "traffic": {
+      "GET": 26712,
+      "HEAD": 810,
+      "PUT": 0,
+      "rx": 1672404678,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.0
+  },
+  "slots_remote": {
+    "modes": {
+      "one": {
+        "seconds": {
+          "n": 6,
+          "p50": 34.644813458,
+          "p95": 41.596371667,
+          "maximum": 41.596371667
+        },
+        "throughput": 40.94264749916605,
+        "worker_s": 33.075563034666665,
+        "serial_s": 2.0396113056666665,
+        "mean_occupied": 5.721848253270124,
+        "mean_call_ms": 123.77590096522783,
+        "optimistic_mean_s": 13.899497174822917,
+        "optimistic_saving_pct": 60.45293862095698,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 46.3427734375,
+          "p95": 64.03955078125,
+          "maximum": 64.03955078125
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        }
+      },
+      "fixed": {
+        "seconds": {
+          "n": 6,
+          "p50": 17.159953792,
+          "p95": 20.736847708,
+          "maximum": 20.736847708
+        },
+        "throughput": 83.70751345074474,
+        "worker_s": 15.311656208333334,
+        "serial_s": 1.8608173195,
+        "mean_occupied": 10.647834329951063,
+        "mean_call_ms": 106.62915541105298,
+        "optimistic_mean_s": 12.068902941802083,
+        "optimistic_saving_pct": 29.794450636787307,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 58.996337890625,
+          "p95": 71.73828125,
+          "maximum": 71.73828125
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        }
+      },
+      "shared": {
+        "seconds": {
+          "n": 6,
+          "p50": 12.0116711875,
+          "p95": 15.315261,
+          "maximum": 15.315261
+        },
+        "throughput": 117.17865389655256,
+        "worker_s": 11.061739611166667,
+        "serial_s": 1.1966529238333334,
+        "mean_occupied": 13.749288091567408,
+        "mean_call_ms": 99.47092525038151,
+        "optimistic_mean_s": 10.724344356739584,
+        "optimistic_saving_pct": 12.67100516707198,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 58.530517578125,
+          "p95": 72.47705078125,
+          "maximum": 72.47705078125
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        }
+      }
+    },
+    "paired_reduction_pct": 30.48754941391092,
+    "pairs": [
+      3.3813696475706756,
+      31.01212078749861,
+      38.56976242442954,
+      43.85002666770802,
+      29.96297804032323,
+      14.344190231242305
+    ],
+    "wins": 6,
+    "promising": true,
+    "speedup": 2.8620194602447078,
+    "fixed": 2.044506610190505,
+    "traffic": {
+      "GET": 26712,
+      "HEAD": 810,
+      "PUT": 0,
+      "rx": 1672404678,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.00990792
+  },
+  "blocks_local": {
+    "modes": {
+      "one": {
+        "seconds": {
+          "n": 6,
+          "p50": 6.157095375,
+          "p95": 8.943994792,
+          "maximum": 8.943994792
+        },
+        "throughput": 237.74068916177245,
+        "worker_s": 4.868694583166667,
+        "serial_s": 1.1618147083333332,
+        "mean_occupied": 0.32921624957577067,
+        "mean_call_ms": 1.0483017468933944,
+        "optimistic_mean_s": 1.2842970301875,
+        "optimistic_saving_pct": 78.78181646663003,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 38.21630859375,
+          "p95": 42.380859375,
+          "maximum": 42.380859375
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "block_throughput": 237.73180781972914
+      },
+      "fixed": {
+        "seconds": {
+          "n": 6,
+          "p50": 3.6807408125,
+          "p95": 5.869914625,
+          "maximum": 5.869914625
+        },
+        "throughput": 360.54109977687443,
+        "worker_s": 2.2429662293333332,
+        "serial_s": 1.7227460071666667,
+        "mean_occupied": 1.180762663534993,
+        "mean_call_ms": 1.7321195416394155,
+        "optimistic_mean_s": 1.9137826388645833,
+        "optimistic_saving_pct": 52.05022256079738,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 39.509765625,
+          "p95": 41.77197265625,
+          "maximum": 41.77197265625
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "block_throughput": 360.50002531963617
+      },
+      "shared": {
+        "seconds": {
+          "n": 6,
+          "p50": 2.142851396,
+          "p95": 4.418529459,
+          "maximum": 4.418529459
+        },
+        "throughput": 507.80628899559935,
+        "worker_s": 1.8604951526666667,
+        "serial_s": 0.9609220625,
+        "mean_occupied": 1.3777551607660212,
+        "mean_call_ms": 1.6764596456289513,
+        "optimistic_mean_s": 1.1334692585520834,
+        "optimistic_saving_pct": 60.00119403224969,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 38.1904296875,
+          "p95": 40.470703125,
+          "maximum": 40.470703125
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "block_throughput": 507.7801322902641
+      }
+    },
+    "pairs": [
+      24.53293308982778,
+      32.87973685845373
+    ],
+    "blocks": [
+      {
+        "seconds": 19.889628333,
+        "active": 0.3248671877894503,
+        "mean_ms": 1.1201875321560932,
+        "other_s": 4.073010333
+      },
+      {
+        "seconds": 11.118912541,
+        "active": 1.1700855216317592,
+        "mean_ms": 1.7564895454545455,
+        "other_s": 4.233076082
+      },
+      {
+        "seconds": 8.391117167,
+        "active": 1.4483084200046084,
+        "mean_ms": 1.714166856115108,
+        "other_s": 2.962105459,
+        "break_even_ms": 2.575446343408289
+      },
+      {
+        "seconds": 8.612305084,
+        "active": 1.3109541151796766,
+        "mean_ms": 1.638752435142795,
+        "other_s": 2.878345876,
+        "break_even_ms": 2.8444901335458685
+      },
+      {
+        "seconds": 12.831155125,
+        "active": 1.1919497436049649,
+        "mean_ms": 1.707749537824286,
+        "other_s": 6.259194208
+      },
+      {
+        "seconds": 16.428608083,
+        "active": 0.33435134679128703,
+        "mean_ms": 0.9764159616306956,
+        "other_s": 3.033058584
+      }
+    ],
+    "reduction_pct": 29.00470057903677,
+    "confirmed": true,
+    "speedup": 2.135936864936943,
+    "fixed": 1.5164147727047177,
+    "doubled": true,
+    "traffic": {
+      "GET": 26712,
+      "HEAD": 810,
+      "PUT": 0,
+      "rx": 1672404678,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.0
+  },
+  "blocks_remote": {
+    "modes": {
+      "one": {
+        "seconds": {
+          "n": 6,
+          "p50": 31.9852464585,
+          "p95": 34.832901959,
+          "maximum": 34.832901959
+        },
+        "throughput": 44.832722974744854,
+        "worker_s": 30.092557187166665,
+        "serial_s": 1.9422050556666666,
+        "mean_occupied": 5.735584645337929,
+        "mean_call_ms": 112.88319747656419,
+        "optimistic_mean_s": 12.791934614854167,
+        "optimistic_saving_pct": 60.14612502440539,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 46.70556640625,
+          "p95": 64.77392578125,
+          "maximum": 64.77392578125
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "block_throughput": 44.83195109971838
+      },
+      "fixed": {
+        "seconds": {
+          "n": 6,
+          "p50": 14.267632354,
+          "p95": 17.759173834,
+          "maximum": 17.759173834
+        },
+        "throughput": 97.4638304231794,
+        "worker_s": 13.085423861,
+        "serial_s": 1.65993159,
+        "mean_occupied": 10.815421209801345,
+        "mean_call_ms": 92.5600855235448,
+        "optimistic_mean_s": 10.524300839677084,
+        "optimistic_saving_pct": 28.71864681300821,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 47.16064453125,
+          "p95": 65.30126953125,
+          "maximum": 65.30126953125
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "block_throughput": 97.4620419761305
+      },
+      "shared": {
+        "seconds": {
+          "n": 6,
+          "p50": 13.295973292,
+          "p95": 16.586789417,
+          "maximum": 16.586789417
+        },
+        "throughput": 104.60949664281013,
+        "worker_s": 12.331978625,
+        "serial_s": 1.4063760206666667,
+        "mean_occupied": 13.615042234743845,
+        "mean_call_ms": 109.81060158098977,
+        "optimistic_mean_s": 11.917718259416667,
+        "optimistic_saving_pct": 13.36299456230683,
+        "peak": 16,
+        "load": {
+          "n": 6,
+          "p50": 70.28173828125,
+          "p95": 83.54296875,
+          "maximum": 83.54296875
+        },
+        "traffic": {
+          "GET": 8904,
+          "HEAD": 270,
+          "PUT": 0,
+          "rx": 557468226,
+          "tx": 0,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "block_throughput": 104.60754929704025
+      }
+    },
+    "pairs": [
+      -5.4770382558057,
+      18.191394848016152
+    ],
+    "blocks": [
+      {
+        "seconds": 93.78162375,
+        "active": 5.696638357051357,
+        "mean_ms": 107.91056249531285,
+        "other_s": 6.890773543
+      },
+      {
+        "seconds": 42.521543583,
+        "active": 11.106201132837876,
+        "mean_ms": 89.79193453499019,
+        "other_s": 5.436351375
+      },
+      {
+        "seconds": 44.850464792,
+        "active": 13.303880033792893,
+        "mean_ms": 116.04590185328101,
+        "other_s": 4.839389042,
+        "break_even_ms": 109.29122812912757
+      },
+      {
+        "seconds": 37.686599292,
+        "active": 13.981423716589806,
+        "mean_ms": 103.57530130869849,
+        "other_s": 3.705803292,
+        "break_even_ms": 129.11857870802228
+      },
+      {
+        "seconds": 46.066791167,
+        "active": 10.55511904017988,
+        "mean_ms": 95.32823651209941,
+        "other_s": 4.639440209
+      },
+      {
+        "seconds": 98.804239417,
+        "active": 5.7717144101642015,
+        "mean_ms": 117.85583245781557,
+        "other_s": 5.139746501
+      }
+    ],
+    "reduction_pct": 6.830775951570756,
+    "confirmed": false,
+    "speedup": 2.3333258252438034,
+    "fixed": 2.1739415659012598,
+    "doubled": true,
+    "traffic": {
+      "GET": 26712,
+      "HEAD": 810,
+      "PUT": 0,
+      "rx": 1672404678,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.00990792
+  },
+  "overlap": {
+    "visible_s": {
+      "n": 24,
+      "p50": 1.551789375,
+      "p95": 1.948573,
+      "maximum": 2.148518542,
+      "met": 24
+    },
+    "stage": {
+      "GET": 24,
+      "HEAD": 48,
+      "PUT": 96,
+      "rx": 1093536,
+      "tx": 49290190,
+      "failed": 48,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "publisher": {
+      "GET": 168,
+      "HEAD": 0,
+      "PUT": 24,
+      "rx": 4391649,
+      "tx": 216798,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "discovery": {
+      "GET": 288,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 6166764,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "producer": {
+      "GET": 5472,
+      "HEAD": 0,
+      "PUT": 120,
+      "rx": 154634686,
+      "tx": 3946162,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "logical_ops": [
+      20
+    ],
+    "validation_sql": {
+      "GET": 144,
+      "HEAD": 48,
+      "PUT": 0,
+      "rx": 124001280,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "resets": {
+      "GET": 16248,
+      "HEAD": 0,
+      "PUT": 144,
+      "rx": 456015809,
+      "tx": 4193466,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "controls": {
+      "GET": 0,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 0,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "additional_operations_usd": 0.0065664,
+    "handoff_operations_usd": 0.00027215999999999997,
+    "timed_operations_usd": 0.00324,
+    "publisher_s": {
+      "n": 24,
+      "p50": 0.9989380004999999,
+      "p95": 1.335187125,
+      "maximum": 1.355938416
+    },
+    "sql_s": {
+      "n": 24,
+      "p50": 2.1783656455,
+      "p95": 3.012435042,
+      "maximum": 3.103406167
+    },
+    "sql_by_3s": 22,
+    "arms": {
+      "serial": {
+        "n": 12,
+        "p50": 1.6838571039999999,
+        "p95": 1.948573,
+        "maximum": 1.948573,
+        "met": 12
+      },
+      "overlap": {
+        "n": 12,
+        "p50": 1.289962729,
+        "p95": 2.148518542,
+        "maximum": 2.148518542,
+        "met": 12
+      }
+    },
+    "paired_reduction_pct": 22.394352366487922,
+    "wins": 9,
+    "pair_reductions": [
+      30.67756106335201,
+      6.436072937375803,
+      -35.96692796791767,
+      18.89534074572634,
+      31.814827531944132,
+      42.31628250457903,
+      -11.86049770552211,
+      -24.439317214280365,
+      33.90033373140242,
+      0.12110039355003321,
+      29.821538863536844,
+      25.893363987249508
+    ],
+    "without_one_pair": [
+      18.89534074572634,
+      25.893363987249508,
+      25.893363987249508,
+      25.893363987249508,
+      18.89534074572634,
+      18.89534074572634,
+      25.893363987249508,
+      25.893363987249508,
+      18.89534074572634,
+      25.893363987249508,
+      18.89534074572634,
+      18.89534074572634
+    ]
+  },
+  "producer": {
+    "visible_s": {
+      "n": 6,
+      "p50": 1.154457625,
+      "p95": 1.6490555,
+      "maximum": 1.6490555,
+      "met": 6
+    },
+    "stage": {
+      "GET": 6,
+      "HEAD": 12,
+      "PUT": 24,
+      "rx": 273384,
+      "tx": 12322712,
+      "failed": 12,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "publisher": {
+      "GET": 42,
+      "HEAD": 0,
+      "PUT": 6,
+      "rx": 1268726,
+      "tx": 54234,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "discovery": {
+      "GET": 72,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 1863784,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "producer": {
+      "GET": 1800,
+      "HEAD": 270,
+      "PUT": 30,
+      "rx": 51028130,
+      "tx": 1157282,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "logical_ops": [
+      20
+    ],
+    "validation_sql": {
+      "GET": 36,
+      "HEAD": 12,
+      "PUT": 0,
+      "rx": 31000320,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "resets": {
+      "GET": 10716,
+      "HEAD": 0,
+      "PUT": 72,
+      "rx": 301579774,
+      "tx": 2438503,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "controls": {
+      "GET": 1800,
+      "HEAD": 270,
+      "PUT": 30,
+      "rx": 51028724,
+      "tx": 1156975,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "additional_operations_usd": 0.00507924,
+    "handoff_operations_usd": 6.803999999999999e-05,
+    "timed_operations_usd": 0.00106272,
+    "publisher_s": {
+      "n": 6,
+      "p50": 0.8489873539999999,
+      "p95": 1.332372042,
+      "maximum": 1.332372042
+    },
+    "sql_s": {
+      "n": 6,
+      "p50": 1.8904648960000001,
+      "p95": 2.289362125,
+      "maximum": 2.289362125
+    },
+    "sql_by_3s": 6,
+    "overheads_pct": [
+      -0.696485986128792,
+      -13.536163136539326,
+      10.992473410410874,
+      33.28096642111935,
+      20.027379350360874,
+      -6.566655047965897
+    ],
+    "median_overhead_pct": 5.147993712141041,
+    "producer_target": false,
+    "without_one_pair": [
+      10.992473410410874,
+      10.992473410410874,
+      -0.696485986128792,
+      -0.696485986128792,
+      -0.696485986128792,
+      10.992473410410874
+    ],
+    "producer_parts_s": {
+      "control": {
+        "reading": 18.023375873,
+        "encoding": 115.65747524950001,
+        "reference": 4.3147794335,
+        "upload_wait": 0.0945198745,
+        "capture_wait": 0.0,
+        "other": 0.06368702949999999,
+        "draft": 0.0,
+        "commit": 13.238306292,
+        "elapsed": 151.7506309795,
+        "host_cpu": 103.44372150000001,
+        "name_cpu": 1.7265675195,
+        "capture": 0.0
+      },
+      "stage": {
+        "reading": 21.2974142705,
+        "encoding": 114.01251958200001,
+        "reference": 4.830497789500001,
+        "upload_wait": 0.0053453315,
+        "capture_wait": 0.173168895,
+        "other": 0.055481523500000005,
+        "draft": 2.3348095,
+        "commit": 13.554026875,
+        "elapsed": 157.90976539550002,
+        "host_cpu": 109.102007,
+        "name_cpu": 1.7698382295,
+        "capture": 12.438189896
+      }
+    },
+    "paired_parts_s": {
+      "reading": [
+        1.744225669,
+        -1.979771332,
+        3.826490537,
+        6.985259456,
+        5.754254541,
+        -0.051449789
+      ],
+      "encoding": [
+        -6.62064238,
+        -25.544439417,
+        14.032910378,
+        30.424768376,
+        14.346844454,
+        -9.658059454
+      ],
+      "reference": [
+        0.332459001,
+        0.975570298,
+        1.709447205,
+        0.546528331,
+        1.569577124,
+        -0.870483284
+      ],
+      "upload_wait": [
+        -0.147658087,
+        -0.090932668,
+        -0.038112456,
+        -0.076276588,
+        -0.090873964,
+        -0.088956956
+      ],
+      "capture_wait": [
+        0.176324291,
+        0.170013499,
+        0.205869997,
+        0.112341288,
+        0.602991872,
+        0.143256542
+      ],
+      "other": [
+        -0.054380286,
+        -0.045849547,
+        0.028926964,
+        0.017743095,
+        0.043514222,
+        -0.003624018
+      ],
+      "draft": [
+        2.389523208,
+        1.869085,
+        3.049453625,
+        2.609733334,
+        2.280095792,
+        2.2223505
+      ],
+      "commit": [
+        1.070914875,
+        1.131776708,
+        0.958456917,
+        -0.109458375,
+        1.801452166,
+        -1.164764166
+      ],
+      "elapsed": [
+        -1.109233709,
+        -23.514547459,
+        23.773443167,
+        40.510638917,
+        26.307856207,
+        -9.471730625
+      ],
+      "host_cpu": [
+        4.011041,
+        -5.880551,
+        12.119627,
+        16.622815,
+        12.386146,
+        -0.333653
+      ],
+      "name_cpu": [
+        0.054679335,
+        -0.136780331,
+        0.056030999,
+        0.124649045,
+        0.084145795,
+        -0.100023546
+      ],
+      "capture": [
+        12.535203294,
+        13.21324279,
+        18.652853711,
+        12.341176498,
+        12.215800002,
+        8.528750373
+      ]
+    }
+  },
+  "manifest_local": {
+    "usual": {
+      "first_gets": 5,
+      "last_gets": 29,
+      "metadata": {
+        "GET": 214,
+        "HEAD": 0,
+        "PUT": 49,
+        "rx": 910834,
+        "tx": 221791,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit": {
+        "GET": 226,
+        "HEAD": 0,
+        "PUT": 61,
+        "rx": 912538,
+        "tx": 223495,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "delta": {
+        "GET": 37,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 135476,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit_ms": {
+        "n": 12,
+        "p50": 110.966958,
+        "p95": 138.256,
+        "maximum": 138.256
+      },
+      "tail_ms": {
+        "n": 6,
+        "p50": 135.847646,
+        "p95": 138.256,
+        "maximum": 138.256
+      },
+      "commit_operations_usd": 0.0
+    },
+    "trim": {
+      "first_gets": 5,
+      "last_gets": 9,
+      "metadata": {
+        "GET": 104,
+        "HEAD": 0,
+        "PUT": 49,
+        "rx": 421129,
+        "tx": 219308,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit": {
+        "GET": 116,
+        "HEAD": 0,
+        "PUT": 61,
+        "rx": 422833,
+        "tx": 221012,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "delta": {
+        "GET": 37,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 132917,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit_ms": {
+        "n": 12,
+        "p50": 99.509938,
+        "p95": 209.728416,
+        "maximum": 209.728416
+      },
+      "tail_ms": {
+        "n": 6,
+        "p50": 94.230479,
+        "p95": 209.728416,
+        "maximum": 209.728416
+      },
+      "commit_operations_usd": 0.0
+    },
+    "paired_reduction_pct": 2.4756987639328263,
+    "wins": 6
+  },
+  "manifest_sql_local": {
+    "usual": {
+      "first_gets": 5,
+      "last_gets": 29,
+      "metadata": {
+        "GET": 214,
+        "HEAD": 0,
+        "PUT": 49,
+        "rx": 910703,
+        "tx": 221763,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit": {
+        "GET": 226,
+        "HEAD": 0,
+        "PUT": 61,
+        "rx": 912407,
+        "tx": 223467,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "delta": {
+        "GET": 37,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 135392,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit_ms": {
+        "n": 12,
+        "p50": 142.131458,
+        "p95": 305.670875,
+        "maximum": 305.670875
+      },
+      "tail_ms": {
+        "n": 6,
+        "p50": 144.588875,
+        "p95": 168.17875,
+        "maximum": 168.17875
+      },
+      "commit_operations_usd": 0.0,
+      "cases": 10,
+      "validation_io": {
+        "GET": 429,
+        "HEAD": 50,
+        "PUT": 20,
+        "rx": 994917,
+        "tx": 9039,
+        "failed": 3,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      }
+    },
+    "trim": {
+      "first_gets": 5,
+      "last_gets": 9,
+      "metadata": {
+        "GET": 104,
+        "HEAD": 0,
+        "PUT": 49,
+        "rx": 421073,
+        "tx": 219308,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit": {
+        "GET": 116,
+        "HEAD": 0,
+        "PUT": 61,
+        "rx": 422777,
+        "tx": 221012,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "delta": {
+        "GET": 37,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 132925,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit_ms": {
+        "n": 12,
+        "p50": 74.230312,
+        "p95": 102.800791,
+        "maximum": 102.800791
+      },
+      "tail_ms": {
+        "n": 6,
+        "p50": 74.230312,
+        "p95": 79.547834,
+        "maximum": 79.547834
+      },
+      "commit_operations_usd": 0.0,
+      "cases": 10,
+      "validation_io": {
+        "GET": 418,
+        "HEAD": 50,
+        "PUT": 20,
+        "rx": 933598,
+        "tx": 9036,
+        "failed": 3,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      }
+    },
+    "paired_reduction_pct": 46.44391775041891,
+    "wins": 11
+  },
+  "manifest_remote": {
+    "usual": {
+      "first_gets": 5,
+      "last_gets": 29,
+      "metadata": {
+        "GET": 214,
+        "HEAD": 0,
+        "PUT": 49,
+        "rx": 912489,
+        "tx": 222884,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit": {
+        "GET": 226,
+        "HEAD": 0,
+        "PUT": 61,
+        "rx": 914253,
+        "tx": 224648,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "delta": {
+        "GET": 37,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 135609,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit_ms": {
+        "n": 12,
+        "p50": 1610.4793125,
+        "p95": 2734.477292,
+        "maximum": 2734.477292
+      },
+      "tail_ms": {
+        "n": 6,
+        "p50": 1661.7321665,
+        "p95": 2595.00475,
+        "maximum": 2595.00475
+      },
+      "commit_operations_usd": 0.00035586,
+      "cases": 10,
+      "validation_io": {
+        "GET": 429,
+        "HEAD": 50,
+        "PUT": 20,
+        "rx": 996328,
+        "tx": 9096,
+        "failed": 3,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      }
+    },
+    "trim": {
+      "first_gets": 5,
+      "last_gets": 9,
+      "metadata": {
+        "GET": 104,
+        "HEAD": 0,
+        "PUT": 49,
+        "rx": 422213,
+        "tx": 220340,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit": {
+        "GET": 116,
+        "HEAD": 0,
+        "PUT": 61,
+        "rx": 423977,
+        "tx": 222104,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "delta": {
+        "GET": 37,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 133077,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "commit_ms": {
+        "n": 12,
+        "p50": 1249.939167,
+        "p95": 1748.138875,
+        "maximum": 1748.138875
+      },
+      "tail_ms": {
+        "n": 6,
+        "p50": 1249.939167,
+        "p95": 1748.138875,
+        "maximum": 1748.138875
+      },
+      "commit_operations_usd": 0.00031626,
+      "cases": 10,
+      "validation_io": {
+        "GET": 418,
+        "HEAD": 50,
+        "PUT": 20,
+        "rx": 934628,
+        "tx": 9109,
+        "failed": 3,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      }
+    },
+    "paired_reduction_pct": 23.1515634308755,
+    "wins": 11
+  },
+  "compactors_local": {
+    "comparisons": 12,
+    "rebuilt": 1,
+    "traffic": {
+      "GET": 221,
+      "HEAD": 46,
+      "PUT": 43,
+      "rx": 302498,
+      "tx": 53842,
+      "failed": 7,
+      "retries": 0,
+      "miss": 6,
+      "joined": 0
+    },
+    "operations_usd": 0.0
+  },
+  "compactors_remote": {
+    "comparisons": 12,
+    "rebuilt": 1,
+    "traffic": {
+      "GET": 221,
+      "HEAD": 46,
+      "PUT": 43,
+      "rx": 302975,
+      "tx": 54005,
+      "failed": 7,
+      "retries": 0,
+      "miss": 6,
+      "joined": 0
+    },
+    "operations_usd": 0.00028962
+  },
+  "catalog_local": {
+    "comparisons": 14,
+    "versions": 5,
+    "traffic": {
+      "GET": 573,
+      "HEAD": 136,
+      "PUT": 44,
+      "rx": 646218,
+      "tx": 72405,
+      "failed": 4,
+      "retries": 0,
+      "miss": 1,
+      "joined": 0
+    },
+    "operations_usd": 0.0
+  },
+  "catalog_remote": {
+    "comparisons": 14,
+    "versions": 5,
+    "traffic": {
+      "GET": 573,
+      "HEAD": 136,
+      "PUT": 44,
+      "rx": 647346,
+      "tx": 72729,
+      "failed": 4,
+      "retries": 0,
+      "miss": 1,
+      "joined": 0
+    },
+    "operations_usd": 0.00045324
+  },
+  "inventory_local": {
+    "all": {
+      "logical": 11,
+      "seconds": {
+        "n": 4,
+        "p50": 0.047015042,
+        "p95": 0.048836583,
+        "maximum": 0.048836583
+      },
+      "traffic": {
+        "GET": 44,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 177064,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "operations_usd": 0.0
+    },
+    "pruned": {
+      "logical": 6,
+      "seconds": {
+        "n": 4,
+        "p50": 0.0260447705,
+        "p95": 0.027581375,
+        "maximum": 0.027581375
+      },
+      "traffic": {
+        "GET": 24,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 88784,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "operations_usd": 0.0
+    },
+    "reduction_pct": 44.41535583450788,
+    "verification": {
+      "GET": 24,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 94546,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    }
+  },
+  "inventory_remote": {
+    "all": {
+      "logical": 163,
+      "seconds": {
+        "n": 4,
+        "p50": 12.673976938,
+        "p95": 13.407441333,
+        "maximum": 13.407441333
+      },
+      "traffic": {
+        "GET": 652,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 18632672,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "operations_usd": 0.00023472
+    },
+    "pruned": {
+      "logical": 5,
+      "seconds": {
+        "n": 4,
+        "p50": 0.379260708,
+        "p95": 0.492061292,
+        "maximum": 0.492061292
+      },
+      "traffic": {
+        "GET": 20,
+        "HEAD": 0,
+        "PUT": 0,
+        "rx": 805596,
+        "tx": 0,
+        "failed": 0,
+        "retries": 0,
+        "miss": 0,
+        "joined": 0
+      },
+      "operations_usd": 7.2e-06
+    },
+    "reduction_pct": 96.98968327431199,
+    "verification": {
+      "GET": 328,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 9253472,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    }
+  },
+  "real_shapes": {
+    "traffic": {
+      "GET": 8,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 266345,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 2.88e-06,
+    "limit": 268435456,
+    "before": {
+      "files": 81,
+      "groups": 2584,
+      "data": 3646459829,
+      "spill": 33248,
+      "bytes_per_file": 410.4691358024691,
+      "limit_files": 653972,
+      "scratch_limit_tb": 29.44054099444469,
+      "scratch_gb_per_pb": 9.117884622115222,
+      "files_per_pb": 22213326,
+      "groups_per_pb": 708632516,
+      "min_header_bytes_per_pb": 30543392,
+      "indexed_min_header_bytes_per_pb": 243592448
+    },
+    "after": {
+      "files": 45,
+      "groups": 1439,
+      "data": 3603055378,
+      "spill": 19676,
+      "bytes_per_file": 437.24444444444447,
+      "limit_files": 613925,
+      "scratch_limit_tb": 49.15571322355572,
+      "scratch_gb_per_pb": 5.460920784104585,
+      "files_per_pb": 12489401,
+      "groups_per_pb": 399383260,
+      "min_header_bytes_per_pb": 17172936,
+      "indexed_min_header_bytes_per_pb": 137288008
+    }
+  },
+  "prepared_head": {
+    "cases": 26,
+    "sequence": 160,
+    "admission": {
+      "GET": 4,
+      "PUT": 0,
+      "HEAD": 0,
+      "rx": 154428,
+      "tx": 0,
+      "miss": 0,
+      "retries": 0,
+      "failed": 0
+    },
+    "median_ms": {
+      "ZeroDuck native": 205.8183745,
+      "ZeroDuck shared": 203.42670900000002,
+      "DuckDB shared": 210.208563
+    }
+  },
+  "change_local": {
+    "updates": [
+      {
+        "placement": "together",
+        "regions": 1,
+        "seconds": 0.600073041,
+        "io": {
+          "GET": 8,
+          "HEAD": 0,
+          "PUT": 7,
+          "rx": 152393,
+          "tx": 34891,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 0.0,
+        "verified": 7,
+        "refused": []
+      },
+      {
+        "placement": "spread",
+        "regions": 8,
+        "seconds": 0.80211625,
+        "io": {
+          "GET": 15,
+          "HEAD": 0,
+          "PUT": 14,
+          "rx": 194772,
+          "tx": 173592,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 0.0,
+        "verified": 7,
+        "refused": []
+      }
+    ],
+    "setup": {
+      "GET": 3,
+      "HEAD": 0,
+      "PUT": 14,
+      "rx": 131825,
+      "tx": 284144,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "conversion": {
+      "GET": 0,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 0,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "validation": {
+      "GET": 69,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 555916,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "total": {
+      "GET": 95,
+      "HEAD": 0,
+      "PUT": 35,
+      "rx": 1034906,
+      "tx": 492627,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.0
+  },
+  "change_remote": {
+    "updates": [
+      {
+        "placement": "together",
+        "regions": 1,
+        "seconds": 3.726757333,
+        "io": {
+          "GET": 8,
+          "HEAD": 0,
+          "PUT": 7,
+          "rx": 6289235,
+          "tx": 3415278,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 3.438e-05,
+        "verified": 7,
+        "refused": []
+      },
+      {
+        "placement": "spread",
+        "regions": 8,
+        "seconds": 16.301431542,
+        "io": {
+          "GET": 33,
+          "HEAD": 0,
+          "PUT": 21,
+          "rx": 28087937,
+          "tx": 11816458,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 0.00010638,
+        "verified": 7,
+        "refused": []
+      }
+    ],
+    "setup": {
+      "GET": 1,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 578079,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "conversion": {
+      "GET": 0,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 0,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "validation": {
+      "GET": 1203,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 24255184,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "total": {
+      "GET": 1245,
+      "HEAD": 0,
+      "PUT": 28,
+      "rx": 59210435,
+      "tx": 15231736,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.0005742000000000001
+  },
+  "change_smoke": {
+    "files": 2048,
+    "spill": 266240,
+    "manifest": 8564,
+    "updates": [
+      {
+        "replaced": 1,
+        "regions": 1,
+        "seconds": 0.027486625,
+        "reads": 8,
+        "writes": 7,
+        "rx": 151958,
+        "tx": 34417
+      },
+      {
+        "replaced": 8,
+        "regions": 1,
+        "seconds": 0.049875625,
+        "reads": 8,
+        "writes": 7,
+        "rx": 152090,
+        "tx": 34788
+      },
+      {
+        "replaced": 8,
+        "regions": 8,
+        "seconds": 0.134404583,
+        "reads": 15,
+        "writes": 14,
+        "rx": 194067,
+        "tx": 173911
+      }
+    ],
+    "verified": 30,
+    "native_plans": 30,
+    "refused_probes": [],
+    "write_ratio": 4.999166379211222
+  },
+  "change_edge": {
+    "files": 65536,
+    "spill": 8519680,
+    "manifest": 142553,
+    "updates": [
+      {
+        "replaced": 1,
+        "regions": 1,
+        "seconds": 0.187845166,
+        "reads": 8,
+        "writes": 7,
+        "rx": 2518052,
+        "tx": 732519
+      },
+      {
+        "replaced": 8,
+        "regions": 1,
+        "seconds": 0.65897475,
+        "reads": 8,
+        "writes": 7,
+        "rx": 2518432,
+        "tx": 733136
+      },
+      {
+        "replaced": 8,
+        "regions": 8,
+        "seconds": 1.749740459,
+        "reads": 17,
+        "writes": 14,
+        "rx": 5539655,
+        "tx": 5267621
+      }
+    ],
+    "verified": 30,
+    "native_plans": 0,
+    "refused_probes": [],
+    "write_ratio": 7.185052977892233
+  },
+  "change_large": {
+    "files": 1953125,
+    "spill": 253906250,
+    "manifest": 4301489,
+    "updates": [
+      {
+        "replaced": 1,
+        "regions": 1,
+        "seconds": 1.17157175,
+        "reads": 8,
+        "writes": 7,
+        "rx": 6284901,
+        "tx": 3411916
+      },
+      {
+        "replaced": 8,
+        "regions": 1,
+        "seconds": 0.668552667,
+        "reads": 8,
+        "writes": 7,
+        "rx": 6285596,
+        "tx": 3412820
+      },
+      {
+        "replaced": 8,
+        "regions": 8,
+        "seconds": 3.687815958,
+        "reads": 33,
+        "writes": 21,
+        "rx": 28125255,
+        "tx": 11813468
+      },
+      {
+        "replaced": 128,
+        "regions": 128,
+        "seconds": 61.519626333,
+        "reads": 275,
+        "writes": 179,
+        "rx": 165246312,
+        "tx": 156183146
+      }
+    ],
+    "verified": 38,
+    "native_plans": 0,
+    "refused_probes": [],
+    "write_ratio": 3.461497529901958
+  },
+  "change_double": {
+    "files": 3906250,
+    "spill": 507812500,
+    "manifest": 8642793,
+    "updates": [
+      {
+        "replaced": 1,
+        "regions": 1,
+        "seconds": 1.059309,
+        "reads": 8,
+        "writes": 7,
+        "rx": 10057184,
+        "tx": 5592046
+      },
+      {
+        "replaced": 8,
+        "regions": 1,
+        "seconds": 1.04745175,
+        "reads": 8,
+        "writes": 7,
+        "rx": 10057663,
+        "tx": 5592769
+      },
+      {
+        "replaced": 8,
+        "regions": 8,
+        "seconds": 3.628951459,
+        "reads": 32,
+        "writes": 21,
+        "rx": 30512101,
+        "tx": 13976418
+      },
+      {
+        "replaced": 256,
+        "regions": 256,
+        "seconds": 88.80822375,
+        "reads": 545,
+        "writes": 353,
+        "rx": 327973504,
+        "tx": 311251911
+      }
+    ],
+    "verified": 32,
+    "native_plans": 32,
+    "refused_probes": [
+      [
+        0,
+        false,
+        -1,
+        "decoded list budget"
+      ],
+      [
+        1,
+        false,
+        -1,
+        "decoded list budget"
+      ],
+      [
+        8,
+        false,
+        -1,
+        "decoded list budget"
+      ],
+      [
+        8,
+        true,
+        -1,
+        "decoded list budget"
+      ],
+      [
+        256,
+        true,
+        -1,
+        "decoded list budget"
+      ],
+      [
+        256,
+        true,
+        -5,
+        "index request budget exceeded"
+      ]
+    ],
+    "write_ratio": 2.499015782700841
+  },
+  "regional_smoke": {
+    "files": 2048,
+    "spill": 266240,
+    "manifest": 2725,
+    "updates": [
+      {
+        "replaced": 1,
+        "regions": 1,
+        "seconds": 0.027798083,
+        "reads": 9,
+        "writes": 8,
+        "rx": 148825,
+        "tx": 32849
+      },
+      {
+        "replaced": 8,
+        "regions": 1,
+        "seconds": 0.036577,
+        "reads": 9,
+        "writes": 8,
+        "rx": 148959,
+        "tx": 33220
+      },
+      {
+        "replaced": 8,
+        "regions": 8,
+        "seconds": 0.136324042,
+        "reads": 16,
+        "writes": 15,
+        "rx": 195047,
+        "tx": 176878
+      }
+    ],
+    "verified": 34,
+    "native_plans": 34,
+    "refused_probes": [],
+    "write_ratio": 5.3244431065623115
+  },
+  "regional_local": {
+    "updates": [
+      {
+        "placement": "together",
+        "regions": 1,
+        "seconds": 0.0893085,
+        "io": {
+          "GET": 9,
+          "HEAD": 0,
+          "PUT": 8,
+          "rx": 148542,
+          "tx": 33246,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 0.0,
+        "verified": 7,
+        "refused": []
+      },
+      {
+        "placement": "spread",
+        "regions": 8,
+        "seconds": 0.310934625,
+        "io": {
+          "GET": 16,
+          "HEAD": 0,
+          "PUT": 15,
+          "rx": 195301,
+          "tx": 176327,
+          "failed": 0,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 0.0,
+        "verified": 7,
+        "refused": []
+      }
+    ],
+    "setup": {
+      "GET": 3,
+      "HEAD": 0,
+      "PUT": 14,
+      "rx": 131825,
+      "tx": 284144,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "conversion": {
+      "GET": 4,
+      "HEAD": 0,
+      "PUT": 3,
+      "rx": 20107,
+      "tx": 17017,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "validation": {
+      "GET": 69,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 556000,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "total": {
+      "GET": 101,
+      "HEAD": 0,
+      "PUT": 40,
+      "rx": 1051775,
+      "tx": 510734,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.0
+  },
+  "regional_remote": {
+    "updates": [
+      {
+        "placement": "together",
+        "regions": 1,
+        "seconds": 2.559270667,
+        "io": {
+          "GET": 9,
+          "HEAD": 5,
+          "PUT": 8,
+          "rx": 3110879,
+          "tx": 1833057,
+          "failed": 5,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 4.104e-05,
+        "verified": 7,
+        "refused": []
+      },
+      {
+        "placement": "spread",
+        "regions": 8,
+        "seconds": 9.666888458,
+        "io": {
+          "GET": 34,
+          "HEAD": 19,
+          "PUT": 22,
+          "rx": 25005594,
+          "tx": 10330250,
+          "failed": 19,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 0.00011808,
+        "verified": 7,
+        "refused": []
+      }
+    ],
+    "setup": {
+      "GET": 1,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 578079,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "conversion": {
+      "GET": 4,
+      "HEAD": 0,
+      "PUT": 3,
+      "rx": 3982386,
+      "tx": 2375961,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "validation": {
+      "GET": 1203,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 25678229,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "total": {
+      "GET": 1251,
+      "HEAD": 24,
+      "PUT": 33,
+      "rx": 58355167,
+      "tx": 14539268,
+      "failed": 24,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.0006075
+  },
+  "flat_repeat": {
+    "updates": [
+      {
+        "placement": "together",
+        "regions": 1,
+        "seconds": 2.981319083,
+        "io": {
+          "GET": 8,
+          "HEAD": 7,
+          "PUT": 7,
+          "rx": 6289235,
+          "tx": 3415278,
+          "failed": 7,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 3.6899999999999996e-05,
+        "verified": 7,
+        "refused": []
+      },
+      {
+        "placement": "spread",
+        "regions": 8,
+        "seconds": 10.371141709,
+        "io": {
+          "GET": 33,
+          "HEAD": 21,
+          "PUT": 21,
+          "rx": 28087937,
+          "tx": 11816458,
+          "failed": 21,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 0.00011394,
+        "verified": 7,
+        "refused": []
+      }
+    ],
+    "setup": {
+      "GET": 1,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 578079,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "conversion": {
+      "GET": 0,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 0,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "validation": {
+      "GET": 1203,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 24255184,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "total": {
+      "GET": 1245,
+      "HEAD": 28,
+      "PUT": 28,
+      "rx": 59210435,
+      "tx": 15231736,
+      "failed": 28,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.00058428
+  },
+  "split_repeat": {
+    "updates": [
+      {
+        "placement": "together",
+        "regions": 1,
+        "seconds": 2.457646084,
+        "io": {
+          "GET": 9,
+          "HEAD": 8,
+          "PUT": 8,
+          "rx": 3110879,
+          "tx": 1833057,
+          "failed": 8,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 4.2119999999999997e-05,
+        "verified": 7,
+        "refused": []
+      },
+      {
+        "placement": "spread",
+        "regions": 8,
+        "seconds": 11.869860125,
+        "io": {
+          "GET": 34,
+          "HEAD": 22,
+          "PUT": 22,
+          "rx": 25005594,
+          "tx": 10330250,
+          "failed": 22,
+          "retries": 0,
+          "miss": 0,
+          "joined": 0
+        },
+        "cost": 0.00011915999999999999,
+        "verified": 7,
+        "refused": []
+      }
+    ],
+    "setup": {
+      "GET": 1,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 578079,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "conversion": {
+      "GET": 4,
+      "HEAD": 3,
+      "PUT": 3,
+      "rx": 3982386,
+      "tx": 2375961,
+      "failed": 3,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "validation": {
+      "GET": 1203,
+      "HEAD": 0,
+      "PUT": 0,
+      "rx": 25678229,
+      "tx": 0,
+      "failed": 0,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "total": {
+      "GET": 1251,
+      "HEAD": 33,
+      "PUT": 33,
+      "rx": 58355167,
+      "tx": 14539268,
+      "failed": 33,
+      "retries": 0,
+      "miss": 0,
+      "joined": 0
+    },
+    "operations_usd": 0.00061074
+  },
+  "regional_quad": {
+    "files": 7812500,
+    "spill": 1015625000,
+    "manifest": 174385,
+    "updates": [
+      {
+        "replaced": 1,
+        "regions": 1,
+        "seconds": 0.489073208,
+        "reads": 9,
+        "writes": 8,
+        "rx": 4898046,
+        "tx": 3608271
+      },
+      {
+        "replaced": 8,
+        "regions": 1,
+        "seconds": 0.508252166,
+        "reads": 9,
+        "writes": 8,
+        "rx": 4898719,
+        "tx": 3609164
+      },
+      {
+        "replaced": 8,
+        "regions": 8,
+        "seconds": 2.815843667,
+        "reads": 35,
+        "writes": 22,
+        "rx": 27525009,
+        "tx": 12064737
+      },
+      {
+        "replaced": 512,
+        "regions": 512,
+        "seconds": 177.240416375,
+        "reads": 1088,
+        "writes": 706,
+        "rx": 646709365,
+        "tx": 621578890
+      }
+    ],
+    "verified": 33,
+    "native_plans": 33,
+    "refused_probes": [
+      [
+        0,
+        false,
+        -1,
+        "selected region headers too large"
+      ],
+      [
+        0,
+        false,
+        -5,
+        "selected region headers too large"
+      ],
+      [
+        1,
+        false,
+        -1,
+        "selected region headers too large"
+      ],
+      [
+        1,
+        false,
+        -5,
+        "selected region headers too large"
+      ],
+      [
+        8,
+        false,
+        -1,
+        "selected region headers too large"
+      ],
+      [
+        8,
+        false,
+        -5,
+        "selected region headers too large"
+      ],
+      [
+        8,
+        true,
+        -1,
+        "selected region headers too large"
+      ],
+      [
+        8,
+        true,
+        -5,
+        "selected region headers too large"
+      ],
+      [
+        512,
+        true,
+        -1,
+        "selected region headers too large"
+      ],
+      [
+        512,
+        true,
+        -5,
+        "selected region headers too large"
+      ]
+    ],
+    "write_ratio": 3.3428065335906045
+  },
+  "regional_movies": 5,
+  "fast_paths_repeated": true,
+  "layout_comparison": [
+    {
+      "flat": {
+        "update": 9704513,
+        "outbound": 3415278,
+        "cold": 6000967,
+        "gets": 8,
+        "puts": 7,
+        "heads": 7,
+        "seconds": [
+          3.726757333,
+          2.981319083
+        ],
+        "update_usd": 3.6899999999999996e-05
+      },
+      "split": {
+        "update": 4943936,
+        "outbound": 1833057,
+        "cold": 6348801,
+        "gets": 9,
+        "puts": 8,
+        "heads": 8,
+        "seconds": [
+          2.559270667,
+          2.457646084
+        ],
+        "update_usd": 4.2119999999999997e-05
+      },
+      "regions": 1,
+      "update_saved_pct": 49.055290049073044,
+      "cold_added_pct": 5.796299163118211,
+      "crossover": 14
+    },
+    {
+      "flat": {
+        "update": 39904395,
+        "outbound": 11816458,
+        "cold": 6971420,
+        "gets": 33,
+        "puts": 21,
+        "heads": 21,
+        "seconds": [
+          16.301431542,
+          10.371141709
+        ],
+        "update_usd": 0.00011394
+      },
+      "split": {
+        "update": 35335844,
+        "outbound": 10330250,
+        "cold": 8046595,
+        "gets": 34,
+        "puts": 22,
+        "heads": 22,
+        "seconds": [
+          9.666888458,
+          11.869860125
+        ],
+        "update_usd": 0.00011915999999999999
+      },
+      "regions": 8,
+      "update_saved_pct": 11.448741423093873,
+      "cold_added_pct": 15.42261117534161,
+      "crossover": 5
+    }
+  ],
+  "pending": []
+}

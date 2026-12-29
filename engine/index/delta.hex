@@ -1,0 +1,71 @@
+; A resident immutable-file membership directory. Linux ARM64. One writer,
+; one serialized command stream. Uncovered or superseded file identities
+; must be included. Stable version tokens are assigned by the snapshot owner.
+; A slot owns a checked, strictly signed-ascending vector. Apply PUT to a
+; different buffer before replacing a slot. No reader of this stream can
+; observe a partial PUT. Slots cannot be reused with the same generation.
+7f454c4602010100 0000000000000000
+0200b70001000000 b000400000000000
+4000000000000000 0000000000000000
+0000000040003800 0200000000000000
+0100000005000000 0000000000000000
+0000400000000000 0000400000000000
+3003000000000000 3003000000000000
+0010000000000000
+51e5746406000000 0000000000000000
+0000000000000000 0000000000000000
+0000000000000000 0000000000000000
+1000000000000000
+; 0 x19 -> 256 records of 32B then 256 buffers spaced 0x81000 apart.
+; x20 points to a spare vector, x21 to the response, x22 to file tokens.
+ff0740d1 000080d2 0106a1d2 620080d2
+430480d2 04008092 050080d2 c81b80d2
+010000d4 e000f8b7 f30300aa 1404a1d2
+7402148b f5032491 f6230191 05000014
+400080d2 a80b80d2 010000d4 1f2003d5
+; 20 read 72 bytes. For queries, uint32 key count, uint32 file count,
+; 16 signed keys, then a separately read vector of uint64 tokens.
+e1030091 020980d2 76000094 bf7e00a9
+bf7e01a9 f7634029 ff460071 a0060054
+88feff54 09070051 3ffd0371 28feff54
+e10316aa 02f37dd3 6a000094 190080d2
+; 36 Iterate input occurrences. Token low byte selects a slot. Require
+; a nonzero, full 64-bit version match before trusting absence.
+c97a79f8 2a1d4092 6a160a8b 4b0540f9
+7f0109eb e1020054 c90200b4 4b0140f9
+6b110091 0d0080d2 bf0117eb 22030054
+ee230091 ce796db8 0f0080d2 500940f9
+; 52 Signed binary search in [x15,x16).
+ff0110eb 22010054 f101108b 31fe41d3
+727971b8 5f020e6b c0000054 efa5919a
+30c2909a f7ffff17 ad050091 efffff17
+; 64 Match or unknown. Mark the original input position.
+2aff43d3 aa020a8b 2b0b0012 2c008052
+8c21cb1a 4b014039 6b010c2a 4b010039
+39070091 3f0318eb 43fbff54 31000014
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 80 PUT. uint32 17, uint32 size, uint64 token, 56 padding bytes,
+; then a ZDK1 segment. A zero byte length also denotes an empty set.
+f90740f9 f9f7ffb4 3a1f4092 7a161a8b
+5b0740f9 3f031beb 49f7ff54 1c0080d2
+0901a0d2 29110091 1f0309eb a8f6ff54
+1f070072 61f6ff54 580200b4 e10314aa
+e20318aa 2b000094 890240b9 4a8b8852
+6a29a672 3f010a6b 41f5ff54 181300d1
+1cff42d3 290080d2 3f011ceb a2000054
+8a7a69b8 29050091 8b7a69b8 18000014
+; 112 On first use take this slot's unused buffer as the next spare.
+490340f9 a90000b5 2a1f4092 690a4091
+294d0a8b 29310a8b 546700a9 5c0b00f9
+f40309aa b97200a9 bb0a00f9 1f2003d5
+; 124 ACK contains token, key count, replaced token, reserved.
+e10315aa 020480d2 200080d2 080880d2
+010000d4 1f0000f1 cdf1ff54 2100008b
+420000eb 21ffff54 8effff17 5f010b6b
+4bfcff54 87ffff17 1f2003d5 1f2003d5
+; 140 Read exactly x2 bytes into x1. EOF is legal only before a header.
+000080d2 e80780d2 010000d4 20f0ffb7
+a00000b4 2100008b 420000eb 21ffff54
+c0035fd6 e3030091 7f0001eb 40efff54
+78ffff17 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

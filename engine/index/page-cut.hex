@@ -1,0 +1,20 @@
+; Untimed builder. One requested page bucket, supplied in argv4. Bucket
+; = floor(8 * (remaining_rows - 1) / group_rows) at each page start.
+; Skip only the primary V1 Snappy predicate. Anything else is included,
+; allowing false positives but no loss when a format is not optimized.
+; 0
+f30500b5 3f0800f1 a1050054 e43342f9
+640500b5 e40744f9 840040f9 84805ff8
+84004039 84c00051 9f200071 82040054
+; 12 Bound the bucket, width and cursor before touching selection bytes.
+ed0f40f9 df020deb 28040054 160400b4
+df020beb c3030054 ce0600d1 cef17dd3
+ce09cd9a 9f000eeb 20030054 0400a1d2
+3f0104eb c8020054 ed1b40f9 ae010b8b
+e40b40f9 c40104cb 840400d1 84fc5bd3
+e40100b5
+; 33 Unselected logical values get zero in this worker's private mask.
+c4010dcb 9f4000f1 63000054 bf7d81a8
+fcffff17 bf010eeb c2000054 bf150038
+fdffff17 1f2003d5 1f2003d5 1f2003d5
+9bd9ff17 1f2003d5 7ad9ff17

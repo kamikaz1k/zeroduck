@@ -1,0 +1,11 @@
+; Index build only. Run one GROUP BY signed INT32, count(*), no ordering
+; clause or limit. r2165 has x19 -> x20 sorted pointers, x22 NULL slot.
+; Compact in place, after loading each pointer. Header + 4n <= 8n for
+; every n >= 1. An empty input writes nothing, NULL has no membership.
+540300b4 e10313aa 62120091 1f2003d5
+648640f8 9f0016eb c0000054 850040f9
+a67c4093 bf0006eb 21020054 454400b8
+940600f1 e1feff54 458b8852 6529a672
+250000b9 420001cb 200080d2 080880d2
+010000d4 1f0000f1 ad000054 2100008b
+420000eb 21ffff54 ebbfff17 a3b7ff17

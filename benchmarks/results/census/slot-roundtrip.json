@@ -1,0 +1,1 @@
+{"slots":256,"retired":52,"retained":204,"keys":261,"probes":522,"slot_decisions":480240,"wrong_offset_differences":448,"scope":"Synthetic signed INT32 dictionaries through native slot selection. No final SQL aggregation."}

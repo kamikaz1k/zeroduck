@@ -1,0 +1,9 @@
+; 174 A ZDG1 catalog has one bit per group followed by one u16 group count
+; per input. Walk the bitset in physical order. An empty file drops out.
+; x4 compacted paths, x7 global group cursor, x8 the SQL transport string.
+e13b40f9 220c40a9 24c04791 050080d2
+060080d2 070080d2 28c44791 1f2003d5
+; 182 Check that the next span is nonempty and inside the mask.
+49274078 a90700b4 ea00098b 5f0115eb
+48070054 0c008052 1c000014 1f2003d5
+1f2003d5 1f2003d5

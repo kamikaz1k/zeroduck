@@ -1,0 +1,16 @@
+{"cold_lookup": "correct group", "identical": 3, "layout": "flat", "missing": 0, "order": "before_confirmation", "reused_names": 3, "strategy": "incremental"}
+{"cold_lookup": "correct group", "identical": 3, "layout": "flat", "missing": 0, "order": "serialized", "reused_names": 3, "strategy": "incremental"}
+{"cold_lookup": "missing index object", "identical": 3, "layout": "flat", "missing": 3, "order": "after_confirmation", "reused_names": 3, "strategy": "incremental"}
+{"cold_lookup": "missing index object", "identical": 3, "layout": "flat", "missing": 3, "order": "after_confirmation", "reused_names": 3, "strategy": "rebuild"}
+{"cold_lookup": "correct group", "identical": 3, "layout": "flat", "missing": 0, "order": "after_confirmation", "reused_names": 0, "strategy": "new_prefix"}
+{"cold_lookup": "missing index object", "identical": 3, "layout": "flat", "missing": 3, "order": "delayed_retry", "reused_names": 3, "strategy": "incremental"}
+{"cold_lookup": "missing index object", "identical": 3, "layout": "flat", "missing": 3, "order": "delayed_retry", "reused_names": 3, "strategy": "rebuild"}
+{"cold_lookup": "correct group", "identical": 3, "layout": "flat", "missing": 0, "order": "delayed_retry", "reused_names": 0, "strategy": "new_prefix"}
+{"cold_lookup": "correct group", "identical": 3, "layout": "regional", "missing": 0, "order": "before_confirmation", "reused_names": 3, "strategy": "incremental"}
+{"cold_lookup": "correct group", "identical": 3, "layout": "regional", "missing": 0, "order": "serialized", "reused_names": 3, "strategy": "incremental"}
+{"cold_lookup": "missing index object", "identical": 3, "layout": "regional", "missing": 3, "order": "after_confirmation", "reused_names": 3, "strategy": "incremental"}
+{"cold_lookup": "missing index object", "identical": 3, "layout": "regional", "missing": 3, "order": "after_confirmation", "reused_names": 3, "strategy": "rebuild"}
+{"cold_lookup": "correct group", "identical": 3, "layout": "regional", "missing": 0, "order": "after_confirmation", "reused_names": 0, "strategy": "new_prefix"}
+{"cold_lookup": "missing index object", "identical": 3, "layout": "regional", "missing": 3, "order": "delayed_retry", "reused_names": 3, "strategy": "incremental"}
+{"cold_lookup": "missing index object", "identical": 3, "layout": "regional", "missing": 3, "order": "delayed_retry", "reused_names": 3, "strategy": "rebuild"}
+{"cold_lookup": "correct group", "identical": 3, "layout": "regional", "missing": 0, "order": "delayed_retry", "reused_names": 0, "strategy": "new_prefix"}

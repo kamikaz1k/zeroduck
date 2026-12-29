@@ -1,0 +1,15 @@
+; 48 A hit in a trusted ZDP1 catalog. x13 points at the fixed-size
+; key record. x17 -> first posting byte. x26 -> beginning of spans.
+; Union only referenced groups, consuming one byte per set bit.
+a20540b9 2202028b e33b40f9 63c84791
+010080d2 24fc43d3 a501048b a5204039
+26080012 a624c61a 46010036 5f001aeb
+02efff54 46144038 67686138 e700062a
+67682138 066b6438 a500062a 056b2438
+21040091 3f0015eb e3fdff54 57ffff17
+; 72 Mirror the group selector at +8192. Only narrow the first
+; predicate column for single-term expressions. A zero tag disables
+; page skipping. Preserve the original group and path filters.
+ee5740f9 df0500f1 0e008052 61000054
+2ec84791 ce696a38 0f094091 ee010039
+adc10011 82ffff17 1f2003d5 1f2003d5

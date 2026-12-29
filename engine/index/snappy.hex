@@ -1,0 +1,12 @@
+; 24 receive a complete physical dictionary, 1..131072 INT32s, no NULLs.
+; Header is the little endian row count and byte length. Each encoded
+; body is a raw Snappy block, 1..1048576 bytes. x21 is scratch until
+; decompression finishes. Keep x19 separate, x24 live across both calls.
+18ffffb4 4900a0d2 1f0309eb a8feff54
+0902a0d2 3f0309eb 48feff54 39feffb4
+e10315aa e20319aa 5e000094 e00315aa
+0600198b ec0313aa 09f77ed3 83000094
+; 40 start ingestion after the validity test. The loop at 51 returns
+; to 46 directly. No bytes from a previous frame are consulted.
+f40313aa 090080d2 1f2003d5 1f2003d5
+1f2003d5 1f2003d5

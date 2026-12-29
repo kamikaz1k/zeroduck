@@ -1,0 +1,86 @@
+; One command stream across ZDI1 pages. ZeroLang for Linux AArch64.
+; Three little-endian u32s per header. Load (1, slot, length) followed by
+; one raw page, release (2, slot, 0), or find (3, i32 key, count) followed
+; by count u8 slots. Reply with the opcode for 1 and 2, or one zero-padded
+; 256-bit result per slot for 3. The caller validates checksums and signed
+; ordering. On failure discard the stream and its slot map together.
+; Keep ELF headers on a read-only page. The next page holds only code.
+7f454c4602010100 0000000000000000
+0200b70001000000 0010400000000000
+4000000000000000 0000000000000000
+0000000040003800 0300000000000000
+0100000004000000 0000000000000000
+0000400000000000 0000400000000000
+e800000000000000 e800000000000000
+0010000000000000
+0100000005000000 0010000000000000
+0010400000000000 0010400000000000
+9002000000000000 9002000000000000
+0010000000000000
+51e5746406000000 0000000000000000
+0000000000000000 0000000000000000
+0000000000000000 0000000000000000
+1000000000000000
+; 0 SP command + 256 slots. x19 descriptor array [4096,8192).
+; x20 result vectors [8192,16384). Clear all pointer/size pairs.
+1000: ff1340d1 f3074091 f40b4091 e90313aa
+3f7d81a8 3f0114eb c3ffff54 05000014
+; 8 failure, exit(2)
+400080d2 a80b80d2 010000d4 1f2003d5
+; 12 header x21 operation, x22 slot/key, x23 size/count
+e1030091 820180d2 7e000014 f55b4029
+f70b40b9 bf0e0071 c0050054 df020471
+82feff54 7812168b 000740a9 bf0a0071
+; 24 release nonempty mapping. No leaked pages on eviction.
+01010054 e0fdffb4 e81a80d2 010000d4
+80fdffb5 1f7f00a9 1e000014 1f2003d5
+; 32 load an unused slot. Payload size in [16,16+2048*36].
+bf060071 e1fcff54 c0fcffb5 e9420051
+0a008452 2a00a072 3f010a6b 28fcff54
+; 40 one anonymous RW mapping. Never executable.
+e10317aa 620080d2 430480d2 04008092
+050080d2 c81b80d2 010000d4 20fbffb7
+f90300aa e10300aa e20317aa 59000014
+; 52 magic, width, length. Publish the descriptor only after all checks.
+290340b9 4a8b8852 2a29a672 3f010a6b
+01faff54 43000014 195f00a9 1f2003d5
+; 60 acknowledge
+e1030091 820080d2 32000014 1f2003d5
+; 64 query. Up to 256 independent pages in one request.
+e9060051 3ffd0371 c8f8ff54 e1330091
+e20317aa 47000014 fa330091 fb0314aa
+fc0317aa 1f2003d5 49174038 6912098b
+; 76 x24 must be live. Clear the complete output even on a miss.
+380140f9 78f7ffb4 7f7f00a9 7f7f01a9
+152f4129 18430091 0a0080d2 1f2003d5
+; 84 Signed binary search within [x10,x11). Each record starts with i32.
+5f010beb 62020054 4c010b8b 8cfd41d3
+ad620c9b ae0140b9 df01166b a0000054
+4aa58c9a 8bc18b9a f6ffff17 1f2003d5
+; 96 copy only the 1..8 mask words after the matching key.
+8f0080d2 ae696fb8 70030f8b 0ec21fb8
+ef110091 ff0115eb 63ffff54 1f2003d5
+; 104 next slot or write all replies
+7b830091 9c0700f1 01fcff54 e10314aa
+620314cb 03000014 1f2003d5 1f2003d5
+; 112 exact write
+200080d2 080880d2 010000d4 1f0000f1
+8df2ff54 2100008b 420000eb 21ffff54
+94ffff17 1f2003d5 1f2003d5 1f2003d5
+; 124 verify groups 1..256, stride=4+4*ceil(groups/32), count <= 2048,
+; and exact payload length before the slot can be queried.
+29ab4029 29050051 3ffd0371 28f1ff54
+297d0553 29090011 5f09096b a1f0ff54
+2b0f40b9 7f012071 48f0ff54 4a7d0b9b
+4a410091 5f0117eb c1efff54 afffff17
+; 140 Save the requested destination for a direct dispatch after read.
+e90301aa ea030091 02000014 1f2003d5
+; 144 Read exactly x2 bytes at x1. Only permit EOF at a header boundary.
+000080d2 e80780d2 010000d4 a0eeffb7
+800100b4 2100008b 420000eb 21ffff54
+; 152 The fixed header starts at SP, slots at SP+12. The only other
+; allowed destination is a disjoint mapping for the new page.
+3f010aeb c0eeff54 4a310091 3f010aeb
+40f5ff54 97ffff17 1f2003d5 1f2003d5
+; 160 EOF
+5f0101eb e1ecff54 000080d2 66ffff17

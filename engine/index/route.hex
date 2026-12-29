@@ -1,0 +1,48 @@
+; s1604 calls this after binding and releasing the first schema. The ONLY
+; allowed catalog is a pinned snapshot with matching ordered input identities
+; and INT32 column, provided by the launcher as field:path in reserved argv3.
+; All unsupported terms fall back. Preserve original argv and query records.
+; 0 Validate directory size. x19 context, x21 constants, x26 count, x27 terms.
+f11340f9 29024039 49000035 c0035fd6
+690640f9 290500d1 3ffd03f1 88ffff54
+; 8 check all connectors. One OR makes the entire route unsafe.
+ea031baa eb031aaa ac420091 1f2003d5
+4d0d40f9 6d0000b4 bf010ceb 81feff54
+4a810091 6b0500f1 41ffff54 1f2003d5
+; 20 look for a necessary equality or IN on the admitted column
+ea031baa eb031aaa ac820091 ad020291
+4e0540f9 df010ceb 60000054 df010deb
+21010054 4e0140f9 ef0311aa c0154038
+f0154038 1f000071 e0000054 1f00106b
+60ffff54 4a810091 6b0500f1 21feff54
+c0035fd6
+; 41 require exact identifier and colon
+1fea0071 61ffff54 4c0940f9 1f2003d5
+; 45 reserve input frame (0..67), output (80..111), registers (112..207).
+ff4303d1 f35307a9 f55b08a9 f76309a9
+f96b0aa9 fb730ba9 fd7b0ca9 f9030faa
+fc130091 1b0080d2 1f2003d5
+; 56 Parse a signed int32 key. Inputs outside this range force a full scan.
+090080d2 8a154038 5fb50071 ed179f1a
+41000054 8a154038 4bc10051 7f250071
+08110054 4e018052 292d0e9b 2ffd60d3
+8f1000b5 8a154038 6a000034 5fb10071
+c1feff54 bf0100f1 290589da 2a7d4093
+3f010aeb 610f0054 894700b8 7b070091
+8af15f38 ca000034 7f4300f1 a20e0054
+e4ffff17 1f2003d5 1f2003d5 1f2003d5
+; 88 Count parsed. openat read-only.
+fb0300b9 600c8092 e10319aa 020080d2
+030080d2 080780d2 010000d4 200df8b7
+f90300aa 010080d2 420080d2 c80780d2
+010000d4 1f4000f1 cb0b0054 1f2003d5
+; 104
+f40300aa e10300aa 000080d2 220080d2
+430080d2 e40319aa 050080d2 c81b80d2
+010000d4 600af8b7 090040b9 4a8b8852
+2a29a672 3f010a6b 41090054 150440b9
+690640f9 bf02096b c1080054 160840b9
+a97e0011 297d0553 29050011 df0a096b
+01080054 170c40b9 ca7e179b 4a410091
+5f0114eb 61070054 13400091 f8430191
+; 136 shared probe 66..103

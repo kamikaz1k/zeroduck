@@ -1,0 +1,53 @@
+{
+  "scope": "One membership row in little-endian order, two arbitrary slot numbers, no I/O or loop proof.",
+  "conditions": [
+    {
+      "name": "byte-preserves-neighbours",
+      "expected": "unsat",
+      "formula": "05f6ba29671d6574df22cf1a5dd5c900c565ddead788384fc11780a4091e73d7",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "merge-word-selects-slot",
+      "expected": "unsat",
+      "formula": "d7116ae4773c74c024ac7b37719c708dce5d29ee95386997a7b6069b64f26f68",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "reader-lane-selects-slot",
+      "expected": "unsat",
+      "formula": "dc379339c26653de8346c42b0503b77acfd52db148d5a78802a4436124422903",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-reversed-byte",
+      "expected": "sat",
+      "formula": "346d75d5c641a62f46627d977ea992adc5587214c8d0607533f280e8bc9cbc05",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-merge-word",
+      "expected": "sat",
+      "formula": "21b9c6afa3eea86b71bd32f07913bdde3fdf3b4491974036631ba47684dc96be",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-reader-lane",
+      "expected": "sat",
+      "formula": "3b0c0cf737bbfe79a281508919aa54baf68e94ae2c99dd9d280950935423d38c",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    }
+  ],
+  "slots": 256,
+  "word_bits": [
+    8,
+    32,
+    64
+  ]
+}

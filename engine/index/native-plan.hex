@@ -1,0 +1,76 @@
+; 128. x19 2 MiB SQL arena reused after bind. x20 signed key. Receive
+; three 64-byte tuples (catalog target, proven ancestor, root). Each holds
+; UUID, snapshot, sequence and the 32-byte manifest-location digest.
+; Tail = field+flags, base group count, remaining Parquet bytes, reads.
+e10313aa 021c80d2 c6ffff97 696240f9
+3f0900f1 61fcff54 776640f9 37fcffb4
+7b6a40f9 7a6e40f9 dafbffb4 bbfbffb4
+; 140 root must match all eight words. Target must share the UUID.
+60020191 61020291 020180d2 29000094
+e00313aa 61020191 420080d2 25000094
+690e40f9 6a2e40f9 4afaffb4 3f010aeb
+; 152 Equal sequence requires identical snapshot and manifest. A lagging
+; index needs an older generation with a different snapshot ID.
+03faff54 e8000054 e00313aa 61020191
+020180d2 1b000094 160080d2 09000014
+690a40f9 6a2a40f9 3f010aeb a0f8ff54
+360080d2 1f2003d5 1f2003d5 1f2003d5
+; 168 return lag. x24 parent hits, x25 bytes, x21 phase.
+760200f9 e10313aa 020180d2 a9ffff97
+180080d2 190080d2 f20315aa 150080d2
+100080d2 0f000014 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 184 compare x2 words
+098440f8 2a8440f8 3f010aeb a1f5ff54
+420400f1 61ffff54 c0035fd6 1f2003d5
+; 192 request header [op, count]. Max 16,384 records per frame.
+e10313aa 020180d2 86ffff97 7d724029
+9f134071 68f4ff54 d50100b5 3cf4ff34
+bf0b0071 e0020054 bf0f0071 20060054
+bf130071 e0050054 bf170071 200c0054
+98ffff17 1f2003d5 1f2003d5 1f2003d5
+; 212 After a decision permit only ranges and completion.
+bf1b0071 60110054 bf1f0071 21f2ff54
+1cf2ff35 796a00a9 e10313aa 020280d2
+78ffff97 590000b5 da000014 8dffff17
+; 224 page or direct directory bounds [low, high]. Signed inclusive.
+e10313aa 82f37dd3 66ffff97 e90313aa
+ea0313aa eb031caa 4c35c128 9f010d6b
+0cf0ff54 9f020c6b 80a24d7a eec79f1a
+2e150038 6b0500f1 01ffff54 05000014
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 244 send one selection byte per input
+e10313aa e2031caa 5effff97 c9ffff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 252 posting word, slot in that word, provenance. 0 indexed, 1 retired,
+; 2 must scan. Op 3 routes directories. Op 4 counts old hits for policy.
+e10313aa 82ef7cd3 4affff97 e90313aa
+ea0313aa eb031caa 4c8540f8 4d39c128
+bf010171 62ecff54 df090071 28ecff54
+8c25cd9a 8c010012 df090071 ef179f1a
+8c010f2a bf130071 c1000054 df090071
+80000054 18030c8b 1f2003d5 1f2003d5
+df050071 ec038c1a 2c150038 6b0500f1
+41fdff54 dbffff17 1f2003d5 1f2003d5
+; 284 reserved
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 304 wait or scan. u64 uncovered bytes, u32 bytes/ms, predicted wait
+; and remaining ms. A zero prediction disables waiting. Compare transfer
+; time saved at the observed density with the cost of the wait.
+9f070071 e1e6ff54 e10313aa 020480d2
+14ffff97 350080d2 090080d2 360300b4
+6a0240f9 6b324129 6d1240b9 ac020034
+9f010d6b 62020054 1f0317eb 22020054
+4e09d79a ef0218cb ce7d0f9b 6f7dac9b
+8be4ff34 df010feb 49010054 e9030c2a
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 336 A wait ends this attempt. A second pass must recheck the same pin.
+690200f9 e10313aa 020180d2 01ffff97
+09e3ffb5 6bffff17 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

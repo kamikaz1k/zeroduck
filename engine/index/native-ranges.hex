@@ -1,0 +1,32 @@
+; 352 One frame holds complete files. Validate ordinals, sizes and order.
+; Input [file, group, size, low, high] in u64s. Output [file, low, high].
+; x16 is the minimum file number for the next frame.
+1ce1ff34 e10313aa 820b1c8b 42f07dd3
+e4feff97 e30313aa 64024491 e50304aa
+060080d2 070080d2 080080d2 090080d2
+; 364 group interval
+6a2cc1a8 6c8440f8 6d38c1a8 5f4140f1
+02dfff54 7f0540f1 c2deff54 bf1100f1
+83deff54 bf010eeb 42deff54 df010ceb
+08deff54 cf010dcb ff0160f1 a8ddff54
+; 380 a new file breaks a run. Within one file, require increasing,
+; non-overlapping group extents even if requests cannot coalesce.
+060700b4 5f0108eb 43ddff54 28030054
+7f0107eb e9dcff54 bf0109eb a3dcff54
+9f0111eb 61dcff54 600107cb 1f0400f1
+01020054 a00109cb 1f0840f1 a8010054
+; 396 gaps <= 8192 and merged size <= 8 MiB
+a0005ff8 c00100cb 1f0060f1 28010054
+cf0109cb ae801ff8 0e000014 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 408 new request, charge it before appending
+1adaffb4 5a0700d1 aa3481a8 ae8400f8
+c6040091 50050091 1f2003d5 1f2003d5
+; 416 byte budget covers any overfetch, across all frames
+ff011beb e8d8ff54 7b030fcb 39030fab
+82d8ff54 e7030baa e8030aaa e9030eaa
+f1030caa 9c0700f1 41f8ff54 660200f9
+e10313aa 020180d2 a6feff97 e10304aa
+a20004cb a3feff97 0effff17 1f2003d5
+; 436 first entry must follow previous frame's last file
+5f0110eb 63d6ff54 e2ffff17 1f2003d5

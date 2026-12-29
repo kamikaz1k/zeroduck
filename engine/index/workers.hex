@@ -1,0 +1,9 @@
+; r4748. Exact group membership bounds useful parallelism. Count only
+; to the existing eight-worker cap. A missing mask keeps the old dispatch.
+e90744f9 29c54791 0a0080d2 2b154038
+ab000034 7fc50071 4a158a9a 5f2100f1
+63ffff54 2a0100b4 5f2100f1 e2000054
+; One selected group per file permits exclusive file owners. Otherwise
+; share group claims, with no more workers than groups.
+5f0116eb f8079f9a f6030aaa 090180d2
+88c8ff17 1f2003d5 df2200f1 f7c8ff17

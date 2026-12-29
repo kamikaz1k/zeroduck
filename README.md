@@ -8,6 +8,11 @@ integer inner joins.
 ZeroDuck is an independent [MIT-licensed](LICENSE) research project
 with no affiliation to DuckDB.
 
+**New experiment · [Secondary indexes for Parquet](#secondary-indexes-for-parquet).**
+See how an index lets a reader skip most of a remote table for a rare key,
+and what it must read while the index catches up.
+[Try the interactive walkthrough](https://kamikaz1k.github.io/zeroduck/secondary-index.html).
+
 [SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-compact/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
 
 **The default SQL and REPL reader is 74,204 bytes.** Sharing Parquet
@@ -60,6 +65,9 @@ profiles the **bounded baseline**. Across the 18 joins, DuckDB
 dispatched 1.90× as many user-mode instructions in QEMU and took 1.58×
 as long by summed medians in separate native runs. [Explore all 22
 baseline traces](PROGRESS.html#dispatch).
+
+[Watch one SQL query run](https://kamikaz1k.github.io/zeroduck/) ·
+[Explore the instructions](https://kamikaz1k.github.io/zeroduck/explore.html)
 
 The [worker study](benchmarks/results/sql-join-balance/README.md)
 compares earlier readers with DuckDB. On ten longer joins the buffered
@@ -267,6 +275,63 @@ git archive HEAD examples/orders.parquet sample.parquet | tar -x -C "$fixtures"
 ./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000' "$fixtures/examples/orders.parquet"
 # 3,100
 ```
+
+## Secondary indexes for Parquet
+
+[Explore a changing index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) ·
+[Local SQL examples](engine/index/README.md) ·
+[Iceberg study](benchmarks/census/STUDY.md#read-a-pinned-version-with-sql) ·
+[Correctness plan](INDEX-VALIDATION.md)
+
+For a selective query, most of the time can go into fetching rows that
+will be discarded. ZeroDuck's experimental secondary index maps an integer
+value to the Parquet row groups that **might** contain it. The reader
+fetches the required columns from those groups and runs the original SQL.
+
+```sql
+SELECT count(*), sum(value_count) FROM t WHERE feature_id = 6975;
+```
+
+The [Iceberg example](benchmarks/census/STUDY.md#read-a-pinned-version-with-sql)
+returned `1,1` from one group of a pinned snapshot. This path supports
+a single signed INT32 equality with `COUNT(*)`, `SUM(value_count)` or both.
+It is an opt-in research adapter. The 74,204-byte CLI still reads local
+Parquet paths. A separate ZeroLang planner binds the predicate, selects
+groups and plans byte ranges. Python handles the test catalog, metadata
+and network. A C relay connects the guest processes.
+
+**When files change.** The writer compares committed Iceberg snapshots,
+reuses unchanged index pieces and verifies replacements before publishing
+a new directory. While coverage lags, a reader excludes retired files
+and scans every uncovered group, waits briefly for coverage, or reports a
+limit. An existing reader can finish on its original snapshot.
+
+| Experiment | What changed |
+| --- | --- |
+| [MovieLens 32M, local](benchmarks/results/movielens/README.md) | For titles with 1–5 ratings, median ZeroDuck time went from 13.89 to 1.65 ms and DuckDB from 14.45 to 2.68 ms. Common titles still touched every file. |
+| [CELLxGENE, private R2](benchmarks/results/census/README.md#when-the-index-is-late) | One selective lookup read 85.21 MB with current coverage versus 4,781.13 MB by scanning. Both engines received the same ranges. Most features were much more widespread. |
+| [3.60 GB Iceberg rewrite](benchmarks/results/census/PROTOCOL.md#2-stage-during-compaction) | Building during compaction let two warm readers see the index within 3 seconds of commit on 29 of 30 repeats using verified files. The rewrite itself took minutes. |
+| [Directory scale](benchmarks/results/census/PROTOCOL.md#what-fits-at-781-million-files) | On 7.81 million synthetic file descriptions, 2,048 hits in eight partitions fit. A 512-hit search across every region exceeded the 16 MB decoded header budget. |
+
+**Limits.** The R2 trials used two reader VMs on one Mac. Delete-file
+snapshots are unsupported. The [retirement model](verification/retirement/README.md)
+found two ways a delayed removal could invalidate a newer index. Deletion
+was simulated in memory only. Remote cleanup is disabled. The tests and
+instruction proofs cover portions of the system. Full distributed
+validation remains open.
+
+Recheck the [published evidence](benchmarks/results/census/PROTOCOL.md)
+with Python 3.12, without a bucket, a VM or the original dataset.
+
+```sh
+python3 benchmarks/census/protocol_audit.py --check benchmarks/results/census/protocol-checks.json
+python3 benchmarks/census/progress.py --check
+```
+
+[How updates work](INDEX-PROTOCOL.md) · [Scale limits and costs](INDEX-SCALE.md) ·
+[All four read paths](benchmarks/results/movielens/README.md) ·
+[Network and update studies](benchmarks/README.md#gigabyte-scale-updates) ·
+[Reproduce the TLA+ checks](verification/retirement/README.md#reproduce-the-pilot)
 
 ## Which reader to use
 

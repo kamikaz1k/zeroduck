@@ -1,0 +1,8 @@
+; Alternate entry from build word 59. A text segment follows the old path.
+; A ZDK1 segment contains signed INT32 keys. Check byte alignment first.
+; 225
+2a014039 5f690171 21ebff54 8a0309cb
+5f0540f2 e1e3ff54 2a4540b8 458b8852
+6529a672 5f01056b 41e3ff54 3f011ceb
+e2f0ff54 9f0215eb c2e2ff54 2a4540b8
+4a010152 8a668128 f9ffff17 1f2003d5

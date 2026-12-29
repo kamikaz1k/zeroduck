@@ -1,5 +1,73 @@
 # Replacing DuckDB for filtered Parquet reads
 
+29 December · [Distributed index validation](INDEX-VALIDATION.md).
+The [TLA+ pilot](verification/retirement/README.md) found two schedules
+in which cleanup of an old version can break a newer index if physical
+names are reused. Both reproduced locally. Remote deletion stays disabled.
+Next, generate independent snapshot answers and model multiple writers
+with old reader pins. Record actual histories for replay before moving
+to independent hosts and sampled production checks.
+
+29 December · [Results for the five live index goals](benchmarks/results/census/PROTOCOL.md).
+Two readers confirmed new R2 coverage within three seconds on 29 of 30
+large changes. One was late. All returned correct results. Producer cost
+exceeded the original 5% target in two small, noisy comparisons. The
+[protocol](INDEX-PROTOCOL.md) and [reproduction guide](benchmarks/census/STUDY.md)
+cover publication, fallback, worker limits and wrong-version checks.
+
+29 December · [Scale and correctness](CENSUS-PLAN.md#capacity-follow-up).
+The [largest local index](benchmarks/results/census/PROTOCOL.md#what-fits-at-781-million-files)
+covered 7.81 million synthetic file descriptions. Spreading eight
+replacements across eight regions cost 4.65× the index traffic. After
+one change per region, 128 scattered hits consumed all 512 requests.
+Searching all regions exceeded the decoded header limit. Stop increasing
+synthetic sizes here. The next unknown is how often matches and changes
+spread this widely on a real table. Judge capacity by sustained changes,
+complete results and network cost. The [petabyte analysis](INDEX-SCALE.md)
+keeps projections separate from measured work.
+
+28 December · [Partitioning the directory](benchmarks/results/census/PARTITIONS.md).
+The separate and packed layouts agree across 634,017,430 row-group and
+feature checks. All 60 plans using lagged indexes matched the live file
+reference. The localized cold lookup saved 85% of index bytes. The 60-hit
+search read 13% more than flat. Keep a resident path for small tables and
+measure distribution across partitions alongside selectivity.
+All 768 R2 answers and 16 local timing checks passed. The 3.60 GB
+replacement reached a reader in 28.03 seconds. [Waiting through a replay](benchmarks/results/census/PARTITIONS.md#waiting-for-the-index-instead-of-scanning-immediately)
+and issuing a cold lookup took 15.7–21.9 seconds for selective queries,
+versus 142–158 seconds to scan uncovered files. Replay checks used HEAD,
+so only the first figure includes publication.
+
+28 December · [Reads during a rebuild](benchmarks/results/census/CAPACITY.md#giving-sql-priority).
+All 16 local median checks passed across 2,592 SQL answers. On private R2
+we repeated all six orders of SQL alone, with the usual writer and with
+reader priority. Short searches with priority were 1.9% and 2.0% slower
+than idle for ZeroDuck and DuckDB. They took 27.4% and 26.4% less time
+than with an unrestricted writer. Same bytes and requests, about 3.5 s
+more per rebuild. Keep the limit optional. Larger queries had slower
+worst cases under priority.
+
+28 December · [Read performance as the index grows](benchmarks/results/census/CAPACITY.md).
+Kept direct resident reads, added bounded posting pages, a second routing
+level for overlapping masks, a coalescing writer and repeatable SQL timing
+checks. A fresh directory per query prevents stale guest file sizes. Both
+engines still fetched 56 Parquet ranges for ID 10001 on the last snapshot.
+The 3.60 GB compactor replay avoided 1,439 dictionary reads. The extra
+pre-commit work was 4.71 s in one pair. Reader lag and producer time are
+tracked separately.
+
+28 December · [Large sparse updates](CENSUS-PLAN.md) and [results](benchmarks/results/census/README.md). A 3.65 GB commit adds 1.35 billion count entries. The two readers agreed on all 96 native SQL runs and 10 private R2 runs. A fully indexed selective query used 85.2 MB versus 4.78 GB by scanning. The median present feature hits 3,393 of 3,416 row groups. Report that distribution alongside any selective win.
+
+28 December · [Repeated 3.65 GB changes](benchmarks/results/census/README.md#repeated-365-gb-jobs). Starting with closed local files and SQL traffic, 12/12 published on time every 20 s and 8/12 every 10 s. Recoveries passed for all 96 replacements across the two job sizes. All 72 concurrent reads and eight interrupted-coverage reads matched. Persistent workers won 16/16 paired local builds (3.24× median) and 12/16 on R2 (1.24×). Source uploads were separate. Keep the optional compressed writer separate from the release reader.
+
+27 December · [Secondary indexes on MovieLens 32M](INDEX-PLAN.md). The [local study](benchmarks/results/movielens/README.md) found rare searches improved 5.09× for DuckDB and 7.39× for ZeroDuck on a shared file index. Across five bands, indexed ZeroDuck reached 1.50× geometric and 1.59× summed against indexed DuckDB. Leave the release reader and ClickBench headline unchanged.
+
+27 December · [Actual private R2 reads](benchmarks/results/movielens/PRIVATE-R2.md). All 140 MovieLens answers passed at 100 and 500 simulated changes/s, with 24,716 real data GETs and 7.95 GB transferred. A one-second delay added 4.0 and 10.2 GETs respectively per search. The [public orders control](benchmarks/results/movielens/R2.md) measured a 42% byte increase with half the groups uncovered.
+
+27–28 December · [Saving and recovering indexes on private R2](benchmarks/results/movielens/PRIVATE-R2.md#querying-a-recovered-index). The full study verified 476 SQL answers on the shared path and 128 in a separate native HTTP control. On the 64-file burst at 500 simulated changes/s, serving entries immediately while persisting batches of 16 cut downloads by 69% at the burst boundary. Verified eight cold recoveries. The four-upload configuration looks insufficient for sustained 500/s.
+
+28 December · [Independent Iceberg indexing on private R2](benchmarks/results/census/ICEBERG.md). Option A passed four physical compactions. An independent warm reader could use the index after 12.57–15.70 s for ~1.2 GB replacements and 32.43 s for 3.60 GB. Discovery took 0.52–1.07 s. Read traffic for the largest index update was 92.97 MB. The experiment rejects unsupported schema changes and delete files.
+
 Updated 2026-12-24 UTC · Direct Parquet performance against DuckDB
 
 Keep the [single HTML dashboard](PROGRESS.html) current at each milestone.

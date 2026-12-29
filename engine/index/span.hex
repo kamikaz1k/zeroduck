@@ -1,0 +1,16 @@
+; 208 From route 132. x26 -> u16 lengths. Validate total byte count
+; before doing the ordinary binary search. Reject to the untouched scan.
+690640f9 1a000a8b 4a05098b 5f0114eb
+81fdff54 b1ffff17 1f2003d5 1f2003d5
+; 216 Descend over the groups of this file to match the worker counter.
+4a0500d1 4dfd45d3 0d7b6db8 ad25ca1a
+ad010012 8c010d2a adc10011 0d150038
+5f0107eb e8feff54 e700098b 6c000035
+080109cb 06000014
+; 230 Nonempty file. Terminate the mask and retain the occurrence.
+8d058052 0d150038 4e7865f8 8e7826f8
+c6040091 a5040091 bf0003eb 23f9ff54
+ff0015eb a1000054 860000b4 1f010039
+241800a9 cdffff17
+; 244 Bad span or no matches. Do not alter the original file list.
+28c44791 1f010039 caffff17 1f2003d5

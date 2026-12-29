@@ -1,0 +1,117 @@
+{
+  "scope": "One conditional pointer update, a diagnostic read and one rival. Assumes linearizable storage, unique immutable locations and reliable definite replies. No proof of transport, implementation or progress.",
+  "conditions": [
+    {
+      "name": "wrong-confirmation",
+      "expected": "unsat",
+      "formula": "1bebefe77ace1b01ef4055a6bd0d4e15474671580ca32cb3b3643e90db9d2164",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "wrong-rejection",
+      "expected": "unsat",
+      "formula": "76dc44d6d7950e12ffad3447852588041054572fe6399bb85c3eb33517596802",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "ambiguous-decision",
+      "expected": "unsat",
+      "formula": "9f88b16c8527dd785d594ff9989d071a4ba3fe975d5f4fad71da5397a38520e6",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "lose-successful-readback",
+      "expected": "unsat",
+      "formula": "b14719251a64ef094edfe6fcd0b0147d090ae13ea1091ab99f898d7cdbbda7ba",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "direct-rejection",
+      "expected": "sat",
+      "formula": "8c639f203223de86ea2bf34284a1d5eb0bb43a3136f9f6936ae24e8bb7e9a9c8",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "recovered",
+      "expected": "sat",
+      "formula": "fc11686b5e860b2f4b285ea47b025e867b8a286a6312bc44c3a24f04be9bb6da",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "superseded-success",
+      "expected": "sat",
+      "formula": "9c706e88ccbf64d1b4df6cb44132d05abe5baad403bba45a850abf77b418d652",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "other-writer-first",
+      "expected": "sat",
+      "formula": "32ed9b1c584c7d8d27696609d7a4da5ffb47e173270c2e705ae2081a5b7d25f4",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "late-delivery",
+      "expected": "sat",
+      "formula": "97b74627981353d690badc67a811339eecf1e5e5fe8b9136b3e08ff6e1ae2982",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "lost-request",
+      "expected": "sat",
+      "formula": "9d6835776b0eb1d75a2543794496a7f87c34257c7a23e18ee27d2297fa938d9e",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-retry-conflict-means-lost",
+      "expected": "sat",
+      "formula": "2a12d1eb9b91d254791b08c39bcf2cd01d3e22643a71b85de1697fd2f402fddd",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-new-head-means-success",
+      "expected": "sat",
+      "formula": "5b53ffb856e1c45cbbaf30843fb111bb459f58afff6d698bd67c9117e4b962be",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-different-head-means-failure",
+      "expected": "sat",
+      "formula": "a6d1c2d3f04f07900be9d2923958b28409d4cf7d5a2e237b118538f168af0006",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-unchanged-means-failure",
+      "expected": "sat",
+      "formula": "00e004abcd99ad7ef7930d53df2cf3f9db8b990157449cb24d6d92111dd3609e",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-ignore-read-error",
+      "expected": "sat",
+      "formula": "c9dd7f3963e3353de0cee224862bf96492e9344943240cd5e6959bad6bd1a2c7",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-reused-location",
+      "expected": "sat",
+      "formula": "899ce8fcf501bea9d1f1301be3f694107073df11e59f1e3ee48555b643e8e7ea",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    }
+  ]
+}

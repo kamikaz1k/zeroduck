@@ -8,6 +8,52 @@ comparison](results/sql-promotion/README.md) remain available.
 See the [reproduction instructions](sql/README.md) or
 [inspect each query on the dashboard](../PROGRESS.html#joinStudy).
 
+## MovieLens secondary indexes
+
+[Four-way results](results/movielens/README.md) compare DuckDB and ZeroDuck
+with and without a shared index. The study includes changing snapshots,
+compactions and HTTP range counts. The [private MovieLens trial](results/movielens/PRIVATE-R2.md)
+and [public orders trial](results/movielens/R2.md) measure the impact
+of delayed index coverage on R2 reads.
+The [reproduction guide](movielens/README.md)
+includes a local dashboard and checks that run without the dataset.
+These measurements are separate from the SQL suites above.
+
+## Gigabyte-scale updates
+
+The [live index experiments](census/STUDY.md) use a writer, two isolated
+readers and real Iceberg commits. The [protocol](../INDEX-PROTOCOL.md)
+explains coverage during lag, writer fencing and the limits of the
+machine proofs. See the [five results](results/census/PROTOCOL.md)
+for measured timing misses, R2 request budgets and the lost-reply tests.
+The [offline checks](census/STUDY.md#offline-checks) recompute the
+measurements and verify the dashboard against the saved evidence without a
+bucket or a corpus.
+
+The [CELLxGENE study](results/census/README.md) changes the unit from a
+small ratings file to a job adding up to 3.65 GB. Compare the same four
+reader configurations, writer-side capture, asynchronous rebuilding and
+versioned index publication on private R2. The [protocol](census/README.md)
+includes offline checks, recovery tests and a reproduction guide.
+
+[Independent Iceberg indexing](results/census/ICEBERG.md) follows real
+snapshot replacements on private R2. The study measures the delay from
+commit to the first lookup by a separate process, with request and byte
+counts for each participant. See the [protocol](census/README.md#private-iceberg-compaction).
+
+[Reader capacity and update lag](results/census/CAPACITY.md) follows
+both readers through the same five snapshots. It includes the original
+resident path, a 4 MiB page cache, a coalescing writer, controlled
+compactor replays and a [repeatable read check](census/README.md#bounded-index-and-read-controls).
+Timing comparisons include SQL. Synthetic capacity checks cover the
+index only.
+
+[Partitioned index directories](results/census/PARTITIONS.md) compares
+localized and scattered matches on the same private R2 snapshots. It holds
+selectivity fixed in a separate four-group control. See the [reproduction
+guide](census/README.md#partitioned-directory) for the evidence archive,
+bounded writer and independent reader.
+
 # Exact adaptive top-K and range pruning
 
 Run `bash benchmarks/buckets.sh` with `checks`, `cost`, `small`, `full`
