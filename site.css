@@ -23,6 +23,7 @@ nav a{padding:12px 0;color:var(--dim);text-decoration:none;border-bottom:2px sol
 nav a:hover{color:var(--ink)}
 nav a:last-child{margin-left:auto}
 nav [aria-current]{color:var(--ink);font-weight:650;border-color:var(--pink);background:none}
+@media(max-width:460px){nav{gap:clamp(10px,3.4vw,16px);font-size:15px}}
 .lede{margin:0 0 26px;color:var(--dim);max-width:68ch}
 .notes p{margin:0 0 12px}
 .refs{margin:0;padding:0;border:0}

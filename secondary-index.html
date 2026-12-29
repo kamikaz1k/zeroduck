@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the secondary index works · ZeroDuck</title>
+<meta name="description" content="See which Parquet row groups ZeroDuck reads as files arrive, the index catches up and Iceberg rewrites the table.">
+<meta name="theme-color" content="#191322">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How ZeroDuck skips Parquet reads">
+<meta property="og:description" content="Pick a key, change the table and follow one query through a secondary index.">
+<meta property="og:url" content="https://kamikaz1k.github.io/zeroduck/secondary-index.html">
+<meta property="og:image" content="https://kamikaz1k.github.io/zeroduck/index-map.png">
+<meta property="og:image:alt" content="For feature 42 the index selects groups A2 and B1 and skips ten others across three Parquet files.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23191322'/%3E%3Cpath d='M1 1h2v2H1zM5 3h2v2H5zM3 5h2v2H3z' fill='%23f4a9b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css?4">
+<link rel="stylesheet" href="secondary-index.css?1">
+<script src="secondary-index.js?1" defer></script>
+</head>
+<body>
+<main>
+<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html" aria-current="page">Index</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<h1>The secondary index</h1>
+<p class="lede">ZeroDuck’s experimental index maps each value to the parts of a Parquet file that might contain it. Each box below is one block of rows, called a <b>row group</b>.</p>
+
+<noscript><p>Enable JavaScript to try the example. The <a href="#writer">update path</a> and <a href="#measurements">measurements</a> are below.</p></noscript>
+<section id="demo" aria-labelledby="choose" hidden>
+<p id="choose"><b>Pick a feature ID</b> to count its rows and add up their values.</p>
+<div id="keys" class="buttons" role="group" aria-label="Feature ID">
+<button data-key="42">42 · Rare</button><button data-key="73">73 · New</button><button data-key="7">7 · Common</button><button data-key="99">99 · Absent</button>
+</div>
+<code id="sql">SELECT count(*), sum(value_count) FROM t WHERE feature_id = <strong id="key">42</strong>;</code>
+<div class="work">
+<div class="table-map">
+<div class="play">
+<button id="prev" aria-label="Previous step">←</button>
+<button id="next" aria-label="Next step">Next →</button>
+<label for="stage" id="position"></label>
+<input id="stage" aria-label="Table history" type="range" min="0" max="4" value="0" step="1">
+</div>
+<div class="stage">
+<h3 id="title"></h3>
+<p id="change"></p>
+</div>
+<div class="legend"><span class="read">Index hit</span><span class="scan">Must scan</span><span class="skip">Skip</span></div>
+<div id="groups" role="group" aria-label="Inspect a row group"></div>
+<p id="brief" aria-hidden="true"></p>
+<div id="inspect" aria-live="polite" aria-atomic="true">
+<p id="description"></p>
+<div id="rows"></div>
+</div>
+</div>
+<aside aria-live="polite" aria-atomic="true">
+<p id="versions" class="small"></p>
+<h2 id="total"></h2>
+<h3 id="route"></h3>
+<code id="hits"></code>
+<p id="plan"></p>
+<h3>After checking the rows</h3>
+<dl class="answer">
+<div><dt>COUNT(*)</dt><dd id="count"></dd></div>
+<div><dt>SUM(value_count)</dt><dd id="sum"></dd></div>
+</dl>
+<p id="check" class="small"></p>
+<div id="pin"><h3>A second reader on version 1</h3><p id="other"></p></div>
+</aside>
+</div>
+<p class="small hint">This is a small, invented table. Select a group to inspect its rows, including groups the query skips. Try <button class="link" id="arrival">the new feature before indexing</button> or <button class="link" id="rewrite">a rewrite in progress</button>.</p>
+</section>
+
+<h2 id="writer">Who writes the index?</h2>
+<div class="notes">
+<p>Iceberg records which Parquet files belong to each version of the table, called a snapshot. A separate writer builds the lookup by value. One writer can publish it for many readers.</p>
+</div>
+<ol class="steps" aria-label="Steps from a new file to a query">
+<li><span>01</span><b>Find changed files</b><p>A commit notification wakes the writer. It compares Iceberg’s lists of files with the last version it verified. The notification alone can’t tell it which groups contain a value.</p></li>
+<li><span>02</span><b>Build the map</b><p>For each new group, the writer checks whether a small dictionary lists every possible ID. If so, it records a bit for the group under each ID. If it can’t establish coverage, it marks that group for scanning.</p></li>
+<li><span>03</span><b>Publish a version</b><p>The writer stores new index pages, reuses unchanged pieces and publishes a directory for the committed snapshot last. During compaction it can prepare pages as replacement files close, before the commit.</p></li>
+<li><span>04</span><b>Read one snapshot</b><p>Each reader fixes its table version, opens the relevant parts of the directory and requests byte ranges for the columns it needs. The SQL engine checks the filter on the rows it receives. The index stores no totals.</p></li>
+</ol>
+<div class="notes">
+<p><b>Each machine keeps its own cache.</b> A small directory points to partitions, then to pages of group locations. A reader can fetch just the pages for its query. New versions leave earlier pages intact, so a second reader can finish a query on an older snapshot.</p>
+<p><b>When coverage lags,</b> the reader can use a verified older index for unchanged files. It drops retired locations and includes every new group. It can wait briefly for a newer index. If it can’t establish a safe plan within its limits, it reports an error. An empty answer requires evidence.</p>
+</div>
+
+<h2 id="measurements">How much data did that save?</h2>
+<p class="notes">We looked up the same selective feature in 107 real Parquet files from the CELLxGENE Census on private Cloudflare R2. We varied how much of the table was still waiting to be indexed.</p>
+<figure>
+<table>
+<caption>Parquet data fetched per query</caption>
+<thead><tr><th scope="col">Coverage</th><th scope="col">Groups</th><th scope="col">Ranges</th><th scope="col">Data read</th></tr></thead>
+<tbody>
+<tr><th scope="row">No index</th><td>3,416</td><td>685</td><td><span style="--width:100%">4,781.13 MB</span></td></tr>
+<tr><th scope="row">3.65 GB behind</th><td>2,594</td><td>533</td><td><span style="--width:76.53%">3,658.81 MB</span></td></tr>
+<tr><th scope="row">1.04 GB behind</th><td>805</td><td>189</td><td><span style="--width:23.13%">1,106.00 MB</span></td></tr>
+<tr><th scope="row">Current</th><td>60</td><td>59</td><td><span style="--width:1.78%">85.21 MB</span></td></tr>
+</tbody>
+</table>
+<figcaption>Each range is a stretch of bytes requested from storage. Adjacent groups can share a request. Both DuckDB and ZeroDuck received the same ranges through a shared adapter with the index already in memory.</figcaption>
+</figure>
+<div class="notes">
+<p><b>98.2% fewer data bytes for this lookup.</b> We chose a feature at the 10th percentile by group count. In the same dataset, 57.8% of features appeared in at least nine out of ten groups. Those queries still read nearly everything.</p>
+<p><b>How long until the index catches up?</b> In a separate Iceberg experiment, rewriting and committing 3.60 GB took 526.5 seconds. The writer prepared the index during that work. Two warm reader VMs saw the new selection 2.0 seconds after commit and finished their SQL checks by 3.2 seconds. Both VMs shared one Mac.</p>
+</div>
+<h2>What works today</h2>
+<div class="notes">
+<p>The research adapter handles one integer equality with a count, a sum or both. A ZeroLang planner chooses groups and byte ranges. Python handles catalog access, metadata and network requests. A C relay connects the guest processes. The regular ZeroDuck CLI still opens local Parquet files.</p>
+<p>The adapter rejects snapshots with delete files. Remote index cleanup stays disabled. A small TLA+ model and an in-memory replay showed how a delayed deletion could remove a piece a newer index still needs. The <a href="https://github.com/kamikaz1k/zeroduck/blob/master/INDEX-VALIDATION.md">validation plan</a> describes what remains to check.</p>
+</div>
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/engine/index/README.md">Try the index</a> on immutable local files or follow the pinned SQL example</li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/INDEX-PROTOCOL.md">How the writer and readers coordinate</a>, including retries, restarts and old snapshots</li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/census/README.md#when-the-index-is-late">R2 measurements</a> and the distribution of all 21,304 features</li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/census/PROTOCOL.md">Compaction timings and scale limits</a>, including 30 follow-up commits</li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/verification/retirement/README.md">Replay the cleanup race</a> with the model and the experimental reader</li>
+</ul>
+</main>
+</body>
+</html>
