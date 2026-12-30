@@ -91,7 +91,7 @@ def env_for(item):
         )
     if item.key == "stream-cli":
         env["ZERODUCK_STREAM_RUNTIME"] = "apple"
-    if item.key in ("retirement", "scatter-model", "recovery-model"):
+    if item.key == "retirement" or "verification/scatter/check_protocol.py" in shlex.split(item.command):
         # A stock macOS /usr/bin/java can be an unconfigured launcher.
         jdk = Path("/opt/homebrew/opt/openjdk@21/bin")
         if (jdk / "java").is_file():
@@ -139,6 +139,9 @@ def run_check(item, out, results):
             "scatter-controls",
             "elastic-controls",
             "elastic-protocol",
+            "pool-protocol",
+            "pool-sharing",
+            "pool-controls",
             "scatter-guest",
             "index-tests",
         ):

@@ -6,11 +6,13 @@ also supports a bucket-backed exchange. All modes use the same planner,
 worker, attempt checks and private merge.
 """
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from copy import copy
 from dataclasses import asdict
 from hashlib import file_digest, sha256
 from pathlib import Path
 from secrets import token_hex
+from shutil import disk_usage
 from tempfile import TemporaryDirectory, TemporaryFile
 from threading import Lock
 from time import monotonic_ns as clock
@@ -22,7 +24,7 @@ from envelope import unpack
 from exchange_wire import DUCK_SHA
 from fleet import WORK, disk
 from journal import MAX_WAVE, Journal, document
-from native import LostWorker, Partial, Zero, counted
+from native import LocalPlanner, LostWorker, Partial, Zero, counted
 from query import Options, rss
 from r2_pages import MIB, Directory, check, chunks, digest, encode, hexword, integer
 from runtime import DB, EMPTY, SHARED, Planner, Process, Result, project, sql_text
@@ -68,34 +70,77 @@ def definition(
     }
 
 
-def program(spec, opts):
-    check(spec["version"] == "ZDE1" and spec["coordinator"] == Zero.coordinator_files, "job version")
+class Installed:
+    """Reuse verified programs only inside an immutable coordinator image."""
+
+    def __init__(self, binaries, *, controls=False):
+        self.binaries = Path(binaries).resolve(strict=True)
+        self.zero = Zero(self.binaries)
+        self.duck = None
+        if controls:
+            self.duck = Duck(self.binaries, self.binaries / "duckdb", None)
+            check(self.duck.image == DUCK_SHA, "wrong benchmark executable")
+
+
+def program(spec, opts, native_dir=None, installed=None):
+    check(
+        spec["version"] == "ZDE1" and spec["coordinator"] == Zero.coordinator_files, "job version"
+    )
     check(spec.get("codec", "raw") in ("raw", "zlib1"), "unknown transfer encoding")
     hexword(spec["nonce"])
     sql = sql_text(spec["sql"])
-    zero = Zero(SHARED)
+    binaries = native_dir if native_dir is not None else SHARED
+    zero = installed.zero if installed else Zero(binaries)
     args = ["bash", "/scripts/elastic/merge.sh", opts.engine]
     if opts.engine == "zero":
         check(spec["case"] is None and spec["image"] == zero.image, "worker version")
         return zero, args + [sql, str(opts.groups), str(opts.scratch_mib)], counted([EMPTY])
     case = Case(*spec["case"])
-    check(opts.engine == "duckdb" and case.sql == sql and spec["image"] == DUCK_SHA, "unexpected control")
-    duck = Duck(SHARED, WORK / "duckdb", case)
+    check(
+        opts.engine == "duckdb" and case.sql == sql and spec["image"] == DUCK_SHA,
+        "unexpected control",
+    )
+    if installed:
+        check(installed.duck is not None, "control disabled")
+        duck = copy(installed.duck)
+        duck.case = case
+    else:
+        duck = Duck(binaries, (native_dir or WORK) / "duckdb", case)
     check(duck.image == DUCK_SHA, "wrong DuckDB image")
-    duck.db = DB
+    if native_dir is None:
+        duck.db = DB
     return duck, args + duck.gather_args(sql), b""
 
 
-def dispatch(store, fleet, journal, engine, spec, tasks, window, proc, pool, opts, hook, timeout):
+def dispatch(
+    store,
+    fleet,
+    journal,
+    engine,
+    spec,
+    tasks,
+    window,
+    proc,
+    pool,
+    opts,
+    hook,
+    timeout,
+    sizing=None,
+    space=disk,
+):
     replay = journal.replay() if journal else iter(())
     old_count = journal.head["accepted"] if journal else 0
     via_bucket = journal is not None and journal.store is store
-    width = journal.width if journal else min(MAX_WAVE, 2 * pool.readers)
+    width = (
+        journal.width if journal else min(getattr(fleet, "capacity", MAX_WAVE), 2 * pool.readers)
+    )
     pipe_bytes = 0
     meter = Lock()
     restored = 0
     longest = 0
     launches = 0
+    calls_ns = 0
+    deliver_ns = 0
     codec = spec.get("codec", "raw")
     bodies = sha256()
 
@@ -108,7 +153,7 @@ def dispatch(store, fleet, journal, engine, spec, tasks, window, proc, pool, opt
         with dest.open("xb") as out:
             check(out.write(payload) == r["size"], "short transfer")
 
-    def deliver(t, attempt, fault):
+    def deliver(t, attempt, fault, limit):
         begin = clock()
         if via_bucket:
             store.put(journal.job, "task", t.payload)
@@ -130,7 +175,7 @@ def dispatch(store, fleet, journal, engine, spec, tasks, window, proc, pool, opt
             t,
             attempt,
             spec["case"],
-            timeout=timeout,
+            timeout=limit,
             fault=fault,
             codec=codec,
             reply=None if via_bucket else reply,
@@ -149,7 +194,7 @@ def dispatch(store, fleet, journal, engine, spec, tasks, window, proc, pool, opt
 
     with ThreadPoolExecutor(pool.readers) as workers:
         for batch in chunks(tasks, width):
-            disk()
+            space()
             for t in batch:
                 window.issue(t)
             previous = window.accepted < old_count
@@ -164,21 +209,39 @@ def dispatch(store, fleet, journal, engine, spec, tasks, window, proc, pool, opt
                 hook("reserved", journal)
                 rec = [None] * len(batch)
                 while True:
+                    call_start = clock()
+                    pending = [i for i, r in enumerate(rec) if r is None]
+                    lanes, limit = pool.readers, timeout
+                    if sizing is not None:
+                        lanes, limit = sizing.reserve([batch[i] for i in pending], timeout)
+                        fleet.limit(lanes)
+                    times = []
                     sends = {}
-                    for i, t in enumerate(batch):
-                        if rec[i] is None:
-                            fault = hook("issue", journal, t.number, attempts[i])
-                            sends[i] = workers.submit(deliver, t, attempts[i], fault)
-                    launches += len(sends)
+                    launches += len(pending)
                     retry = set()
-                    for i, f in sends.items():
-                        try:
-                            rec[i], ns = f.result()
-                            longest = max(longest, ns)
-                        except LostWorker:
-                            if not journal:
-                                window.path(batch[i].number, attempts[i]).unlink(missing_ok=True)
-                            retry.add(batch[i].number)
+                    while pending or sends:
+                        while pending and len(sends) < lanes:
+                            i = pending.pop(0)
+                            t = batch[i]
+                            fault = hook("issue", journal, t.number, attempts[i])
+                            sends[workers.submit(deliver, t, attempts[i], fault, limit)] = i
+                        done, _ = wait(sends, return_when=FIRST_COMPLETED)
+                        for f in done:
+                            i = sends.pop(f)
+                            try:
+                                rec[i], ns = f.result()
+                                times.append(ns)
+                                longest = max(longest, ns)
+                            except LostWorker:
+                                if not journal:
+                                    window.path(batch[i].number, attempts[i]).unlink(
+                                        missing_ok=True
+                                    )
+                                retry.add(batch[i].number)
+                    elapsed = clock() - call_start
+                    calls_ns += elapsed
+                    if sizing is not None:
+                        sizing.settle(times, len(retry), elapsed)
                     if not retry:
                         break
                     attempts = reserve(batch, retry=retry)
@@ -189,7 +252,9 @@ def dispatch(store, fleet, journal, engine, spec, tasks, window, proc, pool, opt
             hook("receipts", journal)
             if journal:
                 list(workers.map(check_part, zip(batch, rec, strict=True)))
+            deliver_start = clock()
             window.flush(engine, proc)
+            deliver_ns += clock() - deliver_start
             if journal and not previous:
                 hook("before_checkpoint", journal)
                 journal.checkpoint(rec)
@@ -199,6 +264,8 @@ def dispatch(store, fleet, journal, engine, spec, tasks, window, proc, pool, opt
         "restored": restored,
         "launched": launches,
         "longest_ns": longest,
+        "waves_ns": calls_ns,
+        "feed_ns": deliver_ns,
         "pipe_body_bytes": pipe_bytes if not via_bucket else None,
         "partial_sha": bodies.hexdigest(),
     }
@@ -215,8 +282,18 @@ def execute_query(
     timeout=180,
     output=None,
     scratch=WORK,
+    sizing=None,
+    native_dir=None,
+    installed=None,
 ):
-    disk()
+    if installed is not None:
+        check(native_dir is None, "choose one coordinator installation")
+        native_dir = installed.binaries
+    if native_dir is None:
+        disk()
+    else:
+        native_dir = Path(native_dir).resolve(strict=True)
+        check(store.ranges_only, "native coordinator requires read-only objects")
     start = clock()
     check((spec is None) != (resume is None), "start or recover one job")
     check(
@@ -232,9 +309,22 @@ def execute_query(
     else:
         job = digest(encode(spec))
     pin, sql = spec["pin"], spec["sql"]
-    check(pin["mode"] == store.mode == "R2" and pin["run"] == store.run, "wrong remote snapshot")
+    check(
+        pin["mode"] == store.mode
+        and pin["run"] == store.run
+        and (store.mode == "R2" or (store.mode == "emulator" and store.ranges_only)),
+        "wrong remote snapshot",
+    )
     opts = Options(**spec["options"])
     pool = Pool(**spec["pool"])
+    if sizing is not None:
+        # A crash-safe cost ledger would have to be part of the journal.
+        # Never reset a spend cap on takeover.
+        check(
+            checkpoint is None and store.ranges_only and not opts.scan,
+            "sizing requires direct indexed reads",
+        )
+        sizing.begin(start, pool.readers)
     check(
         pool.readers <= fleet.width
         and (opts.engine == "zero" or fleet.controls)
@@ -246,7 +336,18 @@ def execute_query(
         and not opts.data_cache_mib,
         "worker profile",
     )
-    engine, args, witness = program(spec, opts)
+    engine, args, witness = program(spec, opts, native_dir, installed)
+
+    def space():
+        if native_dir is None:
+            disk()
+        else:
+            # Check the actual backing volume each wave. The planner,
+            # current wave and private final answer fit together.
+            room = opts.scratch_mib + opts.result_mib + 16 * pool.partial_mib + 32
+            check(disk_usage(scratch).free >= room * MIB, "coordinator scratch reserve")
+
+    space()
     journal = Journal(checkpoint, job, opts, pool) if checkpoint is not None else None
     if journal:
         if resume:
@@ -256,7 +357,11 @@ def execute_query(
     hook("started", journal)
     begin = clock()
     directory = Directory(
-        store, pin, byte_limit=opts.index_mib * MIB, get_limit=opts.index_gets, cache=opts.cache_pages
+        store,
+        pin,
+        byte_limit=opts.index_mib * MIB,
+        get_limit=opts.index_gets,
+        cache=opts.cache_pages,
     )
     plan_ns = clock() - begin
     template = {
@@ -272,9 +377,13 @@ def execute_query(
     files = groups = total = 0
     previous = -1
     coverage = sha256()
-    with TemporaryDirectory(dir=scratch, prefix="merge-") as tmp, TemporaryFile(dir=scratch) as spool:
+    with (
+        TemporaryDirectory(dir=scratch, prefix="merge-") as tmp,
+        TemporaryFile(dir=scratch) as spool,
+    ):
         result = Result(spool, opts.result_mib * MIB)
-        with Planner(sql) as z, ThreadPoolExecutor(opts.index_window) as pages:
+        planner = Planner(sql) if native_dir is None else LocalPlanner(native_dir, sql)
+        with planner as z, ThreadPoolExecutor(opts.index_window) as pages:
             window = Window(Path(tmp), opts, pool)
             z.bind(pin["identity"], directory.meta, opts.data_mib * MIB, opts.reads)
 
@@ -307,10 +416,27 @@ def execute_query(
                 z.finish()
                 plan_ns += clock() - begin
 
-            with Process(args) as proc:
+            if native_dir is None:
+                merger = Process(args)
+            else:
+                merger, witness = engine.gather(sql, opts.groups, opts.scratch_mib, Path(tmp))
+            with merger as proc:
                 proc.send(witness)
                 details = dispatch(
-                    store, fleet, journal, engine, spec, batches(), window, proc, pool, opts, hook, timeout
+                    store,
+                    fleet,
+                    journal,
+                    engine,
+                    spec,
+                    batches(),
+                    window,
+                    proc,
+                    pool,
+                    opts,
+                    hook,
+                    timeout,
+                    sizing,
+                    space,
                 )
                 if journal:
                     h = journal.head
@@ -318,10 +444,14 @@ def execute_query(
                     window.retries, window.descriptors = h["retries"], h["descriptors"]
                 metrics = window.close(total, files, z.gets, z.size)
                 check(z.usage and (not opts.scan or files == directory.count), "unsealed plan")
+                gather_start = clock()
                 proc.send(engine.close(total))
                 proc.end()
                 result.receive(proc)
-                stats = engine.stats(proc.complete("merge failed"), total, opts.groups, opts.scratch_mib)
+                stats = engine.stats(
+                    proc.complete("merge failed"), total, opts.groups, opts.scratch_mib
+                )
+                details["finish_ns"] = clock() - gather_start
         answer = result.summary()
         check(spool.tell() == answer["bytes"], "CSV size")
         spool.seek(0)
@@ -352,6 +482,8 @@ def execute_query(
             while raw := spool.read(65536):
                 check(output.write(raw) == len(raw), "short CSV output")
         done = clock()
+        if sizing is not None:
+            details["sizing"] = sizing.report(done - start)
         return dict(
             engine=engine.name,
             worker=engine.image,

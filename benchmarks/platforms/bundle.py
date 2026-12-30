@@ -1,0 +1,113 @@
+"""Reproducible ARM64 worker package. The benchmark image can add a DuckDB control."""
+
+import argparse
+import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from exchange_wire import DUCK_SHA
+from native import Partial, Zero, image_sha
+from package import BENCH, stage
+from r2_pages import check
+
+BASE = "public.ecr.aws/lambda/python@sha256:52dd585ea7dcaf2f13d7fc3c8413472c9afac1747dd56177e37bdaa94852c23a"
+EXTRA = (
+    "elastic/envelope.py",
+    "elastic/exchange_wire.py",
+    "platforms/remote_worker.py",
+    "platforms/ranged.py",
+    "platforms/pod.py",
+)
+
+
+DRIVER = (
+    "platforms/pool_cli.py",
+    "platforms/endpoints.py",
+    "platforms/lambda_api.py",
+    "platforms/sizing.py",
+    "platforms/shared.py",
+    "elastic/query_job.py",
+    "elastic/attached.py",
+    "elastic/objects.py",
+    "elastic/journal.py",
+    "elastic/fleet.py",
+    "scatter/space.py",
+    "scatter/package.py",
+    "scatter/coordinator.py",
+    "remote_stream/query.py",
+    "scatter/duck_control.py",
+    "remote_stream/cases.py",
+)
+
+
+def assemble(out, *, controls=False, coordinator=False):
+    stage(out)
+    check(image_sha(out / "partial") == Partial.binary_sha, "unexpected ZeroLang worker")
+    names = list(EXTRA)
+    if coordinator:
+        names += list(DRIVER)
+        for name, sha in Zero.coordinator_files.items():
+            source = BENCH.parent / ".build/vm-input/remote" / name
+            check(image_sha(source) == sha, "unexpected coordinator file")
+            shutil.copyfile(source, out / name)
+    if controls:
+        if not coordinator:
+            names += ["scatter/duck_control.py", "remote_stream/cases.py"]
+        db = BENCH.parent / ".build/elastic/duckdb"
+        check(image_sha(db) == DUCK_SHA, "missing benchmark CLI")
+        shutil.copyfile(db, out / "duckdb")
+    for name in names:
+        shutil.copyfile(BENCH / name, out / Path(name).name)
+    sums = []
+    for path in sorted(out.iterdir()):
+        if path.name != "SHA256SUMS":
+            sums.append(f"{image_sha(path)}  {path.name}\n")
+    (out / "SHA256SUMS").write_text("".join(sums))
+    for path in out.iterdir():
+        path.chmod(0o755 if path.name in ("partial", "duckdb", "plan", "gather") else 0o644)
+    return image_sha(out / "SHA256SUMS")
+
+
+def package(path):
+    with TemporaryDirectory() as root:
+        app = Path(root) / "app"
+        assemble(app)
+        with ZipFile(path, "x") as archive:
+            for item in sorted(app.iterdir()):
+                info = ZipInfo(item.name)
+                info.create_system = 3
+                info.external_attr = (item.stat().st_mode & 0xFFFF) << 16
+                archive.writestr(info, item.read_bytes(), compress_type=ZIP_DEFLATED)
+
+
+def docker_context(out, *, controls=False, coordinator=False):
+    out.mkdir()
+    fingerprint = assemble(out / "app", controls=controls, coordinator=coordinator)
+    command = (
+        'ENTRYPOINT ["/var/lang/bin/python","-B","/var/task/pool_cli.py","--native-dir","/var/task"]\n'
+        if coordinator
+        else 'CMD ["remote_worker.handler"]\n'
+    )
+    (out / "Dockerfile").write_text(
+        f"FROM {BASE}\nENV PYTHONDONTWRITEBYTECODE=1 HOME=/tmp\nCOPY app/ /var/task/\n" + command
+    )
+    return fingerprint
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path)
+    parser.add_argument(
+        "--docker",
+        action="store_true",
+        help="Write a Docker build directory instead of a Lambda ZIP",
+    )
+    parser.add_argument(
+        "--coordinator", action="store_true", help="Build a Linux ARM64 driver context"
+    )
+    args = parser.parse_args()
+    if args.docker or args.coordinator:
+        docker_context(args.out, coordinator=args.coordinator)
+    else:
+        package(args.out)

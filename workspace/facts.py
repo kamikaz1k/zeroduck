@@ -41,6 +41,7 @@ INPUTS = {
         "benchmarks/remote_stream",
         "benchmarks/scatter",
         "benchmarks/elastic",
+        "benchmarks/platforms",
         "benchmarks/movielens",
         "benchmarks/tpch",
         "benchmarks/stream",
@@ -53,6 +54,7 @@ INPUTS = {
             "remote_stream",
             "scatter",
             "elastic",
+            "platforms",
             "stream",
             "sql",
             "sql-*",
@@ -109,7 +111,7 @@ def fingerprints():
 
 def configuration():
     # Import just the local dataclasses, without opening a VM or storage.
-    sys.path[:0] = [str(ROOT / "benchmarks" / s) for s in ("elastic", "scatter", "remote_stream", "movielens", "census")]
+    sys.path[:0] = [str(ROOT / "benchmarks" / s) for s in ("platforms", "elastic", "scatter", "remote_stream", "movielens", "census")]
     import r2_pages as pages
     from attached import MAX_BYTES, RESERVE
     from command import DEFAULTS as isolated, WORKERS as guests
@@ -117,6 +119,7 @@ def configuration():
     from ice_limits import DEFAULT
     from query import Options
     from runtime import MAX_FILES
+    from remote_worker import MAX_REQUEST, MAX_RESPONSE, SCRATCH
     from scatter_limits import MAX_BODY, MAX_FILES as MAX_TASK_FILES, Pool
 
     opts = Options()
@@ -138,6 +141,8 @@ def configuration():
     require((pool.readers, pool.batch_files, pool.attempts, pool.partial_mib, pool.exchange_mib,
              MAX_BODY, MAX_TASK_FILES) == (2, 4, 2, 32, 512, 1_000_000, 8), "review scatter limits")
     require("--local-pin" in cli and "--readers 1..16" in cli, "missing local worker switch")
+    require("--worker-pool" in cli and (MAX_REQUEST, MAX_RESPONSE, SCRATCH >> 20)==
+            (3000000,5900000,320), "review worker HTTP limits")
     require(all(s in cli for s in ("--worker-job", "--resume-job", "--index-window 1..6", "--readers 1..4")),
             "missing isolated worker options")
     require((guests.readers, guests.batch_files, guests.attempts, guests.partial_mib, guests.exchange_mib,
@@ -156,6 +161,9 @@ def configuration():
         "range_workers": opts.workers,
         "scatter_readers": pool.readers,
         "r2_workers": guests.readers,
+        "rpc_request_bytes": MAX_REQUEST,
+        "rpc_reply_bytes": MAX_RESPONSE,
+        "rpc_scratch_mib": SCRATCH >> 20,
         "r2_attempts": guests.attempts,
         "r2_batch_files": guests.batch_files,
         "r2_partial_mib": guests.partial_mib,
@@ -325,6 +333,15 @@ def audit(images=False):
     negative = Counter(c["result"] for c in takeover["checks"].values())
     require(negative == {"checked":1, "witness":1, "counterexample":7} and recovery_states["remaining"]==0
             and recovery_states["distinct"]==200 and takeover["tasks"]==4, "review S12 recovery controls")
+    shared = read(protocol / "shared.json")
+    require(shared["model_sha256"] == sha256((protocol / "Shared.tla").read_bytes()).hexdigest(),
+            "stale shared-pool model")
+    trials = shared["checks"]
+    overlap = Counter(c["result"] for c in trials.values())
+    require(overlap == {"checked":2, "witness":3, "counterexample":8}
+            and trials["checked"]["remaining"] == trials["hold"]["remaining"] == 0
+            and trials["checked"]["distinct"] == 5996 and trials["hold"]["distinct"] == 828
+            and trials["remote"]["violation"] == "RemoteBound", "review shared-pool controls")
     require(tla == {"counterexample": 5, "witness": 2, "completed": 2}, "review cleanup safety assumptions")
     replays = [json.loads(x) for x in (PILOT / "replay-results.jsonl").read_text().splitlines()]
     require(len(replays) == 16 and sum(x["missing"] > 0 for x in replays) == 8, "cleanup replay controls")
@@ -337,6 +354,7 @@ def audit(images=False):
         "retirement": dict(tla, replays=len(replays)),
         "delivery": dict(controls, distinct=states["distinct"]),
         "recovery": dict(negative, distinct=recovery_states["distinct"]),
+        "sharing": dict(overlap, distinct=trials["checked"]["distinct"], held=trials["hold"]["distinct"]),
         "whole_reader_proved": False,
         "binaries": {k: {"bytes": len(v), "sha256": sha256(v).hexdigest()} for k, v in raw.items()},
     }
@@ -397,6 +415,9 @@ def public_summary(report):
             "remote_keys",
             "scatter_readers",
             "r2_workers",
+            "rpc_request_bytes",
+            "rpc_reply_bytes",
+            "rpc_scratch_mib",
             "r2_attempts",
             "r2_batch_files",
             "r2_partial_mib",
@@ -448,6 +469,7 @@ def public_summary(report):
         "retirement": numbers(f["retirement"], ["counterexample", "witness", "completed", "replays"]),
         "delivery": numbers(f["delivery"], ["counterexample", "distinct", "witness"]),
         "recovery": numbers(f["recovery"], ["counterexample", "distinct", "witness"]),
+        "sharing": numbers(f["sharing"], ["counterexample", "distinct", "held","witness"]),
     }
 
 

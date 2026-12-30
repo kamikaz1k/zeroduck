@@ -1,4 +1,4 @@
-"""Explore the finite S13 state graph and require each faulty policy to fail as intended."""
+"""Explore the scatter/gather models and check the expected negative controls."""
 
 import argparse
 import json
@@ -23,8 +23,8 @@ CASES = {
 }
 
 
-def run(jar, recovery=False):
-    name = "Recovery" if recovery else "Scatter"
+def run(jar, recovery=False, shared=False):
+    name = "Shared" if shared else "Recovery" if recovery else "Scatter"
     model = (HERE / (name + ".tla")).read_bytes()
     jar = jar.resolve()
     if sha256(jar.read_bytes()).hexdigest() != JAR_SHA256:
@@ -45,8 +45,25 @@ def run(jar, recovery=False):
         if recovery
         else CASES
     )
+    if shared:
+        cases = {
+            "checked": None,
+            "slots": "Slots",
+            "live": "Live",
+            "calls": "Calls",
+            "bytes": "Bytes",
+            "refund": "Accurate",
+            "foreign": "Isolated",
+            "stale": "Current",
+            "partial": "Sealed",
+            "witness": "NoRetrySuccess",
+            "remote": "RemoteBound",
+            "hold": None,
+            "hold_witness": "NoRetrySuccess",
+        }
     for case, expect in cases.items():
-        policy = case if case != "witness" else "checked"
+        witness = case in ("witness","remote","hold_witness")
+        policy = "hold" if case == "hold_witness" else "checked" if witness else case
         config = (
             "SPECIFICATION Spec\n"
             f'CONSTANTS N = 3 Window = 2 MaxAttempts = 2 Policy = "{policy}"\n'
@@ -59,6 +76,14 @@ def run(jar, recovery=False):
                 'SPECIFICATION Spec\nCONSTANT Policy = "' + policy + '"\n'
                 "INVARIANTS Fenced Current Pinned Intact Prefix Complete"
                 + (" NoRecovery" if case == "witness" else "")
+                + "\n"
+            )
+        if shared:
+            config = (
+                'SPECIFICATION Spec\nCONSTANT Policy = "' + policy + '"\n'
+                "INVARIANTS Slots Live Calls Bytes Accurate Isolated Current Sealed"
+                + (" RemoteBound RemoteBytes Reserved" if policy == "hold" else "")
+                + (" " + expect if witness else "")
                 + "\n"
             )
         with TemporaryDirectory(prefix="zd-scatter-tlc-") as tmp:
@@ -115,10 +140,12 @@ def run(jar, recovery=False):
                 if recovery
                 else {"Publish", "Retry", "MoveHead", "Seal"}
             )
-            if not trace or (case == "witness" and not required <= set(trace)):
+            if shared:
+                required = {"Start","Timeout"} if case=="remote" else {"Start","Receive","Timeout","Publish"}
+            if not trace or (witness and not required <= set(trace)):
                 raise ValueError(out)
             checks[case] = {
-                "result": "witness" if case == "witness" else "counterexample",
+                "result": "witness" if witness else "counterexample",
                 "violation": expect,
                 "steps": trace,
             }
@@ -126,7 +153,7 @@ def run(jar, recovery=False):
     return {
         "jar_sha256": JAR_SHA256,
         "model_sha256": sha256(model).hexdigest(),
-        "tasks": 4 if recovery else 3,
+        "tasks": 4 if recovery or shared else 3,
         "window": 2,
         "attempts": 2,
         "identities": 2,
@@ -139,9 +166,11 @@ if __name__ == "__main__":
     parser.add_argument("--jar", type=Path, default=Path(".build/tla/tla2tools-1.8.0.jar"))
     parser.add_argument("--save", type=Path)
     parser.add_argument("--check", type=Path)
-    parser.add_argument("--recovery", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--recovery", action="store_true")
+    group.add_argument("--shared", action="store_true")
     args = parser.parse_args()
-    evidence = run(args.jar, args.recovery)
+    evidence = run(args.jar, args.recovery, args.shared)
     if args.check and json.loads(args.check.read_text()) != evidence:
         raise ValueError("Scatter model receipt differs")
     if args.save:

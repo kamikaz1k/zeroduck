@@ -21,6 +21,7 @@ made any file’s top ten. [Follow those 57 rows through the reader](https://kam
 | Long file lists or too many groups for memory | [`--files-from`](#stream-a-file-list) · 60,208 bytes | All 196,612 counts across 65,537 different files. All 1.5 million order counts in a separate SF1 test. |
 | Skip remote data for an integer lookup | [Experimental secondary index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) | 98.2% fewer Parquet bytes for [one selective R2 query](benchmarks/results/census/README.md#when-the-index-is-late). Common values can still touch most files. |
 | Stream a pinned index into a remote aggregate | [`--r2-pin` research adapter](#stream-a-pinned-r2-snapshot) | 97.2% fewer bytes including the index for one grouped read on R2. The query driver held at 33.4 MiB in a separate [petabyte file-count model](benchmarks/results/remote_stream/README.md). |
+| Split indexed reads across workers | [`--worker-pool`](#query-an-index-through-a-worker-pool) | [2,702 timed answers](benchmarks/results/platforms/README.md) on local Lambda emulators and EKS Distro pods. Zero object writes during queries. |
 
 [SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-compact/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Performance dashboard](PROGRESS.html) · [Interactive roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Experiment log](PLAN.md) · [Verification](verification/README.md)
 
@@ -410,9 +411,46 @@ repeated files. One direct DuckDB sample on one CPU was interrupted
 for disk space. The initial run had different four-CPU results. Inspect
 both runs before using these numbers for sizing.
 The same [packaged worker](benchmarks/scatter/README.md#worker-package-and-cloud-boundary)
-passed 26 isolated command and handler invocations. The R2 version below
-can also recover after losing the coordinator. Separate physical hosts,
-AWS Lambda and EKS remain [future tests](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers).
+passed 26 isolated command and handler invocations. The separate
+[R2 experiment](#resume-a-private-r2-query) can also recover after losing
+the coordinator.
+
+### Query an index through a worker pool
+
+In this experimental mode, the coordinator reads the index and sends
+each worker permission to fetch its assigned Parquet ranges. The worker
+returns a compressed partial directly. **Queries never write intermediate
+results to object storage.** The same ZeroLang worker ran in the AWS Lambda
+Runtime Interface Emulator and Kubernetes pods using EKS Distro. These
+[local tests](benchmarks/results/platforms/README.md) used AWS Emulator
+storage on one Mac. Managed AWS and physical host loss remain untested.
+
+After [starting the local lab](benchmarks/platforms/README.md#start-a-local-lab),
+choose the Lambda runtime or pod service. Put `--worker-pool` first.
+
+```sh
+dir=.build/platforms/lab
+sql='SELECT cell_id,COUNT(*) n FROM t WHERE feature_id=7 GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 1'
+./zeroduck --worker-pool "$dir/lambda.json" --pin "$dir/pin1/ticket" --stats -q "$sql"
+# 42,48
+./zeroduck --worker-pool "$dir/pod.json" --pin "$dir/pin1/ticket" \
+  --readers auto --deadline-ms 350 --max-calls 32 --stats -q "$sql"
+# 42,48
+```
+
+The default is up to four slots. With a Linux coordinator and four local
+Lambda emulators, ZeroDuck's median was **49 ms** versus **103 ms** for
+DuckDB 2.0.1 using the same index. Automatic sizing used 29% less mean
+worker time for ZeroDuck and increased the median to 80 ms. These are
+42 synthetic queries per configuration, including misses. A target is
+advisory. A separate million-group merge was faster in DuckDB.
+
+The [worker guide](benchmarks/platforms/README.md) covers the SQL subset,
+Python orchestration, deadline and byte controls, sharing slots between
+queries, optional disk recovery and setup. Each CLI process owns its own
+pool. Reuse [SharedPool](benchmarks/platforms/shared.py) in a single Linux
+coordinator to enforce a combined budget. The [roadmap](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers)
+tracks the remaining deployment work.
 
 ### Resume a private R2 query
 

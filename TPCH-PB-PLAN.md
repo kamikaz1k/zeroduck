@@ -234,15 +234,36 @@ the data distribution before budgeting any skip benefit.
   old writer. Replace a coordinator with results in flight and again just
   before publication. Reuse confirmed batches on the original snapshot.
   Check a changed pointer, damaged state and repeated attempts.
-- [ ] **S14 next · Remove the Mac relay.** Give one worker the selected
-  ranges of a pinned snapshot and direct read access limited to those
-  ranges. Return its result within a byte limit. Assert no shared mounts,
-  no R2 writes and no answer after a refused or incomplete task.
-- [ ] **S14 · Check each AWS runtime.** Run the same ARM64 task on Lambda
+- [x] **S14 · Remove the Mac relay in the local lab.** The [standalone
+  runtime package](benchmarks/platforms/README.md) receives signed,
+  versioned range GETs and returns bounded partials without shared mounts.
+  The [local measurements](benchmarks/results/platforms/README.md) cover
+  2,702 timed reads on emulated storage and separate fault controls.
+- [x] **S12 · Change worker runtimes after a coordinator crash.** In each
+  direction the replacement reused four committed batches, launched two
+  and reread 1,440 Parquet bytes. Retain the same attached disk and pin.
+- [x] **S15 · Local bursts.** Compare first calls and warm medians at
+  1, 4 and 16 Lambda emulator slots. Time local provisioning separately.
+- [x] **S16 · Local Kubernetes.** Grow from one to four pods, delete
+  a reader after computation and return to one pod. Switch a synthetic
+  pointer and check both snapshots. In a second EKS Distro cluster,
+  stop one of two worker nodes and check bounded retry on the survivor.
+- [x] **S17 · Scheduling in one coordinator.** Compare fixed and
+  automatic caps on seven held-out queries and four policies on two
+  overlapping mixes. Include queue age, tail latency, aggregate worker
+  time, shared read limits and missed deadlines. Check the
+  [timeout model](verification/scatter/README.md#shared-capacity).
+- [ ] **S14 next · Check each managed AWS runtime.** Run the same ARM64 task on Lambda
   and in one EKS pod. Compare the binary digest, partial result and final
   answer against local evidence and the independent DuckDB reference.
   Time startup separately from the indexed query and count both directions
-  of traffic. Neither AWS runtime has been tested yet.
+  of traffic. Validate direct R2 access, the signed byte interval, IAM,
+  cancellation and retry without the Mac relay. Keep index publication
+  separate and refuse incomplete or oversized results without a bucket write.
+- [ ] **S17 · Calibrate the hosted pool.** Account for actual billing,
+  throttled requests, shared network capacity, durable spend across restarts
+  and unconfirmed work when a caller disappears. Compare fixed widths on
+  unseen mixes before changing defaults.
 - [ ] **S12 · Repeat across independent hosts.** Include network headers, peak
   aggregate memory, real cold starts, retained bytes, orphan cleanup and
   end-to-end recovery after a host loss or an Iceberg rewrite.
@@ -272,14 +293,16 @@ Keep the following experiments separate from those results.
    batches after SIGKILL. A caller still has to resume. The next gate is
    automatic recovery after machine loss plus pin retention and safe
    retirement with V01. No real catalog commit ran during this drill.
-4. **S15 and S16 · Cloud trials.** Compare Lambda bursts with a warm EKS
+4. **S15 and S16 · Cloud trials.** Repeat the local smoke tests with managed
+   services. Compare Lambda bursts with a warm EKS
    pool. For EKS, change worker count from one to four and back while work
    is outstanding. For Lambda, test capped concurrency, bounded replies
    and an explicit error if a result cannot be returned. Measure optional
    object storage separately. Keep index publication outside the read path.
-5. **S17 and S18 · Scheduling and operators.** Estimate the smallest useful
-   worker count from range volume, queue age, bandwidth and deadline.
-   Compare against fixed pools on held-out queries. Introduce partitioned
+5. **S17 and S18 · Scheduling and operators.** The Linux coordinator and
+   emulated Lambda workers used 29% less mean worker time with auto than
+   with four slots, but median latency rose from 49 to 80 ms. Keep auto
+   opt-in until independent deployment measurements exist. Introduce partitioned
    exchanges for distinct counts, joins and sorting with shared budgets.
 
 Keep cloud trials small and report real bytes separately from modeled

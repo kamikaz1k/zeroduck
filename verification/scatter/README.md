@@ -1,4 +1,4 @@
-# Worker verification for S13, S14 and S12
+# Worker verification for S13, S14, S12 and S17
 
 [Measurements](../../benchmarks/results/scatter/README.md) · [Worker contract](../../benchmarks/scatter/README.md) · [Project verification](../README.md)
 
@@ -160,3 +160,44 @@ python3 workspace/check.py scatter-controls
 
 Whole-reader proof is still open. No claim here applies to an untrusted
 tenant, independent machine failure, remote credentials or network timing.
+
+## Shared capacity
+
+S17 adds a separate, bounded model of two overlapping queries.
+[Shared.tla](Shared.tla) gives each query an index operation and two
+independent tasks. Each task costs one or three illustrative data units.
+The limits are two dispatch slots, five data units at once, five attempts
+in total and twelve units charged including the index. One retry per task
+is allowed within those limits. Delivery can race an earlier timeout.
+An old reply cannot count for a later attempt. Tasks are bound to their
+own query and both must complete before that query can publish.
+
+[The TLC receipt](shared.json) contains two complete searches, eight
+negative controls and three reachability witnesses. The ordinary policy
+reached 5,996 states. Counterexamples exposed each deliberately broken
+rule for slots, live data, total calls, total reads, timeout refunds,
+cross-query delivery, stale replies and incomplete publication.
+
+**A two-slot coordinator can have three outstanding remote attempts.**
+Start an attempt, time it out, and dispatch two more. The timed-out
+attempt may still be running. This reachable schedule motivated
+`hold_uncertain=True` in [SharedPool](../../benchmarks/platforms/shared.py).
+In that policy, any unconfirmed attempt keeps both reservations for the
+pool lifetime. The second search covered 828 states and enforced the
+remote slot and byte limits too. Both policies have paths where two
+queries finish after a retry. Neither guarantees that all queries finish.
+
+The model assumes one coordinator, atomic accounting, trustworthy worker
+identity and at most one actual execution per issued attempt. It abstracts
+pins and attempts as IDs, and replies as correct or foreign. It cannot
+establish provider behavior, memory safety, timing, fairness under
+unlimited arrivals or persistence after a coordinator crash. The
+[thread tests](../../benchmarks/platforms/test_shared.py) and
+[interruption experiments](../../benchmarks/results/platforms/README.md)
+exercise the implementation separately. No refinement proof connects
+these code paths to TLA+.
+
+```sh
+python3 -B -S workspace/check.py sharing-model
+python3 -B -S workspace/check.py pool-sharing
+```

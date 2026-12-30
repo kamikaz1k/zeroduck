@@ -95,6 +95,30 @@ CHECKS = [
         "node benchmarks/elastic/test_read_binding.mjs",
     ),
     Check(
+        "pool-report",
+        "audit",
+        "Check Lambda emulator and EKS Distro trials, sizing, faults and diagram values",
+        f"{STD} benchmarks/platforms/evidence.py --check-dashboard",
+    ),
+    Check(
+        "pool-protocol",
+        "audit",
+        "Check request bounds, range assignment, slot leases, retries and concurrency budgets",
+        f"{STD} benchmarks/platforms/test_pool.py -v",
+    ),
+    Check(
+        "pool-sharing",
+        "audit",
+        "Check overlapping queries, admission, shared budgets, fairness and lease cleanup",
+        f"{STD} benchmarks/platforms/test_shared.py -v",
+    ),
+    Check(
+        "pool-controls",
+        "audit",
+        "Reject incomplete trials, incorrect answers, unpaired access and false cost claims",
+        f"{STD} benchmarks/platforms/test_evidence.py -v",
+    ),
+    Check(
         "tools",
         "build",
         "Pinned packer, prover, solvers and Python packages",
@@ -276,6 +300,15 @@ CHECKS.append(
         "proofs",
         "TLA+ durable prefix and takeover, seven counterexamples and a completion witness",
         f"{STD} verification/scatter/check_protocol.py --recovery --check verification/scatter/recovery.json",
+    )
+)
+
+CHECKS.append(
+    Check(
+        "sharing-model",
+        "proofs",
+        "TLA+ overlapping queries, timeouts, conservative reservations and eight broken rules",
+        f"{STD} verification/scatter/check_protocol.py --shared --check verification/scatter/shared.json",
     )
 )
 

@@ -2,12 +2,13 @@
 
 [Current tasks](../ROADMAP.json) · [Open the dashboard](../benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Last recorded run](record.json) · [Test recipes](suites.py) · [Proof evidence](../verification/README.md)
 
-**Current goal.** S14 moves a single indexed task off the Mac relay, then
-checks the same worker on Lambda and in an EKS pod. [Real R2 reads and
-process recovery](../benchmarks/results/elastic/README.md) passed on one
-Mac. [Independent hosts and AWS](../TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers)
-remain untested. S12 covers multi-host recovery, S15 Lambda bursts and
-S16 EKS scaling. S01 tracks the separate Iceberg publishing limit.
+**Current goal.** S14 needs direct reads from R2 on independent machines.
+The [local runtime tests](../benchmarks/results/platforms/README.md)
+cover direct signed reads from an emulated store, two logical worker nodes,
+S12 disk recovery, S15 bursts, S16 node loss and S17 shared scheduling.
+The separate [real R2 tests](../benchmarks/results/elastic/README.md)
+used a Mac relay. [Physical host failure and managed AWS](../TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers)
+remain open. S01 tracks the separate Iceberg publishing limit.
 
 ## Start here
 
@@ -30,6 +31,7 @@ python3 workspace/check.py audit
 
 | Path | Implementation | Scope |
 |---|---|---|
+| `--worker-pool CONFIG --pin FILE` | [Guide](../benchmarks/platforms/README.md) · [Handler](../benchmarks/platforms/remote_worker.py) · [Scheduler](../benchmarks/platforms/sizing.py) · [Shared capacity](../benchmarks/platforms/shared.py) | Direct signed Parquet GETs with a compressed reply. The coordinator reads the index. Python manages transport and scheduling. Linux ARM64 ZeroLang executes SQL. Up to four slots by default, auto by request. Optional local disk uses fixed readers. |
 | `--local-pin` | [Local planner, 60,352-byte worker and 60,736-byte gatherer](../engine/sql/scatter) | One prepared local ZDR1 directory. Feature equality, scalar count and sum or grouped count. [Python scheduler](../benchmarks/scatter/coordinator.py) dispatches opaque tasks. The coordinator must survive the query. |
 | `--r2-pin --readers N` | [Isolated workers](../benchmarks/elastic/README.md) · [Coordinator](../benchmarks/elastic/query_job.py) · [GET-only binding](../benchmarks/elastic/read.mjs) | Same aggregate subset. Local pipes carry assignments and counts. Workers can retry. Rerun after coordinator loss. |
 | `--checkpoint-dir NEW_DIR` or `--resume-job DIR` | [Local storage](../benchmarks/elastic/attached.py) · [Checkpoint protocol](../benchmarks/elastic/journal.py) | Same read-only requests, optional process restart using one trusted disk. The separate legacy `--r2-checkpoints` experiment persists jobs and replies in R2. Both require retained inputs and explicit cleanup. |
@@ -45,6 +47,7 @@ The [memory map](../engine/MEMORY.md) and [layout checks](../tests/layout.sh) co
 
 | Stage | Default or format limit | Authority |
 |---|---|---|
+| Direct workers | Up to 16 slots per pool. 3,000,000 bytes per request, 5,900,000 per reply, 320 MiB local reservation per worker. Default 256 MiB of assigned ranges in flight per query. | [CLI](../benchmarks/platforms/pool_cli.py) · [budgets](../benchmarks/platforms/README.md#how-the-scheduler-works) |
 | Local workers | Two readers, four occurrences per task and two attempts. At most twice the reader count in flight. Each process gets its own 8,192-key and 256 MiB spill allowance. | [Limits](../benchmarks/scatter/scatter_limits.py) · [admission](../benchmarks/scatter/README.md#bounded-execution) |
 | Local result transfer | 32 MiB per attempt and 512 MiB cumulative accepted state. Logical staging defaults to 8,192 MiB divided by the reader count. | [Worker](../benchmarks/scatter/worker.py) · [memory map](../engine/MEMORY.md#local-scatter-and-gather) |
 | Isolated R2 workers | Default 2 of at most 4 VMs, 2 files per task, 3 attempts. Default 4,096 MiB of data, 48 MiB scratch per process, 8 MiB per partial, 512 MiB accepted, 32 MiB checkpoint log and 64 MiB of CSV. | [CLI](../benchmarks/elastic/command.py) · [request budgets](../benchmarks/elastic/objects.py) · [guest admission](../benchmarks/elastic/fleet.py) |
@@ -109,6 +112,14 @@ and mobile charts. `elastic-binding` checks the GET-only adapter with Node
 (tested on 22). `elastic-protocol` runs offline handover and transport
 tests. `recovery-model` checks the four-task TLC model. None of these
 commands starts the [live R2 campaign](../benchmarks/elastic/README.md#reproduce-the-evidence).
+
+`pool-report` regenerates the [direct worker report](../benchmarks/results/platforms/README.md)
+from its archived receipts. `pool-protocol` checks message and scheduling
+limits, `pool-sharing` checks contention and ambiguous loss, and
+`pool-controls` rejects altered evidence. `sharing-model` reruns both
+[shared capacity models](../verification/scatter/README.md#shared-capacity).
+The [local AWS lab](../benchmarks/platforms/README.md#start-a-local-lab)
+is optional. These checks use no cloud account, emulator or active pod.
 
 ## When something fails
 

@@ -8,15 +8,37 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
-30 December · **S14 is the next deployment step.** The
+30 December · **S17 shared capacity and S16 worker loss.** The
+[1,280 overlapping answers](benchmarks/results/platforms/README.md)
+matched their original-file references. Giving each query a turn reduced
+short-request p95 from 313 to 80 ms on the light four-slot Lambda emulator
+mix. In the busier mix 20/20 short requests missed 100 ms. Automatic
+sizing saved worker time on isolated reads but sometimes cost latency.
+Keep it optional. The [two shared-pool searches](verification/scatter/README.md#shared-capacity)
+distinguish a caller timeout from a stopped worker. A conservative mode
+holds uncertain slots. When a local EKS Distro worker node stopped, the
+survivor finished after exactly one retry. The failed task held 96%
+of the input bytes. Both nodes ran on one physical machine.
+
+30 December · **S14, S12, S15 and S16 local runtime tests.** The new
+[direct pool](benchmarks/platforms/README.md) runs one ARM64 binary in
+the AWS Lambda Runtime Interface Emulator and EKS Distro. The Linux
+coordinator, workers and storage emulator have no shared input directory.
+The worker fetches its assigned ranges and replies directly. The
+[2,702 timed reads](benchmarks/results/platforms/README.md) include
+the overlap tests, 1,176 held-out scheduling comparisons and 38 trials
+on three directory layouts. A separate attached-disk handoff worked
+between both runtimes. All queries made zero object writes. The next
+deployment gate is direct access to a real object store from independent
+hosts. No hosted AWS service or new R2 scan ran.
+
+30 December · **S14 deployment baseline.** The
 [indexed R2 benchmarks](benchmarks/results/elastic/README.md) established a
 baseline on one Mac. The [local handler](benchmarks/scatter/entry.py) uses
 mounted directories. The [isolated guests](benchmarks/elastic/agent.py)
 use pipes to a relay on the Mac. Neither path has run on AWS.
-Next, give one worker direct read access to its assigned ranges and a
-bounded reply to the coordinator. Replay the same task on Lambda and in
-one EKS pod before testing [independent hosts and scaling](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers).
-Keep the default free of R2 writes and use the indexed DuckDB comparison.
+This baseline motivated direct worker downloads, bounded responses and
+the [independent host checks](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers).
 
 30 December · **Measure indexed reads first.** Time the miss, rare hit
 and top ten on both engines. For the all-range baseline, reuse saved

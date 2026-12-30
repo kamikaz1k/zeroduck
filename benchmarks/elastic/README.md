@@ -20,6 +20,11 @@ lost batch in all three modes. No mode automatically starts a replacement
 coordinator, changes storage policy on failure or promises exactly-once
 delivery to a client.
 
+The [separate worker pool](../platforms/README.md) uses the same coordinator
+and task contracts with direct range downloads. The [local Lambda emulator
+and EKS Distro tests](../results/platforms/README.md) used emulated storage
+and a shared queue. The R2 measurements here all used the Mac relay.
+
 ## Run a query
 
 Use a [prepared Mac research node](../remote_stream/README.md#prepare-a-research-node),

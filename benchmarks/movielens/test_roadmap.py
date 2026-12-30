@@ -109,6 +109,21 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(workers["traffic"]["puts"], 0)
         self.assertIn(f"{single['gets']} GETs and zero PUTs", note)
 
+    def test_local_platform_evidence(self):
+        data=json.loads((RESULTS/"platforms/summary.json").read_bytes())
+        report=json.loads((RESULTS/"movielens/status.json").read_bytes())
+        self.assertEqual(data,report["platforms"])
+        self.assertTrue(all(self.items[k]["state"]=="partial" for k in ("S12","S14","S15","S16","S17")))
+        note=self.items["S17"]["today"]
+        rows=data["shared"]["lambda-zero-light"]
+        for key in ("one-query","round-robin"):
+            self.assertIn(f'{round(rows[key]["short"]["p95"])}',note)
+        self.assertTrue(any(f'{data["overlap"]:,} overlapping' in c["title"] for c in self.plan["changes"]))
+        html=(roadmap.BASE/"index.html").read_text()
+        for key in ("platforms","queueLink","sharedQueue","sharedMode","poolDirectory","sharedLink","poolFailure","poolRuntime"):
+            self.assertEqual(html.count(f'id="{key}"'),1,key)
+        self.assertIn("#platforms details",html)
+
     def test_isolated_evidence_and_links(self):
         saved = json.loads((RESULTS / "elastic/measurements.json").read_bytes())
         count = sum(len(saved[k]) for k in ("serial", "trials", "encoding", "pages"))

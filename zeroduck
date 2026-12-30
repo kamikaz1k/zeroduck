@@ -2,6 +2,13 @@
 # One statement or an interactive prompt with fixed input relations.
 set -eu
 root=$(cd "$(dirname "$0")" && pwd)
+if [[ ${1:-} == --worker-pool ]]; then
+  export PYTHONPATH="$root/.build/platforms/sdk:$root/benchmarks/platforms:$root/benchmarks/elastic:$root/benchmarks/scatter:$root/benchmarks/remote_stream:$root/benchmarks/movielens"
+  if [[ ${2:-} == --help || ${2:-} == -h ]]; then
+    exec "$root/.venv/bin/python" -B "$root/benchmarks/platforms/pool_cli.py" --help
+  fi
+  exec "$root/.venv/bin/python" -B "$root/benchmarks/platforms/pool_cli.py" "$@"
+fi
 source "$root/engine/repl.sh"
 mode=--repl
 dimension=
@@ -27,6 +34,7 @@ while (( $# )); do
   case $1 in
   -h|--help)
     echo "Usage: ./zeroduck [--dimension FILE.parquet] [-q|--sql 'SQL'] [--] [FACT.parquet ...]"
+    echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT -q 'SQL' [--readers auto|N] [--deadline-ms M] [--stats]"
     echo "       ./zeroduck --files-from LIST -q 'SQL' [--groups-in-memory N] [--scratch-mib M] [--scratch-dir DIR] [--stats]"
     echo "       ./zeroduck --r2-pin RECEIPT -q 'SQL' [--plan-only] [--groups-in-memory N] [--scratch-mib M] [--stats]"
     echo "          [--reads N] [--data-mib M] [--index-gets N] [--index-mib M] [--result-mib M]"

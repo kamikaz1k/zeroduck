@@ -160,21 +160,15 @@ the operator's responsibility.
   It compares the entire partial, kills a worker in a separate test and
   forces a result to be stored before its reply is lost. Three complete
   queries switch from command to handler on retry.
-- **R2 prototype.** S14 uses [a separate relay](../elastic/fleet.py) and
-  read-only guests on one Mac. The [R2 measurements](../results/elastic/README.md)
-  include upload and download bytes for partials. S12 tests ownership and
-  replay on R2. A guest crash can leave an unreferenced upload.
-- **What remains.** S14 must verify real delivery, cleanup and cancellation
-  in the target environments. One possible first integration uses an
-  [ARM64 Lambda function](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html)
-  with a [Python handler](https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html)
-  and an ARM64 EKS pod sharing a test filesystem via
-  [Lambda file-system access](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html)
-  and the [EKS EFS driver](https://docs.aws.amazon.com/eks/latest/userguide/efs-csi.html).
-  The mounted adapter assumes local filesystem semantics. The R2 relay
-  relies on the Mac. The example makes no AWS calls. Independent host
-  recovery, automatic takeover and cost-based scaling
-  are separate [roadmap items](../../TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers).
+- **R2 relay.** The [isolated guests](../elastic/fleet.py) use a Mac relay.
+  [R2 measurements](../results/elastic/README.md) cover read-only requests,
+  optional disk recovery and an earlier opt-in object checkpoint experiment.
+- **Direct worker reads.** The [second package](../platforms/README.md)
+  uses signed GETs, bounded replies and no shared mounts. Local Lambda
+  emulators and EKS Distro pods ran against AWS Emulator storage. See the
+  [worker and scheduling results](../results/platforms/README.md). Physical
+  host failures, automatic takeover and managed AWS costs are separate
+  [roadmap items](../../TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers).
 
 ### Replay the package without the checkout
 

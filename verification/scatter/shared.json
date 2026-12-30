@@ -1,0 +1,166 @@
+{
+  "attempts": 2,
+  "checks": {
+    "bytes": {
+      "result": "counterexample",
+      "steps": [
+        "Index",
+        "Index",
+        "Start",
+        "Timeout",
+        "Start",
+        "Timeout",
+        "Start",
+        "Timeout",
+        "Start"
+      ],
+      "violation": "Bytes"
+    },
+    "calls": {
+      "result": "counterexample",
+      "steps": [
+        "Index",
+        "Index",
+        "Start",
+        "Timeout",
+        "Start",
+        "Timeout",
+        "Start",
+        "Timeout",
+        "Start",
+        "Start",
+        "Timeout",
+        "Start"
+      ],
+      "violation": "Calls"
+    },
+    "checked": {
+      "distinct": 5996,
+      "generated": 27019,
+      "remaining": 0,
+      "result": "checked"
+    },
+    "foreign": {
+      "result": "counterexample",
+      "steps": [
+        "Index",
+        "Start",
+        "Receive"
+      ],
+      "violation": "Isolated"
+    },
+    "hold": {
+      "distinct": 828,
+      "generated": 2569,
+      "remaining": 0,
+      "result": "checked"
+    },
+    "hold_witness": {
+      "result": "witness",
+      "steps": [
+        "Index",
+        "Index",
+        "Start",
+        "Start",
+        "Timeout",
+        "Receive",
+        "Start",
+        "Receive",
+        "Receive",
+        "Publish",
+        "Start",
+        "Receive",
+        "Start",
+        "Receive",
+        "Publish"
+      ],
+      "violation": "NoRetrySuccess"
+    },
+    "live": {
+      "result": "counterexample",
+      "steps": [
+        "Index",
+        "Index",
+        "Start",
+        "Start"
+      ],
+      "violation": "Live"
+    },
+    "partial": {
+      "result": "counterexample",
+      "steps": [
+        "Index",
+        "Publish"
+      ],
+      "violation": "Sealed"
+    },
+    "refund": {
+      "result": "counterexample",
+      "steps": [
+        "Index",
+        "Start",
+        "Timeout"
+      ],
+      "violation": "Accurate"
+    },
+    "remote": {
+      "result": "witness",
+      "steps": [
+        "Index",
+        "Start",
+        "Timeout",
+        "Start",
+        "Start"
+      ],
+      "violation": "RemoteBound"
+    },
+    "slots": {
+      "result": "counterexample",
+      "steps": [
+        "Index",
+        "Index",
+        "Start",
+        "Start",
+        "Start"
+      ],
+      "violation": "Slots"
+    },
+    "stale": {
+      "result": "counterexample",
+      "steps": [
+        "Index",
+        "Start",
+        "Timeout",
+        "Start",
+        "Receive"
+      ],
+      "violation": "Current"
+    },
+    "witness": {
+      "result": "witness",
+      "steps": [
+        "Index",
+        "Index",
+        "Start",
+        "Start",
+        "Timeout",
+        "Start",
+        "Receive",
+        "Start",
+        "Receive",
+        "Receive",
+        "Publish",
+        "Start",
+        "Receive",
+        "Receive",
+        "Publish"
+      ],
+      "violation": "NoRetrySuccess"
+    }
+  },
+  "identities": 2,
+  "jar_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+  "model_sha256": "5244629b7f42569a484e6aa8453ddf66d6ab7913a8d8d6eb40ec7c8969c953a1",
+  "tasks": 4,
+  "window": 2
+}

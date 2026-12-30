@@ -1,12 +1,12 @@
 {
   "reviewed": "2026-12-30",
   "focus": "S14",
-  "headline": "Run indexed queries on AWS Lambda and EKS without routing reads through the Mac or writing results to R2.",
+  "headline": "Verify that workers on separate machines can read assigned ranges directly from R2 and return correct answers without writing to the bucket.",
   "goals": [
     {
       "id": "scale",
       "title": "Bounded execution",
-      "summary": "Isolated VMs read pinned R2 ranges and reply directly. Optional local checkpoints let the coordinator recover confirmed batches. Independent hosts, AWS runtimes and a streaming Iceberg writer still need testing."
+      "summary": "Local Lambda emulators and EKS Distro pods read their assigned ranges directly from an emulated store. The separate R2 study used a Mac relay. Independent hosts, managed AWS and a streaming Iceberg writer remain open."
     },
     {
       "id": "sql",
@@ -17,6 +17,7 @@
   "sources": {
     "scatter": ["benchmarks/results/scatter/README.md", "scatter", "Local results"],
     "portable": ["benchmarks/elastic/README.md", "exchange", "R2 worker trials"],
+    "platforms": ["benchmarks/results/platforms/README.md", "platforms", "Local AWS runtime tests"],
     "recovery": ["benchmarks/results/elastic/README.md", "exRecovery", "Recovery replay"],
     "inventory": ["benchmarks/remote_stream/capture.py", "rsLimits", "R2 limits"],
     "writer": ["benchmarks/remote_stream/README.md", "remote-stream", "R2 study"],
@@ -50,18 +51,18 @@
         },
         {
           "id": "S14", "state": "partial", "title": "Run the same worker on Lambda and EKS",
-          "today": "Neither AWS runtime has run yet. The packaged worker passed 26 local invocations. In a separate test, one to four isolated ARM64 VMs on one Mac used real R2 data. All 50 indexed trials matched with zero writes. The Mac still fetches the Parquet ranges and carries worker replies over local pipes.",
+          "today": "The same ARM64 worker ran in the AWS Lambda runtime emulator and EKS Distro pods on one machine. It fetched signed ranges directly from local AWS Emulator storage and returned partial counts in memory. In the separate R2 study, all 50 indexed trials matched with zero writes through a Mac relay.",
           "tasks": [
-            "First, run one indexed task without shared folders or a Mac relay. Give the worker read access only to its assigned ranges on the pinned snapshot. Return the partial result directly within a byte limit.",
-            "Replay that task once on ARM64 Lambda and once in an EKS pod. Compare the worker binary, partial result and final DuckDB answer. Measure startup, execution, requests and bytes separately.",
-            "Test cancellation, blocked reads, oversized replies, scratch limits and cleanup. Reject incomplete work without publishing an answer or writing to R2."
+            "Verify signed, version-bound ranges against real object storage from independent hosts. Keep the read path free of shared mounts and writes.",
+            "Run the packaged worker on managed Lambda and EKS. Check the worker digest, partials and final DuckDB answer. Time startup, execution and traffic separately.",
+            "Check cancellation, lost responses, storage limits and cleanup across the real network. A client timeout can leave work running."
           ],
           "pass": "Both AWS runtimes execute the same worker and return the expected bytes with no shared mounts, no Mac relay and zero R2 writes. S15 measures Lambda bursts. S16 tests EKS scaling and pod loss.",
           "needs": ["S13"], "source": "portable"
         },
         {
           "id": "S12", "state": "partial", "title": "Scatter/gather queries across machines",
-          "today": "A worker can retry by default. Without checkpoints a lost coordinator reruns the query. After a forced crash, optional attached disk recovery reused four batches, reran two and reread 1,440 of 78,818 Parquet bytes. Reopening the finished job fetched 9,144 index bytes and no Parquet. Neither path wrote to R2.",
+          "today": "Workers retry by default. A lost coordinator starts over unless the caller opted into disk recovery. After a crash the replacement reused four batches, reran two and reread 1,440 of 78,818 Parquet bytes. The local lab repeated this in both directions between the Lambda emulator and EKS Distro pods. Both coordinators used the same disk.",
           "tasks": [
             "Move readers onto independent hosts. Automate process restart using the same volume. Bound attempts, abandoned storage and time across restarts. Treat complete volume loss separately.",
             "Protect all pinned objects while a job can resume. Test cleanup during publication, interrupted spill and a real Iceberg rewrite. Verify the complete output independently."
@@ -70,34 +71,34 @@
           "needs": ["S10", "V01", "S13", "S14"], "source": "recovery"
         },
         {
-          "id": "S15", "state": "open", "title": "Test burst capacity on AWS Lambda",
-          "today": "Lambda transfer estimates are models. We have no Lambda measurements.",
+          "id": "S15", "state": "partial", "title": "Test burst capacity on AWS Lambda",
+          "today": "144 local Lambda emulator queries used 1, 4 or 16 slots. Warm ZeroDuck medians were 700, 363 and 311 ms. The first query with 16 fresh runtimes was slower than with four. These timings exclude provisioning and AWS service delays.",
           "tasks": [
             "Use scoped reads and direct replies. Bound tasks, return sizes, concurrent invocations and total bytes. Only test remote spill as a separate opt-in mode.",
             "Test indexing changed files separately. Publish only after all fragments match one committed Iceberg version."
           ],
           "pass": "Measure cold and warm p50 and p95, bytes, retries and cost per correct query at one, four and sixteen invocations. Compare ZeroDuck and DuckDB on the same S3 objects.",
-          "needs": ["S14"], "source": "tpch"
+          "needs": ["S14"], "source": "platforms"
         },
         {
-          "id": "S16", "state": "open", "title": "Add and drain workers on EKS",
-          "today": "No Kubernetes deployment has run. Local processes share a machine.",
+          "id": "S16", "state": "partial", "title": "Add and drain workers on EKS",
+          "today": "A local EKS Distro node scaled from 1 to 4 pods and back to 1, lost a pod and saw a new snapshot. A second cluster lost a worker node mid-query. Each engine retried one of 12 tasks and kept the original answer. All nodes shared one Mac.",
           "tasks": [
-            "Let newly available pods claim pending work. Stop handing out tasks on shutdown and retry unfinished work on another pod.",
+            "Measure routing delays, graceful drain and retry on independent machines. Test real catalog publication and loss of a host.",
             "Keep a small warm pool for short requests. Measure provisioning separately from query execution."
           ],
           "pass": "Scale from one to four pods and back to one during a query, kill a pod and change the latest snapshot. Match the pinned DuckDB answer and report recovery time, traffic and cost.",
-          "needs": ["S12"], "source": "tpch"
+          "needs": ["S12"], "source": "platforms"
         },
         {
-          "id": "S17", "state": "open", "title": "Choose worker count by deadline and cost",
-          "today": "The single reader and four workers with direct replies each used 48 GETs and zero PUTs for the indexed CELLxGENE top ten. ZeroDuck medians were 4.57 s and 5.61 s in separate sessions. The rare hit had only one task. More workers cannot split that task.",
+          "id": "S17", "state": "partial", "title": "Choose worker count by deadline and cost",
+          "today": "Automatic sizing saved 29% mean worker time at a cost of 31 ms median latency on Linux with local Lambda emulators. In a separate four-slot test, sharing cut short-query p95 from 313 to 80 ms in the lighter mix. In the heavier mix all 20 short requests missed 100 ms when taking turns. With real R2, one reader and four workers took 4.57 s and 5.61 s in separate CELLxGENE sessions. Each used 48 GETs and zero PUTs.",
           "tasks": [
-            "Estimate work from bytes, independent ranges, queue age and merge cost. Keep narrow queries on one warm worker.",
-            "Cap shared bandwidth and spend. Separate short requests from long scans and report unreachable deadlines."
+            "Enforce reservations across coordinator restarts. The optional conservative policy keeps an uncertain slot occupied for the lifetime of the current pool.",
+            "Measure on independent hosts. Track shared bandwidth, billed time, unreachable deadlines and the cost of attempts that outlive the caller."
           ],
           "pass": "Compare against fixed pools on unseen queries. Report deadline misses, p95, cost per correct query and the point where extra readers stop helping.",
-          "needs": ["S15", "S16"], "source": "tpch"
+          "needs": ["S15", "S16"], "source": "platforms"
         },
         {
           "id": "S18", "state": "open", "title": "Distribute joins, distinct counts and sorting",
@@ -467,6 +468,24 @@
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-30", "label": "Failure limits",
+      "title": "Reserve bytes when a worker vanishes",
+      "why": "Two coordinator slots could leave three remote attempts outstanding in the model. Holding an uncertain slot limited remote work in 828 states. Both engines recovered after one local Kubernetes node stopped. A single lost task represented 75,744 of 78,818 Parquet bytes. Counts alone hide the cost.",
+      "items": ["S14", "S12", "S16", "S17"]
+    },
+    {
+      "date": "2026-12-30", "label": "Shared capacity",
+      "title": "Compare queue policies on 1,280 overlapping reads",
+      "why": "Giving each ready query a turn let all 30 small requests finish within 100 ms in the lighter ZeroDuck Lambda emulator workload. In the heavier mix none of 20 did. Shared limits cover one coordinator. The next comparison needs independent machines.",
+      "items": ["S14", "S15", "S16", "S17"]
+    },
+    {
+      "date": "2026-12-30", "label": "Worker placement",
+      "title": "Keep four slots as the default for the new pool and offer automatic sizing",
+      "why": "Local tests checked 1,422 indexed answers and 14 fault cases. Automatic sizing saved worker time but increased median latency and missed more targets through the Mac VM. The next test mixes short and long queries. Real R2 and managed AWS timings remain separate.",
+      "items": ["S14", "S12", "S15", "S16", "S17"]
+    },
     {
       "date": "2026-12-30", "label": "Next deployment step",
       "title": "Move one indexed task off the Mac before scaling out",

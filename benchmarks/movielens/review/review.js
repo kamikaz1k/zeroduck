@@ -197,7 +197,7 @@ function simulate(){
 function deliveryDemo(){
   return `<figure class="demo">
     <div class="row"><label for="deliveryMode">Where does a batch run?</label>
-      <select id="deliveryMode"><option value="r2">R2 reads · default</option><option value="disk">Attached disk · optional</option><option value="bucket">Earlier R2 checkpoints</option><option value="command">Local command</option><option value="retry">Local retry in handler</option><option value="isolated">Offline container</option><option value="lambda">AWS Lambda</option><option value="pod">EKS pod</option></select>
+      <select id="deliveryMode"><option value="lambda">Lambda emulator</option><option value="pod">EKS Distro pod</option><option value="r2">R2 reads · default</option><option value="disk">Attached disk · optional</option><option value="bucket">Earlier R2 checkpoints</option><option value="command">Local command</option><option value="retry">Local retry in handler</option><option value="isolated">Offline container</option></select>
     </div>
     <div class="deliveryFlow"><span>Same task</span><i aria-hidden="true">→</i><b id="deliveryWorker"></b><i aria-hidden="true">→</i><span>One result</span></div>
     <figcaption class="hint" id="deliveryHint" aria-live="polite"></figcaption>
@@ -212,11 +212,11 @@ function showDelivery(){
     command:["Command","Verified locally. The worker gets a task ID, fetches its ranges and returns the location and checksum of its result."],
     retry:["Handler","Verified locally. The first reply was lost. The handler ran the same task again. Only the current attempt counted."],
     isolated:["Container","Verified locally. We ran 13 tasks twice without network access, once by command and once through the handler. Both returned the same bytes on every task."],
-    lambda:["Lambda","Planned. S14 runs one indexed task with direct range reads and a limited reply. S15 then tests bursts of 1, 4 and 16 invocations, measuring startup and cost separately."],
-    pod:["EKS pod","Planned. S14 runs the same indexed task in one pod without Mac mounts or pipes. S16 later scales from one to four pods and back during a query, including a pod failure."]
+    lambda:["Lambda emulator","The coordinator reads the index and authorizes exactly the selected ranges. A local Lambda runtime downloads those bytes and replies directly. Four warm slots took 363 ms on the burst query. AWS provisioning and billing remain untested."],
+    pod:["EKS Distro","One local Kubernetes node scaled from one to four pods and back. A pod died with a completed reply. Its replacement reran the task and the final count included it once. Managed EKS and machine loss remain open."]
   }[choice];
   $("deliveryWorker").textContent=label;
-  $("deliveryWorker").classList.toggle("future",["lambda","pod"].includes(choice));
+  $("deliveryWorker").classList.remove("future");
   $("deliveryHint").textContent=hint;
 }
 function recoveryDemo(){
@@ -488,6 +488,7 @@ function showChecks(){
         <p>We also simulated ${r.io.stream} local and ${r.io.remote} remote I/O cases. These cover short transfers, interrupted operations and failures.</p>
         ${r.delivery?`<p>The local delivery model checked ${fmt(r.delivery.distinct)} distinct states and caught ${r.delivery.counterexample} deliberately broken rules. It covers three tasks and two attempts. Multi-host recovery is still open.</p>`:""}
         ${r.recovery?`<p>The recovery model explored ${fmt(r.recovery.distinct)} states for four tasks and two leaders. It caught ${r.recovery.counterexample} broken rules, including a late result, a duplicate and a change of snapshot. It assumes conditional writes work. It cannot prove the complete reader or guarantee progress after a crash.</p>${report("exRecovery","Replay the live R2 crash test")}`:""}
+        ${r.sharing?`<p>The shared pool model checked ${fmt(r.sharing.distinct)} states and caught ${r.sharing.counterexample} broken rules. Two slots could leave three remote attempts outstanding. Keeping every uncertain slot reserved ruled that out across ${fmt(r.sharing.held)} states and can exhaust the pool.</p>${report("sharedQueue","Compare four queries in one pool")}`:""}
         <div class="checkNote"><h3>Why a passing test can reveal a risk</h3>
           <p>The cleanup model produced ${pilot.counterexample} expected counterexamples. All ${pilot.replays} replays matched the saved outcomes, including cases where a delayed delete broke a new snapshot. Remote deletion remains disabled.</p>
           <a href="#V01">Review snapshot correctness →</a></div>
@@ -496,6 +497,7 @@ function showChecks(){
         <p>The writer gathers a file inventory before publishing. Once a prepared index exists, a reader can consume many successive batches.</p>
         <dl>${definition("Iceberg inventory",fmt(l.inventory_files)+" files per capture")}
           ${definition("Directory budget",fmt(l.directory_files)+" files")}
+          ${l.rpc_reply_bytes?definition("Direct worker messages",fmt(l.rpc_request_bytes)+" bytes per request, "+fmt(l.rpc_reply_bytes)+" bytes per reply, "+fmt(l.rpc_scratch_mib)+" MiB of local scratch per worker."):""}
           ${definition("Reader batch",l.frame_files+" files by default, "+l.frame_max+" max")}
           ${definition("In-memory keys",fmt(l.local_keys)+" local, "+fmt(l.remote_keys)+" remote")}
           ${definition("Scratch per reader",l.scratch_mib+" MiB, plus the same for the final merge")}
