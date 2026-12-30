@@ -1,0 +1,148 @@
+"""Explore the finite S13 state graph and require each faulty policy to fail as intended."""
+
+import argparse
+import json
+import re
+import subprocess
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+JAR_SHA256 = "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8"
+CASES = {
+    "checked": None,
+    "stale": "Current",
+    "follow": "Pinned",
+    "duplicate": "Prefix",
+    "skip": "Prefix",
+    "unsealed": "Complete",
+    "missing": "Complete",
+    "unbounded": "Bounded",
+    "witness": "NoRecovery",
+}
+
+
+def run(jar, recovery=False):
+    name = "Recovery" if recovery else "Scatter"
+    model = (HERE / (name + ".tla")).read_bytes()
+    jar = jar.resolve()
+    if sha256(jar.read_bytes()).hexdigest() != JAR_SHA256:
+        raise ValueError("Wrong TLA+ 1.8.0 jar")
+    checks = {}
+    cases = (
+        {
+            "checked": None,
+            "unfenced": "Fenced",
+            "late": "Current",
+            "drift": "Pinned",
+            "corrupt": "Intact",
+            "duplicate": "Prefix",
+            "omit": "Complete",
+            "unverified": "Complete",
+            "witness": "NoRecovery",
+        }
+        if recovery
+        else CASES
+    )
+    for case, expect in cases.items():
+        policy = case if case != "witness" else "checked"
+        config = (
+            "SPECIFICATION Spec\n"
+            f'CONSTANTS N = 3 Window = 2 MaxAttempts = 2 Policy = "{policy}"\n'
+            "INVARIANTS Prefix Complete Current Pinned Bounded"
+            + (" NoRecovery" if case == "witness" else "")
+            + "\n"
+        )
+        if recovery:
+            config = (
+                'SPECIFICATION Spec\nCONSTANT Policy = "' + policy + '"\n'
+                "INVARIANTS Fenced Current Pinned Intact Prefix Complete"
+                + (" NoRecovery" if case == "witness" else "")
+                + "\n"
+            )
+        with TemporaryDirectory(prefix="zd-scatter-tlc-") as tmp:
+            (Path(tmp) / (name + ".tla")).write_bytes(model)
+            (Path(tmp) / (name + ".cfg")).write_text(config)
+            proc = subprocess.run(
+                [
+                    "java",
+                    "-Xmx256m",
+                    "-XX:+UseParallelGC",
+                    "-cp",
+                    str(jar),
+                    "tlc2.TLC",
+                    "-workers",
+                    "1",
+                    "-fp",
+                    "0",
+                    "-seed",
+                    "1",
+                    "-noGenerateSpecTE",
+                    name + ".tla",
+                ],
+                cwd=tmp,
+                text=True,
+                stdout=subprocess.PIPE,
+                check=False,
+                stderr=subprocess.STDOUT,
+                timeout=60,
+            )
+        out = proc.stdout
+        stats = re.search(
+            r"^(\d+) states generated, (\d+) distinct states found, (\d+) states left on queue\.",
+            out,
+            re.MULTILINE,
+        )
+        if not stats:
+            raise ValueError(out)
+        generated, distinct, left = map(int, stats.groups())
+        if not expect:
+            if proc.returncode or left or distinct < 100 or "Model checking completed. No error" not in out:
+                raise ValueError(out)
+            checks[case] = {
+                "result": "checked",
+                "generated": generated,
+                "distinct": distinct,
+                "remaining": left,
+            }
+        else:
+            if not proc.returncode or f"Error: Invariant {expect} is violated." not in out:
+                raise ValueError(out)
+            trace = re.findall(r"^State \d+: <([A-Za-z]+)(?:\(| line)", out, re.MULTILINE)
+            required = (
+                {"Checkpoint", "Takeover", "NewSnapshot", "Seal", "Replay"}
+                if recovery
+                else {"Publish", "Retry", "MoveHead", "Seal"}
+            )
+            if not trace or (case == "witness" and not required <= set(trace)):
+                raise ValueError(out)
+            checks[case] = {
+                "result": "witness" if case == "witness" else "counterexample",
+                "violation": expect,
+                "steps": trace,
+            }
+        print(case, checks[case])
+    return {
+        "jar_sha256": JAR_SHA256,
+        "model_sha256": sha256(model).hexdigest(),
+        "tasks": 4 if recovery else 3,
+        "window": 2,
+        "attempts": 2,
+        "identities": 2,
+        "checks": checks,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jar", type=Path, default=Path(".build/tla/tla2tools-1.8.0.jar"))
+    parser.add_argument("--save", type=Path)
+    parser.add_argument("--check", type=Path)
+    parser.add_argument("--recovery", action="store_true")
+    args = parser.parse_args()
+    evidence = run(args.jar, args.recovery)
+    if args.check and json.loads(args.check.read_text()) != evidence:
+        raise ValueError("Scatter model receipt differs")
+    if args.save:
+        args.save.write_text(json.dumps(evidence, sort_keys=True, indent=2) + "\n")

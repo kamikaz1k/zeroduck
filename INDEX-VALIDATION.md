@@ -1,5 +1,10 @@
 # Can a reader trust the index through a rewrite?
 
+These five phases are the correctness work for the
+[bounded TPC-H plan](TPCH-PB-PLAN.md#m4-check-changing-snapshots).
+Extend each pinned-snapshot check to the set of eight table versions a query
+opens. Completing the validation phases alone establishes no physical capacity.
+
 [Current protocol](INDEX-PROTOCOL.md) · [Measurements](benchmarks/results/census/PROTOCOL.md) · [TLA+ pilot](verification/retirement/README.md) · [Scale limits](INDEX-SCALE.md)
 
 **Goal.** Every successful query must return the same answer as a full
@@ -7,10 +12,21 @@ scan of the exact Iceberg snapshot the reader chose. During a rewrite a
 reader can stay on an older snapshot. It must never mix two versions.
 An error or a capacity refusal is a separate outcome from an empty result.
 
-This plan covers the experimental integer index. The standard ZeroDuck CLI
-reads local Parquet. The [study adapter](benchmarks/census/STUDY.md) runs
+This plan covers the experimental integer index. The default ZeroDuck CLI
+reads local Parquet. The opt-in `--r2-pin` path reads a previously
+verified snapshot. The [study adapter](benchmarks/census/STUDY.md) runs
 against a fixed Iceberg v2 schema. It rejects snapshots that require delete
 files. The larger distributed system remains a research proposal.
+
+**Pinned streaming check.** [The R2 reader](benchmarks/remote_stream/README.md)
+exercises one immutable version end to end. It checks complete source
+coverage, the writer's scratch digest, ordered page readback, per-range
+integrity and file acknowledgements. Independent SQL comparisons cover
+the real table and generated mixed-coverage files. Negative cases include
+an old identity, a lost late page, damaged bytes and transfer exhaustion.
+[Local instruction proofs](verification/README.md#remote-streaming-and-pin-checks)
+do not resolve publisher races or reader retirement. Reuse this protocol
+in the version-history and fault tests below.
 
 ## Status and priorities
 

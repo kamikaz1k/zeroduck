@@ -1,0 +1,15 @@
+; Worker output is a little-endian state, never a truncated SQL answer.
+; w800. Scalar header at control+1024. Normalize a narrow sum to signed
+; 128 bits. The valid count distinguishes SUM(NULL) from a sum of zero.
+fc0744f9 9c034891 ea2b41f9 eb3741f9
+4b0000b5 0afd7f93 200080d2 81031091
+207c00a9 272401a9 282802a9 020680d2
+a7ffff97 bfffff17 1f2003d5 1f2003d5
+; w816. Count only non-NULL keys in the payload. Reuse the 64 KiB CSV
+; buffer as the binary buffer. w640 consumes either RAM or a final run.
+813740f9 580000b4 210400d1 400080d2
+200700a9 387f01a9 3f7f02a9 1a0680d2
+48ffff17 1f2003d5 1f2003d5 1f2003d5
+; w828. Keep every final (signed key, positive count) pair in key order.
+23031a8b 6f4000a9 5a430091 5f4340f1
+03e8ff54 8fffff97 3effff17 1f2003d5

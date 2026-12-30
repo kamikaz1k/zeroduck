@@ -9,6 +9,9 @@ cat engine/sql/reader.hex engine/sql/frontend.hex >"$tmp/query.hex"
 .tools/zero pack --file "$tmp/query.hex" --out "$tmp/reader" --executable
 .venv/bin/python tests/sql/layout.py "$tmp/reader"
 mv -f "$tmp/reader" .build/zeroduck-sql
+bash engine/sql/stream/build.sh --check
+bash engine/sql/remote/build.sh --check
+bash engine/sql/scatter/build.sh --check
 function pack_join_reader() {
     local name=$1
     shift

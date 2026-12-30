@@ -1,0 +1,111 @@
+{
+  "attempts": 2,
+  "checks": {
+    "checked": {
+      "distinct": 604,
+      "generated": 1348,
+      "remaining": 0,
+      "result": "checked"
+    },
+    "duplicate": {
+      "result": "counterexample",
+      "steps": [
+        "Issue",
+        "Receive",
+        "Fold",
+        "Fold"
+      ],
+      "violation": "Prefix"
+    },
+    "follow": {
+      "result": "counterexample",
+      "steps": [
+        "Issue",
+        "MoveHead",
+        "Receive"
+      ],
+      "violation": "Pinned"
+    },
+    "missing": {
+      "result": "counterexample",
+      "steps": [
+        "Issue",
+        "Issue",
+        "Receive",
+        "Fold",
+        "Issue",
+        "Seal",
+        "Publish"
+      ],
+      "violation": "Complete"
+    },
+    "skip": {
+      "result": "counterexample",
+      "steps": [
+        "Issue",
+        "Issue",
+        "Receive",
+        "Fold"
+      ],
+      "violation": "Prefix"
+    },
+    "stale": {
+      "result": "counterexample",
+      "steps": [
+        "Issue",
+        "Retry",
+        "Receive"
+      ],
+      "violation": "Current"
+    },
+    "unbounded": {
+      "result": "counterexample",
+      "steps": [
+        "Issue",
+        "Issue",
+        "Issue"
+      ],
+      "violation": "Bounded"
+    },
+    "unsealed": {
+      "result": "counterexample",
+      "steps": [
+        "Issue",
+        "Issue",
+        "Receive",
+        "Fold",
+        "Issue",
+        "Receive",
+        "Fold",
+        "Receive",
+        "Fold",
+        "Publish"
+      ],
+      "violation": "Complete"
+    },
+    "witness": {
+      "result": "witness",
+      "steps": [
+        "Issue",
+        "Issue",
+        "MoveHead",
+        "Retry",
+        "Receive",
+        "Fold",
+        "Issue",
+        "Seal",
+        "Receive",
+        "Fold",
+        "Receive",
+        "Fold",
+        "Publish"
+      ],
+      "violation": "NoRecovery"
+    }
+  },
+  "identities": 2,
+  "jar_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+  "model_sha256": "45aab2567f355eb6d8ac308b9565b61d930acbfb4771bfc4bcbca424a2b6641a",
+  "tasks": 3,
+  "window": 2
+}

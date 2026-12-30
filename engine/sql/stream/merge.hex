@@ -1,0 +1,46 @@
+; w384. Seal a generation. Check writeback before reclaiming the
+; previous input. Swap the two unnamed descriptors without seeking.
+804f40f9 c0d5ffb4 804740f9 680a80d2
+010000d4 1f1000b1 80ffff54 00d5ffb5
+804340f9 010080d2 c80580d2 010000d4
+1f1000b1 60ffff54 20d4ffb5 800748a9
+810308a9 804f40f9 807f09a9 805740f9
+807f0aa9 9f5b00f9 c0035fd6 1f2003d5
+; w408. Load the next 1..8 headers. Each cursor owns one 64 KiB block.
+; No directory proportional to the number of runs is materialized.
+fd7bbfa9 89030491 8a5340f9 8ad2ffb4
+0b0180d2 5f010beb 4b318b9a 4a010bcb
+8a5300f9 32190b8b 8cc34091 835b40f9
+; w420. Check run size, record alignment and exclusive end.
+81830391 020180d2 baffff97 847340f9
+e4d0ffb4 9f0c40f2 a1d0ff54 6b0004ab
+62d0ff54 804b40f9 7f0100eb 08d0ff54
+231101a9 2c1100f9 14000094 e3030baa
+8c414091 29010191 3f0112eb a3fdff54
+835b00f9 8a0000b5 844b40f9 7f0004eb
+61ceff54 fd7bc1a8 c0035fd6 1f2003d5
+; w448. Consume one record, only refill the exhausted cursor.
+200540a9 00400091 200100f9 1f0001eb
+e3010054 1f2003d5 231141a9 640100b4
+2500a0d2 9f0005eb 8230859a 840002cb
+6500028b 251101a9 211140f9 2400028b
+211100a9 8fffff17 3f0100f9 c0035fd6
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; w472. Merge each group of up to eight input runs into one output run.
+; A single run is already complete. Leave it in the read descriptor.
+fd7bbfa9 a7ffff97 805340f9 1f0400f1
+20070054 802740f9 00040091 802700f9
+b8ffff97 4fffff97 936340f9 150080d2
+996740f9 180080d2 89030491 220140f9
+a20100b4 400440a9 a1c8ffb4 f80000b4
+930000b4 3f0017eb 88000054 c3000054
+1f0016eb 8a000054 f60300aa f70301aa
+f80309aa 29010191 3f0112eb 03feff54
+d80200b4 950100b4 9f0216eb a0010054
+e00314aa e10315aa 3affff97 d30000b4
+390700f1 00020054 1f2003d5 1f2003d5
+1f2003d5 f40316aa f50317aa 04000014
+f3c4ffb5 b50217ab a2c4ff54 e90318aa
+b4ffff97 d8ffff17 e00314aa e10315aa
+28ffff97 3fffff97 805340f9 a0f9ffb5
+c5ffff17 fd7bc1a8 c0035fd6 1f2003d5

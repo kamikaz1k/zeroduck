@@ -1,0 +1,661 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const entries = data.phases.flatMap(phase => phase.items.map(item => ({...item, phase})));
+const byID = new Map(entries.map(x => [x.id, x]));
+const byGoal = new Map(data.goals.map(x => [x.id, x]));
+const states = ["verified", "partial", "open"];
+const labels = {verified:"Verified", partial:"Partial", open:"Missing"};
+const pages = {
+  work: ["Gaps & next steps", data.headline],
+  coverage: ["SQL coverage", "Which read queries can ZeroDuck answer today? Compare each execution path with the DuckDB baseline."],
+  checks: ["Tests & proof limits", "Review the last recorded run, the readers it checked and the assumptions that still matter."],
+  changes: ["Decision log", "What changed, why it mattered and which tasks it affects. Newest decisions first."]
+};
+const small = matchMedia("(max-width: 900px)");
+const storageKey = "zeroduck.roadmap.saved.v1";
+const esc = v => String(v).replace(/[<>&"']/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&#39;"}[c]));
+const icon = (name, extra="") => `<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const dateLabel = iso => new Date(iso+"T00:00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"});
+const badge = key => `<span class="status ${key}">${key==="verified" ? icon("check") : ""}${labels[key]}</span>`;
+const code = id => `<span class="code">${id}</span>`;
+const chip = id => `<a href="#${id}">${code(id)} ${esc(byID.get(id).title)}</a>`;
+const chips = ids => `<div class="chips">${ids.map(chip).join("")}</div>`;
+const report = (anchor, text) => `<a class="jump" href="${esc(data.report)}#${esc(anchor)}">${esc(text)} ${icon("jump")}</a>`;
+const list = (items, done) => `<ol class="checks">${items.map((t,i) =>
+  `<li><span class="bullet" aria-hidden="true">${done ? icon("check") : i+1}</span><span>${esc(t)}</span></li>`).join("")}</ol>`;
+
+let ephemeral = false, active, timer, smallReturn;
+let saved = loadSaved();
+function loadSaved(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    return new Map(Object.entries(raw).filter(([k,v]) => byID.has(k) && typeof v === "string"));
+  } catch {ephemeral = true; return new Map()}
+}
+function persist(){
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(saved)));
+  } catch {ephemeral = true}
+}
+function privacy(){
+  return ephemeral ? "Saved for this tab only. Copy your review before closing." :
+    "Saved on this browser only. Notes stay private until you copy them.";
+}
+function toast(text){
+  clearTimeout(timer);
+  // Modal contents sit in the browser's top layer.
+  ($("sheet").open ? $("sheet") : document.body).append($("toast"));
+  $("toast").textContent=text;
+  timer=setTimeout(() => $("toast").textContent="", 2400);
+}
+async function copy(text, confirmation){
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(confirmation);
+  } catch {
+    const box=$("manual").querySelector("textarea");
+    box.value=text;
+    $("manual").showModal();
+    box.focus();
+    box.select();
+  }
+}
+
+// Filters travel in the fragment. Bookmarks and notes never enter a link or request.
+function route(){
+  const [raw, args] = location.hash.slice(1).split("?");
+  const p = new URLSearchParams(args);
+  const page = Object.hasOwn(pages,raw) ? raw : "work";
+  const item = byID.get(raw);
+  const goal = byGoal.get(p.get("goal"));
+  let mode = ["gaps","verified","saved"].includes(p.get("view")) ? p.get("view") : "gaps";
+  if(item && mode !== "saved") mode = item.state === "verified" ? "verified" : "gaps";
+  const subset = mode==="gaps" && ["open","partial","waiting","ready"].includes(p.get("only")) ? p.get("only") : "";
+  return {page, goal:goal?.id || "", mode, subset, find:(p.get("q") || "").slice(0,90), id:item?.id || ""};
+}
+function url(r){
+  const p=new URLSearchParams();
+  if(r.goal)p.set("goal",r.goal);
+  if(r.mode && r.mode!=="gaps")p.set("view",r.mode);
+  if(r.mode==="gaps" && r.subset)p.set("only",r.subset);
+  if(r.find)p.set("q",r.find);
+  return "#"+(r.id || "work")+(p.size ? "?"+p.toString() : "");
+}
+function setFilters(patch){
+  history.replaceState(null,"",url({...route(),id:"",...patch}));
+  renderList();
+}
+function statusMatches(item,mode){
+  if(mode==="saved")return saved.has(item.id);
+  return (item.state==="verified") === (mode==="verified");
+}
+function subsetMatches(item,subset){
+  if(!subset || subset===item.state)return true;
+  const waiting=item.needs?.some(id=>byID.get(id).state!=="verified") || false;
+  return (subset==="waiting" && waiting) || (subset==="ready" && !waiting);
+}
+function matching(r){
+  const words = r.find.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return entries.filter(item => {
+    if(r.goal && item.phase.goal !== r.goal)return false;
+    if(!words.length)return true;
+    const terms = [item.id,item.phase.title,item.title,item.today,...item.tasks,item.pass,
+      labels[item.state],item.phase.goal, data.sources[item.source][0]];
+    if(r.mode==="saved")terms.push(saved.get(item.id));
+    const text=terms.join(" ").toLowerCase();
+    return words.every(term=>text.includes(term));
+  });
+}
+function goalCard(g){
+  const matches=entries.filter(x=>x.phase.goal===g.id);
+  const counts=states.map(k=>matches.filter(x=>x.state===k).length);
+  const stats=states.map((k,i)=>
+    `<span><i class="mark ${k}"></i>${counts[i]} ${labels[k].toLowerCase()}</span>`).join("");
+  const blocks=states.map((k,i)=>`<i class="${k}"></i>`.repeat(counts[i])).join("");
+  return `<button type="button" class="goal" data-goal="${g.id}" aria-pressed="false" title="Filter tasks by this goal">
+      <span class="goalHead">${icon(g.id==="scale"?"stack":"sql")}${esc(g.title)}<span class="goalAction"></span></span>
+      <span class="goalBlurb">${esc(g.summary)}</span>
+      <span class="blocks" aria-hidden="true">${blocks}</span>
+      <span class="goalStats">${stats}</span>
+    </button>`;
+}
+
+function taskRow(x,r,selected){
+  const isSaved=saved.has(x.id);
+  const note=r.mode==="saved" ? saved.get(x.id) : "";
+  return `<a class="task" id="row-${x.id}" href="${esc(url({...r,id:x.id}))}"${selected?' aria-current="true"':""}>
+    ${code(x.id)}
+    <span class="taskName">${esc(x.title)}${note?`<em>${esc(note)}</em>`:""}</span>
+    ${isSaved?icon("bookmark","filled")+'<span class="sr">Saved</span>':""}
+    ${x.id===data.focus?'<span class="flag">Next</span>':""}
+    ${badge(x.state)}${icon("next","chev")}</a>`;
+}
+function renderList(){
+  const r = route();
+  const matches = matching(r);
+  const visible = matches.filter(x=>statusMatches(x,r.mode) && subsetMatches(x,r.subset));
+  for(const button of $("goals").children){
+    const on=button.dataset.goal===r.goal;
+    button.setAttribute("aria-pressed",on);
+    button.querySelector(".goalAction").innerHTML=icon(on?"close":"next");
+    button.title=on?"Show both goals":"Filter tasks by this goal";
+  }
+  document.querySelectorAll("[data-mode]").forEach(button=>{
+    const mode=button.dataset.mode;
+    button.setAttribute("aria-pressed",mode===r.mode);
+    button.querySelector("span").textContent=mode===r.mode ? visible.length : matches.filter(x=>statusMatches(x,mode)).length;
+  });
+  if($("find").value!==r.find)$("find").value=r.find;
+  $("narrow").hidden=r.mode!=="gaps";
+  $("narrow").classList.toggle("filtered",!!r.subset);
+  $("subset").value=r.subset;
+  const hint=[r.goal ? byGoal.get(r.goal).title : "",r.subset ? $("subset").selectedOptions[0].text : "",r.find ? "Matching “"+r.find+"”" : ""].filter(Boolean);
+  $("filter").innerHTML=hint.length ? `<span>${esc(hint.join(" · "))}</span><button data-reset>Clear filters</button>` : "";
+  $("reviewTools").hidden=r.mode!=="saved";
+  $("privacy").textContent=privacy();
+  $("copyReview").hidden=!visible.length;
+  $("copyReview").innerHTML=icon("copy")+"Copy review ("+visible.length+")";
+  $("count").textContent=visible.length+" tasks in view";
+  const item=visible.find(x=>x.id===r.id) || (!small.matches && (visible.find(x=>x.id===data.focus) || visible[0]));
+  const groups=data.phases.map(phase=>{
+    const rows=visible.filter(x=>x.phase===phase);
+    if(!rows.length)return "";
+    return `<section><div class="phaseTitle">
+      <span class="phaseKey">${esc(phase.order)}</span><h2>${esc(phase.title)}</h2><span class="phaseCount">${rows.length}</span>
+      </div>${rows.map(x=>taskRow(x,r,x===item)).join("")}</section>`;
+  });
+  const noSaves= r.mode==="saved" && !saved.size;
+  $("tasks").innerHTML=visible.length ? groups.join("") :
+    `<div class="empty"><h2>${noSaves?"Nothing saved yet":"No tasks in this view"}</h2>
+      <p>${noSaves?"Open a task and choose Save to collect it here. You can add a note and copy the list for review.":"Try a different view or clear the goal and search filters."}</p>
+      <button class="linkText" data-all>Show all gaps</button></div>`;
+  showDetails(item);
+  return item;
+}
+
+function fileDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="files">File entries in memory</label>
+    <select id="files" aria-label="Files in the Iceberg snapshot">
+      ${[1024,4096,4097,8192,65536,1048576].map(n=>`<option value="${n}"${n===8192?" selected":""}>${n.toLocaleString("en-US")} files</option>`).join("")}
+    </select></div>
+    <div id="simulation" aria-live="polite"></div>
+    <figcaption class="hint">Illustration · Each block represents 256 file entries. The proposed writer would reuse one batch.</figcaption>
+  </figure>`;
+}
+function simulate(){
+  const n=Number($("files").value);
+  const row=(name,count,result,over=false)=>`<div class="mini${over?" overLimit":""}"><span>${name}</span>
+    <span class="cells" aria-hidden="true">${Array.from({length:16},(_,i)=>i<count?'<i class="on"></i>':'<i></i>').join("")}</span>
+    <span>${result}</span></div>`;
+  const number=x=>x.toLocaleString("en-US");
+  $("simulation").innerHTML=row("Today",Math.ceil(n/256),n>4096?"Stops at 4,096":number(n)+" held",n>4096)
+    +row("Proposed",1,number(Math.ceil(n/256))+" batches");
+}
+
+function deliveryDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="deliveryMode">Where does a batch run?</label>
+      <select id="deliveryMode"><option value="r2">R2 reads · default</option><option value="disk">Attached disk · optional</option><option value="bucket">Earlier R2 checkpoints</option><option value="command">Local command</option><option value="retry">Local retry in handler</option><option value="isolated">Offline container</option><option value="lambda">AWS Lambda</option><option value="pod">EKS pod</option></select>
+    </div>
+    <div class="deliveryFlow"><span>Same task</span><i aria-hidden="true">→</i><b id="deliveryWorker"></b><i aria-hidden="true">→</i><span>One result</span></div>
+    <figcaption class="hint" id="deliveryHint" aria-live="polite"></figcaption>
+  </figure>`;
+}
+function showDelivery(){
+  const choice=$("deliveryMode").value;
+  const [label,hint]={
+    r2:["VM via pipe","The coordinator reads the index. Isolated workers read only the assigned Parquet ranges via a Mac relay and return counts over pipes. The filtered top ten took 48 R2 reads and zero writes. A lost worker can retry. A lost coordinator starts the query again."],
+    disk:["VM via pipe","Workers reply directly. The coordinator also saves progress to its own disk, which a replacement can reopen. The same top ten took 48 R2 reads and zero writes."],
+    bucket:["VM via R2","Earlier experiment for a replacement host without the original disk. Saving assignments, replies and progress in R2 cost 24 extra reads and 33 writes on the four-worker top ten. This requires explicit opt-in."],
+    command:["Command","Verified locally. The worker gets a task ID, fetches its ranges and returns the location and checksum of its result."],
+    retry:["Handler","Verified locally. The first reply was lost. The handler ran the same task again. Only the current attempt counted."],
+    isolated:["Container","Verified locally. We ran 13 tasks twice without network access, once by command and once through the handler. Both returned the same bytes on every task."],
+    lambda:["Lambda","Planned. S14 runs one indexed task with direct range reads and a limited reply. S15 then tests bursts of 1, 4 and 16 invocations, measuring startup and cost separately."],
+    pod:["EKS pod","Planned. S14 runs the same indexed task in one pod without Mac mounts or pipes. S16 later scales from one to four pods and back during a query, including a pod failure."]
+  }[choice];
+  $("deliveryWorker").textContent=label;
+  $("deliveryWorker").classList.toggle("future",["lambda","pod"].includes(choice));
+  $("deliveryHint").textContent=hint;
+}
+function recoveryDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="recoveryStage">With disk recovery, what needs repeating?</label>
+      <select id="recoveryStage"><option value="0">Before the crash</option><option value="1" selected>New owner</option><option value="2">Final answer</option></select>
+    </div>
+    <div class="prefixGrid" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+    <figcaption class="hint" id="recoveryHint" aria-live="polite"></figcaption>
+  </figure>`;
+}
+function showRecovery(){
+  const n=Number($("recoveryStage").value);
+  $("recoveryHint").closest(".demo").querySelector(".prefixGrid").dataset.step=String(n);
+  $("recoveryHint").textContent=[
+    "The coordinator saved six replies on its attached disk. It confirmed only the first four before we killed the process. No worker wrote to R2.",
+    "The replacement locks the same directory. It trusts only the four confirmed replies after verification. It reruns 5 and 6, reading 1,440 Parquet bytes.",
+    "All six count once. Replaying the finished job needs the original index and the local directory. It starts no worker VMs and reads no Parquet."
+  ][n];
+}
+function rankDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="rankStage">Which key wins?</label>
+      <select id="rankStage"><option value="all">Merge all counts</option><option value="first">Keep each local winner</option></select>
+    </div>
+    <div class="sgGrid">
+      <span></span><span>Key A</span><span>Key B</span><span>Key C</span>
+      <span>Worker 1</span><b>5</b><b class="sharedKey">4</b><b>0</b>
+      <span>Worker 2</span><b>0</b><b class="sharedKey">4</b><b>6</b>
+      <span>Total</span><b>5</b><b class="sharedKey" id="sgTotal">8</b><b>6</b>
+    </div>
+    <figcaption class="hint" id="sgExplanation" aria-live="polite"></figcaption>
+  </figure>`;
+}
+function showRank(){
+  const trim=$("rankStage").value==="first";
+  $("sgTotal").textContent=trim?"–":"8";
+  $("sgTotal").closest(".sgGrid").classList.toggle("trim",trim);
+  $("sgExplanation").textContent=trim
+    ? "Wrong result · C wins with 6 because both workers dropped B."
+    : "Example · B comes second twice. Adding both counts first gives B the global win with 8.";
+}
+function detailHTML(x){
+  const [path,anchor,text]=data.sources[x.source];
+  const done=x.state==="verified", pinned=saved.has(x.id);
+  const needs=(x.needs || []).filter(id=>byID.get(id).state!=="verified");
+  const downstream=entries.filter(t=>t.needs?.includes(x.id)).map(t=>t.id);
+  const next=x.id===data.focus;
+  const related=needs.length?needs:downstream;
+  const source=anchor ? report(anchor,text) : `<a class="jump" href="#coverage">${esc(text)} ${icon("next")}</a>`;
+  return `<article class="detail">
+    <div class="detailHead">
+      ${code(x.id)}${badge(x.state)}
+      ${next?'<span class="flag">Proposed next</span>':""}
+      <div class="row">
+        <button type="button" id="save" class="action" aria-pressed="${pinned}">${icon("bookmark",pinned?"filled":"")}${pinned?"Saved":"Save"}</button>
+        <button type="button" id="link" class="iconButton" aria-label="Copy task link" title="Copy task link">${icon("link")}</button>
+        ${small.matches?`<button type="button" id="close" class="iconButton" aria-label="Close task">${icon("close")}</button>`:""}
+      </div>
+    </div>
+    <h2 id="detailTitle" tabindex="-1">${esc(x.title)}</h2>
+    <p>${esc(x.today)}</p>
+    ${pinned?`<label class="kicker" for="note">Your review note</label>
+      <textarea id="note" maxlength="1500" rows="3" placeholder="What should we decide or check?">${esc(saved.get(x.id))}</textarea>
+      <p class="hint" id="where">${esc(privacy())}</p>`:""}
+    ${x.id==="S01"?fileDemo():""}
+    ${x.id==="S13"?rankDemo():""}
+    ${x.id==="S12"?recoveryDemo():""}
+    ${x.id==="S14"?deliveryDemo():""}
+    <h3 class="kicker">${done?"What we tested":"To do"}</h3>
+    ${list(x.tasks,done)}
+    <div class="criteria"><h3 class="kicker">${done?"Verified result":"How we’ll know it works"}</h3><p>${esc(x.pass)}</p></div>
+    ${related.length?`<h3 class="kicker">${needs.length?"Depends on":"Enables"}</h3>${chips(related)}`:""}
+    <div class="source"><code>${esc(path)}</code>${source}</div>
+  </article>`;
+}
+function closeTask(){
+  const id=active?.id;
+  setFilters({id:""});
+  if(id)$("row-"+id)?.focus({preventScroll:true});
+}
+function showDetails(x){
+  const side=$("inspector"),sheet=$("sheet");
+  const inSheet=small.matches && !!x;
+  if(!inSheet && sheet.open)sheet.close();
+  const dest=inSheet?sheet:side,other=inSheet?side:sheet;
+  // Move the notification out before replacing the sheet's contents.
+  if(sheet.contains($("toast")))document.body.append($("toast"));
+  other.replaceChildren();
+  if(!x){
+    active=null;
+    dest.replaceChildren();
+    return;
+  }
+  const changed=active?.id!==x.id;
+  active=x;
+  const mode=$("deliveryMode")?.value;
+  const size=$("files")?.value;
+  const offset=dest.scrollTop;
+  dest.innerHTML=detailHTML(x);
+  if($("deliveryMode")){
+    if(mode)$("deliveryMode").value=mode;
+    $("deliveryMode").addEventListener("change",showDelivery);
+    showDelivery();
+  }
+  if($("rankStage")){
+    $("rankStage").addEventListener("change",showRank);
+    showRank();
+  }
+  if($("recoveryStage")){
+    $("recoveryStage").addEventListener("change",showRecovery);
+    showRecovery();
+  }
+  if($("files")){
+    if(size)$("files").value=size;
+    $("files").addEventListener("change",simulate);
+    simulate();
+  }
+  if(!inSheet && changed)side.scrollTop=0;
+  if(inSheet){
+    $("close").onclick=closeTask;
+    if(!sheet.open)sheet.showModal();
+    if(changed)$("close").focus({preventScroll:true});
+    sheet.scrollTop=changed?0:offset;
+  }
+  $("save").onclick=()=>toggleSave(x);
+  $("link").onclick=()=>copy(location.href.split("#")[0]+"#"+x.id,"Task link copied");
+  if($("note"))$("note").oninput=e=>{
+    saved.set(x.id,e.target.value);
+    persist();
+    $("where").textContent=privacy();
+    const title=$("row-"+x.id)?.querySelector(".taskName");
+    if(route().mode==="saved" && title){
+      let note=title.querySelector("em");
+      if(!note){note=document.createElement("em");title.append(note)}
+      note.textContent=e.target.value;
+    }
+  };
+}
+function toggleSave(x){
+  const removing=saved.has(x.id);
+  if(removing && saved.get(x.id).trim() && !confirm("Remove this task from Saved and discard your note?"))return;
+  if(removing)saved.delete(x.id);
+  else saved.set(x.id,"");
+  persist();
+  if(removing && route().mode==="saved")setFilters({});
+  else {
+    // Keep the selection when a note is added to an automatically displayed task.
+    history.replaceState(null,"",url({...route(),id:x.id}));
+    renderList();
+  }
+  $("save")?.focus({preventScroll:true});
+  toast(removing?"Removed from Saved":(ephemeral?"Saved in this tab":"Saved on this browser"));
+}
+function copySaved(){
+  const r=route(),rows=matching(r).filter(x=>saved.has(x.id));
+  if(!rows.length)return;
+  const review=rows.map(x=>{
+    const note=saved.get(x.id).trim();
+    return `- [${x.id}] ${x.title} (${labels[x.state]})${note?"\n  Note — "+note:""}\n  ${x.state==="verified"?"Result":"Check"} — ${x.pass}`;
+  });
+  copy(["ZeroDuck review · "+dateLabel(data.reviewed),...review].join("\n\n"),"Review copied");
+}
+$("sheet").addEventListener("cancel",e=>{e.preventDefault();closeTask()});
+$("sheet").addEventListener("click",e=>{
+  if(e.target===$("sheet"))closeTask();
+});
+$("copyReview").onclick=copySaved;
+$("list").addEventListener("click",e=>{
+  const view=e.target.closest("[data-mode]");
+  if(view)setFilters({mode:view.dataset.mode});
+  if(e.target.closest("[data-reset]"))setFilters({find:"",goal:"",subset:""});
+  if(e.target.closest("[data-all]"))setFilters({find:"",mode:"gaps",goal:"",subset:""});
+  const row=e.target.closest(".task");
+  if(row)smallReturn=window.scrollY;
+});
+$("goals").addEventListener("click",e=>{
+  const pick=e.target.closest("[data-goal]");
+  if(pick)setFilters({goal:route().goal===pick.dataset.goal?"":pick.dataset.goal});
+});
+$("find").addEventListener("input",e=>setFilters({find:e.target.value}));
+$("subset").addEventListener("change",e=>setFilters({subset:e.target.value}));
+window.addEventListener("keydown",e=>{
+  if(e.key==="/" && !e.metaKey && !e.ctrlKey && !e.altKey && !$("panel-work").hidden &&
+     !document.querySelector("dialog[open]") && !["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){
+    e.preventDefault();
+    $("find").focus();
+  }
+});
+window.addEventListener("storage",e=>{
+  if(!ephemeral && e.key===storageKey && document.activeElement!==$("note")){
+    saved=loadSaved();
+    if(!$("panel-work").hidden)renderList();
+  }
+});
+
+function showCoverage(){
+  const tp=data.tpch, verified=new Set(tp.verified);
+  const scores=[
+    ["18 / 18","Selected local SQL","ZeroDuck benchmark"],
+    [verified.size+" / 22","Full TPC-H queries","ZeroDuck verified"],
+    ["22 / 22","SF1 reference answers","DuckDB control"]
+  ];
+  const matrix=data.coverage.map(([name,local,files,r2,id])=>{
+    const cells=[local,files,r2].map(value=>value?`<td>${esc(value)}</td>`:
+      '<td class="missing"><span aria-hidden="true">—</span><span class="sr">Unsupported</span></td>').join("");
+    return `<tr data-r2="${!!r2}"><th scope="row"><a href="#${id}">${esc(name)} ${icon("next")}</a></th>${cells}</tr>`;
+  });
+  const batches=tp.batches.map(([title,qs,ids],i)=>{
+    const nums=qs.map(q=>`<span class="${verified.has(q)?"ok":""}">Q${q}${verified.has(q)?" ✓":""}</span>`).join("");
+    return `<article class="batch"><div class="row"><h3>${esc(title)}</h3><span class="letter">Batch ${String.fromCharCode(i+65)}</span></div>
+      <div class="queryIDs">${nums}</div>${chips(ids)}</article>`;
+  });
+  $("panel-coverage").innerHTML=`
+    <div class="scores">${scores.map(([n,t,d])=>`<div><strong>${n}</strong><span><b>${t}</b>${d}</span></div>`).join("")}</div>
+    <section class="bench">
+      <div class="benchTitle"><h2>What works where</h2>
+        <label class="modeToggle"><input type="checkbox" id="onlyMissing">Unsupported on R2</label>
+      </div>
+      <p>Select a feature to see the related task. A dash means unsupported in that mode. Each label describes the supported subset.</p>
+      <table class="matrix"><thead><tr><th scope="col">Feature</th><th scope="col">Local SQL</th><th scope="col">File stream</th><th scope="col">Pinned R2</th></tr></thead>
+      <tbody>${matrix.join("")}</tbody></table>
+      <p>File streams use a supplied path list. Pinned R2 uses the three-column study schema and one integer equality. These examples do not measure overall SQL compatibility.</p>
+    </section>
+    <section class="bench">
+      <div class="benchTitle"><h2>Path to the 22 TPC-H queries</h2>${report("petabyte","See the study")}</div>
+      <p>Start with Q6 and Q1. A check mark requires a complete ZeroDuck answer that matches the reference. The part-key lookup is a separate experiment.</p>
+      <div id="batches">${batches.join("")}</div>
+    </section>`;
+  $("onlyMissing").onchange=e=>{
+    document.querySelectorAll("tr[data-r2=true]").forEach(tr=>tr.hidden=e.target.checked);
+  };
+}
+function showChecks(){
+  const box=$("panel-checks"), r=data.evidence;
+  if(!r){
+    box.innerHTML=`<section class="checkNote"><h2>No complete record available</h2>
+      <p>The roadmap and benchmark report are available. To inspect the working tree, run <code>python3 workspace/check.py status</code> from the project folder.</p></section>`;
+    return;
+  }
+  const fmt=n=>n.toLocaleString("en-US"), l=r.limits, t=r.tools, w=r.proofs.writer, pilot=r.retirement;
+  const groupNames={audit:"Saved results & documentation",build:"Build, layout & I/O",proofs:"Local proofs & models",guest:"DuckDB & guest tests"};
+  const proofNames={frontend:"Original SQL front end",joins:"Shared reader joins",buffer:"Buffer and scheduler",stream:"File list and spill",remote:"R2 planner and reader",scatter:"Worker and gatherer",writer:"Index creation",selector:"Earlier index selector",wide:"64-bit index study"};
+  const imageNames={shared:"Default SQL + joins",stream:"File list + spill",remote:"Remote reader",planner:"Range planner",partial:"Batch worker",gather:"Final merge",frontend:"Original SQL control"};
+  const definition=(key,text)=>`<div><dt>${esc(key)}</dt><dd>${esc(text)}</dd></div>`;
+  const groups=Object.entries(groupNames).map(([group,name])=>{
+    const rows=r.tests.filter(x=>x.group===group);
+    return `<details class="suite"><summary>${name}<span>${rows.length} passed</span></summary>
+      <ul>${rows.map(x=>`<li><div>${esc(x.what)}${x.cases?` · ${fmt(x.cases)} cases`:""}</div><code>${esc(x.key)}</code></li>`).join("")}</ul></details>`;
+  }).join("");
+  box.innerHTML=`
+    <section class="checkBand">
+      <div><div class="kicker">Last recorded full run</div><strong>${r.tests.length} checks passed</strong>
+        <p>Offline tests and saved benchmark results on a Linux ARM64 guest and its Mac host. DuckDB ${esc(t.duckdb)} was the reference. This run made no live R2 measurements.</p></div>
+      <div><div class="kicker">Proof boundary</div><strong>Whole reader still open</strong>
+        <p>ZeroLang checked selected instruction sequences. The whole executable check stops at embedded data at byte 976. SQL and storage behavior still need independent tests.</p></div>
+    </section>
+    <div class="checkGrid">
+      <section><h2>What ran</h2><p>Expand a group to see the individual checks. Each short name works with <code>python3 workspace/check.py NAME</code>.</p>
+        ${groups}
+        <p>Git base <code>${esc(r.base)}</code>${r.dirty?" plus local changes":""}. Run <code>python3 workspace/check.py status</code> to compare this record with the current checkout and any later attempts.</p>
+      </section>
+      <section><h2>What the proofs cover</h2>
+        <p>Z3 checked ${w.conditions} conditions for index creation. Bitwuzla agreed on all ${w.conditions-w.ineligible} it could check. Two conditions relied on Z3 alone.</p>
+        <details class="suite"><summary>Instruction proofs<span>By component</span></summary>
+          <ul>${Object.entries(proofNames).filter(([k])=>r.proofs[k]).map(([k,name])=>{
+            const p=r.proofs[k];return `<li><div>${name}<small>${p.conditions} conditions · ${p.refuted} false claims rejected</small></div><b>${p.slices} slices</b></li>`;
+          }).join("")}</ul></details>
+        <p>We also simulated ${r.io.stream} local and ${r.io.remote} remote I/O cases. These cover short transfers, interrupted operations and failures.</p>
+        ${r.delivery?`<p>The local delivery model checked ${fmt(r.delivery.distinct)} distinct states and caught ${r.delivery.counterexample} deliberately broken rules. It covers three tasks and two attempts. Multi-host recovery is still open.</p>`:""}
+        ${r.recovery?`<p>The recovery model explored ${fmt(r.recovery.distinct)} states for four tasks and two leaders. It caught ${r.recovery.counterexample} broken rules, including a late result, a duplicate and a change of snapshot. It assumes conditional writes work. It cannot prove the complete reader or guarantee progress after a crash.</p>${report("exRecovery","Replay the live R2 crash test")}`:""}
+        <div class="checkNote"><h3>Why a passing test can reveal a risk</h3>
+          <p>The cleanup model produced ${pilot.counterexample} expected counterexamples. All ${pilot.replays} replays matched the saved outcomes, including cases where a delayed delete broke a new snapshot. Remote deletion remains disabled.</p>
+          <a href="#V01">Review snapshot correctness →</a></div>
+      </section>
+      <section><h2>Which limit applies?</h2>
+        <p>The writer gathers a file inventory before publishing. Once a prepared index exists, a reader can consume many successive batches.</p>
+        <dl>${definition("Iceberg inventory",fmt(l.inventory_files)+" files per capture")}
+          ${definition("Directory budget",fmt(l.directory_files)+" files")}
+          ${definition("Reader batch",l.frame_files+" files by default, "+l.frame_max+" max")}
+          ${definition("In-memory keys",fmt(l.local_keys)+" local, "+fmt(l.remote_keys)+" remote")}
+          ${definition("Scratch per reader",l.scratch_mib+" MiB, plus the same for the final merge")}
+          ${l.scatter_readers?definition("Local workers",l.scatter_readers+" readers, "+l.batch_files+" files per task and "+l.attempts+" attempts by default")+definition("Local result traffic",l.partial_mib+" MiB per reply and "+l.exchange_mib+" MiB total accepted"):""}
+          ${l.r2_workers?definition("R2 worker defaults",l.r2_workers+" VMs, "+l.r2_batch_files+" files per task and "+l.r2_attempts+" attempts")+definition("R2 worker storage",l.r2_scratch_mib+" MiB per spill area and "+l.r2_partial_mib+" MiB per decoded partial")+definition("R2 worker job",fmt(l.r2_data_mib)+" MiB of data and "+l.r2_result_mib+" MiB of CSV. No remote writes by default."):""}
+          ${l.checkpoint_mib?definition("Optional local recovery",fmt(l.checkpoint_mib)+" MiB per job including up to "+l.r2_log_mib+" MiB of receipt pages. Leave "+fmt(l.checkpoint_reserve_mib)+" MiB free on the volume."):""}
+          ${definition("Direct R2 data budget",fmt(l.data_reads)+" ranges or "+fmt(l.data_mib)+" MiB")}
+          ${definition("Index budget",fmt(l.index_gets)+" reads or "+l.index_mib+" MiB")}
+          ${definition("Direct R2 result budget",l.result_mib+" MiB")}</dl>
+        <div class="chips">${chip("S01")}</div>
+      </section>
+      <section><h2>Reader builds</h2><p>The file size and first 12 digits of each SHA-256 identify the build used for these checks.</p>
+        <dl>${Object.entries(imageNames).filter(([k])=>r.binaries[k]).map(([k,name])=>definition(name,fmt(r.binaries[k].bytes)+" B · "+r.binaries[k].sha)).join("")}</dl>
+        <details class="suite"><summary>Tool versions<span>Host</span></summary><dl>
+          ${Object.entries({packer:"Packer",prover:"Prover",z3:"Z3",bitwuzla:"Bitwuzla",unicorn:"Unicorn",python:"Python",duckdb:"DuckDB"}).map(([k,name])=>definition(name,t[k])).join("")}
+        </dl></details>
+      </section>
+    </div>`;
+}
+
+function showChanges(){
+  $("panel-changes").innerHTML=`<ol class="history">${data.changes.map(c=>`
+    <li><time datetime="${esc(c.date)}">${dateLabel(c.date)}</time>
+      <article><span class="over">${esc(c.label)}</span><h2>${esc(c.title)}</h2>
+      <p>${esc(c.why)}</p>${chips(c.items)}</article></li>`).join("")}</ol>`;
+}
+// Preserve the last reviewed scope across reloads. Comparing the actual tasks
+// catches edits on the same day, even when their totals stay the same.
+function trackReview(){
+  const key = "zeroduck.roadmap.reviewed.v1";
+  const {focus, goals, headline, coverage, tpch, reviewed}=data;
+  const items=entries.map(({phase,...item})=>({...item,stage:phase.order}));
+  const latest=data.changes[0]?.title;
+  const current=JSON.stringify({focus,goals,headline,items,coverage,tpch,reviewed,latest});
+  const raw=localStorage.getItem(key);
+  if(!raw){localStorage.setItem(key,current);return}
+  const before=JSON.parse(raw);
+  const previous=new Map(before.items.map(t=>[t.id,t]));
+  const changes=[];
+  const different=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
+  const link=x=>`<a href="#${x.id}">${esc(x.id+" · "+x.title)}</a>`;
+  if(before.focus!==focus){
+    changes.push(`The proposed next step moved from ${esc(before.focus)} to ${link(byID.get(focus))}.`);
+  }
+  if(before.headline!==headline || different(goals,before.goals)){
+    changes.push(`The project goals were updated. <a href="#changes">Read the decision log</a>.`);
+  }
+  for(const item of items){
+    const old=previous.get(item.id);
+    if(!old){changes.push("Added "+link(item)+".");continue}
+    const edits=[];
+    if(item.state!==old.state)edits.push(esc(labels[old.state])+" → "+labels[item.state]);
+    if(item.stage!==old.stage)edits.push("moved from "+esc(old.stage)+" to "+esc(item.stage));
+    if(item.title!==old.title)edits.push("previously “"+esc(old.title)+"”");
+    if(different(item.needs,old.needs))edits.push("dependencies changed");
+    if(different(item.tasks,old.tasks))edits.push("task list changed");
+    if(!edits.length && item.today!==old.today)edits.push("current behavior updated");
+    let criteria="";
+    if(item.pass!==old.pass){
+      criteria=`<p><b>Before</b> · ${esc(old.pass)}</p><p><b>Now</b> · ${esc(item.pass)}</p>`;
+    }
+    if(edits.length || criteria)changes.push(link(item)+(edits.length?" · "+edits.join(", "):"")+criteria);
+  }
+  for(const old of before.items){
+    if(!byID.has(old.id))changes.push("Removed "+esc(old.id+" · "+old.title)+".");
+  }
+  if(different(coverage,before.coverage) || different(tpch,before.tpch)){
+    changes.push('The <a href="#coverage">SQL coverage or TPC-H results</a> changed.');
+  }
+  if(before.latest!==latest)changes.push(`New decision · <a href="#changes">${esc(latest)}</a>`);
+  if(!changes.length)return;
+  $("since").textContent=changes.length+(changes.length===1?" change":" changes")+" since your last review";
+  $("diff").innerHTML=changes.map(t=>`<li>${t}</li>`).join("");
+  $("delta").hidden=false;
+  $("ack").onclick=()=>{
+    try{
+      if(localStorage.getItem(key)===raw)localStorage.setItem(key,current);
+      else {location.reload();return}
+      $("delta").hidden=true;
+      $("delta").open=false;
+      toast("Review saved on this browser");
+    }catch{toast("This browser could not save the review")}
+  };
+}
+
+
+function navigate(){
+  const r=route();
+  // Keep the desktop inspector beside both the list and its last links.
+  // Otherwise a long task scrolls under the fixed navigation at the bottom.
+  const end=r.page==="work" && !small.matches ? $("list") : document.querySelector("main");
+  end.append(document.querySelector("footer"));
+  for(const name in pages){
+    $("panel-"+name).hidden=name!==r.page;
+    const link=$("nav-"+name);
+    if(name===r.page)link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  const [title,description]=pages[r.page];
+  $("stamp").textContent=r.page==="checks" ? (data.evidence ? "Run "+dateLabel(data.evidence.finished.slice(0,10))+" · "+data.evidence.finished.slice(11,16)+" UTC" : "No recorded run") : "Updated "+dateLabel(data.reviewed);
+  document.title="ZeroDuck · "+title;
+  $("title").textContent=title;
+  $("headline").textContent=description;
+  if(r.page==="work"){
+    const item=renderList();
+    if(!r.id){window.scrollTo(0,0);return}
+    if(!item)return;
+    const target=$("row-"+item.id);
+    if(!small.matches){
+      const rect=target.getBoundingClientRect();
+      const top=$("inspector").getBoundingClientRect().top;
+      // Keep the selection visible, including when following a dependency far down the list.
+      if(rect.top<135 || rect.bottom>innerHeight || top<0){
+        const y=window.scrollY+rect.top;
+        const start=window.scrollY+$("workspace").getBoundingClientRect().top;
+        window.scrollTo(0,Math.max(start-86,y-176));
+      }
+    } else if(smallReturn===undefined){
+      target.scrollIntoView({block:"center"});
+    }
+    smallReturn=undefined;
+  }else{
+    showDetails(null);
+    window.scrollTo(0,0);
+  }
+}
+$("goals").innerHTML=data.goals.map(goalCard).join("");
+$("report").href=data.report;
+$("research").href=data.report+"#updates";
+$("foot").textContent=(data.live?"":"Offline copy · ")+"Counts refer to tracked items. Verified results apply only to the tests described.";
+showCoverage();
+showChecks();
+showChanges();
+window.addEventListener("hashchange",navigate);
+small.addEventListener("change",navigate);
+navigate();
+
+// A plan revision is editorial. Do not replace notes or move the selected
+// task as new benchmark samples arrive. Check only the plan when visible.
+if(data.live){
+  try{trackReview()}catch{/* The roadmap also works when storage is disabled. */}
+  const revision=document.querySelector('meta[name="revision"]').content;
+  async function checkRevision(){
+    if(document.hidden)return;
+    const message=$("notice");
+    try{
+      const result=await fetch(location.pathname,{method:"HEAD",cache:"no-store"});
+      if(!result.ok)throw new Error();
+      const tag=result.headers.get("ETag") || "";
+      message.hidden=tag.includes(revision);
+      $("ack").disabled=!message.hidden;
+      if(!message.hidden){
+        message.innerHTML='The roadmap has changed. <button class="linkText">Refresh</button>';
+        message.querySelector("button").onclick=()=>location.reload();
+      }
+    }catch{
+      message.textContent="Unable to check for changes. Showing the last loaded roadmap.";
+      message.hidden=false;
+    }
+  }
+  setInterval(checkRevision,60000);
+  document.addEventListener("visibilitychange",checkRevision);
+}

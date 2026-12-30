@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, gzip, hashlib, json, os, re, tempfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import urlsplit, parse_qs, quote
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parents[1]
@@ -54,18 +54,36 @@ def snapshot():
     return s
 def serialize(value):
     return json.dumps(value,separators=(",",":"),allow_nan=False,ensure_ascii=False)
-def export(path):
+def export(path, plan=None):
     html=(BASE/'index.html').read_text()
+    if plan is None:
+        html=re.sub(r'<a class="reviewLink"[^>]*>[^<]*</a>', '', html)
+    else:
+        html=html.replace('href="/movielens/plan"', 'href="'+quote(plan.name)+'"')
     payload=serialize(snapshot()).replace('<','\\u003c')
     assert html.count('<script>')==1
     data='<script type="application/json" id="frozen">'+payload+'</script>'
     path.write_text(html.replace('<script>',data+'<script>').replace(
         'Only this report is served over the tailnet. Refreshes every 20 seconds while visible.',
         'Offline copy with the measurements recorded at export time.'))
+def export_plan(path):
+    import roadmap
+    report=path.with_name(path.stem+'-benchmarks.html')
+    data,_=roadmap.render(quote(report.name),live=False)
+    export(report,plan=path)
+    path.write_bytes(data)
 def report_payload(query):
     # On phones only ship the latest progress until the measurements change.
     report=snapshot()
     progress=report.pop('progress')
+    # Live only. Avoid invalidating the full report or exporting a stale
+    # disk reading. Do not expose mount names, file inventories or paths.
+    if report.get("scatter"):
+        try:
+            disk=os.statvfs(ROOT)
+            progress["freeGiB"]=(disk.f_bavail*disk.f_frsize)//(1<<30)
+        except OSError:
+            progress.pop("freeGiB",None)
     token=hashlib.sha256(serialize(report).encode()).hexdigest()[:24]
     if parse_qs(query).get('since')==[token]:report={'unchanged':True}
     return serialize(dict(report,progress=progress,token=token)).encode()
@@ -75,8 +93,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         request=urlsplit(self.path)
         path=request.path
+        revision=None
         if path in ("/","/movielens","/movielens/"):
             data=(BASE/"index.html").read_bytes()
+            mime="text/html"
+        elif path in ("/movielens/plan","/movielens/plan/"):
+            import roadmap
+            try:
+                data,revision=roadmap.render()
+            except (ValueError,KeyError,TypeError,OSError):
+                self.send_error(503,"The roadmap is being updated. Please retry.")
+                return
             mime="text/html"
         elif path in ("/status.json","/movielens/status.json"):
             data=report_payload(request.query)
@@ -85,6 +112,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         self.send_response(200)
+        if revision:
+            self.send_header("ETag",'W/"'+revision+'"')
         if len(data)>1024 and 'gzip' in self.headers.get('Accept-Encoding','').lower().split(', '):
             data=gzip.compress(data,compresslevel=3,mtime=0)
             self.send_header("Content-Encoding","gzip")
@@ -119,12 +148,15 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--serve",action="store_true")
     p.add_argument("--export",type=Path)
+    p.add_argument("--export-roadmap",type=Path,help="Offline plan and linked benchmark report")
     p.add_argument("--port",type=int,default=8798)
     p.add_argument("--done",action="store_true")
     p.add_argument("--goal",help="Set the one-sentence goal without changing the research log")
     p.add_argument("message",nargs="*")
     a=p.parse_args()
-    if a.export:
+    if a.export_roadmap:
+        export_plan(a.export_roadmap)
+    elif a.export:
         export(a.export)
     elif a.serve:
         ThreadingHTTPServer(("127.0.0.1",a.port),Handler).serve_forever()

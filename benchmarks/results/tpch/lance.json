@@ -1,0 +1,74 @@
+{
+  "pylance": "15.0.0",
+  "pyarrow": "26.0.1",
+  "duckdb": "2.0.1",
+  "static": {
+    "parquet_bytes": 205487847,
+    "pairs": 4487567,
+    "mapped_keys": 200000,
+    "zero_pack_bytes": 3260928,
+    "lance_map": {
+      "files": 4,
+      "all_bytes": 1658306,
+      "index_bytes": 0
+    },
+    "lance_map_btree": {
+      "files": 8,
+      "all_bytes": 2508465,
+      "index_bytes": 849331
+    },
+    "lance_lineitem": {
+      "files": 9,
+      "all_bytes": 324984897,
+      "index_bytes": 0
+    },
+    "lance_lineitem_btree": {
+      "files": 13,
+      "all_bytes": 352855914,
+      "index_bytes": 27869023
+    },
+    "queries": 9,
+    "side_btree_plans": 9,
+    "full_btree_plans": 9
+  },
+  "window": {
+    "mapped_keys": 200000,
+    "pairs": 5913900,
+    "queries": 9,
+    "lance_map": {
+      "files": 4,
+      "all_bytes": 21334264,
+      "index_bytes": 0
+    },
+    "lance_map_btree": {
+      "files": 8,
+      "all_bytes": 22184446,
+      "index_bytes": 849331
+    },
+    "zero_pack_bytes": 65820736
+  },
+  "changes": {
+    "commits": 56,
+    "prior_pins": 56,
+    "lagging_pins": 56,
+    "refreshed_pins": 56,
+    "stale_negative_controls": 56,
+    "queries_with_retired_candidates": 55,
+    "selected_files": 126,
+    "live_files": 448,
+    "rechecked_after_optimization": 56,
+    "indexed_rows": 28162,
+    "unindexed_rows": 183869,
+    "unindexed_after": 0,
+    "storage": {
+      "files": 176,
+      "all_bytes": 1595539,
+      "index_bytes": 184174
+    },
+    "after_maintenance": {
+      "files": 180,
+      "all_bytes": 3553580,
+      "index_bytes": 2136481
+    }
+  }
+}

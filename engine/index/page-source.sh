@@ -3,6 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export LC_ALL=C
 case "$1" in
+  keys64)
+    # Preserve the signed radix pass. The last 28 words emit raw keys.
+    bash page-source.sh keys | sed '/^; Index build only/,$d'
+    awk '!/^;/{n+=NF}END{if(n!=28)exit 2}' segments64.hex
+    cat segments64.hex ;;
   keys)
     # Keep the reader's signed key radix pass. Bypass the frequency
     # selector and the second sort, since the resident probe uses bsearch.

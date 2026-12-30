@@ -1,9 +1,39 @@
 # Serving selective reads from a petabyte of Parquet
 
+**Selective reads at supported file sizes.** The
+[1.009 PB model](benchmarks/results/remote_stream/README.md#a-logical-petabyte-with-80-mb-files)
+repeats three 80.71 MB Parquet files across 12.5 million ordinals.
+Reading 64 matching groups required 10 index GETs for neighboring
+files and 121 for scattered files. Each query retrieved all 64 data
+ranges from R2 even when they belonged to the same physical object.
+Only three feature values occur in the sample. Its 254 MB index
+provides no estimate for high-cardinality data.
+The [complete planning pass](benchmarks/results/remote_stream/README.md#cost-of-planning-every-group)
+visited 175 million groups in 28 min 16 s with a driver peak of 32.8 MiB.
+It requested every index page once. All data reads were blocked.
+
+**Dense SQL test.** The [paged R2 reader](benchmarks/results/remote_stream/README.md)
+processed all 1,953,125 logical files in the first layout below. It read
+43.18 MB of actual index pages and reused 39 tiny Parquet objects.
+The query driver reached its 33.4 MiB high-water mark by file 4,096.
+The [memory map](engine/MEMORY.md#remote-index-to-streaming-sql) explains
+the fixed windows. A physical 512 MB file exceeds the current research
+adapter's 98 MB limit. The experiment scales the count independently.
+The existing compatibility publisher enumerates at most 4,096 physical
+files. Readers need a trusted, prebuilt receipt. A separate synthetic
+writer placed 4,097 distinct Parquet objects and their directory on
+R2 to test the physical file path without reuse. Every group count in
+the 1,048,833-row answer matched a full DuckDB scan.
+
+The [bounded TPC-H plan](TPCH-PB-PLAN.md) uses
+a small physical sample and sparse address ranges. Read the [local results](benchmarks/results/tpch/README.md)
+separately from this earlier sizing work.
+
 **Prototype measurements and deployment proposal.** The largest complete
 Parquet reads here are GB-scale. The multi-million-file experiments
-measure actual index work on synthetic descriptions. Nothing here is
-a measured petabyte of data. See the [five goals](CENSUS-PLAN.md#next-goals)
+measure index work on synthetic descriptions. The dense test also
+executes SQL over every occurrence of its small sample. See the
+[five goals](CENSUS-PLAN.md#next-goals)
 and [protocol](INDEX-PROTOCOL.md).
 
 ## Which layout fits?

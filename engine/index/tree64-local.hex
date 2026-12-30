@@ -1,0 +1,32 @@
+; Experimental SQL bridge for an admitted window of 1..1024 physical files.
+; The directory uses ZDP1 offsets. A map follows the root at byte 32,832.
+; Map = (pin, global ID limit, path count, 0, sorted global IDs in argv order).
+; 99 x0 is a nonzero posting offset. Preserve the unfiltered paths on error.
+f50300aa 8003f8b7 1f1440f2 41030054
+; 103 20 KiB frame. First 12 KiB holds the map, last 8 KiB holds postings.
+ff1740d1 7a6e40a9 e00319aa e1030091
+62f37dd3 42800091 030890d2 680880d2
+010000d4 1f0002eb a1010054 e95b40a9
+3f0117eb 41010054 df021beb 03010054
+ea2f41a9 5f011beb a1000054 8b0000b5
+9d000014 1f2003d5 1f2003d5 ff174091
+1f2003d5
+; 280 the same key, version and domain must describe the entire posting.
+f80f4091 e00319aa e10318aa 020480d2
+e30315aa 680880d2 010000d4 1f8000f1
+c1050054 092b40a9 3f0114eb 61050054
+5f0117eb 21050054 097341a9 3f0116eb
+c1040054 8a0700d1 5f011beb 62040054
+; 300 x28 count in [1, x27]. The largest list occupies exactly 8 KiB.
+e00319aa e10318aa 82f37dd3 a3820091
+680880d2 010000d4 1f0002eb 61030054
+ea830091 64c24791 050080d2 060080d2
+; 312 merge the two sorted sequences. Check every map entry and consume
+; every posting exactly once. Before publication only write to scratch.
+477965f8 ff0016eb 82020054 650000b4
+ff0008eb 29020054 e80307aa df001ceb
+02010054 097b66f8 3f0107eb 63010054
+88000054 497b65f8 897826f8 c6040091
+; 328 switch to the compact path vector only after complete validation.
+a5040091 bf001beb c3fdff54 df001ceb
+41000054 641a00a9 30ffff17 1f2003d5

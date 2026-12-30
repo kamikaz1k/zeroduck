@@ -5,10 +5,47 @@ root=$(cd "$(dirname "$0")" && pwd)
 source "$root/engine/repl.sh"
 mode=--repl
 dimension=
+manifest=
+pin=
+local_pin=
+worker_job=
+resume_job=
+checkpoint_dir=
+r2_checkpoints=0
+worker_scratch=48
+worker_settings=0
+worker_only=
+plan_only=0
+scatter_options=()
+remote_limits=()
+stream_options=0
+groups=
+scratch_mib=256
+scratch_dir=
+stats=0
 while (( $# )); do
   case $1 in
   -h|--help)
     echo "Usage: ./zeroduck [--dimension FILE.parquet] [-q|--sql 'SQL'] [--] [FACT.parquet ...]"
+    echo "       ./zeroduck --files-from LIST -q 'SQL' [--groups-in-memory N] [--scratch-mib M] [--scratch-dir DIR] [--stats]"
+    echo "       ./zeroduck --r2-pin RECEIPT -q 'SQL' [--plan-only] [--groups-in-memory N] [--scratch-mib M] [--stats]"
+    echo "          [--reads N] [--data-mib M] [--index-gets N] [--index-mib M] [--result-mib M]"
+    echo "       ./zeroduck --r2-pin RECEIPT --readers 1..4 -q 'SQL' [--batch-files 1..8] [--scan] [--index-window 1..6] [--compress-partials] [--checkpoint-dir NEW_DIR] [--stats]"
+    echo "       ./zeroduck --resume-job DIR [--stats]"
+    echo "These reads issue no R2 writes. To survive a coordinator restart, use an attached private disk via --checkpoint-dir."
+    echo "The legacy --r2-checkpoints --worker-job NEW_FILE experiment writes to R2. See benchmarks/elastic/README.md."
+    echo "Worker defaults are 2 readers, 2 files per task, 3 attempts, 48 MiB scratch, 4096 MiB data and 64 MiB output."
+    echo "       ./zeroduck --local-pin RECEIPT -q 'SQL' [--readers 1..16] [--batch-files 1..8] [--scan] [--stats]"
+    echo "          [--attempts 1..4] [--stage-mib M] [--partial-mib M] [--exchange-mib M]"
+    echo "Local scatter/gather uses the same study schema and read limits as --r2-pin, with two readers by default."
+    echo "LIST starts with a path count, then one path per line relative to LIST. Use - for stdin."
+    echo "Streaming supports scalar aggregates and integer GROUP BY count(*) on t."
+    echo "Defaults are 131072 non-NULL keys and 256 MiB of scratch. Set --scratch-mib 0 to forbid spill."
+    echo "Experimental R2 mode uses 8192 keys, the prepared research VM and a pinned three-column snapshot."
+    echo "Direct R2 defaults allow 65536 data ranges or 8192 MiB, 16384 pages or 256 MiB, and 256 MiB of output."
+    echo "Use --plan-only with --r2-pin for a JSON estimate. It fetches index pages and blocks Parquet reads."
+    echo "Add --scan to --plan-only to estimate all ranges using metadata only."
+    echo "See benchmarks/remote_stream/README.md for setup, the feature_id equality filter and transfer limits."
     echo "Without files, t is the bundled five-row examples/orders.parquet."
     echo "Bind one optional dimension d with --dimension. Fact files still form t."
     echo "ZERODUCK_SQL_READER accepts shared (default), decoder, buffered or baseline."
@@ -21,6 +58,50 @@ while (( $# )); do
     mode=--sql
     statement "$2" || { prompt_error >&2; exit 2; }
     shift 2 ;;
+  --files-from)
+    [[ -z $manifest && -n ${2:-} ]] || { echo 'Supply one --files-from list.' >&2; exit 2; }
+    manifest=$2
+    shift 2 ;;
+  --r2-pin)
+    [[ -z $pin && -n ${2:-} ]] || { echo 'Supply one --r2-pin receipt.' >&2; exit 2; }
+    pin=$2
+    shift 2 ;;
+  --local-pin)
+    [[ -z $local_pin && -n ${2:-} ]] || { echo 'Supply one --local-pin receipt.' >&2; exit 2; }
+    local_pin=$2
+    shift 2 ;;
+  --r2-checkpoints) r2_checkpoints=1; shift ;;
+  --checkpoint-dir|--worker-job|--resume-job)
+    [[ -z $worker_job && -z $resume_job && -z $checkpoint_dir && -n ${2:-} ]] || { echo 'Supply one checkpoint path.' >&2; exit 2; }
+    case $1 in
+      --worker-job) worker_job=$2 ;;
+      --checkpoint-dir) checkpoint_dir=$2 ;;
+      --resume-job) resume_job=$2 ;;
+    esac
+    shift 2 ;;
+  --readers|--batch-files|--attempts|--stage-mib|--partial-mib|--exchange-mib|--index-window)
+    [[ ${2:-} =~ ^[1-9][0-9]*$ ]] || { echo "Supply a positive integer for $1." >&2; exit 2; }
+    if [[ $1 == --index-window ]]; then worker_only=$1; fi
+    scatter_options+=("$1" "$2")
+    shift 2 ;;
+  --scan) scatter_options+=("$1"); shift ;;
+  --compress-partials) worker_only=$1; scatter_options+=("$1"); shift ;;
+  --plan-only) plan_only=1; remote_limits+=("$1"); shift ;;
+  --reads|--data-mib|--index-gets|--index-mib|--result-mib)
+    [[ ${2:-} =~ ^[1-9][0-9]*$ ]] || { echo "Supply a positive integer for $1." >&2; exit 2; }
+    remote_limits+=("$1" "$2")
+    shift 2 ;;
+  --groups-in-memory|--scratch-mib|--scratch-dir)
+    [[ -n ${2:-} ]] || { echo "Missing value for $1." >&2; exit 2; }
+    case $1 in
+    --groups-in-memory) groups=$2 ;;
+    --scratch-mib) scratch_mib=$2; worker_scratch=$2 ;;
+    --scratch-dir) scratch_dir=$2 ;;
+    esac
+    worker_settings=1
+    stream_options=1
+    shift 2 ;;
+  --stats) stats=1; stream_options=1; shift ;;
   --dimension)
     [[ -z $dimension && -n ${2:-} ]] || { echo 'Supply one --dimension file.' >&2; exit 2; }
     dimension=$2
@@ -30,6 +111,86 @@ while (( $# )); do
   *) break ;;
   esac
 done
+# A scan estimate uses the metadata-only transport. Never launch workers.
+if [[ $plan_only == 1 && -n $pin ]] && (( ${#scatter_options[@]} == 1 )) && [[ ${scatter_options[0]} == --scan ]]; then
+  remote_limits+=(--scan)
+  scatter_options=()
+fi
+if [[ -n $worker_job && $r2_checkpoints == 0 ]]; then
+  echo 'Use --readers N for read-only workers or --checkpoint-dir DIR for local recovery. Remote writes require --r2-checkpoints.' >&2
+  exit 2
+fi
+if [[ $r2_checkpoints == 1 && -z $worker_job && -z $resume_job ]]; then
+  echo 'Only explicit remote jobs accept --r2-checkpoints.' >&2
+  exit 2
+fi
+if [[ -n $worker_only && -z $pin ]]; then
+  echo "Use $worker_only with a new --r2-pin query." >&2
+  exit 2
+fi
+if [[ -n $worker_job || -n $resume_job || -n $checkpoint_dir ]] || { [[ -n $pin ]] && (( ${#scatter_options[@]} )); }; then
+  if [[ $plan_only == 1 ]]; then
+    echo 'Use --plan-only with --r2-pin alone. No worker job was opened.' >&2
+    exit 2
+  fi
+  if [[ -n $manifest || -n $local_pin || -n $dimension || -n $scratch_dir || $# != 0 ]]; then
+    echo 'Use an R2 worker job without other inputs or a scratch directory.' >&2
+    exit 2
+  fi
+  if [[ -n $resume_job ]]; then
+    if [[ $mode != --repl || -n $pin || $worker_settings != 0 ]] || (( ${#scatter_options[@]} || ${#remote_limits[@]} )); then
+      echo 'Use --resume-job DIR with only the optional --stats. The job binds its own SQL, snapshot and limits.' >&2
+      exit 2
+    fi
+    args=(--resume "$resume_job")
+  else
+    [[ $mode == --sql && -n $pin ]] || { echo 'Supply --r2-pin and one SQL statement for R2 workers.' >&2; exit 2; }
+    args=(--pin "$pin" --sql "$sql" --groups "${groups:-8192}" --scratch-mib "$worker_scratch")
+    if [[ -n $worker_job ]]; then args+=(--job "$worker_job")
+    elif [[ -n $checkpoint_dir ]]; then args+=(--checkpoint-dir "$checkpoint_dir")
+    else args+=(--direct)
+    fi
+  fi
+  if [[ $r2_checkpoints == 1 ]]; then args+=(--r2-checkpoints); fi
+  if [[ $stats == 1 ]]; then args+=(--stats); fi
+  export PYTHONPATH="$root/benchmarks/scatter:$root/benchmarks/remote_stream:$root/benchmarks/movielens"
+  exec python3 -B -S "$root/benchmarks/elastic/command.py" "${args[@]}" \
+    ${scatter_options[@]+"${scatter_options[@]}"} ${remote_limits[@]+"${remote_limits[@]}"}
+fi
+if [[ -n $local_pin ]]; then
+  if [[ $mode != --sql || -n $manifest || -n $pin || -n $dimension || -n $scratch_dir || $# != 0 ]]; then
+    echo 'Use --local-pin with one -q statement over t and no other inputs.' >&2
+    exit 2
+  fi
+  if [[ $stats == 1 ]]; then scatter_options+=(--stats); fi
+  exec /bin/bash "$root/engine/sql/scatter/launch.sh" "$local_pin" --sql "$sql" \
+    --groups "${groups:-8192}" --scratch-mib "$scratch_mib" \
+    ${scatter_options[@]+"${scatter_options[@]}"} ${remote_limits[@]+"${remote_limits[@]}"}
+elif (( ${#scatter_options[@]} )); then
+  echo 'Reader and batch settings require --local-pin or --r2-pin.' >&2
+  exit 2
+fi
+if (( ${#remote_limits[@]} )) && [[ -z $pin ]]; then
+  echo 'Remote transfer limits, result limits and --plan-only require --r2-pin.' >&2
+  exit 2
+fi
+if [[ -n $pin ]]; then
+  if [[ $mode != --sql || -n $manifest || -n $dimension || -n $scratch_dir || $# != 0 ]]; then
+    echo 'Use --r2-pin with one -q statement over t, no other inputs and the guest scratch directory.' >&2
+    exit 2
+  fi
+  # The conditional expansion also works with nounset in macOS Bash 3.2.
+  exec /bin/bash "$root/engine/sql/remote/launch.sh" "$pin" "$sql" "${groups:-8192}" "$scratch_mib" "$stats" ${remote_limits[@]+"${remote_limits[@]}"}
+elif [[ -n $manifest ]]; then
+  if [[ $mode != --sql || -n $dimension || $# != 0 ]]; then
+    echo 'Use --files-from with one -q statement over t and no other input arguments.' >&2
+    exit 2
+  fi
+  exec /bin/bash "$root/engine/sql/stream/launch.sh" "$manifest" "$sql" "${groups:-131072}" "$scratch_mib" "$scratch_dir" "$stats"
+elif (( stream_options )); then
+  echo 'Stream settings require --files-from or --r2-pin.' >&2
+  exit 2
+fi
 if (( !$# )); then set -- "$root/examples/orders.parquet"; fi
 launcher=("$root/table")
 if [[ -n $dimension ]]; then launcher+=(--dimension "$dimension"); fi

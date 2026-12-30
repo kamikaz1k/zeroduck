@@ -1,0 +1,20 @@
+{
+  "groups": 133027248,
+  "physical_bytes": 99771136,
+  "list_count": 68608,
+  "probes": 4101,
+  "returned_ids": 226155,
+  "matched": 3072,
+  "ordinary": 30,
+  "counts": [
+    1,
+    1023,
+    1024,
+    1025,
+    131072
+  ],
+  "max_ordinal": 133027247,
+  "boundary_ordinal": 8589934604,
+  "bad": 12,
+  "max_list_bytes": 1048576
+}

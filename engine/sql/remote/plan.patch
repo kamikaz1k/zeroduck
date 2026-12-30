@@ -1,0 +1,11 @@
+; File positions including header. Native planner starts at file word 15052.
+f0f20000 ; 24 30eb0000
+f0f20000 ; 26 30eb0000
+1f2003d5 ; 15045 f7060091  w793 keep original reducer token during binding
+06000014 ; 15046 2bfbff17  w794 to p0 after checked schema unmap
+d83900b5 ; 15054 d80c00b5  p2 group
+ca010014 ; 15066 694640f9  p14 projection
+552300b5 ; 15250 d50100b5  p198 allow interleaved selection
+01000014 ; 15274 da000014  p222 reducer handles empty input
+5f0100f1 ; 15419 5f4140f1  p367 signed 63-bit file ordinal
+04dfff54 ; 15420 02dfff54  p368 reject negative

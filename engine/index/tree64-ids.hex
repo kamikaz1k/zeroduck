@@ -1,0 +1,35 @@
+; ZDP1 consumes a 64-bit address from the leaf instead of a local bitmap.
+; stdin (i64 key, u64 pin, u64 group count). Header at address repeats
+; those three words, followed by count and the strictly ascending u64 IDs.
+; Output count plus all IDs. A bad list fails before emitting any part.
+; 0 x19 fd. Reject a zero domain even on an empty result.
+e92b40a9 f60b40f9 560400b4 200900b4
+0004f8b7 1f1440f2 c1030054 f40300aa
+; 8 reserve 257 pages for header and up to 131072 IDs.
+ff0744d1 e00313aa e1030091 020480d2
+e30314aa 680880d2 010000d4 1f8000f1
+81020054 eb3340a9 3f010beb 21020054
+5f010ceb e1010054 ed3b41a9 df020deb
+81010054 cf0500d1 5000a0d2 ff0110eb
+02010054 d5f17dd3 94820091 f7830091
+; 32 read in chunks up to 8 KiB, including a possible partial final page.
+f80315aa 190084d2 06000014 1f2003d5
+400080d2 a80b80d2 010000d4 1f2003d5
+1f0319eb 0233999a e00313aa e10317aa
+e30314aa 680880d2 010000d4 1f0002eb
+81feff54 9402028b f702028b 180302eb
+81feff54 e9830091 2a8540f8 5f0116eb
+; 56 validate the entire ordered stream, including chunk boundaries.
+82fdff54 3f0117eb 42010054 2b8540f8
+7f010aeb e9fcff54 ea030baa f8ffff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 68 the count immediately precedes the IDs in memory.
+e1630091 a2220091 0e000094 ff074491
+0dffff17 1f2003d5 1f2003d5 1f2003d5
+; 76 verified miss, only a zero count.
+ff0300f9 e1030091 020180d2 05000094
+05ffff17 1f2003d5 1f2003d5 1f2003d5
+; 84 write exactly
+200080d2 080880d2 010000d4 1f0000f1
+8df9ff54 2100008b 420000eb 21ffff54
+c0035fd6 1f2003d5 1f2003d5 1f2003d5

@@ -1,0 +1,10 @@
+; w780. A zero-value, zero-byte, non-dictionary column chunk may
+; use the absent data-page offset 0. Normalize only that case to the
+; current cursor. Preserve both the row-group and file row checks.
+49010baa 290116aa e42340f9 290104aa
+e9a3ffb5 e90314aa f0c9ff17 1f2003d5
+; w788. Do not continue a serial scan on a failed schema close, schema
+; unmap or data file close. Never retry close on a recycled descriptor.
+60a3ffb5 ff432091 18f5ff17 1f2003d5
+e0a2ffb5 f7060091 2bfbff17 1f2003d5
+60a2ffb5 e00340f9 cacbff17 1f2003d5

@@ -1,5 +1,15 @@
 # When a job adds gigabytes of sparse counts
 
+**Follow-up.** A [separate streaming study](benchmarks/results/remote_stream/README.md)
+uses one verified, compacted snapshot from these experiments. The query
+node follows page references directly from R2 and keeps two temporary
+files while grouped counts can spill to disk. The original update and
+lag measurements still describe the earlier adapter.
+
+**Scope of this study.** The five goals below are the completed CELLxGENE
+experiments. The [next program](TPCH-PB-PLAN.md) stresses key components
+on small local samples using the projected directory depth of a petabyte.
+
 **Goal.** Measure how soon exact searches can use a multi-gigabyte change, how quickly the index falls behind, and what that costs in reads on private R2.
 
 The [distributed validation plan](INDEX-VALIDATION.md) picks up after

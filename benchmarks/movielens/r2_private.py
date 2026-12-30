@@ -9,8 +9,9 @@ from dataclasses import dataclass
 from http.client import HTTPConnection
 import json,os,re,secrets,shutil,signal,socket,subprocess,tempfile,time
 from pathlib import Path
-from prepare import digest
-from remote_data import HERE
+from live import WORK
+
+HERE = WORK/"remote"
 
 @dataclass
 class Endpoint:
@@ -34,16 +35,24 @@ def request(endpoint,verb,path,content=None,extra=None):
     finally:c.close()
 
 @contextmanager
-def bridge(bucket,local=False,*,census=False,iceberg=None):
+def bridge(bucket,local=False,*,census=False,iceberg=None,exchange=False,ranges_only=False):
     if not re.fullmatch('zeroduck-[a-z0-9-]{1,51}[a-z0-9]',bucket):
         raise ValueError('Use a dedicated private zeroduck- test bucket')
     if iceberg is not None and (not census or not re.fullmatch('[a-f0-9]{16}',iceberg)):
         raise ValueError('Expected an isolated Iceberg study ID')
+    if exchange and iceberg is None:
+        raise ValueError('The worker exchange requires a pinned study')
+    if ranges_only and (exchange or iceberg is None):
+        raise ValueError('A range-only adapter requires a pin and cannot enable exchange writes')
     HERE.mkdir(exist_ok=True,parents=True)
     with tempfile.TemporaryDirectory(prefix='binding-',dir=HERE) as tmp:
         root=Path(tmp)
         shutil.copyfile(Path(__file__).with_name('r2_bridge.mjs'),root/'bridge.mjs')
-        if iceberg:
+        if ranges_only:
+            shutil.copyfile(Path(__file__).parent.parent/'elastic'/'read.mjs',root/'bridge.mjs')
+        elif exchange:
+            shutil.copyfile(Path(__file__).parent.parent/'elastic'/'exchange.mjs',root/'bridge.mjs')
+        elif iceberg:
             shutil.copyfile(Path(__file__).parent.parent/'census'/'ice_bridge.mjs',root/'bridge.mjs')
         token=secrets.token_hex(32)
         (root/'.dev.vars').write_text('SESSION='+token+'\n')
@@ -96,6 +105,7 @@ def admit(endpoint,obj):
 
 @contextmanager
 def private(sources,indices):
+    from prepare import digest
     bucket=os.environ.get('ZERODUCK_R2_BUCKET','')
     with bridge(bucket) as (endpoint,wr,env,root):
         # Verify a real bucket via a separate API path before trusting the

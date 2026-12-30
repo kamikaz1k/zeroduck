@@ -1,0 +1,53 @@
+; w800. The stock SQL binder and empty scan initialized the same plan
+; as a regular stream. x27 group table, x28 control, x19 accepted tasks.
+; x22..25 accumulate scalar rows, valid values, low and high sum words.
+fb3f40f9 801f40f9 1f0400f1 210c0054
+130080d2 160080d2 170080d2 180080d2
+190080d2 e01741f9 400b00b5 1f2003d5
+; w812. Sequence starts at 1. Only (0, accepted count) followed by exact
+; EOF permits a final SQL answer. The transport checks attempt identity
+; before each frame and verifies every digest before the final trailer.
+5c000094 ef0800b4 730600b1 a40a0054
+ff0113eb 610a0054 f40302aa 55000094
+1b0300b5 ff0500f1 c1090054 a20900b5
+; w824. Scalar header. Count overflows and malformed empty sums fail.
+9fc200f1 61090054 4e000094 5f000feb
+08090054 d6020fab c2080054 f70202ab
+82080054 f40302aa 46000094 b40000b5
+e30102aa e30700b5 1f2003d5 1f2003d5
+; w840. Signed 128-bit addition with carry from the low word.
+18030fab 390302ba 46070054 e1ffff17
+; w844. Group header. Derive the pair count from bytes without shifting
+; an untrusted count left. NULL has its own checked counter.
+ff0900f1 e1060054 9fc200f1 a3060054
+94c200d1 9f0e40f2 41060054 94fe44d3
+5f0014eb e1050054 32000094 a20500b5
+0120a0d2 6103018b 230440f9 63000fab
+02050054 230400f9 2a000094 e30102aa
+830400b5 74f9ffb4 fa0314aa 05000014
+; w868. Rejoin after the existing hash insert or checked increment.
+940600f1 e0f8ff54 1f2003d5 1f2003d5
+; w872. Require a strictly increasing signed key and a positive count.
+; w134 mixes x15 and applies the full x2 multiplicity, spilling as needed.
+20000094 620300b4 9f021aeb 60000054
+ff0115eb ed020054 f5030faa fe031baa
+510080d2 15fdff17 1f2003d5 1f2003d5
+; w884. Restore the stream reader's slots before EOF and final ranking.
+7f0202eb e1010054 931f00f9 3b95ffb5
+f61701f9 f71f01f9 f81b01f9 f92b01f9
+210080d2 e13701f9 a2fcff17 1f2003d5
+; w896. A nonempty witness cannot enter the continuation. Normal scans
+; carry x17=0 or 1, while only the validated pair loop carries x17=2.
+3f0a00f1 61000054 e2ffff17 1f2003d5
+; w900. One failure path for invalid frames.
+abfcff17 1f2003d5 1f2003d5 1f2003d5
+; w904. Read the next LE pair from the existing manifest buffer.
+89ab40a9 4b0109cb 7f4100f1 a3000054
+2f09c1a8 89ab00a9 c0035fd6 1f2003d5
+; w912. Split pair. Carry at most 16 bytes in control+1024. Reuse the
+; EINTR-safe 64 KiB refill, including when a record arrives byte by byte.
+f2031eaa 8c031091 ee030caa 8d410091
+3f010aeb e1000054 cefcff97 a0fdffb4
+e90301aa 2a01008b 02000014 1f2003d5
+2b154038 cb150038 df010deb a3feff54
+8f0940a9 89ab00a9 40025fd6 1f2003d5

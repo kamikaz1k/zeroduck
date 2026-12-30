@@ -1,0 +1,49 @@
+; ZeroDuck stream. w0 = reader PC 14208, file byte 57008.
+; The caller pins one immutable, counted list on fd 0. Only one path and
+; one 64 KiB input block survive across files. The schema pass validates
+; the first name before the SQL parser constructs a serial scan of t.
+; w0. Group threshold and scratch quota. x28 = plan + 2 MiB.
+7c024891 ea1340f9 2e000094 8d0500b4
+bf8140f1 48050054 67000014 ea1740f9
+28000094 a0fd6bd3 a00400b5 adad6cd3
+e01b40f9 8d0302a9 36000094 ea0301aa
+; w16. A nonempty file list may describe a table with zero rows.
+20000094 cd0300b4 14000014 31000094
+82c30091 410000f9 210080d2 fff7ff17
+; w24. Count a file only after its contribution is complete. Reuse the
+; same path buffer. No rebind, partial output or second application.
+fc0744f9 9c034891 890340f9 290500f1
+890300f9 60000054 26000094 8eceff17
+; w32. Reject both buffered and unread trailing bytes before finalizing.
+89ab40a9 3f010aeb a1010054 41000094
+600100b5 cfceff17 8d0300f9 8d1f00f9
+ebffff17 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 0df8ff17
+; w48. Read an unsigned decimal at x10. Exact up to INT64_MAX.
+0d0080d2 8e9999d2 8e99b9f2 8e99d9f2
+8e99e1f2 4b154038 6bc10051 7f250071
+e8feff54 bf010eeb a8feff54 61000054
+7f1d0071 48feff54 ad090d8b 6d050d8b
+4b014039 8bfeff35 c0035fd6 1f2003d5
+; w68. Nonempty LF-terminated records up to 4095 bytes. Refills can
+; split anywhere. Reject embedded NUL and CR, never truncate a path.
+f2031eaa 8c074091 ee030caa 8ffd3f91
+89ab40a9 3f010aeb a1000054 19000094
+60fcffb4 e90301aa 2a01008b 2b154038
+7f290071 20010054 abfbff34 7f350071
+60fbff54 df010feb 22fbff54 cb150038
+f1ffff17 1f2003d5 df010ceb 80faff54
+df010039 89ab00a9 e1030caa 40025fd6
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; w100. Retry EINTR. No interpretation of partial syscall results as EOF.
+000080d2 810b4091 2200a0d2 e80780d2
+010000d4 1f1000b1 40ffff54 80f8ffb7
+c0035fd6
+; w109. For capacity G choose the smallest power of two >= 2*G.
+; Mask byte offsets in 16-byte slots. Keep scalar plan scratch separate.
+8d0f00f9 6d0603f9 a0010d8b
+000400d1 0010c0da 01008092 2124c09a
+21ec7cd3 610203f9 a0828fd2 40e9aff2
+2037cff2 e0c6f3f2 600a03f9 8cffff17
+; w124. Remember an explicit ORDER BY even without a tie key or LIMIT.
+780e03f9 d5f9ff97 47fcff17 1f2003d5

@@ -1,0 +1,14 @@
+{
+  "good": 22,
+  "bad": 6,
+  "rows": 1048576,
+  "distinct": 131072,
+  "updates": {
+    "commits": 56,
+    "versions": 57,
+    "files_per_pin": 8,
+    "records_verified": 1683211,
+    "test_packs_bytes": 29132736,
+    "expected_sql": 225
+  }
+}

@@ -100,6 +100,129 @@ These layout checks, the [local proofs](../verification/README.md#sql-frontend-a
 and the [worker traces](../tests/sql/check_plans.py) cover different
 properties. They do not make arbitrary files safe.
 
+### Streaming SQL
+
+The [separate one-shot reader](sql/stream/README.md) appends 800 words
+at byte 57,008 and applies [25 literal changes](sql/stream/hooks.hex)
+to the single-table image including both ELF lengths. Its 4 MiB SQL
+mapping retains the first 2 MiB above. The gap [0x600, 0x628) holds
+the probe mask, key budget, multiplier, ORDER flag and stats flag. A
+single reused path pointer enters the binder. Its stack allocation
+therefore uses `f = 1` regardless of the file count. The cold hash flush
+saves another 240 bytes of registers in aligned pairs before calling
+the sort and scratch routines.
+
+The [stream layout](sql/stream/memory.csv) uses three bases. All ends
+are exclusive. `plan` is the SQL mapping above. `control` starts 2 MiB
+into that mapping. `group` starts at the serial worker scratch base
+plus 544 MiB. The existing worker mapping reserves 656 MiB of *virtual*
+space. Page residency depends on the input and which paths execute.
+
+| Base | Byte range | Live state |
+|---|---|---|
+| control | 0–0x400 | Counters, eight 64-byte cursors, integer formatting area |
+| control | 0x1000–0x12000 | One 4 KiB path with terminator and a 64 KiB list block |
+| control | 0x20000–0x30000 | 4,096 output pairs per scratch write |
+| control | 0x30000–0xb0000 | Eight independent 64 KiB run input blocks |
+| control | 0xb0000–0xc0000 | CSV output block with 48 bytes reserved before the next row |
+| group | 0–4 MiB | 16-byte hash slots, reused for dense pairs after the last key merge |
+| group | 16 MiB–16 MiB + 16 | NULL key and count, outside every spill run |
+| group | 17–19 MiB | Two arrays of at most 131,072 eight-byte pointers |
+| group | 19 MiB–19 MiB + 2 KiB | 256 radix counters |
+| group | 48–112 MiB | Retained reader row offsets |
+
+For G in 1–131,072 the hash has the next power of two at least 2G slots.
+Empty slots have zero counts. Reserve pointer space only for live keys.
+Flush by sorted pointers before inserting a new key past G. No pointer
+survives the flush. Validate the previous scratch length plus the end of
+the proposed write before each extension. No directory of files or runs
+is held in memory. This bounds the additional state for file enumeration
+and merging. Individual file mappings and the decoder retain their own
+limits. Neither a key cap nor the file length quota limits total RSS.
+
+The [layout test](../tests/sql/stream_layout.py) checks the packed binary,
+incoming and outgoing jumps, register saves, syscall sites, critical
+immediates and region boundaries including an overlap control. It binds
+selected instruction proofs to the packed image. See the [I/O checks](../verification/README.md#streaming-query-execution).
+
+### Remote index to streaming SQL
+
+The [two extra images](sql/remote) are built from the streaming reader.
+The 60,288-byte reader reuses the scan, aggregation and all spill buffers
+above. After releasing each file it increments the 64-bit counter at
+`control+0x38` and acknowledges that ordinal. It checks the closing count
+and EOF before rendering any rows. The 62,192-byte planner is a separate
+process. Its input window holds at most 16,384 records of 40 bytes and
+its reply window starts at 1 MiB and holds at most 16,384 records of
+24 bytes. The [layout test](../tests/sql/remote_layout.py) checks that
+interleaving selection and range frames preserves the next allowed file
+ordinal and cumulative transfer budgets.
+
+| Host allocation | Bound per ZeroDuck query |
+|---|---|
+| Directory | Eight decoded pages by default, 256 KiB each. Up to 128 children per node and ten internal levels. Two monotone posting cursors and one current inventory leaf, plus one template leaf in the scale model. |
+| Frame | Up to 64 file descriptions, 64 groups per file, 65,535 footer bytes per file. A posting leaf holds at most 8,192 fixed-size records. |
+| Network | At most six outstanding leaf or range tasks by default, configurable up to 16. Compressed index pages are at most 257 KiB. Each Parquet range is at most 8 MiB. |
+| Local storage | Two temporary files of at most 98,000,000 logical bytes each, with holes for skipped groups. Optional projection reuse adds at most 64 versions and a separate byte cap. It is off by default. |
+| Result | 64 KiB receive buffer, incremental digest and at most 160 preview bytes. The CLI spools the answer to disk before exposing it to the caller. |
+
+The host holds only one frame's descriptors and selected ranges. It
+charges each request before queueing it, verifies the page or covered
+extents and consumes responses in input order. Worker queues drain
+between the inventory and data phases. The cross-file scheduler can
+issue a later file's ranges while an earlier file is being scanned.
+All files share the same worker limit. Six workers can hold at most
+48 MiB of Parquet response payload, excluding transport copies. The
+queue releases a response before admitting the next request. No
+request crosses into the next planning frame. One transient file can be
+fetching while the guest processes the previous one. Reuse needs a
+matching acknowledgement. Paths and inodes are never recycled during
+the query. An immutable cache hit still counts as another file occurrence.
+
+These are object and payload bounds. Python object overhead, temporary
+copies, the local Wrangler bridge, VM, filesystem caches and reserved
+address space have separate costs. See [measured peaks](../benchmarks/results/remote_stream/README.md).
+The compatibility publisher and the direct DuckDB staging control have
+different limits. Neither runs inside the streaming ZeroDuck reader.
+
+### Local scatter and gather
+
+The [two local images](sql/scatter) use separate address spaces. Each keeps
+the stream reader's 4 MiB plan and control mapping and 656 MiB private
+scratch mapping, plus the current file. The partial image is 60,352 bytes. Its
+scalar state occupies [control + 0x400, control + 0x430). Its grouped
+state uses the 64 KiB CSV buffer for a 48-byte header followed by 16-byte
+records. After the first flush each block holds 4,096 complete records.
+The gather image is 60,736 bytes. It carries at most 16 bytes of a split
+record at control + 0x400. Both uses end before the path at +0x1000.
+The [static test](../tests/sql/scatter_layout.py) checks all new branches,
+the two ELF extents, fixed changes and instruction receipt digests.
+
+**Byte grouping is disabled.** The stream binder rejects byte keys at
+PC 13585. Both local overlays leave the shared byte-arena pointer at
+`SP+0x630` null. PC 5336 clears it, then PC 5338 branches unconditionally
+to 5351. That skips the original 1,284 MiB anonymous shared reservation
+and the store of its initial cursor. The older type guard at PC 6700 also
+rejects an absent byte arena. Integer keys still use the existing private
+hash table and spill buffers. The original stream image is unchanged.
+Revisit both guards and the allocation before enabling byte keys.
+
+The [ARM64 test](../benchmarks/scatter/test_wire.py) applies a per-process
+virtual address limit before exec. A tiny grouped query succeeds at 768 MiB.
+At 512 MiB both programs return status 2 with no output. A byte-key input
+also fails cleanly with a generous limit. Account for the runtime, stack,
+file mappings, temporary files and OS separately. Address reservations
+are different from resident memory and cloud function settings.
+
+With W readers, the coordinator keeps at most 2W pending tasks and at
+most W live readers plus one gatherer and one planner. Each task references
+at most eight file occurrences. The file staging budget is divided by W.
+Each reader and the gatherer have independent spill limits. The shared
+directory frame and cache stay on the coordinator. Unaccepted partials can
+consume up to 2W times the per-partial disk limit, independent of the
+cumulative limit on accepted state. One final bounded output spool is
+verified before client delivery. See [budgets and framing](../benchmarks/scatter/README.md).
+
 ### SQL join extension
 
 The [build script](sql/join/source.sh) preserves the single-table reader at
@@ -239,6 +362,35 @@ worker initializes at most 8 MiB of 64-byte slots once. The reducer uses the
 same ordinal to recover each partial. The [layout audit](../tests/sql/join_layout.py),
 [map model](../tests/sql/check_join_attributes.py) and [proofs](../verification/README.md#sql-inner-joins)
 check complementary parts of that argument.
+
+## Experimental signed index readers
+
+The [local component tests](../benchmarks/tpch/README.md) use separate
+executables. The [layout check](../benchmarks/tpch/layout.py) pins their
+identities and checks direct branch targets and the common page walker.
+The shipped SQL layout stays unchanged.
+
+| Executable | Additional memory and limit |
+|---|---|
+| `ingest64` | A private 17 MiB mapping. At byte 0, up to 8 MiB of signed keys and 128 KiB of optional validity bits. Scratch starts at 8.25 MiB. The 65,536 four-byte counters start at 16.25 MiB. Reject more than 1,048,576 rows or 131,072 distinct non-NULL keys per frame. |
+| `backfill64` | One trusted group per file. Reuse the existing sorted pointer array for the output vector. Each non-NULL value replaces at most one consumed pointer. |
+| `tree-probe` | The shared lookup reserves a 36 KiB stack frame for one page at a time. A directory uses 32,832 bytes and a leaf 8,256. At most four directory levels before a leaf. |
+| `tree-ids` | After returning from the walk, reserve 257 × 4 KiB on the stack for a 32-byte header and up to 131,072 ordered IDs. Read at most 8 KiB per body operation. Check the full list before returning it. |
+| `tree-sql` | A 208-byte routing frame plus the shared walker. A single 64-bit mask selects at most 64 files. |
+| `tree-local` | The same routing frame and walker. After the walk returns, reserve 20 KiB of stack. Bytes [0, 12,288) hold up to 8,224 bytes of checked map. Bytes [12,288, 20,480) hold a 32-byte header and are then reused for up to 8,192 bytes of IDs. |
+
+The two SQL variants stage pointers at offset 0x1f0000 in the SQL mapping.
+The 1,024-pointer window ends at 0x1f2000 exclusive, below 0x200000.
+No input path is overwritten. Only after validation does the binder update
+the context's pointer and count. A short read, a missing ID, a stale pin
+or an unsupported width retains the complete input. The standalone probes
+signal errors instead. All paths require a trusted external catalog.
+
+[Bounded emulation](../verification/index_window.py) checks the final
+selected path vector and forces a short read at each of eight points.
+The [instruction proofs](../verification/index_wide.py) bound individual
+operations under explicit assumptions. The checks do not prove the
+correctness of an arbitrary file or the full query implementation.
 
 ## Scan frame and parallel ownership
 

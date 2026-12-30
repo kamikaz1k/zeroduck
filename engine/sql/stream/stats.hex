@@ -1,0 +1,15 @@
+; w736. Optional last argument 1 enables a single diagnostic CSV
+; record on stderr. The launcher spells this --stats.
+3f1800f1 e0a3ff54 3f1c00f1 81a9ff54
+e01f40f9 01004039 3fc40071 01a9ff54
+01044039 c1a8ff35 601203f9 15fdff17
+; w748. Files, initial runs, merge passes, peak logical scratch bytes,
+; scratch bytes read, written, total groups, peak non-NULL hash entries.
+fc0744f9 801343f9 200300b4 9c034891
+8a031091 e1030aaa 89e30191 87e30091
+44018052 24fc1f38 208d5ff8 79cbff97
+3f0107eb 84058052 68ffff54 420101cb
+400080d2 080880d2 010000d4 1f1000b1
+80ffff54 1f0000f1 ada5ff54 2100008b
+420000eb e8feff54 21a5ff54 000080d2
+60cbff17 1f2003d5 1f2003d5 1f2003d5

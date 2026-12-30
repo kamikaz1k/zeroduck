@@ -12,6 +12,84 @@ one orders file without uploading any MovieLens data.
 A Tailscale proxy can serve the results to a
 phone. The data never goes through that proxy.
 
+## Review gaps and next steps
+
+The [local worker chart](http://127.0.0.1:8798/movielens/#scatter)
+compares one, two and four CPUs. Switch between real CELLxGENE reads,
+nearby and scattered matches in a logical PB, and a million-group spill.
+Expand the raw timings to see outliers. [S13](http://127.0.0.1:8798/movielens/plan#S13)
+records what passed. [S14](http://127.0.0.1:8798/movielens/plan#S14)
+separates the local handler check from future Lambda and EKS trials.
+The run selector keeps the original set of 87 timings separate from
+the 86 completed timings with the revised worker. The direct DuckDB
+control on one CPU has only two samples in that rerun. The
+[worker panel](http://127.0.0.1:8798/movielens/#sgPortable) lets you
+change the per-process address limit. It shows results for tiny fixtures.
+
+The live header includes whole GiB currently available on the Mac or
+other host serving this directory. Polls refresh that number independently
+of the archived results. The warning below 24 GiB reflects the default
+host margin. The [benchmark guard](../scatter/README.md#disk-space) also
+allows for estimated writes. Offline exports omit the live reading.
+
+Run `python3 benchmarks/movielens/live.py --serve` from the repository root.
+Open the [roadmap](http://127.0.0.1:8798/movielens/plan), or choose
+**Gaps & to-dos** in the benchmark report. The server binds to loopback.
+It reads the reviewed [project plan](../../ROADMAP.json) and serves one
+page with no external assets or write endpoint. No dataset or R2 access
+is needed. Open tabs check for a newer revision each minute while visible.
+
+- Click either goal to filter the worklist. Choose **Gaps** or **Verified**,
+  use the filter next to search for dependencies, or press `/` to search.
+  A partial item works in a narrower setting. A missing item still needs
+  implementation or its stated validation. Counts give equal weight to
+  tasks regardless of effort.
+- Open a task to see current behavior, remaining work, acceptance checks
+  and evidence. Link to an ID with `#S01`. Use `#coverage` for the three
+  SQL modes and six TPC-H batches, or `#changes` for the decision log.
+- Open **Checks** with `#checks` for the last recorded offline run, proof
+  boundaries, versioned readers and configuration limits. It reads a
+  projection of [the workspace record](../../workspace/README.md) and
+  has no access to run logs through the page. A missing or incomplete
+  record leaves the other tabs usable. S12 tracks scatter/gather across
+  readers separately from scattered matches in a single R2 query.
+- **Save** keeps a task and an optional note in this browser. **Copy review**
+  copies the visible saved items and notes. The link button shares only the
+  task URL. Notes do not change project status or sync between devices.
+- The first live visit establishes a baseline in this browser. Future
+  versions show changes in priorities, tasks, dependencies, acceptance
+  tests and coverage until you choose **Mark reviewed**. The decision
+  log remains available after that. Browser storage is optional.
+
+For an offline copy, run
+`python3 benchmarks/movielens/live.py --export-roadmap /tmp/ZeroDuck-Roadmap.html`.
+The roadmap works on its own. Keep the adjacent file ending in
+`-benchmarks.html` for the linked measurements.
+
+### Updating the roadmap
+
+Edit [ROADMAP.json](../../ROADMAP.json) as part of a milestone update.
+Preserve task IDs so saved notes and links remain useful. Set `focus` to the
+next unblocked item and keep `headline` to a single sentence. When a goal,
+priority or scope changes, prepend a dated entry to `changes` with the reason
+and affected IDs. Update `reviewed` and any affected goal summary, task state,
+SQL matrix and TPC-H evidence together. A new timing alone cannot move a
+task to verified. Record the actual result, scope and source. A finished
+experiment can leave a broader capability open.
+
+Run these offline checks before refreshing the review.
+
+```sh
+python3 -B -S benchmarks/movielens/test_roadmap.py
+python3 -B -S benchmarks/remote_stream/report.py --check-dashboard
+python3 -B -S benchmarks/stream/report.py --check-dashboard
+```
+
+The roadmap checks references, dependencies, query coverage, selected
+measurements, format limits and offline links. The other checks compare
+the benchmark charts against archived trials. The explicit review date
+is independent of the time of the last benchmark.
+
 ## Verify the published measurements without the dataset
 
 From the repository root, in the project Python environment with NumPy,
@@ -39,6 +117,14 @@ The one-sentence goal stays at the top of the page when new entries
 appear in the research log. Change it when the focus changes. Existing
 tabs pick it up on the next refresh. A finished report labels the same
 sentence as the study goal.
+
+The [isolated R2 study](../results/elastic/README.md) appears at `#exchange`.
+Use `#exReads` for direct worker replies and optional disk checkpoints,
+`#exRecovery` for the coordinator interruption replay and `#exIllustration`
+to change the size of worker replies. `#exLive` covers the earlier R2
+checkpoint experiment, including compression at `#exCompare` and parallel
+index requests at `#exWindows`. The live headroom indicator reads the
+Mac's drive. The portable chart shows the saved query measurements.
 
 The report also carries the [five index experiments](../results/census/PROTOCOL.md).
 Append a section name to the report URL to open it directly on a phone.

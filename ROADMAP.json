@@ -1,0 +1,585 @@
+{
+  "reviewed": "2026-12-30",
+  "focus": "S14",
+  "headline": "Run indexed queries on AWS Lambda and EKS without routing reads through the Mac or writing results to R2.",
+  "goals": [
+    {
+      "id": "scale",
+      "title": "Bounded execution",
+      "summary": "Isolated VMs read pinned R2 ranges and reply directly. Optional local checkpoints let the coordinator recover confirmed batches. Independent hosts, AWS runtimes and a streaming Iceberg writer still need testing."
+    },
+    {
+      "id": "sql",
+      "title": "DuckDB read coverage",
+      "summary": "All 18 selected local queries pass. No full TPC-H query is verified yet."
+    }
+  ],
+  "sources": {
+    "scatter": ["benchmarks/results/scatter/README.md", "scatter", "Local results"],
+    "portable": ["benchmarks/elastic/README.md", "exchange", "R2 worker trials"],
+    "recovery": ["benchmarks/results/elastic/README.md", "exRecovery", "Recovery replay"],
+    "inventory": ["benchmarks/remote_stream/capture.py", "rsLimits", "R2 limits"],
+    "writer": ["benchmarks/remote_stream/README.md", "remote-stream", "R2 study"],
+    "snapshot": ["CENSUS-PLAN.md", "rdGoals", "Index experiments"],
+    "safety": ["INDEX-VALIDATION.md", "rdSafety", "Correctness checks"],
+    "retirement": ["verification/retirement/README.md", "rdSafety", "Retirement checks"],
+    "scale": ["INDEX-SCALE.md", "rsCapacity", "1 PB model"],
+    "physical": ["benchmarks/results/remote_stream/README.md", "rsUnique", "Distinct R2 files"],
+    "scan": ["benchmarks/results/remote_stream/README.md", "rsResults", "R2 comparisons"],
+    "dense": ["engine/sql/remote/README.md", "rsPulse", "Memory trace"],
+    "layout": ["benchmarks/remote_stream/r2_pages.py", "rsLimits", "File constraints"],
+    "tpch": ["TPCH-PB-PLAN.md", "petabyte", "TPC-H study"],
+    "storage": ["benchmarks/results/tpch/README.md", "pbPath", "Local replay"],
+    "local": ["engine/sql/CAPABILITIES.md", "", "SQL coverage"],
+    "operators": ["engine/sql/stream/README.md", "execution", "Local streaming"],
+    "spill": ["benchmarks/results/stream/README.md", "execution", "Spill tests"]
+  },
+  "phases": [
+    {
+      "goal": "scale", "order": "Now", "title": "Elastic query execution",
+      "items": [
+        {
+          "id": "S13", "state": "verified", "title": "Run scatter/gather on one machine",
+          "today": "One ARM64 Linux VM ran count, sum and grouped count queries over pinned local files. Work in flight stayed within twice the reader count. S14 covers the separate R2 worker path.",
+          "tasks": [
+            "Kept the SQL and snapshot fixed during a publisher change. Counted repeated file occurrences separately and scanned groups with uncertain coverage.",
+            "Retried lost work, rejected missing or damaged results and merged complete counts before applying a limit. Both stages spilled with 1,048,833 groups."
+          ],
+          "pass": "86 timed cases and 185 generated comparisons matched DuckDB. One direct control stopped for disk space. The 45-file indexed query took 442, 258 and 207 ms with one, two and four readers. A separate 1.009 PB model used three repeated files. TLA+ checked 604 states.",
+          "needs": ["S10"], "source": "scatter"
+        },
+        {
+          "id": "S14", "state": "partial", "title": "Run the same worker on Lambda and EKS",
+          "today": "Neither AWS runtime has run yet. The packaged worker passed 26 local invocations. In a separate test, one to four isolated ARM64 VMs on one Mac used real R2 data. All 50 indexed trials matched with zero writes. The Mac still fetches the Parquet ranges and carries worker replies over local pipes.",
+          "tasks": [
+            "First, run one indexed task without shared folders or a Mac relay. Give the worker read access only to its assigned ranges on the pinned snapshot. Return the partial result directly within a byte limit.",
+            "Replay that task once on ARM64 Lambda and once in an EKS pod. Compare the worker binary, partial result and final DuckDB answer. Measure startup, execution, requests and bytes separately.",
+            "Test cancellation, blocked reads, oversized replies, scratch limits and cleanup. Reject incomplete work without publishing an answer or writing to R2."
+          ],
+          "pass": "Both AWS runtimes execute the same worker and return the expected bytes with no shared mounts, no Mac relay and zero R2 writes. S15 measures Lambda bursts. S16 tests EKS scaling and pod loss.",
+          "needs": ["S13"], "source": "portable"
+        },
+        {
+          "id": "S12", "state": "partial", "title": "Scatter/gather queries across machines",
+          "today": "A worker can retry by default. Without checkpoints a lost coordinator reruns the query. After a forced crash, optional attached disk recovery reused four batches, reran two and reread 1,440 of 78,818 Parquet bytes. Reopening the finished job fetched 9,144 index bytes and no Parquet. Neither path wrote to R2.",
+          "tasks": [
+            "Move readers onto independent hosts. Automate process restart using the same volume. Bound attempts, abandoned storage and time across restarts. Treat complete volume loss separately.",
+            "Protect all pinned objects while a job can resume. Test cleanup during publication, interrupted spill and a real Iceberg rewrite. Verify the complete output independently."
+          ],
+          "pass": "Compare one, two and four readers against DuckDB on independent machines. Test skew, duplicate and late replies, failures and snapshot changes. Measure wall time, network traffic, spill and peak memory including the coordinator.",
+          "needs": ["S10", "V01", "S13", "S14"], "source": "recovery"
+        },
+        {
+          "id": "S15", "state": "open", "title": "Test burst capacity on AWS Lambda",
+          "today": "Lambda transfer estimates are models. We have no Lambda measurements.",
+          "tasks": [
+            "Use scoped reads and direct replies. Bound tasks, return sizes, concurrent invocations and total bytes. Only test remote spill as a separate opt-in mode.",
+            "Test indexing changed files separately. Publish only after all fragments match one committed Iceberg version."
+          ],
+          "pass": "Measure cold and warm p50 and p95, bytes, retries and cost per correct query at one, four and sixteen invocations. Compare ZeroDuck and DuckDB on the same S3 objects.",
+          "needs": ["S14"], "source": "tpch"
+        },
+        {
+          "id": "S16", "state": "open", "title": "Add and drain workers on EKS",
+          "today": "No Kubernetes deployment has run. Local processes share a machine.",
+          "tasks": [
+            "Let newly available pods claim pending work. Stop handing out tasks on shutdown and retry unfinished work on another pod.",
+            "Keep a small warm pool for short requests. Measure provisioning separately from query execution."
+          ],
+          "pass": "Scale from one to four pods and back to one during a query, kill a pod and change the latest snapshot. Match the pinned DuckDB answer and report recovery time, traffic and cost.",
+          "needs": ["S12"], "source": "tpch"
+        },
+        {
+          "id": "S17", "state": "open", "title": "Choose worker count by deadline and cost",
+          "today": "The single reader and four workers with direct replies each used 48 GETs and zero PUTs for the indexed CELLxGENE top ten. ZeroDuck medians were 4.57 s and 5.61 s in separate sessions. The rare hit had only one task. More workers cannot split that task.",
+          "tasks": [
+            "Estimate work from bytes, independent ranges, queue age and merge cost. Keep narrow queries on one warm worker.",
+            "Cap shared bandwidth and spend. Separate short requests from long scans and report unreachable deadlines."
+          ],
+          "pass": "Compare against fixed pools on unseen queries. Report deadline misses, p95, cost per correct query and the point where extra readers stop helping.",
+          "needs": ["S15", "S16"], "source": "tpch"
+        },
+        {
+          "id": "S18", "state": "open", "title": "Distribute joins, distinct counts and sorting",
+          "today": "Adding local counts only works for disjoint row contributions. The same distinct value can occur on several workers.",
+          "tasks": [
+            "Partition intermediate rows by the full join or distinct key. Bound disk, exchange bytes and merge memory under skew.",
+            "Order globally and apply limits after all relevant results have arrived."
+          ],
+          "pass": "Compare full answers to DuckDB with repeated keys, NULLs, ties, uneven partitions, failed exchanges and a forced spill.",
+          "needs": ["S12", "A07", "A09", "A10"], "source": "tpch"
+        }
+      ]
+    },
+    {
+      "goal": "scale", "order": "01", "title": "Iceberg publishing",
+      "items": [
+        {
+          "id": "S01", "state": "partial", "title": "Stream the Iceberg file list",
+          "today": "The publisher reads Iceberg manifests, then keeps every live file in memory. It stops at 4,096 files before the R2 reader gets a chance to run.",
+          "tasks": [
+            "Read manifests in fixed batches and move duplicate checks and per-key counts to bounded disk storage.",
+            "Validate file identities and row groups without retaining a local copy of the lake."
+          ],
+          "pass": "Publish 4,095, 4,096 and 4,097 real inventory entries, then grow the inventory 10× and 100× at the same RAM budget. Match an independent inventory and reject missing or duplicate files.",
+          "source": "inventory"
+        },
+        {
+          "id": "S02", "state": "partial", "title": "Update only changed index pages",
+          "today": "The earlier Iceberg adapter reused unchanged pieces. The streaming reader needs a newly verified view for each snapshot. Its publisher still walks every input file.",
+          "tasks": [
+            "Compare committed snapshots even if notifications are late, repeated or missing.",
+            "Reuse verified pages, rebuild changed locations after compaction and publish a new immutable root."
+          ],
+          "pass": "Replay small appends and gigabyte rewrites. Check old and new answers, time to visibility, outstanding work and bytes per change. Keep the work for a fixed change bounded as the lake grows.",
+          "needs": ["S01"], "source": "snapshot"
+        },
+        {
+          "id": "S03", "state": "open", "title": "Apply Iceberg deletes correctly",
+          "today": "A snapshot with delete files is refused. Removing an entire file and deleting individual rows inside a live file require different checks.",
+          "tasks": [
+            "Resolve applicable position and equality deletes against each pinned version.",
+            "Recheck the original predicate and scan all uncertain groups, or explicitly decline the query."
+          ],
+          "pass": "Check row identities and duplicates across deletes, rewrites and a reader still using the previous snapshot. No deleted row may reappear.",
+          "needs": ["S01"], "source": "safety"
+        },
+        {
+          "id": "S04", "state": "partial", "title": "Publish 64-bit keys on R2",
+          "today": "Local TPC-H tests read signed 64-bit keys. The remote study binds a 32-bit feature ID. Two different keys can share their low 32 bits.",
+          "tasks": [
+            "Carry the full key and field identity through extraction, publication, lookup and SQL.",
+            "Test high-cardinality keys, signed extremes, misses and collisions in the low bits."
+          ],
+          "pass": "Run selective and broad queries against the same immutable files in both engines. Verify every candidate and final answer at fixed memory while increasing catalog size.",
+          "needs": ["S01"], "source": "tpch"
+        },
+        {
+          "id": "S05", "state": "verified", "title": "Check a real snapshot before publishing",
+          "today": "A 3.60 GB CELLxGENE snapshot on private R2 contained 45 files and 1,439 row groups. Capture used an existing index and local validation copies.",
+          "tasks": [
+            "Compare every feature membership with a separate column decode.",
+            "Read back all 114 published index objects before issuing the receipt."
+          ],
+          "pass": "All 22,481,170 key-to-group memberships checked out. Two captures produced identical inputs. This verifies one snapshot only.",
+          "source": "scan"
+        }
+      ]
+    },
+    {
+      "goal": "scale", "order": "02", "title": "Parquet & remote reads",
+      "items": [
+        {
+          "id": "S06", "state": "partial", "title": "Read larger Parquet files",
+          "today": "The R2 format limits a file to 98 MB, 64 row groups and 65,535 footer bytes. Each individual group range must fit in 8 MiB. Raising the query download budget cannot change those limits.",
+          "tasks": [
+            "Split long masks, footer metadata and large byte ranges into bounded pieces.",
+            "Reassemble and verify each group without holding a whole large file in RAM."
+          ],
+          "pass": "Compare both sides of each current boundary with DuckDB, including a physical 512 MB file. Reject truncated or misordered pieces without emitting a partial answer.",
+          "source": "layout"
+        },
+        {
+          "id": "S07", "state": "partial", "title": "Handle scans when the index cannot help",
+          "today": "The benchmark can force a scan and the R2 reader includes mandatory groups. The public remote path still requires an exact receipt and a supported indexed equality.",
+          "tasks": [
+            "Allow a bounded scan of a verified inventory for unindexed predicates.",
+            "Choose between lookup and scan using projected bytes and requests. Refuse an unverified inventory."
+          ],
+          "pass": "For rare, common and absent keys, match the independent scan and account for index traffic. A missing index entry must never hide a possible match.",
+          "source": "scan"
+        },
+        {
+          "id": "S08", "state": "open", "title": "Resume an interrupted long query",
+          "today": "A failed transfer discards the unfinished answer. A new query starts from the beginning, even after millions of successful reads.",
+          "tasks": [
+            "Checkpoint the pinned input position and durable aggregate runs together.",
+            "Reject a changed snapshot or damaged checkpoint and clean up abandoned scratch files."
+          ],
+          "pass": "Stop and resume during transfer, merge and output. Compare the complete result with a fresh scan and prove no file occurrence was skipped or counted twice in the replay.",
+          "source": "dense"
+        },
+        {
+          "id": "S09", "state": "verified", "title": "Stream remote index pages",
+          "today": "A prepared R2 index covered 12.5 million logical file positions and 175 million groups. Three real files represented 1.009 PB. The full traversal fetched index pages only.",
+          "tasks": [
+            "Check every planned range against the independent model.",
+            "Run SQL for 64 nearby and 64 scattered matches with data reuse disabled."
+          ],
+          "pass": "Planning took 28 min 16 s with a 32.8 MiB driver peak. Selective queries fetched 368.92 MB of Parquet each. The separate 100 PB check exercised just two file IDs. A physical petabyte scan remains untested.",
+          "source": "scale"
+        },
+        {
+          "id": "S10", "state": "verified", "title": "Stream R2 ranges into one SQL query",
+          "today": "The planner streams ranges to the reader. The host reuses two file slots after acknowledgement. The query can run before the total number of matching files is known.",
+          "tasks": [
+            "Process every one of 1,953,125 logical files using 39 small source files.",
+            "Test an independent fixture with 4,097 distinct R2 objects and 128 in-memory group keys."
+          ],
+          "pass": "The dense model held driver memory at 33.4 MiB from file 4,096 onward. Every one of the 1,048,833 output counts from the distinct objects matched DuckDB. Their publisher bypassed Iceberg capture.",
+          "source": "physical"
+        }
+      ]
+    },
+    {
+      "goal": "scale", "order": "Checks", "title": "Correctness & recovery",
+      "items": [
+        {
+          "id": "V01", "state": "partial", "title": "Check changing snapshots independently",
+          "today": "Fixed snapshots and 56 local replacements have reference answers. An aggregate alone can still hide a missed row if another row was counted twice.",
+          "tasks": [
+            "Generate reproducible append, delete, reorder, compaction and restart histories. Keep an independent record of the expected rows.",
+            "Compare ZeroDuck and DuckDB, each with and without the index. Shrink a failing history to the shortest useful replay."
+          ],
+          "pass": "Catch a deliberately missed match, duplicated row, equal-total substitution and false empty result. Preserve the exact failing data and operation order.",
+          "source": "safety"
+        },
+        {
+          "id": "V02", "state": "partial", "title": "Keep old snapshots safe during cleanup",
+          "today": "The TLA+ pilot found two schedules where a late delete can remove a newer reference. Local replays confirmed the risk. Remote deletion remains disabled.",
+          "tasks": [
+            "Model competing publishers, pinned readers, lease expiry, physical object generations and delayed retries together.",
+            "Check safety and eventual recovery separately. Replay counterexamples against the implementation."
+          ],
+          "pass": "Old pins remain readable, stale writers cannot win, and the model catches removed safeguards. Keep deletion disabled until the real protocol passes the same checks.",
+          "source": "retirement"
+        },
+        {
+          "id": "V03", "state": "open", "title": "Test failures across independent machines",
+          "today": "Two reader VMs shared a single Mac. The newer streaming tests used one VM. Neither arrangement exercises independent host failures.",
+          "tasks": [
+            "Capture ordered write, pin, read and recovery events and check them against the publication model.",
+            "Crash a publisher at each durable step while readers on different machines hold old and new versions."
+          ],
+          "pass": "No query mixes snapshots. Repeat a saved failure from durable state, verify recovery and measure bytes retained while a reader lags.",
+          "needs": ["V01", "V02"], "source": "safety"
+        },
+        {
+          "id": "V04", "state": "open", "title": "Compare representative reads in parallel",
+          "today": "The evidence comes from research fixtures. We have no independent results from a representative production workload.",
+          "tasks": [
+            "Sample permitted reads against a separately pinned reference without serving the experimental answer.",
+            "Record discrepancies, refusals, recovery time and network cost over a workload cycle."
+          ],
+          "pass": "Reconcile every successful answer against its exact version. Investigate every mismatch before any deployment decision.",
+          "needs": ["V03"], "source": "safety"
+        },
+        {
+          "id": "V05", "state": "verified", "title": "Reject incomplete pinned reads",
+          "today": "The connected reader checks identities, coverage, transferred bytes, file acknowledgements and final output for one pinned version.",
+          "tasks": [
+            "Exercise stale receipts, damaged ranges, missing late pages and exhausted budgets.",
+            "Check successful SQL answers and distinguish an explicit failure from a genuine zero."
+          ],
+          "pass": "141 R2 comparisons are archived with matching answers. The separate failure tests rejected the injected errors. The instruction proofs apply to selected routines only.",
+          "source": "writer"
+        }
+      ]
+    },
+    {
+      "goal": "sql", "order": "03", "title": "SQL execution model",
+      "items": [
+        {
+          "id": "A01", "state": "open", "title": "Connect operators in a query plan",
+          "today": "The reader selects a specialized way to run each supported statement. It cannot pass arbitrary rows from a join into a filter, a group and a sort.",
+          "tasks": [
+            "Represent typed input and output columns in a reusable query plan.",
+            "Let each operator consume and emit bounded batches. Reuse the existing indexed scan as one source."
+          ],
+          "pass": "Run a filter, computed projection and aggregate in different combinations through one execution path. Check output columns, types, NULLs and empty inputs against DuckDB.",
+          "source": "local"
+        },
+        {
+          "id": "A02", "state": "partial", "title": "Support rows, expressions and dates",
+          "today": "The regular SQL reader has selected casts and formatting. General row projection, date intervals, exact decimal arithmetic, CASE and expressions over several columns are missing.",
+          "tasks": [
+            "Bind scalar expressions, dates, decimals, casts, aliases and SQL NULL logic.",
+            "Project ordinary rows and apply general Boolean expressions, including nested AND and OR."
+          ],
+          "pass": "Use alternate parameters and input orders for TPC-H Q6. Compare all results and failures for decimal overflow, boundary dates, empty input and NULLs.",
+          "needs": ["A01"], "source": "tpch"
+        },
+        {
+          "id": "A03", "state": "partial", "title": "Extend remote filters and schemas",
+          "today": "Local SQL accepts several integer and string filters. The R2 reader binds one signed INT32 feature_id equality on three study columns.",
+          "tasks": [
+            "Bind columns by the pinned schema. Support multiple predicates, string comparisons, IN, contains and prefix filters.",
+            "Use only safe conditions for pruning and recheck the whole SQL predicate on each candidate."
+          ],
+          "pass": "Run the same supported SQL locally and on R2, with and without an index. Account for all mandatory groups, missing keys, NULLs and mixed encodings.",
+          "needs": ["A01", "S07"], "source": "writer"
+        },
+        {
+          "id": "A04", "state": "verified", "title": "Run the 18 selected local queries",
+          "today": "The regular ZeroLang reader parses, binds, plans and executes the selected analytical statements. Their scope is specific to the local benchmark.",
+          "tasks": [
+            "Check the original local workload through the SQL prompt and command line.",
+            "Exercise the table alias and explicit ordered paths."
+          ],
+          "pass": "18 of 18 selected statements passed. This set is separate from the 22 TPC-H queries and does not estimate the fraction of DuckDB SQL supported.",
+          "source": "local"
+        }
+      ]
+    },
+    {
+      "goal": "sql", "order": "04", "title": "Memory & disk spilling",
+      "items": [
+        {
+          "id": "A05", "state": "partial", "title": "Share a budget across operators",
+          "today": "Page, request, group, scratch and output limits work separately. Two simultaneous operators or workers could each assume the full memory allowance.",
+          "tasks": [
+            "Reserve memory, scratch and file handles across one query. Pause upstream work when the next stage is full.",
+            "Cancel all workers and release temporary storage if any stage fails."
+          ],
+          "pass": "Force several operators to spill together. Measure total peak resources, compare the complete answer with DuckDB and return an explicit error on exhaustion.",
+          "needs": ["A01"], "source": "operators"
+        },
+        {
+          "id": "A06", "state": "partial", "title": "Spill grouped measures and multiple keys",
+          "today": "Streaming GROUP BY spills exact counts for one integer key. General grouped SUM, AVG, MIN, MAX, multiple keys and HAVING need additional merge state.",
+          "tasks": [
+            "Merge typed keys, NULL state and multiple aggregate values across runs.",
+            "Apply HAVING and ranking only after every group is complete."
+          ],
+          "pass": "Compare full Q1-style output and all groups across memory budgets, skew, all-NULL groups and reversed input. Keep the small no-spill path.",
+          "needs": ["A02", "A05"], "source": "spill"
+        },
+        {
+          "id": "A07", "state": "partial", "title": "Deduplicate across files and spills",
+          "today": "The local reader supports selected COUNT(DISTINCT) queries. Adding per-file distinct counts would double-count a value present in two files.",
+          "tasks": [
+            "Deduplicate complete keys across runs, including group and value for grouped distinct counts.",
+            "Keep SELECT DISTINCT row semantics separate from COUNT(DISTINCT) NULL handling."
+          ],
+          "pass": "Compare exact distinct answers against DuckDB with duplicates in every batch, repeated NULLs, skew and a memory budget below the number of unique keys.",
+          "needs": ["A05"], "source": "local"
+        },
+        {
+          "id": "A08", "state": "verified", "title": "Spill one-key grouped counts",
+          "today": "The streaming reader writes sorted counts to disk and merges them with bounded buffers. It can rank the final groups after the merge.",
+          "tasks": [
+            "Compare all 1.5 million SF1 order groups with DuckDB.",
+            "Exercise smaller memory limits, reversed input, disk limits and cancellation."
+          ],
+          "pass": "Every group count matched. Small queries avoid scratch writes. The spill path supports one integer key and COUNT(*).",
+          "source": "spill"
+        }
+      ]
+    },
+    {
+      "goal": "sql", "order": "05", "title": "Analytical operators",
+      "items": [
+        {
+          "id": "A09", "state": "partial", "title": "Join tables larger than memory",
+          "today": "Local SQL can aggregate one integer inner equijoin. The streaming R2 reader has one input and cannot join. Several large tables need a consistent set of pinned versions.",
+          "tasks": [
+            "Read two bounded inputs and spill partitions that do not fit in memory. Preserve duplicate matches even for skewed keys.",
+            "Add composite, multiway, left, semi and anti joins with SQL NULL semantics."
+          ],
+          "pass": "Compare complete joined results, including duplicates and unmatched rows, with DuckDB. Repeat with hot keys, tiny budgets and changing source tables.",
+          "needs": ["A02", "A05"], "source": "tpch"
+        },
+        {
+          "id": "A10", "state": "partial", "title": "Sort arbitrary rows and run windows",
+          "today": "The reader can rank selected grouped counts. General ORDER BY, offsets, window frames and QUALIFY need ordered rows and bounded storage.",
+          "tasks": [
+            "Add external sort for multiple typed keys, explicit NULL placement and ties.",
+            "Use it for partitioned windows, including frames that cross several spill runs."
+          ],
+          "pass": "Compare complete ordered results for ties, empty partitions and an oversized partition at several budgets. Specify tie-breakers where ordering matters.",
+          "needs": ["A02", "A05"], "source": "local"
+        },
+        {
+          "id": "A11", "state": "open", "title": "Compose subqueries and CTEs",
+          "today": "A narrow ranked result wrapper works locally. General derived tables, WITH, scalar or correlated subqueries, EXISTS and NULL-aware NOT IN remain open.",
+          "tasks": [
+            "Bind nested scopes and reusable subplans, including correlated references.",
+            "Use joins and aggregates when equivalent and handle NULLs, empty inner results and scalar errors."
+          ],
+          "pass": "Match the TPC-H subquery batches with at least two parameter sets. Check duplicate preservation, empty inputs and multi-row scalar errors separately.",
+          "needs": ["A06", "A09"], "source": "tpch"
+        },
+        {
+          "id": "A12", "state": "open", "title": "Verify all 22 TPC-H queries",
+          "today": "DuckDB matched all 22 SF1 reference answers. The ZeroDuck part-key lookup used the same data but is a different query. No complete TPC-H query is verified in ZeroDuck.",
+          "tasks": [
+            "Start with Q6 and Q1, then work through the six SQL batches in the coverage view.",
+            "Use complete results, alternate parameters and forced spill. Keep original SQL and avoid query-specific branches."
+          ],
+          "pass": "Record full answer comparisons for each query, including every failure. Report physical volume and tested query path separately from logical scale.",
+          "needs": ["A02", "A06", "A07", "A09", "A10", "A11"], "source": "tpch"
+        },
+        {
+          "id": "A13", "state": "open", "title": "Cover patterns beyond TPC-H",
+          "today": "TPC-H leaves gaps such as set operations, grouping sets, nested values, recursive queries and statistical aggregates. Passing the suite alone cannot establish DuckDB parity.",
+          "tasks": [
+            "Add separate reference cases for UNION, INTERSECT, EXCEPT, ROLLUP, CUBE, lists, structs, maps and UNNEST.",
+            "Track recursive CTEs, aggregate filters, quantiles and approximate functions by their actual semantics."
+          ],
+          "pass": "Publish a tested capability matrix for each supported type and input path, with explicit refusals for unsupported forms. Keep the rest open.",
+          "needs": ["A01", "A05"], "source": "local"
+        }
+      ]
+    },
+    {
+      "goal": "scale", "order": "Later", "title": "Storage decision",
+      "items": [
+        {
+          "id": "S11", "state": "partial", "title": "Compare Lance on the same live updates",
+          "today": "Lance side tables used 23% and 66% less space on two static local layouts. That result says little about network cost or update lag on a changing Iceberg table.",
+          "tasks": [
+            "Replay the same compactions, appends, missed events and failures against both stores.",
+            "Include the cost of synchronizing with Iceberg. Keep Parquet, query keys and independent scan answers fixed."
+          ],
+          "pass": "Compare cold and warm latency, requests, bytes per change, time to coverage and peak memory. Decide only after both paths agree on complete results.",
+          "needs": ["S02", "V01"], "source": "storage"
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    ["COUNT and SUM", "One measure", "One measure", "Study columns", "A06"],
+    ["MIN and MAX", "One measure", "One measure", null, "A06"],
+    ["Integer filters", "Ranges and sets", "Ranges and sets", "One equality", "A03"],
+    ["Strings and LIKE", "Selected forms", "Selected forms", null, "A03"],
+    ["GROUP BY with COUNT", "Selected keys", "One integer", "One integer", "A08"],
+    ["Grouped measures", "Limited join", null, null, "A06"],
+    ["COUNT(DISTINCT)", "Selected forms", null, null, "A07"],
+    ["ORDER BY and top-N", "Selected ranks", "Count ranking", "Count ranking", "A10"],
+    ["JOIN", "One inner join", null, null, "A09"],
+    ["Row projection", null, null, null, "A02"],
+    ["Dates and arithmetic", null, null, null, "A02"],
+    ["HAVING and AVG", null, null, null, "A06"],
+    ["Window functions", null, null, null, "A10"],
+    ["CTEs and general subqueries", null, null, null, "A11"],
+    ["SELECT DISTINCT", null, null, null, "A07"],
+    ["Set operations and nested types", null, null, null, "A13"]
+  ],
+  "tpch": {
+    "verified": [],
+    "batches": [
+      ["Dates, decimals and grouped measures", [6, 1], ["A02", "A06", "A10"]],
+      ["Joins, CASE and ranked revenue", [3, 10, 12, 14, 19], ["A02", "A06", "A09", "A10"]],
+      ["Multiway joins and derived tables", [5, 7, 8, 9], ["A09", "A11"]],
+      ["Outer joins, distinct and existence tests", [4, 13, 16, 22], ["A07", "A09", "A11"]],
+      ["HAVING, CTE reuse and aggregate joins", [11, 15, 18], ["A06", "A09", "A11"]],
+      ["Correlated aggregates and anti joins", [2, 17, 20, 21], ["A06", "A09", "A11"]]
+    ]
+  },
+  "changes": [
+    {
+      "date": "2026-12-30", "label": "Next deployment step",
+      "title": "Move one indexed task off the Mac before scaling out",
+      "why": "The R2 comparisons established a read-only baseline on one host. S14 still needs a worker that can fetch its assigned ranges independently and reply directly on Lambda and EKS. Cloud performance, multi-host recovery and autoscaling remain untested.",
+      "items": ["S14", "S12", "S15", "S16", "S17"]
+    },
+    {
+      "date": "2026-12-30", "label": "Benchmark policy",
+      "title": "Time indexed reads and estimate the scan baseline",
+      "why": "Use paired indexed queries on a miss, a rare hit and a filtered aggregate. The local metadata-only plan predicted all 498 Parquet requests and 3,602,538,986 bytes from the saved scan, with zero data reads. Revisit an actual scan only for a specific anomaly such as near-total selection.",
+      "items": ["S14", "S12", "S17"]
+    },
+    {
+      "date": "2026-12-30", "label": "Evidence",
+      "title": "54 read-only timings matched with zero R2 writes",
+      "why": "The four-worker scan read 3.60 GB in 506 GETs. Both engines needed 101.27 MB and 48 GETs with the index. The restarted process used its own disk and a pinned snapshot. Corrupt checkpoints stopped without emitting a CSV. Independent host loss remains open.",
+      "items": ["S14", "S12"]
+    },
+    {
+      "date": "2026-12-30", "label": "Read policy",
+      "title": "Keep query traffic read-only by default",
+      "why": "The old design saved every batch in R2 even when a host restart could reuse its disk. Workers already send their results through a pipe. Reusing that path cut R2 traffic from 39.04 to 5.44 MB on the million-group ZeroDuck query. An optional local log supports restart on the same volume.",
+      "items": ["S14", "S12", "S17"]
+    },
+    {
+      "date": "2026-12-30", "label": "Evidence",
+      "title": "84 R2 timings matched the independent answers",
+      "why": "Parallel directory reads saved about two seconds in selection on the scattered PB model. The full query was faster in only two of four pairs. Keep the direct path and single-page worker default. The next test needs independent machines and a retained snapshot.",
+      "items": ["S14", "S12", "S17"]
+    },
+    {
+      "date": "2026-12-30", "label": "Measured",
+      "title": "A durable answer has a cost even for a small result",
+      "why": "The selective path avoided 97.2% of all R2 bytes compared with reading every range. The direct reader still led for latency. A killed coordinator and one that lost ownership at publication both released zero rows. Recovery reused the confirmed work.",
+      "items": ["S14", "S12", "S17"]
+    },
+    {
+      "date": "2026-12-30", "label": "Study design",
+      "title": "Follow every byte through the query",
+      "why": "The 45-file R2 root is reachable. Test isolated workers first, then interrupt the coordinator and recover from durable records. Keep cloud deployments separate and preserve the host disk reserve.",
+      "items": ["S14", "S12"]
+    },
+    {
+      "date": "2026-12-30", "label": "Verified locally",
+      "title": "A smaller worker runs both entry points",
+      "why": "Skipping a string buffer saved 1,284 MiB of virtual address space. Both entry points matched on 13 tasks. The Mac ran low on disk after 44 of 45 real trials. The benchmark now checks host space, and the dashboard keeps the two runs separate.",
+      "items": ["S13", "S14"]
+    },
+    {
+      "date": "2026-12-30", "label": "Verified locally",
+      "title": "One query can use several local readers",
+      "why": "All 87 initial timings matched. On the revised build 86 completed and matched. One direct comparison stopped for disk pressure. Extra workers helped on the logical PB lookups and had mixed results on the real query. In a separate test the workers returned 16.8 MB of state after reading 5.96 MB of compressed ranges. Include that traffic when deciding whether to add machines.",
+      "items": ["S13", "S14", "S12", "S17", "S18"]
+    },
+    {
+      "date": "2026-12-30", "label": "Priority",
+      "title": "Start locally with one portable worker protocol",
+      "why": "A prepared snapshot lets us check parallel results now. Keep multi-host recovery and the Iceberg publisher as separate requirements. Measure Lambda and EKS only after the local checks.",
+      "items": ["S13", "S12", "S14", "S15", "S16", "S17", "S18", "S01"]
+    },
+    {
+      "date": "2026-12-30", "label": "Backlog",
+      "title": "Track scatter/gather execution separately",
+      "why": "Parallel range downloads help a single reader. Sharing one query across machines also needs a coordinator, exact coverage and retry-safe merging. Iceberg publishing remains the proposed next step.",
+      "items": ["S12", "S10", "S01"]
+    },
+    {
+      "date": "2026-12-29", "label": "Proposed next step",
+      "title": "Move from reading the index to building it at scale",
+      "why": "A prepared index now streams through SQL. Producing that index from Iceberg still collects the file list in memory. Fix publication and file layout before widening the SQL engine.",
+      "items": ["S01", "S02", "S06"]
+    },
+    {
+      "date": "2026-12-29", "label": "Verified",
+      "title": "Connect index pages to streaming SQL",
+      "why": "A query can start before it knows the number of matches. The full 1.009 PB model traversal tested planning alone. Separate reads ran SQL on repeated files and on 4,097 distinct objects.",
+      "items": ["S09", "S10", "V05"]
+    },
+    {
+      "date": "2026-12-29", "label": "Verified",
+      "title": "Allow more groups than fit in memory",
+      "why": "Streaming arbitrary file counts solved one limit. The grouped answer could still overflow the in-memory table. Sorting partial counts on disk let every order group finish.",
+      "items": ["A08", "A05"]
+    },
+    {
+      "date": "2026-12-29", "label": "Scope",
+      "title": "Stress petabyte dimensions with small physical inputs",
+      "why": "Scale address width, file count, key cardinality and update volume separately. A 100 PB arithmetic check touched the first and last file IDs in a model with 1.24 billion positions. It establishes no deployment limit or throughput.",
+      "items": ["S04", "S09", "A12"]
+    },
+    {
+      "date": "2026-12-29", "label": "Priority",
+      "title": "Put correctness and scale ahead of a 2× target",
+      "why": "Keep measuring both engines and reporting regressions. Accept a change based on correct answers, bounded resources, update lag and network traffic. A speed ratio alone cannot close a task.",
+      "items": ["V01", "S02", "S07"]
+    },
+    {
+      "date": "2026-12-28", "label": "Safety",
+      "title": "Keep remote cleanup disabled",
+      "why": "The retirement model and replays showed how a delayed delete can damage a newly published snapshot. Protect old readers and verify object generations before enabling cleanup.",
+      "items": ["V02", "V03"]
+    },
+    {
+      "date": "2026-12-28", "label": "Scope",
+      "title": "Follow the index across Iceberg compactions",
+      "why": "A compaction can move the same rows into entirely new files. A fast lookup only helps if its locations still describe the snapshot the reader chose.",
+      "items": ["S02", "V01"]
+    },
+    {
+      "date": "2026-12-24", "label": "Local SQL",
+      "title": "Add a first analytical join",
+      "why": "The compact local reader gained a single integer inner join. That narrowed one SQL gap while leaving streaming joins, multiple inputs and external partitioning open.",
+      "items": ["A09", "A04"]
+    }
+  ]
+}

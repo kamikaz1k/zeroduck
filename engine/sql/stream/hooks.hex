@@ -1,0 +1,27 @@
+; Single-table image PCs. Negative positions are in the ELF header.
+30eb0000 ; -20 b0de0000  RX filesz
+30eb0000 ; -18 b0de0000  RX memsz
+cc0a0014 ; 12180 211400d1  w736. --sql STATEMENT GROUPS MIB DIRECTORY [1]
+0108a0d2 ; 12170 0104a0d2  Extend private 2 MiB plan by 2 MiB
+eb070014 ; 12181 e2c30091  w0. First schema path
+03000014 ; 13904 c00b8052  Only FROM t, no embedded lists
+b8ffff17 ; 13520 604640f9  No scalar DISTINCT
+20efff54 ; 13583 a0090054  No composite groups
+e0eeff54 ; 13585 60020054  No byte groups
+94ebffb5 ; 13612 d40000b5  No grouped DISTINCT
+d4040014 ; 13764 1f2003d5  w792. Unmap, then skip + for one reducer
+27310014 ; 1649 b20b0014  w24. After a successful per-file close and release
+; Integer COUNT(*) has no later measure pass and no saved group references.
+39300014 ; 1991 e1030faa  w128. General row
+ab250014 ; 4693 e1030faa  w128. All-present row
+62140014 ; 9121 e1030faa  w131. Dictionary histogram
+47300014 ; 2001 03000014  w152. Fixed NULL slot
+b8030014 ; 13380 8efdff97  w124. ORDER BY
+c0035fd6 ; 2159 d92d0014  Return after each stable radix pass
+8c310014 ; 2100 840d0014  w576. End of input
+dc310014 ; 2192 000080d2  w748. Successful completion
+63c10654 ; 1153 63f6ff54  w780. Empty column chunk
+e70a0014 ; 12205 ff432091  w788. Schema close
+35340014 ; 1639 e00340f9  w796. Scan close
+70340094 ; 1507 080880d2  w723. Complete short scalar writes too
+a8020014 ; 1508 010000d4  End scalar answer

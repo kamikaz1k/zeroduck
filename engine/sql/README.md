@@ -6,7 +6,11 @@ Run `./zeroduck` at the [project root](../../README.md#try-sql-in-a-minute)
 for a prompt on five orders. Give it file arguments to replace that
 table. Submit one SELECT per line. `-q` accepts one statement as a single
 argument and allows newlines. Both entry points run the same Linux ARM64
-executable. Every query starts with text and a fixed list of input files.
+executable in regular mode. For a separate research entry point,
+[use `--r2-pin`](../../benchmarks/remote_stream/README.md) to stream
+matching groups from one prepared R2 snapshot. Its SQL subset is narrower.
+The [remote protocol](remote/README.md) connects the planner and reader
+without a list of all matching files.
 
 ```sh
 ./zeroduck -q "SELECT count(*), sum(amount) FROM t
@@ -195,12 +199,22 @@ preserves its on-disk spelling. String literals keep their case.
   semicolon is allowed. Comments and multi-statement scripts are unsupported.
 - The [physical reader limits](../../README.md#exact-countdistinct) on
   key tables, byte arenas and individual page layouts still apply.
-  There is no spill. Unsupported data or an exhausted table can fail a
+  The argument-based reader has no spill. Unsupported data or an exhausted table can fail a
   syntactically valid query. Reject partial output if the process exits
   with a failure.
 - General row projection, arbitrary arithmetic, casts and expressions,
   `HAVING`, general joins, subqueries, CTEs, set operations and window
   functions are tracked in the [roadmap](../../PLAN.md).
+
+## Streaming file lists
+
+The one-shot [`--files-from` reader](stream/README.md) binds `t` once and
+streams a counted file list independently of the argument limit. It
+supports scalar aggregates on one measure, and `COUNT(*)` grouped by one
+signed integer with optional ranking. It writes partial counts to local
+scratch only after the configured number of non-NULL keys is exceeded.
+The [end-to-end results](../../benchmarks/results/stream/README.md) include
+a million logical files, 65,537 distinct files and 1.5 million groups.
 
 ## Implementation and checks
 

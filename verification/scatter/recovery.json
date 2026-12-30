@@ -1,0 +1,114 @@
+{
+  "attempts": 2,
+  "checks": {
+    "checked": {
+      "distinct": 200,
+      "generated": 772,
+      "remaining": 0,
+      "result": "checked"
+    },
+    "corrupt": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Respond"
+      ],
+      "violation": "Intact"
+    },
+    "drift": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "NewSnapshot",
+        "Respond"
+      ],
+      "violation": "Pinned"
+    },
+    "duplicate": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Respond",
+        "Respond",
+        "Checkpoint",
+        "Takeover",
+        "Replay",
+        "Replay"
+      ],
+      "violation": "Prefix"
+    },
+    "late": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Retry",
+        "Respond"
+      ],
+      "violation": "Current"
+    },
+    "omit": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Respond",
+        "Respond",
+        "Checkpoint",
+        "Reserve",
+        "Respond",
+        "Respond",
+        "Checkpoint",
+        "Takeover",
+        "Seal"
+      ],
+      "violation": "Complete"
+    },
+    "unfenced": {
+      "result": "counterexample",
+      "steps": [
+        "Takeover",
+        "OldHead"
+      ],
+      "violation": "Fenced"
+    },
+    "unverified": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Respond",
+        "Respond",
+        "Checkpoint",
+        "Reserve",
+        "Respond",
+        "Respond",
+        "Checkpoint",
+        "Seal"
+      ],
+      "violation": "Complete"
+    },
+    "witness": {
+      "result": "witness",
+      "steps": [
+        "Reserve",
+        "NewSnapshot",
+        "Respond",
+        "Respond",
+        "Checkpoint",
+        "Reserve",
+        "Takeover",
+        "Replay",
+        "Replay",
+        "Reserve",
+        "Respond",
+        "Respond",
+        "Checkpoint",
+        "Seal"
+      ],
+      "violation": "NoRecovery"
+    }
+  },
+  "identities": 2,
+  "jar_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+  "model_sha256": "ea10542dfc122a414fb8de4a7b0d691af4ecf8ec98c89bc3a5e2c644e1c7048f",
+  "tasks": 4,
+  "window": 2
+}

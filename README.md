@@ -8,12 +8,21 @@ integer inner joins.
 ZeroDuck is an independent [MIT-licensed](LICENSE) research project
 with no affiliation to DuckDB.
 
-**New experiment · [Secondary indexes for Parquet](#secondary-indexes-for-parquet).**
-See how an index lets a reader skip most of a remote table for a rare key,
-and what it must read while the index catches up.
-[Try the interactive walkthrough](https://kamikaz1k.github.io/zeroduck/secondary-index.html).
+[Try SQL](#try-sql-in-a-minute) · [Read a long file list](#stream-a-file-list) · [Query a secondary index](#secondary-indexes-for-parquet) · [Workspace, checks & limits](workspace/README.md)
 
-[SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-compact/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Dashboard](PROGRESS.html) · [Plan](PLAN.md) · [Verification](verification/README.md)
+**How do you rank 200,000 parts with room for 4,096 counts?** ZeroDuck
+saves partial counts on disk and combines them before choosing the top ten.
+On TPC-H SF1, the winning part appeared 57 times across 32 files. It never
+made any file’s top ten. [Follow those 57 rows through the reader](https://kamikaz1k.github.io/zeroduck/streaming.html).
+
+| Use case | Reader | What we checked |
+|---|---|---|
+| Local SQL and the prompt | Default · 74,204 bytes | [18 primary reads and 18 joins](benchmarks/results/sql-compact/README.md) compared with DuckDB |
+| Long file lists or too many groups for memory | [`--files-from`](#stream-a-file-list) · 60,208 bytes | All 196,612 counts across 65,537 different files. All 1.5 million order counts in a separate SF1 test. |
+| Skip remote data for an integer lookup | [Experimental secondary index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) | 98.2% fewer Parquet bytes for [one selective R2 query](benchmarks/results/census/README.md#when-the-index-is-late). Common values can still touch most files. |
+| Stream a pinned index into a remote aggregate | [`--r2-pin` research adapter](#stream-a-pinned-r2-snapshot) | 97.2% fewer bytes including the index for one grouped read on R2. The query driver held at 33.4 MiB in a separate [petabyte file-count model](benchmarks/results/remote_stream/README.md). |
+
+[SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-compact/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Performance dashboard](PROGRESS.html) · [Interactive roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Experiment log](PLAN.md) · [Verification](verification/README.md)
 
 **The default SQL and REPL reader is 74,204 bytes.** Sharing Parquet
 decoding, metadata and formatting routines saved **8,372 bytes (10.1%)**
@@ -126,8 +135,82 @@ To send one SQL string or bind multiple trusted files to table `t`, run
 
 Use a glob such as `./zeroduck data/orders/*.parquet` for compatible
 shards. Every file argument contributes once, including duplicates.
-Supply paths on the command line. SQL cannot open a path or change the
-table binding. With no file arguments, the launcher uses the bundled orders.
+SQL cannot open a path or change the table binding. With no file
+arguments or list, the launcher uses the bundled orders.
+
+### Stream a file list
+
+Use `--files-from` for one query over a trusted, immutable set of local
+Parquet files. The file list replaces individual shell arguments. The
+reader parses SQL once and reads paths in 64 KiB blocks. A scalar query
+keeps a running total. A grouped count can spill to local disk.
+
+The first line of [`examples/orders.paths`](examples/orders.paths) declares
+how many paths follow. Relative paths start in the list’s directory.
+Each occurrence counts, including duplicates.
+
+```text
+2
+orders-a.parquet
+orders-b.parquet
+```
+
+Run both examples from the project root after [setup](#try-sql-in-a-minute).
+
+```sh
+./zeroduck --files-from examples/orders.paths \
+  -q 'SELECT count(*),count(amount),sum(amount),min(amount),max(amount) FROM t'
+# 100000,94117,-4678,-100,100
+
+./zeroduck --files-from examples/orders.paths --groups-in-memory 8192 --stats \
+  -q 'SELECT customer_id,count(*) n FROM t GROUP BY 1 ORDER BY n DESC,1 LIMIT 5'
+# NULL,2440
+# 1,1
+# 2,1
+# 3,1
+# 4,1
+```
+
+The second query counts 97,561 groups with space for 8,192 non-NULL keys.
+`--stats` writes [eight counters](engine/sql/stream/README.md#limits-and-reporting)
+to stderr. This example wrote 12 sorted batches and used about 3 MiB of
+temporary space. It kept the NULL count separately. To stream the list on
+stdin, pass `--files-from -` with paths relative to the current directory.
+
+**Why exact ranking needs every count.** When a new key would overflow the
+table, the reader writes sorted pairs of key and count to scratch. It
+merges up to eight batches at a time and adds matching keys. Only then
+can it discard low-ranked totals. On the 49-file SF1 sample, keeping
+each file’s top ten first [missed all ten global winners](benchmarks/results/tpch/EXECUTION.md).
+The [interactive example](https://kamikaz1k.github.io/zeroduck/streaming.html)
+lets you inspect each file and change the memory budget.
+
+| Same input list, warm local Parquet | ZeroDuck | DuckDB 2.0.1 |
+|---|---:|---:|
+| 65,537 distinct files of 64 rows each, all 196,612 counts | 542 ms | 7.08 s |
+| 49 SF1 files, top ten of 200,000 parts | 411 ms | 205 ms |
+
+Medians on one Linux ARM64 core include startup, SQL, list handling and
+CSV output. Tiny files magnify per-file costs. DuckDB led on the larger
+files when its groups fit in memory. In a separate test, ZeroDuck read
+**one million occurrences of one file** in 4.19 s. These tests used local
+storage with the index off. [Full timings, limits and failures](benchmarks/results/stream/README.md).
+
+**Limits.** This serial reader handles scalar aggregates and `COUNT(*)`
+grouped by one signed integer. Joins, DISTINCT, byte grouping and remote
+index discovery are outside this mode. The default permits 131,072 non-NULL
+keys in memory and 256 MiB of scratch. Smaller queries write no scratch.
+Set `--scratch-mib 0` to forbid spill. Scratch needs Linux `O_TMPFILE`
+support. On macOS, streaming uses a cached Apple Containers image when
+available and otherwise tries Docker. The launcher mounts the list’s
+directory read-only. Keep the files beneath it. **Use output only if the
+process exits successfully.**
+
+Run `bash tests/sql/stream.sh` for a quick check with the bundled files.
+The [full suite](benchmarks/stream/README.md) compares every result with
+a reference, exercises cancellation and disk exhaustion, and includes
+[12 local instruction proofs](verification/README.md#streaming-query-execution).
+Whole-reader verification remains open.
 
 ### Join two Parquet tables
 
@@ -281,39 +364,183 @@ git archive HEAD examples/orders.parquet sample.parquet | tar -x -C "$fixtures"
 [Explore a changing index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) ·
 [Local SQL examples](engine/index/README.md) ·
 [Iceberg study](benchmarks/census/STUDY.md#read-a-pinned-version-with-sql) ·
-[Correctness plan](INDEX-VALIDATION.md)
+[Correctness plan](INDEX-VALIDATION.md) ·
+[Bounded scale plan](TPCH-PB-PLAN.md) ·
+[Local TPC-H samples and Lance comparison](benchmarks/results/tpch/README.md)
 
 For a selective query, most of the time can go into fetching rows that
 will be discarded. ZeroDuck's experimental secondary index maps an integer
 value to the Parquet row groups that **might** contain it. The reader
-fetches the required columns from those groups and runs the original SQL.
+fetches selected data from those groups and runs the original SQL.
+A Parquet row group is a block of rows in one file. A SQL `GROUP BY`
+combines rows with the same key across files. For that second task,
+the [streaming reader](#stream-a-file-list) can save partial counts on local
+disk. The remote reader now feeds those same spill and merge routines
+as the index finds matches.
 
-```sql
-SELECT count(*), sum(value_count) FROM t WHERE feature_id = 6975;
+### Split one query across local workers
+
+The experimental `--local-pin` mode runs a single aggregate on several
+Linux ARM64 readers. Each worker reads a batch from one pinned snapshot
+and sends **all** of its group counts to the final merge. A key that
+comes second on every worker can win globally. A retried batch contributes
+once. Both workers and the merge can spill to disk.
+
+After [preparing the small local fixture](benchmarks/scatter/README.md#try-the-small-example),
+run the following from the same shell.
+
+```sh
+./zeroduck --local-pin "$sample/first/pin" --readers 4 --batch-files 1 \
+  -q 'SELECT cell_id,COUNT(*) n FROM t WHERE feature_id=7 GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 1'
+# 42,48
 ```
 
-The [Iceberg example](benchmarks/census/STUDY.md#read-a-pinned-version-with-sql)
-returned `1,1` from one group of a pinned snapshot. This path supports
-a single signed INT32 equality with `COUNT(*)`, `SUM(value_count)` or both.
-It is an opt-in research adapter. The 74,204-byte CLI still reads local
-Parquet paths. A separate ZeroLang planner binds the predicate, selects
-groups and plans byte ranges. Python handles the test catalog, metadata
-and network. A C relay connects the guest processes.
+The input is a trusted local study directory. Use a single `feature_id`
+equality with `COUNT(*)`, `SUM(value_count)`, both or a grouped count.
+Use `--scan` to stage all ranges and `--stats` to inspect the work.
+ZeroLang plans, reads, aggregates, merges and ranks. Python handles
+task delivery, integrity checks, retries, staging and process I/O.
 
-**When files change.** The writer compares committed Iceberg snapshots,
+On one 45-file CELLxGENE query the one-, two- and four-reader medians
+were **442, 258 and 207 ms**. DuckDB 2.0.1 using the same index took
+541, 455 and 354 ms. Its four-thread original SQL took 1.15 s.
+The [86 completed local trials](benchmarks/results/scatter/README.md)
+include a second study of a 1.009 PB logical layout backed by three
+repeated files. One direct DuckDB sample on one CPU was interrupted
+for disk space. The initial run had different four-CPU results. Inspect
+both runs before using these numbers for sizing.
+The same [packaged worker](benchmarks/scatter/README.md#worker-package-and-cloud-boundary)
+passed 26 isolated command and handler invocations. The R2 version below
+can also recover after losing the coordinator. Separate physical hosts,
+AWS Lambda and EKS remain [future tests](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers).
+
+### Resume a private R2 query
+
+[Isolated workers](benchmarks/elastic/README.md) read an existing index
+and Parquet ranges. They send counts directly to the coordinator.
+**Ordinary reads and optional local recovery make zero R2 writes.**
+Worker loss can trigger a retry in both modes. If the coordinator itself
+dies, the default is to run the query again.
+
+After [preparing the ARM64 guests and private pin](benchmarks/elastic/README.md#run-a-query),
+select one to four workers. Omit worker settings to use the single reader.
+
+```sh
+sql='SELECT cell_id,COUNT(*) n FROM t WHERE feature_id=2085 GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 10'
+./zeroduck --r2-pin "$PIN" --readers 4 --stats -q "$sql"
+```
+
+To keep progress, choose a fresh directory on the coordinator's disk.
+Restart with that same directory. A completed replay checks the index but
+launches no workers and reads no Parquet. Keep the original snapshot
+available. The directory contains private query data until you remove it.
+
+```sh
+mkdir -p .build/elastic
+work=$(mktemp -d .build/elastic/query.XXXXXXXX)
+./zeroduck --r2-pin "$PIN" --readers 4 --checkpoint-dir "$work/job" --stats -q "$sql"
+./zeroduck --resume-job "$work/job" --stats
+```
+
+On the 45-file CELLxGENE snapshot, the indexed query fetched **101.27 MB
+in 48 GETs** on both ZeroDuck and DuckDB 2.0.1. Reading every range
+transferred 3.60 GB. The earlier optional R2 checkpoint experiment made
+72 GETs and 33 PUTs on the indexed query. A separate synthetic query with
+1,048,577 groups transferred 5.44 MB through R2 and 16.78 MB of ZeroDuck
+worker replies on local pipes. `--compress-partials` reduced those replies
+to 1.84 MB. Across hosts, budget for that transfer too.
+
+This runs on one Mac with isolated Linux VMs. The Mac relays requests.
+Guests have no bucket credentials, network access or data mounts. Both
+engines use the same external index and task splits. The separate
+[remote checkpoint experiment](benchmarks/elastic/README.md#earlier-remote-checkpoint-experiment)
+requires explicit opt-in and retains objects. See the
+[measurements and limits](benchmarks/results/elastic/README.md) and
+[recovery checks](verification/scatter/README.md#recovery-model).
+After a forced coordinator shutdown, reopening the same disk reused four
+of six batches and reread 1,440 of 78,818 Parquet bytes on a small test pin.
+This test assumes the original disk survives.
+
+### Stream a pinned R2 snapshot
+
+After [preparing the research VM and receipt](benchmarks/remote_stream/README.md),
+point `PIN` at the trusted receipt for one immutable version of the table.
+The private bucket uses the host's existing Wrangler login.
+
+`--plan-only` fetches just the index pages and reports the Parquet
+requests and bytes the query would use. Use `--plan-only --scan` to
+estimate the unpruned alternative. Both modes block Parquet reads.
+For CSV, run the indexed statement without either flag.
+
+```sh
+sql='SELECT cell_id,COUNT(*) n FROM t WHERE feature_id=2085 GROUP BY 1 ORDER BY n DESC,1 LIMIT 10'
+./zeroduck --r2-pin "$PIN" --plan-only -q "$sql"
+./zeroduck --r2-pin "$PIN" --stats --groups-in-memory 8 -q "$sql"
+```
+
+The preview used 10 index reads and predicted all 38 Parquet requests
+exactly. The second command allows only eight keys before spilling. On the
+3.60 GB CELLxGENE snapshot it read **101.27 MB including the index**
+and finished in 4.38 s. DuckDB took 5.04 s with the same selection
+(medians of three runs each). Scanning all 1,439 groups took 148.78 s
+and 157.04 s respectively (one run each). The index saved **97.2%**
+of the transferred bytes for both engines. A common feature touched
+every row group and saved no Parquet bytes. [Measurements and limits](benchmarks/results/remote_stream/README.md)
+explain the shared range planner and the DuckDB staging control.
+
+**What scales.** One query can stream more matches than fit in memory.
+The reader fetches small directory pages, keeps at most two temporary
+Parquet files and merges exact counts on disk before ranking. Three
+separate R2 tests isolate different limits. Physical data stays at
+GB scale.
+
+* **Selective reads over a [1.009 PB logical table](benchmarks/results/remote_stream/README.md#a-logical-petabyte-with-80-mb-files).**
+  Three 80.71 MB files repeat across 12.5 million positions. Both
+  engines queried 64 neighboring or scattered matches with data reuse
+  disabled. They fetched 368.92 MB of Parquet in either case. Index
+  traffic grew from 178 KB to 9.72 MB when the matches were scattered.
+  A [separate planning pass](benchmarks/results/remote_stream/README.md#cost-of-planning-every-group)
+  visited all 175 million groups in 28 min 16 s at 32.8 MiB peak
+  driver memory. It fetched only index pages and never ran SQL.
+* **Every match through SQL.** The query driver held at 33.4 MiB from
+  file 4,096 through 1,953,125 in a model that repeated 39 tiny files.
+  The SQL reader and R2 proxy use additional memory outside that figure.
+* **No repeated files.** ZeroDuck fetched 4,097 distinct R2 objects
+  and returned 1,048,833 group counts with room for just 128 keys.
+  The complete output matched DuckDB and an independent calculation.
+
+**Scope.** One signed INT32 `feature_id` equality on the study schema,
+with `COUNT(*)`, `SUM(value_count)`, both, or `COUNT(*)` grouped by
+one integer column. The ZeroLang planner selects pages, masks and byte
+ranges. A second ZeroLang executable evaluates SQL, spills and renders
+rows. Python walks the directory, coordinates the bounded downloads
+and hands verified groups to the guest. The default local executable is
+unchanged. Each physical file must fit within 98 MB and 64 row groups.
+The compatibility publisher still admits up to 4,096 physical files
+and needs a new verified view for each snapshot. The larger tests build
+their own immutable directories. Transfer and disk
+limits stop the query on exhaustion. Adjust cumulative allowances with
+`--reads`, `--data-mib`, `--index-gets`, `--index-mib` and `--result-mib`.
+Larger allowances permit more work while keeping the same queue sizes.
+
+**When files change.** The [earlier Iceberg adapter](benchmarks/census/STUDY.md#read-a-pinned-version-with-sql)
+compares committed snapshots,
 reuses unchanged index pieces and verifies replacements before publishing
 a new directory. While coverage lags, a reader excludes retired files
 and scans every uncovered group, waits briefly for coverage, or reports a
 limit. An existing reader can finish on its original snapshot.
+`--r2-pin` reads only the exact version in its receipt. It includes any
+groups marked mandatory in that version and never follows a moving latest pointer.
 
 | Experiment | What changed |
 | --- | --- |
 | [MovieLens 32M, local](benchmarks/results/movielens/README.md) | For titles with 1–5 ratings, median ZeroDuck time went from 13.89 to 1.65 ms and DuckDB from 14.45 to 2.68 ms. Common titles still touched every file. |
 | [CELLxGENE, private R2](benchmarks/results/census/README.md#when-the-index-is-late) | One selective lookup read 85.21 MB with current coverage versus 4,781.13 MB by scanning. Both engines received the same ranges. Most features were much more widespread. |
 | [3.60 GB Iceberg rewrite](benchmarks/results/census/PROTOCOL.md#2-stage-during-compaction) | Building during compaction let two warm readers see the index within 3 seconds of commit on 29 of 30 repeats using verified files. The rewrite itself took minutes. |
-| [Directory scale](benchmarks/results/census/PROTOCOL.md#what-fits-at-781-million-files) | On 7.81 million synthetic file descriptions, 2,048 hits in eight partitions fit. A 512-hit search across every region exceeded the 16 MB decoded header budget. |
+| [Earlier directory](benchmarks/results/census/PROTOCOL.md#what-fits-at-781-million-files) | At 7.81 million synthetic file descriptions, the old 512-hit scattered query exceeded a 16 MB header budget. The [new paged reader](benchmarks/results/remote_stream/README.md) completed 512 and 2,048 scattered hits on a local model of the same size. |
 
-**Limits.** The R2 trials used two reader VMs on one Mac. Delete-file
+**Limits.** The original update trials used two reader VMs on one Mac.
+The streaming experiments use one VM. Delete-file
 snapshots are unsupported. The [retirement model](verification/retirement/README.md)
 found two ways a delayed removal could invalidate a newer index. Deletion
 was simulated in memory only. Remote cleanup is disabled. The tests and
@@ -335,7 +562,15 @@ python3 benchmarks/census/progress.py --check
 
 ## Which reader to use
 
-**Use `./zeroduck` for SQL.** It builds the shared reader automatically.
+**Use `./zeroduck --local-pin RECEIPT -q 'SQL'` for the local worker study.**
+See [the scope and sample](#split-one-query-across-local-workers).
+Use `--r2-pin` for the separate single-reader remote experiment.
+
+**Use `./zeroduck --files-from LIST -q 'SQL'` for streaming.** This selects
+the [separate serial reader](engine/sql/stream/README.md) regardless of
+`ZERODUCK_SQL_READER`. It accepts one statement over `t`.
+
+**Use `./zeroduck` for the prompt or ordinary SQL.** It builds the shared reader automatically.
 Prefix a command with `ZERODUCK_SQL_READER=buffered` to run the previous
 reader. The earlier bounded version is still `baseline`, and `decoder`
 shares just the five duplicate Zstandard regions. These [four builds](engine/sql/README.md#implementation-and-checks)
@@ -704,7 +939,8 @@ Dictionary entries, nullable pages and concurrent reservations can still
 consume space for unselected keys. Capacity depends on key sizes, padding
 and available table slots. Byte grouping with a named numeric measure
 retains the general group limit. Exhaustion returns status 2. There is no
-disk spill. LIMIT up to 64 reduces ranking work. All groups must still fit.
+disk spill for this byte-key path. LIMIT up to 64 reduces ranking work.
+All groups must still fit.
 Larger limits and unlimited frequency output require a full sort and
 can hold at most 16,777,216 result pointers, including a NULL group.
 The smaller top-K path can rank more groups if records fit.
@@ -737,7 +973,7 @@ on the group key can exceed the ordinary 131,072-group limit. Each
 distinct set reserves 1 GiB of virtual memory. Parallel single-pass
 grouped distinct can also reserve 520 MiB for exact partitioning.
 An unavailable mapping falls back to the shared table. Exhausting record
-space or the integer probe bound returns status 2. There is no spill.
+space or the integer probe bound returns status 2. DISTINCT has no spill path.
 See [limits and ownership](engine/MEMORY.md#exact-distinct) and the
 [DuckDB comparisons](benchmarks/results/distinct/README.md).
 

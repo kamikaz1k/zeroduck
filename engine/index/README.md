@@ -10,6 +10,29 @@ no counts, sums or precomputed query results. Each selected file goes through
 the normal reader with the entire original predicate. A file or group can be
 skipped only when its absence from a verified membership set rules out a hit.
 
+The [paged R2 reader](../../benchmarks/remote_stream/README.md) carries these
+membership bits into the streaming SQL engine. A pinned root locates sorted
+key pages, a separate tree maps snapshot ordinals to exact Parquet ranges,
+and a mandatory stream preserves groups without index coverage. The
+ZeroLang planner accepts successive frames of bounds, bits and ranges
+without resetting its transfer limits. SQL still checks the original filter.
+
+## Local experiments with larger keys and file lists
+
+The [TPC-H study](../../benchmarks/results/tpch/README.md) uses separate
+Linux ARM64 ELFs. [Reproduction](../../benchmarks/tpch/README.md#check-the-index-reader)
+and [the memory map](../MEMORY.md#experimental-signed-index-readers) cover
+the signed INT64 capture, sorted backfill, masks, lists and SQL selectors.
+The normal launcher has no new flag or dependency.
+
+A trusted caller supplies the field, an eight-byte version token and the
+pack path in a reserved argument. The token must identify the exact ordered
+list of immutable files, field interpretation and verified coverage. A
+token comparison alone cannot prove these conditions. The SQL path keeps
+all input paths on a miss, detected error, incompatible predicate or stale
+token. A corrupt entry bearing the expected token can still hide a hit.
+Only use audited packs with immutable inputs.
+
 ## Select row groups from a pinned Iceberg snapshot
 
 The [experimental planner](native-source.sh) binds the original SQL and

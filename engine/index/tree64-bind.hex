@@ -1,0 +1,36 @@
+; Continuation at route.hex:56 for a single bound signed integer equality.
+; argv3 is "field:8bytePin:path" for a checked, immutable catalog. No user-supplied
+; catalog on the normal CLI. IN, overflow or unsupported input keeps a scan.
+; 56 decimal magnitudes bounded by 2^63 during and after multiplication.
+090080d2 8a154038 5fb50071 ed179f1a
+41000054 8a154038 4e0180d2 0f00f0d2
+f009ce9a 4bc10051 7f250071 a8080054
+3f0110eb 68080054 292d0e9b 3f010feb
+08080054 8a154038 eafeff35 bf0100f1
+81000054 3f010feb 40070054 02000014
+e90309cb f40309aa 3e000094 3f0101f1
+88060054 600c8092 e10319aa 020080d2
+030080d2 080780d2 010000d4 a005f8b7
+; 92 x25 fd. Supply the expected pin from the admitted data manifest.
+f90300aa e10314aa 620640f9 e30317aa
+3c000094 e10300b4 c00300b4 e00300f9
+f8030091 03000014 1f2003d5 1f2003d5
+; 104 compact original paths into SQL context+0x1f0000. A miss or
+; malformed page leaves all paths for the original predicate evaluator.
+e13b40f9 220c40a9 24c04791 050080d2
+060080d2 1f2003d5 a7fc45d3 077b67b8
+e724c51a 87000036 477865f8 877826f8
+c6040091 a5040091 bf0003eb e3feff54
+060100b4 241800a9 06000014 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; 128 close fd, restore context.
+e00319aa 280780d2 010000d4 05000014
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+f35347a9 f55b48a9 f76349a9 f96b4aa9
+fb734ba9 fd7b4ca9 ff430391 c0035fd6
+; 144 require eight non-NUL bytes and a colon. A missing or truncated
+; binding restores the original full scan. The pin must identify this
+; exact ordered file set, field and schema in the external catalog.
+f70319aa 090180d2 2a174038 aafeff34
+290500f1 a1ffff54 2a174038 5fe90071
+01feff54 f70240f9 690640f9 c0035fd6

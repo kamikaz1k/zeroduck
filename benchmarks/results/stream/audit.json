@@ -1,0 +1,149 @@
+{
+  "answers": {
+    "many.group-d512": "3d7d60da1ddc4f9fa7888d5ec4a741b5f63f7765c4eb66472da0a33ea230cfb5",
+    "many.group-z8192": "3d7d60da1ddc4f9fa7888d5ec4a741b5f63f7765c4eb66472da0a33ea230cfb5",
+    "many.group.list-d512": "3d7d60da1ddc4f9fa7888d5ec4a741b5f63f7765c4eb66472da0a33ea230cfb5",
+    "many.group.list-z8192": "3d7d60da1ddc4f9fa7888d5ec4a741b5f63f7765c4eb66472da0a33ea230cfb5",
+    "many.scalar-d512": "c6987872b89fc3488a74fcad9613763577dee60586e521b20c3e088042c026f1",
+    "many.scalar-z8192": "c6987872b89fc3488a74fcad9613763577dee60586e521b20c3e088042c026f1",
+    "narrow-d64": "98d8fdf3a65be2aedb0ee0defbfa86fe8795ab54427cf9572f9bed9a89edae2d",
+    "narrow-z131072": "98d8fdf3a65be2aedb0ee0defbfa86fe8795ab54427cf9572f9bed9a89edae2d",
+    "orders-d128": "552a2e096697ac224cf2f23f8ace6a4e9dfd1629d5673745aa39641e20e154bc",
+    "orders-z131072": "552a2e096697ac224cf2f23f8ace6a4e9dfd1629d5673745aa39641e20e154bc",
+    "p1000000-z131072": "2640f5e71bc68095b22ad971831be68b95af8e85dba6290037f9d3743afb465f",
+    "p65536-d512": "3ea66b35931dd842ef0fd34c124f898dc005c6776ff7ccb143da1f8fd8dec3d0",
+    "p65536-z131072": "3ea66b35931dd842ef0fd34c124f898dc005c6776ff7ccb143da1f8fd8dec3d0",
+    "parts-d16": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "parts-d64": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "parts-z131072": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "parts-z32768": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "parts-z4096": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "parts.list-d64": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "parts.list-z131072": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "ranked-d64": "c939d20a7c9b8e1abe44067e3a6ed47e64291d30a73f31593c5ef56537f0ea45",
+    "ranked-z131072": "c939d20a7c9b8e1abe44067e3a6ed47e64291d30a73f31593c5ef56537f0ea45",
+    "ranked-z4096": "c939d20a7c9b8e1abe44067e3a6ed47e64291d30a73f31593c5ef56537f0ea45",
+    "scalar-d64": "98d8fdf3a65be2aedb0ee0defbfa86fe8795ab54427cf9572f9bed9a89edae2d",
+    "scalar-z131072": "98d8fdf3a65be2aedb0ee0defbfa86fe8795ab54427cf9572f9bed9a89edae2d",
+    "shards-d64": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "shards-z131072": "1f2e41582058e8d58d85dec25629ce2a2a075e867edeb8715bd9765d314e97d3",
+    "small-d64": "29ba9f9218d226bcc17d9e1f12d06e431dd44f050fa70872748a0575d82c4723",
+    "small-z131072": "29ba9f9218d226bcc17d9e1f12d06e431dd44f050fa70872748a0575d82c4723",
+    "wide-d64": "63d129202ce56190755ceb7e54702b698724902f6da8e5bb61349bf1b10c4970",
+    "wide-z131072": "63d129202ce56190755ceb7e54702b698724902f6da8e5bb61349bf1b10c4970",
+    "wide-z4096": "63d129202ce56190755ceb7e54702b698724902f6da8e5bb61349bf1b10c4970"
+  },
+  "duckdb": "v2.0.1 (Cyanoptera) 8d78114e90",
+  "generated": {
+    "cases": 361,
+    "checks": {
+      "group": 212,
+      "independent": 92,
+      "scalar": 149
+    },
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "seed": 1514427715,
+    "sha256": "2cb0aae1b5b91eaa05e4d9ad1ef4b380711659e01b24a28f83e15d977d141b10"
+  },
+  "many": {
+    "files": 65537,
+    "groups": 196612,
+    "pyarrow": "26.0.1",
+    "rows": 4194368,
+    "size": 50162928
+  },
+  "million_control_error": "Out of Memory Error: Allocation failure",
+  "native": {
+    "cancellations": 2,
+    "clean_rejections": 47,
+    "duckdb_generated": 361,
+    "extra_answers": 29,
+    "orders_sha256": "06129b6a2ded2e53e6248e5357e7e0ff9863872faef77057128c06b70e914934",
+    "retry": 1
+  },
+  "profiles": {
+    "many.group-d512": {
+      "peak_buffer_memory": 33010130,
+      "peak_temp_dir_size": 0,
+      "row_groups": 65537,
+      "total_bytes_spilled": 0
+    },
+    "many.group.list-d512": {
+      "peak_buffer_memory": 33010130,
+      "peak_temp_dir_size": 0,
+      "row_groups": 65537,
+      "total_bytes_spilled": 0
+    },
+    "many.scalar-d512": {
+      "peak_buffer_memory": 22283730,
+      "peak_temp_dir_size": 0,
+      "row_groups": 65537,
+      "total_bytes_spilled": 0
+    },
+    "narrow-d64": {
+      "peak_buffer_memory": 536168,
+      "peak_temp_dir_size": 0,
+      "row_groups": 1024,
+      "total_bytes_spilled": 0
+    },
+    "orders-d128": {
+      "peak_buffer_memory": 71999012,
+      "peak_temp_dir_size": 0,
+      "row_groups": 49,
+      "total_bytes_spilled": 0
+    },
+    "parts-d16": {
+      "peak_buffer_memory": 16776740,
+      "peak_temp_dir_size": 70778880,
+      "row_groups": 49,
+      "total_bytes_spilled": 44662784
+    },
+    "parts-d64": {
+      "peak_buffer_memory": 13329072,
+      "peak_temp_dir_size": 0,
+      "row_groups": 49,
+      "total_bytes_spilled": 0
+    },
+    "parts.list-d64": {
+      "peak_buffer_memory": 13329072,
+      "peak_temp_dir_size": 0,
+      "row_groups": 49,
+      "total_bytes_spilled": 0
+    },
+    "ranked-d64": {
+      "peak_buffer_memory": 12455460,
+      "peak_temp_dir_size": 0,
+      "row_groups": 49,
+      "total_bytes_spilled": 0
+    },
+    "scalar-d64": {
+      "peak_buffer_memory": 1790640,
+      "peak_temp_dir_size": 0,
+      "row_groups": 49,
+      "total_bytes_spilled": 0
+    },
+    "shards-d64": {
+      "peak_buffer_memory": 12130776,
+      "peak_temp_dir_size": 0,
+      "row_groups": 1024,
+      "total_bytes_spilled": 0
+    },
+    "small-d64": {
+      "peak_buffer_memory": 4940372,
+      "peak_temp_dir_size": 0,
+      "row_groups": 49,
+      "total_bytes_spilled": 0
+    },
+    "wide-d64": {
+      "peak_buffer_memory": 7762336,
+      "peak_temp_dir_size": 0,
+      "row_groups": 64,
+      "total_bytes_spilled": 0
+    }
+  },
+  "sha256": {
+    "duckdb": "d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627",
+    "stream": "c89e1968a6212250c6bc318fa65f87fb22bdaeffcf0b0c1dc909fd59b4c33f33"
+  }
+}

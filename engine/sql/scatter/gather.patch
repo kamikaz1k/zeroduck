@@ -1,0 +1,6 @@
+; Input is a one-file empty schema witness followed by committed frames.
+40ed0000 ; 24 30eb0000  RX file length
+40ed0000 ; 26 30eb0000  RX memory length
+0d000014 ; 5382 a90100b4  PC5338. Keep the byte arena absent. Only integer grouping is supported.
+60600054 ; 14281 60000054  w29 before list EOF
+e2020014 ; 14410 510000b5  w158 only accept the gatherer's pair source

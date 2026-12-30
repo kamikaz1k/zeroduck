@@ -1,0 +1,5 @@
+; File positions including header. Require an exact match to every old word.
+80eb0000 ; 24 30eb0000  RX file size
+80eb0000 ; 26 30eb0000  RX memory size
+05000014 ; 14266 36000094  w14 to w19. No leading count
+06030014 ; 14278 890340f9  w26 to w800. Release this slot

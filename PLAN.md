@@ -1,5 +1,130 @@
 # Replacing DuckDB for filtered Parquet reads
 
+**Current priorities** · [Interactive roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Task data and decisions](ROADMAP.json) · [Working area and evidence](workspace/README.md)
+
+Use the roadmap for open work and this log for experiment history. A checked
+experiment covers its stated input and reader. For example, completing the
+lookup study below left all 22 full TPC-H queries open. When priorities or
+evidence change, update the same task IDs and record the reason in the
+roadmap decision log. Keep file-count models separate from physical reads.
+
+30 December · **S14 is the next deployment step.** The
+[indexed R2 benchmarks](benchmarks/results/elastic/README.md) established a
+baseline on one Mac. The [local handler](benchmarks/scatter/entry.py) uses
+mounted directories. The [isolated guests](benchmarks/elastic/agent.py)
+use pipes to a relay on the Mac. Neither path has run on AWS.
+Next, give one worker direct read access to its assigned ranges and a
+bounded reply to the coordinator. Replay the same task on Lambda and in
+one EKS pod before testing [independent hosts and scaling](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers).
+Keep the default free of R2 writes and use the indexed DuckDB comparison.
+
+30 December · **Measure indexed reads first.** Time the miss, rare hit
+and top ten on both engines. For the all-range baseline, reuse saved
+measurements or `--plan-only --scan`. On the local 45-file index the
+planner matched all 498 Parquet requests and 3,602,538,986 bytes with no
+data reads. Actual full controls are reserved for a diagnosed problem
+such as ineffective pruning. Do not infer speed from byte savings.
+
+30 December · **S14 and S12 now default to direct replies.** The
+[50 indexed runs](benchmarks/results/elastic/README.md) matched with
+1,732 R2 GETs and no writes. The four archived scan controls stay separate.
+The top ten needed 48 GETs, saving 57 requests compared with the earlier
+remote checkpoints. The optional disk path recovered after a forced
+coordinator crash. It reran two of six batches with zero R2 writes. Keep
+request counts, R2 bytes, reply sizes and observed times separate.
+
+30 December · **Earlier S14 and S12 remote checkpoints.** All
+[84 timings](benchmarks/results/elastic/README.md) matched the independent
+DuckDB answers. Four warm isolated workers reduced the selective query
+from 18.75 to 9.60 s for ZeroDuck. The direct path took 4.57 s. The extra
+57 R2 requests were expensive even with little byte amplification.
+Compression reduced 7.18× to 1.69× on the million-group fixture. Overlap
+saved about two seconds on scattered directory reads, with inconsistent
+full-query gains. Both options stay explicit. The Mac checks host space
+before each wave. A [manual resume](benchmarks/elastic/README.md) reused
+four of six batches after SIGKILL and a late owner failed to publish.
+The [recovery model](verification/scatter/README.md#recovery-model) checked
+200 states and seven negative controls. Independent hosts, live Iceberg
+retention during recovery, Lambda and EKS remain open.
+
+30 December · **S14 remains local.** Both entry points passed
+[26 isolated invocations](benchmarks/results/scatter/isolation.json).
+Skipped the unused string-group reservation. The revised reader passed
+185 generated comparisons including all widths from one to sixteen.
+Of the planned 87 timings, 86 completed and matched DuckDB. The final
+one-CPU direct control was interrupted for disk space. Retain the two
+runs separately. The revised indexed query took 442, 258 and 207 ms
+at one, two and four CPUs. The [new guard](benchmarks/scatter/space.py)
+checks the Mac's free space through the shared mount. Recreating the
+disposable VM preserved the benchmark volume and 6,706 temporary files.
+The next step is testing real remote delivery, cancellation and cleanup.
+
+30 December · **S13 passed on one ARM64 VM.** [87 initial local comparisons](benchmarks/results/scatter/initial/measurements.json)
+and 169 generated comparisons matched DuckDB. On a real query two indexed
+readers took 266 ms versus 461 ms with one. Four readers took 290 ms.
+A separate 1.009 PB logical model used three physical files. In a stress
+case, workers emitted 16.8 MB of grouped state for 5.96 MB of compressed
+ranges. Account for result traffic when placing workers.
+[Nineteen fragment proofs and a bounded delivery model](verification/scatter/README.md)
+cover specific checks. The [S14 package](benchmarks/scatter/README.md)
+ran through both local entry points. Remote delivery and cancellation
+come next. Keep [S12 multi-host recovery](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers),
+S15 Lambda, S16 EKS, S17 scheduling, S18 repartitioning and S01 streaming
+Iceberg publication separate. Earlier priorities remain in the roadmap history.
+
+29 December · [Stress a large index with a small local sample](TPCH-PB-PLAN.md).
+Use the projected petabyte layout to set key widths, directory depth and
+fanout. Keep real Parquet small. No full-size R2 deployment is planned.
+[Results and limitations](benchmarks/results/tpch/README.md) ·
+[Reproduction](benchmarks/tpch/README.md)
+
+- [x] M0 · Eight SF1 tables and 22 DuckDB reference answers. Track
+  [ZeroDuck SQL coverage](TPCH-PB-PLAN.md#m3-sql-coverage) separately.
+- [x] M1 · Two signed INT64 extraction paths, comparison with decoded
+  keys, boundary cases and repeated 1.15 GB input bursts.
+- [x] M2 · Sparse directory and global-ID probes, 14 local proofs and
+  exact SQL selection in a bounded 1,024-file experiment.
+- [x] M3 · Two complete local runs, 1,920 timed lookup answers across
+  four modes. ZeroDuck has 0/22 full TPC-H queries verified so far.
+- [x] M4 · Old, current and lagging snapshots during 56 local replacements.
+  Lance control for both static layouts and an append-only side table.
+- [ ] M5 · [Compare both stores](TPCH-PB-PLAN.md#m5-choose-the-storage-backend)
+  under the same Iceberg updates. Verify file discovery, deletion handling
+  and lag recovery. Keep pending work, traffic and peak resources bounded.
+- [x] Resolve small file windows from a verified R2 view without loading
+  the catalog on the query node. Repeat scan controls for sparse and broad
+  matches. Keep the INT64 TPC-H and live publisher work separate.
+- [x] Reproduce the [file-count and grouping limits](benchmarks/results/tpch/EXECUTION.md)
+  and check a forced-spill DuckDB control on the same SF1 sample.
+- [x] [Stream a counted file list](engine/sql/stream/README.md) in one
+  serial SQL reader. Checked 65,537 distinct files and one million
+  occurrences of the same file. Scalar aggregates use no scratch.
+- [x] [Spill integer grouped counts and rank them globally](benchmarks/results/stream/README.md).
+  All 1.5 million SF1 order counts matched DuckDB. The 200,000-part
+  top ten took 449 ms vs DuckDB's 223 ms in memory and 462 ms spilling.
+  Checked cancellation, two-file quotas, I/O faults and [12 local proofs](verification/README.md#streaming-query-execution).
+- [x] [Connect index pages to one streaming query](benchmarks/remote_stream/README.md).
+  Bind an exact receipt and stream verified ranges with two transient
+  file slots. Require acknowledgement, a matching final count and EOF.
+  Return all mandatory groups even if the indexed predicate has no hits.
+  The [R2 study](benchmarks/results/remote_stream/README.md) measures
+  transfer, requests, spill and peak memory. A separate model drives
+  every one of 1,953,125 logical files through SQL, including a
+  forced-spill run with one live key. Another fixture retrieves 4,097
+  distinct Parquet objects from R2 and verifies all 1,048,833 output
+  rows under a 128-key limit. Its writer bypasses catalog enumeration.
+- [x] [Use supported file sizes in the scale model](benchmarks/results/remote_stream/README.md#a-logical-petabyte-with-80-mb-files).
+  Verify 12.5 million ordinals and their exact masks on R2. Repeat
+  three 80.71 MB Parquet files to represent 1.009 PB, comparing the
+  same 64 matches under clustered and scattered placement. The separate
+  metadata-only test covered all 175 million groups in 28 min 16 s
+  with 32.8 MiB driver memory and zero Parquet reads. The public
+  `--plan-only` option predicted the exact R2 ranges on two fixtures.
+- [ ] Replace the compatibility publisher's 4,096-file snapshot
+  enumeration with bounded manifest walks and durable incremental
+  publication, then test a live INT64 index. DISTINCT, joins and other
+  grouped aggregates still need separate spill rules.
+
 29 December · [Distributed index validation](INDEX-VALIDATION.md).
 The [TLA+ pilot](verification/retirement/README.md) found two schedules
 in which cleanup of an old version can break a newer index if physical

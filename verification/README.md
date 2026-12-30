@@ -16,6 +16,105 @@ and leaves the 0.17.0 evidence intact.
 The Python files here describe tests, reference results and proof obligations.
 The readers execute the original hand-authored instructions.
 
+## Local scatter and gather
+
+The [S13 checks](scatter/README.md) cover 19 ZeroLang instruction fragments
+in the worker and final merge images. Both solvers agreed on 42 conditions.
+The separate TLA+ delivery model explored 604 distinct states with three
+batches and two attempts. Seven intentionally broken policies produced
+counterexamples. The executable tests exercise dropped results, a killed
+worker, snapshot changes and disk spill. Neither the model nor the local
+contracts verify recovery on independent machines.
+
+The separate [S12 recovery model](scatter/README.md#recovery-model) explored
+200 states with four tasks and two owners. Seven deliberately broken
+policies produced counterexamples. The [S14 and S12 R2 trials](../benchmarks/results/elastic/README.md)
+ran separate VMs on one Mac. The saved receipts and protocol controls run
+offline. The storage adapter, compression and replay implementation remain
+outside the ZeroLang instruction proofs.
+
+## Remote streaming and pin checks
+
+[Packed overlays](../engine/sql/remote) · [Memory map](../engine/MEMORY.md#remote-index-to-streaming-sql) · [Reproduction](../benchmarks/remote_stream/README.md) · [Results](../benchmarks/results/remote_stream/README.md)
+
+[The remote proof driver](remote_stream.py) checked 24 local instruction
+sequences in the two packed ELFs. These include advancing the acknowledged
+file count and carrying the file ordinal across range frames. The
+[saved report](../benchmarks/results/remote_stream/proofs.json) binds
+those fragments to their bytes, records 1,533 example cases and includes
+a refuted wrong-ordinal control. The [layout test](../tests/sql/remote_layout.py)
+checks the overlays and register lifetimes. The [emulated I/O tests](remote_io.py)
+exercise partial transfers, interrupted and failed calls, bad closing
+counts, missing EOF and acknowledgements on the actual reader. There are
+[199 cases](../benchmarks/results/remote_stream/reader-io.json).
+
+The publisher checks every observed key against its row group and reads
+back the transposed index before issuing the receipt. Tests cover missing
+or reordered pages, stale identifiers, wrong ranges, late corruption,
+mandatory groups, out-of-order downloads, quotas and equality with
+an independent full-table DuckDB query. A missing index bit could hide
+a matching row even if every downloaded byte hashes correctly. This is
+why admission checks coverage separately from page integrity.
+
+The [distinct-object test](../benchmarks/remote_stream/distinct.py)
+places one common key, 256 new keys and a nonmatching row in each file.
+A full DuckDB scan and a direct calculation check the entire ordered
+result independently. The host checks the digest again after reading
+the CSV spool back. The [queue tests](../benchmarks/remote_stream/test_streaming.py)
+force later ranges to finish first and reject damaged late responses.
+[Offline negative controls](../benchmarks/remote_stream/test_report.py)
+exercise the checks used for publishing dashboard measurements.
+
+The [80 MB file model](../benchmarks/remote_stream/capacity.py) checks
+every logical position against the expected template and every posting
+against the decoded groups. Forced out-of-order page publication must
+produce exactly the same root as serial publication. Concurrent write
+failure must prevent a root from being returned. For metadata-only
+planning, the [transport](../benchmarks/remote_stream/r2_stream_store.py)
+rejects data access before making a request. The [CLI boundary checks](../benchmarks/remote_stream/check_limits.py)
+compare a preview with actual R2 reads and require empty output when a
+later frame, final merge or CSV write exceeds its allowance.
+
+These checks leave the complete parser, decoder, OS, remote service,
+transport, publisher and distributed publication protocol outside the
+local proofs. The reader requires a trusted, immutable receipt.
+
+## Streaming query execution
+
+[Checks and reproduction](../benchmarks/stream/README.md) · [Results](../benchmarks/results/stream/README.md) · [Memory map](../engine/MEMORY.md#streaming-sql)
+
+- The [layout test](../tests/sql/stream_layout.py) runs during the SQL
+  build checks. It also checks the packed image and each instruction
+  fragment against the saved [proof receipts](../benchmarks/results/stream/proofs.json).
+- The [ZeroLang contracts](stream_proofs.py) cover 12 fragments with
+  Z3 and Bitwuzla, including decrementing the path counter, parsing a
+  decimal digit, masked slot addresses, adding counts **under no-overflow
+  assumptions**, short I/O progress, limits on merge width and block size,
+  truncating a ranked window and counting final pairs. A deliberately
+  wrong merge that drops the second count is refuted. These are local
+  instruction checks. They do not prove that the full reader always
+  establishes the preconditions, preserves all rows or terminates.
+- [Unicorn](stream_io.py) runs the packed ELF with modeled Linux calls.
+  The [saved fault matrix](../benchmarks/results/stream/io.json) checks
+  short reads and writes, retries after interruption, errors during
+  input, scratch, sync and output, and file lengths against the
+  diagnostics. Separate [native tests](../benchmarks/stream/check.sh)
+  compare complete results with DuckDB, exercise real descriptor and
+  filesystem limits, kill the waiting reader and retry the whole query.
+  The caller must supply a stable list and discard output on nonzero exit.
+
+## Signed keys and sparse file IDs
+
+[Fourteen local instruction checks](index_wide.py) cover signed radix digits,
+directory addresses, bounded list reads and temporary storage. Z3 and
+Bitwuzla agreed on every condition in the [receipt](../benchmarks/results/tpch/wide-proof.json).
+Both refuted a deliberately truncated radix digit.
+[Emulated binding](index_window.py) checks exact slots, register restoration,
+the [read trace](../benchmarks/results/tpch/window-reads.json) and scan
+fallback on each short read. [Reproduction](../benchmarks/tpch/README.md#check-the-index-reader)
+requires the local sample for emulation. The proofs are independent of it.
+The caller must still verify coverage and bind the immutable version.
+
 ## Distributed index validation
 
 The [validation plan](../INDEX-VALIDATION.md) separates independent

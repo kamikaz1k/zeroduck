@@ -1,0 +1,85 @@
+{
+  "actual": {
+    "sf1": {
+      "bytes": 3260928,
+      "directories": 1,
+      "leaves": 391,
+      "full_path_bytes": 41088,
+      "digest": "a62dc6c424800acc38a017373d85f69b6ccd6642e6fda5cb0a06cded97c877a0"
+    },
+    "wide": {
+      "bytes": 2798592,
+      "directories": 1,
+      "leaves": 335,
+      "full_path_bytes": 41088,
+      "digest": "611ba044c4de73000f9cbcd26372609b827eb938aa0ab15f8823bcb187cc387e"
+    }
+  },
+  "synthetic": [
+    {
+      "leaves": 512,
+      "levels": 1,
+      "real_leaves": 512,
+      "populated_pages": 513,
+      "sampled_bytes": 4259904,
+      "largest_tag": 3810144,
+      "checks": 2053,
+      "hits": 1536,
+      "misses": 517,
+      "directory_bytes": 32832,
+      "leaf_bytes": 8256,
+      "first_read_bytes": 41088,
+      "upper_two_bytes": 32832,
+      "with_upper_two_bytes": 8256
+    },
+    {
+      "leaves": 262144,
+      "levels": 2,
+      "real_leaves": 1024,
+      "populated_pages": 1466,
+      "sampled_bytes": 22965888,
+      "largest_tag": 1954603872,
+      "checks": 4101,
+      "hits": 3072,
+      "misses": 1029,
+      "directory_bytes": 32832,
+      "leaf_bytes": 8256,
+      "first_read_bytes": 73920,
+      "upper_two_bytes": 16842816,
+      "with_upper_two_bytes": 8256
+    },
+    {
+      "leaves": 134217728,
+      "levels": 3,
+      "real_leaves": 1024,
+      "populated_pages": 2495,
+      "sampled_bytes": 56750016,
+      "largest_tag": 1000760992608,
+      "checks": 4101,
+      "hits": 3072,
+      "misses": 1029,
+      "directory_bytes": 32832,
+      "leaf_bytes": 8256,
+      "first_read_bytes": 106752,
+      "upper_two_bytes": 16842816,
+      "with_upper_two_bytes": 41088
+    },
+    {
+      "leaves": 7981634823,
+      "levels": 4,
+      "real_leaves": 1024,
+      "populated_pages": 3104,
+      "sampled_bytes": 76744704,
+      "largest_tag": 59513068624704,
+      "checks": 4101,
+      "hits": 3072,
+      "misses": 1029,
+      "directory_bytes": 32832,
+      "leaf_bytes": 8256,
+      "first_read_bytes": 139584,
+      "upper_two_bytes": 2002752,
+      "with_upper_two_bytes": 73920
+    }
+  ],
+  "rejected": 24
+}

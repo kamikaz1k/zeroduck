@@ -86,3 +86,21 @@ Keep the comparison materialized for these negative tests. A separate,
 well-formed reproduction would justify revisiting this as a potential
 optimizer issue. ZeroLang's own pruning also relies on truthful metadata.
 Timing trials retain DuckDB's default optimizer.
+
+## Observation · Large-scale TPC-H generator keys
+
+29 December 2026 · [Reproduction SQL](benchmarks/repros/tpch-key-domain.sql).
+In a fresh in-memory database on macOS ARM64 using DuckDB 2.0.1, one
+SF 100,000 child returned **5,999,202 rows**, with 3,002,019 part IDs
+and 2,945,857 supplier IDs outside their specified positive ranges.
+The loaded TPCH extension SHA-256 was
+`222f94a739d0bd063b9cbd01680cc95ed9e12385aedca891712d81e08573d318`.
+
+[TPC-H 3.0.1 §9.2.4.3](https://www.tpc.org/TPC_Documents_Current_Versions/pdf/TPC-H_v3.0.1.pdf#page=123)
+notes a generator anomaly for these columns and extended price at
+SF 30,000 and 100,000. That observation alone does not explain every
+out-of-range key. Treat this as a generator qualification problem.
+No SQL reader defect has been established. No upstream report filed.
+Recheck the pinned and current generators before using large-scale
+reference data. The [1 PB plan](TPCH-PB-PLAN.md#m0-freeze-the-test)
+requires domain and referential-integrity checks on every shard.

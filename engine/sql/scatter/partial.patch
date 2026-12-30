@@ -1,0 +1,9 @@
+; Positions include the 44-word header. Source is exactly the stream image.
+c0eb0000 ; 24 30eb0000  RX file length
+c0eb0000 ; 26 30eb0000  RX memory length
+0d000014 ; 5382 a90100b4  PC5338. Keep the byte arena absent. Only integer grouping is supported.
+fb1b00b4 ; 14829 fb7efbb4  w577 scalar state
+000080d2 ; 14831 800f43f9  w579 always merge by key, never rank here
+c3000014 ; 14873 13000014  w621 group header
+ae000014 ; 14906 170100b4  w654 ordered pair
+0a000014 ; 14920 580100b4  w668 NULL count already in the header

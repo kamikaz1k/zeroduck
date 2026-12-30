@@ -1,0 +1,547 @@
+{
+  "reference": "DuckDB Parquet vs tpch_answers",
+  "duckdb": "2.0.1",
+  "scale_factor": 1,
+  "tables": {
+    "region": {
+      "rows": 5,
+      "bytes": 1069
+    },
+    "nation": {
+      "rows": 25,
+      "bytes": 2434
+    },
+    "supplier": {
+      "rows": 10000,
+      "bytes": 792417
+    },
+    "part": {
+      "rows": 200000,
+      "bytes": 6312755
+    },
+    "partsupp": {
+      "rows": 800000,
+      "bytes": 42378461
+    },
+    "customer": {
+      "rows": 150000,
+      "bytes": 12317145
+    },
+    "orders": {
+      "rows": 1500000,
+      "bytes": 56097730
+    },
+    "lineitem": {
+      "rows": 6001215,
+      "bytes": 205465410
+    }
+  },
+  "parquet_bytes": 323367421,
+  "column_bytes_once_per_query": 1175167647,
+  "lineitem_match_counts": {
+    "row_group_size": 122880,
+    "groups": 49,
+    "part_15": [
+      0,
+      0,
+      0,
+      3,
+      1,
+      1,
+      4,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2,
+      0,
+      2,
+      1,
+      2,
+      1,
+      2,
+      3,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      2,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      2,
+      1,
+      0,
+      0
+    ],
+    "q6": [
+      2383,
+      2436,
+      2437,
+      2283,
+      2338,
+      2335,
+      2353,
+      2373,
+      2393,
+      2340,
+      2367,
+      2306,
+      2301,
+      2327,
+      2307,
+      2316,
+      2276,
+      2266,
+      2401,
+      2359,
+      2338,
+      2423,
+      2324,
+      2366,
+      2305,
+      2386,
+      2322,
+      2348,
+      2355,
+      2255,
+      2343,
+      2312,
+      2224,
+      2298,
+      2336,
+      2333,
+      2424,
+      2269,
+      2302,
+      2368,
+      2361,
+      2251,
+      2297,
+      2332,
+      2352,
+      2324,
+      2360,
+      2338,
+      2017
+    ]
+  },
+  "queries": [
+    {
+      "query": 1,
+      "sql_sha256": "8aefe77a1c97459bc69acbbcdaf3b8637d8ea22dfc3ac7be732d4446da83b69b",
+      "answer_rows": 4,
+      "columns": [
+        "l_discount",
+        "l_extendedprice",
+        "l_linestatus",
+        "l_quantity",
+        "l_returnflag",
+        "l_shipdate",
+        "l_tax"
+      ],
+      "column_bytes": 53288052
+    },
+    {
+      "query": 2,
+      "sql_sha256": "a2219893f952dd2a2586ab297d909ec2d440faabb5e692f24880158aa6877344",
+      "answer_rows": 100,
+      "columns": [
+        "n_name",
+        "n_nationkey",
+        "n_regionkey",
+        "p_mfgr",
+        "p_partkey",
+        "p_size",
+        "p_type",
+        "ps_partkey",
+        "ps_suppkey",
+        "ps_supplycost",
+        "r_name",
+        "r_regionkey",
+        "s_acctbal",
+        "s_address",
+        "s_comment",
+        "s_name",
+        "s_nationkey",
+        "s_phone",
+        "s_suppkey"
+      ],
+      "column_bytes": 8692037
+    },
+    {
+      "query": 3,
+      "sql_sha256": "1f120d790d4914652cbf3fbc0fa28ed6573e4adee61ae7164a8c3d99b7c6b7fe",
+      "answer_rows": 10,
+      "columns": [
+        "c_custkey",
+        "c_mktsegment",
+        "l_discount",
+        "l_extendedprice",
+        "l_orderkey",
+        "l_shipdate",
+        "o_custkey",
+        "o_orderdate",
+        "o_orderkey",
+        "o_shippriority"
+      ],
+      "column_bytes": 68774076
+    },
+    {
+      "query": 4,
+      "sql_sha256": "2a2be89752fc917bc71e1a59168ead9d00d40c40ea0bbe646206e414b372f888",
+      "answer_rows": 5,
+      "columns": [
+        "l_commitdate",
+        "l_orderkey",
+        "l_receiptdate",
+        "o_orderdate",
+        "o_orderkey",
+        "o_orderpriority"
+      ],
+      "column_bytes": 37320306
+    },
+    {
+      "query": 5,
+      "sql_sha256": "495def7debb02ab1def31da07fbc88b4796813b754832ce15d54a35dcb104577",
+      "answer_rows": 5,
+      "columns": [
+        "c_custkey",
+        "c_nationkey",
+        "l_discount",
+        "l_extendedprice",
+        "l_orderkey",
+        "l_suppkey",
+        "n_name",
+        "n_nationkey",
+        "n_regionkey",
+        "o_custkey",
+        "o_orderdate",
+        "o_orderkey",
+        "r_name",
+        "r_regionkey",
+        "s_nationkey",
+        "s_suppkey"
+      ],
+      "column_bytes": 71826848
+    },
+    {
+      "query": 6,
+      "sql_sha256": "3638535fb92a6026b3359a2ad9e6ed7da9ad9080152513e6fd3818d1a853c29f",
+      "answer_rows": 1,
+      "columns": [
+        "l_discount",
+        "l_extendedprice",
+        "l_quantity",
+        "l_shipdate"
+      ],
+      "column_bytes": 48052371
+    },
+    {
+      "query": 7,
+      "sql_sha256": "5e8077121a42ca8ebf5ff54e5842a614e839da945b0331e3b63d9ccad2361201",
+      "answer_rows": 4,
+      "columns": [
+        "c_custkey",
+        "c_nationkey",
+        "l_discount",
+        "l_extendedprice",
+        "l_orderkey",
+        "l_shipdate",
+        "l_suppkey",
+        "n_name",
+        "n_nationkey",
+        "o_custkey",
+        "o_orderkey",
+        "s_nationkey",
+        "s_suppkey"
+      ],
+      "column_bytes": 78967425
+    },
+    {
+      "query": 8,
+      "sql_sha256": "948338f54b97a2c49aea15f8c4d609ecf244d00ad7754edcea60b4748504a1ce",
+      "answer_rows": 2,
+      "columns": [
+        "c_custkey",
+        "c_nationkey",
+        "l_discount",
+        "l_extendedprice",
+        "l_orderkey",
+        "l_partkey",
+        "l_suppkey",
+        "n_name",
+        "n_nationkey",
+        "n_regionkey",
+        "o_custkey",
+        "o_orderdate",
+        "o_orderkey",
+        "p_partkey",
+        "p_type",
+        "r_name",
+        "r_regionkey",
+        "s_nationkey",
+        "s_suppkey"
+      ],
+      "column_bytes": 100999229
+    },
+    {
+      "query": 9,
+      "sql_sha256": "af90ccbe30ece396209e6627c10c0086ed54208100357922ee404de8bb867e56",
+      "answer_rows": 175,
+      "columns": [
+        "l_discount",
+        "l_extendedprice",
+        "l_orderkey",
+        "l_partkey",
+        "l_quantity",
+        "l_suppkey",
+        "n_name",
+        "n_nationkey",
+        "o_orderdate",
+        "o_orderkey",
+        "p_name",
+        "p_partkey",
+        "ps_partkey",
+        "ps_suppkey",
+        "ps_supplycost",
+        "s_nationkey",
+        "s_suppkey"
+      ],
+      "column_bytes": 107074152
+    },
+    {
+      "query": 10,
+      "sql_sha256": "0b48b00cffa3776b32e67e9041191dea25095e2a952ee5251990b9c8585031ed",
+      "answer_rows": 20,
+      "columns": [
+        "c_acctbal",
+        "c_address",
+        "c_comment",
+        "c_custkey",
+        "c_name",
+        "c_nationkey",
+        "c_phone",
+        "l_discount",
+        "l_extendedprice",
+        "l_orderkey",
+        "l_returnflag",
+        "n_name",
+        "n_nationkey",
+        "o_custkey",
+        "o_orderdate",
+        "o_orderkey"
+      ],
+      "column_bytes": 72258348
+    },
+    {
+      "query": 11,
+      "sql_sha256": "f313c766fac507c1204fb6f2bacd35719a61a11c0f69601302555150dddeda78",
+      "answer_rows": 1048,
+      "columns": [
+        "n_name",
+        "n_nationkey",
+        "ps_availqty",
+        "ps_partkey",
+        "ps_suppkey",
+        "ps_supplycost",
+        "s_nationkey",
+        "s_suppkey"
+      ],
+      "column_bytes": 8399948
+    },
+    {
+      "query": 12,
+      "sql_sha256": "3814c9f4b7a476ee894c477d43cedb299603b1ed0f5315790d52839c8da355bf",
+      "answer_rows": 2,
+      "columns": [
+        "l_commitdate",
+        "l_orderkey",
+        "l_receiptdate",
+        "l_shipdate",
+        "l_shipmode",
+        "o_orderkey",
+        "o_orderpriority"
+      ],
+      "column_bytes": 46740081
+    },
+    {
+      "query": 13,
+      "sql_sha256": "4a4a0b2c5646b2cad8f220a8f4b73ccb9f0acd45542353d63c18a69227bc20a3",
+      "answer_rows": 42,
+      "columns": [
+        "c_custkey",
+        "o_comment",
+        "o_custkey",
+        "o_orderkey"
+      ],
+      "column_bytes": 42928235
+    },
+    {
+      "query": 14,
+      "sql_sha256": "e7ec7960a4c49219fc76dc03495a1530aeb30c796413dd1dc9d501b86934f222",
+      "answer_rows": 1,
+      "columns": [
+        "l_discount",
+        "l_extendedprice",
+        "l_partkey",
+        "l_shipdate",
+        "p_partkey",
+        "p_type"
+      ],
+      "column_bytes": 72686407
+    },
+    {
+      "query": 15,
+      "sql_sha256": "1cb57383eeff60261a1b4b2a141c71d8672729d743a7dfa74d9a4bcaf69c44d4",
+      "answer_rows": 1,
+      "columns": [
+        "l_discount",
+        "l_extendedprice",
+        "l_shipdate",
+        "l_suppkey",
+        "s_address",
+        "s_name",
+        "s_phone",
+        "s_suppkey"
+      ],
+      "column_bytes": 56500508
+    },
+    {
+      "query": 16,
+      "sql_sha256": "45085e7672cb1500e625e048156fc55369e7a9bc91fd3647c3f7735a870c3ef8",
+      "answer_rows": 18314,
+      "columns": [
+        "p_brand",
+        "p_partkey",
+        "p_size",
+        "p_type",
+        "ps_partkey",
+        "ps_suppkey",
+        "s_comment",
+        "s_suppkey"
+      ],
+      "column_bytes": 4647376
+    },
+    {
+      "query": 17,
+      "sql_sha256": "dfc7f00ac8a500c2ac2735b05b41b462bbe4af9ce7cd6c37e42d1bb9df4a02e1",
+      "answer_rows": 1,
+      "columns": [
+        "l_extendedprice",
+        "l_partkey",
+        "l_quantity",
+        "p_brand",
+        "p_container",
+        "p_partkey"
+      ],
+      "column_bytes": 64747479
+    },
+    {
+      "query": 18,
+      "sql_sha256": "8c5076061727d974f96708f0da930fc58843eac297a80c7ad658d64d152a19bb",
+      "answer_rows": 57,
+      "columns": [
+        "c_custkey",
+        "c_name",
+        "l_orderkey",
+        "l_quantity",
+        "o_custkey",
+        "o_orderdate",
+        "o_orderkey",
+        "o_totalprice"
+      ],
+      "column_bytes": 38873981
+    },
+    {
+      "query": 19,
+      "sql_sha256": "341f97d1f74deb30aca2a8b0ee849772a3b0e098a06cf12266c63573cb985478",
+      "answer_rows": 1,
+      "columns": [
+        "l_discount",
+        "l_extendedprice",
+        "l_partkey",
+        "l_quantity",
+        "l_shipinstruct",
+        "l_shipmode",
+        "p_brand",
+        "p_container",
+        "p_partkey",
+        "p_size"
+      ],
+      "column_bytes": 71736848
+    },
+    {
+      "query": 20,
+      "sql_sha256": "fa96ad5cb897bf31ec9b96a6b2a0d1f7132e71e2f481321e6db16628bc3e5fd5",
+      "answer_rows": 186,
+      "columns": [
+        "l_partkey",
+        "l_quantity",
+        "l_shipdate",
+        "l_suppkey",
+        "n_name",
+        "n_nationkey",
+        "p_name",
+        "p_partkey",
+        "ps_availqty",
+        "ps_partkey",
+        "ps_suppkey",
+        "s_address",
+        "s_name",
+        "s_nationkey",
+        "s_suppkey"
+      ],
+      "column_bytes": 63330774
+    },
+    {
+      "query": 21,
+      "sql_sha256": "b29463f30a64e45a795047ee6e557e6c3c1f01fc612acc997873594048e74b59",
+      "answer_rows": 100,
+      "columns": [
+        "l_commitdate",
+        "l_orderkey",
+        "l_receiptdate",
+        "l_suppkey",
+        "n_name",
+        "n_nationkey",
+        "o_orderkey",
+        "o_orderstatus",
+        "s_name",
+        "s_nationkey",
+        "s_suppkey"
+      ],
+      "column_bytes": 47339644
+    },
+    {
+      "query": 22,
+      "sql_sha256": "d8ed6332e75f9193391000ba071e17adcf735a2d99c5a4da0f7c13d695ccbd42",
+      "answer_rows": 7,
+      "columns": [
+        "c_acctbal",
+        "c_custkey",
+        "c_phone",
+        "o_custkey"
+      ],
+      "column_bytes": 9983522
+    }
+  ]
+}

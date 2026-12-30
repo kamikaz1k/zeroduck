@@ -1,0 +1,291 @@
+"""Run named ZeroDuck checks from any directory. No network or R2 data required."""
+
+import argparse
+import fcntl
+import json
+import os
+import shlex
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+from suites import CHECKS, GROUPS
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+RUNS = ROOT / ".build/workspace"
+RECORD = HERE / "record.json"
+
+
+def stamp():
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def save(path, obj):
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as f:
+        json.dump(obj, f, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+        f.write("\n")
+    os.replace(f.name, path)
+
+
+def git(*args):
+    p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
+    return p.stdout.strip() if p.returncode == 0 else None
+
+
+def select(requested):
+    chosen = {}
+    for item in CHECKS:
+        if item.key in chosen or not set(item.needs).issubset(chosen):
+            raise ValueError("duplicate or out-of-order check " + item.key)
+        chosen[item.key] = item
+    if requested in GROUPS or requested == "full":
+        keys = {x.key for x in CHECKS if requested in (x.group, "full")}
+    else:
+        keys = {requested}
+    for x in reversed(CHECKS):
+        if x.key in keys:
+            keys.update(x.needs)
+    return [x for x in CHECKS if x.key in keys]
+
+
+def env_for(item):
+    env = os.environ.copy()
+    for key in (
+        "PYTHONHOME",
+        "PYTHONPATH",
+        "PYTHONOPTIMIZE",
+        "ZD_GUEST_TEST",
+        "ZEROLANG_READER",
+        "ZERODUCK_TEST_NODE",
+        "CENSUS_RESULTS",
+        "ZERODUCK_SQL_READER",
+        "ZERODUCK_R2_BUCKET",
+        "ZD_REMOTE_CPU",
+        "ZERODUCK_STREAM_RUNTIME",
+        "ML_RESULTS",
+        "ML_TEST_LOCAL_BINDING",
+        "BASH_ENV",
+    ):
+        env.pop(key, None)
+    env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", WRANGLER_SEND_METRICS="false")
+    if item.key in ("remote-protocol", "remote-physical", "replay", "index-tests"):
+        env.update(
+            ZD_GUEST_TEST="1",
+            PYICEBERG_MAX_WORKERS="4",
+            CENSUS_SILENT="1",
+            ML_TEST_LOCAL_BINDING="1",
+            PYTHONPATH=os.pathsep.join(
+                str(ROOT / part)
+                for part in (
+                    ".build/census/iceberg-site",
+                    ".build/census/python",
+                    "benchmarks/movielens",
+                    "benchmarks/census",
+                    "benchmarks/remote_stream",
+                )
+            ),
+        )
+    if item.key == "stream-cli":
+        env["ZERODUCK_STREAM_RUNTIME"] = "apple"
+    if item.key in ("retirement", "scatter-model", "recovery-model"):
+        # A stock macOS /usr/bin/java can be an unconfigured launcher.
+        jdk = Path("/opt/homebrew/opt/openjdk@21/bin")
+        if (jdk / "java").is_file():
+            env["PATH"] = str(jdk) + os.pathsep + env["PATH"]
+    return env
+
+
+def run_check(item, out, results):
+    result = {"key": item.key, "group": item.group, "what": item.what, "command": item.command}
+    missing = [k for k in item.needs if results[k]["state"] != "pass"]
+    if missing:
+        return dict(result, state="blocked", reason="requires " + ", ".join(missing))
+    args = [a.replace("{out}", str(out.relative_to(ROOT))) for a in shlex.split(item.command)]
+    log = out / (item.key + ".log")
+    started = time.monotonic()
+    try:
+        with log.open("wb") as fh:
+            proc = subprocess.run(
+                args,
+                cwd=ROOT,
+                env=env_for(item),
+                stdin=subprocess.DEVNULL,
+                stdout=fh,
+                stderr=subprocess.STDOUT,
+                check=False,
+                timeout=1200,
+            )
+        result.update(code=proc.returncode, seconds=round(time.monotonic() - started, 2))
+        if proc.returncode:
+            if (
+                item.key == "stream-cli"
+                and b"no runtime client exists: container is stopped" in log.read_bytes()
+            ):
+                return dict(
+                    result, state="blocked", reason="Apple container stopped before status was available"
+                )
+            kind = "blocked" if item.key in ("tools", "vm") else "failed"
+            return dict(result, state=kind, reason=f"exit {proc.returncode}")
+        if item.key in (
+            "remote-protocol",
+            "remote-physical",
+            "roadmap",
+            "workspace",
+            "report-controls",
+            "scatter-controls",
+            "elastic-controls",
+            "elastic-protocol",
+            "scatter-guest",
+            "index-tests",
+        ):
+            import re
+
+            text = log.read_text()
+            runs = [int(n) for n in re.findall(r"Ran (\d+) tests? in", text)]
+            if not runs or "skipped=" in text or not min(runs):
+                return dict(result, state="failed", reason="unconfirmed or skipped tests")
+            if item.key == "scatter-guest":
+                result["reference"] = "scatter/qualification.json"
+                expected = json.loads((ROOT / "benchmarks/results" / result["reference"]).read_text())
+                metrics, = [json.loads(line) for line in text.splitlines() if '"comparisons":' in line]
+                if {"suites": runs, **metrics} != expected:
+                    return dict(result, state="failed", reason="local worker coverage changed")
+                result["examples"] = metrics
+            result["cases"] = sum(runs)
+        if item.key == "replay":
+            rows = [json.loads(line) for line in log.read_text().splitlines()]
+            expected = ROOT / "verification/retirement/replay-results.jsonl"
+            if rows != [json.loads(line) for line in expected.read_text().splitlines()]:
+                return dict(result, state="failed", reason="cleanup replay differs")
+            result["cases"] = len(rows)
+        if item.key in ("sql-fuzz", "join-fuzz", "join-codec"):
+            data = json.loads(log.read_text())
+            ref = {"sql-fuzz": "sql-918284", "join-fuzz": "join-93811", "join-codec": "codec"}[item.key]
+            result["reference"] = "sql-compact/checks/shared-" + ref + ".json"
+            if data != json.loads((ROOT / "benchmarks/results" / result["reference"]).read_text()):
+                return dict(result, state="failed", reason="SQL differential result differs")
+            result["examples"] = {k: v for k, v in data.items() if type(v) is int}
+        if item.receipt:
+            # Compare parsed JSON, not whitespace or output ordering. Never
+            # update a reference in response to a failing comparison.
+            new = out / (item.key + ".json")
+            old = ROOT / "benchmarks/results" / item.receipt
+            result["reference"] = item.receipt
+            if json.loads(new.read_text()) != json.loads(old.read_text()):
+                return dict(result, state="failed", reason="receipt differs from recorded reference")
+        return dict(result, state="pass")
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError) as e:
+        with log.open("a") as fh:
+            print(type(e).__name__, str(e), file=fh)
+        state = "blocked" if isinstance(e, FileNotFoundError) and "code" not in result else "failed"
+        return dict(result, state=state, reason=type(e).__name__)
+
+
+def run(group, record):
+    if record and group != "full":
+        raise ValueError("only a full run can replace the record")
+    jobs = select(group)
+    RUNS.mkdir(parents=True, exist_ok=True)
+    # Layout and guest checks use common binary paths. Avoid mixing two runs.
+    with (RUNS / "lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("Another workspace check is still running.", file=sys.stderr)
+            return 2
+        return execute(jobs, group, record)
+
+
+def execute(jobs, group, record):
+    import facts
+
+    before = facts.fingerprints() if record else None
+    tag = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ-")
+    out = Path(tempfile.mkdtemp(prefix=tag, dir=RUNS))
+    print("Run directory", out.relative_to(ROOT), flush=True)
+    status = git("status", "--porcelain", "--untracked-files=all")
+    report = {
+        "started": stamp(),
+        "run": out.name,
+        "profile": group,
+        "base": git("rev-parse", "HEAD"),
+        "dirty": None if status is None else bool(status),
+        "checks": [],
+        "complete": False,
+        "total": len(jobs),
+    }
+    results = {}
+    save(out / "run.json", report)
+    for i, item in enumerate(jobs, 1):
+        report["active"] = item.key
+        save(out / "run.json", report)
+        print(f"{i:02d}/{len(jobs)} {item.key:<20}", end=" ", flush=True)
+        result = results[item.key] = run_check(item, out, results)
+        report["checks"].append(result)
+        report.pop("active")
+        suffix = " " + result.get("reason", "") if result["state"] != "pass" else f" {result['seconds']:.2f}s"
+        print(result["state"] + suffix, flush=True)
+        save(out / "run.json", report)
+    report["complete"] = True
+    report["finished"] = stamp()
+    failed = [x["key"] for x in results.values() if x["state"] != "pass"]
+    if record and not failed:
+        try:
+            report["facts"] = facts.audit(images=True)
+            report["tools"] = json.loads((out / "tools.log").read_text())
+            report["guest"] = json.loads((out / "vm.log").read_text())
+            report["inputs"] = facts.fingerprints()
+            if before != report["inputs"]:
+                raise ValueError("inputs changed during checks")
+            facts.public_summary(report)
+        except (OSError, KeyError, ValueError, AssertionError, TypeError) as e:
+            report["record_error"] = f"{type(e).__name__} {e}"
+            print("Record refused", report["record_error"], file=sys.stderr)
+            failed.append("record")
+    save(out / "run.json", report)
+    save(RUNS / "latest.json", report)
+    if failed:
+        print("Investigate", ", ".join(failed), "in", out.relative_to(ROOT), file=sys.stderr)
+        return 1
+    if record:
+        save(RECORD, report)
+        print("Wrote workspace/record.json using only reviewed fields")
+    print(f"{len(jobs)} checks passed")
+    return 0
+
+
+def main():
+    if not __debug__:
+        sys.exit("Run with Python assertions enabled.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "group",
+        nargs="?",
+        default="audit",
+        choices=["list", "full", "status", "history", *GROUPS, *(x.key for x in CHECKS)],
+    )
+    parser.add_argument(
+        "--record", action="store_true", help="Refresh the portable evidence after a passing full run"
+    )
+    args = parser.parse_args()
+    if args.record and args.group != "full":
+        parser.error("--record requires full")
+    if args.group == "list":
+        for item in CHECKS:
+            print(f"{item.group:6} {item.key:20} {item.what}\n       {item.command}")
+        return 0
+    if args.group in ("status", "history"):
+        import facts
+
+        if args.group == "history":
+            return facts.history(RUNS)
+        return facts.status(RECORD, RUNS)
+    return run(args.group, args.record)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,10 @@
+; Backfill one group from the group reader's sorted pointers. Emit only
+; the raw signed i64 vector. No header means even 8n bytes fit in place.
+; Output never overtakes the next pointer. x22 is the optional NULL slot.
+540300b4 e10313aa e20313aa 1f2003d5
+648640f8 9f0016eb c0000054 850040f9
+1f2003d5 1f2003d5 1f2003d5 458400f8
+940600f1 e1feff54 420001cb 620100b4
+1f2003d5 1f2003d5 200080d2 080880d2
+010000d4 1f0000f1 ad000054 2100008b
+420000eb 21ffff54 ebbfff17 a3b7ff17

@@ -1,0 +1,104 @@
+{
+  "scope": "local component tests, no object storage",
+  "reference_parquet_bytes": 323367421,
+  "reference_queries": 22,
+  "real_and_modified_keys": 371228,
+  "total_timed_answers": 1920,
+  "runs": [
+    {
+      "timed_answers": 960,
+      "sum_query_medians_ms": {
+        "sf1": {
+          "zero": 94.761,
+          "zero_index": 71.138,
+          "duck": 157.11,
+          "duck_index": 113.345
+        },
+        "wide": {
+          "zero": 14.733,
+          "zero_index": 11.469,
+          "duck": 46.497,
+          "duck_index": 28.516
+        },
+        "window": {
+          "zero": 59.196,
+          "zero_index": 10.945,
+          "duck": 379.864,
+          "duck_index": 70.25
+        }
+      },
+      "builder_and_probe": {
+        "extraction_ms": {
+          "sf1-capture": 215.795,
+          "sf1-backfill": 1888.429,
+          "wide-capture": 29.554,
+          "wide-backfill": 399.922
+        },
+        "replay_rows": 144029160,
+        "replay_key_bytes": 1152233280,
+        "replay_seconds": 5.2794,
+        "replay_million_rows_s": 27.28,
+        "depth_batch_us_per_probe": [
+          2.65,
+          5.6,
+          10.67,
+          12.35
+        ]
+      }
+    },
+    {
+      "timed_answers": 960,
+      "sum_query_medians_ms": {
+        "sf1": {
+          "zero": 94.121,
+          "zero_index": 70.534,
+          "duck": 156.09,
+          "duck_index": 114.258
+        },
+        "wide": {
+          "zero": 14.64,
+          "zero_index": 11.571,
+          "duck": 45.939,
+          "duck_index": 27.741
+        },
+        "window": {
+          "zero": 59.245,
+          "zero_index": 10.692,
+          "duck": 383.153,
+          "duck_index": 70.274
+        }
+      },
+      "builder_and_probe": {
+        "extraction_ms": {
+          "sf1-capture": 202.679,
+          "sf1-backfill": 2780.845,
+          "wide-capture": 23.253,
+          "wide-backfill": 360.696
+        },
+        "replay_rows": 144029160,
+        "replay_key_bytes": 1152233280,
+        "replay_seconds": 4.6318,
+        "replay_million_rows_s": 31.1,
+        "depth_batch_us_per_probe": [
+          2.69,
+          5.5,
+          9.65,
+          12.3
+        ]
+      }
+    }
+  ],
+  "directory_probes": 14356,
+  "deepest_full_path_bytes": 139584,
+  "list_probes": 4101,
+  "returned_ids": 226155,
+  "versioned_sql": 225,
+  "replacements": 56,
+  "lance_smaller_pct": 23.1,
+  "window_lance_smaller_pct": 66.3,
+  "selected_window_files": 1270,
+  "scanned_window_files": 9216,
+  "fewer_candidate_files_pct": 71.9,
+  "local_proofs": 14,
+  "spec_examples": 173
+}

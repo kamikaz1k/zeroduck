@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#122d2b"><title>ZeroDuck · Sparse data field notes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2309604a' d='M7 1h6v2h1v5h-3v4H9v2H3v-2H1V6h2v2h4z'/%3E%3Cpath fill='%23e69a48' d='M13 5h3v2h-3z'/%3E%3Cpath fill='white' d='M10 3h2v2h-2z'/%3E%3C/svg%3E">
 <style>
 :root{--paper:#f7f5ec;--ink:#122d2b;--muted:#52675d;--line:#c8cec0;--mint:#baf693;--green:#08684e;--amber:#a3481d;--soft:#e6eadc;--mono:ui-monospace,'SFMono-Regular',Menlo,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 'Avenir Next','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}main,.wrap{width:min(1080px,91%);margin:auto}
@@ -728,20 +729,686 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 .rd-card .switch button{padding:5px;font-size:13px}.rd-track span{font-size:12px}.rd-track strong{font-size:11px}
 #rdStats .metric{padding-left:8px}#rdStats .metric:first-child{padding:0}#rdStats .metric strong{font-size:clamp(21px,6vw,27px)}
 #rdPlan li{grid-template-columns:18px 1fr}#rdPlan li>small{grid-column:2}#rdPlan div span{font-size:13px}}
+/* The petabyte trial and the earlier file-directory study have different finish lines. */
+#pbScore:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px}
+#pbScore div{border-top:1px solid #719689;padding-top:12px}
+#pbScore strong{display:block;font:normal clamp(27px,3.7vw,44px)/1.08 Georgia,serif;letter-spacing:-.04em;color:var(--mint)}
+#pbScore b{display:block;font-size:15px;margin:5px 0 2px}
+#pbScore span{color:#c7d8cd;font-size:14px;display:block}
+#exRows{display:grid;gap:8px;margin:16px 0}
+#exRows div{display:grid;grid-template-columns:minmax(72px,1fr) repeat(3,1fr);align-items:center;gap:6px;font:600 13px/1.3 var(--mono)}
+#exRows span{padding:9px 0;background:#fffdf7;color:var(--green);text-align:center;border-radius:4px}
+#exRows span.hot{background:var(--green);color:white}#exRows span.out{opacity:.42;text-decoration:line-through}
+#execution p{font-size:15px}#execution .sub{margin-top:10px;font-size:13px}
+#exClock select{background:var(--paper);color:var(--green);border:1px solid #91a597;border-radius:5px;font:inherit;font-weight:600;font-size:15px;padding:8px 5px;min-height:43px}
+#exTimes,#exBudget{display:grid;gap:10px;margin:16px 0}
+#execution .rd-card .row b{font-size:14px;font-weight:550}
+#execution .rd-card .row strong{font:600 15px/1.3 var(--mono);white-space:nowrap;color:var(--green)}
+.exTrack{height:10px;border-radius:2px;background:#d1d8c9;margin-top:5px;overflow:hidden}
+.exTrack i{display:block;background:var(--green);height:100%;border-radius:2px}
+#exTimes>div+div i,#exBudget>div+div i{background:#ac5f36}
+#exFoot{margin-top:16px}#exFoot summary{cursor:pointer;color:var(--green);font-weight:600;font-size:15px}
+#exFoot p{margin:8px 0 0}
+#pbCases{margin-bottom:16px}
+#pbMap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:245px}
+#pbMap i{height:12px;background:#fffdf7;border:1px solid #a9baaa;border-radius:2px}
+#pbMap i.hit{background:var(--green);border-color:var(--green)}
+#pbMap.dense{gap:1px;grid-template-columns:repeat(32,minmax(0,1fr));aspect-ratio:1/1}
+#pbMap.dense i{border:0;height:auto;border-radius:0}
+#pbMap.dense i.hit{background:#02563d}
+#pbBreakdown{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px}
+#pbBreakdown b{font:normal clamp(28px,3vw,40px)/1 Georgia,serif;display:block;color:var(--green);margin-bottom:5px}
+#pbBreakdown span{font-size:14px}
+#pbPath{margin-top:20px;border-top:1px solid var(--line)}
+#pbPath summary{padding:16px 0 0;cursor:pointer;font-weight:600;color:var(--green)}
+#pbPath ol{list-style:none;padding:0;margin:8px 0 14px}
+#pbPath li{display:grid;grid-template-columns:36px 1fr auto;gap:2px 10px;padding:11px 0;border-bottom:1px solid var(--line)}
+#pbPath li b{color:var(--green);font:600 14px/1.55 var(--mono)}
+#pbPath li small{text-align:right}
+#pbPath p{font-size:14px;margin-top:9px}
+#pbCost{margin-top:18px;padding:16px;background:var(--soft);border-radius:10px}
+#pbCost h3{font:normal 23px/1.12 Georgia,serif;letter-spacing:-.025em}
+#pbCost .row{border-bottom:1px solid #b8c6b7;padding:10px 0;font-size:14px;flex-wrap:wrap}
+#pbCost strong{color:var(--green);font:600 15px var(--mono)}
+#pbVersion{margin-top:18px}
+#pbSlots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:18px 0 12px}
+#pbSlots span{display:grid;place-items:center;border-radius:4px;font:600 14px/3 var(--mono);background:#fefbf4;border:1px solid #bac8b3;color:var(--green)}
+#pbSlots .selected{background:var(--green);color:white;border-color:var(--green)}
+#pbSlots .new{border:2px dashed #a8441d;background:#fae5c8;color:#7f300d}
+#pbSlots .selected.new{background:var(--green);color:white;outline:2px solid #f6d39a;outline-offset:1px;border-color:transparent}
+#pbAnswer{font:normal clamp(22px,3vw,31px)/1.2 Georgia,serif;color:var(--green)}
+#pbVersion p{margin-top:10px;font-size:15px}
+#pbVersion #pbScenario{font:600 13px/1.3 var(--mono);color:var(--green);margin-bottom:6px}
+#pbVersion .sub{font-size:13px}
+#pbCompare{align-items:start}
+#pbCompare h3{font:normal 25px/1.2 Georgia,serif;letter-spacing:-.02em}
+#pbCompare p{font-size:15px}
+#pbCompare .rd-when{margin:0}
+#pbCost .row:last-of-type{border:0}
+#pbArchive #steps{gap:10px;color:var(--ink);margin:0 0 22px}
+#pbArchive #steps small{color:var(--muted)}
+#pbArchive #steps .caution small{color:var(--amber)}
+#pbArchive #steps button:hover,#pbArchive #steps button:focus-visible{color:var(--green);outline-color:var(--green)}
+@media(max-width:740px){
+ #pbScore:not([hidden]){gap:10px}#pbScore b,#pbScore span{font-size:12px}
+ #pbScore b{line-height:1.35}#pbScore div{padding-top:8px}
+ #pbPath li{grid-template-columns:26px 1fr;font-size:14px}
+ #pbPath li small{grid-column:2;text-align:left}
+ #pbBreakdown{gap:12px}#pbBreakdown span{font-size:13px}#pbMap{gap:3px}
+ #pbArchive #steps{gap:5px;overflow-wrap:anywhere}
+}
+#rsResults:not(:empty),#rsPulse:not([hidden]),#rsScale:not([hidden]){margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+#rsPulse h3,#rsScale h3{font:normal clamp(24px,3vw,32px) Georgia;margin:6px 0}
+#rsCapacity{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+#rsCapacity h3{font:normal clamp(24px,3vw,32px) Georgia;margin:6px 0}
+#rsCapacity p{max-width:87ch;font-size:15px;line-height:1.45;margin:8px 0}
+#rsCapacity small{font:13px/1.5 var(--mono);text-transform:none;letter-spacing:0;display:block}
+#rsCapacity progress{display:block;width:100%;accent-color:var(--green);margin:9px 0}
+#rsCapacity select{font:inherit;background:var(--paper);color:var(--ink);padding:8px;border:1px solid #94aea2;border-radius:6px;max-width:100%}
+#rsCoverage{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}
+#rsCoverage i{height:15px;background:#d2dccf;border-radius:2px}
+#rsCoverage i.active{background:var(--green)}
+#rsPlacement{padding-top:12px}
+#rsLargeTimes .row{border-bottom:1px solid var(--line);padding:6px 0;gap:6px 10px;font-size:15px}
+#rsLargeTimes .row span{font:13px/1.5 var(--mono)}
+#rsPlanText{margin:18px 0 0;border-left:3px solid var(--green);padding:3px 12px}
+#rsPlanText p{margin:2px 0}
+@media(max-width:620px){#rsCoverage{grid-template-columns:repeat(16,1fr)}#rsCapacity select{width:100%;font-size:16px}}
+#rsPulse p,#rsScale p{margin:6px 0 10px;font-size:15px;line-height:1.45}
+#rsBar{display:block;accent-color:var(--green);height:15px;width:100%;margin:12px 0}
+#rsPulse small,#rsScale small{display:block;line-height:1.5}
+#rsMeasure{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;gap:12px}
+#rsMeasure b{display:block;color:var(--green);font:normal clamp(22px,3vw,34px) Georgia}
+#rsChart{margin:14px 0 18px;max-width:850px}#rsChart svg{width:100%;display:block}
+#rsChart input{margin:0 1% 0 12%;width:87%;accent-color:var(--green)}#rsChart output{display:block;margin:8px 0;font:13px/1.35 var(--mono)}
+#rsFoot,#rsCaption,#rsProbeMethod{font-size:13px;letter-spacing:0;text-transform:none;font-weight:400}
+#rsSpill{border-left:3px solid var(--green);padding:3px 12px;margin-top:12px;line-height:1.5}
+#rsChart label{font-weight:600;font-size:15px}
+#rsControl,#rsUnique{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);line-height:1.5}
+#rsUnique progress{display:block;accent-color:var(--green);width:100%;margin:7px 0 10px}
+#rsUnique .exTrack{margin:4px 0 8px}#rsUnique .row{margin-top:10px;gap:3px 9px}
+#rsUnique .exTrack.dbLine i{background:#355c8a}
+#rsUnique small{font:13px/1.5 var(--mono);letter-spacing:0;text-transform:none}
+#rsScale select,#rsChart select{font:inherit;padding:7px;border:1px solid #94aea2;border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+#rsProbeRows>.rsCase{padding:12px 0;border-top:1px solid var(--line)}
+#rsScale .rsCase small{display:block;margin-top:6px}
+@media(max-width:620px){#rsScale select{width:100%;font-size:16px}}
+@media(max-width:580px){#rsMeasure{grid-template-columns:1fr 1fr}#rsMeasure div:first-child{grid-column:1/-1}}
+#rsResults select{font:inherit;color:var(--ink);padding:8px;background:var(--paper);border:1px solid #94aea2;border-radius:6px}
+#rsResults h3{font:normal clamp(24px,3vw,32px) Georgia}#rsResults p{margin:6px 0;font-size:15px}
+.rsBars{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:16px 0}
+.rsCase{margin-top:12px}.rsCase b{font-size:14px}.rsCase .exTrack{margin-top:5px}.rsCase.rsDuck .exTrack i{background:#355c8a}
+#rsPickWrap{max-width:100%}#rsCaption{line-height:1.5;display:block}
+#rsBaseline{accent-color:var(--green);width:18px;height:18px;flex:0 0 auto;margin:0;cursor:pointer}
+#rsBaselineLabel:not([hidden]){display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+@media(max-width:600px){.rsBars{grid-template-columns:1fr}.rsCase{margin-top:7px}#rsResults select{width:100%;font-size:16px}}
+#rsSteps:not([hidden]){display:grid;grid-template-columns:repeat(5,1fr);gap:8px;list-style:none;font:13px/1.35 var(--mono);padding:0;margin:0}
+#rsSteps li{border-top:3px solid #50776b;padding-top:9px;color:#c5d6ce}#rsSteps li[data-state=now]{color:var(--mint);border-color:var(--mint)}#rsSteps li[data-state=past]{border-color:#7cbb9d}
+#rsTrack{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:18px 0 6px}#rsTrack i{height:20px;background:#ced8c7;border-radius:2px}#rsTrack i.read{background:#83ae99}#rsTrack i.now{background:var(--green)}
+#rsRange{width:100%;accent-color:var(--green)}#rsDemo{padding:20px;background:var(--soft);border-radius:8px}#rsText p{max-width:63ch;margin:5px 0 12px}
+#rsTrack i.queued{background:repeating-linear-gradient(135deg,#38618a 0 3px,#799abb 3px 5px)}
+#rsDemo #rsOut{display:block;line-height:1.45}#rsDemo input{accent-color:var(--green)}
+#rsDemo .rsToggle{display:flex;align-items:center;gap:6px;margin:14px 0 6px;font-size:15px}
+#rsAcross{width:18px;height:18px;flex:0 0 auto}
+#rsDemo p{margin:6px 0;font-size:15px}#rsDemo output{font:14px var(--mono)}#rsNext{color:var(--green)}#rsLatest{font-size:19px;line-height:1.2}
+@media(max-width:620px){#rsSteps:not([hidden]){grid-template-columns:1fr 1fr;font-size:12px}#rsSteps li{padding-top:5px}#rsSteps li:last-child{grid-column:1/-1}}
+.reviewLink{color:var(--mint);font-size:14px;text-decoration:none;border:1px solid #ffffff45;border-radius:5px;padding:8px 12px;margin-left:auto;font-weight:600}
+.reviewLink:hover,.reviewLink:focus-visible{background:var(--mint);color:var(--ink)}
+@media(max-width:570px){.reviewLink{font-size:13px;padding:7px 9px}header nav b span{display:none}header #status{font-size:10px;letter-spacing:.7px}}
+.sgNav:not([hidden]){display:flex;gap:12px 25px;flex-wrap:wrap;font-size:14px;border-top:1px solid #ffffff45;padding-top:13px}
+.sgNav a{color:var(--mint);text-underline-offset:4px}
+.sgNav span{margin-left:auto;color:#c4d6cc}
+#sgDisk{margin-left:auto;color:#d8ead7;font:13px var(--mono);letter-spacing:0;text-transform:none}
+#sgDisk.low{color:#ffcc85;font-weight:700}
+#scatter{padding:28px 0 30px}
+#scatter h2{margin:8px 0 10px}
+#scatter h3{font-size:19px;line-height:1.3}
+#scatter .sgLead{max-width:72ch;line-height:1.45;margin-bottom:20px}
+.sgSelector{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:15px}
+.sgSelector button{font-size:14px;min-height:40px;padding:8px 15px;text-align:center;background:transparent;color:var(--green);border:1px solid var(--line);border-radius:4px}
+.sgSelector button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--mint)}
+.sgColumns{display:grid;grid-template-columns:1.13fr 1fr;gap:38px;padding-top:18px;border-top:1px solid var(--line)}
+.sgColumns>div{min-width:0}
+#sgScope{color:var(--muted);font-size:15px;margin:6px 0 14px;min-height:3em}
+#sgBars{margin:12px 0}
+.sgCluster{display:grid;grid-template-columns:46px 1fr;align-items:center;padding:12px 0;border-top:1px solid var(--line);font:13px var(--mono);gap:5px 10px}
+.sgCluster strong{grid-row:1/3;line-height:1.2;color:var(--ink);white-space:nowrap}
+.sgLine{display:grid;grid-template-columns:minmax(40px,1fr) 70px;align-items:center;gap:10px;text-align:right}
+.sgLine>div{background:var(--soft);height:14px}
+.sgLine i,.sgKey i{display:block;background:var(--green);height:100%}
+.sgLine:last-child i,.sgKey:last-child i{background:repeating-linear-gradient(120deg,#b15326 0px,#b15326 3px,#d18452 3px,#d18452 5px)}
+.sgKey{display:inline-flex;align-items:center;gap:6px;margin-right:15px;font-size:13px}
+.sgKey i{width:14px;height:11px}
+#sgFinding{padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+.sgData{width:100%;table-layout:fixed;margin-bottom:10px}
+.sgData th:first-child,.sgData td:first-child{width:40%;text-align:left;font-family:inherit}
+.sgData td,.sgData th{text-align:right;font:13px var(--mono);padding:10px 0 10px 5px;border-bottom:1px solid var(--line)}
+.sgData th{font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+.sgData th:first-child,.sgData td:first-child{padding-left:0}
+.sgData td:first-child{font-weight:600;font-size:14px}
+.sgData small{display:block;font:12px/1.3 'Avenir Next','Segoe UI',sans-serif;margin-top:2px;color:var(--muted)}
+.sgData tr:first-child td{color:var(--green)}
+#sgTransfers{font-size:14px;margin:10px 0}
+#scatter summary{cursor:pointer;font-weight:600;color:var(--green);font-size:15px;padding:7px 0}
+#scatter details p,#sgRaw{font-size:14px;color:var(--muted);line-height:1.55}
+#sgRaw{font-family:var(--mono);font-size:12px;white-space:pre-wrap}
+.sgLesson{margin-top:22px;padding:19px 22px 20px;background:#e4ebdc;display:grid;grid-template-columns:1fr 1.15fr;gap:26px;border-radius:4px}
+#scatter .sgLesson h3{margin:5px 0}
+.sgLesson p{font-size:15px}
+#sgQueue{display:flex;gap:6px;margin-bottom:9px}
+#sgQueue span{flex:1;border:1px solid #92aa98;text-align:center;border-radius:3px;padding:7px 2px;font:12px/1.4 var(--mono)}
+#sgQueue span b{display:block}
+#sgQueue .ready{background:#f4daa5;border-color:#c17b28}
+#sgQueue .added{background:var(--green);color:#fff;border-color:var(--green)}
+#sgStep{width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+#sgEvent{display:block;font-size:14px;min-height:3em}
+#sgStatus{margin-top:19px;font-size:15px}
+#sgStatus b{color:var(--green)}
+#sgPortable{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+#sgPortable h3{margin:8px 0}
+#sgPortable p{font-size:15px}
+#sgPortable .sgColumns{border-top:0;padding-top:2px}
+#sgPortable label{display:block;font-weight:600;font-size:14px}
+#sgMemory,#sgRun{background:var(--paper,#fff);border:1px solid var(--line);border-radius:4px;font:inherit;color:var(--ink);padding:6px;width:auto;min-height:38px}
+#sgHistory label,#sgPortable label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#sgMemory,#sgRun{margin:0}
+#sgHistory{font-size:14px;margin:0 0 13px}
+#sgMissing{color:var(--muted);font-size:13px;margin:0 0 8px}
+#sgResult{display:block;line-height:1.45;font-size:14px;margin-top:12px}
+.sgMap{position:relative;display:grid;row-gap:8px;margin:15px 0;background:var(--soft)}
+.sgMap em{display:block;box-sizing:border-box;padding:5px 7px;color:white;font:12px var(--mono);white-space:nowrap}
+.sgMap em:first-child{width:94.921875%;background:#975124}
+.sgMap em:nth-child(2){width:32.2265625%;background:var(--green)}
+.sgMap i{position:absolute;top:-5px;bottom:-5px;left:37.5%;border-right:2px dashed var(--ink);box-shadow:1px 0 0 #fff}
+@media(max-width:780px){.sgColumns,.sgLesson{grid-template-columns:1fr;gap:16px}
+.sgNav span{display:none}.sgNav:not([hidden]){gap:8px 14px;font-size:13px}
+#sgDisk{margin-left:0}
+.sgSelector{display:grid;grid-template-columns:1fr 1fr}.sgSelector button{padding:8px 3px}
+.sgData td,.sgData th{font-size:12px}.sgData td:first-child{font-size:13px}
+.sgLesson{padding:15px}.sgCluster{padding:9px 0}#sgScope{min-height:0}
+#sgEvent{min-height:4.1em}}
+#exchange{padding-top:30px}
+#exchange h2{margin:9px 0 12px}
+#exchange h3{font-size:19px;line-height:1.35}
+#exchange p{max-width:75ch;font-size:15px;line-height:1.5}
+#exProgress{display:flex;gap:6px;margin:16px 0 22px;padding:0;list-style:none}
+#exProgress li{flex:1;border-top:3px solid var(--line);padding:8px 3px 6px 0;font-size:14px}
+#exProgress li[data-state="done"]{border-color:var(--green);color:var(--green)}
+#exProgress li[data-state="now"]{border-color:#b15326;color:#904220}
+#exProgress small{display:block;font:11px var(--mono);margin-bottom:5px}
+#exModel{display:flex;align-items:flex-end;gap:12px;margin:13px 0 12px}
+#exModel b{display:block;font:600 clamp(23px,3vw,31px) var(--mono);letter-spacing:-1px}
+#exModelBar{display:flex;border-radius:3px;overflow:hidden;height:20px}
+#exModelBar i{background:var(--green)}
+#exModelBar i+i{background:#b15326}
+#exModelBar i+i+i{background:repeating-linear-gradient(125deg,#b15326 0 3px,#d18452 3px 5px)}
+#exModelBar i+i+i+i{background:#928164}
+#exModelBar i+i+i+i+i{background:#596e76}
+#exNetwork{width:100%;accent-color:var(--green)}
+#exRoute{width:100%;font-size:15px;margin:6px 0 0;min-height:42px}
+#exReads{margin:8px 0 26px}
+#exReads h3{margin:5px 0 8px}
+#exReads small{font-family:var(--mono);color:var(--green)}
+#exReads .sgData small{font:12px/1.35 'Avenir Next','Segoe UI',sans-serif;color:var(--muted)}
+#exReads .sgData th:first-child,#exReads .sgData td:first-child{width:35%}
+#exReads .sgData td,#exReads .sgData th{vertical-align:top}
+#exReadRows tr:last-child:not(:first-child) td{color:var(--ink)}
+#exReadCounts{font:600 clamp(19px,2vw,24px)/1.35 var(--mono);letter-spacing:-.8px;color:var(--green)}
+#exReadCounts span{display:block;font:14px/1.5 'Avenir Next','Segoe UI',sans-serif;letter-spacing:0;margin:6px 0 12px}
+#exReadFlow{margin:6px 0 14px}
+#exReadFlow div{display:grid;grid-template-columns:1fr auto;align-items:baseline;border-bottom:1px solid var(--line);gap:2px 10px;padding:9px 0}
+#exReadFlow b{font:600 14px var(--mono)}
+#exReadFlow em{grid-column:1/-1;font:14px/1.4 'Avenir Next','Segoe UI',sans-serif;color:var(--muted)}
+#exReadRuns{white-space:pre-line;font:12px/1.6 var(--mono);margin:9px 0}
+#exReadTotals{display:block;color:var(--muted);font-size:14px}
+#exAmount{display:inline;font:600 15px var(--mono)}
+#exIllustration label{display:block;margin-top:12px}
+#exReadJump{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;margin:8px 0 16px}
+#exReadJump a{color:var(--green);text-underline-offset:3px}
+#exIllustration{margin-bottom:24px}
+#exModelBar{background:#d3ddca}
+#exStep{font-size:14px;color:var(--muted)}
+#exchange details{margin-top:12px;font-size:14px}
+#exchange summary{cursor:pointer;font-weight:600;color:var(--green)}
+#exLive{border-block:1px solid var(--line);padding:20px 0;margin-bottom:18px}
+#exLive .sgColumns{margin:16px 0 8px}
+#exLive h3{font-weight:600}
+.exSelect{display:grid;grid-template-columns:1.3fr 1fr .65fr;gap:14px;margin:10px 0 18px}
+.exSelect select{display:block;margin:6px 0 0;width:100%;font-size:15px;min-height:42px}
+.exSelect label{min-width:0;font-size:14px}
+#exMeasured{font-size:13px;color:var(--green)}
+#exPacking,#exSerial{border-top:1px solid var(--line);padding-top:14px}
+#exCompare select{margin-bottom:10px;font-size:15px;min-height:40px;width:100%}
+#exCompare p{font-size:14px;line-height:1.45}
+#exWindows{border-top:1px solid var(--line);margin-top:12px;padding-top:18px}
+#exWindows .exPair{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+#exWindows .exPair>div{padding:8px 0}
+#exWindows label{font-size:14px}
+#exPageMode{max-width:100%;padding:5px 10px;font-size:15px;min-height:40px}
+#exWindows h3{margin:6px 0 10px}
+#exWindows b{font:600 clamp(17px,2vw,24px) var(--mono);display:block}
+#exWindows .track{background:#e1e4da;border-radius:3px;overflow:hidden;margin:.4em 0}
+#exWindows .track i{display:block;height:10px;background:#08684e}
+#exWindows .track i.alt{background:#596e76}
+#exWindows p{font-size:14px;line-height:1.45}
+#exCompare .sgData td:first-child,#exCompare .sgData th:first-child{width:30%}
+#exCompare .sgData td{vertical-align:top}
+#exAll strong{font:normal 42px/1.2 var(--mono);letter-spacing:-2px}
+#exAll small{display:block;font-size:14px;margin:4px 0 16px}
+#exLoads{display:flex;height:24px;border-radius:4px;overflow:hidden;margin:12px 0}
+#exLoads i{height:100%}
+#exLines{display:grid;gap:7px;font-size:14px}
+#exLines div{display:flex;align-items:center;gap:9px}
+#exLines b{font:13px var(--mono);margin-left:auto}
+#exLines i{width:11px;height:11px;border-radius:2px}
+#exDurations{margin-top:7px;white-space:pre-wrap;font:12px/1.6 var(--mono)}
+#exLegend,#exReceipt,#exQueryInfo,#exSpeed{line-height:1.45;font-size:14px;margin-top:12px}
+#exLegend{color:var(--muted)}
+#exRecovery{margin:16px 0 8px}
+#exRecovery h3{margin-bottom:8px}
+.exTiles{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}
+.exTiles span{display:block;border-bottom:4px solid var(--line);font:14px var(--mono);padding:11px 0;background:var(--soft);text-align:center}
+.exTiles span[data-s="kept"]{background:#d1ebd9;color:var(--green);border-color:var(--green)}
+.exTiles span[data-s="retry"]{background:#f2dfcd;color:#883916;border-color:#b15326}
+#exRestore{width:100%;accent-color:var(--green)}
+#exCaption{min-height:4.4em;display:block;font-size:15px;margin:4px 0 8px}
+@media(max-width:600px){.exSelect{grid-template-columns:1.25fr .8fr;gap:8px}.exSelect label:first-child{grid-column:1/-1}
+#exLive .sgData td:first-child{font-size:13px}#exLive .sgData td,#exLive .sgData th{font-size:12px;padding-left:2px}}
+@media(max-width:600px){#exProgress li{font-size:12px;line-height:1.25}#exProgress small{font-size:10px}}
 </style></head>
 <body>
 <header><div class="wrap">
-<nav><b>ZeroDuck <span> / Field notes</span></b><span id="status" role="status">Connecting</span></nav>
+<nav><b>ZeroDuck <span> / Field notes</span></b><a class="reviewLink" href="/movielens/plan">Gaps &amp; to-dos ↗</a><span id="status" role="status">Connecting</span></nav>
 <div class="hero"><div><div class="label">Parquet indexes &nbsp; / &nbsp; <span id="goalLabel">Current goal</span></div>
 <h1 id="title" aria-live="polite">Keep common searches fast while letting the index grow beyond the memory of a single reader.</h1></div>
 <svg id="art" viewBox="0 0 246 132" aria-hidden="true"></svg></div>
-<div id="steps" role="group" aria-label="Explore the research goals"></div>
+<div id="pbScore" hidden>
+  <div><strong>65,537</strong><b>Distinct files</b><span>4.19M synthetic rows</span></div>
+  <div><strong>1.5M</strong><b>Order groups</b><span>All counts matched</span></div>
+  <div><strong>4.19 s</strong><b>One million paths</b><span>Repeated 64-row file</span></div>
+</div>
+<ol id="rsSteps" hidden aria-label="Remote query milestones"></ol><div id="activeSteps"><div id="steps" role="group" aria-label="Explore the research goals"></div></div>
+<div class="sgNav" id="sgNav" hidden><a href="#exchange">R2 workers</a><a href="#exRecovery">Recovery</a><a href="#scatter">Local trials</a><a href="#sgPortable">Worker</a><a href="#remote-stream">R2 reader</a><a href="#updates">Research log</a><small id="sgDisk" hidden></small></div>
 <div id="work"></div>
 </div></header>
 <main>
+<section id="exchange" hidden aria-labelledby="exTitle">
+<div class="row"><div class="label">S14 + S12 &nbsp; / &nbsp; Private R2 · isolated Linux workers</div><small id="exStep"></small></div>
+<h2 id="exTitle">How fast are indexed reads from R2?</h2>
+<p id="exNow"></p>
+<ol id="exProgress" aria-label="Remote worker milestones"></ol>
+<div id="exReads" hidden>
+<div class="row"><h3 id="exReadHeadline">Indexed queries</h3><small id="exReadCount"></small></div>
+<p>The coordinator uses an existing index to choose Parquet ranges. Workers send counts directly back for the final merge. Both engines use the same selection and transport.</p>
+<nav id="exReadJump" aria-label="Query experiments"><a href="#exRecovery">Restart a query</a><a href="#exIllustration">Try the traffic slider</a><a href="#exLive">Earlier R2 checkpoint test</a></nav>
+<div class="exSelect">
+<label>Workload<select id="exReadCase"></select></label>
+<label>Query path<select id="exReadTag"></select></label>
+<label>Workers<select id="exReadWidth"></select></label>
+</div>
+<table id="exIndexLatency" class="sgData" aria-label="Indexed reads by engine, median or single sample and range"></table>
+<p id="exIndexNote"></p>
+<div class="sgColumns">
+<div><div class="label">Default · no checkpoints</div>
+<div id="exReadCounts" aria-live="polite"></div>
+<div id="exReadFlow"></div>
+<p id="exReadWhy"></p></div>
+<div><h3>What changes if the coordinator dies?</h3>
+<table class="sgData" id="exReadRows" aria-label="Recovery choices, R2 traffic and time"></table>
+<p id="exReadSave"></p>
+<p id="exReadVs"></p>
+<details id="exReadBudget" hidden><summary>What would travel between machines?</summary><p id="exReadEstimate"></p></details>
+<details><summary>Timings, conditions and limits</summary>
+<div id="exReadRuns"></div>
+<p id="exReadTotals"></p>
+<p>Full-scan controls are historical. We can estimate their planned requests and bytes using metadata only. Times shown here came from completed runs. A plan cannot predict network latency.</p>
+<p>Times include SQL, planning, R2 reads, the final merge and CSV checks with warm Linux VMs. The two engines share ZeroDuck’s range selection and transport. DuckDB runs the worker and merge SQL in the comparison. Each cell shows the median or the single sample available. The R2 checkpoint trials ran earlier. Network conditions varied between sessions.</p>
+<p>R2 bytes count object bodies, including index pages. Worker reply bytes count encoded results on local pipes. They exclude assignment metadata, protocol headers, the Mac relay’s delivery of Parquet to each VM and the final CSV. A deployment on separate machines would need to budget for worker traffic too. Local checkpoints count file payloads, excluding temporary merge and spill files.</p>
+</details></div></div>
+</div>
+<div id="exRecovery" class="sgLesson" hidden>
+<div><div class="label" id="exRecoveryMode">Earlier R2 recovery test · six batches</div>
+<h3>What survives a coordinator crash?</h3>
+<p id="exRecovered"></p></div>
+<div><label class="label" for="exRestore">Replay the interruption</label>
+<div class="exTiles" id="exTiles" aria-hidden="true"></div>
+<input id="exRestore" type="range" min="0" max="4" value="2" step="1">
+<output id="exCaption" for="exRestore"></output></div>
+</div>
+<div class="sgLesson" id="exIllustration">
+<div><div class="label">Illustration · scatter/gather reads</div><h3>Where do the counts go?</h3>
+<p>The index already exists. Workers read 10 MB of compressed Parquet in total, count rows by key and send those counts to the coordinator. Each batch can return up to 8 MiB. The slider adds up all batches.</p>
+<label for="exRoute">Where to keep recovery data</label>
+<select id="exRoute"><option value="direct">Nowhere · default</option><option value="disk">Coordinator’s attached disk</option><option value="r2">R2 · earlier experiment</option></select></div>
+<div>
+<div id="exModel"><b id="exRatio"></b><span>R2 traffic vs. Parquet read</span></div>
+<div id="exModelBar" aria-hidden="true"><i></i><i></i><i></i></div>
+<p id="exBreakdown" aria-live="polite"></p>
+<label for="exNetwork">Combined worker replies · <output id="exAmount" for="exNetwork"></output></label>
+<input id="exNetwork" type="range" min="0" max="30" step="0.5" value="27">
+<small>Example only · excludes index pages, task descriptions and recovery records.</small>
+</div></div>
+<div id="exLive" hidden>
+<div class="label">Earlier experiment · optional R2 checkpoints</div>
+<div class="row"><h3>What did remote recovery cost?</h3><span id="exMeasured"></span></div>
+<p>In this experiment every batch went through R2 so a replacement coordinator could restart with an empty disk. Ordinary worker queries skip this step.</p>
+<div class="exSelect">
+<label>Workload<select id="exDataset"></select></label>
+<label>Query path<select id="exEngine"></select></label>
+<label>Workers<select id="exWidth"></select></label>
+</div>
+<p id="exQueryInfo"></p>
+<div class="sgColumns">
+<div><div id="exAll" aria-live="polite"></div>
+<div id="exLoads" aria-hidden="true"></div>
+<div id="exLines"></div>
+<p id="exReceipt"></p></div>
+<div><h3>Time to the complete answer</h3>
+<table id="exPaired" class="sgData" aria-label="Query duration by worker count"></table>
+<p id="exSpeed"></p>
+<details><summary>Individual timings and request counts</summary><div id="exDurations"></div></details></div>
+</div>
+<p id="exLegend">The multiplier divides total R2 body bytes by the planned Parquet read for that path. Each partial travels up and back. Timing includes SQL, the index, saving progress, transfers, merge and checking the final CSV. The VMs were already running. Both engines use ZeroDuck’s index planner and the same batch boundaries. All the results above use uncompressed transfers for partials.</p>
+<details><summary>What is included in the traffic?</summary>
+<p id="exFootprint"></p>
+<p>The Mac relays requests between separate, network-disabled Linux VMs and private R2. The figures count attempted uploads and received object bodies at the local Wrangler connection, including retries and a 37-byte header on each partial. They exclude HTTP headers, local VM pipes and delivery to the client. DuckDB uses CSV for partials. ZeroDuck uses binary records. Times are medians or the only sample collected. Byte counts come from the middle run by duration. These measurements exclude AWS runtimes.</p>
+</details>
+<div class="sgColumns" id="exCompare">
+<div id="exPacking" hidden>
+<div class="label">Separate test · four VMs</div>
+<h3>When does compression help?</h3>
+<label for="exPackCase">Compare lossless compression</label>
+<select id="exPackCase"></select>
+<table class="sgData" id="exPackRows" aria-label="Total R2 traffic and time by encoding"></table>
+<p id="exPackNote" aria-live="polite"></p>
+</div>
+<div id="exSerial" hidden>
+<div class="label">Existing reader · same input</div>
+<h3>Is splitting the query worth it?</h3>
+<p>The single reader fetches up to six ranges in parallel. The worker runs in this earlier comparison saved assignments, results and recovery records to R2.</p>
+<table class="sgData" id="exSerialRows" aria-label="Existing single reader versus isolated workers"></table>
+<p id="exSerialNote"></p></div>
+</div>
+<div id="exWindows" hidden>
+<div class="row"><div class="label">Separate test · same 64 matches · four VMs</div>
+<label>Placement and engine <select id="exPageMode"></select></label></div>
+<h3>Can the coordinator spend less time waiting for the index?</h3>
+<p id="exPageIntro"></p>
+<div id="exWindowBars" class="exPair" aria-live="polite"></div>
+<p id="exWindowSummary"></p>
+<details><summary>Selection and complete query times</summary><div id="exWindowRuns"></div></details>
+</div>
+</div>
+</section>
+<section id="scatter" hidden aria-labelledby="sgTitle">
+<div class="row"><div class="label">S13 &nbsp; / &nbsp; Local scatter and gather</div><small id="sgChecked"></small></div>
+<h2 id="sgTitle">How much do extra readers help?</h2>
+<p class="sgLead">One process picks the matching ranges. Workers read different batches in parallel. A final process combines all the counts before picking the winners. Try a different layout to see where the time goes.</p>
+<div id="sgHistory" hidden><label for="sgRun">Timed run<select id="sgRun"><option value="current">Revised worker</option><option value="initial">First worker</option></select></label></div>
+<div id="sgChoices" class="sgSelector" role="group" aria-label="Choose a local experiment">
+<button data-case="selective" type="button" aria-pressed="true">CELLxGENE</button>
+<button data-case="near64" type="button" aria-pressed="false">1 PB · nearby</button>
+<button data-case="far64" type="button" aria-pressed="false">1 PB · scattered</button>
+<button data-case="distinct" type="button" aria-pressed="false">1M groups</button>
+</div>
+<div class="sgColumns">
+<div>
+<h3 id="sgStudy"></h3><p id="sgScope"></p>
+<div><span class="sgKey"><i></i>ZeroDuck</span><span class="sgKey"><i></i>DuckDB with shared index</span></div>
+<div id="sgBars" aria-hidden="true"></div>
+<p id="sgFinding" aria-live="polite"></p>
+</div>
+<div>
+<h3 id="sgChartTitle">Time to the complete answer</h3>
+<small id="sgUnits"></small>
+<table class="sgData" aria-labelledby="sgChartTitle" id="sgTable"></table>
+<p id="sgMissing" hidden>Direct DuckDB on one CPU has two samples. We stopped the third when the Mac ran low on disk. No previous run was substituted.</p>
+<p id="sgTransfers"></p>
+<details><summary>Individual runs in milliseconds</summary><div id="sgRaw"></div></details>
+<details><summary>What the clocks include</summary>
+<p id="sgTiming"></p>
+<p>Each shared path starts a process per batch. ZeroDuck sends binary partials. DuckDB uses its CLI and a final SQL query over CSV. Both use the ZeroLang index planner and the same temporary projections. This includes parsing, planning, local reads, checks, aggregation, merge and output. The VM, outer Python startup and fixture preparation are outside the clock.</p>
+<p>These are local runs on an ARM64 Linux VM. The CPU allocation covers the coordinator and workers together. Disk caches and VM load can vary. No network, cloud cold start or remote storage pricing is modeled.</p>
+</details>
+</div>
+</div>
+<div class="sgLesson">
+<div><div class="label">Try a failed delivery</div><h3>One missing batch can change the answer.</h3>
+<p>Four batches count the same key. The first worker loses its reply, so the coordinator tries again. Move the slider to see why only one copy counts.</p></div>
+<div><div id="sgQueue" aria-hidden="true"></div>
+<label for="sgStep" class="label">Illustration · delivery order</label>
+<input type="range" id="sgStep" min="0" max="5" value="2" step="1">
+<output id="sgEvent" for="sgStep"></output></div>
+</div>
+<p id="sgStatus"></p>
+<div id="sgPortable" hidden>
+<div class="row"><div class="label">S14 &nbsp; / &nbsp; Same worker, two entry points</div><small id="sgIsolated"></small></div>
+<div class="sgColumns">
+<div>
+<h3>Can the worker fit in a smaller container?</h3>
+<p>The first build reserved a large buffer for grouping strings, even though these queries only group integers. Skipping that reservation let the same small query run with less address space.</p>
+<p id="sgRuntimeNote"></p>
+</div>
+<div>
+<label for="sgMemory">Virtual address limit<select id="sgMemory"><option value="512">512 MiB</option><option value="768" selected>768 MiB</option></select></label>
+<div class="sgMap" aria-hidden="true"><em>1,944 MiB</em><em>660 MiB</em><i id="sgMarker"></i></div>
+<small>Before and after · fixed address reservations, excluding file mappings</small>
+<output for="sgMemory" id="sgResult" aria-live="polite"></output>
+</div>
+</div>
+</div>
+</section>
+<section id="remote-stream" hidden aria-labelledby="rsLabel">
+<div class="row"><div class="label" id="rsLabel">Remote execution · R2</div><small id="rsWhen"></small></div>
+<div class="rd-grid">
+<div id="rsText"><h2 id="rsTitle">A fixed amount of work in memory</h2><p id="rsDetail"></p><p id="rsNext"></p>
+<div class="quick"><a href="#rsCapacity">1 PB model</a><a href="#rsPulse">Every file through SQL</a><a href="#rsUnique">Distinct files</a><a href="#rsResults">R2 vs DuckDB</a><a href="#rsScale">Scattered matches</a><a href="#execution">Local SQL</a><a href="#petabyte">TPC-H</a><a href="#roadmap">Index results</a><a href="#updates">Updates</a></div></div>
+<div id="rsDemo">
+<label for="rsRange" id="rsLatest"><b>What stays in memory?</b></label>
+<p>Move through 24 small files, each needing one download. Once SQL acknowledges a file, its slot is free.</p>
+<label class="rsToggle"><input id="rsAcross" type="checkbox" checked> Queue downloads across files</label>
+<div id="rsTrack" aria-hidden="true"></div><input id="rsRange" type="range" min="1" max="13" value="5" step="1">
+<output for="rsRange rsAcross" id="rsOut"></output>
+<p>Blue stripes show requests in the queue. Dark green shows files in use, pale green shows finished files. If the groups outgrow memory, their counts go to disk for merging.</p>
+<small>Illustration · two file slots and six range workers</small>
+</div></div>
+<div id="rsCapacity" hidden>
+<div class="label">A logical petabyte · supported file sizes</div>
+<h3>How far apart are the matching files?</h3>
+<p id="rsCapScope"></p>
+<small id="rsCapBuild"></small>
+<div class="rd-grid">
+<div id="rsPlacement">
+<select id="rsDistance" aria-label="Where the 64 matches occur"><option value="near64">64 neighboring files</option><option value="far64">64 scattered files</option></select>
+<div id="rsCoverage" aria-hidden="true"></div>
+<p id="rsCoverageLabel"></p>
+<small>Each square represents about 195,000 file positions. Green means that region has a match.</small>
+</div>
+<div><div id="rsLargeTimes"></div><p id="rsLargeIO"></p><small id="rsLargeNote"></small></div>
+</div>
+<div id="rsPlanText" hidden><b>Can the planner visit all 175 million row groups?</b><progress id="rsPlanBar" aria-label="File positions checked"></progress><p id="rsPlanStatus"></p><small id="rsPlanNote"></small><p>Use <code>--plan-only</code> to check transfer costs first. On the scattered lookup the preview predicted all 64 data reads and their exact byte count.</p></div>
+</div>
+<div id="rsPulse" hidden>
+<div class="row"><div class="label">1 PB file count · R2 stress test</div><small id="rsElapsed"></small></div>
+<h3 id="rsFileCount"></h3>
+<progress id="rsBar" aria-label="Logical files staged"></progress>
+<div id="rsMeasure"></div>
+<div id="rsChart" hidden>
+  <div class="row"><label for="rsCursor">Did the query driver need more memory as it went?</label>
+  <select id="rsEngine" aria-label="Choose the memory trace" hidden><option value="zero">ZeroDuck</option><option value="duck">Batched DuckDB</option></select></div>
+  <div id="rsLine"></div>
+  <input id="rsCursor" min="0" type="range" step="1">
+  <output id="rsPoint" for="rsCursor"></output>
+</div>
+<p id="rsScope">A petabyte split into 512 MB objects has 1,953,125 files. The test stores a real index on R2 and reuses 39 small Parquet files. Every logical file goes through SQL. Only the file count models a petabyte.</p>
+<small id="rsFoot"></small>
+<div id="rsSpill" hidden></div>
+<div id="rsControl" hidden></div>
+<div id="rsUnique" hidden>
+<h3>What if every file is different?</h3>
+<p>We generated 4,097 distinct Parquet objects. Every file contributes 256 new keys and one vote for the same winning key. Both engines must download every object and return all 1,048,833 counts in order.</p>
+<div id="rsUniqueTrials"></div>
+<p id="rsUniqueNote"></p>
+</div>
+</div>
+<div id="rsResults"></div>
+<div id="rsScale" hidden></div>
+<details id="rsLimits">
+<summary>What the memory measurements cover</summary>
+<p>Python walks the pinned index and downloads verified ranges. The ZeroLang planner binds the SQL and selects the ranges. A second ZeroLang program reads the rows, groups them and merges counts on local disk. DuckDB uses the same external index and the same download path.</p>
+<p>The driver and both guest programs have separate memory readings. The host sample also includes the local R2 proxy, which can take hundreds of MiB. It can count shared pages more than once and excludes the VM. The data structures have fixed limits. The operating system and proxy have their own memory costs.</p>
+<p>The physical Iceberg reader uses an audited snapshot with one integer lookup. Its current publisher admits up to 4,096 physical files. We generated the larger test directories separately. Reading a prepared index and publishing one from a live petabyte catalog are different tasks.</p>
+</details>
+</section>
+<section id="execution" aria-labelledby="streamTitle" hidden>
+  <div class="row"><div class="label">Execution · Local Parquet</div><small>29 Dec 2026</small></div>
+  <h2 id="streamTitle">One pass over the files, with extra counts on disk</h2>
+  <div class="rd-grid">
+    <div class="rd-memo" id="streamProgress">
+      <p><b>Both limits crossed together.</b> Reading 65,537 distinct small files with room for 8,192 keys produced all 196,612 expected counts. It took 0.57 s in ZeroDuck and 6.27 s in DuckDB. Tiny local files magnify the cost of opening each one.</p>
+      <p><b>DuckDB led on the TPC-H part ranking.</b> Every one of the 200,000 counts matched across both layouts and three memory budgets. Disk spill let ZeroDuck finish, but sorting and merging still take time.</p>
+      <p><b>More keys used less disk.</b> Order IDs stay together. Ranking 1.5 million orders needed 46 MiB of scratch. Part IDs recur across files and needed 69 MiB. Every order count matched even after reversing the files and reducing the key budget.</p>
+      <div class="rd-when"><b>Local checks complete · 168 timed runs</b>
+        <p>With identical file lists, ZeroDuck took 542 ms against 7.08 s on the tiny files. DuckDB still led on 49 files, 205 ms to 411 ms.</p>
+        <small>The R2 test above connects a pinned, paged index to the same streaming aggregation logic.</small>
+      </div>
+    </div>
+    <div class="rd-card" id="exClock">
+      <div class="label">Benchmarks · Median wall time</div>
+      <h3><label for="exPick">Where does each reader win?</label></h3>
+      <select id="exPick">
+        <option value="many.group">65,537 files · grouped count</option>
+        <option value="many.group.list">65,537 files · identical list</option>
+        <option value="many.scalar">65,537 files · four aggregates</option>
+        <option value="scalar">49 files · four aggregates</option>
+        <option value="narrow">1,024 files · four aggregates</option>
+        <option value="small">1,000 parts · top ten</option>
+        <option value="parts">200,000 parts · top ten</option>
+        <option value="parts.list">200,000 parts · identical list</option>
+        <option value="ranked">200,000 parts · all counts</option>
+        <option value="shards">1,024 files · part top ten</option>
+        <option value="orders">1.5M orders · top ten</option>
+        <option value="wide">NULLs and signed keys · all counts</option>
+        <option value="p65536">One file repeated 65,536 times</option>
+      </select>
+      <div aria-live="polite">
+        <div id="exTimes"></div>
+        <p id="exNote"></p>
+        <p class="sub" id="exMethods"></p>
+      </div>
+    </div>
+  </div>
+  <div class="rd-grid">
+    <div class="rd-card" id="exKnob">
+      <div class="label">Try it · TPC-H part top ten</div>
+      <h3>How many groups fit in RAM?</h3>
+      <div class="switch" id="exCaps" role="group" aria-label="Maximum non-null groups held in memory">
+        <button type="button" aria-pressed="false">4,096</button>
+        <button type="button" aria-pressed="false">32,768</button>
+        <button type="button" aria-pressed="true">131,072</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div id="exBudget"></div>
+        <p id="exImpact"></p>
+      </div>
+      <p class="sub">All settings produce the same winners. DuckDB took 223 ms at a 64 MiB memory setting and 462 ms at 16 MiB with spill. Those settings and ZeroDuck’s key cap control different resources.</p>
+    </div>
+    <div class="rd-card">
+      <div class="label">Show me · a three-part example</div>
+      <h3>Why keep counts for the losing parts?</h3>
+      <div id="exMode" class="switch" role="group" aria-label="Which part counts survive?">
+        <button type="button" aria-pressed="false">Local winners</button>
+        <button type="button" aria-pressed="true">Keep all counts</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div id="exRows"></div>
+        <p id="exStory"></p>
+      </div>
+      <p class="sub">Illustration above. On the actual 49-file sample, combining each file’s top ten recovered zero of the ten winning parts.</p>
+    </div>
+  </div>
+  <p class="sub">One Linux ARM64 core, warm local files and fresh processes. Includes startup, SQL, path handling and CSV output. The tests used no remote storage or secondary index.</p>
+  <details id="exFoot">
+    <summary>How we tested scale and what remains open</summary>
+    <p>All 361 generated SQL comparisons and 29 more result checks passed. We also ran 47 rejection tests, 231 simulated I/O and boundary checks and 12 local instruction proofs. These cover specific cases and operations. The whole reader remains unproved.</p>
+    <p>The file list starts with a count and arrives in 64 KiB blocks. Counting a million entries for the same file returned 64 million in 4.19 seconds. DuckDB 2.0.1 ran out of memory collecting and reading that list under a 3 GiB process address limit. The separate 65,537-file test uses distinct files.</p>
+    <p>Both cancellation tests released the temporary files. A fresh retry matched DuckDB. The 200,000-part ranking stopped safely at 68 MiB of scratch and finished at 69 MiB. Callers must discard output unless the reader exits successfully.</p>
+    <p>By default we compared DuckDB’s direct Parquet glob with a prepared ZeroDuck path list. File discovery for that list is outside the clock. In the identical-list and repeated-file tests, both engines read the same list. Peak resident memory comes from the guest kernel and excludes unused address space. Disk figures track temporary file lengths, including both sides of a merge.</p>
+    <p>Streaming is opt-in for scalar aggregates and counts grouped by one integer. It needs trusted, immutable files. Distributed planning, remote discovery, exact distinct spill and join spill are still open. No petabyte dataset was downloaded.</p>
+  </details>
+  <script type="application/json" id="exData">{"scalar-z131072":[7,85.703,1808,0,0,0],"scalar-d64":[7,90.603,54920,0,0,0],"narrow-z131072":[7,92.866,388,0,0,0],"narrow-d64":[7,224.951,59804,0,0,0],"small-z131072":[7,36.083,4884,0,0,0],"small-d64":[7,110.041,57608,0,0,0],"parts-z131072":[7,448.917,8436,72007704,29,3],"parts-d64":[7,223.103,65676,0,0,0],"parts-z32768":[7,576.316,3896,139023560,168,4],"parts-d16":[7,462.056,63672,0,0,0],"parts-z4096":[7,799.988,2472,183533656,1451,6],"ranked-z131072":[5,407.293,8436,72007704,29,3],"ranked-d64":[5,274.317,67484,0,0,0],"ranked-z4096":[5,754.037,2484,183533656,1451,6],"orders-z131072":[5,310.813,8340,48000112,12,4],"orders-d128":[5,270.653,143748,0,0,0],"shards-z131072":[5,473.474,6924,72007704,29,3],"shards-d64":[5,381.11,74312,0,0,0],"wide-z131072":[5,43.549,6672,5664648,2,2],"wide-z4096":[5,55.982,1040,6942736,55,4],"wide-d64":[5,156.22,57392,0,0,0],"many.scalar-z8192":[3,348.585,388,0,0,0],"many.scalar-d512":[3,4990.724,296760,0,0,0],"many.group-z8192":[3,566.528,1024,6292680,25,4],"many.group-d512":[3,6267.595,309800,0,0,0],"p65536-z131072":[3,292.365,388,0,0,0],"p65536-d512":[3,3631.094,266424,0,0,0],"p1000000-z131072":[3,4192.203,388,0,0,0],"parts.list-z131072":[7,411.008,8420,72007704,29,3],"parts.list-d64":[7,204.597,69036,0,0,0],"many.group.list-z8192":[3,541.787,1024,6292680,25,4],"many.group.list-d512":[3,7076.436,356156,0,0,0]}</script>
+</section>
+<section id="petabyte" aria-labelledby="pbTitle" hidden>
+  <div class="row"><div class="label">TPC-H · Component tests</div><small>29 Dec 2026</small></div>
+  <h2 id="pbTitle">Can we use Lance and keep our Parquet?</h2>
+  <div class="rd-grid" id="pbCompare">
+    <div class="rd-memo">
+      <p><b>Yes.</b> We put 200,000 part IDs and their file locations in a small Lance table. Its B-tree found the same files as our index. The original Parquet stayed in place.</p>
+      <p><b>Lance used less space.</b> With 49 files, its index table took 2.51 MB against our 3.26 MB. At 1,024 files, Lance stored the same 5.91 million locations in 22.18 MB against our 65.82 MB. We did not time Lance.</p>
+      <p><b>Which files are safe to skip?</b> We told Lance which files were live and which had just arrived. That recovered all 56 answers while choosing 126 of 448 possible files. The test deliberately put a new match in every change.</p>
+      <div class="rd-when"><b>Next checkpoint · follow Iceberg changes</b>
+        <p>Derive that list from a pinned Iceberg snapshot and compare both index formats with the same file changes and read limits.</p>
+        <small>Local tests complete · next estimate 1–2 weeks for a small replay once started</small>
+      </div>
+    </div>
+    <div id="pbVersion" class="rd-card">
+      <div class="label">Show me · one file replacement</div>
+      <h3>How can a good lookup miss a row?</h3>
+      <div id="pbStates" class="switch" role="group" aria-label="Which files does a query check?">
+        <button type="button" aria-pressed="false">Before</button>
+        <button type="button" aria-pressed="true">Old index</button>
+        <button type="button" aria-pressed="false">Include change</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div id="pbSlots" aria-hidden="true"></div>
+        <p id="pbScenario"></p>
+        <div id="pbAnswer"></div>
+        <p id="pbExplanation"></p>
+      </div>
+      <p class="sub">Green files are read. This example uses the first controlled change in the modified sample. ZeroDuck detects a stale version and safely reads all eight files.</p>
+    </div>
+  </div>
+  <div class="rd-grid">
+    <div class="rd-memo" id="pbCost">
+      <h3>Nine part lookups on local Parquet</h3>
+      <div class="row"><span>49 files · ZeroDuck</span><strong>25% less time</strong></div>
+      <div class="row"><span>49 files · DuckDB</span><strong>27–28% less time</strong></div>
+      <div class="row"><span>1,024 files · ZeroDuck</span><strong>82% less time</strong></div>
+      <div class="row"><span>1,024 files · DuckDB</span><strong>82% less time</strong></div>
+      <p>Both used the same ZeroDuck index. DuckDB received a file list. ZeroDuck chose the files inside its SQL reader. The 1,024 tiny files contain only the two relevant columns, so compare each engine with its own scan on that layout.</p>
+      <p class="sub">Two local runs, each summing nine query medians over eight rounds. DuckDB stayed open. ZeroDuck started for each query. No R2 requests.</p>
+    </div>
+    <div class="rd-card" aria-labelledby="pbWhy">
+      <div class="label">Show me · the same six million rows</div>
+      <h3 id="pbWhy">How much can an index skip?</h3>
+      <div id="pbCases" class="switch" role="group" aria-label="Compare matching groups in LINEITEM">
+        <button type="button" aria-pressed="false">49 groups</button>
+        <button type="button" aria-pressed="true">1,024 files</button>
+        <button type="button" aria-pressed="false">Q6 revenue</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div id="pbBreakdown"><div id="pbMap" aria-hidden="true"></div><span id="pbHits"></span></div>
+        <p id="pbLesson" class="rd-caption"></p>
+      </div>
+      <p class="sub">Each tile is a Parquet group. Green means at least one match. The two part lookups use one group per file. Q6 is a DuckDB reference check.</p>
+    </div>
+  </div>
+  <details id="pbPath"><summary>What we tested locally and what remains open</summary>
+    <ol>
+      <li><b>M0</b><span>DuckDB matched all 22 SF1 answers. No complete TPC-H query is verified in ZeroDuck yet.</span><small>Reference only</small></li>
+      <li><b>M1</b><span>Check 371,228 signed keys across two fixtures. Replay 1.15 GB of decoded keys in 4.63–5.28 seconds including comparison.</span><small>Local extraction</small></li>
+      <li><b>M2</b><span>Test 14,356 lookups across four directory depths. Separate probes returned 226,155 correct IDs from a domain of 133 million groups.</span><small>Sampled paths</small></li>
+      <li><b>M3</b><span>Connect the ID lists to SQL over 1,024 real files. The part 15 lookup asked for 148,144 index bytes in eight reads before accessing the selected files.</span><small>Local reader</small></li>
+      <li><b>M4</b><span>Check 225 SQL results on 57 local versions. Compare Lance with and without the new files included.</span><small>Replay passed</small></li>
+      <li><b>M5</b><span>Check 14 small instruction sequences with two solvers. All eight simulated short reads kept every file available for scanning.</span><small>Partial verification</small></li>
+    </ol>
+    <p>Only selected paths in a modeled 59 TB index exist. The SQL test uses a separate, complete index on a small sample. It requires a trusted list of up to 1,024 paths. These tests cannot predict remote latency, sustained update rates or distributed join performance. No petabyte was generated or uploaded.</p>
+  </details>
+</section>
 <section id="roadmap" aria-labelledby="rdTitle" hidden>
   <div class="row"><div id="rdStage" class="label"></div><small id="rdTime"></small></div>
   <h2 id="rdTitle"></h2>
+  <div id="pbArchive"></div>
   <div class="rd-grid">
     <div class="rd-memo">
       <p><b>Found</b> <span id="rdFound"></span></p>
@@ -1222,7 +1889,7 @@ FROM t WHERE feature_id = <b id="ixValue"></b></code></pre>
 <div id="controls" hidden><label><small>Experiment</small><select id="run"></select></label><label><small>Query family</small><select id="family"></select></label></div>
 <p id="caption" class="sub"></p>
 <div class="row" id="toggles"><div class="switch" aria-label="Latency percentile"><button data-metric="med" aria-pressed="true">Median</button><button data-metric="p95" aria-pressed="false">p95</button></div><small id="verified"></small></div>
-<div class="cols" style="margin-top:18px"><div><div id="bars"></div><div id="perf"></div></div><div id="chart"><div class="switch" aria-label="Chart metric"><button data-plot="latency" aria-pressed="true">Indexed time</button><button data-plot="gain" aria-pressed="false">Index gain</button></div><div id="scatter"></div></div></div>
+<div class="cols" style="margin-top:18px"><div><div id="bars"></div><div id="perf"></div></div><div id="chart"><div class="switch" aria-label="Chart metric"><button data-plot="latency" aria-pressed="true">Indexed time</button><button data-plot="gain" aria-pressed="false">Index gain</button></div><div id="mlScatter"></div></div></div>
 <div id="news"></div></section>
 <section id="arrivals"><div class="label">Changing snapshots · same four CPUs</div>
 <h2>Can the index keep up?</h2>
@@ -1283,13 +1950,13 @@ let run=state.runs.find(x=>x.id===$('run').value),f=run&&byFamily(run).find(x=>x
 let label=metric==='med'?'Median':'p95', gain=axis==='gain'
 $('bars').innerHTML=names.map((n,i)=>'<div class="row"><b>'+n+'</b><span class="barval">'+(a?ms(a[i])+' ms':'Pending')+'</span></div><div class="track"><i class="'+(i<2?'duck':'zero')+(i%2?'':' base')+'" style="width:'+(a?100*a[i]/Math.max(...a):0)+'%"></i></div>').join('')
 $('all').hidden=$('hist').hidden=$('toggles').hidden=!a
-if(!a){$('scatter').innerHTML='<p class="empty">Waiting for the first validated measurements.</p>';return}
+if(!a){$('mlScatter').innerHTML='<p class="empty">Waiting for the first validated measurements.</p>';return}
 $('verified').textContent=state.runs.reduce((s,r)=>s+r.checked,0).toLocaleString()+' answers checked'
 $('measure').textContent=label+' latency · ms'
 $('perf').innerHTML='<table id="speed"><thead><tr><th>Paired gain</th><th>Geo. mean</th><th>95% interval</th></tr></thead><tbody>'+labels.map((n,j)=>'<tr><td>'+n+'</td><td class="'+(j===3?'best':'')+'">'+fmt(f.geo[j])+'×</td><td>'+(f.keys>1?f.ci[j].map(x=>fmt(x)).join('–'):'one case')+'</td></tr>').join('')+'</tbody></table><p class="sub">D = DuckDB · Z = ZeroDuck · +i = indexed. Each ratio uses the same query on both sides. Intervals resample queries, keeping their paired medians together.</p>'
 let total=f.summed
 $('perf').insertAdjacentHTML('beforeend','<div class="sumline"><b>'+fmt(total[1]/total[3])+'× by total time</b> across '+f.n+' timed requests per engine</div><p class="sub">DuckDB + index took '+fmt(total[1]/1000,3)+' s. ZeroDuck + index took '+fmt(total[3]/1000,3)+' s. Totals give slow requests more influence. The ratios above always use per-query medians.</p>')
-$('scatter').innerHTML='<h3 style="margin-top:12px">'+(gain?'Paired gain':'Indexed '+label.toLowerCase()+' (ms)')+' vs. '+(grouped(run)?'candidate groups':'files selected')+'</h3>'+plot(run,f)+'<p class="sub">One dot per family per engine. Orange = DuckDB, green = ZeroDuck. '+(f.id==='Equal strata'?'':'Outlines mark the selected family. ')+(gain?'Below 1×, scanning wins.':'Lower is faster.')+' '+(grouped(run)?'Candidate groups are counted before any engine statistics. File masks retain all groups in selected files.':'')+'</p>'
+$('mlScatter').innerHTML='<h3 style="margin-top:12px">'+(gain?'Paired gain':'Indexed '+label.toLowerCase()+' (ms)')+' vs. '+(grouped(run)?'candidate groups':'files selected')+'</h3>'+plot(run,f)+'<p class="sub">One dot per family per engine. Orange = DuckDB, green = ZeroDuck. '+(f.id==='Equal strata'?'':'Outlines mark the selected family. ')+(gain?'Below 1×, scanning wins.':'Lower is faster.')+' '+(grouped(run)?'Candidate groups are counted before any engine statistics. File masks retain all groups in selected files.':'')+'</p>'
 const spread=state.data.spread?.[run.id]
 $('caption').textContent=run.note+(spread>=1.5?' Timing variation. The slowest full pass took '+fmt(spread)+'× as long as the fastest. All observations are included.':'')
 let more=grouped(run)?' Group coverage was '+fmt(100*(f.duck_group_cover??(run.config.variant==='matched'?f.group_cover:f.cover)),1)+'% for DuckDB and '+fmt(f.group_cover*100,1)+'% for ZeroDuck.':''
@@ -2828,9 +3495,10 @@ function drawRoadmap(s){
     const jump=e.target.closest('button[data-goal]')
     if(jump)chooseTopic(jump.dataset.goal)
  }
- $('rdTitle').textContent=s.done?'Results across the five goals':stage[1];$('rdTime').textContent='Updated '+time(s.at)
+ const archive=!$('petabyte').hidden
+ $('rdTitle').textContent=archive?'The five earlier index experiments':s.done?'Results across the five goals':stage[1];$('rdTime').textContent='Updated '+time(s.at)
  $('rdGoals').querySelector('summary').textContent=s.done?'All five goals and their results':'All five goals, evidence and estimates'
- $('rdStage').textContent=s.done?'Five goals reviewed':'Goal '+rdPhase+' of 5 · '+r.states[rdPhase-1]
+ $('rdStage').textContent=archive?'Archive · CELLxGENE':s.done?'Five goals reviewed':'Goal '+rdPhase+' of 5 · '+r.states[rdPhase-1]
  $('rdFound').textContent=r.found;$('rdNow').textContent=r.working;$('rdNext').textContent=r.upnext
  $('rdNowLabel').textContent=s.done?'Result':'In progress'
  $('rdNextLabel').textContent=s.done?'Remaining questions':'Next checkpoint'
@@ -2849,11 +3517,647 @@ function drawRoadmap(s){
  }).join('')
  $('rdEstimate').textContent=r.estimates?'Time ranges are estimates for each stage once it starts. The next checkpoint above is in your local time.':'Evidence is summarized per goal. The log keeps earlier measurements.'
 }
+// Counts from benchmarks/results/tpch/sf1-reference.json, in physical row-group order.
+const pbCounts=[[0,0,0,3,1,1,4,1,0,1,0,1,0,1,1,1,1,2,0,2,1,2,1,2,3,0,0,2,0,0,0,0,1,0,1,0,2,0,1,0,1,0,0,0,1,2,1,0,0],[2383,2436,2437,2283,2338,2335,2353,2373,2393,2340,2367,2306,2301,2327,2307,2316,2276,2266,2401,2359,2338,2423,2324,2366,2305,2386,2322,2348,2355,2255,2343,2312,2224,2298,2336,2333,2424,2269,2302,2368,2361,2251,2297,2332,2352,2324,2360,2338,2017]]
+const pbWindow=new Array(1024).fill(0)
+for(const [i,n] of [[73,1],[77,2],[98,1],[116,1],[126,1],[141,1],[143,1],[145,1],[151,1],[195,1],[242,1],[287,1],[297,1],[333,1],[338,1],[365,1],[371,1],[402,1],[416,1],[434,1],[447,1],[452,1],[472,1],[482,1],[500,1],[503,2],[505,1],[567,1],[586,1],[689,1],[728,1],[763,2],[813,1],[848,1],[931,1],[948,1],[963,1],[969,1]])pbWindow[i]=n
+pbCounts.splice(1,0,pbWindow)
+function showGroups(caseIndex){
+ const counts=pbCounts[caseIndex],groups=counts.filter(Boolean).length,rows=counts.reduce((a,b)=>a+b,0)
+ Array.from($('pbCases').children).forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(caseIndex===i))
+    b.onclick=()=>showGroups(i)
+ })
+ $('pbMap').classList.toggle('dense',caseIndex===1)
+ $('pbMap').innerHTML=counts.map(c=>'<i class="'+(c?'hit':'')+'"></i>').join('')
+ $('pbHits').innerHTML='<b>'+groups+' / '+counts.length.toLocaleString('en-US')+'</b> '+(caseIndex===1?'files':'groups')+' contain the '+rows.toLocaleString('en-US')+' matching rows'
+ $('pbLesson').textContent=[
+   'Part 15 spans 27 groups. The reader can skip the other 22 and still needs to check every candidate row.',
+   'Part 15 still has 41 matches, spread across 38 files. Smaller groups let us skip 986 files. More locations make the index larger.',
+   'Only 1.9% of rows qualify for Q6, yet every group has a match. An index that skips whole groups saves no data reads here.'
+ ][caseIndex]
+}
+function showReplacement(index){
+ const changed=index!==0,covered=index===2
+ const files=['00','01','02','03','04',changed?'08':'05','06','07']
+ Array.from($('pbStates').children).forEach((button,i)=>{
+    button.setAttribute('aria-pressed',String(index===i))
+    button.onclick=()=>showReplacement(i)
+ })
+ $('pbSlots').innerHTML=files.map((file,i)=>{
+    const hit=i===0||i===4||(i===5&&covered)
+    return '<span class="'+(hit?'selected ':'')+(changed&&i===5?'new':'')+'">'+file+'</span>'
+ }).join('')
+ $('pbScenario').textContent=['Original version · correct','File 08 replaces 05 · incomplete','Include file 08 · correct'][index]
+ $('pbAnswer').textContent=covered?'3 rows · 96,045.57':'2 rows · 42,637.80'
+ $('pbExplanation').textContent=[
+   'Part 15 appears in files 00 and 04. The index covers all eight files, so we can safely skip the other six.',
+   'The old index still points to files 00 and 04. File 08 contains another sale of part 15. Trusting only the old list loses 53,407.77 from the sum.',
+   'Keep the old matches that are still live. Read the new file too, even though it has no index entry yet. Recheck part 15 in all three files.'
+ ][index]
+}
+function enableExecCharts(){
+ // Repetitions, milliseconds, peak KiB, peak scratch bytes, runs, merge passes.
+ const data=JSON.parse($('exData').textContent)
+ const ms=t=>t>=1000?(t/1000).toFixed(2)+' s':Math.round(t)+' ms'
+ const mb=n=>(n/1024).toFixed(1)+' MiB'
+ const hint={
+  'many.group':'The 50 MB synthetic dataset spreads 4.19 million rows across tiny files. Both engines returned 196,612 groups. ZeroDuck used 6 MiB of scratch.',
+  'many.group.list':'Same 65,537 paths and 196,612 answers. DuckDB collected the list in SQL. ZeroDuck read it in 64 KiB blocks. The gap persisted with the directory glob removed.',
+  'many.scalar':'Counting and summing these rows takes little work per file. ZeroDuck used a prepared path list. DuckDB opened all matching files with a glob.',
+  scalar:'Count, sum, min and max on 6,001,215 TPC-H LINEITEM rows. ZeroDuck never needed a temporary file.',
+  narrow:'The same LINEITEM values, split into narrow two-column files. The answer matches the 49-file layout.',
+  small:'A filter leaves 1,000 groups. All fit in memory, so ZeroDuck skipped the disk writer entirely.',
+  parts:'Part IDs recur across the 49 files. ZeroDuck saved 29 sorted batches. DuckDB fit the groups in memory at this setting.',
+  'parts.list':'Both readers started with the same 49 paths. DuckDB collected them in SQL. It still led when ranking 200,000 parts against a reader that had to spill.',
+  ranked:'Both engines produced identical CSV for all 200,000 part counts in ranked order, including ties.',
+  shards:'The same global top ten over 1,024 narrower files. The extra opens cost DuckDB more time on this layout.',
+  orders:'More groups, less disk. Nearby order IDs stay together in the input. ZeroDuck wrote 12 initial batches, compared with 29 for part IDs.',
+  wide:'A separate modified sample includes NULLs and signed 64-bit endpoints. All 171,229 counts and their order matched.',
+  p65536:'Each path refers to the same 64-row file. Both read a counted list. DuckDB collected its paths into a list variable. Both returned 4,194,304.'
+ }
+ function drawTime(){
+  const name=$('exPick').value
+  const modes=Object.keys(data).filter(k=>k.startsWith(name+'-'))
+  const zd=modes.find(k=>k.includes('-z')), db=modes.find(k=>k.includes('-d'))
+  const [n,t,zrss]=data[zd], [,d,drss]=data[db]
+  const width=Math.max(t,d)
+  $('exTimes').innerHTML=[['ZeroDuck',t],['DuckDB',d]].map(([label,v])=>
+   '<div><div class="row"><b>'+label+'</b><strong>'+ms(v)+'</strong></div><div class="exTrack"><i style="width:'+v/width*100+'%"></i></div></div>').join('')
+  $('exNote').textContent=hint[name]
+  $('exMethods').textContent=n+' timed runs each. Peak resident memory was '+mb(zrss)+' vs '+mb(drss)+'. DuckDB memory setting '+db.split('-d')[1]+' MiB.'
+ }
+ $('exPick').onchange=drawTime
+ drawTime()
+ const buttons=$('exCaps').querySelectorAll('button')
+ function drawBudget(i){
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  const trials=[4096,32768,131072].map(cap=>data['parts-z'+cap])
+  const [,time,rss,disk,runs,passes]=trials[i]
+  const max=k=>Math.max(...trials.map(row=>row[k]))
+  const chart=[['Peak resident memory',rss,max(2)],['Peak scratch on disk',disk/1024,max(3)/1024]]
+  $('exBudget').innerHTML=chart.map(([label,v,max])=>'<div><div class="row"><b>'+label+'</b><strong>'+mb(v)+'</strong></div><div class="exTrack"><i style="width:'+v/max*100+'%"></i></div></div>').join('')
+  $('exImpact').textContent='ZeroDuck took '+ms(time)+'. It wrote '+runs.toLocaleString('en-US')+' sorted batches and combined them in '+passes+' merge passes. Each bar uses its own largest measured value.'
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>drawBudget(i))
+ drawBudget(2)
+}
+function exExplain(all){
+ const buttons=$('exMode').querySelectorAll('button')
+ buttons.forEach((button,i)=>{
+  button.setAttribute('aria-pressed',String(Boolean(i)===all))
+  button.onclick=()=>exExplain(Boolean(i))
+ })
+ const table=[['Part','A','B','C'],['File 1',6,5,1],['File 2',1,5,7],all?['Total',7,10,8]:['Total',6,'–',7]]
+ $('exRows').innerHTML=table.map(([label,...cells],i)=>'<div>'+label+cells.map((v,k)=>{
+  const mark=i===3?(k===(all?1:2)?'hot':''):i&&!all&&v!==Math.max(...cells)?'out':''
+  return '<span class="'+mark+'">'+v+'</span>'
+ }).join('')+'</div>').join('')
+ $('exStory').textContent=all?'B places second in both files. Keep its two counts on disk and add them together. B wins with 10.':'Keep only the winner of each file and C appears to win with 7. We lost both counts for B.'
+}
+function rsCompare(m,fast,ranged){
+ if(!m || !Object.keys(m).length)return
+ const choices={selective:'Selective · 40 groups',all:'Common · all 1,439 groups',rare:'Rare · one group',absent:'No matches',spread:'Spread · 140 groups','full-output':'All groups returned'}
+ const names={zi:'ZeroDuck + index',di:'DuckDB + index',bi:'DuckDB in batches',zs:'ZeroDuck scan',ds:'DuckDB scan'}
+ const old=$('rsChoose')?.value
+ const original=$('rsBaseline')?.checked||false
+ const entries=Object.keys(choices).filter(k=>m[k])
+ $('rsResults').innerHTML='<div class="row"><h3>What changed on R2?</h3><label id="rsPickWrap"><select aria-label="Choose a remote lookup" id="rsChoose">'+entries.map(k=>'<option value="'+k+'">'+choices[k]+'</option>').join('')+'</select></label></div><p>Private CELLxGENE snapshot · 45 files · 3.60 GB · 1.35 billion entries</p><div id="rsSummary"></div><div id="rsBars" class="rsBars"></div><small id="rsCaption"></small>'
+ const pick=$('rsChoose')
+ const compare=document.createElement('label')
+ compare.id='rsBaselineLabel'
+ compare.innerHTML='<input type="checkbox" id="rsBaseline"> Show the original schedule'
+ $('rsResults').insertBefore(compare,$('rsSummary'))
+ const baseline=$('rsBaseline')
+ baseline.checked=original
+ const recheck=document.createElement('p')
+ $('rsResults').insertBefore(recheck,$('rsCaption'))
+ pick.value=entries.includes(old)?old:entries[0]
+ function renderPair(){
+  const initial=m[pick.value]
+  const ahead=ranged?.[pick.value]
+  const comparable=Boolean(ahead&&(!initial.zs||ahead.zs))
+  compare.hidden=!comparable
+  const latest=comparable&&!baseline.checked
+  const data=latest?ahead:initial
+  const tags=Object.keys(names).filter(k=>data[k])
+  const measure=(label,key,format)=>{
+   const top=Math.max(...tags.map(k=>data[k][key]))
+   return '<div><div class="label">'+label+'</div>'+tags.map(k=>'<div class="rsCase '+(k[0]==='z'?'':'rsDuck')+'"><div class="row"><b>'+names[k]+'</b><span>'+format(data[k][key])+'</span></div><div class="exTrack"><i style="width:'+(100*data[k][key]/top)+'%"></i></div></div>').join('')+'</div>'
+  }
+  $('rsBars').innerHTML=measure('End to end · median when repeated','t',t=>t<1?Math.round(t*1000)+' ms':t.toFixed(2)+' s')+measure('Parquet + index payload','mb',mb=>mb<.001?Math.round(mb*1e6)+' B':mb<1?Math.round(mb*1e3)+' KB':mb>=1000?(mb/1000).toFixed(3)+' GB':mb.toFixed(2)+' MB')
+  const a=data.zi,b=data.zs||data.ds
+  const follow=fast?.[pick.value]
+  recheck.hidden=!follow
+  const pair=r=>r.zi.t.toFixed(2)+' s on ZeroDuck and '+r.di.t.toFixed(2)+' s on DuckDB.'
+  if(follow)recheck.textContent=(latest?'The original indexed lookup took '+pair(initial)+' ':'')+'With concurrent index reads alone, it took '+pair(follow)+(!latest&&ahead?' With workers also fetching across files, it took '+pair(ahead):'')+' Each indexed comparison uses the median of three runs. The requests and bytes were the same.'
+  $('rsSummary').textContent=a?('The indexed reader opened '+a.files+' files with '+a.gets+' GETs. '+(b?(a.mb/b.mb<.999?'The index saved '+(100-100*a.mb/b.mb).toFixed(1)+'% of the transferred bytes.':'The index could skip no data.'):'')+(a.runs?' ZeroDuck merged '+a.runs+' runs on disk.':'')):''
+  if(a?.files===0)$('rsSummary').textContent='The root ruled out this key in one request. No Parquet bytes were fetched.'
+  if(a?.files===1)$('rsSummary').textContent='The indexed reader opened one file with '+a.gets+' GETs.'
+  if(pick.value==='full-output'){
+   $('rsSummary').textContent='The query returned all 17,245 counts. Every row matched a separate DuckDB scan. ZeroDuck merged '+a.runs+' runs with room for 256 keys.'
+   if(data.bi?.last_file){
+    const d=data.di,batch=data.bi
+    recheck.hidden=false
+    recheck.textContent='After the last file arrived, ZeroDuck needed '+a.tail.toFixed(2)+' s to finish. DuckDB needed '+d.tail.toFixed(2)+' s after staging everything, and '+batch.tail.toFixed(2)+' s in batches. The streaming runs held two files each. The direct run held '+d.slots+'. Download times also varied across the runs.'
+   }
+  }
+  const queued=latest||pick.value==='full-output'
+  $('rsCaption').textContent='Cold trials · '+tags.map(k=>names[k]+' × '+data[k].n).join(' · ')+'. Both engines use the same range planner. ZeroDuck starts scanning as files arrive. The direct DuckDB control starts SQL after staging the selected files. '+(data.bi?'The batched control combines partials in DuckDB as files arrive. All 17,245 output rows were checked. ':'')+'Times include network and guest startup. '+(a?'Peak ZeroDuck driver RSS '+a.host+' MiB and SQL RSS '+a.sql+' MiB.':'')
+  $('rsCaption').textContent=(queued?'Queued across files. ':'Original schedule. ')+$('rsCaption').textContent
+ }
+ baseline.onchange=renderPair
+ pick.onchange=renderPair
+ renderPair()
+}
+function rsHistory(t){
+ const area=$('rsChart')
+ area.hidden=!t.series?.length
+ if(area.hidden)return
+ const samples=t.series.concat([[t.files,t.host_kib,null]])
+ const slider=$('rsCursor')
+ const saved=slider.dataset.active
+ slider.max=t.total
+ slider.value=saved||slider.max
+ const scale=Math.ceil(t.host_kib/10240)*10
+ const plot=samples.map(([files,kib])=>[+(55+files/t.total*368).toFixed(2),+(106-90*kib/(1024*scale)).toFixed(2)])
+ function draw(){
+  const target=Number(slider.value)
+  const j=samples.reduce((best,r,i)=>Math.abs(r[0]-target)<Math.abs(samples[best][0]-target)?i:best,0)
+  const [files,host,tree]=samples[j]
+  const [x,y]=plot[j]
+  $('rsLine').innerHTML='<svg viewBox="0 0 435 134" aria-hidden="true"><g font-size="12" fill="#425c54">'+
+    [0,scale/2,scale].map(k=>'<path stroke="#c8d6ce" d="M55 '+(106-90*k/scale)+'h368"/><text x="48" y="'+(110-90*k/scale)+'" text-anchor="end">'+k+'</text>').join('')+
+    '<text x="3" y="20">MiB</text><text x="55" y="126">1 file</text><text x="423" y="126" text-anchor="end">'+num(t.total)+' files</text></g>'+
+    '<polyline points="'+plot.join(' ')+'" stroke="#126050" stroke-width="2.5" fill="none"/>'+
+    '<path d="M'+x+' 106V'+y+'" stroke="#126050" stroke-dasharray="2,3"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="#126050" stroke="white"/></svg>'
+  $('rsPoint').textContent=num(files)+' files · '+(host/1024).toFixed(1)+' MiB driver peak'+(tree?' · '+Math.round(tree/1024)+' MiB host tree at sample':' · '+Math.round(t.tree_kib/1024)+' MiB sampled peak including the proxy')
+  slider.setAttribute('aria-valuetext',$('rsPoint').textContent)
+ }
+ slider.oninput=()=>{slider.dataset.active=slider.value;draw()}
+ slider.onkeydown=e=>{
+  if(!e.key.startsWith('Arrow'))return
+  e.preventDefault()
+  const cur=Number(slider.value)
+  const next=['ArrowRight','ArrowUp'].includes(e.key)?samples.find(s=>s[0]>cur):samples.slice().reverse().find(s=>s[0]<cur)
+  if(next){slider.value=next[0];slider.oninput()}
+ }
+ draw()
+}
+function rsProgress(t,control){
+ $('rsPulse').hidden=!t
+ if(!t)return
+ const engine=$('rsEngine')
+ engine.hidden=!control?.series?.length
+ engine.onchange=()=>rsHistory(!engine.hidden&&engine.value==='duck'?control:t)
+ engine.onchange()
+ $('rsControl').hidden=!control
+ if(control){
+  $('rsControl').textContent=control.verified?
+    'DuckDB matched the same '+num(control.files)+' files in '+(control.ns/1e9/60).toFixed(1)+' minutes. It scanned batches of 64 paths and combined the partials in SQL. Its SQL process peaked at '+(control.sql_kib/1024).toFixed(1)+' MiB. This workload repeatedly opens tiny files.':
+    'DuckDB control in progress · '+num(control.files)+' of '+num(t.total)+' files. The control takes 64 paths at a time and combines all partial counts and sums in SQL.'+(control.files>=25000?' About '+Math.ceil((t.total/control.files-1)*control.ns/6e10)+' minutes left at this rate.':'')
+ }
+ $('rsElapsed').textContent=(t.verified?'Verified in ':'In progress · ')+(t.ns/1e9).toFixed(1)+' s'
+ $('rsFileCount').textContent=num(t.files)+' of '+num(t.total)+' files '+(t.verified?'processed':'staged')
+ $('rsBar').max=t.total
+ $('rsBar').value=t.files
+ const stat=(k,w)=>'<div><b>'+w+'</b><small>'+k+'</small></div>'
+ $('rsMeasure').innerHTML=stat('Host process · peak RSS',(t.host_kib/1024).toFixed(1)+' MiB')+
+   stat('Index requests',num(t.index_gets))+stat('Parquet requests',num(t.physical_gets))
+ $('rsFoot').textContent=(t.verified?'All '+num(t.groups)+' row groups counted. The scalar result matched a DuckDB reference weighted by file multiplicity. SQL peaked at '+(t.sql_kib/1024).toFixed(1)+' MiB. ':'Waiting for every file acknowledgement and a verified final result. ')+
+   'Index payload '+(t.index_bytes/1e6).toFixed(2)+' MB. A 1 MiB disk cache reuses identical Parquet ranges. Host RSS excludes the guest, VM and local R2 development proxy.'
+}
+function rsDistinct(z,d,za,da){
+ const panel=$('rsUnique')
+ panel.hidden=!z
+ if(!z)return
+ const trials=[['ZeroDuck',z],['DuckDB in batches',d]]
+ if(za||da)trials.push(['DuckDB · queued',da],['ZeroDuck · queued',za])
+ $('rsUniqueTrials').innerHTML=trials.map(([name,r])=>{
+  if(!r)return '<small>'+name+' · up next</small>'
+  const left=r.files>=256?Math.ceil((4097/r.files-1)*r.ns/6e10):0
+  const status=r.verified?(r.ns/1e9).toFixed(2)+' s · all rows checked':num(r.files)+' / 4,097 files'+(left?' · about '+left+' min left':'')
+  return '<div class="row"><b>'+name+'</b><span>'+status+'</span></div>'+
+   (r.verified?'<div class="exTrack '+(name.startsWith('DuckDB')?'dbLine':'')+'"><i style="width:'+(r.ns/Math.max(...trials.map(([,t])=>t?.verified?t.ns:1))*100)+'%"></i></div>':'<progress aria-label="'+name+' files" max="4097" value="'+r.files+'"></progress>')+
+   '<small>Driver peak '+(r.host_kib/1024).toFixed(1)+' MiB'+(r.verified?' · SQL peak '+(r.sql_kib/1024).toFixed(2)+' MiB · '+num(r.index_gets+r.physical_gets)+' GETs':'')+'</small>'
+ }).join('')
+ $('rsUniqueNote').textContent=z.verified?
+  'With 128 live keys, ZeroDuck merged '+num(z.stats.runs)+' runs using '+(z.stats.peak_scratch/1048576).toFixed(1)+' MiB of scratch. The full '+(z.csv/1e6).toFixed(2)+' MB CSV matched a separate DuckDB scan and the expected sequence. Each engine staged at most two files.'+(za||da?' Queued runs use the same six workers across files to overlap network waits. DuckDB combines partials in SQL. One run per bar.':''):
+  'The reader has room for 128 keys. To check the result we compare every output byte with a separate DuckDB scan and the expected sequence.'
+}
+function rsScatter(sc){
+ const area=$('rsScale')
+ area.hidden=!sc?.reuse1?.scatter2048
+ if(area.hidden)return
+ const choices={scatter2048:'2,048 scattered',local2048:'2,048 nearby',scatter512:'512 scattered',fresh:'512 without reuse',one:'First file',last:'Last file',long:'65,537 nearby'}
+ const current=$('rsProbe')?.value
+ const options=Object.keys(choices).filter(k=>k==='fresh'?sc.fresh1:sc.reuse1[k])
+ area.innerHTML='<div class="row"><h3>How far apart are the matches?</h3><select id="rsProbe" aria-label="Choose match layout">'+options.map(k=>'<option value="'+k+'">'+choices[k]+'</option>').join('')+'</select></div><p id="rsExplanation"></p><div id="rsProbeRows"></div><small id="rsProbeMethod"></small>'
+ const p=$('rsProbe')
+ p.value=options.includes(current)?current:options[0]
+ function compare(){
+  const k=p.value==='fresh'?'scatter512':p.value
+  const name=p.value==='fresh'?'fresh':'reuse'
+  const serial=sc[name+'1'][k]
+  const wide=sc[name+'6']?.[k]
+  const ranged=name==='fresh'?sc.ranged6?.[k]:null
+  const how=sc.reuse1
+  $('rsExplanation').textContent='A lookup for 2,048 nearby files needs '+num(how.local2048.zi.index)+' index reads. Spread the same number of matches out and it needs '+num(how.scatter2048.zi.index)+'. The reader can request independent pages together and still process files in order.'
+  if(k==='scatter512')$('rsExplanation').textContent=name==='fresh'?'With reuse off, 512 Parquet downloads still have to finish. Requesting index pages together reduces only part of the wait.':'These 512 matches reach 512 different inventory pages. The reader can fetch up to six at a time and process them in order.'
+  if(k==='long')$('rsExplanation').textContent='This lookup crosses the old file-count boundary. The index finds nearby matches quickly. Both engines then open all 65,537 logical files.'
+  if(k==='one'||k==='last')$('rsExplanation').textContent='A match at the '+(k==='one'?'start':'end')+' of the tree needs just one file. The reader follows an address without walking the intervening files.'
+  if(ranged)$('rsExplanation').textContent='The first change overlaps index page requests. The second lets the same six workers fetch data across files. Every hit still needs its own Parquet read.'
+  const series=[['One page at a time',serial],['Up to six pages at a time',wide],['Queue index pages and Parquet ranges',ranged]].filter(([,data])=>data?.zi)
+  const max=Math.max(...series.flatMap(([,data])=>[data.zi.t,data.di?.t||0]))
+  $('rsProbeRows').innerHTML=series.map(([label,data])=>{
+   const z=data.zi
+   return '<div class="rsCase"><b>'+label+'</b><small>'+num(z.index)+' index reads · '+num(z.parquet)+(z.parquet===1?' Parquet read · ':' Parquet reads · ')+z.mb.toFixed(2)+' MB total · '+z.host+' MiB driver peak</small>'+
+    ['zi','di'].filter(e=>data[e]).map(e=>'<div class="rsCase '+(e==='di'?'rsDuck':'')+'"><div class="row"><span>'+(e==='zi'?'ZeroDuck':'DuckDB')+'</span><span>'+data[e].t.toFixed(2)+' s</span></div><div class="exTrack"><i style="width:'+(100*data[e].t/max)+'%"></i></div></div>').join('')+'</div>'
+  }).join('')
+  $('rsProbeMethod').textContent='Same 1,953,125-file model on R2. '+(name==='fresh'?'Every hit requires a Parquet read. ':'Both engines reuse identical ranges with a 1 MiB disk budget. ')+'The bars include the shared planner and remote downloads. DuckDB stages the selection before one SQL query. '+(serial.zi.n>1?'Median of '+serial.zi.n+' runs per bar.':'One run per bar.')
+ }
+ p.onchange=compare
+ compare()
+}
+function rsCapacity(c){
+ $('rsCapacity').hidden=!c
+ if(!c)return
+ const pb=(c.size/1e15).toFixed(3)
+ const mb=n=>(n/1e6).toFixed(2)+' MB'
+ $('rsCapScope').textContent='The test represents '+pb+' PB by repeating three real Parquet files ('+mb(c.physical)+' total) across '+num(c.total)+' positions. '+(c.index?'R2 holds '+mb(c.index)+' of index pages. ':'The index is being built and checked. ')+'The two queries read one row group per match. Each of the 64 file reads goes to R2, even when the same object appears again.'
+ $('rsCapBuild').textContent=c.build?'Sample, reference and index built in '+c.build+' s · verified in '+c.audit+' s. Only three feature values. Real index size and build time depend on the data.':''
+ const distance=$('rsDistance')
+ function place(){
+  const near=distance.value==='near64'
+  const r=c.results?.[distance.value]||{}
+  $('rsCoverage').innerHTML=Array.from({length:64},(_,i)=>'<i class="'+(!near||!i?'active':'')+'"></i>').join('')
+  $('rsCoverageLabel').textContent=near?'The first 64 files sit in one part of the directory. One inventory page describes them all.':'There is one hit in each region, ending at file 12,500,000. That takes 64 separate inventory pages.'
+  const names={zi:'ZeroDuck',bi:'Batched DuckDB',di:'Direct DuckDB'}
+  $('rsLargeTimes').innerHTML=Object.keys(names).map(k=>'<div class="row"><b>'+names[k]+'</b><span>'+(r[k]?r[k].t.toFixed(2)+' s · '+r[k].slots+' slots · n='+r[k].n:'Pending')+'</span></div>').join('')
+  const x=r.zi||r.bi||r.di
+  $('rsLargeIO').textContent=x?x.index+' index GETs ('+x.index_mb.toFixed(2)+' MB, '+(1e8*x.index_mb/c.index).toFixed(2)+'% of index size), plus '+x.parquet+' data GETs ('+(x.mb-x.index_mb).toFixed(2)+' MB).':'Checking the ordered file list and every output row before reporting times.'
+  $('rsLargeNote').textContent=(x?'Median when repeated. ':'')+'All readers use the same external index. The direct DuckDB control stages the selected files before running SQL.'+(r.zi?' ZeroDuck driver peak '+r.zi.host+' MiB.':'')
+ }
+ distance.onchange=place
+ place()
+ const p=c.planning
+ $('rsPlanText').hidden=!p
+ if(!p)return
+ const ratio=p.files/c.total
+ $('rsPlanBar').max=c.total
+ $('rsPlanBar').value=p.files
+ const elapsed=p.ns/6e10
+ $('rsPlanStatus').textContent=num(p.files)+' of '+num(c.total)+' files · '+mb(p.index_bytes)+' read in '+num(p.index_gets)+' index requests · '+(p.host_kib/1024).toFixed(1)+' MiB driver peak.'
+ $('rsPlanNote').textContent=(p.active?'Planning for '+elapsed.toFixed(1)+' min.'+(ratio>.005?' About '+Math.ceil(elapsed*(1/ratio-1))+' min remaining at this rate.':''):'Verified the complete ordered plan in '+elapsed.toFixed(1)+' min, including '+num(p.groups)+' row groups.')+' This separate pass disables all Parquet downloads. It measures planning and returns no SQL rows.'
+ if(!p.active&&p.tree_peak_kib)$('rsPlanNote').textContent+=' Guest planner peak '+p.planner_kib+' KiB. Sampled host peak including the R2 proxy '+(p.tree_peak_kib/1024).toFixed(1)+' MiB.'
+}
+function showRemoteStream(s){
+ const v=s.remoteStream
+ $('remote-stream').hidden=$('rsSteps').hidden=!v
+ if(!v)return
+ $('rsSteps').innerHTML=v.steps.map((step,i)=>'<li data-state="'+(i+1<v.n||s.done?'past':i+1===v.n?'now':'next')+'">'+(i+1)+' · '+esc(step)+'</li>').join('')
+ rsProgress(v.trace,v.control)
+ rsCapacity(v.capacity)
+ $('rsSpill').hidden=!v.spill
+ if(v.spill){
+  const f=v.spill
+  $('rsSpill').textContent=f.active?'Forced spill in progress · '+num(f.files)+' files staged with room for just one group key.':'With room for one key, the same input produced '+num(f.runs)+' sorted runs. ZeroDuck merged them in '+f.passes+' passes, using '+(f.peak_scratch/1048576).toFixed(1)+' MiB of temporary disk. All five counts matched DuckDB. This took '+(f.s/60).toFixed(1)+' minutes and the driver peaked at '+(f.host/1024).toFixed(1)+' MiB.'
+ }
+ rsDistinct(v.unique,v.uniqueControl,v.uniqueRanges,v.uniqueControlRanges)
+ rsScatter(v.scale)
+ rsCompare(v.measured,v.fast,v.ranged)
+ $('rsTitle').textContent=v.title
+ $('rsWhen').textContent=(s.done?'Checked':'Step '+v.n+' of 5')+' · '+time(s.at)
+ $('rsDetail').textContent=v.detail
+ $('rsNext').textContent=v.next
+ const cap=v.capacity, planning=cap?.planning
+ if(!s.done&&planning?.active&&planning.files>0&&planning.files<cap.total){
+  $('rsWhen').textContent='Step 5 of 5 · '+(planning.ns/6e10).toFixed(1)+' min elapsed'
+  $('rsTitle').textContent='Planning the full table without downloading Parquet'
+  $('rsDetail').textContent=num(planning.files)+' of '+num(cap.total)+' file positions checked. The driver has peaked at '+(planning.host_kib/1024).toFixed(1)+' MiB. The 21 selective comparisons on this model all matched.'
+  if(planning.files>=100000){
+   const minutes=Math.ceil(planning.ns/6e10*(cap.total/planning.files-1))
+   $('rsNext').textContent='About '+minutes+' min left at this rate. The final check compares the order, masks and total range bytes for all 175 million row groups.'
+  }
+ }
+ const drawSlots=()=>{
+   const finished=(Number($('rsRange').value)-1)*2
+   const k=Math.min(24,finished+2)
+   const queued=$('rsAcross').checked?Math.min(6,24-k,8-k%8):0
+   $('rsTrack').innerHTML=Array.from({length:24},(_,i)=>'<i class="'+(i<finished?'read':i<k?'now':i<k+queued?'queued':'')+'"></i>').join('')
+   $('rsOut').textContent=finished+' done · '+(k-finished)+' in use · '+queued+' queued · '+(24-k-queued)+' waiting'
+   $('rsRange').setAttribute('aria-valuetext',$('rsOut').textContent)
+ }
+ $('rsRange').oninput=drawSlots
+ $('rsAcross').onchange=drawSlots
+ drawSlots()
+}
+function showPetabyte(s){
+ showRemoteStream(s)
+ const shown=Boolean((s.remoteStream||s.done) && s.roadmap?.growth && s.roadmap?.layouts)
+ $('execution').hidden=$('petabyte').hidden=$('pbScore').hidden=!shown
+ const owner=$(shown?'pbArchive':'activeSteps')
+ if($('steps').parentNode!==owner)owner.appendChild($('steps'))
+ if(!shown)return
+ if(s.remoteStream)$('pbScore').hidden=true
+ else $('title').textContent='Count every matching row across long file lists, even when the groups exceed available memory.'
+ if(!s.remoteStream)$('goalLabel').textContent='Study goal'
+ if(!$('exRows').childElementCount){exExplain(true);enableExecCharts()}
+ if(!$('pbMap').childElementCount)showGroups(1)
+ if(!$('pbSlots').childElementCount)showReplacement(1)
+}
+function showScatter(s){
+ const d=s.scatter
+ $('scatter').hidden=$('sgNav').hidden=!d
+ if(!d)return
+ $('rsSteps').hidden=true
+ $('sgHistory').hidden=!d.initial
+ $('sgStatus').innerHTML='<b>Local checks</b> · '+num(d.qualification.comparisons)+' generated comparisons and '+num(d.qualification.retries)+' successful retries. We killed a worker, dropped replies, changed the published snapshot and forced disk spill on both sides of the merge.'
+ $('sgPortable').hidden=!d.isolated
+ if(d.isolated){
+   $('sgIsolated').textContent=d.isolated.invocations+' local invocations matched'
+   $('sgRuntimeNote').textContent='In an offline ARM64 container, the command and the handler returned identical results on '+d.isolated.tasks+' tasks. The separate R2 experiment above tests isolated VMs and coordinator recovery. Lambda and EKS remain untested.'
+   const testLimit=()=>{
+     const limit=Number($('sgMemory').value)
+     $('sgMarker').style.left=100*limit/2048+'%'
+     $('sgResult').textContent=(limit===512
+       ?'Both builds refused the grouped query at 512 MiB. No result escaped.'
+       :'At 768 MiB the original failed. The revised worker and final merge both passed.')+' The dashed line marks the per-process test limit. Resident memory and AWS sizing are separate measurements.'
+   }
+   $('sgMemory').onchange=testLimit
+   testLimit()
+ }
+ const descriptions={
+   selective:['Find the ten busiest cells','Feature 2085 in the 45-file CELLxGENE snapshot. The index picks 40 of 1,439 row groups across 1.35 billion rows.',
+     '',
+     'The direct DuckDB query uses the original SQL once over all 45 files and can prune on its own. The other four paths stage ranges on disk and launch a worker for each batch of up to four files.'],
+   near64:['Read 64 neighboring matches','A logical 1.009 PB table with 12.5 million file positions mapped to three real files totaling 242 MB. These hits sit together at the start.',
+     'Clustering kept the index lookup to ten reads. The same 64 matching groups scattered across the table needed 121. Both queries read 369 MB of Parquet.',
+     'The source is local disk. Workers stage projected ranges for two files at a time in memory-backed temporary storage. DuckDB checked the three files independently with their exact repetition counts. Only the selective indexed paths ran at this scale.'],
+   far64:['Read 64 scattered matches','Same logical 1.009 PB table and three physical files. The matching positions span the full inventory. The final answer has 1,024 groups.',
+     'The scattered query read 9.69 MB of index pages, up from 176 kB for neighboring matches. The Parquet bytes stayed constant. Remote request latency could make the gap wider.',
+     'The source is local disk. Workers stage projected ranges for two files at a time in memory-backed temporary storage. DuckDB checked the three files independently with their exact repetition counts. Only the selective indexed paths ran at this scale.'],
+   distinct:['Merge more than a million groups','4,097 distinct synthetic Parquet files. Every file qualifies. A 128-key memory limit forces workers and the final merge to use disk.',
+     'The workers sent 16.8 MB of counts after reading 5.96 MB of compressed ranges. A remote pool would have to move those counts. This is the case to watch for network costs.',
+     'This stress test used one trial per configuration on four CPUs and 513 batches of up to eight files. DuckDB independently checked the full output. This is a correctness test with a timing sample.']
+ }
+ const names={zi:['ZeroDuck','Shared index'],di:['DuckDB','Shared index'],direct:['DuckDB','Original SQL'],zs:['ZeroDuck','All ranges'],ds:['DuckDB','All ranges']}
+ const duration=n=>n>=1000?(n/1000).toFixed(2)+' s':Math.round(n)+' ms'
+ const traffic=n=>n>=1e6?(n/1e6).toFixed(n>=1e8?1:2)+' MB':n>=1000?Math.round(n/1000)+' kB':num(n)+' B'
+ const buttons=[...$('sgChoices').querySelectorAll('button')]
+ function selectCase(key){
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(key===b.dataset.case)))
+   const [title,scope,find,note]=descriptions[key]
+   const run=d.initial && $('sgRun').value==='initial'?d.initial:d
+   const m=run.cases[key].methods, z=m.zi
+   $('sgChecked').textContent=run.count+' measured answers matched · DuckDB '+d.version
+   const fewer=key==='selective' && m.direct.trials['1'].ms.length===2
+   $('sgMissing').hidden=!fewer
+   const cpus=Object.keys(z.trials)
+   const longest=Math.max(...cpus.flatMap(w=>[z.trials[w].median,m.di.trials[w].median]))
+   $('sgStudy').textContent=title
+   $('sgScope').textContent=scope
+   if(key==='selective'){
+     const four=z.trials['4'], baseline=m.di.trials['4'].median
+     const spread=duration(Math.min(...four.ms))+' to '+duration(Math.max(...four.ms))
+     const ratio=z.trials['1'].median / four.median
+     $('sgFinding').textContent='ZeroDuck took '+duration(z.trials['1'].median)+' with one reader and '+duration(four.median)+' with four ('+ratio.toFixed(2)+'× speedup by median). The four-reader runs ranged from '+spread+'. DuckDB with the same index took '+duration(baseline)+' on four CPUs.'
+   }else $('sgFinding').textContent=find
+   $('sgTiming').textContent=note
+   $('sgBars').innerHTML=cpus.map(w=>'<div class="sgCluster"><strong>'+w+' CPU'+(w==='1'?'':'s')+'</strong>'+['zi','di'].map(k=>{
+    const ms=m[k].trials[w].median
+    return '<div class="sgLine"><div><i style="width:'+100*ms/longest+'%"></i></div><span>'+duration(ms)+'</span></div>'
+   }).join('')+'</div>').join('')
+   $('sgUnits').textContent=(key==='distinct'?'Single run':fewer?'Medians · 3 runs except as noted':'Median of three')+' · shorter is faster'
+   const methods=Object.keys(names).filter(k=>m[k])
+   $('sgTable').innerHTML='<thead><tr><th scope="col">Query path</th>'+cpus.map(n=>'<th scope="col">'+n+' CPU'+(n==='1'?'':'s')+'</th>').join('')+'</tr></thead><tbody>'+methods.map(k=>{
+      return '<tr><td>'+names[k][0]+'<small>'+names[k][1]+'</small></td>'+cpus.map(w=>'<td>'+duration(m[k].trials[w].median)+'</td>').join('')+'</tr>'
+   }).join('')+'</tbody>'
+   $('sgTransfers').textContent='ZeroDuck with the index read '+traffic(z.data_bytes)+' of Parquet and '+traffic(z.index_bytes)+' of index data in '+num(z.index_gets)+' index reads. '+num(z.tasks)+' batches carried '+traffic(z.request_bytes)+' of instructions and returned '+traffic(z.partial_bytes)+' of partial results.'
+   $('sgRaw').textContent=methods.map(k=>names[k].join(' · ')+'\n'+cpus.map(w=>w+' CPU   '+m[k].trials[w].ms.map(n=>n.toFixed(1)).join(' / ')).join('\n')).join('\n\n')
+ }
+ buttons.forEach(b=>b.onclick=()=>selectCase(b.dataset.case))
+ const refreshCase=()=>selectCase(buttons.find(b=>b.getAttribute('aria-pressed')==='true').dataset.case)
+ $('sgRun').onchange=refreshCase
+ refreshCase()
+ const messages=['All four batches are assigned to two readers. No answer is visible.',
+  'Batch 2 finishes first. Its count waits for batch 1, so the merge stays in order.',
+  'Batch 1 lost its reply. Its retry uses the original snapshot. The other batches wait in a bounded queue.',
+  'The retry arrives. The merge adds 4 + 5 + 2 once each. The running count of 11 is still private.',
+  'The original reply for batch 1 arrives late. Ignoring its extra 4 keeps the count at 11.',
+  'Batch 4 adds 3. With the plan closed and all four batches checked, the query can return 14.']
+ function step(){
+   const i=Number($('sgStep').value)
+   $('sgQueue').innerHTML=[4,5,2,3].map((v,j)=>{
+    const added=i===5||i>=3&&j<3, ready=!added&&(j===1&&i>=1||j===2&&i>=2)
+    const label=added?'Added':ready?'Ready':i===2&&j===0?'Retry':'Waiting'
+    return '<span class="'+(added?'added':ready?'ready':'')+'">#'+(j+1)+' · '+v+'<b>'+label+'</b></span>'
+   }).join('')
+   $('sgEvent').textContent=messages[i]
+   $('sgStep').setAttribute('aria-valuetext','Step '+(i+1)+' of 6. '+messages[i])
+ }
+ $('sgStep').oninput=step
+ step()
+}
+function exchangeTrials(e){
+ const a=e.trials||[], labels={selective:'CELLxGENE · filtered top 10',rare:'CELLxGENE · rare key',absent:'CELLxGENE · missing key',distinct:'1,048,577 groups',near64:'1 PB model · nearby',far64:'1 PB model · scattered'}
+ const tags={zi:'ZeroDuck · index',di:'DuckDB · index',zs:'ZeroDuck · scan',ds:'DuckDB · scan'}
+ const bytes=n=>n>=1e9?(n/1e9).toFixed(3)+' GB':n>=1e6?(n/1e6).toFixed(2)+' MB':n>=1000?(n/1000).toFixed(1)+' kB':num(n)+' B'
+ const sec=x=>x<1000?Math.round(x)+' ms':(x/1000).toFixed(x<1e4?2:1)+' s'
+ $('exLive').hidden=!a.length
+ if(!a.length)return
+ $('exMeasured').textContent=num(e.completed+(e.encoded_trials||0)+(e.page_trials||0)+(e.serial||[]).reduce((n,r)=>n+r.times.length,0))+' answers matched DuckDB'
+ const pick=(el,items,want)=>{
+   const prior=el.value
+   el.replaceChildren(...items.map(([k,v])=>new Option(v,k)))
+   el.value=items.some(i=>i[0]===prior)?prior:want
+ }
+ const reads=e.reads||[], live=reads.filter(r=>r.handoff==='direct'&&r.codec==='raw'&&r.tag.endsWith('i'))
+ $('exReads').hidden=!live.length
+ if(live.length){
+   const indexed=reads.filter(r=>r.tag.endsWith('i'))
+   $('exReadCount').textContent=num(indexed.reduce((s,r)=>s+r.times.length,0))+' indexed answers checked · '+num(indexed.reduce((s,r)=>s+r.traffic.puts*r.times.length,0))+' R2 writes'
+   const total=e.read_footprint
+   $('exReadTotals').textContent=total&&e.indexed?'The '+e.indexed.count+' indexed runs used '+num(e.indexed.gets)+' GETs for '+bytes(e.indexed.bytes)+'. Including the four archived scan controls, all '+e.read_count+' read-only timings used '+num(total.gets)+' GETs and '+num(total.puts)+' PUTs for '+bytes(total.bytes)+'. Disk measurements stayed at or above '+total.disk.toFixed(2)+' GiB free.':''
+   const type=$('exReadCase'),tag=$('exReadTag'),count=$('exReadWidth')
+   const options=obj=>Object.entries(obj)
+   const workloads=options(labels).filter(([k])=>live.some(x=>x.case===k))
+   pick(type,workloads,workloads[0][0])
+   function selectRead(){
+     const cases=live.filter(x=>x.case===type.value)
+     const methods=options(tags).filter(([k])=>cases.some(r=>r.tag===k))
+     pick(tag,methods,methods[0][0])
+     const widths=cases.filter(r=>r.tag===tag.value).map(x=>String(x.readers))
+     pick(count,widths.map(k=>[k,k]),widths[widths.length-1])
+     const same=r=>r.case===type.value&&r.readers===Number(count.value)&&r.tag===tag.value
+     const now=live.find(same), local=reads.find(r=>same(r)&&r.handoff==='disk')
+     const packed=reads.find(r=>same(r)&&r.codec==='zlib1')
+     const past=a.find(same), net=now.traffic
+     const controls=cases.find(r=>r.readers===now.readers&&r.tag[1]===now.tag[1]&&r.tag!==now.tag)
+     const compare=cases.filter(r=>r.readers===now.readers)
+     $('exReadHeadline').textContent=labels[now.case]+' · '+now.readers+(now.readers===1?' worker':' workers')
+     $('exIndexLatency').innerHTML='<thead><tr><th>Direct replies</th><th>Time</th><th>Range</th></tr></thead><tbody>'+compare.map(r=>'<tr><td>'+tags[r.tag].split(' · ')[0]+'</td><td>'+sec(r.ms)+'</td><td>'+(r.times.length>1?sec(Math.min(...r.times))+' – '+sec(Math.max(...r.times)):'one run')+'</td></tr>').join('')+'</tbody>'
+     $('exIndexNote').textContent=compare.some(r=>r.times.length>1)?'Median of the available runs with warm workers. Network conditions varied. Treat overlapping ranges cautiously.':'One observation per engine with warm workers. Use the request counts to compare network demand.'
+     $('exReadCounts').innerHTML=bytes(net.total)+' from R2<span>'+num(net.gets)+' GET · '+num(net.puts)+' PUT · '+(net.ratio==null?'index only':net.ratio.toFixed(3)+'× the planned Parquet read')+'</span>'
+     const steps=[['Index → coordinator',net.index,num(now.index_gets)+' requests to select '+num(now.files)+' file occurrences.'],
+       ['Parquet → workers',net.data,net.data?num(net.gets-now.index_gets)+' ranges for '+num(now.tasks)+' batches.':'The index rejected all files.'],
+       ['Workers → coordinator',now.piped,'Local pipes. '+num(now.rows)+' final '+(now.rows===1?'row.':'rows.')]]
+     $('exReadFlow').innerHTML=steps.map(([k,n,d])=>'<div>'+k+'<b>'+bytes(n)+'</b><em>'+d+'</em></div>').join('')
+     const intro=now.case.endsWith('64')?'A 1.009 PB logical model reuses three actual objects. These 64 matches use a six-page index window.':
+       now.case==='distinct'?'The synthetic query has over a million groups. A count for nearly every row can exceed the compressed input.':
+       'The real CELLxGENE snapshot contains 1.35 billion rows in 45 files. '+(now.tag[1]==='s'?'This control scans every range.':'The filter selects ranges before workers start.')
+     $('exReadWhy').textContent=intro+(packed?' Compressing replies reduced pipe traffic to '+bytes(packed.piped)+' with the same R2 reads.':'')
+     const modes=[['Direct','Restart query',now],['Local disk','Reuse saved work',local],['Earlier R2','New host',past]].filter(x=>x[2])
+     $('exReadRows').innerHTML='<thead><tr><th>Recovery</th><th>R2 bytes</th><th>Time</th></tr></thead><tbody>'+modes.map(([k,desc,r])=>'<tr><td>'+k+'<small>'+desc+'</small></td><td>'+bytes(r.traffic.total)+'<small>'+num(r.traffic.gets)+' GET<br>'+num(r.traffic.puts)+' PUT</small></td><td>'+sec(r.ms)+'<small>n = '+r.times.length+'</small></td></tr>').join('')+'</tbody>'
+     $('exReadSave').textContent=local?'Optional recovery wrote '+bytes(local.local)+' to the coordinator’s disk. A restart needs that same directory and the original snapshot.':'The default can retry a failed worker. If the coordinator dies, rerun the query. Only measured options are shown.'
+     $('exReadVs').textContent=controls?'The '+tags[controls.tag].split(' · ')[0]+' replies took '+bytes(controls.piped)+' on local pipes.':''
+     $('exReadBudget').hidden=now.assignments==null
+     if(now.assignments!=null){
+       const extra=now.assignments+now.piped
+       $('exReadEstimate').textContent='Estimate with each worker reading its own ranges from R2. The same batches would add '+bytes(now.assignments)+' of assignments and '+bytes(now.piped)+' of replies between hosts. That brings the payload to '+bytes(net.total+extra)+' including R2.'+(packed?' Compressed replies would bring it to '+bytes(net.total+now.assignments+packed.piped)+'.':'')+' This excludes framing, acknowledgements and client delivery. These workers ran on one Mac.'
+     }
+     $('exReadRuns').textContent=modes.map(([k,_,r])=>k+' · '+r.times.map(sec).join(' / ')).join('\n')+(packed?'\nCompressed pipes · '+packed.times.map(sec).join(' / '):'')
+   }
+   type.onchange=tag.onchange=count.onchange=selectRead
+   selectRead()
+ }
+ const choice=$('exDataset'),engine=$('exEngine'),width=$('exWidth')
+ const h=e.footprint
+ $('exFootprint').textContent=h?'Across this timing grid the harness counted '+bytes(h.bytes)+', '+num(h.gets)+' reads and '+num(h.puts)+' writes. A four-VM pool took a median '+sec(h.boot_ms)+' to start across '+h.starts+' launches, reaching '+sec(h.boot_max)+' at the slowest. The smallest disk observation before or after a timed worker query was '+h.disk.toFixed(2)+' GiB free.':''
+ const windows=$('exPageMode'),projects=(e.pages||[]),matches=[]
+ for(const c of ['far64','near64'])for(const tag of ['zi','di']){
+   const pair=projects.filter(r=>r.case===c&&r.tag===tag).sort((a,b)=>a.window-b.window)
+   if(pair.length===2)matches.push({k:c+tag,label:(c==='far64'?'Scattered':'Nearby')+' · '+tags[tag].split(' · ')[0],pair})
+ }
+ $('exWindows').hidden=!matches.length
+ if(matches.length){
+   pick(windows,matches.map(x=>[x.k,x.label]),matches[0].k)
+   windows.onchange=()=>{
+     const pair=matches.find(x=>x.k===windows.value).pair
+     const n=Math.min(...pair.map(x=>x.ms.length)),mean=v=>v.slice(0,n).reduce((a,b)=>a+b,0)/n
+     const times=pair.map(x=>mean(x.select_ms)),range=Math.max(...times,1)
+     $('exPageIntro').textContent='The same '+num(pair[0].gets)+' index reads total '+bytes(pair[0].bytes)+' in both runs. Independent directory pages within a batch can be requested together. The coordinator still checks them in order.'
+     $('exWindowBars').innerHTML=pair.map((x,i)=>'<div><small>'+(i?'Up to six pages':'One page at a time')+'</small><b>'+sec(times[i])+'</b><div class="track"><i class="'+(i?'':'alt')+'" style="width:'+100*times[i]/range+'%"></i></div><small>Peak of '+x.peak+' pending</small></div>').join('')
+     $('exWindowSummary').textContent=(n===1?'One sample per setting.':'Mean of '+n+' paired samples per setting, with order reversed.')+' The bars time index reads and range selection. '+(pair[1].peak===1?'These nearby positions share a directory page, leaving no independent pages to overlap.':'Network timing also varies during the Parquet reads, which can mask a change in the index step.')
+     $('exWindowRuns').innerHTML=pair.map(x=>'<p><b style="font-size:14px">Window of '+x.window+'</b>'+x.ms.slice(0,n).map((ms,i)=> 'Run '+(i+1)+' · '+sec(x.select_ms[i])+' selection · '+sec(ms)+' total').join('<br>')+'</p>').join('')
+   }
+   windows.onchange()
+ }
+ const paired=(k,t)=>['raw','zlib1'].map(mode=>e.encoding?.[mode].find(x=>x.case===k&&x.tag===t))
+ const packOptions=['distinct','selective'].filter(k=>['zi','di'].every(t=>paired(k,t).every(Boolean)))
+ $('exPacking').hidden=!packOptions.length
+ if(packOptions.length){
+   const which=$('exPackCase')
+   pick(which,packOptions.map(k=>[k,labels[k]]),packOptions[0])
+   which.onchange=()=>{
+     const rows=['zi','di'].map(t=>paired(which.value,t))
+     $('exPackRows').innerHTML='<thead><tr><th>Engine</th><th>Raw</th><th>Compressed</th></tr></thead><tbody>'+rows.map(pair=>'<tr><td>'+tags[pair[0].tag].split(' · ')[0]+'</td>'+pair.map(x=>'<td>'+bytes(x.traffic.total)+'<small>'+sec(x.ms)+' · '+x.traffic.ratio.toFixed(2)+'×</small></td>').join('')+'</tr>').join('')+'</tbody>'
+     const savings=rows.map(([a,b])=>a.traffic.total-b.traffic.total)
+     $('exPackNote').textContent=(which.value==='distinct'?'Compression saved '+savings.map((n,i)=>(100*n/rows[i][0].traffic.total).toFixed(1)+'%').join(' and ')+' of total bytes for ZeroDuck and DuckDB respectively. Three runs per cell.':'Small partials saved less than 0.01% of total traffic for either engine. One run per cell, so timing differences are inconclusive.')+' Both paths make the same requests. Only the result bodies shrink.'
+   }
+   which.onchange()
+ }
+ $('exSerial').hidden=!e.serial?.length
+ if(e.serial?.length){
+   const direct=e.serial.filter(x=>x.case==='selective')
+   const cells=x=>'<td>'+sec(x.ms)+'<small>'+x.traffic.gets+' GET<br>'+(x.traffic.puts||0)+' PUT</small></td>'
+   const pool=(s,w)=>a.find(x=>x.case===s.case&&x.tag===s.tag&&x.readers===w)
+   $('exSerialRows').innerHTML='<thead><tr><th>Top 10</th><th>Single</th><th>1 VM</th><th>4 VMs</th></tr></thead><tbody>'+direct.map(s=>'<tr><td>'+tags[s.tag].split(' · ')[0]+'</td>'+cells({...s,traffic:s})+cells(pool(s,1))+cells(pool(s,4))+'</tr>').join('')+'</tbody>'
+   const r=pool(direct[0],4)
+   $('exSerialNote').textContent='Median of three runs per cell. Four workers fetch the same Parquet ranges but issue '+(r.traffic.gets-direct[0].gets)+' extra reads and '+r.traffic.puts+' writes on ZeroDuck. Each needs a response, even for a few bytes.'
+ }
+ const opts=Object.entries(labels).filter(([k])=>a.some(r=>r.case===k))
+ pick(choice,opts,opts[0][0])
+ function refresh(){
+   const list=a.filter(r=>r.case===choice.value)
+   const methods=Object.entries(tags).filter(([k])=>list.some(r=>r.tag===k))
+   pick(engine,methods,methods[0][0])
+   const path=list.filter(r=>r.tag===engine.value)
+   const counts=[...new Set(list.map(r=>r.readers))].sort((a,b)=>a-b)
+   const sizes=path.map(r=>[String(r.readers),String(r.readers)])
+   pick(width,sizes,sizes[sizes.length-1][0])
+   const r=path.find(i=>i.readers===Number(width.value)), t=r.traffic
+   $('exQueryInfo').textContent=(r.case==='distinct'?'16 synthetic files with one shared key and 65,536 unique keys per file. Every row group qualifies.':
+    r.case.endsWith('64')?'64 matching groups across 12.5 million logical file positions. The 1.009 PB model reuses three real objects.':
+    '45 Parquet files with 1.35 billion real rows. '+({selective:'Rank the ten most frequent cells for feature 2085.',rare:'Count and sum for feature 6975.',absent:'A missing feature needs no Parquet read.'})[r.case])+
+    ' This path reads '+num(r.files)+' files in '+num(r.tasks)+' batches.'
+   $('exAll').innerHTML='<strong>'+bytes(t.total)+'</strong><small>'+(t.ratio==null?'No matching ranges · no multiplier':t.ratio.toFixed(3)+'× the '+bytes(r.planned)+' planned Parquet read')+'</small>'
+   const lines=[['Parquet ranges',t.data,'#08684e'],['Index pages',t.index,'#789e6a'],['Task descriptions',t.task,'#7a89a5'],['Partial uploads',t.up,'#ab4319'],['Partial downloads',t.down,'#db8957'],['Job and recovery records',t.sync,'#806947']]
+   $('exLoads').innerHTML=lines.map(([,v,c])=>'<i style="width:'+100*v/t.total+'%;background:'+c+'"></i>').join('')
+   $('exLines').innerHTML=lines.map(([k,v,c])=>'<div><i style="background:'+c+'"></i>'+k+'<b>'+bytes(v)+'</b></div>').join('')
+   $('exReceipt').textContent=num(t.gets)+' reads and '+num(t.puts)+' writes. The job and recovery records took '+sec(t.control_ms)+' in total. '+num(r.rows)+' output '+(r.rows===1?'row.':'rows.')
+   $('exPaired').innerHTML='<thead><tr><th scope="col">Query</th>'+counts.map(w=>'<th scope="col">'+w+(w===1?' VM':' VMs')+'</th>').join('')+'</tr></thead><tbody>'+methods.map(([k,v])=>{
+     const cells=counts.map(w=>list.find(x=>x.tag===k&&x.readers===w))
+     return '<tr><td>'+v.split(' · ').join('<small>')+'</small></td>'+cells.map(x=>'<td>'+(x?sec(x.ms):'—')+'</td>').join('')+'</tr>'
+   }).join('')+'</tbody>'
+   const first=path.find(r=>r.readers===1),last=path.find(r=>r.readers===4)
+   $('exSpeed').textContent=first&&last?'One worker took '+sec(first.ms)+'. Four took '+sec(last.ms)+' ('+(first.ms/last.ms).toFixed(2)+'× throughput for this query).':'A dash means that configuration has no sample. Times include durable progress records.'
+   $('exDurations').textContent=list.map(x=>tags[x.tag]+' · '+x.readers+' VM'+(x.readers===1?'':'s')+'\n'+x.times.map(sec).join(' / ')+' · '+x.traffic.gets+' GET · '+x.traffic.puts+' PUT').join('\n\n')
+ }
+ choice.onchange=engine.onchange=width.onchange=refresh
+ refresh()
+}
+function showExchange(s){
+ const e=s.exchange
+ $('exchange').hidden=!e
+ if(!e)return
+ exchangeTrials(e)
+ $('exRecovery').hidden=!(e.attached||e.recovery)
+ if(e.attached||e.recovery){
+   const v=e.attached||e.recovery
+   $('exRecoveryMode').textContent=e.attached?'Attached disk · optional recovery':'Earlier R2 recovery test · six batches'
+   if(e.attached){
+     $('exRecovered').textContent='With default settings, a lost coordinator means a new query. Here we saved progress on disk, killed the coordinator and reopened its directory. The replacement reused '+v.restored+' batches and reread '+num(v.reread)+' of '+num(v.planned)+' Parquet bytes. Zero R2 writes. Replaying the finished job needed only '+num(v.replay_bytes)+' index bytes.'
+   }else{
+     $('exRecovered').textContent='R2 had all six replies, but only '+v.restored+' were confirmed. The replacement reused those '+v.restored+' and repeated '+v.launched+'. It reread '+num(v.reread)+' of '+num(v.planned)+' Parquet bytes. The older snapshot still gave the correct answer.'
+   }
+   const scenes=e.attached?[
+    'The coordinator holds the only lock on a new checkpoint directory. Workers can read R2 and send back counts.',
+    'Batches 1–4 are saved on disk. The progress record names them. Batches 5 and 6 are still running.',
+    'The last two replies reach disk. The coordinator is killed before it can confirm them. No CSV reaches the client.',
+    'The new process locks the same directory and checks the original snapshot. It restores batches 1–4 and reruns only 5 and 6.',
+    'All six count once. Key 42 wins with 48 votes. A later replay starts no workers. Damaging a saved reply stops the query without a CSV.'
+   ]:[
+    'Each batch has an assignment. No results have been counted yet.',
+    'The coordinator saves batches 1–4 together in R2. Batches 5 and 6 are still in flight.',
+    'Both remaining uploads arrive. We kill the coordinator before it can confirm them. No CSV has been released.',
+    'The replacement takes ownership. R2 rejects a late write by the previous owner. Only batches 5 and 6 run again.',
+    'All six count once. Key 42 wins with 48 votes. A new query sees the changed snapshot and key 11 wins with 200 votes.'
+   ]
+   function showRecovery(){
+    const i=Number($('exRestore').value)
+    $('exTiles').innerHTML=Array.from({length:6},(_,n)=>'<span data-s="'+(i===4||i>0&&n<4?'kept':i>=2?'retry':'')+'">'+(n+1)+'</span>').join('')
+    $('exCaption').textContent=scenes[i]
+    $('exRestore').setAttribute('aria-valuetext',scenes[i])
+   }
+   $('exRestore').oninput=showRecovery
+   showRecovery()
+ }
+ $('exStep').textContent=e.when
+ $('exNow').textContent=e.current
+ $('exProgress').innerHTML=['R2 access','Isolated reads','Recovery','DuckDB trials','Audit'].map((x,i)=>{
+   const status=i<e.step?'done':i===e.step?'now':'next'
+   return '<li data-state="'+status+'"><small>'+({done:'✓ DONE',now:'IN PROGRESS',next:'NEXT'})[status]+'</small>'+x+'</li>'
+ }).join('')
+ function explain(){
+   const v=Number($('exNetwork').value), mode=$('exRoute').value, remote=mode==='r2'?v:0,total=10+2*remote
+   $('exRatio').textContent=(total/10).toFixed(1)+'×'
+   $('exAmount').textContent=v+' MB'
+   $('exBreakdown').textContent=mode==='r2'?'10 MB read + '+v+' MB up + '+v+' MB down = '+total+' MB in R2 traffic. The extra trips let another host resume.':'10 MB read from R2, zero writes. Workers send '+v+' MB over local pipes. '+(mode==='disk'?'A copy stays on the coordinator’s disk for restart.':'A coordinator crash requires a fresh query.')
+   $('exNetwork').setAttribute('aria-valuetext',v+' MB')
+   ;[...$('exModelBar').children].forEach((x,i)=>x.style.width=(100*(i?remote:10)/70)+'%')
+ }
+ $('exNetwork').oninput=$('exRoute').onchange=explain
+ explain()
+}
 function draw(s){
 const firstLoad=!state.runs
 state=s;$('title').textContent=s.goal||s.title||$('title').textContent
-$('goalLabel').textContent=s.done?'Study goal':'Current goal'
+$('goalLabel').textContent=s.done?(s.scatter?'Next goal':'Study goal'):'Current goal'
 drawPartitions(s.data.census);drawCapacity(s.data.census);drawIceberg(s.data.census);drawCensus(s.data.census);drawIndexGuide(s.data.census);drawChange(s.data.census);drawRemote();drawIngestion(s);drawTraffic();drawBatches()
+showPetabyte(s.scatter?{...s,done:true,at:s.log.find(x=>x[1].includes('141 SQL comparisons'))?.[0]||s.at}:s)
+showScatter(s)
+showExchange(s)
 drawRoadmap(s)
 $('steps').innerHTML=(s.roadmap?s.roadmap.stages.map(a=>a[0]):rows).map((v,i)=>{
  const status=s.roadmap?.states?.[i]
@@ -2873,8 +4177,8 @@ if(firstLoad && location.hash)requestAnimationFrame(openReportSection)
 function openReportSection(){
  const target=$(location.hash.slice(1))
  if(!target||target.closest('[hidden]'))return
- if(target.closest('#roadmap') && target.tagName==='DETAILS')target.open=true
- if(target.tagName==='SECTION'||target.id.startsWith('scale')||target.matches('#sharedLink,#readPriority,#rdCard,#roadmap details'))target.scrollIntoView({block:'start'})
+ if(target.closest('#roadmap,#petabyte,#remote-stream') && target.tagName==='DETAILS')target.open=true
+ if(target.tagName==='SECTION'||target.id.startsWith('scale')||target.matches('#exReads,#exLive,#exIllustration,#exRecovery,#exWindows,#exCompare,#exPacking,#exSerial,#sgPortable,#rsCapacity,#rsPulse,#rsUnique,#rsResults,#rsScale,#rsLimits,#sharedLink,#readPriority,#rdCard,#roadmap details,#petabyte details'))target.scrollIntoView({block:'start'})
 }
 window.addEventListener('hashchange',openReportSection)
 let token='',checking=false
@@ -2882,6 +4186,10 @@ async function poll(){if(checking)return;checking=true;try{
 const res=await fetch('/movielens/status.json?since='+encodeURIComponent(token),{cache:'no-store'});if(!res.ok)throw Error();let s=await res.json();let p=s.progress;delete s.progress
 if(!s.unchanged){let key=JSON.stringify(s);if(key!==prev){draw(s);prev=key};token=s.token||''}
 const update=p.text||''
+$('sgDisk').hidden=!Number.isInteger(p.freeGiB)
+const diskLow=p.freeGiB<(state.exchange?28:24)
+$('sgDisk').classList.toggle('low',diskLow)
+$('sgDisk').textContent=(diskLow?'Low disk · ':'Host · ')+p.freeGiB+' GiB free'
 $('work').textContent=state.roadmap?'':update
 $('rdUpdate').hidden=!state.roadmap||!update||state.done
 const detail=update&&p.at?update+' · '+time(p.at):update
@@ -2889,7 +4197,10 @@ if($('rdUpdate').textContent!==detail)$('rdUpdate').textContent=detail
 if(state.roadmap)drawCheckpoint(state.roadmap)
 $('status').className='';$('status').textContent=s.done?'Complete':'Live report';$('last').textContent='Checked '+new Date().toLocaleTimeString()+'.'
 if(state.done)$('status').textContent=state.data.remote?.length===1&&state.data.remote[0].dataset==='orders'?'Public R2 complete':'Complete'
-}catch(e){$('status').className='fail';$('status').textContent='Offline · retrying'}finally{checking=false}}
+if(state.scatter)$('status').textContent=(state.done?'Checked':'Live')+(state.exchange?' · R2':' · local')
+else if(state.remoteStream)$('status').textContent=state.done?'Verified · R2':'Live · R2'
+else if(!$('petabyte').hidden)$('status').textContent='Verified · local'
+}catch(e){$('sgDisk').hidden=true;$('status').className='fail';$('status').textContent='Offline · retrying'}finally{checking=false}}
 if($('frozen')){
  let s=JSON.parse($('frozen').textContent);draw(s);$('status').textContent='Snapshot';$('last').textContent='Last update '+time(s.at)+'.'
 }else{

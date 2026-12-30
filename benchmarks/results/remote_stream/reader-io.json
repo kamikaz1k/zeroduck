@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "error_answer": 5,
+    "error_close": 5,
+    "error_list": 2,
+    "error_map": 9,
+    "error_open": 5,
+    "error_read": 22,
+    "error_stats": 1,
+    "error_sync": 4,
+    "error_temp": 2,
+    "error_truncate": 4,
+    "error_unmap": 4,
+    "error_write": 22,
+    "interrupted": 62,
+    "positive": 1,
+    "short": 8,
+    "short_scalar": 8,
+    "trailer": 12,
+    "truncated": 15,
+    "zero_progress": 8
+  },
+  "sha": "b528573ebb6e88a9b026177041e3121b31052f317a50acc50d368ec6dd59aef3",
+  "total": 199
+}

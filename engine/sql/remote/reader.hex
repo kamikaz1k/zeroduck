@@ -1,0 +1,12 @@
+; Remote-only overlay, after the stream reader. w800. Each scan returns
+; here only after the mapping and fd have been released. [control+56]
+; counts committed scans. Reply as one LE uint64 before waiting for a
+; new path. This is a slot release, never an aggregate or success signal.
+891f40f9 290500b1 a4a1ff54 891f00f9
+81e30091 020180d2 adffff97 1dfdff97
+; w808. A path starts with any byte except !. The host supplies only
+; trusted absolute paths. !N plus exact EOF closes the input. The live
+; file counter and trailer must agree before the reducer can emit CSV.
+29004039 3f850071 a19eff54 2a040091
+04fdff97 891f40f9 3f010deb 01a0ff54
+f0fcff17 1f2003d5 1f2003d5 1f2003d5

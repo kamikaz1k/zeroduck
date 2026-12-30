@@ -1,0 +1,15 @@
+scalar	sf1.paths	SELECT count(*),sum(l_extendedprice),min(l_extendedprice),max(l_extendedprice) FROM t;
+narrow	window.paths	SELECT count(*),sum(l_extendedprice),min(l_extendedprice),max(l_extendedprice) FROM t;
+small	sf1.paths	SELECT l_partkey,count(*) FROM t WHERE l_partkey<=1000 GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 10;
+parts	sf1.paths	SELECT l_partkey,count(*) FROM t GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 10;
+ranked	sf1.paths	SELECT l_partkey,count(*) FROM t GROUP BY 1 ORDER BY 2 DESC,1;
+orders	sf1.paths	SELECT l_orderkey,count(*) FROM t GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 10;
+shards	window.paths	SELECT l_partkey,count(*) FROM t GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 10;
+wide	wide.paths	SELECT l_partkey,count(*) FROM t GROUP BY 1 ORDER BY 2 DESC,1;
+many.scalar	many.sorted	SELECT count(*),sum(v),min(v),max(v) FROM t;
+many.group	many.sorted	SELECT k,count(*) FROM t GROUP BY 1 ORDER BY 2 DESC,1;
+p65536	p65536	SELECT count(*) FROM t;
+p1000000	p1000000	SELECT count(*) FROM t;
+million-control	p1000000	SELECT count(*) FROM t;
+parts.list	sf1.paths	SELECT l_partkey,count(*) FROM t GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 10;
+many.group.list	many.sorted	SELECT k,count(*) FROM t GROUP BY 1 ORDER BY 2 DESC,1;

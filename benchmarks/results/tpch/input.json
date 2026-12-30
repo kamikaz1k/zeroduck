@@ -1,0 +1,200 @@
+{
+  "sf1": {
+    "files": 49,
+    "rows": 6001215,
+    "parquet_bytes": 205487847,
+    "column_bytes": 59130904,
+    "encodings": [
+      "PLAIN"
+    ],
+    "keys": 200000,
+    "memberships": 4487567,
+    "nulls": 0,
+    "trials": [
+      {
+        "key": 15,
+        "count": 41,
+        "total": "1020236.15",
+        "mask": "0000715509fbeaf8",
+        "files": 27,
+        "column_bytes": 32690534
+      },
+      {
+        "key": 1,
+        "count": 31,
+        "total": "774860.00",
+        "mask": "0001aa9a4834e210",
+        "files": 19,
+        "column_bytes": 22807454
+      },
+      {
+        "key": 199999,
+        "count": 33,
+        "total": "1949961.71",
+        "mask": "0001deb78cd872c0",
+        "files": 26,
+        "column_bytes": 31283853
+      },
+      {
+        "key": 200000,
+        "count": 29,
+        "total": "952600.00",
+        "mask": "0001140e8830d157",
+        "files": 19,
+        "column_bytes": 22807760
+      },
+      {
+        "key": 43675,
+        "count": 32,
+        "total": "1239901.22",
+        "mask": "0001aa1766f18e8a",
+        "files": 25,
+        "column_bytes": 30073472
+      },
+      {
+        "key": 102101,
+        "count": 24,
+        "total": "680612.70",
+        "mask": "00006c2d16a64049",
+        "files": 19,
+        "column_bytes": 23004617
+      },
+      {
+        "key": 67679,
+        "count": 25,
+        "total": "928721.88",
+        "mask": "00010d6287c21719",
+        "files": 21,
+        "column_bytes": 25230090
+      },
+      {
+        "key": 150713,
+        "count": 35,
+        "total": "1506208.34",
+        "mask": "0000a2d925286f2f",
+        "files": 24,
+        "column_bytes": 29057768
+      },
+      {
+        "key": 200001,
+        "count": 0,
+        "total": "NULL",
+        "mask": "0000000000000000",
+        "files": 0,
+        "column_bytes": 0
+      }
+    ]
+  },
+  "wide": {
+    "files": 64,
+    "rows": 524288,
+    "parquet_bytes": 4892175,
+    "column_bytes": 4848419,
+    "encodings": [
+      "PLAIN",
+      "RLE",
+      "RLE_DICTIONARY"
+    ],
+    "keys": 171228,
+    "memberships": 212031,
+    "nulls": 22820,
+    "trials": [
+      {
+        "key": -9223372036854775808,
+        "count": 1,
+        "total": "22824.48",
+        "mask": "0000000000000001",
+        "files": 1,
+        "column_bytes": 82306
+      },
+      {
+        "key": 9223372036854775807,
+        "count": 1,
+        "total": "49620.16",
+        "mask": "0000000000000001",
+        "files": 1,
+        "column_bytes": 82306
+      },
+      {
+        "key": 9223372036854775744,
+        "count": 1,
+        "total": "10918.80",
+        "mask": "8000000000000000",
+        "files": 1,
+        "column_bytes": 82200
+      },
+      {
+        "key": 9223372036854775707,
+        "count": 3,
+        "total": "182746.65",
+        "mask": "8000000000000000",
+        "files": 1,
+        "column_bytes": 82200
+      },
+      {
+        "key": 0,
+        "count": 4,
+        "total": "231476.61",
+        "mask": "8000000180000001",
+        "files": 4,
+        "column_bytes": 309522
+      },
+      {
+        "key": 15,
+        "count": 16,
+        "total": "528854.74",
+        "mask": "1111111111111111",
+        "files": 16,
+        "column_bytes": 1216576
+      },
+      {
+        "key": 4294967311,
+        "count": 16,
+        "total": "584892.96",
+        "mask": "2222222222222222",
+        "files": 16,
+        "column_bytes": 1205326
+      },
+      {
+        "key": 541165879311,
+        "count": 16,
+        "total": "653216.78",
+        "mask": "4444444444444444",
+        "files": 16,
+        "column_bytes": 1208055
+      },
+      {
+        "key": -4294967281,
+        "count": 16,
+        "total": "649093.55",
+        "mask": "8888888888888888",
+        "files": 16,
+        "column_bytes": 1218462
+      },
+      {
+        "key": 501,
+        "count": 128,
+        "total": "5109778.70",
+        "mask": "ffffffffffffffff",
+        "files": 64,
+        "column_bytes": 4848419
+      },
+      {
+        "key": -777,
+        "count": 64,
+        "total": "2611205.48",
+        "mask": "ffffffffffffffff",
+        "files": 64,
+        "column_bytes": 4848419
+      },
+      {
+        "key": 4294967312,
+        "count": 0,
+        "total": "NULL",
+        "mask": "0000000000000000",
+        "files": 0,
+        "column_bytes": 0
+      }
+    ]
+  }
+}

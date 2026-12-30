@@ -1,0 +1,47 @@
+; Experimental ZDT1 read-only page walk. x0 fd, x1 signed key, x2 expected
+; width (zero for standalone tests), x3 expected generation (zero to adopt
+; an externally pinned root). Caller verifies manifest, object and ordering.
+; Returns x0 local bitmap, x1 successful reads (0 = invalid), x2 last
+; file offset, x3 logical page address. Clobbers x0..17. 36 KiB stack.
+; 0 x4 fd, x5 key, x6 width, x7 generation, x9 and x12 paired addresses.
+ff2740d1 e40300aa e50301aa e60302aa
+e70303aa 090080d2 0a008092 0b0080d2
+0c0080d2 07000014 1f2003d5 1f2003d5
+; 12 malformed page. Discard all work, including a partial selection.
+0b0080d2 000080d2 66000014 1f2003d5
+; 16 pread64. Directories 64 + 512*64. Leaves 64 + 512*16.
+e00304aa e1030091 020890d2 e30309aa
+0d0884d2 5f0100f1 42108d9a 680880d2
+010000d4 1f0002eb 41feff54 6b050091
+; 28 exactly one nonzero generation for the whole path.
+ed3b40a9 4f8b8852 8f2aa672 bf010feb
+81fdff54 6efdffb4 470000b5 e7030eaa
+df0107eb e1fcff54 ed3b41a9 bf0109eb
+81fcff54 df010ceb 41fcff54 ed3b42a9
+; 44 root depth 1..4, decrement by one on every chosen child.
+7f0500f1 a1000054 af0500d1 ff0d00f1
+88fbff54 ea030daa 5f010deb 21fbff54
+cf0500d1 fffd00f1 c8faff54 460000b5
+e6030eaa df0106eb 41faff54 ee3743a9
+; 60 count 1..512. x13 low, x14 count, x15 start, x16 stride, x17 high.
+0dfaffb5 cf0500d1 fffd07f1 a8f9ff54
+0d0080d2 ef030191 100280d2 4a0000b4
+100880d2 f1030eaa 02000014 1f2003d5
+; 72 lower_bound on signed inclusive high keys.
+bf0111eb 62010054 a101118b 21fc41d3
+223c109b 430040f9 7f0005eb 6b000054
+f10301aa f7ffff17 2d040091 f5ffff17
+; 84 outside the last fence is an exact miss in a verified page.
+bf010eeb 62030054 a23d109b 4d3840a9
+0a0200b4 df010deb 4cf6ff54 bf000eeb
+8b020054 4d3841a9 bf0109eb a9f5ff54
+; 96 strictly increasing aligned offsets, no negative seek.
+8df5ffb7 bf1540f2 41f5ff54 e9030daa
+ec030eaa 4a0500d1 aaffff17 1f2003d5
+; 104 exact leaf key and a nonempty bitmap within the admitted width.
+bf0105eb e1000054 4ef4ffb4 df0001f1
+c0000054 cd25c69a cdf3ffb5 03000014
+000080d2 03000014 e0030eaa 1f2003d5
+; 116 return the last page address for the test harness.
+e1030baa e20309aa e3030caa e40306aa
+ff274091 c0035fd6 1f2003d5 1f2003d5

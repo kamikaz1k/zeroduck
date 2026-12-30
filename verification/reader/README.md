@@ -3,8 +3,12 @@
 **ZeroDuck SQL has local proofs. An end-to-end proof is blocked in
 ZeroLang 0.17.0.** The [report](../../benchmarks/results/verification/reader.json)
 records `whole_reader_proved: false`. A user should still supply trusted
-files. We kept the [57,008-byte release](../../benchmarks/results/sizes/README.md)
-unchanged. All new executable variants live outside the release path.
+files. In this historical study “release” means the
+[57,008-byte single-table reader](../../benchmarks/results/sizes/README.md).
+The [current shared SQL reader](../../engine/sql/README.md#implementation-and-checks)
+is a different 74,204-byte ELF. Its [own receipt](../../benchmarks/results/sql-compact/checks/shared-proof.json)
+records the same ELF refusal at byte 976. The separate-layout experiments
+and pairwise decoding results below apply to the earlier image only.
 
 **Update for [ZeroLang PR #847](https://github.com/vercel-labs/zerolang/pull/847).**
 The [source build](PAIRWISE.md) handles all 16 pairwise instructions.

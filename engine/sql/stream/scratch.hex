@@ -1,0 +1,43 @@
+; w256. Two unnamed 0600 files. Lazily open on the first overflow.
+; Linux AArch64 O_TMPFILE includes this ABI's O_DIRECTORY (0x4000).
+; Failure, including an unsupported filesystem, is a hard rejection.
+801340f9 c0e5ffb4 89030291 4a0080d2
+600c8092 811740f9 420088d2 0209a0f2
+033080d2 080780d2 010000d4 1f1000b1
+00ffff54 40e4ffb7 208500f8 4a0500f1
+81feff54 c0035fd6 1f2003d5 1f2003d5
+; w276. pwrite64(W,x1,x2,x3). Bound BOTH live file lengths before
+; extending either. No file holes except the 8-byte pending run length.
+6400028b 854b40f9 840005ab 02e3ff54
+851340f9 9f0005eb a8e2ff54 852b40f9
+9f0005eb 8480859a 842b00f9 853340f9
+a50002ab c2e1ff54 853300f9 804740f9
+880880d2 010000d4 1f1000b1 80ffff54
+1f0000f1 cde0ff54 6300008b 2100008b
+420000eb c8feff54 21e0ff54 c0035fd6
+; w304. Start a run. +0x98 = end offset, +0xb8 = header offset.
+834f40f9 835f00f9 63200091 834f00f9
+1a0080d2 c0035fd6 1f2003d5 1f2003d5
+; w312. A record is a signed key followed by a positive count.
+e1deffb4 82834091 42001a8b 400400a9
+5a430091 5f4340f1 40000054 c0035fd6
+; w320. Flush the 64 KiB output block. This may be a short tail.
+3a0100b4 fd7bbfa9 81834091 e2031aaa
+834f40f9 cfffff97 834f00f9 1a0080d2
+fd7bc1a8 c0035fd6 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; w336. Patch the run length only after all its records have succeeded.
+fd7bbfa9 efffff97 835f40f9 804f40f9
+000003cb 002000d1 20dbffb4 807300f9
+81830391 020180d2 baffff97 805740f9
+00040091 805700f9 fd7bc1a8 c0035fd6
+; w352. pread64(R,x1,x2,x3). Reject wraparound, short EOF and I/O
+; errors. Both transfer loops tolerate any positive short count.
+640002ab c2d9ff54 854b40f9 9f0005eb
+68d9ff54 852f40f9 a50002ab 02d9ff54
+852f00f9 804340f9 680880d2 010000d4
+1f1000b1 80ffff54 1f0000f1 0dd8ff54
+6300008b 2100008b 420000eb c8feff54
+61d7ff54 c0035fd6 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

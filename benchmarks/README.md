@@ -1,5 +1,12 @@
 # SQL on Parquet
 
+For isolated local workers using real private R2, see the [S14 and S12
+study](results/elastic/README.md) and [reproduction guide](elastic/README.md).
+Workers return results directly. It separates the single reader, worker
+count, lossless compression and recovery on attached disk from the earlier
+experiment that saved all query state in R2. The
+[S13 results](results/scatter/README.md) use local storage.
+
 The [shared reader results](results/sql-compact/README.md) cover 18
 primary queries, 14 additional queries and 18 joins against DuckDB 2.0.1.
 All include parsing, planning and output. The [original SQL run](results/sql/README.md),
@@ -7,6 +14,35 @@ All include parsing, planning and output. The [original SQL run](results/sql/REA
 comparison](results/sql-promotion/README.md) remain available.
 See the [reproduction instructions](sql/README.md) or
 [inspect each query on the dashboard](../PROGRESS.html#joinStudy).
+
+## Remote streaming and index reads
+
+[Measured results](results/remote_stream/README.md) · [Reproduce](remote_stream/README.md).
+One pinned CELLxGENE version on R2 exercises range reads, filtering,
+grouping and spill with the shared index on and off. A second R2 view
+models the file count at 1 PB and tests the effect of scattering hits.
+Only the fixture templates are reused. Every logical hit reaches SQL.
+The [supported-size model](results/remote_stream/README.md#a-logical-petabyte-with-80-mb-files)
+repeats 80.71 MB files across 12.5 million positions. It tests selective
+queries with real R2 transfers and the complete range plan with Parquet
+transfers disabled.
+
+## Streaming file lists and grouped counts on disk
+
+The [local study](results/stream/README.md) compared 32 configurations
+with DuckDB 2.0.1. It includes 65,537 distinct files, one million
+occurrences of a repeated file, full ranked outputs and forced spills
+over 6,001,215 SF1 rows. The [reproduction guide](stream/README.md)
+covers generated SQL, cancellation, scratch exhaustion, I/O faults and
+proofs. The [raw timings](results/stream/runs.csv) include warm-ups.
+
+## Small TPC-H samples and large index addresses
+
+[Scale plan](../TPCH-PB-PLAN.md) · [Results](results/tpch/README.md) ·
+[Reproduce](tpch/README.md) · [SF1 inventory](results/tpch/sf1-reference.json).
+The local study includes 1,920 timed SQL answers, a bounded global-ID
+reader, two external Lance maps, a stale-coverage replay and an independent
+22-query DuckDB reference. Large addresses are simulated.
 
 ## MovieLens secondary indexes
 

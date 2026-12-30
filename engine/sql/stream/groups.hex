@@ -1,0 +1,45 @@
+; w128. A qualifying primary or independent GROUP BY value carries
+; x15 = signed key, x30 = hash base, x2 = 1 or histogram multiplicity.
+; x17 distinguishes the dictionary return. No pointer lives across a flush.
+220080d2 110080d2 04000014 e20310aa
+310080d2 1f2003d5
+; w134. Mix full keys, mask, then probe. Compare all 64 bits on every hit.
+e30744f9 610843f9 217c0f9b 218041ca
+630043f9 2100038a c103018b 230440f9
+630200b4 230040f9 7f000feb 20010054
+21400091 21001ecb e30744f9 630043f9
+2100038a f5ffff17
+; w152. The separate NULL slot never competes for table space.
+220080d2 110080d2 230440f9 420003ab
+62f2ff54 220400f9 510000b5 d2cfff17
+79ebff17
+; w161. Only an unseen key can force a flush. No speculative writes.
+e417bfa9 e4cb41f9 e30f44f9 630443f9
+9f0003eb 42010054 0522a0d2 c503058b
+a17824f8 84040091 e4cb01f9 e417c1a8
+2f0000f9 efffff17 1f2003d5
+; w176. One extra 240-byte save frame on the cold path. No vector use.
+e00bbfa9 e61fbfa9 e827bfa9 ea2fbfa9
+ec37bfa9 ee3fbfa9 f047bfa9 f24fbfa9
+f457bfa9 f65fbfa9 f867bfa9 fa6fbfa9
+fc77bfa9 fe7fbfa9 fb031eaa f40304aa
+fc7f44f9 9c034891 1e000094 ff3b02f9
+fe7fc1a8 fc77c1a8 fa6fc1a8 f867c1a8
+f65fc1a8 f457c1a8 f24fc1a8 f047c1a8
+ee3fc1a8 ec37c1a8 ea2fc1a8 e827c1a8
+e61fc1a8 e00bc1a8 e417c1a8 b3ffff17
+; w212. Reuse the stable eight-pass reader radix. x6 selects key/count.
+1322a0d2 7303138b 1502a0d2 7502158b
+b7024491 180080d2 e8cfff17 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; w224. Flush one nonempty key run. Scratch opens on first overflow.
+fd7bbfa9 060080d2 f2ffff97 804740f9
+400000b5 1b000094 802340f9 00040091
+802300f9 390080d2 06000094 fd7bc1a8
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; w240. Stream ordered pointers to the run writer. Clear only occupied
+; counts after copying them. Keys in the dense ranking pass need no reset.
+fd7bbfa9 3f000094 638640f8 600440a9
+590000b4 7f0400f9 42000094 940600f1
+41ffff54 57000094 fd7bc1a8 c0035fd6
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

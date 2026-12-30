@@ -1,0 +1,148 @@
+{
+  "duckdb": "2.0.1",
+  "threads": 1,
+  "sql": "SELECT l_partkey,count(*) FROM t GROUP BY l_partkey ORDER BY 2 DESC,1 LIMIT 10;",
+  "rows": 6001215,
+  "answer": [
+    [
+      49981,
+      57
+    ],
+    [
+      40724,
+      56
+    ],
+    [
+      121664,
+      56
+    ],
+    [
+      166553,
+      56
+    ],
+    [
+      97809,
+      55
+    ],
+    [
+      131873,
+      55
+    ],
+    [
+      164107,
+      55
+    ],
+    [
+      180518,
+      55
+    ],
+    [
+      60206,
+      54
+    ],
+    [
+      61547,
+      54
+    ]
+  ],
+  "runs": [
+    {
+      "round": 1,
+      "budget_mib": 16,
+      "spilled_bytes": 52920320,
+      "temp_peak_bytes": 83984384,
+      "elapsed_ms": 340.825
+    },
+    {
+      "round": 1,
+      "budget_mib": 64,
+      "spilled_bytes": 0,
+      "temp_peak_bytes": 0,
+      "elapsed_ms": 144.893
+    },
+    {
+      "round": 2,
+      "budget_mib": 64,
+      "spilled_bytes": 0,
+      "temp_peak_bytes": 0,
+      "elapsed_ms": 151.684
+    },
+    {
+      "round": 2,
+      "budget_mib": 16,
+      "spilled_bytes": 51707904,
+      "temp_peak_bytes": 82182144,
+      "elapsed_ms": 376.694
+    },
+    {
+      "round": 3,
+      "budget_mib": 16,
+      "spilled_bytes": 53018624,
+      "temp_peak_bytes": 83034112,
+      "elapsed_ms": 349.826
+    },
+    {
+      "round": 3,
+      "budget_mib": 64,
+      "spilled_bytes": 0,
+      "temp_peak_bytes": 0,
+      "elapsed_ms": 150.024
+    },
+    {
+      "round": 4,
+      "budget_mib": 64,
+      "spilled_bytes": 0,
+      "temp_peak_bytes": 0,
+      "elapsed_ms": 141.932
+    },
+    {
+      "round": 4,
+      "budget_mib": 16,
+      "spilled_bytes": 51478528,
+      "temp_peak_bytes": 80871424,
+      "elapsed_ms": 360.005
+    },
+    {
+      "round": 5,
+      "budget_mib": 16,
+      "spilled_bytes": 53116928,
+      "temp_peak_bytes": 83623936,
+      "elapsed_ms": 332.397
+    },
+    {
+      "round": 5,
+      "budget_mib": 64,
+      "spilled_bytes": 0,
+      "temp_peak_bytes": 0,
+      "elapsed_ms": 142.246
+    },
+    {
+      "round": 6,
+      "budget_mib": 64,
+      "spilled_bytes": 0,
+      "temp_peak_bytes": 0,
+      "elapsed_ms": 140.701
+    },
+    {
+      "round": 6,
+      "budget_mib": 16,
+      "spilled_bytes": 52264960,
+      "temp_peak_bytes": 82116608,
+      "elapsed_ms": 338.796
+    },
+    {
+      "round": 7,
+      "budget_mib": 16,
+      "spilled_bytes": 51445760,
+      "temp_peak_bytes": 81002496,
+      "elapsed_ms": 381.08
+    },
+    {
+      "round": 7,
+      "budget_mib": 64,
+      "spilled_bytes": 0,
+      "temp_peak_bytes": 0,
+      "elapsed_ms": 230.881
+    }
+  ]
+}

@@ -5,13 +5,21 @@ on private R2. See the [five goals and targets](CENSUS-PLAN.md#next-goals).
 The table is authoritative. The index can lag. A query always has one pinned
 table snapshot.
 
+The newer [streaming reader](engine/sql/remote/README.md) implements
+the **exact root** case below. A trusted receipt pins the result of a
+separate coverage audit. It uses the same candidate invariant and reads
+mandatory groups even if the indexed key is absent. It never follows a
+moving head or reconstructs an ancestor chain. The staged updates and
+lag handling on this page describe the earlier Iceberg adapter.
+
 ## The invariant
 
 For a predicate key and every live file in the pinned snapshot, **every row
 group that contains a match must be in the selection**. An extra candidate
 costs time. A missing candidate changes an answer. ZeroDuck or DuckDB still
 checks the original predicate on the selected data. A verified empty selection
-for this aggregate yields count 0 and sum NULL.
+for this aggregate yields count 0 and sum NULL. Grouped queries emit
+zero rows for a verified miss.
 
 | State | What the reader can use | What it must do |
 | --- | --- | --- |

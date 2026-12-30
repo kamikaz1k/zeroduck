@@ -1,0 +1,364 @@
+"""The runnable index. No shell parsing or live object-store jobs."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Check:
+    key: str
+    group: str
+    what: str
+    command: str
+    needs: tuple[str, ...] = ()
+    receipt: str = ""
+
+
+# Commands are split into argv *before* expanding {out}. Paths are relative
+# to the repository root. The saved reference files are never output targets.
+PY = ".venv/bin/python -B"
+STD = "python3 -B -S"
+BUILD = ("layout",)
+SOLVERS = ("tools",)
+VM = ("vm", "layout")
+CHECKS = [
+    Check("facts", "audit", "Reader defaults, proof controls, capability page", f"{STD} workspace/facts.py"),
+    Check(
+        "workspace",
+        "audit",
+        "Detect drift, skipped checks and mismatched receipts",
+        f"{STD} workspace/test_workspace.py -v",
+    ),
+    Check(
+        "roadmap",
+        "audit",
+        "Roadmap, dependencies, references and exports",
+        f"{STD} benchmarks/movielens/test_roadmap.py -v",
+    ),
+    Check(
+        "sql-archive", "audit", "Local SQL and join result archive", f"{STD} benchmarks/sql/joins/compact.py"
+    ),
+    Check(
+        "tpch-archive", "audit", "TPC-H sample and lookup archive", f"{STD} benchmarks/tpch/report.py --check"
+    ),
+    Check(
+        "spill-archive",
+        "audit",
+        "Spill timings and dashboard",
+        f"{STD} benchmarks/stream/report.py --check-dashboard",
+    ),
+    Check(
+        "remote-archive",
+        "audit",
+        "R2 trials and dashboard",
+        f"{STD} benchmarks/remote_stream/report.py --check-dashboard",
+    ),
+    Check(
+        "report-controls",
+        "audit",
+        "Reject damaged benchmark records",
+        f"{STD} benchmarks/remote_stream/test_report.py -v",
+    ),
+    Check(
+        "scatter-report",
+        "audit",
+        "Verify S13 against DuckDB, original masks, limits and dashboard",
+        f"{STD} benchmarks/scatter/report.py --check-dashboard",
+    ),
+    Check(
+        "scatter-controls",
+        "audit",
+        "Reject incomplete local comparisons and chart drift",
+        f"{STD} benchmarks/scatter/test_report.py -v",
+    ),
+    Check(
+        "elastic-report",
+        "audit",
+        "Check S14 and S12 plans, R2 traffic, recovery and dashboard against saved observations",
+        f"{STD} benchmarks/elastic/audit.py --check-dashboard",
+    ),
+    Check(
+        "elastic-controls",
+        "audit",
+        "Reject missing requests, incorrect answers, mixed profiles and stale dashboard data",
+        f"{STD} benchmarks/elastic/test_audit.py -v",
+    ),
+    Check(
+        "elastic-protocol",
+        "audit",
+        "Exercise disk and R2 checkpoint ownership, attempts, limits and recovery offline",
+        f"{STD} benchmarks/elastic/test_protocol.py -v",
+    ),
+    Check(
+        "elastic-binding",
+        "audit",
+        "Verify only pinned input reads can reach the default R2 binding",
+        "node benchmarks/elastic/test_read_binding.mjs",
+    ),
+    Check(
+        "tools",
+        "build",
+        "Pinned packer, prover, solvers and Python packages",
+        f"{PY} workspace/environment.py",
+    ),
+    Check("layout", "build", "Build positional and SQL readers, check memory maps", "bash tests/layout.sh"),
+    Check(
+        "variants",
+        "build",
+        "Historical join layouts and corruption controls",
+        "bash tests/sql/layout.sh --stages",
+        BUILD,
+    ),
+    Check(
+        "images",
+        "build",
+        "Match actual ELF bytes to archived CPU instruction claims",
+        f"{STD} workspace/facts.py --images",
+        BUILD,
+    ),
+    Check("wide-build", "build", "Pack 64-bit index study", "bash benchmarks/tpch/pack.sh"),
+    Check(
+        "wide-layout",
+        "build",
+        "64-bit index layouts and pins",
+        f"{PY} benchmarks/tpch/layout.py",
+        ("wide-build",),
+    ),
+    Check(
+        "sql-plans",
+        "build",
+        "Emulate SQL plan selection",
+        f"{PY} tests/sql/check_plans.py --reader .build/zeroduck-shared",
+        ("tools", "layout"),
+    ),
+    Check(
+        "stream-io",
+        "build",
+        "Emulate short, interrupted and failed local I/O",
+        f"{PY} verification/stream_io.py .build/zeroduck-stream --save {{out}}/stream-io.json",
+        ("tools", "layout"),
+        "stream/io.json",
+    ),
+    Check(
+        "remote-io",
+        "build",
+        "Emulate remote file handoff and failure",
+        f"{PY} verification/remote_io.py --save {{out}}/remote-io.json",
+        ("tools", "layout"),
+        "remote_stream/reader-io.json",
+    ),
+]
+
+for stage in ("plans", "range", "attributes", "worker"):
+    CHECKS.append(
+        Check(
+            "join-" + stage,
+            "build",
+            "Join " + stage + " emulation",
+            f"{PY} tests/sql/check_join_{stage}.py --reader .build/zeroduck-shared",
+            ("tools", "layout"),
+        )
+    )
+
+# Run both SMT solvers on the archived contracts, including refutations.
+# Missing proofs and verifier refusals must remain visible in the evidence.
+PROOFS = [
+    (
+        "frontend",
+        "Original SQL slices and NULL controls",
+        "verification/sql.py --with-emulation --out",
+        "sql/release-proofs.json",
+    ),
+    (
+        "joins",
+        "Shared join kernels",
+        "verification/joins.py --shared --with-emulation --out",
+        "sql-compact/checks/shared-proof.json",
+    ),
+    (
+        "buffer",
+        "Shared scheduler, CSV and Snappy slices",
+        "benchmarks/sql/joins/profile/prove.py .build/zeroduck-shared",
+        "sql-compact/checks/shared-buffer.json",
+    ),
+    (
+        "stream",
+        "Streaming counter and merge contracts",
+        "verification/stream_proofs.py --save",
+        "stream/proofs.json",
+    ),
+    (
+        "remote",
+        "Remote planner and reader contracts",
+        "verification/remote_stream.py --save",
+        "remote_stream/proofs.json",
+    ),
+    (
+        "scatter",
+        "Worker and gatherer arithmetic and memory contracts",
+        "verification/scatter.py --save",
+        "scatter/proofs.json",
+    ),
+    (
+        "writer",
+        "Index extraction and membership",
+        "verification/index_creation.py --save",
+        "census/index_creation.json",
+    ),
+    (
+        "selector",
+        "Earlier index planner",
+        "verification/index_protocol.py --save",
+        "census/index_protocol.json",
+    ),
+    (
+        "wide",
+        "64-bit key and directory arithmetic",
+        "verification/index_wide.py --save",
+        "tpch/wide-proof.json",
+    ),
+]
+for key, what, script, receipt in PROOFS:
+    needs = ("tools", "layout") if key in ("frontend", "joins", "buffer") else SOLVERS
+    CHECKS.append(Check(key, "proofs", what, f"{PY} {script} {{out}}/{key}.json", needs, receipt))
+
+for model in ("publication", "catalog", "lineage", "manifests", "membership", "regions"):
+    CHECKS.append(
+        Check(
+            "model-" + model,
+            "proofs",
+            "Abstract " + model + " model",
+            f"{PY} verification/index_{model}.py --save {{out}}/model-{model}.json",
+            SOLVERS,
+            f"census/index_{model}.json",
+        )
+    )
+
+CHECKS += [
+    Check(
+        "reader-archive",
+        "proofs",
+        "Historical verifier diagnostics and stored counterexamples",
+        f"{PY} tests/sql/check_reader.py",
+        SOLVERS,
+    ),
+    Check(
+        "reader-boundary",
+        "proofs",
+        "Reproduce the whole-reader refusal on the original SQL control",
+        f"{PY} verification/whole.py --with-emulation --out {{out}}/reader-boundary.json",
+        ("tools", "layout"),
+        "verification/reader.json",
+    ),
+]
+
+# TLC checks the expected counterexamples too. The JAR is pinned by the driver.
+CHECKS.append(
+    Check(
+        "retirement",
+        "proofs",
+        "TLA+ cleanup model and counterexamples",
+        f"{STD} verification/retirement/check_retirement.py --jar .build/tla/tla2tools-1.8.0.jar --check verification/retirement/model.json",
+    )
+)
+
+CHECKS.append(
+    Check(
+        "scatter-model",
+        "proofs",
+        "TLA+ local delivery model, seven counterexamples and completion witness",
+        f"{STD} verification/scatter/check_protocol.py --check verification/scatter/model.json",
+    )
+)
+
+CHECKS.append(
+    Check(
+        "recovery-model",
+        "proofs",
+        "TLA+ durable prefix and takeover, seven counterexamples and a completion witness",
+        f"{STD} verification/scatter/check_protocol.py --recovery --check verification/scatter/recovery.json",
+    )
+)
+
+# The guest is already prepared, offline, and controlled by the user.
+# No credential lookup, download, upload or dataset generation on R2.
+CHECKS += [
+    Check(
+        "vm",
+        "guest",
+        "Check isolated ARM64 guest and DuckDB reference",
+        f"{PY} workspace/environment.py --guest",
+    ),
+    Check(
+        "capabilities",
+        "guest",
+        "Compare examples and explicit refusals with DuckDB",
+        f"{PY} tests/sql/check_capabilities.py --apple --reader shared --out {{out}}/capabilities.json",
+        VM,
+        "sql-compact/checks/shared-capabilities.json",
+    ),
+    Check(
+        "sql-fuzz",
+        "guest",
+        "SQL differential cases, seed 918284",
+        f"{PY} tests/sql/check_queries.py --apple --reader .build/zeroduck-shared --seed 918284",
+        VM,
+    ),
+    Check(
+        "join-fuzz",
+        "guest",
+        "Join differential cases, seed 93811",
+        f"{PY} tests/sql/check_joins.py --apple --reader .build/zeroduck-shared --seed 93811",
+        VM,
+    ),
+    Check(
+        "join-codec",
+        "guest",
+        "Shared Parquet decoder and joins",
+        f"{PY} tests/sql/check_join_codec.py --apple --reader .build/zeroduck-shared",
+        VM,
+    ),
+    Check(
+        "stream-cli",
+        "guest",
+        "Public file-list CLI, spill and rejection behavior",
+        "bash tests/sql/stream.sh",
+        VM,
+    ),
+    Check(
+        "remote-protocol",
+        "guest",
+        "Remote protocol on local data, both engines",
+        f"{PY} benchmarks/remote_stream/test_streaming.py -v",
+        VM,
+    ),
+    Check(
+        "remote-physical",
+        "guest",
+        "Real Parquet and faults on local storage",
+        f"{PY} benchmarks/remote_stream/test_physical.py -v",
+        VM,
+    ),
+    Check(
+        "scatter-guest",
+        "guest",
+        "Pinned local scatter/gather, retries, damaged frames and worker packaging",
+        "bash benchmarks/scatter/qualify.sh",
+        VM,
+    ),
+    Check(
+        "replay",
+        "guest",
+        "Replay deletion races with the index writer",
+        f"{PY} verification/retirement/replay.py",
+        VM,
+    ),
+    Check(
+        "index-tests",
+        "guest",
+        "Iceberg, index creation, publishing and reader races",
+        f"{PY} -m unittest discover -s benchmarks/census -p test_*.py -v",
+        VM,
+    ),
+]
+
+GROUPS = ("audit", "build", "proofs", "guest")

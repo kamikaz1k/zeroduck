@@ -1,0 +1,36 @@
+; w536. Only the final, unique key run is eligible for ranking. Reuse
+; G slots as a dense array of final pairs in ascending key order. Stable
+; descending counts leave smaller keys first. Truncation is now safe.
+fd7bbfa9 7fffff97 190080d2 140080d2
+1322a0d2 7303138b f6031baa 980f40f9
+89030491 210140f9 410200b4 200840a9
+62c1ffb4 c00a00a9 767a34f8 d6420091
+94060091 97ffff97 9f0218eb a3feff54
+260080d2 a7feff97 816740f9 9f0201eb
+9432819a bffeff97 e9ffff17 1f2003d5
+14ffffb5 200080d2 806300f9 a1ffff97
+fd7bc1a8 c0035fd6 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; w576. The entire input has succeeded. Scalars keep the SQL renderer.
+; NULL counts never enter a file. LIMIT is an output rule, not capacity.
+fb3f40f9 fb7efbb4 fc0744f9 800f43f9
+9c034891 806b00f9 e13f41f9 4100c036
+01008092 816700f9 0220a0d2 6203028b
+420440f9 826f00f9 f4c341f9 1f000014
+820100b5 060080d2 82feff97 806b40f9
+600000b4 260080d2 7efeff97 160080d2
+10000014 1f2003d5 1f2003d5 1f2003d5
+; w604. With any previous runs, flush the current nonempty table.
+84feff97 7bffff97 1b000014 400000b4
+b8ffff97 37ffff97 360080d2 05000014
+806b40f9 faffff17 1f2003d5 1f2003d5
+; w616. Common CSV state for both sources.
+956740f9 976b40f9 986f40f9 99c34291
+1a0080d2 13000014
+; w622. Record exact groups, including the NULL group, before any
+; truncation. Peak counts only keys in the bounded hash table.
+825740f9 943b00f9
+c20000b5 816f40f9 3f0000f1 8306949a
+833700f9 dcffff17 810f40f9 813b00f9
+e4ffff17 814b40f9 21fc44d3 806f40f9
+1f0000f1 2104819a 813700f9 e5ffff17

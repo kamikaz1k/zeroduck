@@ -1,0 +1,15 @@
+; p464. Same restricted SQL frontend as the streaming reducer. One
+; integer group and COUNT(*) allowed. No DISTINCT. Group queries read
+; all three columns. Both paths test the one feature equality at p7.
+1f0700f1 e1d2ff54 693a40f9 a9d2ffb5
+33feff17 1f2003d5 1f2003d5 1f2003d5
+; p472. Preserve original scalar projection checks.
+780000b5 694640f9 35feff17 95008052
+4cfeff17 1f2003d5 1f2003d5 1f2003d5
+; p480. Also permit nonempty directory and post selection frames
+; between successive range frames. Keep x16 (next file) and x25..27
+; (request and byte totals) intact. No second policy decision.
+bf0b0071 c0dcff54 bf130071 80dcff54
+f0feff17 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

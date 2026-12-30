@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f8f3">
+<meta name="revision" content="__ROADMAP_REVISION__">
+<title>ZeroDuck · Gaps &amp; next steps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2309604a' d='M7 1h6v2h1v5h-3v4H9v2H3v-2H1V6h2v2h4z'/%3E%3Cpath fill='%23e69a48' d='M13 5h3v2h-3z'/%3E%3Cpath fill='white' d='M10 3h2v2h-2z'/%3E%3C/svg%3E">
+<style>/* review.css */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-2-3 2-2a4.6 4.6 0 0 1 6.5 6.5l-3 3a4.6 4.6 0 0 1-6 0M12 17l-2 2A4.6 4.6 0 0 1 3.5 12.5l3-3a4.6 4.6 0 0 1 6 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M15 4V3H4v14h1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-sql" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
+</svg>
+<header>
+  <div class="frame top">
+    <a class="brand" href="#work" aria-label="ZeroDuck roadmap">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+        <path fill="#0a674b" d="M2 12c3 2 7 3 11 1l-1-4a8 8 0 1 1 11 6c4 9-1 14-10 14C4 29 1 22 2 12Z"/>
+        <path fill="#f8f8f3" d="M6 18c4 1 7-1 10-1 5 0 5 7-2 7-4 0-7-3-8-6Z"/>
+        <circle cx="22" cy="7" r="1.6" fill="#fff"/>
+        <path d="M26 9h5c0 3-3 4-6 3z" fill="#dc792d"/>
+      </svg>ZeroDuck
+    </a>
+    <nav aria-label="Project">
+      <a href="#work" id="nav-work" aria-current="page">Roadmap</a>
+      <a href="#coverage" id="nav-coverage">SQL coverage</a>
+      <a href="#checks" id="nav-checks">Checks</a>
+      <a href="#changes" id="nav-changes">Decision log</a>
+    </nav>
+    <a id="report" class="jump">Benchmarks <svg class="icon" aria-hidden="true"><use href="#i-jump"/></svg></a>
+  </div>
+</header>
+<main class="frame">
+  <div id="notice" hidden role="status"></div>
+  <details id="delta" hidden>
+    <summary id="since"></summary>
+    <ul id="diff"></ul>
+    <div class="row"><p>Only this browser remembers your review.</p><button type="button" class="action" id="ack">Mark reviewed</button></div>
+  </details>
+  <div class="heading">
+    <h1 id="title" tabindex="-1">Gaps &amp; next steps</h1><span class="stamp" id="stamp"></span>
+    <p id="headline"></p>
+  </div>
+  <div id="panel-work">
+    <div id="goals" role="group" aria-label="Filter by goal"></div>
+    <div id="workspace">
+      <div id="list">
+        <div class="tools">
+          <div class="modes" role="group" aria-label="Task view">
+            <button data-mode="gaps" aria-pressed="true">Gaps <span></span></button>
+            <button data-mode="verified" aria-pressed="false">Verified <span></span></button>
+            <button data-mode="saved" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Saved <span></span></button>
+          </div>
+          <div class="queryTools">
+            <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input type="search" id="find" aria-label="Search by feature or task ID" placeholder="Search tasks" maxlength="90" autocapitalize="off" spellcheck="false" autocomplete="off"><kbd>/</kbd>
+            </label>
+            <label id="narrow" class="iconButton" title="Filter gaps by status or dependency">
+              <svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>
+              <select id="subset" aria-label="Filter gaps">
+                <option value="">All gaps</option><option value="partial">Partially supported</option>
+                <option value="open">Missing</option><option value="ready">No open dependencies</option>
+                <option value="waiting">Waiting on another task</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="filter"></div>
+        <div id="reviewTools" hidden>
+          <p id="privacy"></p>
+          <button class="action" id="copyReview"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy review</button>
+        </div>
+        <p class="sr" id="count" aria-live="polite"></p>
+        <div id="tasks"></div>
+      </div>
+      <aside id="inspector" aria-label="Task details"></aside>
+    </div>
+  </div>
+  <div id="panel-coverage" hidden></div>
+  <div id="panel-checks" hidden></div>
+  <div id="panel-changes" hidden></div>
+  <footer>
+    <span id="foot"></span>
+    <a id="research" class="jump">Research log <svg class="icon" aria-hidden="true"><use href="#i-jump"/></svg></a>
+  </footer>
+</main>
+<dialog id="sheet" aria-labelledby="detailTitle"></dialog>
+<dialog id="manual" aria-labelledby="copyLabel">
+  <div class="row"><b id="copyLabel">Select and copy</b><button class="iconButton" aria-label="Close copy window" onclick="this.closest('dialog').close()"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <textarea readonly aria-label="Text to copy"></textarea>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Enable JavaScript to explore the project worklist.</noscript>
+<script type="application/json" id="data">__ROADMAP_DATA__</script>
+<script>/* review.js */</script>
+</body>
+</html>
