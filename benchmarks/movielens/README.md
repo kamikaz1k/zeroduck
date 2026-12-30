@@ -17,7 +17,8 @@ phone. The data never goes through that proxy.
 The [worker pool](http://127.0.0.1:8798/movielens/#platforms) compares
 fixed and automatic sizing. Try the [shared queue](http://127.0.0.1:8798/movielens/#sharedQueue)
 to see why a miss can wait behind a larger read, then inspect a
-[lost worker node](http://127.0.0.1:8798/movielens/#poolFailure) or
+[lost worker node](http://127.0.0.1:8798/movielens/#poolFailure),
+[two coordinator restarts](http://127.0.0.1:8798/movielens/#poolLedger) or
 [1.95 million file entries](http://127.0.0.1:8798/movielens/#poolDirectory).
 These [runtime tests](../results/platforms/README.md) used local AWS
 emulators and EKS Distro nodes on one Mac. The real R2 section has a

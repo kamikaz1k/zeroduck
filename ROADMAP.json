@@ -92,9 +92,9 @@
         },
         {
           "id": "S17", "state": "partial", "title": "Choose worker count by deadline and cost",
-          "today": "Automatic sizing saved 29% mean worker time at a cost of 31 ms median latency on Linux with local Lambda emulators. In a separate four-slot test, sharing cut short-query p95 from 313 to 80 ms in the lighter mix. In the heavier mix all 20 short requests missed 100 ms when taking turns. With real R2, one reader and four workers took 4.57 s and 5.61 s in separate CELLxGENE sessions. Each used 48 GETs and zero PUTs.",
+          "today": "Automatic sizing saved 29% mean worker time at a cost of 31 ms median latency on Linux with local Lambda emulators. Sharing cut short-query p95 from 313 to 80 ms in the lighter mix. In the heavier mix all 20 short requests missed 100 ms when taking turns. An optional disk budget survived two restarts. With real R2, one reader and four workers took 4.57 s and 5.61 s in separate CELLxGENE sessions. Each used 48 GETs and zero PUTs.",
           "tasks": [
-            "Enforce reservations across coordinator restarts. The optional conservative policy keeps an uncertain slot occupied for the lifetime of the current pool.",
+            "Test safe release of uncertain slots with provider confirmation. Today a retained pool charges them for the lifetime of its ledger. A new disk or another independent coordinator would need fencing.",
             "Measure on independent hosts. Track shared bandwidth, billed time, unreachable deadlines and the cost of attempts that outlive the caller."
           ],
           "pass": "Compare against fixed pools on unseen queries. Report deadline misses, p95, cost per correct query and the point where extra readers stop helping.",
@@ -468,6 +468,12 @@
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-30", "label": "Coordinator restarts",
+      "title": "Test on-disk read budgets with 896 more indexed answers",
+      "why": "A replacement recovered the first attempt and its 75,744 bytes, used the other slot for 12 tasks and refused a fourteenth call after another restart. Combining disk updates helped under contention. Keeping counters in memory remains faster and is the default. A separate model checked 9,060 states under the single-owner assumption.",
+      "items": ["S14", "S12", "S17"]
+    },
     {
       "date": "2026-12-30", "label": "Failure limits",
       "title": "Reserve bytes when a worker vanishes",

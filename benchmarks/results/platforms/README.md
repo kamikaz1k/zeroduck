@@ -10,8 +10,9 @@ and raised median latency to 80 ms. Sharing four slots between queries
 helped short requests much more than raising the slot count did for
 an isolated request. The busier workload still missed short deadlines.
 
-The audited set contains **2,702 timed indexed answers** with zero
-object writes. It also covers 14 recovery and fault checks plus two
+The primary set contains **2,702 timed indexed answers**. The separate
+[ledger study](#what-survives-a-restart) adds **896**. Every timed answer
+matched and made zero object writes. The primary set also covers 14 recovery and fault checks plus two
 paired node interruptions. These are development tests on a single
 Apple Silicon Mac. They give no AWS latency or dollar estimate.
 [Real R2 timings](../elastic/README.md) used a different transport.
@@ -227,6 +228,94 @@ refused further work with two held. This option gives up availability
 to keep the bound within the lifetime of one pool. Multi-host recovery
 and provider-side cancellation remain open.
 
+## What survives a restart
+
+An optional [pool ledger](../../platforms/README.md#keep-a-read-budget-across-process-restarts)
+stores cumulative charges on a private Linux volume. This is a different
+feature from reusing query partials. No worker had access to the volume.
+The [receipts](ledger.json.gz) contain two sets of 160 single-query
+comparisons and 576 overlapping answers. The [audit](../../platforms/budget_trials.py)
+checks the counts, query digests, write counts and all displayed timings.
+A [repeat of the study](ledger-repeat.json.gz) also passed all 896
+comparisons. The first run used a synchronous version for the single-query
+control. The repeat used the final harness with a switch to force each
+change to sync individually. The concurrent comparison used that switch
+in both runs.
+
+### One reply lost before verification
+
+On each runtime and engine, a child coordinator read a real worker reply
+and exited by SIGKILL before verification. The replacement opened the same
+ledger, ran the original 12 tasks on its remaining slot and got `42,48`.
+After a second restart it still refused a fourteenth worker call. The
+refusal emitted no CSV. A new query was allowed to read its index before
+finding that it needed unavailable worker capacity.
+
+| Cumulative budget | Worker calls | GETs | Assigned bytes | Held slots |
+|---|---:|---:|---:|---:|
+| First reopen | 1 | 13 | 82,515 | 1 |
+| Original query resubmitted | 13 | 42 | 170,477 | 1 |
+| Another restart and request | 13 | 53 | 177,248 | 1 |
+
+The lost assignment used 75,744 Parquet bytes and two GETs. The rest
+of the first charge covered index pages. Each replacement ran on the
+same host. No timing here measures host provisioning or managed failover.
+The [finite model](../../../verification/scatter/README.md#retained-read-budgets)
+covers one crash and assumes an intact, exclusive disk.
+
+### What persistence costs
+
+With 12 files, 10,125 synthetic rows and two slots, each normal query
+read 9,144 index bytes and 78,818 Parquet bytes in 29 GETs. The ledger
+occupied 373 bytes of file contents after the paired study. Each run
+charged 15 index GETs and reserved and released a slot for each of 12 tasks.
+Saving every change individually took 39 updates. Combining changes that
+arrived during a disk sync took a median of 36 or 37. The table reports
+the combined implementation and its paired in-memory control.
+
+| Workers | Engine | Memory p50 / p95 | Disk p50 / p95 | Median paired overhead |
+|---|---|---:|---:|---:|
+| Lambda emulator | ZeroDuck | 82 / 97 ms | 135 / 171 ms | 52 ms |
+| Lambda emulator | DuckDB | 244 / 304 ms | 293 / 336 ms | 47 ms |
+| EKS Distro | ZeroDuck | 73 / 87 ms | 124 / 134 ms | 46 ms |
+| EKS Distro | DuckDB | 349 / 392 ms | 383 / 421 ms | 32 ms |
+
+Each row used 20 alternating warm pairs, excluding setup. Overhead is
+the median of the 20 individual differences. The earlier per-change
+control was a separate set of pairs. Its overhead ranged from 44 to
+69 ms. Disk synchronization dominated the small file size. The default
+remains in memory.
+
+### Four concurrent queries on two slots
+
+Each batch ran two top-key lookups on different pins, a sum and a
+missing key. That last key had three candidates, so checking the absent
+key still read 76,307 Parquet bytes. All four answers together needed
+39 tasks and 100 GETs for 345,823 bytes. Six possible policy orders were
+each used twice. These are median batch times, including queueing. The
+last column counts rounds where combining changes beat individual updates.
+
+| Workers | Engine | Memory | Individual syncs | Combined syncs | Faster rounds |
+|---|---|---:|---:|---:|---:|
+| Lambda emulator | ZeroDuck | 188 ms | 341 ms | 312 ms | 11/12 |
+| Lambda emulator | DuckDB | 825 ms | 963 ms | 911 ms | 9/12 |
+| EKS Distro | ZeroDuck | 195 ms | 363 ms | 307 ms | 12/12 |
+| EKS Distro | DuckDB | 977 ms | 1,125 ms | 1,075 ms | 7/12 |
+
+At this concurrency 133 individual ledger updates became a median of
+95.5 to 104.5. Every caller still waits for its own reservation to become
+durable. No extra delay is introduced to collect a batch. A ledger with
+all slots held cannot dispatch more work. There is no evidence here for
+reusing a slot on a timer or coordinating unrelated volumes.
+
+The repeat measured 316 ms and 292 ms for the combined ZeroDuck batches
+on Lambda emulators and pods respectively. The matching DuckDB batches
+took 849 ms and 1,040 ms. In the two runs together, combining updates
+beat individual syncs in 45 of 48 ZeroDuck rounds and 33 of 48 DuckDB
+rounds. The in-memory pool had the lowest median for both engines in
+every combination. Treat the relative effect of disk writes as specific
+to this volume and workload.
+
 ## Directory size and reach
 
 The 1,953,125 entries match a file count of 1 PB at 512 MB each, using
@@ -270,6 +359,6 @@ reach a retiring pod. The coordinator now checks the saved envelope digest
 and staggers bounded retries. The fault cases above were rerun.
 
 The outstanding checks are independent physical machines, actual R2 range
-grants, hosted IAM, region latency, controlled node drain, durable budget
-handoff, deletion safety for pinned inputs and provider billing. A finite
+grants, hosted IAM, region latency, controlled node drain, budget handoff
+across volumes, deletion safety for pinned inputs and provider billing. A finite
 protocol model and passing SQL comparisons do not prove the whole reader.

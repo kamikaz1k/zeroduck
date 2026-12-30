@@ -114,6 +114,7 @@ def configuration():
     sys.path[:0] = [str(ROOT / "benchmarks" / s) for s in ("platforms", "elastic", "scatter", "remote_stream", "movielens", "census")]
     import r2_pages as pages
     from attached import MAX_BYTES, RESERVE
+    from pool_budget import DISK_LIMIT
     from command import DEFAULTS as isolated, WORKERS as guests
     from journal import LOG_LIMIT
     from ice_limits import DEFAULT
@@ -172,6 +173,7 @@ def configuration():
         "r2_data_mib": isolated.data_mib,
         "r2_log_mib": LOG_LIMIT >> 20,
         "checkpoint_mib": MAX_BYTES >> 20,
+        "pool_ledger_mib": DISK_LIMIT >> 20,
         "checkpoint_reserve_mib": RESERVE >> 20,
         "batch_files": pool.batch_files,
         "attempts": pool.attempts,
@@ -342,6 +344,14 @@ def audit(images=False):
             and trials["checked"]["remaining"] == trials["hold"]["remaining"] == 0
             and trials["checked"]["distinct"] == 5996 and trials["hold"]["distinct"] == 828
             and trials["remote"]["violation"] == "RemoteBound", "review shared-pool controls")
+    ledger = read(protocol / "ledger.json")
+    require(ledger["model_sha256"] == sha256((protocol / "Ledger.tla").read_bytes()).hexdigest(),
+            "stale pool ledger model")
+    retained = Counter(c["result"] for c in ledger["checks"].values())
+    restart = ledger["checks"]["checked"]
+    require(retained == {"checked":1, "witness":1, "counterexample":6}
+            and restart["remaining"] == 0 and restart["distinct"] == 9060
+            and ledger["checks"]["witness"]["violation"] == "NoHandoff", "review ledger controls")
     require(tla == {"counterexample": 5, "witness": 2, "completed": 2}, "review cleanup safety assumptions")
     replays = [json.loads(x) for x in (PILOT / "replay-results.jsonl").read_text().splitlines()]
     require(len(replays) == 16 and sum(x["missing"] > 0 for x in replays) == 8, "cleanup replay controls")
@@ -355,6 +365,7 @@ def audit(images=False):
         "delivery": dict(controls, distinct=states["distinct"]),
         "recovery": dict(negative, distinct=recovery_states["distinct"]),
         "sharing": dict(overlap, distinct=trials["checked"]["distinct"], held=trials["hold"]["distinct"]),
+        "ledger": dict(retained, distinct=restart["distinct"]),
         "whole_reader_proved": False,
         "binaries": {k: {"bytes": len(v), "sha256": sha256(v).hexdigest()} for k, v in raw.items()},
     }
@@ -426,6 +437,7 @@ def public_summary(report):
             "r2_data_mib",
             "r2_log_mib",
             "checkpoint_mib",
+            "pool_ledger_mib",
             "checkpoint_reserve_mib",
             "batch_files",
             "attempts",
@@ -470,6 +482,7 @@ def public_summary(report):
         "delivery": numbers(f["delivery"], ["counterexample", "distinct", "witness"]),
         "recovery": numbers(f["recovery"], ["counterexample", "distinct", "witness"]),
         "sharing": numbers(f["sharing"], ["counterexample", "distinct", "held","witness"]),
+        "ledger": numbers(f["ledger"], ["counterexample", "distinct", "witness"]),
     }
 
 

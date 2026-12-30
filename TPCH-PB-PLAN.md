@@ -253,6 +253,13 @@ the data distribution before budgeting any skip benefit.
   overlapping mixes. Include queue age, tail latency, aggregate worker
   time, shared read limits and missed deadlines. Check the
   [timeout model](verification/scatter/README.md#shared-capacity).
+- [x] **S17 · One retained volume.** The optional
+  [pool ledger](benchmarks/platforms/README.md#keep-a-read-budget-across-process-restarts)
+  preserves GET, byte and worker call charges across process replacement.
+  Verify reply loss, held slots and a second restart. Compare warm
+  reads and four overlapping queries with both engines. Keep normal
+  execution in memory. The [model](verification/scatter/README.md#retained-read-budgets)
+  assumes one owner and an intact disk.
 - [ ] **S14 next · Check each managed AWS runtime.** Run the same ARM64 task on Lambda
   and in one EKS pod. Compare the binary digest, partial result and final
   answer against local evidence and the independent DuckDB reference.
@@ -261,8 +268,8 @@ the data distribution before budgeting any skip benefit.
   cancellation and retry without the Mac relay. Keep index publication
   separate and refuse incomplete or oversized results without a bucket write.
 - [ ] **S17 · Calibrate the hosted pool.** Account for actual billing,
-  throttled requests, shared network capacity, durable spend across restarts
-  and unconfirmed work when a caller disappears. Compare fixed widths on
+  throttled requests, shared network capacity, fencing across hosts
+  and safe release after a caller or volume disappears. Compare fixed widths on
   unseen mixes before changing defaults.
 - [ ] **S12 · Repeat across independent hosts.** Include network headers, peak
   aggregate memory, real cold starts, retained bytes, orphan cleanup and

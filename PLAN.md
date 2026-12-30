@@ -8,6 +8,17 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+30 December · **S17 budgets on attached disk.** The optional
+[ledger](benchmarks/platforms/README.md#keep-a-read-budget-across-process-restarts)
+remembered 75,744 bytes from a lost task, held its slot, let a second
+slot finish the query and stopped a fourteenth call after a second
+restart. [896 more indexed answers](benchmarks/results/platforms/README.md#what-survives-a-restart)
+matched with no object writes. A 373-byte ledger still needed dozens
+of syncs. Combining changes already waiting for disk helped under load.
+Keep in-memory accounting as the default. The [bounded model](verification/scatter/README.md#retained-read-budgets)
+checked 9,060 states. Independent active coordinators, provider
+cancellation and actual billing remain open.
+
 30 December · **S17 shared capacity and S16 worker loss.** The
 [1,280 overlapping answers](benchmarks/results/platforms/README.md)
 matched their original-file references. Giving each query a turn reduced

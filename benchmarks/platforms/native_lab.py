@@ -1,4 +1,4 @@
-"""Start a completely mount-free local ARM64 coordinator on the private lab bridge."""
+"""Start a local ARM64 coordinator on the private lab bridge. No shared data mount."""
 
 import argparse
 import contextlib
@@ -23,9 +23,14 @@ def build():
         ctx = Path(tmp) / "driver"
         fingerprint = docker_context(ctx, controls=True, coordinator=True)
         harness = Path(__file__).with_name("lab_session.py")
-        name = f"{lab_id()}-driver:{fingerprint[:12]}-{digest(harness.read_bytes())[:8]}"
-        shutil.copyfile(harness, ctx / "app/lab_session.py")
-        (ctx / "app/lab_session.py").chmod(0o644)
+        budget = harness.with_name("lab_budget.py")
+        version = digest(harness.read_bytes() + budget.read_bytes())[:8]
+        name = f"{lab_id()}-driver:{fingerprint[:12]}-{version}"
+        for file in (harness, budget):
+            shutil.copyfile(file, ctx / "app" / file.name)
+            (ctx / "app" / file.name).chmod(0o644)
+        with (ctx / "Dockerfile").open("a") as dockerfile:
+            dockerfile.write("RUN mkdir -m 0700 /retained && chown 10001:10001 /retained\n")
         run(
             "docker",
             "build",
@@ -62,7 +67,7 @@ def setup(width):
 
 
 @contextlib.contextmanager
-def coordinator(width):
+def coordinator(width, *, retained=False):
     cfg = setup(width)
     name = (LAB / "driver").read_text()
     cluster = lab_id()
@@ -89,6 +94,7 @@ def coordinator(width):
         "no-new-privileges",
         "--tmpfs",
         "/tmp:rw,size=600m",
+        *(["--volume", "/retained"] if retained else []),
         "-e",
         "AWS_EC2_METADATA_DISABLED=true",
         "-e",

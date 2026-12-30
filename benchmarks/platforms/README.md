@@ -66,7 +66,7 @@ job=$(mktemp -d .build/platforms/restart.XXXXXXXX)/checkpoint
 Resume uses the original pin, query, binary identities, fixed width and
 attempt ledger. Use a compatible pool with at least that many slots.
 Automatic sizing and new scheduling budgets are rejected for disk jobs.
-The per-pool reservations described below live only in memory. The
+The optional whole-pool budget below has a separate lifetime. The
 [older object-checkpoint experiment](../elastic/README.md) is separate.
 
 ## How the scheduler works
@@ -126,13 +126,26 @@ from shared import SharedPool
 
 cfg = config(Path("pool.json"))
 installed = Installed(Path("/var/task"))  # immutable coordinator image
-pool = SharedPool(cfg, active=4, queued=16, max_inflight_bytes=64 << 20,
-                  max_calls=65536, max_bytes=1 << 40, hold_uncertain=True)
+pool = SharedPool(
+    cfg,
+    active=4,
+    queued=16,
+    max_inflight_bytes=64 << 20,
+    max_calls=65536,
+    max_bytes=1 << 40,
+    hold_uncertain=True,
+)
+
 
 def answer(pin_path, sql, output):
     spec = definition(read_ticket(pin_path), sql, readers=pool.width, codec="zlib1")
-    return pool.execute(spec, installed=installed, scratch=Path("/tmp"),
-                        output=output, schedule={"fixed": min(4, pool.width)})
+    return pool.execute(
+        spec,
+        installed=installed,
+        scratch=Path("/tmp"),
+        output=output,
+        schedule={"fixed": min(4, pool.width)},
+    )
 ```
 
 Admission is first come, first served. The scheduler lends free slots to
@@ -149,6 +162,78 @@ the slot and its range allowance remain reserved for the pool's lifetime.
 Retries use remaining capacity. If none is available the query fails.
 Creating a replacement pool while old work could still run breaks this
 stronger combined limit. See [the finite model](../../verification/scatter/README.md#shared-capacity).
+
+### Keep a read budget across process restarts
+
+Use [`SharedPool.retained`](shared.py) in the Linux coordinator API
+when the replacement process must honor the same limits. A new pool
+requires a new directory. Reopen the existing directory explicitly after
+a restart. The config, order of endpoints and accounting limits must
+match. The default API and the single-query CLI keep pool counters in
+memory. Only the coordinator needs the private retained disk.
+
+```python
+from pathlib import Path
+from pool_cli import config
+from query_job import Installed, definition
+from r2_pages import read_ticket
+from shared import SharedPool
+
+cfg = config(Path("pool.json"))
+installed = Installed(Path("/var/task"))
+spec = definition(
+    read_ticket(Path("ticket")),
+    "SELECT COUNT(*) FROM t WHERE feature_id=7",
+    readers=len(cfg["workers"]),
+    codec="zlib1",
+)
+
+
+def open_pool(config, *, restart):
+    return SharedPool.retained(
+        config,
+        Path("/mnt/retained/reads"),
+        resume=restart,
+        max_calls=10000,
+        max_gets=250000,
+        max_bytes=32 << 30,
+        max_inflight_bytes=64 << 20,
+    )
+
+
+# Create with restart=False. On replacement set restart=True.
+# Use one context for the lifetime of the pool and join its callers
+# before closing the context.
+with open_pool(cfg, restart=False) as pool:
+    row = pool.execute(spec, installed=installed, scratch=Path("/tmp"))
+    totals = pool.summary()
+```
+
+The [ledger](pool_budget.py) saves an immutable contract and a small
+checksummed file containing cumulative calls, GETs, bytes and the range
+size assigned to each occupied slot. An exclusive POSIX lock fences
+other processes using the same directory. A new head replaces the old
+one atomically after syncing the file. The coordinator syncs the directory
+before allowing any newly reserved GET or dispatch. Changes arriving
+during a sync can share the next one. A confirmed reply frees its slot
+after a durable update. A sync failure blocks further dispatch until a
+new owner reopens the directory.
+
+On restart, all recorded busy slots are held. A crash just before send
+can consume a reservation even if the read never happened. A timeout or
+crash after a worker finished can also leave its slot unavailable. If all
+slots are held, only queries needing no workers can finish. A rate limiter
+starts with no accumulated credit on restart. These deliberate limits
+avoid double spending. They can make the pool unusable.
+
+The [restart study](../results/platforms/README.md#what-survives-a-restart)
+measures this trade-off. The file quota is 1 MiB, including interrupted
+updates, with a separate 1 GiB free-space reserve. Keep an intact, trusted
+local filesystem. Replacing or rolling back the disk, creating another
+pool, or deploying independent coordinators with separate volumes defeats
+the shared limit. There is no fencing across different disks, automatic
+provider cancellation, or monetary cap. To recover a query's partials use
+the separate [job checkpoint](#recovery-on-the-same-disk) facility.
 
 ## Start a local lab
 
@@ -211,6 +296,7 @@ lab_python burst
 lab_python heldout
 lab_python lab pod 4
 lab_python native_lab --build
+lab_python budget_trials --capture "$ZD_PLATFORM_ROOT/ledger-new.json.gz"
 lab_python heldout --native
 lab_python heldout --native --pod
 lab_python mixed
@@ -239,6 +325,9 @@ lab_python evidence --single-node "$first" --capture "$ZD_PLATFORM_ROOT/review-n
 lab_python laboratory stop
 ```
 
+The budget experiment runs 896 checked comparisons. Use a different
+`--capture` path to repeat it. The harness creates a private, anonymous Linux volume for
+the coordinator only. Docker removes it when the container exits.
 The stop command checks local identities and keeps private receipts.
 Docker images are reusable. The [offline audit](evidence.py) reads the
 committed sanitized archive with only Python's standard library.
@@ -247,6 +336,8 @@ committed sanitized archive with only Python's standard library.
 python3 -B -S benchmarks/platforms/evidence.py --check-dashboard
 python3 -B -S benchmarks/platforms/test_pool.py
 python3 -B -S benchmarks/platforms/test_shared.py
+python3 -B -S benchmarks/platforms/test_budget.py
+python3 -B -S benchmarks/platforms/budget_trials.py --check-dashboard
 python3 -B -S benchmarks/platforms/test_evidence.py
 ```
 

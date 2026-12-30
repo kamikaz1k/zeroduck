@@ -104,6 +104,7 @@ class Claims(unittest.TestCase):
         self.assertEqual((c["r2_workers"], c["r2_batch_files"], c["r2_attempts"], c["r2_partial_mib"],
                           c["r2_scratch_mib"], c["r2_log_mib"], c["r2_result_mib"]), (2, 2, 3, 8, 48, 32, 64))
         self.assertEqual((c["checkpoint_mib"], c["checkpoint_reserve_mib"]), (1024, 1024))
+        self.assertEqual(c["pool_ledger_mib"], 1)
 
 
 class Runner(unittest.TestCase):

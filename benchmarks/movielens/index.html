@@ -1055,6 +1055,19 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 #poolDirectory[open]{border-top:1px solid var(--line);padding-bottom:19px}
 #poolLocation{max-width:330px;display:block}
 #sharedQueue{padding-bottom:20px}
+#poolLedger{padding-bottom:18px}
+#poolLedger label{display:block;font-weight:600;font-size:15px}
+#poolLedger select{width:100%;margin-top:6px}
+.ledgerRow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.ledgerSlots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:15px 0 10px}
+.ledgerSlots b{display:block;color:white;background:var(--green);border-radius:3px;padding:10px 8px;font:600 14px/1.4 var(--mono);text-align:center}
+.ledgerSlots .held{background:repeating-linear-gradient(-50deg,#97491e,#97491e 6px,#a95a2c 6px,#a95a2c 11px)}
+.ledgerSlots .spent{background:var(--ink)}
+#ledgerFilm{font-size:16px;line-height:1.45}
+#ledgerStats{font:600 16px/1.5 var(--mono);color:var(--green)}
+#ledgerTimes td,#ledgerTimes th{padding:10px 3px;font-size:14px}
+#ledgerNote{font-size:15px}
+@media(max-width:550px){.ledgerRow{grid-template-columns:1fr}#ledgerTimes th,#ledgerTimes td{font-size:13px}}
 #sharedQueue .poolControls{grid-template-columns:1.3fr 1fr 1fr;gap:12px}
 #sharedQueue select{width:100%}
 #sharedQueue h3{margin-top:16px}
@@ -1107,7 +1120,7 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
   <div><strong>4.19 s</strong><b>One million paths</b><span>Repeated 64-row file</span></div>
 </div>
 <ol id="rsSteps" hidden aria-label="Remote query milestones"></ol><div id="activeSteps"><div id="steps" role="group" aria-label="Explore the research goals"></div></div>
-<div class="sgNav" id="sgNav" hidden><a id="poolLink" href="#platforms" hidden>Worker sizing</a><a id="queueLink" href="#sharedQueue" hidden>Shared queue</a><a href="#exchange">R2 workers</a><a href="#exRecovery">Recovery</a><a href="#scatter">Local trials</a><a href="#sgPortable">Worker</a><a href="#remote-stream">R2 reader</a><a href="#updates">Research log</a><small id="sgDisk" hidden></small></div>
+<div class="sgNav" id="sgNav" hidden><a id="poolLink" href="#platforms" hidden>Worker sizing</a><a id="queueLink" href="#sharedQueue" hidden>Shared queue</a><a id="ledgerLink" href="#poolLedger" hidden>Read budget</a><a href="#exchange">R2 workers</a><a href="#exRecovery">Recovery</a><a href="#scatter">Local trials</a><a href="#sgPortable">Worker</a><a href="#remote-stream">R2 reader</a><a href="#updates">Research log</a><small id="sgDisk" hidden></small></div>
 <div id="work"></div>
 </div></header>
 <main>
@@ -1172,6 +1185,31 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
  <div><table id="poolCold" class="sgData" aria-label="First and warm query by width"></table></div>
  </div>
  <small>Separate calibration workload with 128 file occurrences from seven tiny samples. Each width has 3 first invocations and 21 warm queries per engine. Container provisioning is timed separately.</small>
+</details>
+<details id="poolLedger" hidden>
+ <summary>Can restarting the coordinator reset the read limit?</summary>
+ <h3>One allowance follows the pool across restarts</h3>
+ <p>By default, the coordinator keeps its counters in memory. This opt-in mode saves them on its own disk before each read. The allowance is shared across queries. No query writes to the bucket.</p>
+ <div class="ledgerRow">
+  <label>Local workers<select id="ledgerRuntime"><option value="lambda">Lambda emulator</option><option value="pod">EKS Distro pods</option></select></label>
+  <label>Engine<select id="ledgerEngine"><option value="zero">ZeroDuck</option><option value="duckdb">DuckDB</option></select></label>
+ </div>
+ <div class="poolLayout">
+  <div>
+   <label>Replay the crash<select id="ledgerStep"><option value="first">1 · Restart with one reply missing</option><option value="planned">2 · Rerun the query on one slot</option><option value="stopped">3 · Restart again and try to read</option></select></label>
+   <div class="ledgerSlots"><b class="held">1 · Held</b><b id="ledgerSlot"></b></div>
+   <div id="ledgerStats"></div>
+   <p id="ledgerFilm" aria-live="polite"></p>
+  </div>
+  <div>
+   <table id="ledgerTimes" class="sgData" aria-label="Typical query latency and 95th percentile for two slots"></table>
+   <p id="ledgerNote"></p>
+  </div>
+ </div>
+ <h3>When four queries arrive together</h3>
+ <p id="ledgerMix"></p>
+ <p id="ledgerRepeat"></p>
+ <small>All 896 additional answers matched with zero object writes, then passed again in a repeat. Each engine and runtime ran two sets of 20 alternating pairs on a 12-task query and 12 rounds of four overlapping queries with three policies. The table shows the first run with combined updates, excluding setup. Local Linux volume on one Mac. The separate query checkpoint below can save partial results.</small>
 </details>
 <details id="poolFailure">
  <summary>What happens if a worker or coordinator disappears?</summary>
@@ -4324,6 +4362,29 @@ function showPools(s){
  const percent=(a,b)=>Math.round(Math.abs(1-a/b)*100)+'% '+(a<b?'less':'more')
  $('poolMatched').textContent=num(p.matched)+' timed answers matched · zero object writes'
  $('sharedQueue').hidden=$('queueLink').hidden=!p.shared
+ $('poolLedger').hidden=$('ledgerLink').hidden=!s.ledger
+ function drawLedger(){
+  if(!s.ledger)return
+  const d=s.ledger[$('ledgerRuntime').value+'-'+$('ledgerEngine').value]
+  const step=$('ledgerStep').value,r=d[step],cap=d.planned.calls
+  const slot=$('ledgerSlot')
+  slot.textContent=step==='first'?'2 · Available':step==='planned'?'2 · Finished':'2 · Blocked'
+  slot.className=step==='stopped'?'spent':''
+  $('ledgerStats').textContent=r.calls+' / '+cap+' calls · '+r.gets+' GETs · '+num(r.bytes)+' B'
+  $('ledgerFilm').textContent={
+   first:'The process died with a reply in memory. The replacement keeps '+num(r.held_bytes)+' Parquet bytes and the first worker slot reserved. The total also includes index pages.',
+   planned:'The budget remembers charges only. The client resubmitted all 12 tasks and the second slot finished them in '+fmt(d.retryMs)+'. The answer matched DuckDB. All '+cap+' calls are spent.',
+   stopped:'The coordinator restarted again and read '+(r.gets-d.planned.gets)+' index pages. It refused a further worker call and returned no rows. A lookup that needs only the index can still succeed.'
+  }[step]
+  $('ledgerTimes').innerHTML='<thead><tr><th>Pool budget</th><th>Median</th><th>p95</th></tr></thead><tbody>'+
+    [['Memory',d.memory],['Disk',d.retained]].map(([k,row])=>'<tr><td>'+k+'</td><td>'+fmt(row.median)+'</td><td>'+fmt(row.p95)+'</td></tr>').join('')+'</tbody>'
+  $('ledgerNote').textContent='Keeping the budget across restarts added '+fmt(d.extra.median)+' per query at the median of paired differences. The ledger occupied '+num(d.footprint)+' bytes of file contents. A typical query updated it '+d.updates+' times.'
+  const m=d.mix
+  $('ledgerMix').textContent='Combining pending changes reduced the median from '+m.serial.updates+' disk updates to '+m.group.updates+'. The batch took '+fmt(m.group.ms)+' compared with '+fmt(m.serial.ms)+' for individual saves and '+fmt(m.memory.ms)+' in memory.'
+  $('ledgerRepeat').textContent=d.repeat?'A second run took '+fmt(d.repeat.mix.group.ms)+' with combined updates. Across both runs, combining changes was faster than individual saves in '+(d.wins+d.repeat.wins)+' of 24 matched rounds.':''
+ }
+ for(const id of ['ledgerEngine','ledgerRuntime','ledgerStep'])$(id).onchange=drawLedger
+ drawLedger()
  function drawShared() {
   if(!p.shared)return
   const mix=$('sharedMix').value,rt=$('sharedRuntime').value,mode=$('sharedMode').value,e=$('poolEngine').value

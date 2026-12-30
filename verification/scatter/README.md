@@ -201,3 +201,35 @@ these code paths to TLA+.
 python3 -B -S workspace/check.py sharing-model
 python3 -B -S workspace/check.py pool-sharing
 ```
+
+## Retained read budgets
+
+The [ledger model](Ledger.tla) bounds two owners in succession, two
+slots, three attempts, five GETs, seven bytes charged and four data
+bytes in flight. It separates reserving a task, sending it, losing the
+reply, receiving it and replacing the process. A crash drops the old
+process's knowledge of running tasks. The durable counters and occupied
+slots stay in place. Late replies cannot release another owner's slots.
+
+The [receipt](ledger.json) covers **9,060 distinct states**. The six
+negative controls omit an index charge, exceed the budget, send too
+early, release on timeout, reset charges, or forget reservations on
+restart. Each breaks a checked invariant. One additional trace completes
+new work while an earlier attempt can still be running. Completion is
+possible in that example. If all slots are held, new tasks cannot run.
+
+This abstracts a group of durable changes as consecutive reservations
+without a send between them. It assumes an exclusive owner, atomic
+commits, an intact filesystem and one execution per issued task. It
+does not model disk rollback, torn writes, multiple active owners,
+cloud billing, or the exact thread interleavings of the Python code.
+[Process tests](../../benchmarks/platforms/test_budget.py) exercise the
+commit boundaries, a blocked writer, invalid state and disk errors.
+[Linux trials](../../benchmarks/results/platforms/README.md#what-survives-a-restart)
+exercise two restarts. The finite model covers one crash.
+
+```sh
+python3 -B -S workspace/check.py ledger-model
+python3 -B -S workspace/check.py pool-budget
+python3 -B -S workspace/check.py pool-budget-report
+```

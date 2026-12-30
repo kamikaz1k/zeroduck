@@ -110,6 +110,28 @@ def session(work):
     # up while new planner/merger processes execute every statement.
     send({"boot_ns": monotonic_ns() - start, "image": code.zero.image})
     while (command := read()) is not None:
+        if "budget_mix" in command:
+            from lab_budget import concurrent
+
+            cfg = dict(settings, workers=runtimes[command["runtime"]][:2])
+            send(concurrent(cfg, code, work, command["budget_mix"]))
+            continue
+        if "budget" in command:
+            from lab_budget import trial
+
+            cfg = dict(settings, workers=runtimes[command["runtime"]][:2])
+            send(
+                trial(
+                    cfg,
+                    code,
+                    work,
+                    command["budget"],
+                    command["answer"],
+                    command["repeat"],
+                    serial=command.get("serial", False),
+                )
+            )
+            continue
         if "nodes" in command:
             cfg = dict(
                 settings,

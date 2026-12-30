@@ -141,6 +141,7 @@ def run_check(item, out, results):
             "elastic-protocol",
             "pool-protocol",
             "pool-sharing",
+            "pool-budget",
             "pool-controls",
             "scatter-guest",
             "index-tests",

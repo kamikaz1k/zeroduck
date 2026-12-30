@@ -27,6 +27,7 @@ DRIVER = (
     "platforms/lambda_api.py",
     "platforms/sizing.py",
     "platforms/shared.py",
+    "platforms/pool_budget.py",
     "elastic/query_job.py",
     "elastic/attached.py",
     "elastic/objects.py",

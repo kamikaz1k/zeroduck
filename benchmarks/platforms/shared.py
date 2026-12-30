@@ -2,10 +2,13 @@
 
 from collections import deque
 from contextlib import contextmanager
+from copy import deepcopy
 from threading import Condition
 from time import monotonic, monotonic_ns
 
+from attached import Attached
 from endpoints import Indexed, PoolClient, channel, signer
+from pool_budget import DISK_LIMIT, PoolBudget
 from query_job import execute_query
 from r2_pages import MIB, check, integer
 from ranged import time_left
@@ -26,8 +29,10 @@ class Allocation:
         p = self.pool
         with p.ready:
             check(self.active, "query has ended")
-            p.charge(integer(size, 1), 1, 0)
+            mark = p.charge(integer(size, 1), 1, 0)
             self.index_bytes += size
+        if p.ledger is not None:
+            p.ledger.flush(p, mark)
 
     def acquire(self, size, gets, end):
         p = self.pool
@@ -41,6 +46,8 @@ class Allocation:
             p.ready.notify_all()
             try:
                 while True:
+                    if p.ledger is not None:
+                        p.ledger.check_owner()
                     left = time_left(end)
                     check(
                         len(p.held) < p.width and size + p.held_bytes <= p.max_live,
@@ -50,9 +57,9 @@ class Allocation:
                     if p.idle and p.turn() is token and p.live + size <= p.max_live:
                         delay = p.refill(size)
                         if not delay:
-                            p.charge(size, gets, 1)
                             # Prefer healthy slots, then rotate across equals.
                             endpoint = min(p.idle, key=lambda e: p.cooldown.get(e, 0))
+                            mark = p.charge(size, gets, 1, endpoint)
                             p.cooldown.pop(endpoint, None)
                             p.idle.remove(endpoint)
                             p.running[endpoint] = self, size
@@ -63,21 +70,35 @@ class Allocation:
                             self.data_bytes += size
                             self.calls += 1
                             self.last = p.calls
-                            return endpoint
+                            break
                         wait = min(wait, delay)
                     p.ready.wait(wait)
             finally:
                 p.waiting.remove(token)
                 p.ready.notify_all()
+        if p.ledger is not None:
+            try:
+                p.ledger.flush(p, mark)
+            except BaseException:
+                self.release(endpoint, lost=True)
+                raise
+        return endpoint
 
     def release(self, endpoint, lost=False):
         p = self.pool
+        if not lost and p.ledger is not None:
+            try:
+                with p.ready:
+                    check(endpoint in p.running and p.running[endpoint][0] is self, "unowned slot")
+                    mark = p.ledger.mark(p, endpoint, 0)
+                p.ledger.flush(p, mark)
+            except BaseException:
+                self.release(endpoint, lost=True)
+                raise
         with p.ready:
             check(endpoint in p.running and p.running[endpoint][0] is self, "unowned slot")
             size = p.running.pop(endpoint)[1]
             if lost and p.hold_uncertain:
-                # A caller timeout cannot prove that provider-side work
-                # ended. This option permanently retires the reservation.
                 p.held.add(endpoint)
                 p.held_bytes += size
             else:
@@ -140,6 +161,36 @@ class SharedPool:
         self.waiting = []
         self.admitted = self.live = self.calls = self.gets = self.bytes = 0
         self.peak_queries = self.peak_slots = self.peak_bytes = 0
+        self.ledger = None
+
+    @classmethod
+    @contextmanager
+    def retained(cls, config, path, *, resume=False, **options):
+        """Optional shared read budget on one private, retained POSIX volume.
+
+        Restart with the same limits, origin and ordered endpoints. This
+        reopens a pool, not individual SQL jobs. Never infer a fresh budget
+        when a required ledger is missing.
+        """
+        check(
+            type(resume) is bool and options.pop("hold_uncertain", True) is True,
+            "retained pools must keep uncertain slots",
+        )
+        with Attached(path, resume=resume, limit=DISK_LIMIT) as disk:
+            pool = cls(deepcopy(config), hold_uncertain=True, **options)
+            pool.ledger = PoolBudget(disk, pool)
+            try:
+                yield pool
+            finally:
+                # Do not release the directory lock while another thread
+                # is still installing the old owner's last head.
+                with pool.ledger.writer, pool.ready:
+                    pool.ledger.failed = True
+                    pool.ready.notify_all()
+                    check(
+                        not (pool.admitted or pool.admission or pool.running or pool.waiting),
+                        "join all callers before closing the pool",
+                    )
 
     def turn(self):
         # FIFO within one query. Reserve room for the chosen task rather
@@ -159,7 +210,10 @@ class SharedPool:
                 return (size * SECOND - self.credit) / (self.rate * SECOND)
         return 0
 
-    def charge(self, size, gets, calls):
+    def charge(self, size, gets, calls, endpoint=None):
+        if self.ledger is not None:
+            self.ledger.check_owner()
+            check(calls == int(endpoint is not None), "missing slot reservation")
         check(
             self.calls + calls <= self.max_calls
             and self.gets + gets <= self.max_gets
@@ -171,12 +225,17 @@ class SharedPool:
         self.calls += calls
         self.gets += gets
         self.bytes += size
+        if self.ledger is not None:
+            return self.ledger.mark(self, endpoint, size)
+        return None
 
     @contextmanager
     def admit(self, timeout=30):
         end = monotonic() + integer(timeout, 1, 180)
         job = Allocation(self)
         with self.ready:
+            if self.ledger is not None:
+                self.ledger.check_owner()
             check(
                 self.admitted + len(self.admission) < self.active + self.queued, "query queue full"
             )
@@ -185,6 +244,8 @@ class SharedPool:
                 while self.admission[0] is not job or self.admitted >= self.active:
                     self.ready.wait(time_left(end))
                 time_left(end)
+                if self.ledger is not None:
+                    self.ledger.check_owner()
                 # A newcomer can precede the most recent winner once. A
                 # stream of arrivals cannot jump ahead of an older waiter.
                 job.last = max(0, self.calls - 1)

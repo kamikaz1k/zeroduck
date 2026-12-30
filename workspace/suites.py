@@ -113,6 +113,18 @@ CHECKS = [
         f"{STD} benchmarks/platforms/test_shared.py -v",
     ),
     Check(
+        "pool-budget",
+        "audit",
+        "Single-writer pool ledger, kill boundaries, changed limits and failed disk updates",
+        f"{STD} benchmarks/platforms/test_budget.py -v",
+    ),
+    Check(
+        "pool-budget-report",
+        "audit",
+        "Ledger restarts, two sets of 896 local answers, request counts and dashboard figures",
+        f"{STD} benchmarks/platforms/budget_trials.py --check-dashboard",
+    ),
+    Check(
         "pool-controls",
         "audit",
         "Reject incomplete trials, incorrect answers, unpaired access and false cost claims",
@@ -309,6 +321,15 @@ CHECKS.append(
         "proofs",
         "TLA+ overlapping queries, timeouts, conservative reservations and eight broken rules",
         f"{STD} verification/scatter/check_protocol.py --shared --check verification/scatter/shared.json",
+    )
+)
+
+CHECKS.append(
+    Check(
+        "ledger-model",
+        "proofs",
+        "TLA+ read budgets and unresolved attempts during process replacement",
+        f"{STD} verification/scatter/check_protocol.py --ledger --check verification/scatter/ledger.json",
     )
 )
 

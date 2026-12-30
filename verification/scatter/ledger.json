@@ -1,0 +1,85 @@
+{
+  "checks": {
+    "budget": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Reserve",
+        "Reserve",
+        "Reserve",
+        "Reserve"
+      ],
+      "violation": "Bound"
+    },
+    "checked": {
+      "distinct": 9060,
+      "generated": 28156,
+      "remaining": 0,
+      "result": "checked"
+    },
+    "forget": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Send",
+        "Crash",
+        "Restart"
+      ],
+      "violation": "Covered"
+    },
+    "index": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve"
+      ],
+      "violation": "Accurate"
+    },
+    "late": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Send"
+      ],
+      "violation": "Covered"
+    },
+    "reset": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Crash",
+        "Restart"
+      ],
+      "violation": "Accurate"
+    },
+    "timeout": {
+      "result": "counterexample",
+      "steps": [
+        "Reserve",
+        "Send",
+        "Lose"
+      ],
+      "violation": "Covered"
+    },
+    "witness": {
+      "result": "witness",
+      "steps": [
+        "Reserve",
+        "Send",
+        "Crash",
+        "Restart",
+        "Reserve",
+        "Send",
+        "Receive"
+      ],
+      "violation": "NoHandoff"
+    }
+  },
+  "jar_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+  "max_bytes": 7,
+  "max_calls": 3,
+  "max_gets": 5,
+  "max_inflight": 4,
+  "model_sha256": "54fa4b2f0deb762dc290a28c53cf7e0319d1152ec66d6acddc9b3bc33e60b49e",
+  "owners": 2,
+  "slots": 2
+}

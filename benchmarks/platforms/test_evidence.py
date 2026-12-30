@@ -3,7 +3,49 @@
 import unittest
 from copy import deepcopy
 
+from budget_trials import load, review
 from evidence import saved, verify
+
+
+class LedgerEvidence(unittest.TestCase):
+    def test_restart_and_cost_controls(self):
+        for field, change, message in [
+            (
+                "first",
+                lambda x: x["group"]["lambda-zero"]["restored"].update(held_slots=0),
+                "lost restart",
+            ),
+            (
+                "second",
+                lambda x: x["serial"]["pod-duckdb"]["blocked"].update(calls=14),
+                "reused spent",
+            ),
+            (
+                "calls",
+                lambda x: x["mix"]["lambda-duckdb"]["final"].update(calls=0),
+                "totals changed",
+            ),
+            (
+                "keys",
+                lambda x: x["mix"]["pod-zero"]["samples"][0][0]["rows"][2].update(hash=""),
+                "aggregate",
+            ),
+            (
+                "put",
+                lambda x: x["group"]["pod-zero"]["paired"][0]["retained"].update(puts=1),
+                "different read",
+            ),
+            (
+                "write",
+                lambda x: x["mix"]["pod-zero"]["samples"][0][1].update(updates=132),
+                "durable update",
+            ),
+            ("order", lambda x: x["mix"]["lambda-zero"]["samples"].pop(), "missing order"),
+        ]:
+            trial = load()
+            change(trial)
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, message):
+                review(trial)
 
 
 class Record(unittest.TestCase):

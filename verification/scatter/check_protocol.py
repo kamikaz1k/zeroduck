@@ -23,8 +23,8 @@ CASES = {
 }
 
 
-def run(jar, recovery=False, shared=False):
-    name = "Shared" if shared else "Recovery" if recovery else "Scatter"
+def run(jar, recovery=False, shared=False, ledger=False):
+    name = "Ledger" if ledger else "Shared" if shared else "Recovery" if recovery else "Scatter"
     model = (HERE / (name + ".tla")).read_bytes()
     jar = jar.resolve()
     if sha256(jar.read_bytes()).hexdigest() != JAR_SHA256:
@@ -61,8 +61,19 @@ def run(jar, recovery=False, shared=False):
             "hold": None,
             "hold_witness": "NoRetrySuccess",
         }
+    if ledger:
+        cases = {
+            "checked": None,
+            "reset": "Accurate",
+            "forget": "Covered",
+            "late": "Covered",
+            "timeout": "Covered",
+            "index": "Accurate",
+            "budget": "Bound",
+            "witness": "NoHandoff",
+        }
     for case, expect in cases.items():
-        witness = case in ("witness","remote","hold_witness")
+        witness = case in ("witness", "remote", "hold_witness")
         policy = "hold" if case == "hold_witness" else "checked" if witness else case
         config = (
             "SPECIFICATION Spec\n"
@@ -85,6 +96,11 @@ def run(jar, recovery=False, shared=False):
                 + (" RemoteBound RemoteBytes Reserved" if policy == "hold" else "")
                 + (" " + expect if witness else "")
                 + "\n"
+            )
+        if ledger:
+            config = (
+                'SPECIFICATION Spec\nCONSTANT Policy = "' + policy + '"\n'
+                "INVARIANTS Accurate Bound Covered Safe" + (" NoHandoff" if witness else "") + "\n"
             )
         with TemporaryDirectory(prefix="zd-scatter-tlc-") as tmp:
             (Path(tmp) / (name + ".tla")).write_bytes(model)
@@ -123,7 +139,12 @@ def run(jar, recovery=False, shared=False):
             raise ValueError(out)
         generated, distinct, left = map(int, stats.groups())
         if not expect:
-            if proc.returncode or left or distinct < 100 or "Model checking completed. No error" not in out:
+            if (
+                proc.returncode
+                or left
+                or distinct < 100
+                or "Model checking completed. No error" not in out
+            ):
                 raise ValueError(out)
             checks[case] = {
                 "result": "checked",
@@ -141,7 +162,13 @@ def run(jar, recovery=False, shared=False):
                 else {"Publish", "Retry", "MoveHead", "Seal"}
             )
             if shared:
-                required = {"Start","Timeout"} if case=="remote" else {"Start","Receive","Timeout","Publish"}
+                required = (
+                    {"Start", "Timeout"}
+                    if case == "remote"
+                    else {"Start", "Receive", "Timeout", "Publish"}
+                )
+            if ledger:
+                required = {"Reserve", "Send", "Crash", "Restart", "Receive"}
             if not trace or (witness and not required <= set(trace)):
                 raise ValueError(out)
             checks[case] = {
@@ -150,6 +177,18 @@ def run(jar, recovery=False, shared=False):
                 "steps": trace,
             }
         print(case, checks[case])
+    if ledger:
+        return {
+            "jar_sha256": JAR_SHA256,
+            "model_sha256": sha256(model).hexdigest(),
+            "slots": 2,
+            "owners": 2,
+            "max_bytes": 7,
+            "max_gets": 5,
+            "max_calls": 3,
+            "max_inflight": 4,
+            "checks": checks,
+        }
     return {
         "jar_sha256": JAR_SHA256,
         "model_sha256": sha256(model).hexdigest(),
@@ -169,8 +208,9 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--recovery", action="store_true")
     group.add_argument("--shared", action="store_true")
+    group.add_argument("--ledger", action="store_true")
     args = parser.parse_args()
-    evidence = run(args.jar, args.recovery, args.shared)
+    evidence = run(args.jar, args.recovery, args.shared, args.ledger)
     if args.check and json.loads(args.check.read_text()) != evidence:
         raise ValueError("Scatter model receipt differs")
     if args.save:

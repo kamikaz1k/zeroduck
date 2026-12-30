@@ -109,6 +109,19 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(workers["traffic"]["puts"], 0)
         self.assertIn(f"{single['gets']} GETs and zero PUTs", note)
 
+    def test_pool_restarts(self):
+        state=json.loads((RESULTS/"movielens/status.json").read_bytes())
+        table=state["ledger"]
+        self.assertEqual(set(table),{r+"-"+e for r in ("lambda","pod") for e in ("zero","duckdb")})
+        for row in table.values():
+            self.assertEqual(row["first"]["held_bytes"],75744)
+            self.assertEqual((row["planned"]["calls"],row["stopped"]["calls"]),(13,13))
+            self.assertEqual(row["reps"],20)
+        self.assertTrue(any("896" in c["title"] for c in self.plan["changes"]))
+        html=(roadmap.BASE/"index.html").read_text()
+        for name in ("ledgerLink","poolLedger","ledgerEngine","ledgerRuntime","ledgerStep","ledgerStats","ledgerTimes"):
+            self.assertIn(f'id="{name}"',html)
+
     def test_local_platform_evidence(self):
         data=json.loads((RESULTS/"platforms/summary.json").read_bytes())
         report=json.loads((RESULTS/"movielens/status.json").read_bytes())

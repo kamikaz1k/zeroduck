@@ -118,6 +118,11 @@ from its archived receipts. `pool-protocol` checks message and scheduling
 limits, `pool-sharing` checks contention and ambiguous loss, and
 `pool-controls` rejects altered evidence. `sharing-model` reruns both
 [shared capacity models](../verification/scatter/README.md#shared-capacity).
+`pool-budget` checks the optional [retained pool](../benchmarks/platforms/README.md#keep-a-read-budget-across-process-restarts),
+including file corruption, single ownership and process death. It caps
+the ledger at 1 MiB and reserves 1 GiB free on the disk. `ledger-model`
+checks the [replacement protocol](../verification/scatter/README.md#retained-read-budgets).
+`pool-budget-report` checks 896 additional trial responses and the dashboard.
 The [local AWS lab](../benchmarks/platforms/README.md#start-a-local-lab)
 is optional. These checks use no cloud account, emulator or active pod.
 

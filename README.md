@@ -21,7 +21,7 @@ made any file’s top ten. [Follow those 57 rows through the reader](https://kam
 | Long file lists or too many groups for memory | [`--files-from`](#stream-a-file-list) · 60,208 bytes | All 196,612 counts across 65,537 different files. All 1.5 million order counts in a separate SF1 test. |
 | Skip remote data for an integer lookup | [Experimental secondary index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) | 98.2% fewer Parquet bytes for [one selective R2 query](benchmarks/results/census/README.md#when-the-index-is-late). Common values can still touch most files. |
 | Stream a pinned index into a remote aggregate | [`--r2-pin` research adapter](#stream-a-pinned-r2-snapshot) | 97.2% fewer bytes including the index for one grouped read on R2. The query driver held at 33.4 MiB in a separate [petabyte file-count model](benchmarks/results/remote_stream/README.md). |
-| Split indexed reads across workers | [`--worker-pool`](#query-an-index-through-a-worker-pool) | [2,702 timed answers](benchmarks/results/platforms/README.md) on local Lambda emulators and EKS Distro pods. Zero object writes during queries. |
+| Split indexed reads across workers | [`--worker-pool`](#query-an-index-through-a-worker-pool) | [2,702 runtime and scheduling answers](benchmarks/results/platforms/README.md) plus [896 disk budget comparisons](benchmarks/results/platforms/README.md#what-survives-a-restart) on local Lambda emulators and EKS Distro pods. Zero object writes during queries. |
 
 [SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-compact/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Performance dashboard](PROGRESS.html) · [Interactive roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Experiment log](PLAN.md) · [Verification](verification/README.md)
 
@@ -449,7 +449,10 @@ The [worker guide](benchmarks/platforms/README.md) covers the SQL subset,
 Python orchestration, deadline and byte controls, sharing slots between
 queries, optional disk recovery and setup. Each CLI process owns its own
 pool. Reuse [SharedPool](benchmarks/platforms/shared.py) in a single Linux
-coordinator to enforce a combined budget. The [roadmap](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers)
+coordinator to enforce a combined budget. By default those counters live
+in memory. The optional [pool ledger](benchmarks/platforms/README.md#keep-a-read-budget-across-process-restarts)
+retains the number of attempts, GETs, bytes and unresolved slots on a
+private disk. It does not store partial results. The [roadmap](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers)
 tracks the remaining deployment work.
 
 ### Resume a private R2 query
