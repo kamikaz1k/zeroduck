@@ -67,6 +67,8 @@ def assemble(out, *, controls=False, coordinator=False, exchange=False):
         if coordinator:
             names += [
                 "platforms/exchange_driver.py",
+                "platforms/membership.py",
+                "platforms/reader_retry.py",
                 "platforms/relation_driver.py",
                 "platforms/round_driver.py",
                 "platforms/peer_query.py",

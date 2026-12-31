@@ -4,6 +4,7 @@
 
 | Question | Experiment |
 |---|---|
+| When can a worker safely leave? | [S20, S17 and S12 · Live reader changes, task sizes and one lost reader](capacity.md) |
 | What gets written for 21 million distinct keys? | [S18 · Read-only objects, temporary disk, verified client output](spill.md) |
 | How does a query continue after 1,024 tasks? | [S18 · Bounded batches, ordered joins, recovery and network measurements](rounds.md) |
 | When does a second reduction stage help? | [S19 · One, two and four mergers](reducers.md) |

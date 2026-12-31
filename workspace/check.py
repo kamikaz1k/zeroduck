@@ -150,6 +150,8 @@ def run_check(item, out, results):
             "ice-publication",
             "peer-protocol",
             "rounds-protocol",
+            "capacity-protocol",
+            "capacity-report",
             "mirror-storage",
             "spill-protocol",
             "remote-protocol",

@@ -32,6 +32,45 @@ from scatter_limits import Pool
 from worker import task
 
 
+def pack_selected(selected, files, stage_limit, policy, stats):
+    """Group whole occurrences in order without a manifest-sized queue.
+
+    Range bytes and GETs are scheduling targets. An indivisible occurrence
+    may exceed them and travels alone. A staging limit is a hard bound.
+    """
+    check(type(policy) is dict and set(policy) == {"mib", "gets"}, "packing targets")
+    byte_cap = integer(policy["mib"], 1, 512) * MIB
+    get_cap = integer(policy["gets"], 1, 512)
+    integer(files, 1, 8)
+    integer(stage_limit, 1)
+    batch = []
+    size = gets = staged = 0
+    stats.update(max_bytes=0, max_gets=0, max_files=0, singles_over_target=0)
+    for item in selected:
+        _, obj, _, _, _, ranges = item
+        stage = integer(obj.size, 1, stage_limit)
+        n = integer(len(ranges), 1, 64)
+        cost = sum(integer(b - a, 1) for a, b in ranges)
+        if batch and (staged + stage > stage_limit or size + cost > byte_cap or gets + n > get_cap):
+            yield batch
+            batch = []
+            size = gets = staged = 0
+        batch.append(item)
+        staged += stage
+        size += cost
+        gets += n
+        stats["singles_over_target"] += int(cost > byte_cap or n > get_cap)
+        stats["max_bytes"] = max(stats["max_bytes"], size)
+        stats["max_gets"] = max(stats["max_gets"], gets)
+        stats["max_files"] = max(stats["max_files"], len(batch))
+        if len(batch) == files or size >= byte_cap or gets >= get_cap or staged == stage_limit:
+            yield batch
+            batch = []
+            size = gets = staged = 0
+    if batch:
+        yield batch
+
+
 def definition(
     pin,
     sql,
@@ -385,6 +424,7 @@ def execute_query(
     files = groups = total = 0
     previous = -1
     coverage = sha256()
+    packing = {}
     with (
         TemporaryDirectory(dir=scratch, prefix="merge-") as tmp,
         TemporaryFile(dir=scratch) as spool,
@@ -408,7 +448,18 @@ def execute_query(
                     pool=pages,
                     index_window=opts.index_window,
                 )
-                for group in chunks(selected, pool.batch_files):
+                if "packing" in spec:
+                    check(mode == "direct" and not opts.scan, "packing needs direct indexed reads")
+                    groups_to_send = pack_selected(
+                        selected,
+                        pool.batch_files,
+                        template["stage_limit"],
+                        spec["packing"],
+                        packing,
+                    )
+                else:
+                    groups_to_send = chunks(selected, pool.batch_files)
+                for group in groups_to_send:
                     plan_ns += clock() - begin
                     for i, obj, _, _, slots, _ in group:
                         check(i > previous, "repeated or reversed occurrence")
@@ -438,6 +489,8 @@ def execute_query(
                 metrics = window.close(total,files,z.gets,z.size)
                 check(z.usage,"unsealed plan")
                 if getattr(exchange,"parts_only",False):
+                    if packing:
+                        metrics["packing"] = dict(**spec["packing"], **packing)
                     # Internal map barrier for S18. The task stream is sealed.
                     # This cannot return a CSV or a public answer receipt.
                     check(output is None and not spool.tell() and stats is None and gather_usage is None,
@@ -523,11 +576,15 @@ def execute_query(
             scan=opts.scan,
             readers=pool.readers,
             batch=pool.batch_files,
+            **({"packing": dict(**spec["packing"], **packing)} if packing else {}),
             epoch=journal.head["epoch"] if journal else 0,
             handoff=mode,
             local_io=checkpoint.stats() if mode == "disk" else {},
-            **({"index_charged": dict(gets=lifetime["calls"], bytes=lifetime["bytes"])}
-               if lifetime else {}),
+            **(
+                {"index_charged": dict(gets=lifetime["calls"], bytes=lifetime["bytes"])}
+                if lifetime
+                else {}
+            ),
             inventory=directory.count,
             index_gets=directory.gets,
             index_bytes=directory.size,

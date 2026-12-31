@@ -298,11 +298,19 @@ waiting and safely uses ready workers. Kubernetes chooses the replica count.
 The [staged queries](benchmarks/results/platforms/rounds.md) and
 [local spill experiment](benchmarks/results/platforms/spill.md) finished
 the planned S18 tests with fixed pools. S18 remains partial for wider
-SQL and production sizing. The next test changes membership during work.
+SQL and production sizing. The [worker protocol](benchmarks/platforms/MEMBERSHIP.md)
+now accepts changes during a query. Its scope is one dedicated pool with
+four stable endpoints, one or two pinned merger processes for scale-down,
+and an operator responsible for waiting for permission to stop each reader.
 Use the [local HTTPS mirror](benchmarks/platforms/README.md#lightweight-local-comparisons-on-a-mac)
 and a local controller first. Keep real Lambda and EKS deployment deferred.
 
-### Proposed order after removing the task ceiling
+### Local acceptance tests after removing the task ceiling
+
+The [matched study](benchmarks/results/platforms/capacity.md) covers
+one dedicated pool with four addresses on one host. Keep S20, S17 and
+S12 partial for independent machines and production workloads. The
+original local targets follow so the results can be judged against them.
 
 1. **S20 · Add and retire workers without losing work.** Report queue age,
    runnable work, ready slots and storage saturation. Give every process
@@ -336,9 +344,52 @@ and a local controller first. Keep real Lambda and EKS deployment deferred.
    and count every retry against the same query budget. If neither the
    state nor a retry allowance remains, fail the query explicitly.
 
-These savings are targets or estimates. Hold both engines to the same
-total CPU, memory, swap, disk, network and concurrency at each pool size.
-Use the same input, startup schedule and independent answer checks.
+### What the local tests established
+
+* **S20 met its local targets.** Sixteen physical startup trials
+  exercised withdrawals during active reads and merges, including
+  arrivals in a later round. All 120 warm comparisons used the same
+  265 GETs. ZeroDuck's changing p95 was 9.0% above four ready readers,
+  DuckDB's was 3.1% higher. Neither saved deployed worker time in the
+  warm pool. [TLC checked 266 states](verification/scatter/README.md#reader-retirement)
+  and found all eight deliberately broken retirement rules.
+* **S17 met the traffic target.** The automatic rule saved 29.9% of
+  Linux traffic on short files for ZeroDuck and 29.4% for DuckDB,
+  without changing GET counts. Both passed the larger 80-file latency
+  check. On CELLxGENE, automatic p95 cost 4.1% versus the best fixed
+  batch size for ZeroDuck and 6.3% for DuckDB. Record the DuckDB miss.
+  Leave the four-file default alone.
+* **S12 covers one fault.** Six injected reader losses cost 256 extra
+  GETs and 62,976 extra bytes each. Healthy checks used 4,365 GETs
+  with or without retry enabled. Keep optional replacement of a single
+  confirmed non-owner at a quiet boundary. Budget for its rereads.
+  The surviving owners keep their ordinary temporary runs. Retain the
+  unmerged task descriptions in memory without writing a recovery
+  journal. Defer broader recovery until long queries or observed loss
+  rates justify it.
+
+### Next compute priorities
+
+1. **S20 · Deployment lifecycle.** Test repeated bursts and quiet
+   periods across two independent Linux hosts, including old control
+   messages after an address is reused. Require the original pins,
+   complete answers, zero extra GETs on a clean drain and no uploads.
+   Count real deployment time from process creation to exit. The
+   illustrative 30% worker saving above becomes 24% including a
+   constant coordinator at the same per-slot price.
+2. **S14 · Independent links.** Compare the same total CPU, memory,
+   swap, disk and concurrency with one or two network paths. At
+   64 MiB/s the 84 MB projection costs about 1.25 s just to transfer.
+   Two equally utilized independent links could halve that component,
+   while a shared bottleneck could leave it unchanged. Keep direct
+   R2 testing separate and read-only.
+3. **S17 · Overlapping queries.** Before raising the four-address
+   ceiling, see if a spare slot can safely serve a second job. In the
+   three-task CELLxGENE case one of four readers never took a task.
+   That leaves up to 25% of reader slots available if the jobs have
+   compatible CPU, memory and storage demand. Separate session
+   lifetimes and merger state, enforce one shared capacity limit and
+   repeat the latency and network comparisons with both engines.
 
 **Before recommending a deployment.** Repeat S18 on dedicated ARM64 Linux
 at 256 and 384 MiB per slot. The higher setting costs 640 MiB across

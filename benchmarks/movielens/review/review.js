@@ -22,6 +22,8 @@ const code = id => `<span class="code">${id}</span>`;
 const chip = id => `<a href="#${id}">${code(id)} ${esc(byID.get(id).title)}</a>`;
 const chips = ids => `<div class="chips">${ids.map(chip).join("")}</div>`;
 const report = (anchor, text) => `<a class="jump" href="${esc(data.report)}#${esc(anchor)}">${esc(text)} ${icon("jump")}</a>`;
+const capacityReport = (study,metric,text) =>
+  `<a class="jump" href="${esc(data.report)}?capacity=${esc(study)}&amp;capacityMetric=${esc(metric)}#capacityBoard">${esc(text)} ${icon("jump")}</a>`;
 const list = (items, done) => `<ol class="checks">${items.map((t,i) =>
   `<li><span class="bullet" aria-hidden="true">${done ? icon("check") : i+1}</span><span>${esc(t)}</span></li>`).join("")}</ol>`;
 
@@ -456,6 +458,9 @@ function detailHTML(x){
     </div>
     <h2 id="detailTitle" tabindex="-1">${esc(x.title)}</h2>
     <p>${esc(x.today)}</p>
+    ${x.id==="S20"?capacityReport("burst","p95","Follow a worker through a live resize"):""}
+    ${x.id==="S17"?capacityReport("small","tx","Compare the bytes sent for different task sizes"):""}
+    ${x.id==="S12"?capacityReport("retry","gets","See which requests a lost reader repeats"):""}
     ${x.id==="S14"?report("computeReads","Compare 540 direct local reads"):""}
     ${x.id==="S14"?report("cpTopology","Estimate when a second host helps"):""}
     ${x.id==="S17"?report("cpMix","Compare throughput and missed deadlines"):""}
@@ -873,7 +878,8 @@ $("rankedTasks").innerHTML=data.priorities.map((r,i)=>{
     <a class="suggested" href="#${esc(r.id)}"><span class="bullet">${i+1}</span>${esc(r.title)} ${icon("next")}</a>
     <p>${esc(r.why)}</p>
     <p><b>Target</b> ${esc(r.target)}</p>
-    <a class="jump" href="${esc(data.report)}?${esc(query.toString())}#${disk?"spillSQL":"stagedSQL"}">${esc(r.link)} ${icon("jump")}</a>
+    ${r.capacity?capacityReport(r.capacity,r.metric,r.link):
+      `<a class="jump" href="${esc(data.report)}?${esc(query.toString())}#${disk?"spillSQL":"stagedSQL"}">${esc(r.link)} ${icon("jump")}</a>`}
   </li>`;
 }).join("");
 $("report").href=data.report;

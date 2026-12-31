@@ -120,6 +120,18 @@ CHECKS = [
         f"{STD} benchmarks/platforms/test_rounds.py -v",
     ),
     Check(
+        "capacity-protocol",
+        "audit",
+        "Check admission, stale replies, retirement and bounded range scheduling",
+        f"{STD} benchmarks/platforms/test_membership.py -v",
+    ),
+    Check(
+        "capacity-report",
+        "audit",
+        "Recompute paired read, network and recovery metrics and reject inconsistent receipts",
+        f"{STD} benchmarks/platforms/test_capacity_receipts.py -v",
+    ),
+    Check(
         "mirror-storage",
         "audit",
         "Check mirror isolation, digest reuse, capacity, rollback and teardown without Docker",
@@ -437,6 +449,15 @@ CHECKS.append(
         "proofs",
         "TLA+ rolling prefix, charged replay and nine unsafe policies",
         f"{STD} verification/scatter/check_protocol.py --rounds --check verification/scatter/rounds.json",
+    )
+)
+
+CHECKS.append(
+    Check(
+        "capacity-model",
+        "proofs",
+        "TLA+ reader retirement across two incarnations with eight broken rules",
+        f"{STD} verification/scatter/check_protocol.py --membership --check verification/scatter/membership.json",
     )
 )
 

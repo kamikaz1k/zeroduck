@@ -1,0 +1,126 @@
+{
+  "checks": {
+    "address": {
+      "result": "counterexample",
+      "steps": [
+        "Join",
+        "Withdraw",
+        "Release",
+        "Join",
+        "OldStop"
+      ],
+      "violation": "Identity"
+    },
+    "assign": {
+      "result": "counterexample",
+      "steps": [
+        "Join",
+        "Withdraw",
+        "Assign"
+      ],
+      "violation": "NoLateWork"
+    },
+    "checked": {
+      "distinct": 266,
+      "generated": 654,
+      "remaining": 0,
+      "result": "checked"
+    },
+    "downloaded": {
+      "result": "counterexample",
+      "steps": [
+        "Join",
+        "Assign",
+        "Withdraw",
+        "Reply",
+        "Release"
+      ],
+      "violation": "Preserved"
+    },
+    "first": {
+      "result": "counterexample",
+      "steps": [
+        "Join",
+        "Assign",
+        "Reply",
+        "Ack",
+        "Trim"
+      ],
+      "violation": "Coverage"
+    },
+    "inflight": {
+      "result": "counterexample",
+      "steps": [
+        "Join",
+        "Assign",
+        "Withdraw",
+        "Release"
+      ],
+      "violation": "Preserved"
+    },
+    "reset": {
+      "result": "counterexample",
+      "steps": [
+        "Join",
+        "Assign",
+        "Withdraw",
+        "Reply",
+        "Ack",
+        "Ack",
+        "Trim",
+        "Release",
+        "Join"
+      ],
+      "violation": "Meter"
+    },
+    "short": {
+      "result": "counterexample",
+      "steps": [
+        "Publish"
+      ],
+      "violation": "Complete"
+    },
+    "stale": {
+      "result": "counterexample",
+      "steps": [
+        "Join",
+        "Withdraw",
+        "Release",
+        "Join",
+        "Assign",
+        "Reply"
+      ],
+      "violation": "Current"
+    },
+    "witness": {
+      "result": "witness",
+      "steps": [
+        "Join",
+        "Assign",
+        "Withdraw",
+        "Reply",
+        "Ack",
+        "Ack",
+        "Trim",
+        "Release",
+        "Join",
+        "Assign",
+        "Reply",
+        "Assign",
+        "Withdraw",
+        "Reply",
+        "Ack",
+        "Ack",
+        "Trim",
+        "Release",
+        "Publish"
+      ],
+      "violation": "NoReuse"
+    }
+  },
+  "generations": 2,
+  "jar_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+  "model_sha256": "926bfd9ed10a948991aa077f1200fa3d2397daaf51ed6ee245de13a733881347",
+  "owners": 2,
+  "tasks": 3
+}

@@ -91,6 +91,23 @@ def run(
     budget = integer(spec.get("peer_timeout_s", 180), 1, 86400)
     deadline = monotonic() + budget
     replay = spec.get("peer_replay", False)
+    retry = spec.get("retry_reader", False)
+    if getattr(fleet, "membership", None):
+        check(not replay, "full replay requires a fixed fleet")
+    check(
+        type(retry) is bool
+        and (
+            not retry
+            or (
+                relation
+                and getattr(fleet, "membership", None)
+                and "peer_disk_mib" in spec
+                and fan < 4
+                and spec["pool"]["attempts"] > 1
+            )
+        ),
+        "reader replay options",
+    )
     check(type(replay) is bool and store.account_index is None, "peer job options")
     check(relation or "peer_disk_mib" not in spec, "disk requires distributed sql")
     check(not fault or store.mode == "emulator" and fleet.controls, "local tests only")

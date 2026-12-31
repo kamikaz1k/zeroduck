@@ -471,13 +471,41 @@ distinct-key state, spill and output budgets still apply. Optional
 worker state loss, charging both attempts to the original budgets.
 Queries write no state to object storage. A [late-loss test](benchmarks/results/platforms/rounds.md#failure-cost)
 repeated all 1,025 tasks and doubled GETs from 4,365 to 8,730.
-A lost coordinator or permanently missing worker still requires
-intervention. These dedicated queries use four existing reader slots.
-The [next local experiment](TPCH-PB-PLAN.md#compute-priorities) will add
-workers during a burst and retire them while preserving partial results.
-Kubernetes will choose the replica count. The [local benchmark](benchmarks/results/platforms/mirror.md)
+A lost coordinator still requires intervention in this mode.
+
+**Changing the pool during a query.** The optional
+[worker protocol](benchmarks/platforms/MEMBERSHIP.md) accepts a changing
+set of one to four readers. An external controller chooses the replica
+count. A retiring worker stops taking new reads and serves its counts
+until the merger accepts them. Wait for the matching release receipt
+before stopping the process. Merge owners stay in place.
+`--auto-batch` can group small inputs by projected bytes and requests.
+For long single-input jobs, `--retry-reader` can recover one confirmed
+loss of a reader that does not own a merge. It acts between waves using
+surviving merge runs and up to 8 MiB of serialized task descriptions
+in coordinator memory. It writes no recovery journal.
+
+In the [local comparison](benchmarks/results/platforms/capacity.md),
+starting three additional readers and retiring them during a query cost
+**zero extra GETs**. With four processes already warm, changing which
+ones could take work raised p95 from 509 to 555 ms for ZeroDuck and
+1,110 to 1,145 ms for DuckDB 2.0.1. Both engines ran inside the same
+pool. On 641 short files, automatic packing cut total network traffic
+by about 30% in each engine. Both still made 655 GETs. On an 84 MB
+read, the same rule saved only 0.15% of traffic. On CELLxGENE it raised
+p95 by 4.1% for ZeroDuck and 6.3% for DuckDB versus the best fixed
+setting. It remains optional.
+
+All 634 answers matched the reference. In six forced losses just before
+the final task, each query repeated 64 of 1,025 tasks. That added **256
+GETs and 62,976 bytes** to the healthy read. The index was read once.
+No query wrote to object storage.
+
+The [local benchmark](benchmarks/results/platforms/mirror.md)
 uses one read-only Linux volume for the HTTPS mirror. Workers get the
 same byte ranges over the network and keep separate scratch disks.
+The trials use one host. Independent machine failures, a production
+Kubernetes controller and cloud billing remain unverified.
 
 The default window also applies to large grouped counts. By default, each reducer
 has 24 MiB for retained counts shared across both inputs. A

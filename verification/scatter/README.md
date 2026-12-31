@@ -370,3 +370,46 @@ resource sufficiency, liveness or recovery from a dead coordinator.
 Run `python3 workspace/check.py rounds-model rounds-protocol`. Add
 `peer-guest relations rounds-report` to include the ARM64 guest, proof
 tools and offline audit of the distributed trials.
+
+## Reader retirement
+
+A deployment can ask a reader to leave while it is still downloading
+a batch or while the merger is using its response. Consider two mergers.
+The first has finished and the second has yet to check its partition.
+Acting on only the first acknowledgement can destroy the remaining
+copy. An empty partition also needs an acknowledgement.
+
+[Membership.tla](Membership.tla) explores three tasks assigned to one
+address occupied by up to two successive readers. Two reducers stay up.
+A withdrawal can coincide with an outstanding lease. New assignments
+stop immediately. The existing reply may arrive, and each owner may
+acknowledge its part in either order. The coordinator retires the source
+only after the common prefix covers all its assigned tasks. The next
+process has a different identity. Storage charges survive the transition.
+
+TLC checked 266 distinct states, with 654 states generated and none
+remaining in the queue. The [receipt](membership.json) includes a
+success trace in which both
+processes receive a withdrawal while reading, both finish their work and
+the complete result is published. Each deliberately broken rule must
+produce a counterexample.
+
+| Broken rule | Invariant |
+|---|---|
+| Stop with an outstanding read or unconsumed counts | `Preserved` |
+| Count the first owner's reply as a complete merge | `Coverage` |
+| Give a draining worker a new task | `NoLateWork` |
+| Accept a reply from the previous process | `Current` |
+| Send the old stop signal to a replacement | `Identity` |
+| Reset the read budget on joining | `Meter` |
+| Return a partial answer | `Complete` |
+
+Run `python3 -B workspace/check.py capacity-model capacity-protocol`.
+The model assumes a trusted operator, ordered updates and durable
+availability of the pinned owners for this query. It checks safety
+in a finite abstraction. Process crashes, SQL arithmetic, network
+authentication, Kubernetes reconciliation, and eventual progress
+are outside its scope. The [implementation tests](../../benchmarks/platforms/test_membership.py)
+exercise revision fencing, malformed files, mutation of partitions and
+explicit retry budgets. The [physical experiment](../../benchmarks/results/platforms/capacity.md)
+measures a different configuration with one owner and three retiring readers.

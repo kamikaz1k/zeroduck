@@ -20,6 +20,10 @@ BATCH = 128
 # tree can exhaust the cgroup even with a small userspace working set.
 SESSION = 16_384
 BLOCK = 128 * 1024
+# Limit dirty data on large local mirror imports. The Linux loader shares
+# its 128 MiB cgroup with the file cache. One CELLxGENE file can exceed
+# half that allowance. Query processes never use this write path.
+WRITEBACK = 8 * MIB
 LIMIT = 12 * 1024 * MIB
 LEGACY = "cell"
 END = b"[]\n"
@@ -45,14 +49,23 @@ def destination(root, run, kind, sha, size):
     return base / "pages" / sha
 
 
-def transfer(reader, writer, size):
+def transfer(reader, writer, size, *, sync_large=False):
     """Bound every read and reject both premature EOF and a short write."""
     h = sha256()
+    pending = 0
+    sync = sync_large and size >= WRITEBACK
     while size:
-        raw = reader.read(min(BLOCK, size))
+        limit = min(BLOCK, WRITEBACK - pending) if sync else BLOCK
+        raw = reader.read(min(limit, size))
         check(raw and len(raw) <= size, "incomplete mirror object")
         if writer is not None:
             check(writer.write(raw) == len(raw), "short mirror write")
+            if sync:
+                pending += len(raw)
+                if pending == WRITEBACK or size == len(raw):
+                    writer.flush()
+                    getattr(os, "fdatasync", os.fsync)(writer.fileno())
+                    pending = 0
         h.update(raw)
         size -= len(raw)
     return h.hexdigest()
@@ -159,7 +172,7 @@ def ingest(root, rx, tx, *, budget, spare, report_memory=False):
             obj.parent.mkdir(parents=True, exist_ok=True)
             try:
                 with partial.open("xb") as f:
-                    check(transfer(rx, f, size) == sha, "mirror digest mismatch")
+                    check(transfer(rx, f, size, sync_large=True) == sha, "mirror digest mismatch")
                 verify(partial, sha, size)
                 os.link(partial, obj)
                 totals["file_blocks_bytes"] += obj.stat().st_blocks * 512

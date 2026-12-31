@@ -1,34 +1,37 @@
 {
   "reviewed": "2026-12-31",
   "focus": "S20",
-  "headline": "Let Kubernetes add workers during a burst and retire them safely when demand falls.",
+  "headline": "Measure how much worker time we can save by starting and stopping readers on two machines as demand changes.",
   "priorities": [
     {
       "id": "S20",
-      "title": "Add and retire workers without losing a result",
-      "why": "The local pool can run a query across four workers. It still needs a way to accept a new pod and to retire a busy pod without losing its counts.",
-      "target": "Test one worker, then four, then one again. Ten quiet minutes out of twenty could save 37.5% of worker time before startup and draining. Aim for burst p95 within 10% of four fixed workers and zero extra GETs during graceful retirement.",
-      "example": "network-selective",
-      "metric": "ms",
-      "link": "Compare the fixed-pool latency on CELLxGENE"
+      "title": "Run a real drain cycle on two independent hosts",
+      "why": "All 136 local startup and warm comparisons matched. When all four processes stayed deployed, changing admission saved 7% of active slot time for ZeroDuck but no deployed worker time.",
+      "target": "Exercise a real start, withdrawal and shutdown with overlapping bursts. Keep storage requests flat and p95 within 10% of four warm readers. Ten quiet and ten busy minutes with a minute each for startup and shutdown would save about 30% of worker time.",
+      "capacity": "burst",
+      "example": "warm",
+      "metric": "p95",
+      "link": "Compare p95 with one, four and changing readers"
+    },
+    {
+      "id": "S14",
+      "title": "Find out where a second host buys more bandwidth",
+      "why": "The same 64 MiB/s storage link serves the whole local pool. Sending fewer messages cut total traffic by just 0.15% on the 84 MB projection.",
+      "target": "Compare one and two ARM64 hosts at the same total CPU and RAM. If a second independent link doubles usable bandwidth, transferring 84 MB could fall from 1.25 s to 0.63 s before other costs. Capture real R2 latency separately when a read-only key is available.",
+      "capacity": "wide",
+      "example": "auto",
+      "metric": "tx",
+      "link": "See what moved across the shared link"
     },
     {
       "id": "S17",
-      "title": "Give new workers useful work",
-      "why": "More readers can compete for one storage link. Moving from four to eight tiny files per task cut traffic by 30%. On CELLxGENE the change was under 1%.",
-      "target": "Use ready workers for unassigned reads. Aim for 20% less network traffic on unseen small files and keep large-read p95 within 5% of the best fixed size.",
-      "example": "network-eight",
-      "metric": "interfaceTx",
-      "link": "Compare Linux traffic for larger tasks"
-    },
-    {
-      "id": "S12",
-      "title": "Bound replay when a worker disappears",
-      "why": "We deliberately erased counts just before merging. Replay doubled storage reads from 4,365 to 8,730 GETs. A clean retirement should need no replay.",
-      "target": "If a worker dies, aim to redo at most 256 of 1,025 tasks with optional recovery on surviving local disk. Report healthy-query local writes. Keep object storage read-only.",
-      "example": "network-resume",
-      "metric": "interfaceTx",
-      "link": "See the cost of a late failure"
+      "title": "Use spare readers for overlapping queries",
+      "why": "Each changing pool currently serves one query at a time. With 23 selected files and eight per task, only three of four readers received work. The fourth still cost worker time.",
+      "target": "Check per-query isolation, bounded queues and one shared read budget across simultaneous jobs. A spare slot offers up to 25% of this four-slot pool to another query while three readers are busy. Keep p95 within 5% of the fixed baseline for large reads.",
+      "capacity": "cells",
+      "example": "files-8",
+      "metric": "work",
+      "link": "Compare deployed worker time on CELLxGENE"
     }
   ],
   "goals": [
@@ -48,6 +51,7 @@
     "scatter": ["benchmarks/results/scatter/README.md", "scatter", "Local results"],
     "portable": ["benchmarks/elastic/README.md", "exchange", "R2 worker trials"],
     "platforms": ["benchmarks/results/platforms/README.md", "platforms", "Local AWS runtime tests"],
+    "workerChanges": ["benchmarks/results/platforms/capacity.md", "capacityBoard", "Compare reader changes, traffic and failures"],
     "merge": ["benchmarks/results/platforms/reducers.md", "peerMerge", "Compare one, two and four mergers"],
     "relations": ["benchmarks/results/platforms/relations.md", "distributedSQL", "Compare joins, ordering and distinct counts"],
     "recovery": ["benchmarks/results/elastic/README.md", "exRecovery", "Recovery replay"],
@@ -94,9 +98,9 @@
         },
         {
           "id": "S12", "state": "partial", "title": "Recover a query without losing or double-counting rows",
-          "today": "Two passes of 12 local Iceberg recoveries preserved all 12,011 IDs. Each pass also tested 34 kills with 20 complete results and six safe refusals. Earlier R2 recovery reread 1,440 of 78,818 Parquet bytes. The separate four-worker mode can replay once on confirmed state loss. A loss after 1,025 tasks doubled GETs from 4,365 to 8,730 in each engine.",
+          "today": "Two passes of 12 local Iceberg recoveries preserved all 12,011 IDs. Each pass also tested 34 kills with 20 complete results and six safe refusals. Earlier R2 recovery reread 1,440 of 78,818 Parquet bytes. The separate four-worker mode can replay once on confirmed state loss. A loss after 1,025 tasks doubled GETs from 4,365 to 8,730 in each engine. In six newer tests of a confirmed reader loss just before the last task, selective retry cost 256 extra GETs and 62,976 bytes each. Surviving owners kept their local merge files. Neither path wrote to object storage.",
           "tasks": [
-            "On a surviving volume, recover a completed batch under the original budgets. Include the cost of saving it. Test missing volumes, delayed replies and overlapping callers across independent hosts.",
+            "Keep bounded replacement optional for long jobs. Collect actual failure rates before adding broader retry machinery. Test missing volumes, delayed replies and overlapping callers on independent hosts.",
             "Keep the original objects reachable throughout a query and prove that remote cleanup cannot race a live pin. Keep object storage read-only during queries."
           ],
           "pass": "Compare one, two and four readers against DuckDB on independent machines. Test skew, duplicate and late replies, failures and snapshot changes. Measure wall time, network traffic, spill and peak memory including the coordinator.",
@@ -104,9 +108,9 @@
         },
         {
           "id": "S17", "state": "partial", "title": "Share available workers across queries",
-          "today": "All 5,200 mixed queries and 3,136 queue tests matched. With four slots, the shared-link burst ran at 1.28 queries/s for ZeroDuck and 1.25 for DuckDB. Priority cut short p95 from 3.82 s to 1.82 s for ZeroDuck with Auto. Shuffling arrivals changed the outcome. Earlier local tests cut p95 from 313 to 80 ms. Separate real R2 sessions took 4.57 s with one reader and 5.61 s with four. Both used 48 GETs and zero PUTs.",
+          "today": "All 5,200 mixed queries and 3,136 queue tests matched. With four slots, the shared-link burst ran at 1.28 queries/s for ZeroDuck and 1.25 for DuckDB. Priority cut short p95 from 3.82 s to 1.82 s for ZeroDuck with Auto. Shuffling arrivals changed the outcome. Earlier local tests cut p95 from 313 to 80 ms. Separate real R2 sessions took 4.57 s with one reader and 5.61 s with four. Both used 48 GETs and zero PUTs. With changing task sizes, packing cut ZeroDuck network traffic by 29.9% on short files but raised it by 0.15% on CELLxGENE. On the latter, p95 rose 4.1% for ZeroDuck and 6.3% for DuckDB versus the best fixed setting.",
           "tasks": [
-            "Choose files per task using range sizes and expected requests. On one host, eight tiny files per task cut Linux traffic 30% compared with four. Test previously unseen data against the best fixed size.",
+            "Allow an unused reader to take a second query without sharing its receipts, temporary runs or identity with the first. Test the combined storage budget and contention.",
             "Keep arrival order by default. Repeat on a dedicated host with sustained demand and independent storage bandwidth. Include the cost of waiting and long jobs.",
             "Keep uncertain attempts charged across restarts. Exact completion can free a slot on a trusted synchronous worker. Test cancellation and delayed requests on independent hosts."
           ],
@@ -114,17 +118,17 @@
           "needs": ["S14"], "source": "platforms"
         },
         {
-          "id": "S20", "state": "open", "title": "Give Kubernetes the signals to adjust worker capacity",
-          "today": "ZeroDuck assigns queries to existing workers. Kubernetes will own the number of pods. The earlier local replica test used a preset schedule.",
+          "id": "S20", "state": "partial", "title": "Let readers join or leave an indexed query",
+          "today": "A local controller started three extra Linux readers and then stopped them safely. All 16 startup and 120 warm comparisons matched with 265 GETs, no repeat reads and zero object writes. With changing admission, p95 was 555 ms versus 509 ms at four fixed readers for ZeroDuck and 1,145 versus 1,110 ms for DuckDB. A bounded model checked 266 states. Kubernetes still owns replica policy. The experiment has four dedicated addresses and fixed merge owners.",
           "tasks": [
-            "Report oldest queue age, runnable work, ready slots and storage saturation. Register each new worker with a fresh identity so an old reply cannot occupy its replacement’s slot.",
-            "Stop new assignments when a worker starts draining. Wait for accepted reads, retained counts and merges to finish before releasing its disk. Keep the original snapshot, ownership and retry budgets.",
-            "Test local 1 → 4 → 1 bursts, delayed readiness, late replies and scale-down during a merge. Compare against fixed pools of one and four, including startup and drain time. Keep managed Lambda and EKS tests deferred."
+            "Run several quiet and busy periods across independent Linux hosts with a real operator changing the number of processes. Count deployed worker time including startup, standby and shutdown. Check a reused address under delayed control messages.",
+            "Exercise a Kubernetes-style withdrawal acknowledgement across independent hosts. Keep a reducer alive until every dependent read is complete. A direct SIGTERM can still interrupt a job.",
+            "Measure queue delays and traffic with independent storage links before deciding whether pools above four slots are justified. Keep managed Lambda and EKS deferred."
           ],
           "pass": "An external change from one to four workers and back must preserve complete answers with zero object writes or extra GETs from draining. Measure tail latency and worker time including startup, idle time and draining.",
           "needs": ["S13", "S17"],
           "startWith": {"S17": "The scheduler returned 5,200 correct answers using a fixed local pool. It can report demand independently of the deployment policy."},
-          "source": "platforms"
+          "source": "workerChanges"
         },
         {
           "id": "S19", "state": "verified", "title": "Split large GROUP BY merges across workers",
@@ -547,6 +551,13 @@
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-31",
+      "label": "S20 · Local resize",
+      "title": "Move the next deployment check to independent Linux hosts",
+      "why": "Warm admission stayed within the 10% latency budget. Actual savings require stopping processes. Sharing one link limited the value of extra workers. Keep task packing optional after the CELLxGENE miss in DuckDB. Restrict recovery to long reads with a confirmed reader loss.",
+      "items": ["S20", "S17", "S12", "S14", "S18"]
+    },
     {
       "date": "2026-12-31",
       "label": "S20 next",

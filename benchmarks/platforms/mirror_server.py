@@ -100,6 +100,8 @@ class Reader(BaseHTTPRequestHandler):
             self.send_error(400)
             return
         routes = self.server.routes
+        if getattr(self.server, "meter", None):
+            self.server.meter.read(u.path, lo, hi)
         link = (
             routes.read(self.client_address[0], u.path, lo, hi)
             if routes
@@ -180,9 +182,13 @@ def serve(cfg, tls, send, receive):
         server.objects = fixture(cfg)
         server.link = Link(cfg["delay_ms"], cfg["mib_s"])
         server.routes = Routes(cfg) if cfg.get("topology") else None
+        if cfg.get("meter"):
+            from capacity_meter import RangeMeter
+
+            server.meter = RangeMeter()
         server.socket = tls.wrap_socket(server.socket, server_side=True)
         send({"ready": True})
-        if server.routes is None:
+        if server.routes is None and not cfg.get("meter"):
             server.serve_forever()
             return
         # Only the parent can change the model over its private pipe.
@@ -190,7 +196,11 @@ def serve(cfg, tls, send, receive):
         thread.start()
         try:
             while cmd := receive():
-                send(server.routes.begin(cmd["hosts"], cmd["links"]))
+                if cfg.get("meter"):
+                    check(cmd == {"measure": True}, "invalid measurement")
+                    send(server.meter.finish())
+                else:
+                    send(server.routes.begin(cmd["hosts"], cmd["links"]))
         finally:
             server.shutdown()
             thread.join()

@@ -61,7 +61,20 @@ class Window:
         return self.folder / f"{n}-{attempt}.state"
 
     def lease(self, n):
-        slot = self.slots[n]
+        return self._lease(self.slots[n])
+
+    def replace(self, t, attempt):
+        """Charge a replacement for one accepted, still unmerged map.
+
+        The caller retains the original task and receipt digest. Keep the
+        replacement out of the ordered queue so it cannot be accepted again.
+        """
+        integer(t.number, 1, self.accepted)
+        slot = Slot(t, integer(attempt, 1, self.pool.attempts))
+        self._lease(slot)
+        return slot
+
+    def _lease(self, slot):
         check(slot.receipt is None and slot.attempt < self.pool.attempts, "attempts exhausted")
         t = slot.task
         # Reserve full transfer even for a worker that dies before its first read.
@@ -74,7 +87,7 @@ class Window:
         self.descriptors += len(t.payload)
         self.retries += bool(slot.attempt)
         slot.attempt += 1
-        return t.payload, t.key, slot.attempt, self.path(n, slot.attempt)
+        return t.payload, t.key, slot.attempt, self.path(t.number, slot.attempt)
 
     def deliver(self, n, attempt, raw):
         # Delivery handles are authoritative. A result cannot name its own slot.
@@ -87,6 +100,17 @@ class Window:
         if 0 < attempt < s.attempt:
             return False
         check(0 < attempt == s.attempt, "unknown attempt")
+        return self._deliver(s, raw)
+
+    def replaced(self, slot, raw, expected):
+        check(slot.receipt is None and slot.attempt > 1, "invalid replacement slot")
+        self._deliver(slot, raw)
+        r = slot.receipt
+        check((r["size"], r["sha"]) == expected, "replacement changed accepted result")
+        self._usage(r)
+
+    def _deliver(self, s, raw):
+        n, attempt = s.task.number, s.attempt
         check(type(raw) is bytes and 0 < len(raw) <= 4096, "missing or oversized receipt")
         r = json.loads(raw)
         check(
@@ -141,14 +165,17 @@ class Window:
         check(n==self.accepted+1 and n in self.slots,"unexpected committed task")
         r=self.slots[n].receipt
         check(r is not None,"missing worker receipt")
+        self._usage(r)
+        del self.slots[n]
+        self.accepted = n
+
+    def _usage(self, r):
         self.worker_peak = max(self.worker_peak, r["usage"]["rss_kib"])
         self.cpu += r["usage"]["user_us"] + r["usage"]["system_us"]
         if "peak_scratch" in r["stats"]:
             self.scratch = max(self.scratch or 0, r["stats"]["peak_scratch"])
             self.runs = (self.runs or 0) + r["stats"]["runs"]
         self.stage = max(self.stage, r["stage"])
-        del self.slots[n]
-        self.accepted = n
 
     def close(self, expected, files, gets, size):
         check(self.accepted == self.issued == expected and not self.slots, "missing work")

@@ -61,10 +61,20 @@ def worker(cfg, work):
     ready = dict(ready=True)
     if exchange is not None:
         from native import image_sha
+        from remote_worker import INSTANCE
 
         ready["peer_control"] = image_sha(HERE / "peer_control.py")
-    send(ready)
-    serve(tls=ctx, exchange=exchange)
+        if cfg.get("elastic"):
+            ready["instance"] = INSTANCE
+
+    def on_ready():
+        if cfg.get("elastic"):
+            from capacity_meter import worker_meter
+
+            worker_meter(send, receive)
+        send(ready)
+
+    serve(tls=ctx, exchange=exchange, on_ready=on_ready)
 
 
 def configure(setup, work):
@@ -134,7 +144,9 @@ def coordinator(setup, work):
     cfg, client = configure(setup, work)
     code = Installed(HERE, controls=True)
     # /ready carries no query and makes no storage requests.
-    for endpoint in PoolClient(cfg, controls=True).channels:
+    if setup.get("elastic"):
+        check(cfg["origin"]["mode"] == "emulator", "private capacity lab only")
+    for endpoint in () if setup.get("elastic") else PoolClient(cfg, controls=True).channels:
         cn = endpoint.conn(endpoint.netloc, timeout=8, **endpoint.tls)
         try:
             cn.request("GET", "/ready")
@@ -148,6 +160,12 @@ def coordinator(setup, work):
             spec = cmd["spec"]
             store = Indexed(cfg, spec["pin"]["run"], client=client)
             pool = PoolClient(cfg, controls=True)
+            if setup.get("elastic"):
+                check(action == "relation", "capacity lab requires dedicated peers")
+                from capacity_meter import Script, measure
+
+                pool.membership = Script(send, receive, cmd["exercise"], setup["link_mib_s"])
+                before = measure()
             reducers = cmd.get("reducers", 1)
             check(type(reducers) is int and reducers in (1, 2, 4), "invalid merger count")
             if action == "relation" or reducers > 1 or cmd.get("peer_one"):
@@ -169,6 +187,9 @@ def coordinator(setup, work):
                 sizing = Sizer(Profile(**cmd.get("profile", {})), **cmd["schedule"])
                 r = execute_query(store, pool, spec=spec, installed=code, scratch=work, sizing=sizing)
             r["rpc"] = pool.summary()
+            if setup.get("elastic"):
+                r["observed"] = pool.membership.receipt()
+                r["samples"] = [before, measure()]
         else:
             check(
                 cfg["origin"]["mode"] == "emulator",

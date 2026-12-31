@@ -121,6 +121,8 @@ class Stages:
             )
             if counts:
                 q["counts"] = counts
+            if self.members:
+                q["sources"] = self.members.source_ids()
             if self.spec.get("merge_all", False):
                 q["merge_all"] = True
             t = traffic(self.scope, active(split(q), q), i)
@@ -137,7 +139,10 @@ class Stages:
             out = verify_fold(q, meta, self.scope, t)
             return out, meta
 
-        prepared = list(workers.map(prepare, requests))
+        calls = [workers.submit(prepare, req) for req in requests]
+        if self.members:
+            self.members.observe("folding", self)
+        prepared = [call.result() for call in calls]
         keep = [[] for _ in range(4)]
         held = 0
         for parts, meta in prepared:
@@ -159,7 +164,8 @@ class Stages:
             q = dict(scope=self.scope, round=self.folds, keep=keep[i])
             self.acknowledged(i, TRIM, q, attempts)
 
-        list(workers.map(advance, range(4)))
+        slots = sorted(self.members.joined) if self.members else range(4)
+        list(workers.map(advance, slots))
         self.outputs = [item[0] for item in prepared]
         self.root = digest(encode([self.root, self.scope, self.completed, keep]))
         self.stats["peak_prefix_wire"] = max(self.stats["peak_prefix_wire"], held)
@@ -180,6 +186,11 @@ class Stages:
         self.live = 0
         self.occupied = [0] * 4
         self.folds += 1
+        if self.rescue:
+            self.rescue.clear()
+        if self.members:
+            self.members.held.clear()
+            self.members.release(self, workers)
         if self.fault == "forget-prefix" and self.folds == 1:
             self.release(0)
         time_left(self.end)

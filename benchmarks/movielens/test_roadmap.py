@@ -74,7 +74,7 @@ class ReviewTests(unittest.TestCase):
     def test_local_start_does_not_verify_a_partial_prerequisite(self):
         self.plan["focus"] = "S20"
         item = self.items["S20"]
-        self.assertEqual(item["state"], "open")
+        self.assertEqual(item["state"], "partial")
         self.assertEqual(self.items["S17"]["state"], "partial")
         self.assertIn("5,200", item["startWith"]["S17"])
         roadmap.validate(self.plan)
@@ -114,8 +114,12 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(entries[0]["id"], self.plan["focus"])
         report = json.loads((RESULTS / "movielens/status.json").read_bytes())
         for item in entries:
-            study = "spill" if item["metric"] == "written" else "rounds"
-            case = report[study]["cases"][item["example"]]
+            if "capacity" in item:
+                study = report["capacity"]["studies"][item["capacity"]]
+                case, = (g for g in study["groups"] if g["name"] == item["example"])
+            else:
+                study = "spill" if item["metric"] == "written" else "rounds"
+                case = report[study]["cases"][item["example"]]
             for engine in ("zero", "duckdb"):
                 self.assertGreater(case[engine][item["metric"]], 0)
         entries[1] = entries[0]
@@ -283,6 +287,22 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("102,425", self.items["S18"]["today"])
         self.assertIn("Kubernetes", self.items["S20"]["today"])
         self.assertIn("24 MiB", (roadmap.TEMPLATE / "review.js").read_text())
+
+    def test_capacity_section(self):
+        source = self.plan["sources"][self.items["S20"]["source"]]
+        self.assertEqual(source[1], "capacityBoard")
+        html = (roadmap.BASE / "index.html").read_text()
+        for control in ("capacityBoard", "cbStep", "cbBars", "cbStudy", "cbMeasure", "cbAudit"):
+            self.assertEqual(html.count(f'id="{control}"'), 1)
+        self.assertIn('href="#capacityBoard"', html)
+        options = html.split('id="cbMeasure"', 1)[1].split('</select>', 1)[0]
+        metrics = set(re.findall(r'<option value="([a-z0-9]+)">', options))
+        self.assertTrue({"ms", "p95", "write", "retained", "tx", "gets", "storage"} <= metrics)
+        for item in self.plan["priorities"]:
+            if "capacity" in item:
+                self.assertIn(item["metric"], metrics)
+        plan = roadmap.render()[0].decode()
+        self.assertIn("capacityMetric", plan)
 
     def test_temporary_disk_section(self):
         study = json.loads((RESULTS / "movielens/status.json").read_bytes())["spill"]

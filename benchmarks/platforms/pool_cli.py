@@ -42,6 +42,29 @@ def parser():
     )
     p.add_argument("--stats", action="store_true")
     p.add_argument(
+        "--peer-membership",
+        type=Path,
+        help="Operator's atomic ready list for a dedicated peer query",
+    )
+    p.add_argument(
+        "--peer-status", type=Path, help="Private local status and safe-to-stop acknowledgements"
+    )
+    p.add_argument(
+        "--peer-link-mib-s", type=int, help="Pace all data reads in this query (one wave can burst)"
+    )
+    p.add_argument(
+        "--retry-reader",
+        action="store_true",
+        help="Keep up to 8 MiB of task descriptions for one confirmed reader loss at a wave boundary",
+    )
+    p.add_argument(
+        "--auto-batch",
+        action="store_true",
+        help="Pack indexed files by projected bytes and range GETs (up to eight files)",
+    )
+    p.add_argument("--batch-mib", type=int, help="Target MiB with --auto-batch (default 8)")
+    p.add_argument("--batch-gets", type=int, help="Target GETs with --auto-batch (default 8)")
+    p.add_argument(
         "--peer-disk-mib",
         type=int,
         help="Temporary local disk per dedicated SQL process (192..3072 MiB, deployment opt-in required)",
@@ -127,6 +150,28 @@ def specified(opts, name, default):
 
 
 def prepare(args, cfg, width):
+    changing = args.peer_membership is not None
+    peer = args.reducers > 1 or changing
+    if args.retry_reader:
+        check(
+            changing
+            and args.distributed_sql
+            and args.reducers < 4
+            and args.peer_disk_mib is not None,
+            "reader retry needs a ready list and pinned disk reducers",
+        )
+    check(
+        args.auto_batch or (args.batch_mib is None and args.batch_gets is None),
+        "batch targets require --auto-batch",
+    )
+    if args.auto_batch:
+        check(not args.resume and not args.checkpoint_dir, "packing requires direct reads")
+    check(changing == bool(args.peer_status), "supply both membership and status paths")
+    check(args.peer_link_mib_s is None or changing, "link sample requires membership")
+    if changing:
+        check(not args.peer_replay, "full replay requires a fixed fleet")
+        if args.peer_link_mib_s is not None:
+            integer(args.peer_link_mib_s, 1, 1_000_000)
     if getattr(args, "restart_limit", None) is not None:
         check(
             args.checkpoint_dir and args.native_dir and sys.platform == "linux",
@@ -156,22 +201,22 @@ def prepare(args, cfg, width):
         or args.peer_timeout_s is not None
         or args.peer_replay
     ):
-        check(args.reducers > 1, "staging requires peer reducers")
+        check(peer, "staging requires peer reducers")
     if args.peer_disk_mib is not None:
         check(args.distributed_sql, "disk requires distributed sql")
     if args.distributed_sql:
         check(
-            args.reducers in (2, 4),
-            "distributed SQL requires two or four peer reducers",
+            peer,
+            "distributed SQL requires two or four peer reducers or a ready list",
         )
-    if args.reducers > 1:
+    if peer:
         check(
             args.native_dir
             and width == 4
             and args.readers in (None, "4")
             and not (schedule or args.checkpoint_dir or args.resume)
             and cfg.get("dedicated_peers") is True,
-            "peer merge requires four dedicated fixed native workers and direct reads",
+            "peer merge requires four dedicated native slots and direct reads",
         )
     if args.resume:
         immutable = (
@@ -213,16 +258,12 @@ def prepare(args, cfg, width):
             )
         )
         readers = fixed or width
-        sizing = (
-            None
-            if args.reducers > 1
-            else Sizer(Profile(**cfg.get("profile", {})), fixed=fixed, **schedule)
-        )
+        sizing = None if peer else Sizer(Profile(**cfg.get("profile", {})), fixed=fixed, **schedule)
     spec = definition(
         pin,
         args.sql,
         readers=readers,
-        batch=specified(args, "batch_files", 4),
+        batch=specified(args, "batch_files", 8 if args.auto_batch else 4),
         attempts=specified(args, "attempts", 3),
         groups=specified(args, "groups_in_memory", 8192),
         index_window=specified(args, "index_window", 4),
@@ -231,6 +272,11 @@ def prepare(args, cfg, width):
     spec["options"].update(
         {k: getattr(args, k) for k in params if getattr(args, k) is not None}
     )
+    if args.auto_batch:
+        spec["packing"] = dict(
+            mib=integer(specified(args, "batch_mib", 8), 1, 512),
+            gets=integer(specified(args, "batch_gets", 8), 1, 512),
+        )
     if args.right_pin:
         spec["right_pin"] = read_ticket(args.right_pin)
     if args.peer_replay:
@@ -240,6 +286,8 @@ def prepare(args, cfg, width):
         from peer_spill import configuration
 
         spec["peer_disk_mib"] = configuration(args.peer_disk_mib)["mib"]
+    if args.retry_reader:
+        spec["retry_reader"] = True
     if args.stage_tasks is not None:
         spec["stage_tasks"] = integer(args.stage_tasks, 1, 1024)
     if args.peer_timeout_s is not None:
@@ -284,6 +332,10 @@ def main(args):
     cfg = config(args.worker_pool)
     fleet = PoolClient(cfg)
     spec, sizing = prepare(args, cfg, fleet.width)
+    if args.peer_membership:
+        from membership import FileControl
+
+        fleet.membership = FileControl(args.peer_membership, args.peer_status, args.peer_link_mib_s)
     if args.restart_limit is not None:
         from supervise import supervise
 
@@ -315,7 +367,7 @@ def main(args):
         )
         if args.native_dir is None:
             WORK.mkdir(exist_ok=True, parents=True)
-        if args.reducers > 1:
+        if args.reducers > 1 or args.peer_membership:
             from query_job import Installed
             from peer_query import run
 

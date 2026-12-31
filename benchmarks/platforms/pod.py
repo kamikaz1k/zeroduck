@@ -44,6 +44,16 @@ class Worker(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        node = getattr(self.server, "exchange", None)
+        if (
+            self.path == "/ready"
+            and not draining
+            and node is not None
+            and compare_digest(self.headers.get("Authorization", "").encode(), self.server.auth)
+        ):
+            from remote_worker import INSTANCE
+
+            return self.answer(200, dict(slot=node.slot, instance=INSTANCE))
         self.answer(200 if self.path == "/ready" and not draining else 503)
 
     def do_POST(self):
@@ -52,9 +62,9 @@ class Worker(BaseHTTPRequestHandler):
         if getattr(self.server, "exchange", None) is not None and self.path.startswith(
             "/exchange/"
         ):
-            from exchange_node import CLEAR, FOLD, MAP, OWNER, TRIM, serve_request
+            from exchange_node import CLEAR, FOLD, JOIN, MAP, OWNER, TRIM, serve_request
 
-            return serve_request(self, (MAP, FOLD, OWNER, TRIM, CLEAR))
+            return serve_request(self, (JOIN, MAP, FOLD, OWNER, TRIM, CLEAR))
         if self.path not in ("/task", "/finished") or not compare_digest(
             self.headers.get("Authorization", "").encode(), self.server.auth
         ):
@@ -108,7 +118,7 @@ def drain(*args):
     draining = True
 
 
-def serve(*, tls=None, exchange=None):
+def serve(*, tls=None, exchange=None, on_ready=None):
     token = os.environ["ZD_WORKER_TOKEN"]
     check(re.fullmatch("[0-9a-f]{64}", token), "configure a worker token")
     origin()
@@ -138,6 +148,8 @@ def serve(*, tls=None, exchange=None):
             stack.callback(data.shutdown)
         server.finished = OrderedDict()
         server.timeout = 0.4
+        if on_ready:
+            on_ready()
         while not draining:
             server.handle_request()
             if exchange is not None:

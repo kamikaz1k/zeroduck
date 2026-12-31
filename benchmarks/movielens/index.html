@@ -1212,6 +1212,28 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
  #poolTrip div{padding:0 8px}#poolTrip b{font-size:16px}#poolTrip span{font-size:12px}
  #poolNumbers td,#poolNumbers th,#poolCold td,#poolCold th{font-size:12px;padding:8px 2px}
 }
+#capacityBoard .cbGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:24px;margin:20px 0 8px}
+#capacityBoard .cbScene{background:var(--soft);padding:17px 19px;border-radius:8px}
+#capacityBoard .cbScene input{width:100%;accent-color:var(--green);cursor:pointer;margin:11px 0 0}
+#capacityBoard .cbScene p{margin-top:11px;font-size:15px}
+#capacityBoard .cbActor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
+#capacityBoard .cbActor span{background:var(--paper);text-align:center;font-size:13px;font-weight:600;padding:10px 0;border-radius:6px;color:var(--muted)}
+#capacityBoard .cbActor strong{display:block;font:600 13px var(--mono);padding-bottom:6px}
+#capacityBoard .cbActor .on{background:var(--green);color:white}
+#capacityBoard .cbActor .held{background:repeating-linear-gradient(-50deg,#9d461e,#9d461e 6px,#a84f25 6px,#a84f25 9px);color:white}
+#capacityBoard .cbNow p{margin:8px 0 10px}
+#capacityBoard .cbNow p:first-child{margin-top:0}
+#capacityBoard .cbNow strong{font-weight:700}
+#capacityBoard select{max-width:100%;font-size:15px;padding:7px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+#capacityBoard .cbChart{border-top:1px solid var(--line);padding:16px 0 0;margin-top:20px}
+#capacityBoard .cbBars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:16px 0}
+#capacityBoard #cbAudit{display:block;margin:14px 0 4px;color:var(--green);font-weight:600}
+#capacityBoard .cbBar{display:grid;align-items:center;grid-template-columns:98px minmax(0,1fr) 78px;gap:8px;font-size:14px;margin:7px 0}
+#capacityBoard .cbBar i{background:var(--soft);height:11px;display:block}
+#capacityBoard .cbBar i b{background:var(--green);display:block;height:100%}
+#capacityBoard .cbBars>div+div i b{background:var(--amber)}
+#capacityBoard .cbBar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px){#capacityBoard .cbGrid,#capacityBoard .cbBars{grid-template-columns:1fr;gap:14px}#capacityBoard .cbScene{padding:14px}#capacityBoard .cbActor{gap:4px}#capacityBoard .cbActor span{font-size:12px}#capacityBoard .cbBar{grid-template-columns:88px minmax(0,1fr) 76px}}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -1225,10 +1247,53 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
   <div><strong>4.19 s</strong><b>One million paths</b><span>Repeated 64-row file</span></div>
 </div>
 <ol id="rsSteps" hidden aria-label="Remote query milestones"></ol><div id="activeSteps"><div id="steps" role="group" aria-label="Explore the research goals"></div></div>
-<div class="sgNav" id="sgNav" hidden><a id="spLink" href="#spillSQL" hidden>Local disk</a><a id="rdLink" href="#stagedSQL" hidden>Large queries</a><a id="opLink" href="#distributedSQL" hidden>Distributed SQL</a><a id="iceLink" href="#icePublisher" hidden>Iceberg changes</a><a id="peerLink" href="#peerMerge" hidden>Distributed merge</a><a id="mixLink" href="#cpMix" hidden>Latest pool results</a><a id="admitLink" href="#cpAdmission" hidden>Queue policy</a><a id="computeLink" href="#computeReads" hidden>Network limits</a><a id="crashLink" href="#computeRecovery" hidden>Crash test</a><a id="poolLink" href="#platforms" hidden>Worker sizing</a><a id="queueLink" href="#sharedQueue" hidden>Shared queue</a><a id="mergeLink" href="#poolMerge" hidden>Merge costs</a><a id="ledgerLink" href="#poolLedger" hidden>Read budget</a><a href="#exchange">R2 workers</a><a href="#exRecovery">Recovery</a><a href="#scatter">Local trials</a><a href="#sgPortable">Worker</a><a href="#remote-stream">R2 reader</a><a href="#updates">Research log</a><small id="sgDisk" hidden></small></div>
+<div class="sgNav" id="sgNav" hidden><a id="cbLink" href="#capacityBoard" hidden>Worker changes</a><a id="spLink" href="#spillSQL" hidden>Local disk</a><a id="rdLink" href="#stagedSQL" hidden>Large queries</a><a id="opLink" href="#distributedSQL" hidden>Distributed SQL</a><a id="iceLink" href="#icePublisher" hidden>Iceberg changes</a><a id="peerLink" href="#peerMerge" hidden>Distributed merge</a><a id="mixLink" href="#cpMix" hidden>Latest pool results</a><a id="admitLink" href="#cpAdmission" hidden>Queue policy</a><a id="computeLink" href="#computeReads" hidden>Network limits</a><a id="crashLink" href="#computeRecovery" hidden>Crash test</a><a id="poolLink" href="#platforms" hidden>Worker sizing</a><a id="queueLink" href="#sharedQueue" hidden>Shared queue</a><a id="mergeLink" href="#poolMerge" hidden>Merge costs</a><a id="ledgerLink" href="#poolLedger" hidden>Read budget</a><a href="#exchange">R2 workers</a><a href="#exRecovery">Recovery</a><a href="#scatter">Local trials</a><a href="#sgPortable">Worker</a><a href="#remote-stream">R2 reader</a><a href="#updates">Research log</a><small id="sgDisk" hidden></small></div>
 <div id="work"></div>
 </div></header>
 <main>
+<section id="capacityBoard" hidden aria-labelledby="cbTitle">
+ <div class="row"><div class="label">Elastic compute &nbsp; / &nbsp; S20 · S17 · S12</div><small id="cbProgress"></small></div>
+ <h2 id="cbTitle">When can a worker safely leave?</h2>
+ <div class="cbGrid">
+  <div class="cbScene">
+   <label for="cbStep" id="cbCaption" class="label">Illustration &nbsp; / &nbsp; Move through a query</label>
+   <div class="cbActor" id="cbActors"></div>
+   <input id="cbStep" type="range" min="0" max="4" step="1" value="3">
+   <p id="cbExplain" aria-live="polite"></p>
+  </div>
+  <div class="cbNow">
+   <p><strong id="cbNow"></strong></p>
+   <p id="cbDetail"></p>
+   <small id="cbNext"></small>
+  </div>
+ </div>
+ <div class="cbChart" id="cbChart" hidden>
+  <div class="row">
+   <select id="cbStudy" aria-label="Worker experiment"></select>
+   <select id="cbMeasure" aria-label="Metric">
+    <option value="ms">Median query time</option>
+    <option value="p95">Query p95</option>
+    <option value="tx">Network traffic</option>
+    <option value="gets">Storage GETs</option>
+    <option value="storage">Storage bytes read</option>
+    <option value="control">Worker messages</option>
+    <option value="work">Worker time</option>
+    <option value="allocated">Time admitted</option>
+    <option value="queue">Queue wait</option>
+    <option value="wait">Time fetching ranges</option>
+    <option value="tasks">Tasks per query</option>
+    <option value="qps">Throughput</option>
+    <option value="misses">Over time target</option>
+    <option value="write">Temporary disk writes</option>
+    <option value="retained">Merge run bytes</option>
+   </select>
+  </div>
+  <small id="cbAudit"></small>
+  <div class="cbBars" id="cbBars"></div>
+  <p id="cbFinding"></p>
+  <small id="cbContext"></small>
+ </div>
+</section>
 <section id="platforms" hidden aria-labelledby="poolHeading">
 <div class="row"><div class="label">S14 · S12 · S17 &nbsp; / &nbsp; Indexed reads on one host</div><small id="poolMatched"></small></div>
 <h2 id="poolHeading">How many workers should a query use?</h2>
@@ -5370,6 +5435,116 @@ function showPeer(s){
  $('peerQuery').onchange=$('peerMetric').onchange=draw
  draw()
 }
+function drawWorkerCapacity(s){
+ const report=s.capacity
+ $('capacityBoard').hidden=$('cbLink').hidden=!report
+ if(!report)return
+ const stages=[
+  ['Reading','Off','One worker reads the selected ranges. It will also merge the final counts.'],
+  ['Reading','Starting','More work is waiting. New workers need a fresh process identity and an open connection before they get reads.'],
+  ['Reading','Reading','Four workers share one storage link. Each takes a different batch from the same snapshot.'],
+  ['Merging','Holding','Three workers stop taking reads. They still hold counts the first worker needs. Killing them here would force a retry or stop the query.'],
+  ['Ready','Off','The first worker checked the counts and accepted them once. The other three can now leave without another download.']
+ ]
+ const recovery=[
+  ['Merging','Reading','Reading','Reading','Four workers have finished 768 tasks. The first worker has verified and kept their combined counts on its temporary disk.'],
+  ['Holding','Holding','Holding','Holding','They finish 256 more tasks. Each still holds 64 results. The coordinator remembers how to repeat each read in this batch.'],
+  ['Waiting','Waiting','Waiting','Lost','The fourth worker dies. Once its identity and loss are confirmed, the coordinator identifies its 64 unmerged tasks.'],
+  ['Reread','Reread','Reread','Off','The three survivors recreate those 64 results. Four GETs per task cost 256 extra requests. The index stays pinned.'],
+  ['Ready','Ready','Ready','Off','Each replacement must match the original digest. The merger accepts each task once, including the last task that still had to run.']
+ ]
+ const slider=$('cbStep')
+ function stage(){
+  const n=+slider.value,scene=slider.studyMode
+  let text,actors
+  if(scene==='pack'){
+   $('cbTitle').textContent='How many files fit in a task?'
+   $('cbCaption').textContent='Example · Change the eight files'
+   const [mib,gets]=[[1,1],[1,2],[3,1],[5,1],[10,1]][n]
+   const count=Math.max(1,Math.min(Math.floor(8/mib),Math.floor(8/gets)))
+   text='Each file needs '+mib+' MiB in '+gets+' GET'+(gets>1?'s':'')+'. '
+   text+=mib>8?'One file exceeds the 8 MiB target and travels alone. The hard staging limit still applies.':
+    'With targets of 8 MiB and 8 GETs per task, '+Math.ceil(8/count)+' task'+(count===8?' covers':'s cover')+' all eight files. Reading them still takes '+8*gets+' GETs.'
+   actors=Array.from({length:8},(_,i)=>['File '+(i+1),'Task '+(1+Math.floor(i/count)),Math.floor(i/count)%2?'held':'on'])
+  }else{
+   const retry=scene==='retry'
+   $('cbTitle').textContent=retry?'Which reads have to run again?':'When can a worker safely leave?'
+   $('cbCaption').textContent='Illustration · Move through '+(retry?'a failure':'a query')
+   const [a,b]=stages[n],actions=retry?recovery[n].slice(0,4):[a,b,b,b]
+   text=retry?recovery[n][4]:stages[n][2]
+   actors=actions.map((action,i)=>['W'+(i+1),action,action==='Off'?'':['Holding','Starting','Lost','Reread'].includes(action)?'held':'on'])
+  }
+  slider.setAttribute('aria-valuetext',(n+1)+' of 5. '+text)
+  $('cbActors').innerHTML=actors.map(([label,action,color])=>'<span class="'+color+'"><strong>'+label+'</strong>'+action+'</span>').join('')
+  $('cbExplain').textContent=(n+1)+' / 5 · '+text
+ }
+ slider.oninput=stage
+ $('cbNow').textContent=report.title
+ $('cbDetail').textContent=report.detail
+ $('cbNext').textContent=report.next
+ $('cbProgress').textContent=report.progress
+ const choices=Object.keys(report.studies||{})
+ $('cbChart').hidden=!choices.length
+ if(!choices.length){stage();return}
+ const select=$('cbStudy'),measure=$('cbMeasure'),params=new URLSearchParams(location.search)
+ const prev=select.value||params.get('capacity')
+ if(!select.options.length&&Array.from(measure.options).some(o=>o.value===params.get('capacityMetric')))measure.value=params.get('capacityMetric')
+ select.replaceChildren(...choices.map(k=>new Option(report.studies[k].label,k)))
+ if(choices.includes(prev))select.value=prev
+ function chart(){
+  const k=select.value,row=report.studies[k]
+  const scene=['small','wide','cells'].includes(k)?'pack':k==='retry'?'retry':'retire'
+  if(slider.studyMode!==scene){slider.studyMode=scene;slider.value=scene==='retire'?3:2}
+  stage()
+  for(const opt of measure.options)opt.disabled=(['write','retained'].includes(opt.value)&&k!=='retry')||(opt.value==='p95'&&row.reps<20)
+  if(measure.selectedOptions[0].disabled)measure.value='ms'
+  const col=measure.value,groups=row.groups
+  const maximum=Math.max(1,...groups.flatMap(g=>[g.zero[col],g.duckdb[col]]))
+  function formatted(value){
+   if(col==='gets'||col==='tasks')return num(value)
+   if(col==='misses')return num(value)+' / '+row.reps
+   if(col==='qps')return fmt(value,2)+'/s'
+   if(['tx','storage','control','write','retained'].includes(col))return value>=1e6?fmt(value/1e6,2)+' MB':value>=1000?num(value/1e3)+' kB':num(value)+' B'
+   if(col==='work'||col==='allocated')return fmt(value,2)+' s'
+   if(value>0&&value<1)return value<.01?'<0.01 ms':fmt(value,2)+' ms'
+   return value>=1000?fmt(value/1000,2)+' s':num(Math.round(value))+' ms'
+  }
+  $('cbBars').innerHTML=['zero','duckdb'].map((e,i)=>'<div><b>'+(i?'DuckDB':'ZeroDuck')+'</b>'+
+   groups.map(g=>'<div class="cbBar"><span>'+esc(g.label)+'</span><i aria-hidden="true"><b style="width:'+g[e][col]*100/maximum+'%"></b></i><em>'+formatted(g[e][col])+'</em></div>').join('')+'</div>').join('')
+  $('cbAudit').textContent=num(row.correct)+' answers checked · '+num(row.source)+' files in snapshot · '+num(row.puts)+' object writes'
+  $('cbFinding').textContent=row.finding
+  const pressure=row.host?.samples?' The Mac reported elevated memory pressure at '+row.host.warnings+' of '+row.host.samples+' starts. All cleared the swap, CPU and disk checks.':''
+  $('cbContext').textContent=row.reps+' runs per engine and setting on a local HTTPS mirror. '+row.note+pressure+' '+
+   ({
+    ms:'Query time includes SQL planning and final merge.',
+    p95:'The 19th fastest of 20 results.',
+    gets:'Includes index and Parquet requests.',
+    tx:'Linux interface traffic includes TLS, workers, coordinator and storage. Each byte sent is counted once.',
+    storage:'Index and Parquet response bodies, including any repeated downloads.',
+    control:'Requests and responses between the coordinator and workers, before transport overhead.',
+    work:'Wall time summed over all deployed readers, including idle slots. The coordinator is separate.',
+    allocated:'Time from admission through release, summed across readers. Excludes standby and shutdown.',
+    queue:'Median of the longest waits observed in the four-task lookahead. Startup can overlap a wait.',
+    wait:'Time spent reading Parquet ranges summed across workers. Overlapping downloads can exceed wall time.',
+    tasks:'Counts logical tasks. Replacements consume new requests and preserve the original task count.',
+    qps:'Completed queries divided by the sum of their execution times. Excludes pauses between trials.',
+    misses:'Count above '+num(row.deadline/1000)+' s. This diagnostic threshold does not cancel queries.',
+    write:'Linux cgroup write counters on the spill disk. Delayed writeback can cross trial boundaries.',
+    retained:'Logical merge runs written to temporary Linux disk. Neither mode writes a recovery journal.'
+   })[col]
+ }
+ select.onchange=measure.onchange=event=>{
+  chart()
+  if(event.isTrusted&&location.protocol!=='file:'){
+   const active=new URL(location.href)
+   active.searchParams.set('capacity',select.value)
+   active.searchParams.set('capacityMetric',measure.value)
+   active.hash='capacityBoard'
+   history.replaceState(history.state,'',active)
+  }
+ }
+ chart()
+}
 function showPools(s){
  showSpill(s)
  showRounds(s)
@@ -5517,6 +5692,7 @@ drawPartitions(s.data.census);drawCapacity(s.data.census);drawIceberg(s.data.cen
 showPetabyte(s.scatter?{...s,done:true,at:s.log.find(x=>x[1].includes('141 SQL comparisons'))?.[0]||s.at}:s)
 showScatter(s)
 showPools(s)
+drawWorkerCapacity(s)
 showExchange(s)
 drawRoadmap(s)
 $('steps').innerHTML=(s.roadmap?s.roadmap.stages.map(a=>a[0]):rows).map((v,i)=>{

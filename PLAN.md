@@ -8,6 +8,38 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+31 December · **S20, S17 and S12 on one Linux bridge.**
+The [membership protocol](benchmarks/platforms/MEMBERSHIP.md) now admits
+readers to a running job and separates stopping assignments from stopping
+the process. The operator waits for a release receipt. Keep sorted runs
+on their original owners. Compare projected-byte and GET targets against
+fixed file counts. Restrict optional recovery to one confirmed loss of a
+non-owner between waves. No additional recovery log or object upload is
+part of this path.
+
+The first final-merge check returned the expected 257 but failed its
+precondition. A boundary at 64 tasks had already consumed all counts on
+the retiring readers. Keep the failed experiment visible and require
+all three readers to hold counts at withdrawal. Compare physical process
+changes with a separate warm admission test. Use the independent HTTPS
+range meter and both engines under identical limits. The [acceptance
+criteria](TPCH-PB-PLAN.md#compute-priorities) include outstanding work
+outside this local test.
+
+The [six local experiments](benchmarks/results/platforms/capacity.md)
+returned 634 correct answers. There were no object writes.
+
+1. **S20** added no GETs on a clean withdrawal. With warm processes,
+   changing readers cost 9.0% at p95 in ZeroDuck and 3.1% in DuckDB.
+   Count actual time until exit before claiming a deployment saving.
+2. **S17** cut traffic by about 30% for 641 short files and 0.15% for
+   the 84 MB projection. Automatic packing stays optional after DuckDB
+   missed the CELLxGENE latency target. Keep four files as the default.
+3. **S12** repeated 64 of 1,025 tasks per loss in all six fault trials.
+   Each used 256 extra GETs and 62,976 extra storage bytes. The surviving
+   workers kept their temporary merge files. Add no broader recovery
+   work until long queries or actual loss rates justify it.
+
 31 December · **S18 checkpoint and the next elastic compute test.**
 The [same pinned query](benchmarks/results/platforms/mirror.md) ran from
 a single read-only Linux volume and the original Mac directory. Both

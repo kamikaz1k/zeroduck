@@ -15,6 +15,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / p) for p in ("elastic", "scatter", "remote_stream", "movielens")]
 import direct_fixture
+import capacity_host as host
 import mirror_server
 import mirror_store as store
 import mirror_trials as trials
@@ -37,6 +38,47 @@ RUN = "a" * 16
 
 def header(raw, run=RUN, kind="data"):
     return (run, kind, digest(raw), len(raw))
+
+
+class HostPacing(TestCase):
+    def setUp(self):
+        self.row = dict(
+            pressure=2,
+            free_pct=39,
+            file_mib=3200,
+            throttled=0,
+            swapouts=100,
+            load_pct=48,
+            disk_gib=98,
+        )
+        self.pacer = host.MacPacing()
+
+    def test_warning_needs_history_and_quiet_swap(self):
+        p = self.pacer
+        self.assertFalse(p.consider(10, self.row))
+        self.assertFalse(p.consider(69, self.row))
+        self.assertTrue(p.consider(70, self.row))
+        burst = dict(self.row, swapouts=100 + host.MAX_SWAP + 1)
+        self.assertFalse(p.consider(71, burst))
+        self.assertFalse(p.consider(130, burst))
+        self.assertTrue(p.consider(131, burst))
+        self.assertEqual(p.last["swap_bytes"], 0)
+        with self.assertRaisesRegex(ValueError, "counter reset"):
+            p.consider(140, self.row)
+
+    def test_resource_checks_are_independent(self):
+        self.pacer.consider(0, self.row)
+        for field, value in [
+            ("throttled", 1),
+            ("file_mib", 3071),
+            ("free_pct", 34),
+            ("load_pct", 71),
+        ]:
+            with self.subTest(field=field):
+                self.assertFalse(self.pacer.consider(60, dict(self.row, **{field: value})))
+        for field, value in [("pressure", 4), ("pressure", 7), ("disk_gib", 47)]:
+            with self.assertRaises(ValueError):
+                self.pacer.consider(61, dict(self.row, **{field: value}))
 
 
 class Mirror(TestCase):
@@ -106,6 +148,37 @@ class Mirror(TestCase):
         self.assertEqual(closed, [4, 4, 1])
         self.assertEqual(opened, [store.LIMIT - j * 4096 for j in range(3)])
         self.assertEqual((info["sessions"], info["references"], info["memory"]["peak"]), (3, 9, 4))
+
+    def test_large_local_writes_are_drained_before_publishing(self):
+        raw = b"abcdefghijk"
+        k = header(raw)
+        target = store.destination(self.root, *k)
+        lengths = []
+
+        def drain(fd):
+            self.assertFalse(target.exists())
+            lengths.append(store.os.fstat(fd).st_size)
+
+        with (
+            patch.object(store, "WRITEBACK", 4),
+            patch.object(store.os, "fdatasync", side_effect=drain, create=True),
+        ):
+            self.ingest([k], raw)
+            self.ingest([k], b"")
+        self.assertEqual(lengths, [4, 8, 11])
+        self.assertEqual(target.read_bytes(), raw)
+
+    def test_writeback_failure_does_not_publish_the_partial_file(self):
+        with (
+            patch.object(store, "WRITEBACK", 4),
+            patch.object(store.os, "fdatasync", side_effect=OSError("local disk"), create=True),
+            self.assertRaisesRegex(OSError, "local disk"),
+        ):
+            self.ingest([self.key], self.body)
+        self.assertFalse(self.path.exists())
+        self.assertFalse((self.root / ".upload").exists())
+        self.ingest([self.key], self.body)
+        self.assertEqual(self.path.read_bytes(), self.body)
 
     def test_guest_rejects_session_overflow(self):
         rx = BytesIO(

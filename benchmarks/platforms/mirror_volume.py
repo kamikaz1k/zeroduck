@@ -244,18 +244,21 @@ def loader(tag, name, budget, spare, finish):
             check(raw.endswith(b"\n"), "bad loader response")
             return raw
 
-        with BufferedWriter(proc.stdin, buffer_size=128 * 1024) as tx:
+        def send(batch):
+            nonlocal written, local, size, count
+            n, amount = send_batch(tx, reply, batch)
+            written += n
+            local += amount
+            count += len(batch)
+            size += sum(k[3] for k, _ in batch)
 
-            def send(batch):
-                nonlocal written, local, size, count
-                n, amount = send_batch(tx, reply, batch)
-                written += n
-                local += amount
-                count += len(batch)
-                size += sum(k[3] for k, _ in batch)
-
-            yield send
-            tx.write(END)
+        try:
+            with BufferedWriter(proc.stdin, buffer_size=128 * 1024) as tx:
+                yield send
+                tx.write(END)
+        except BrokenPipeError as exc:
+            code = proc.wait(timeout=30)
+            raise ValueError(f"mirror loader stopped during transfer (exit {code})") from exc
         receipt = json.loads(reply())
         check(proc.wait(timeout=30) == 0, "mirror loader exit")
     check(

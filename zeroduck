@@ -36,6 +36,7 @@ while (( $# )); do
     echo "Usage: ./zeroduck [--dimension FILE.parquet] [-q|--sql 'SQL'] [--] [FACT.parquet ...]"
     echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT -q 'SQL' [--readers auto|N] [--deadline-ms M] [--stats]"
     echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT --native-dir DIR --reducers 2|4 [--distributed-sql [--right-pin RECEIPT]] -q 'SQL' [--stats]"
+    echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT --native-dir DIR --peer-membership READY --peer-status STATUS [--auto-batch] [--distributed-sql] -q 'SQL' [--stats]"
     echo "          [--stage-tasks 1..1024] [--peer-timeout-s 1..86400] [--peer-replay] [--peer-disk-mib 192..3072]"
     echo "Peer jobs can use many batches. Use --stage-tasks to limit active tasks per batch (default 256)."
     echo "       ./zeroduck --files-from LIST -q 'SQL' [--groups-in-memory N] [--scratch-mib M] [--scratch-dir DIR] [--stats]"

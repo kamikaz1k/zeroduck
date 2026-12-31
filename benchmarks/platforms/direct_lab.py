@@ -8,6 +8,7 @@ metadata. Workers only receive the origin and short-lived range grants.
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -110,7 +111,7 @@ def build(driver):
     with TemporaryDirectory(dir=ROOT) as tmp:
         ctx = Path(tmp) / "build"
         stamp = docker_context(ctx, controls=True, coordinator=driver, exchange=True)
-        extra = ["direct_node.py", "mirror_server.py", "mirror_store.py"]
+        extra = ["direct_node.py", "mirror_server.py", "mirror_store.py", "capacity_meter.py"]
         if driver:
             extra += ["direct_cases.py", "shared_trials.py", "boundary_cases.py"]
         for name in extra:
@@ -132,6 +133,13 @@ def build(driver):
             timeout=300,
         )
         return tag
+
+
+@cache
+def capacity_images(cluster):
+    """Reuse the exact same two Linux images within one benchmark process."""
+    check(cluster == lab_id(), "wrong capacity lab")
+    return build(False), build(True)
 
 
 def certificate(hosts):
@@ -297,17 +305,24 @@ def process(name, tag, role, net, *, retained=False, graceful=False, ice=None, s
     ]
     with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
 
-        def call(request, timeout=180):
+        def call(request, timeout=180, *, event=None):
             disk()
-            proc.stdin.write(encode(request) + b"\n")
-            proc.stdin.flush()
-            check(select.select([proc.stdout], [], [], timeout)[0], "lab reply timeout")
-            buf = proc.stdout.readline(1 << 20)
-            check(buf.endswith(b"\n"), "incomplete lab reply")
-            row = json.loads(buf)
-            if "failed" in row:
-                raise ValueError(row["failed"])
-            return row
+            end = monotonic_ns() + int(timeout * 1e9)
+            while True:
+                proc.stdin.write(encode(request) + b"\n")
+                proc.stdin.flush()
+                left = (end - monotonic_ns()) / 1e9
+                check(
+                    left > 0 and select.select([proc.stdout], [], [], left)[0], "lab reply timeout"
+                )
+                buf = proc.stdout.readline(1 << 20)
+                check(buf.endswith(b"\n"), "incomplete lab reply")
+                row = json.loads(buf)
+                if "failed" in row:
+                    raise ValueError(row["failed"])
+                if event is None or "capacity" not in row:
+                    return row
+                request = event(row["capacity"])
 
         try:
             yield call
@@ -453,15 +468,35 @@ def deployment(
     generate=None,
     measure_interfaces=False,
     spill=0,
+    elastic=False,
+    pacing=None,
 ):
     guard()
     disk()
+    if pacing is not None:
+        from capacity_host import MacPacing
+
+        check(
+            type(pacing) is MacPacing and elastic and target == "mirror" and storage == "volume",
+            "Mac pacing needs a private capacity study",
+        )
     if spill:
         from peer_spill import configuration
         check(target=="mirror" and not retained and not topology and ice, "local spill lab only")
         check(configuration(spill)["mib"]==spill and shutil.disk_usage(ROOT).free >= (24<<30)+5*(spill<<20),
               "peer volume reserve")
     check(target in ("mirror", "emulator", "r2"), "unknown target")
+    check(
+        not elastic
+        or (
+            target == "mirror"
+            and not topology
+            and not measure_interfaces
+            and storage in (None, "volume")
+            and mib_s > 0
+        ),
+        "isolated capacity lab only",
+    )
     check(target == "mirror" or not (delay_ms or mib_s), "local model only")
     check(not retained or target == "emulator", "recovery tests are local only")
     check(not topology or target == "mirror", "link model requires a local mirror")
@@ -496,7 +531,7 @@ def deployment(
         )
     cluster = lab_id()
     net = cluster + "-loop" if target == "r2" else cluster
-    tag, driver = build(False), build(True)
+    tag, driver = capacity_images(cluster) if elastic else (build(False), build(True))
     prefix = cluster + "-" + token_hex(4)
     workers = [prefix + f"-w{i}" for i in range(4)]
     names = [*workers, prefix + "-driver"]
@@ -513,8 +548,13 @@ def deployment(
             if storage == "volume":
                 volume = mirror_volume.volume()
                 fixture = mirror_volume.populate(
-                    tag, volume, generate if generate else mirror_volume.sources(ice, pins), spill,
-                    lambda: check_host(cooldown=1),
+                    tag,
+                    volume,
+                    generate if generate else mirror_volume.sources(ice, pins),
+                    spill,
+                    pacing.wait
+                    if pacing
+                    else lambda: check_host(cooldown=1, wait_s=300 if elastic else 60),
                 )
                 if generate:
                     fixture["generated"] = True
@@ -524,7 +564,9 @@ def deployment(
             name = prefix + "-fixture"
             cert = certificate([])
             store = stack.enter_context(
-                process(name, tag, "mirror", net, graceful=topology, ice=ice, volume=volume)
+                process(
+                    name, tag, "mirror", net, graceful=topology or elastic, ice=ice, volume=volume
+                )
             )
             check(
                 store(
@@ -534,6 +576,7 @@ def deployment(
                         delay_ms=delay_ms,
                         mib_s=mib_s,
                         topology=topology,
+                        meter=elastic,
                         volume=bool(volume),
                         ice=[hexword(generate.pin["run"], 16)] if generate else list(ice or {}),
                     )
@@ -555,6 +598,28 @@ def deployment(
                 ca=cert["cert"],
                 route=[addr, 9297],
             )
+        if elastic:
+            from capacity_lab import cluster as capacity_cluster
+
+            check(volume, "capacity lab requires a Linux volume")
+            with capacity_cluster(
+                names,
+                net,
+                tag,
+                driver,
+                tls,
+                token,
+                coordinator,
+                spill,
+                store,
+                fixture,
+                volume,
+                name,
+                delay_ms,
+                mib_s,
+            ) as pair:
+                yield pair
+            return
         start = monotonic_ns()
         calls = [
             stack.enter_context(process(name, tag, "worker", net, spill=spill)) for name in workers

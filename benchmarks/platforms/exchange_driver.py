@@ -15,7 +15,8 @@ from time import monotonic_ns as clock
 
 from cases import Case
 from endpoints import request, verify
-from exchange_node import CLEAR, MAP, OWNER, post, traffic
+from exchange_node import CLEAR, JOIN, MAP, OWNER, PROCESS, post, traffic
+from membership import Membership
 from native import LostWorker
 from peer_spill import PacedFile, paced, merge_limit, padding, receive, run_limit
 from r2_pages import MIB, check, chunks, digest, encode, integer
@@ -119,6 +120,8 @@ class Exchange(Stages):
         self.counts = []
         self.start_rounds()
         self.compact = True
+        self.members = None
+        self.rescue = None
         self.ledger = ledger
         if ledger:
             ledger.driver = self
@@ -128,6 +131,8 @@ class Exchange(Stages):
         original = encode(q)
         payload = original
         headers = e.headers
+        if self.members:
+            headers = {**headers, PROCESS: self.members.joined[slot]}
         compact = "plan" in q and self.codec == "zlib1" and self.compact
         if compact:
             headers = {**headers, "Accept-Encoding": "deflate"}
@@ -206,6 +211,8 @@ class Exchange(Stages):
         start = clock()
         reply = self.send(slot, MAP, q, MAX_META)
         a = verify(reply, t, attempt, image, limit, self.codec, partitions=True)
+        if self.members:
+            check(a["instance"] == self.members.joined[slot], "wrong map process")
         opens = integer(a["body"]["range_opens"], int(t.gets > 0), t.gets)
         check(self.plan.get("batch_ranges", False) or opens == t.gets, "range sockets")
         self.store.account("data", t.gets, t.size, a["read_ns"])
@@ -228,19 +235,67 @@ class Exchange(Stages):
             raise LostWorker("lost complete map reply")
         return a["receipt"], pieces, clock() - start
 
+    def join(self, slot):
+        q = dict(scope=self.scope, slot=slot, round=self.folds)
+        response = self.send(slot, JOIN, q, MAX_META)
+        check(
+            response == encode(dict(joined=digest(encode(q)), instance=self.members.joined[slot])),
+            "wrong admission receipt",
+        )
+
+    def waves(self, tasks, bound, workers, window, space):
+        members = self.members
+        if members and not members.revision:
+            members.observe("opening", self)
+            members.admit(self, workers)
+        for batch in chunks(tasks, min(4, bound)):
+            space()
+            if not members:
+                self.before_batch(len(batch), bound, workers, window)
+                yield dict(enumerate(batch))
+                continue
+            # Keep at most four descriptors queued. Pull work lazily from
+            # the pinned index, never build a table-sized scheduling list.
+            remaining = list(batch)
+            since = clock()
+            while remaining:
+                if members.rate:
+                    members.pace(self.end)
+                members.observe("queued", self, len(remaining), since)
+                members.release(self, workers)
+                members.admit(self, workers)
+                if self.rescue:
+                    self.rescue.restore(self, window)
+                if (members.held & members.draining.keys()) - members.owners:
+                    self.fold(workers, window)
+                    continue
+                before = self.folds
+                self.before_batch(min(len(remaining), len(members.ready)), bound, workers, window)
+                if self.folds != before:
+                    continue
+                wave = dict(zip(members.ready, remaining))
+                if self.rescue and not self.rescue.fits(wave):
+                    check(self.live > 0, "wave exceeds replay memory")
+                    self.fold(workers, window)
+                    continue
+                members.dispatching(since)
+                del remaining[: len(wave)]
+                yield wave
+
     def maps(self, tasks, window, workers, space):
+        control = getattr(getattr(self, "fleet", None), "membership", None)
+        if control and not self.members:
+            self.members = Membership(control, self.fan, self.scope, self.stats)
+        members = self.members
         bound = window_size(self.spec)
         self.compact = self.spec.get("compact_control", True)
         check(type(self.compact) is bool, "control encoding mode")
         bodies = sha256()
         calls = waves = slow = 0
-        for batch in chunks(tasks, min(4, bound)):
-            space()
-            self.before_batch(len(batch), bound, workers, window)
-            pending = {}
-            for i, t in enumerate(batch):
+        for batch in self.waves(tasks, bound, workers, window, space):
+            pending = batch
+            for t in batch.values():
                 window.issue(t)
-                pending[i] = t
             received = {}
             while pending:
                 start = clock()
@@ -249,28 +304,45 @@ class Exchange(Stages):
                     for _, t, a in slots:
                         self.ledger.attempt(a)
                         self.ledger.charge(data_gets=t.gets, data_bytes=t.size)
+                if members:
+                    if members.rate:
+                        members.pace(self.end)
+                        members.reserve(sum(t.size for i, t, a in slots))
+                    tickets = {i: members.lease(i, t.number, a) for i, t, a in slots}
                 sends = [
                     (i, t, a, workers.submit(self.map, (t, a, i))) for i, t, a in slots
                 ]
+                if members:
+                    members.observe("reading", self)
                 calls += len(sends)
                 pending = {}
                 for i, t, a, future in sends:
                     try:
                         r, pieces, ns = future.result()
                     except LostWorker:
+                        if members:
+                            del members.inflight[i]
                         pending[i] = t
                         continue
+                    if members:
+                        members.finish(tickets[i], members.joined[i], t.size, ns)
                     slow = max(slow, ns)
                     check(window.deliver(t.number, a, encode(r)), "stale map receipt")
                     if self.ledger:
                         self.ledger.charge(partial=r["size"])
                     received[i] = pieces
                 waves += clock() - start
-            for i, t in enumerate(batch):
+            for i, t in batch.items():
                 r = window.slots[t.number].receipt
                 bodies.update(r["size"].to_bytes(8, "little") + bytes.fromhex(r["sha"]))
+                if self.rescue:
+                    self.rescue.remember(self, i, t, r)
                 self.remember(received[i])
                 window.accept(t.number)
+        if self.rescue:
+            members.observe("sealing", self)
+            self.rescue.restore(self, window)
+            calls += self.stats["recreated_tasks"]
         return self.outputs, dict(
             launched=calls,
             longest_ns=slow,
@@ -331,7 +403,7 @@ class Exchange(Stages):
                 self.ledger.attempt(attempt)
             requests = []
             for i in pending:
-                slot = i if disk else (i + attempt - 1) % 4
+                slot = i if disk or self.members else (i + attempt - 1) % 4
                 parts = outputs[i]
                 q = dict(
                     plan=self.plan,
@@ -344,6 +416,8 @@ class Exchange(Stages):
                 )
                 if self.counts:
                     q["counts"] = self.counts
+                if self.members:
+                    q["sources"] = self.members.source_ids()
                 self.final_barrier(q)
                 t = traffic(self.scope, parts, slot)
                 self.charge(t["peer_bytes"] + t["peer_requests"])
@@ -376,6 +450,8 @@ class Exchange(Stages):
                 )
                 for q in requests
             ]
+            if self.members:
+                self.members.observe("merging", self)
             pending = []
             for i, future in calls:
                 try:
@@ -472,14 +548,20 @@ class Exchange(Stages):
         # partitions. Join all callers before releasing the old session.
         import sys
 
+        def clear(executor):
+            if self.members:
+                self.members.release(self, executor, final=True)
+            elif not getattr(self.fleet, "membership", None):
+                list(executor.map(self.release, range(4)))
+
         if sys.exception() is not None:
             workers.shutdown(wait=True)
             self.end = monotonic() + 5
             with ThreadPoolExecutor(4) as recovery:
-                list(recovery.map(self.release, range(4)))
+                clear(recovery)
         else:
             self.end = monotonic() + 5
-            list(workers.map(self.release, range(4)))
+            clear(workers)
 
     def release(self, slot):
         body = self.send(slot, CLEAR, dict(scope=self.scope), MAX_META)

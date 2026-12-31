@@ -23,9 +23,12 @@ CASES = {
 }
 
 
-def run(jar, recovery=False, shared=False, ledger=False, confirmation=False, exchange=False, rounds=False):
+def run(jar, recovery=False, shared=False, ledger=False, confirmation=False,
+        exchange=False, rounds=False, membership=False):
     name = (
-        "Rounds"
+        "Membership"
+        if membership
+        else "Rounds"
         if rounds
         else "Exchange"
         if exchange
@@ -118,6 +121,13 @@ def run(jar, recovery=False, shared=False, ledger=False, confirmation=False, exc
             "refund": "Covered", "old": "Current", "follow": "Pinned",
             "partial": "Complete", "witness": "NoRecovery",
         }
+    if membership:
+        cases = {
+            "checked": None, "inflight": "Preserved", "downloaded": "Preserved",
+            "first": "Coverage", "assign": "NoLateWork", "stale": "Current",
+            "address": "Identity", "reset": "Meter", "short": "Complete",
+            "witness": "NoReuse",
+        }
     for case, expect in cases.items():
         witness = case in ("witness", "remote", "hold_witness")
         policy = "hold" if case == "hold_witness" else "checked" if witness else case
@@ -164,6 +174,12 @@ def run(jar, recovery=False, shared=False, ledger=False, confirmation=False, exc
                 'SPECIFICATION Spec\nCONSTANT Policy = "' + policy + '"\n'
                 "INVARIANTS Barrier Covered Occupancy Pinned Current Exact Complete"
                 + (" NoRecovery" if witness else "") + "\n"
+            )
+        if membership:
+            config = (
+                'SPECIFICATION Spec\nCONSTANT Policy = "' + policy + '"\n'
+                "INVARIANTS NoLateWork Preserved Current Coverage Identity Meter Complete"
+                + (" NoReuse" if witness else "") + "\n"
             )
         with TemporaryDirectory(prefix="zd-scatter-tlc-") as tmp:
             (Path(tmp) / (name + ".tla")).write_bytes(model)
@@ -238,6 +254,8 @@ def run(jar, recovery=False, shared=False, ledger=False, confirmation=False, exc
                 required = {"RetryMap", "Seal", "MoveHead", "Pull", "RetryOwner", "Accept", "Publish"}
             if rounds:
                 required = {"Load", "Retry", "MoveHead", "Ack", "Trim", "Advance", "Lose", "Replay", "Publish"}
+            if membership:
+                required = {"Join", "Assign", "Withdraw", "Reply", "Ack", "Trim", "Release", "Publish"}
             if not trace or (witness and not required <= set(trace)):
                 raise ValueError(out)
             checks[case] = {
@@ -246,6 +264,9 @@ def run(jar, recovery=False, shared=False, ledger=False, confirmation=False, exc
                 "steps": trace,
             }
         print(case, checks[case])
+    if membership:
+        return dict(jar_sha256=JAR_SHA256, model_sha256=sha256(model).hexdigest(),
+                    owners=2, tasks=3, generations=2, checks=checks)
     if rounds:
         return dict(jar_sha256=JAR_SHA256, model_sha256=sha256(model).hexdigest(),
                     rounds=3, owners=2, sessions=2, checks=checks)
@@ -303,8 +324,10 @@ if __name__ == "__main__":
     group.add_argument("--confirmation", action="store_true")
     group.add_argument("--exchange", action="store_true")
     group.add_argument("--rounds", action="store_true")
+    group.add_argument("--membership", action="store_true")
     args = parser.parse_args()
-    evidence = run(args.jar, args.recovery, args.shared, args.ledger, args.confirmation, args.exchange, args.rounds)
+    evidence = run(args.jar, args.recovery, args.shared, args.ledger, args.confirmation,
+                   args.exchange, args.rounds, args.membership)
     if args.check and json.loads(args.check.read_text()) != evidence:
         raise ValueError("Scatter model receipt differs")
     if args.save:

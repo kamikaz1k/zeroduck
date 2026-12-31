@@ -15,9 +15,22 @@ used 102,425 tasks over 409,700 different two-row Parquet files.
 The [optional disk path](../benchmarks/results/platforms/spill.md) adds a
 3,776-byte sorted merge executable and 64 KiB reply streaming to this pool.
 Retained run bytes and final result bytes remain bounded separately.
-**S20 is next.** Simulate growing from one to four ready workers and
-retiring three during a merge. Require zero additional object reads due
-to graceful retirement. Kubernetes controls the worker count. The [S14, S12 and S17
+
+**S20, S17 and S12.** The [membership protocol](../benchmarks/platforms/MEMBERSHIP.md)
+admits readers at scheduling boundaries, waits for release before shutdown
+and can pace requests across all slots. Kubernetes controls the worker
+count. Use `capacity-protocol` for admission, partial-result lifetime,
+range packing and the optional single-reader replay path. The bounded
+[retirement model](../verification/scatter/README.md#reader-retirement)
+checks two process identities at one address and two pinned owners. The
+`capacity-report` check audits the paired trials and dashboard, then
+verifies that edited results, missing readers and unequal limits fail.
+The [six local experiments](../benchmarks/results/platforms/capacity.md)
+checked 634 answers on one host with matched limits. The Mac reported
+elevated memory pressure at 545 starts. All passed the additional load,
+swap and disk checks. Repeat small timing differences on a dedicated host.
+
+The [S14, S12 and S17
 study](../benchmarks/results/platforms/compute.md) covers a local HTTPS
 replica of the original 45 CELLxGENE files, fixed network limits,
 recovery during Iceberg rewrites and concurrent requests. Direct private
@@ -61,6 +74,7 @@ boundary. These examples are starting points.
 |---|---|
 | Plan or dashboard | `roadmap` and the report checks for each displayed measurement |
 | Worker selection, admission or limits | `pool-protocol pool-sharing pool-budget` |
+| Live reader changes, projected batch sizes or reader replay | `capacity-protocol capacity-model capacity-report rounds-protocol peer-guest` |
 | Worker evidence or traffic accounting | `pool-report pool-budget-report pool-controls` |
 | Recovery and lost replies | `pool-budget ledger-model confirmation-model recovery-model` |
 | Scatter/gather execution and range delivery | `scatter-guest remote-protocol remote-physical` |

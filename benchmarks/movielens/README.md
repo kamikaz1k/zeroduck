@@ -57,6 +57,16 @@ partitioning complete groups by key changes the work left for the coordinator.
 Both are illustrations. Managed Lambda and EKS trials are deferred.
 [Next three priorities](http://127.0.0.1:8798/movielens/plan#priorities)
 links each proposed target to the exact benchmark and metric behind it.
+The [worker timeline](http://127.0.0.1:8798/movielens/#capacityBoard) shows
+why an operator must wait before stopping a reader. The paired charts
+separate total worker time from admission time, object GETs from Linux
+traffic, and temporary spill writes from recovery or remote storage.
+Use the metric selector to share a particular comparison. These runs
+use a local HTTPS mirror. No managed clusters or live R2 are involved.
+Change the study to see what goes into one [task](http://127.0.0.1:8798/movielens/?capacity=small&capacityMetric=tx#capacityBoard)
+or step through the [loss of one worker](http://127.0.0.1:8798/movielens/?capacity=retry&capacityMetric=gets#capacityBoard).
+The [measurement notes](../results/platforms/capacity.md) explain how
+to reproduce each comparison and interpret the host conditions.
 The [S18 task window](http://127.0.0.1:8798/movielens/plan#S18) illustrates
 how a fixed number of task records supports a much longer query.
 [Large queries](http://127.0.0.1:8798/movielens/#stagedSQL) compares

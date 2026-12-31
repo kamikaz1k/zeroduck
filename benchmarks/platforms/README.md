@@ -65,10 +65,32 @@ from object requests and durable recovery writes.
 If a reachable peer reports a missing generation, `--peer-replay`
 permits one full restart against the same pins. Prior usage still counts
 toward the same budgets. No remote checkpoints are written. The shared
-pool and attached-disk coordinator below use separate modes. Dedicated
-peer jobs require the same four available slots until completion.
-Kubernetes can manage replica counts independently. Exposing workload
-signals and safely draining a dedicated slot are future work.
+pool and attached-disk coordinator below use separate modes. By default
+dedicated peer jobs still use all four slots throughout the query.
+
+### Changing the reader count during a query
+
+Use the [admission and retirement protocol](MEMBERSHIP.md) for a dedicated
+Linux TLS job. An external controller, such as a Kubernetes operator, owns
+replica counts. ZeroDuck can accept new readers and stop assigning work to
+retiring ones within four configured slots. Merge owners remain pinned.
+There is no Kubernetes controller or live EKS or Lambda deployment in this
+experiment. The worker path remains read-only against the object store.
+
+The optional `--auto-batch` switch packs work in projection order. It targets
+eight GETs and eight MiB per task, with at most eight source files.
+`--batch-gets`, `--batch-mib` and `--batch-files` adjust those values.
+One indivisible file can exceed the first two targets. The file count,
+staging, query, partial-result and transfer limits are still enforced.
+The default remains four files per task. The setting is for indexed
+direct reads and cannot be combined with a coordinator checkpoint.
+
+For long single-input jobs only, `--retry-reader` can replace one lost
+reader's unmerged results from the original snapshot. The coordinator
+keeps up to eight MiB of descriptors in RAM. The normal merge files
+stay on the surviving reducers' temporary disks. This adds no durable
+recovery journal. The query fails on lost owners, conflicting results
+or insufficient retry budget.
 
 ```sh
 dir=.build/platforms/lab

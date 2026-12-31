@@ -98,7 +98,10 @@ def validate(plan):
         and len({row["id"] for row in proposed}) == 3
         and all(
             row["id"] in items and items[row["id"]]["state"] != "verified"
-            and row["metric"] in {"ms", "interfaceTx", "rewritten", "total", "written"}
+            and (row["metric"] in {"ms","p95","tx","gets","work","write"}
+                 and row["capacity"] in {"burst","cold","small","wide","cells","retry"}
+                 if "capacity" in row else
+                 row["metric"] in {"ms", "interfaceTx", "rewritten", "total", "written"})
             and re.fullmatch(r"[a-z0-9-]+", row["example"])
             and all(row[key].strip() for key in ("title", "why", "target", "link"))
             for row in proposed

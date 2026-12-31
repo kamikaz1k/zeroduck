@@ -22,7 +22,7 @@ from native import LostWorker, Zero
 from peer_spill import LocalRun, Reply, location, release, run_limit, scratch_mib
 from r2_pages import check, digest, encode, hexword, integer
 from ranged import TaskRanges, time_left
-from remote_worker import HERE, control_binary, origin, run
+from remote_worker import HERE, INSTANCE, control_binary, origin, run
 from route_wire import (
     MAX_HELD,
     MAX_MESSAGE,
@@ -49,6 +49,8 @@ FOLD = "/exchange/fold"
 TRIM = "/exchange/advance"
 CLEAR = "/exchange/release"
 PULL = "/exchange/pieces"
+JOIN = "/exchange/join"
+PROCESS = "X-ZeroDuck-Instance"
 
 
 class StateGone(ValueError):
@@ -91,10 +93,37 @@ class Pieces:
         self.held = 0
         self.scope = None
         self.expires = 0
+        self.last_admission = None
         self._drop()
 
-    def clear(self, scope):
+    def join(self, scope, epoch):
+        # A newly launched reader can enter a nonzero round. Only the
+        # original reducer can serve a retained prefix.
         with self.lock:
+            if monotonic() >= self.expires:
+                self._drop()
+            if self.scope is None:
+                check(self.last_admission != scope, "retired admission")
+                self.scope = self.last_admission = scope
+                self.round = epoch
+            check(
+                self.scope == self.last_admission == scope and self.round == epoch,
+                "conflicting reader admission",
+            )
+            self.expires = monotonic() + 300
+
+    def admitted(self, scope):
+        with self.lock:
+            if self.scope != scope or self.last_admission != scope or monotonic() >= self.expires:
+                raise StateGone("reader admission expired")
+
+    def clear(self, scope, *, fenced=False):
+        with self.lock:
+            if fenced:
+                check(
+                    self.last_admission == scope and self.scope in (None, scope),
+                    "cannot release a different query",
+                )
             if scope == self.scope:
                 self._drop()
 
@@ -287,6 +316,8 @@ def post(host, tls, headers, path, payload, end, max_size):
             raise StateGone("peer lost an intermediate partition")
         if response.status in (429, 500, 502, 503, 504):
             raise LostWorker("exchange server unavailable")
+        if PROCESS in headers:
+            check(response.headers.get_all(PROCESS) == [headers[PROCESS]], "wrong responder")
         check(
             response.status == 200 and response.getheader("Transfer-Encoding") is None,
             "exchange refused",
@@ -382,7 +413,7 @@ class ExchangeNode:
             reply["body"]["range_opens"] = task.opens
             return reply
 
-    def fetch(self, scope, parts, end, codec):
+    def fetch(self, scope, parts, end, codec, instances=None):
         for slot, group, req in requests_by_source(scope, parts):
             time_left(end)
             if slot == self.slot:
@@ -398,10 +429,13 @@ class ExchangeNode:
                     )
                 continue
             total = sum(p["wire"] for p in group)
+            headers = self.headers
+            if instances is not None:
+                headers = {**headers, PROCESS: hexword(instances[slot], 16)}
             with post(
                 self.peers[slot],
                 self.tls,
-                self.headers,
+                headers,
                 PULL,
                 encode(req),
                 end,
@@ -451,7 +485,9 @@ class ExchangeNode:
                     q,
                     engine,
                     sides,
-                    lambda entries: self.fetch(scope, entries, end, plan["codec"]),
+                    lambda entries: self.fetch(
+                        scope, entries, end, plan["codec"], q.get("sources")
+                    ),
                     Path(temp),
                     lambda: time_left(end),
                 )
@@ -485,7 +521,7 @@ class ExchangeNode:
 
                 def fetch(entries):
                     nonlocal feed_ns
-                    it = iter(self.fetch(scope, entries, end, plan["codec"]))
+                    it = iter(self.fetch(scope, entries, end, plan["codec"], q.get("sources")))
                     while True:
                         now = monotonic_ns()
                         packet = next(it, None)
@@ -512,7 +548,7 @@ class ExchangeNode:
                     seen = 0
                     feed_start = monotonic_ns()
                     for seen, raw in enumerate(
-                        self.fetch(scope, parts, end, plan["codec"]), 1
+                        self.fetch(scope, parts, end, plan["codec"], q.get("sources")), 1
                     ):
                         proc.send(engine.header(seen, len(raw)))
                         proc.send(raw)
@@ -552,12 +588,16 @@ class ExchangeNode:
             cleanup.pop_all()
             return [header + b"\n", wire]
 
-    def handle(self, path, q):
+    def handle(self, path, q, *, fenced=False):
+        if path == JOIN:
+            check(integer(q["slot"], 0, 3) == self.slot, "wrong join slot")
+            self.pieces.join(hexword(q["scope"]), integer(q["round"]))
+            return [encode(dict(joined=digest(encode(q)), instance=INSTANCE))]
         if path == PULL:
             return self.pieces.read(hexword(q["scope"]), q["ids"])
         if path == CLEAR:
             scope = hexword(q["scope"])
-            self.pieces.clear(scope)
+            self.pieces.clear(scope, fenced=fenced)
             return [encode(dict(released=scope))]
         if path == TRIM:
             token = self.pieces.trim(
@@ -582,6 +622,10 @@ def serve_request(handler, allowed):
     ):
         return handler.answer(403)
     try:
+        identities = handler.headers.get_all(PROCESS)
+        if identities is not None and identities != [INSTANCE]:
+            raise StateGone("wrong process")
+        check(handler.path != JOIN or identities, "join requires a process")
         sizes = handler.headers.get_all("Content-Length") or []
         check(
             len(sizes) == 1 and "Transfer-Encoding" not in handler.headers,
@@ -601,7 +645,11 @@ def serve_request(handler, allowed):
             type(q) is dict and encode(q) == body,
             "invalid request",
         )
-        pieces = handler.server.exchange.handle(handler.path, q)
+        node = handler.server.exchange
+        if identities and handler.path not in (JOIN, CLEAR):
+            scope = digest(encode(q["plan"])) if "plan" in q else hexword(q["scope"])
+            node.pieces.admitted(scope)
+        pieces = node.handle(handler.path, q, fenced=bool(identities))
         compressed = False
         if (
             handler.path in (MAP, FOLD)
@@ -619,6 +667,8 @@ def serve_request(handler, allowed):
         return handler.answer(400)
     try:
         handler.send_response(200)
+        if identities:
+            handler.send_header(PROCESS, INSTANCE)
         if compressed:
             handler.send_header("Content-Encoding", "deflate")
         handler.send_header("Content-Length", str(sum(map(len, pieces))))

@@ -167,6 +167,11 @@ def execute(
     engine = installed.duck if control else installed.zero
     inputs = lower(spec, shape, control, engine)
     exchange = Collect(fan, fault, ledger=ledger)
+    if spec.get("retry_reader"):
+        from reader_retry import Rescue
+
+        check(len(inputs) == 1, "reader replay supports a single input")
+        exchange.rescue = Rescue()
     exchange.store, exchange.fleet, exchange.end = store, fleet, deadline
     exchange.binary = engine.name == "zero"
     exchange.codec = spec["codec"]
