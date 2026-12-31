@@ -151,7 +151,9 @@ def run(target, out, *, count, actual, only=None, edges=True, shared_link=False)
         target=target, oracle=refs, shared={}, rows=[], checks=[], count=count
     )
     rng = Random(1800019)
-    with deployment(target, ice=routes, **link) as (call, nodes):
+    if routes:
+        routes = {p["run"]: routes[p["run"]] for p in pins.values()}
+    with deployment(target, ice=routes, pins=tuple(pins.values()) if routes else (), **link) as (call, nodes):
         archive["nodes"] = nodes
 
         def attempt(name, engine, fan, rep, fault=None, groups=8192):

@@ -27,6 +27,13 @@ class ReviewTests(unittest.TestCase):
         self.items = roadmap.validate(self.plan)
 
     def test_anchors_and_sources(self):
+        def unique(pairs):
+            self.assertEqual(len(pairs), len(dict(pairs)), "duplicate key in ROADMAP.json")
+            return dict(pairs)
+
+        json.loads(roadmap.SOURCE.read_text(), object_pairs_hook=unique)
+        source = self.plan["sources"][self.items["S18"]["source"]]
+        self.assertEqual(source[1], "spillSQL")
         report = (roadmap.BASE / "index.html").read_text()
         for path, anchor, _ in self.plan["sources"].values():
             self.assertTrue((ROOT / path).is_file(), path)
@@ -197,7 +204,7 @@ class ReviewTests(unittest.TestCase):
             self.assertIn(f'id="{section}"',report_html)
             self.assertIn(f'href="#{section}"',report_html)
         self.assertIn('id="queuePolicy"',plan_html)
-        for control in ("quietMinutes", "reducerCount", "reducerOutput"):
+        for control in ("quietMinutes", "transitionMinutes", "capacityCost", "reducerCount", "reducerOutput"):
             self.assertEqual(plan_html.count(f'id="{control}"'), 1)
         self.assertIn('id="cpExtra"',report_html)
         self.assertIn("cpTopology",plan_html)

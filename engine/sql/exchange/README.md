@@ -338,4 +338,3 @@ checks two pinned inputs, three map tasks and two reducers. TLC reached
 10,576 states and detected nine intentionally broken rules. This model
 exercises missing empty partitions, old attempts, input identity, lost
 replies and premature output. It assumes the framing checks succeed.
-

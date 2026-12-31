@@ -191,7 +191,8 @@ def collect(suite, dest):
         cases={k: asdict(c) for k, c in cases.items()},
     )
     print("reference", digest(encode(refs)), flush=True)
-    with deployment(target, ice=routes, measure_interfaces=suite in METERED) as (
+    with deployment(target, ice=routes, pins=tuple(pins.values()) if routes else (),
+                    measure_interfaces=suite in METERED) as (
         call,
         nodes,
     ):

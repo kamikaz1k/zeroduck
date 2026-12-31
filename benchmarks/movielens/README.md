@@ -47,8 +47,11 @@ records what passed. [S14](http://127.0.0.1:8798/movielens/plan#S14)
 compares the planned direct R2 path with the tested Mac relay and local
 emulators. [S17](http://127.0.0.1:8798/movielens/plan#S17) shares existing
 workers. The [S20 example](http://127.0.0.1:8798/movielens/plan#S20)
-shows how quiet periods affect worker time. Kubernetes owns changes to
+shows how quiet periods, startup and draining affect worker time. Kubernetes owns changes to
 the replica count. ZeroDuck assigns work to available slots.
+[The next local trial](../../TPCH-PB-PLAN.md#compute-priorities) will
+vary membership during a merge and measure time to start and drain.
+One [HTTPS mirror](../results/platforms/mirror.md) serves every worker.
 The [S19 example](http://127.0.0.1:8798/movielens/plan#S19) shows how
 partitioning complete groups by key changes the work left for the coordinator.
 Both are illustrations. Managed Lambda and EKS trials are deferred.

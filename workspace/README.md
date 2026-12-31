@@ -15,8 +15,9 @@ used 102,425 tasks over 409,700 different two-row Parquet files.
 The [optional disk path](../benchmarks/results/platforms/spill.md) adds a
 3,776-byte sorted merge executable and 64 KiB reply streaming to this pool.
 Retained run bytes and final result bytes remain bounded separately.
-S20 covers demand
-signals and safe draining. Kubernetes controls the worker count. The [S14, S12 and S17
+**S20 is next.** Simulate growing from one to four ready workers and
+retiring three during a merge. Require zero additional object reads due
+to graceful retirement. Kubernetes controls the worker count. The [S14, S12 and S17
 study](../benchmarks/results/platforms/compute.md) covers a local HTTPS
 replica of the original 45 CELLxGENE files, fixed network limits,
 recovery during Iceberg rewrites and concurrent requests. Direct private
@@ -65,6 +66,7 @@ boundary. These examples are starting points.
 | Scatter/gather execution and range delivery | `scatter-guest remote-protocol remote-physical` |
 | Distributed reducers and SQL | `peer-protocol peer-report relation-report peer-guest exchange relations exchange-model` |
 | Multi-batch execution and lost worker state | `rounds-protocol rounds-model rounds-report pool-protocol peer-guest` |
+| Linux benchmark volume, generation, mirror imports or setup receipts | `mirror-storage mirror-generation rounds-protocol spill-protocol` |
 | Large reducer state and verified result delivery | `spill-protocol spill-report disk-merge rounds-protocol peer-guest` |
 | Iceberg inventory and publishing | `ice-publication ice-report index-tests` plus the models for the changed protocol |
 | Saved benchmark results spanning several readers | `audit` |
@@ -193,6 +195,11 @@ required. The session counters appear in the Checks tab and in the
 portable record. Direct scripts and the timed worker pool keep their
 usual transport. For the [isolated Docker comparison](../benchmarks/platforms/README.md#lightweight-local-comparisons-on-a-mac),
 use the internal mirror when the broader emulator is unnecessary.
+One private Linux volume serves the lab. Only the temporary offline
+loader may write dataset bytes. Only the HTTPS mirror mounts the volume
+during measurements, read-only. Repeated tests share verified files
+until `lab_python laboratory stop`. See the [storage checks](../benchmarks/results/platforms/mirror.md)
+for local disk costs and the separate Mac bind control.
 The [Apple guest recipe](../benchmarks/vm/guests.sh) gives one offline VM
 8 virtual CPUs and 5 GiB of memory. These are ceilings. Avoid running
 both test environments during a simulator build. Use dedicated ARM64
@@ -245,6 +252,7 @@ Open `.build/workspace/<run>/run.json`, then the named check's `.log` and fresh 
 | S13 package hash changed | An early attempt to share Apple sessions modified `remote_stream/runtime.py`, which ships in the worker ZIP. The test modules now install the launcher just for the duration of their own tests. The original package matches the unchanged [isolation receipt](../benchmarks/results/scatter/isolation.json). Run `scatter-report scatter-controls` after changing any [packaged source](../benchmarks/scatter/package.py). |
 | Apple runtime reported a stopped container | One CLI test lost its exit status. The same `stream-cli` test passed on rerun. A runtime failure cannot stand in for an expected SQL rejection. |
 | Worker metrics appeared mid-line in a test log | The Apple guest forwarded a JSON receipt between two pieces of unittest progress. The [fixture runner](../benchmarks/scatter/qualify.sh) now captures that receipt separately and emits it after the guest exits. The workspace still checks the complete JSON and both test counts against the same reference. |
+| A 128 MiB loader died while staging 409,700 tiny files | The [local importer](../benchmarks/results/platforms/mirror.md#why-setup-needs-a-separate-limit) now limits each process to 16,384 references. Failure leaves the dataset unavailable for the trial. A retry discards the partial file and verifies completed objects. Cold and recovered runs matched in 26 sessions each. |
 | SQL capability page drift | The generator had lost the streaming and R2 notes. `audit` now checks [its output](../benchmarks/sql/capabilities.py) against the [published table](../engine/sql/CAPABILITIES.md). |
 | Result mismatch | Stop the claim, save the fixture and exact reproduction in [open issues](../BUGS.md) or [fixed cases](../FIXED.md), and keep the previous reference until the change is understood. |
 

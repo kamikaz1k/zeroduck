@@ -472,8 +472,12 @@ worker state loss, charging both attempts to the original budgets.
 Queries write no state to object storage. A [late-loss test](benchmarks/results/platforms/rounds.md#failure-cost)
 repeated all 1,025 tasks and doubled GETs from 4,365 to 8,730.
 A lost coordinator or permanently missing worker still requires
-intervention. Kubernetes owns
-replica counts. These dedicated queries use four existing reader slots.
+intervention. These dedicated queries use four existing reader slots.
+The [next local experiment](TPCH-PB-PLAN.md#compute-priorities) will add
+workers during a burst and retire them while preserving partial results.
+Kubernetes will choose the replica count. The [local benchmark](benchmarks/results/platforms/mirror.md)
+uses one read-only Linux volume for the HTTPS mirror. Workers get the
+same byte ranges over the network and keep separate scratch disks.
 
 The default window also applies to large grouped counts. By default, each reducer
 has 24 MiB for retained counts shared across both inputs. A

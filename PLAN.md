@@ -8,6 +8,32 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+31 December · **S18 checkpoint and the next elastic compute test.**
+The [same pinned query](benchmarks/results/platforms/mirror.md) ran from
+a single read-only Linux volume and the original Mac directory. Both
+engines returned 4,097 distinct IDs with 4,365 GETs and zero object
+writes. The Linux setup verified and reused all 4,367 objects on a
+repeat. New two-row fixtures can go directly into the Linux volume.
+Only the HTTPS mirror mounts it during reads. Worker spill remains
+private. Keep the Apple guest for regular reader checks. Both engines
+finished sooner on the volume in two pairs of local timings. Mac
+[file notification delays](benchmarks/results/platforms/mirror.md#mac-file-notifications)
+were already present during controls before the storage change.
+
+At 409,700 files a single 128 MiB loader hit its Linux memory limit.
+The replacement handles at most 16,384 references before exiting.
+Both cold and interrupted imports produced the same 416,257-object
+snapshot in 26 sequential sessions. Cold peak memory was 113.6 MiB
+per loader. File blocks occupied 1.73 GB for 323 MB of content.
+The [receipts](benchmarks/results/platforms/mirror.md#why-setup-needs-a-separate-limit)
+separate local setup from SQL and include the host pressure pauses.
+
+[S20 comes first](TPCH-PB-PLAN.md#compute-priorities). Observe changing
+demand and drain safely as an external controller changes the worker
+count. Then use ready capacity better under shared bandwidth (S17) and
+limit replay after abnormal worker loss (S12). Production memory sizing,
+direct R2 and multi-host validation stay open.
+
 31 December · **S18 on private local disk.** [92 complete answers](benchmarks/results/platforms/spill.md)
 matched across 16 cases. Two of four workers handled more than ten
 million distinct keys each. A fifth slot coordinated the query. Each
@@ -25,9 +51,8 @@ emulator and checks between timed queries. Keep the Apple guest for
 native regressions. [Batch interactive commands](workspace/README.md#reproduce-a-run)
 in the offline tests because the Apple VM helper retained a pipe after
 an interactive command. The five groups used 25 connections for 601 commands. The idle Mac
-helper held 25 additional pipe descriptors afterward. The next proposal
-is to test the memory floor on dedicated Linux before changing task sizing
-or investing in optional recovery. See the [priority order](TPCH-PB-PLAN.md#proposed-order-after-removing-the-task-ceiling).
+helper held 25 additional pipe descriptors afterward. Testing the memory
+floor on dedicated Linux remains a [deployment check](TPCH-PB-PLAN.md#proposed-order-after-removing-the-task-ceiling).
 
 31 December · **S18 large repeat and network tests.** All
 [344 indexed answers across 92 cases](benchmarks/results/platforms/rounds.md)

@@ -397,11 +397,46 @@ No emulator, Kubernetes node or published port is needed. The local
 mirror checks range grants structurally with a disposable identity.
 The setup cannot be used to validate cloud credentials.
 
+**One dataset per lab.** The [loader](mirror_volume.py) creates a Docker
+named volume on first use. A short-lived Linux process with networking
+disabled writes the selected Parquet files and index pages before the
+query timer starts. It walks only the pinned snapshots, verifies sizes
+and SHA-256 digests and links identical content across runs. Original
+Mac inputs are preserved. Existing fixtures therefore cost one extra
+temporary local copy of the selected objects. New two-row files can go
+straight from memory to Linux with no Mac fixture tree.
+
+The loader exits before the HTTPS mirror starts. Only that service mounts
+the dataset, read-only. The coordinator and workers fetch ranges through
+the private network. Each process can have a separate Linux spill volume.
+Setup, temporary SQL spills and optional local recovery all have separate
+costs. None requires a query-time object upload. For the older Mac control
+set `ZERODUCK_LAB_STORAGE=bind` on the trial command. This is also
+useful for a single selective query on a large existing snapshot. It
+avoids staging all 3.60 GB for the original 45-file fixture. The explicit
+`mirror_trials run` command takes the desired placement as an argument.
+No other target, including direct R2, uses this volume.
+
+The loader reserves space before accepting each batch of up to 128 objects.
+Each setup process has one CPU and a 128 MiB memory cap. A long import
+rotates to a new process after at most 16,384 references. The previous
+process exits and confirms its totals before the next starts. All use
+the same volume and reservation. This also limits the files whose
+directory and inode cache can accumulate in one loader's memory group.
+Linux can retain reclaimable metadata in the VM beyond each session.
+The lab limit is 12 GiB including estimated metadata and block rounding.
+Keep 24 GiB free on the host and 1 GiB inside Linux, plus the five private
+disk allowances when enabled. The estimates guard setup, while the guest
+filesystem enforces actual free space. A failed transfer may consume a
+reservation. A later import checks every reused file. Starting a fresh
+lab resets the allowance after cleanup. The lab lock prevents a second
+writer or teardown while measurements are running.
+
 The [disk comparison](../results/platforms/spill.md#reproduce) runs
 five compute processes at 1 CPU and 256 MiB each plus a mirror at
 2 CPUs and 512 MiB. The combined container ceilings are 7 CPUs and
 1.75 GiB, excluding the Linux VM, Docker and Mac processes. Containers
-and temporary volumes close after each study. The optional
+and private spill volumes close after each study. The optional
 `external_trials.py --guard-host` check refuses to start the next
 query if the one-minute load reaches twice the logical CPU count
 or macOS reports memory pressure. It leaves the completed rows on
@@ -409,8 +444,53 @@ disk as a partial series. With `--cooldown-s 10`, each new query in the
 same series waits ten seconds outside its timer. After a warning, it
 allows up to one additional minute for pressure to clear. A critical
 reading ends the series. Timing comparisons require a complete run.
-After experiments, run `lab_python laboratory stop` to remove this
-lab's network. Leave shared VM settings alone.
+After experiments, run `lab_python laboratory stop` to remove the lab's
+network and its checked mirror volume. Leave shared VM settings alone.
+
+### Reproduce the storage comparison
+
+After the tool and reader setup above, source `env.sh` and define
+`lab_python` as shown there. Run in a fresh lab. The generated case
+uses the [publisher environment](../remote_stream/README.md) for its
+PyArrow generator and the checked-in [physical reference](../results/platforms/rounds-files.json).
+No Iceberg table or Mac dataset is created by this case.
+
+```bash
+export PYTHONPATH="$PYTHONPATH:$PWD/.build/census/iceberg-site:$PWD/.build/census/python:$PWD/benchmarks/census"
+lab_python laboratory start --mirror-only
+out=$(mktemp -d .build/platforms/mirror-trial.XXXXXXXX)
+lab_python mirror_trials run 4097 volume "$out/generated.json.gz"
+lab_python mirror_trials audit "$out/generated.json.gz"
+# Optional. Check the intermediate size without running SQL.
+lab_python mirror_trials stage 40970 "$out/medium.json" --wait-host-s 300
+# Use a separate, empty lab for a completely cold large run.
+lab_python mirror_trials stage 409700 "$out/large.json" --wait-host-s 300
+lab_python laboratory stop
+```
+
+For the storage comparison, use the existing S18 Iceberg fixtures from
+the [staged trials](../results/platforms/rounds.md). In an active lab
+run the following before stopping it. For `cells` first run
+`lab_python direct_fixture` to validate the local CELLxGENE originals.
+
+```bash
+lab_python mirror_trials run tiny volume "$out/linux.json.gz"
+lab_python mirror_trials run tiny bind "$out/mac.json.gz" --reverse
+lab_python mirror_trials audit "$out/linux.json.gz" "$out/mac.json.gz"
+```
+
+The optional setup reports the bytes of new files and their allocated
+Linux blocks separately. Generating 409,700 files can occupy about
+1.7 GB of file blocks plus directory metadata, even though each Parquet
+file holds only two rows. Existing content in the same volume can be reused.
+For setup only, `--wait-host-s` extends the pause on a host warning
+from 60 to at most 300 seconds in steps of five. The loader checks again
+between batches on long imports. Critical pressure always ends the run.
+The [comparison](../results/platforms/mirror.md) separates loading from
+query timing and [Mac notification delay](../results/platforms/mirror.md#mac-file-notifications).
+The generator builds a different index tree, so compare
+storage placements only on matching cases. A pressure stop leaves partial
+rows outside the accepted archive. The host limits apply to both engines.
 
 ### Reproduce the direct worker tests
 
@@ -485,8 +565,9 @@ that the provider accepts the requests.
 The lab flag skips Kubernetes. The comparison uses direct HTTPS
 workers even in this configuration. [The mirror](mirror_server.py) checks
 paths, range bounds, ETags and signed header names. It does not validate
-the signature. It avoids copying the 3.60 GB source into the emulator.
-Only the fixture service mounts the source, read-only. The [rewrite
+the signature. The default [volume](#lightweight-local-comparisons-on-a-mac)
+stages a single local copy of the 3.60 GB source for the lab. Only the
+fixture service mounts it during queries, read-only. The [rewrite
 drill](rewrite_source.py) uses PyIceberg 0.12.0 with a local SQL catalog.
 Fixture publication runs separately from the read-only queries. Timed
 mixes use the **saved** calibration and references, so a new run cannot

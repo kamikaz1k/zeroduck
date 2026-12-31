@@ -153,4 +153,3 @@ local. Historical root files require the old data objects to stay available.
 Row deletes, stale metadata beyond the retained lineage, cross-host
 failover, reclaiming old pages and full-service object-store timing remain
 open.
-

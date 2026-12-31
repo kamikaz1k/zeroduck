@@ -215,7 +215,8 @@ def collect(suite, dest, *, guard_host=False, cooldown=0):
     rows = []
     if guard_host:
         check_host()
-    with deployment("mirror", ice=routes, measure_interfaces=True, spill=DISK) as (call, state):
+    with deployment("mirror", ice=routes, pins=tuple(pins.values()),
+                    measure_interfaces=True, spill=DISK) as (call, state):
         for rep in range(max(c.repeats for c in cases.values())):
             for step, (name, c) in enumerate(cases.items()):
                 if rep >= c.repeats:

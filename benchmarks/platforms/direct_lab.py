@@ -26,6 +26,7 @@ from direct_fixture import SOURCE, MIRROR, LOCAL
 from fleet import disk
 from lab import LAB, ROOT, BUCKET, UNIFORM, capacity, lab_id, origin, run
 from laboratory import guard
+import mirror_volume
 from r2_pages import check, digest, encode, hexword
 from ranged import Origin
 
@@ -109,7 +110,7 @@ def build(driver):
     with TemporaryDirectory(dir=ROOT) as tmp:
         ctx = Path(tmp) / "build"
         stamp = docker_context(ctx, controls=True, coordinator=driver, exchange=True)
-        extra = ["direct_node.py", "mirror_server.py"]
+        extra = ["direct_node.py", "mirror_server.py", "mirror_store.py"]
         if driver:
             extra += ["direct_cases.py", "shared_trials.py", "boundary_cases.py"]
         for name in extra:
@@ -117,7 +118,7 @@ def build(driver):
             (ctx / "app" / name).chmod(0o644)
         version = digest(stamp.encode() + b"".join((HERE / f).read_bytes() for f in extra))[:16]
         with (ctx / "Dockerfile").open("a") as f:
-            f.write("RUN mkdir -m 0700 /retained && chown 10001:10001 /retained\n")
+            f.write("RUN mkdir -m 0700 /retained /mirror && chown 10001:10001 /retained /mirror\n")
         tag = f"{lab_id()}-direct-{'driver' if driver else 'worker'}:{version}"
         run(
             "docker",
@@ -175,9 +176,10 @@ def host_sample():
     )
 
 
-def check_host(*, cooldown=0):
+def check_host(*, cooldown=0, wait_s=60):
     """Wait only between runs. Refuse new work when the host reports pressure."""
     check(type(cooldown) is int and 0 <= cooldown <= 60, "invalid cooldown")
+    check(type(wait_s) is int and 0 <= wait_s <= 300 and wait_s % 5 == 0, "invalid host wait")
     if cooldown:
         sleep(cooldown)
     delay = 0
@@ -196,7 +198,7 @@ def check_host(*, cooldown=0):
         # Fail the initial preflight immediately. A short warning between
         # queries can resolve as the kernel reclaims pages. Critical pressure
         # always tears down the group without waiting for the next query.
-        check(cooldown and pressure in (1, 2) and delay < 60,
+        check(cooldown and pressure in (1, 2) and delay < wait_s,
               "host busy, stopping before the next query")
         print("waiting for host", pressure, round(load,2), flush=True)
         sleep(5)
@@ -223,24 +225,39 @@ def limits(names):
     return result
 
 
+def checked_routes(ice):
+    if not ice:
+        return None
+    root = (ROOT.parent / "iceflow").resolve(strict=True)
+    routes = {}
+    for key, (pages, data) in ice.items():
+        hexword(key, 16)
+        folders = []
+        for folder, part in ((pages, "pages"), (data, "data")):
+            path = folder.resolve(strict=True)
+            check(path.is_relative_to(root) and path.name == part and path.is_dir(),
+                  "expected local Iceberg fixture")
+            folders.append(path)
+        routes[key] = tuple(folders)
+    return routes
+
+
 @contextmanager
-def process(name, tag, role, net, *, retained=False, graceful=False, ice=None, spill=0):
+def process(name, tag, role, net, *, retained=False, graceful=False, ice=None, spill=0, volume=None):
     options = ["--volume", "/retained"] if retained or spill else []
     if spill:
         check(not retained and role in ("worker","driver"),"exclusive disk mount")
         options += ["-e","ZERODUCK_PEER_DIR=/retained","-e",f"ZERODUCK_PEER_MIB={spill}"]
-    if role == "mirror":
+    if volume:
+        check(role == "mirror", "storage volume is private")
+        options += ["--mount", f"type=volume,src={volume},dst=/mirror,readonly,volume-nocopy"]
+    elif role == "mirror":
         mounts = [(MIRROR, "/fixture"), (LOCAL, "/data")]
         if ice:
             mounts = []
-            base = (ROOT.parent / "iceflow").resolve()
             for run_id, (pages, data) in ice.items():
-                hexword(run_id, 16)
                 for folder, part in ((pages, "pages"), (data, "data")):
-                    path = folder.resolve(strict=True)
-                    check(path.is_relative_to(base) and path.name == part and path.is_dir(),
-                          "expected local Iceberg fixture")
-                    mounts.append((path, f"/lake/{run_id}/{part}"))
+                    mounts.append((folder, f"/lake/{run_id}/{part}"))
         for path, dest in mounts:
             options.extend(["--mount", f"type=bind,src={path.resolve()},dst={dest},readonly"])
     caps = (2, 512, 64) if role == "mirror" else UNIFORM
@@ -259,7 +276,7 @@ def process(name, tag, role, net, *, retained=False, graceful=False, ice=None, s
         "linux/arm64",
         *capacity(*caps),
         "--user",
-        f"{os.getuid()}:10001" if ice and role=="mirror" and os.getuid()>0 else "10001:10001",
+        f"{os.getuid()}:10001" if ice and role=="mirror" and not volume and os.getuid()>0 else "10001:10001",
         "--read-only",
         "--cap-drop=ALL",
         "--security-opt",
@@ -431,6 +448,9 @@ def deployment(
     retained=False,
     topology=False,
     ice=None,
+    pins=(),
+    storage=None,
+    generate=None,
     measure_interfaces=False,
     spill=0,
 ):
@@ -453,6 +473,11 @@ def deployment(
         ice is None or (target == "mirror" and 1 <= len(ice) <= 16),
         "local Iceberg mirror only",
     )
+    check(target == "mirror" or (storage is None and not pins and generate is None),
+          "local mirror only")
+    ice = checked_routes(ice)
+    check(generate is None or (not ice and not pins and storage == "volume"),
+          "direct fixture requires an empty volume route")
     if (LAB / "mirror-only").exists():
         check(target == "mirror", "internal mirror only")
         # The offline server validates range signatures structurally. Generate
@@ -478,11 +503,28 @@ def deployment(
     tls = certificate(workers)
     token = token_hex(32)
     with ExitStack() as stack:
+        volume = fixture = None
         if target == "mirror":
+            stack.enter_context(mirror_volume.lease())
+            if storage is None:
+                storage = os.getenv("ZERODUCK_LAB_STORAGE", "volume")
+            check(storage in ("volume", "bind"), "unknown mirror storage")
+            fixture = dict(storage=storage)
+            if storage == "volume":
+                volume = mirror_volume.volume()
+                fixture = mirror_volume.populate(
+                    tag, volume, generate if generate else mirror_volume.sources(ice, pins), spill,
+                    lambda: check_host(cooldown=1),
+                )
+                if generate:
+                    fixture["generated"] = True
+                print("Local mirror", fixture["written"], "new objects,",
+                      fixture["local_bytes"], "bytes in", round(fixture["setup_ns"]/1e9, 2),
+                      "s before queries", flush=True)
             name = prefix + "-fixture"
             cert = certificate([])
             store = stack.enter_context(
-                process(name, tag, "mirror", net, graceful=topology, ice=ice)
+                process(name, tag, "mirror", net, graceful=topology, ice=ice, volume=volume)
             )
             check(
                 store(
@@ -492,7 +534,8 @@ def deployment(
                         delay_ms=delay_ms,
                         mib_s=mib_s,
                         topology=topology,
-                        ice=list(ice or {}),
+                        volume=bool(volume),
+                        ice=[hexword(generate.pin["run"], 16)] if generate else list(ice or {}),
                     )
                 )["ready"],
                 "storage not ready",
@@ -538,6 +581,11 @@ def deployment(
         check(hello["image"] == Partial.binary_sha, "different worker")
         boot_ns = monotonic_ns() - start
         cap = limits(names)
+        if volume:
+            for machine in [*names, prefix + "-fixture"]:
+                mounts = json.loads(run("docker", "inspect", "--format", "{{json .Mounts}}", identity(machine)))
+                mirror_volume.validate_mounts(mounts, volume, compute=machine in names)
+            fixture.update(read_only=True, host_binds=0, compute_mounts=0)
         report = dict(
             target=target,
             boot_ns=boot_ns,
@@ -548,6 +596,8 @@ def deployment(
             delay_ms=delay_ms,
             mib_s=mib_s,
         )
+        if fixture:
+            report["mirror"] = fixture
         if spill:
             report["spill_mib"]=spill
             report["spill_volumes"]=spill_status(names,spill)

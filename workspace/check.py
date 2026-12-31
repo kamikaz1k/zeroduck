@@ -80,12 +80,11 @@ def env_for(item):
         env.pop(key, None)
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", WRANGLER_SEND_METRICS="false")
     if item.key in CHANNEL_TESTS:
+        env.update(ZD_GUEST_TEST="1", ZD_TEST_CHANNELS="1", ML_TEST_LOCAL_BINDING="1")
+    if item.key in CHANNEL_TESTS or item.key == "mirror-generation":
         env.update(
-            ZD_GUEST_TEST="1",
-            ZD_TEST_CHANNELS="1",
             PYICEBERG_MAX_WORKERS="4",
             CENSUS_SILENT="1",
-            ML_TEST_LOCAL_BINDING="1",
             PYTHONPATH=os.pathsep.join(
                 str(ROOT / part)
                 for part in (
@@ -96,6 +95,10 @@ def env_for(item):
                     "benchmarks/remote_stream",
                 )
             ),
+        )
+    if item.key == "mirror-generation":
+        env["PYTHONPATH"] += os.pathsep + os.pathsep.join(
+            str(ROOT / "benchmarks" / name) for name in ("elastic", "scatter")
         )
     if item.key == "stream-cli":
         env["ZERODUCK_STREAM_RUNTIME"] = "apple"
@@ -147,6 +150,7 @@ def run_check(item, out, results):
             "ice-publication",
             "peer-protocol",
             "rounds-protocol",
+            "mirror-storage",
             "spill-protocol",
             "remote-protocol",
             "remote-physical",

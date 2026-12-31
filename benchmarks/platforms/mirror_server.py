@@ -130,6 +130,7 @@ class LakeObjects:
     def __init__(self, cfg):
         self.runs = frozenset(cfg["ice"])
         self.bucket = cfg["bucket"]
+        self.lake = Path("/mirror/lake" if cfg.get("volume") else "/lake")
 
     def __getitem__(self, url):
         run, kind, h = re.fullmatch(
@@ -137,7 +138,7 @@ class LakeObjects:
             url,
         ).groups()
         check(run in self.runs, "unknown lake")
-        base = Path("/lake") / run
+        base = self.lake / run
         source = (
             base / "pages" / h
             if kind == "index"
@@ -150,9 +151,13 @@ class LakeObjects:
 
 def fixture(cfg):
     check(cfg["bucket"] == "zeroduck-emulator-lab", "local only")
+    root = Path("/mirror" if cfg.get("volume") else "/")
+    if cfg.get("volume"):
+        check(os.path.ismount(root) and os.statvfs(root).f_flag & os.ST_RDONLY,
+              "storage volume must be read only")
     if cfg.get("ice"):
         return LakeObjects(cfg)
-    meta, data = Path("/fixture"), Path("/data")
+    meta, data = root / "fixture", root / "data"
     pin = read_ticket(meta / "pin")
     check(pin["mode"] == "emulator", "local pin")
     objects = {}

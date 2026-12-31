@@ -1,34 +1,34 @@
 {
   "reviewed": "2026-12-31",
-  "focus": "S18",
-  "headline": "Make sure large indexed reads stay reliable when several workers share a machine with limited memory.",
+  "focus": "S20",
+  "headline": "Let Kubernetes add workers during a burst and retire them safely when demand falls.",
   "priorities": [
     {
-      "id": "S18",
-      "title": "Find a reliable memory limit for large queries",
-      "why": "Two reducers handled over ten million keys each at 256 MiB. Earlier attempts in both engines hit the Linux memory cap. Some slots still reached that cap with file cache included.",
-      "target": "Compare 256 MiB and 384 MiB on dedicated Linux ARM64, with and without sampling. Require complete answers and no kills across 100 repeats before proposing a default.",
-      "example": "big-sort",
-      "metric": "written",
-      "link": "Compare disk traffic for the full answer"
+      "id": "S20",
+      "title": "Add and retire workers without losing a result",
+      "why": "The local pool can run a query across four workers. It still needs a way to accept a new pod and to retire a busy pod without losing its counts.",
+      "target": "Test one worker, then four, then one again. Ten quiet minutes out of twenty could save 37.5% of worker time before startup and draining. Aim for burst p95 within 10% of four fixed workers and zero extra GETs during graceful retirement.",
+      "example": "network-selective",
+      "metric": "ms",
+      "link": "Compare the fixed-pool latency on CELLxGENE"
     },
     {
       "id": "S17",
-      "title": "Group reads by bytes and requests",
-      "why": "Larger tasks cut Linux traffic 30% for tiny files. The change was under 1% on CELLxGENE.",
-      "target": "Aim for 20% less traffic on unseen small files and keep larger reads within 5% of baseline latency. Validate on separate hosts.",
+      "title": "Give new workers useful work",
+      "why": "More readers can compete for one storage link. Moving from four to eight tiny files per task cut traffic by 30%. On CELLxGENE the change was under 1%.",
+      "target": "Use ready workers for unassigned reads. Aim for 20% less network traffic on unseen small files and keep large-read p95 within 5% of the best fixed size.",
       "example": "network-eight",
       "metric": "interfaceTx",
-      "link": "Compare task sizes"
+      "link": "Compare Linux traffic for larger tasks"
     },
     {
       "id": "S12",
-      "title": "Make recovery optional on a surviving disk",
-      "why": "We deliberately erased one worker’s counts just before merging. Replay doubled storage reads from 4,365 to 8,730 GETs. We have no measured crash rate.",
-      "target": "Aim to repeat at most 256 of 1,025 tasks after a late loss. Measure the extra local writes per healthy query. Keep object storage read-only.",
+      "title": "Bound replay when a worker disappears",
+      "why": "We deliberately erased counts just before merging. Replay doubled storage reads from 4,365 to 8,730 GETs. A clean retirement should need no replay.",
+      "target": "If a worker dies, aim to redo at most 256 of 1,025 tasks with optional recovery on surviving local disk. Report healthy-query local writes. Keep object storage read-only.",
       "example": "network-resume",
       "metric": "interfaceTx",
-      "link": "See the cost of replay"
+      "link": "See the cost of a late failure"
     }
   ],
   "goals": [
@@ -44,7 +44,7 @@
     }
   ],
   "sources": {
-    "spill": ["benchmarks/results/platforms/spill.md", "spillSQL", "Compare disk writes, uploads and timing"],
+    "distributedSpill": ["benchmarks/results/platforms/spill.md", "spillSQL", "Compare disk writes, uploads and timing"],
     "scatter": ["benchmarks/results/scatter/README.md", "scatter", "Local results"],
     "portable": ["benchmarks/elastic/README.md", "exchange", "R2 worker trials"],
     "platforms": ["benchmarks/results/platforms/README.md", "platforms", "Local AWS runtime tests"],
@@ -117,11 +117,11 @@
           "id": "S20", "state": "open", "title": "Give Kubernetes the signals to adjust worker capacity",
           "today": "ZeroDuck assigns queries to existing workers. Kubernetes will own the number of pods. The earlier local replica test used a preset schedule.",
           "tasks": [
-            "Report queue age, ready slots, outstanding tasks and when additional workers would run into the storage bandwidth limit.",
-            "Let a retiring worker finish accepted work safely. Keep accepting valid replies and charge retries against the same budget.",
-            "Test starts, delayed terminations and overlapping queries on a local cluster before any managed deployment."
+            "Report oldest queue age, runnable work, ready slots and storage saturation. Register each new worker with a fresh identity so an old reply cannot occupy its replacement’s slot.",
+            "Stop new assignments when a worker starts draining. Wait for accepted reads, retained counts and merges to finish before releasing its disk. Keep the original snapshot, ownership and retry budgets.",
+            "Test local 1 → 4 → 1 bursts, delayed readiness, late replies and scale-down during a merge. Compare against fixed pools of one and four, including startup and drain time. Keep managed Lambda and EKS tests deferred."
           ],
-          "pass": "Show that an external change from one to four workers and back preserves complete answers without object writes. Measure tail latency and worker time including startup, idle time and draining.",
+          "pass": "An external change from one to four workers and back must preserve complete answers with zero object writes or extra GETs from draining. Measure tail latency and worker time including startup, idle time and draining.",
           "needs": ["S13", "S17"],
           "startWith": {"S17": "The scheduler returned 5,200 correct answers using a fixed local pool. It can report demand independently of the deployment policy."},
           "source": "platforms"
@@ -147,12 +147,12 @@
             "A10": "The existing sorted runs and merge support one signed integer order with NULLs last."
           },
           "tasks": [
-            "Vary memory and monitoring on dedicated Linux. Include badly uneven inputs, delayed disk errors and a constrained volume. Check all answers and report failures separately.",
+            "On dedicated Linux, compare 256 and 384 MiB per slot with and without monitoring. Require 100 consecutive correct completions before choosing a default. Include uneven inputs and a constrained volume.",
             "Keep both merge inputs and every reply bounded as key counts rise. Investigate reading verified worker files directly to avoid one copy of about 219 MB for the full answer.",
             "Extend ordered and joined output to more key types and additional columns. Keep complete-answer comparisons and enforce the shared budgets on both sides."
           ],
           "pass": "Compare full answers to DuckDB with repeated keys, NULLs, ties, uneven partitions, failed exchanges and a forced spill.",
-          "needs": ["S12", "A07", "A09", "A10"], "source": "spill"
+          "needs": ["S12", "A07", "A09", "A10"], "source": "distributedSpill"
         }
       ]
     },
@@ -547,6 +547,19 @@
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-31",
+      "label": "S20 next",
+      "title": "Keep the data in one place while worker capacity changes",
+      "why": "The S18 checkpoint handles staged indexed SQL and disk spill. The local HTTPS mirror can now serve a shared read-only Linux volume. Kubernetes will control capacity. The next test will change the worker count while a query is active. Production memory sizing remains open.",
+      "items": [
+        "S20",
+        "S17",
+        "S12",
+        "S18",
+        "S14"
+      ]
+    },
     {
       "date": "2026-12-31",
       "label": "S18 local disk",

@@ -3,7 +3,8 @@
 [Try it](../../../engine/sql/exchange/README.md#distributed-sql-on-pinned-tables) · [Dashboard](../../movielens/README.md) · [Earlier operator results](relations.md) · [Protocol model](../../../verification/scatter/README.md#staged-merges)
 
 One coordinator assigns work to four existing workers. The same workers
-merge the results. Once a batch is complete, each reducer keeps sorted
+merge the results. The [storage follow-up](mirror.md) tests serving
+the same input from a private Linux volume. Once a batch is complete, each reducer keeps sorted
 counts for its keys and the coordinator discards the old task records.
 Joining, deduplication and ranking use the complete counts. A batch winner
 can lose the final ranking.

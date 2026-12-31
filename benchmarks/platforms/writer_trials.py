@@ -59,7 +59,8 @@ def run(scales, actual, out, count):
     routes, cases = scenarios(scales, actual)
     archive = dict(count=count, shared={}, refs={}, rows=[])
     rng = Random(19102)
-    with deployment("mirror", ice=routes) as (call, nodes):
+    pins = {(p["run"], p["root"][0]): p for p, _, _ in cases.values()}
+    with deployment("mirror", ice=routes, pins=tuple(pins.values())) as (call, nodes):
         archive["nodes"] = nodes
         for rep in range(count + 1):
             order = list(cases)

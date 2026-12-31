@@ -120,6 +120,12 @@ CHECKS = [
         f"{STD} benchmarks/platforms/test_rounds.py -v",
     ),
     Check(
+        "mirror-storage",
+        "audit",
+        "Check mirror isolation, digest reuse, capacity, rollback and teardown without Docker",
+        f"{STD} benchmarks/platforms/test_mirror.py -v",
+    ),
+    Check(
         "spill-protocol",
         "audit",
         "Check disk caps, expiry, final streams, digest failures and cancelled attempts",
@@ -186,6 +192,13 @@ CHECKS = [
         f"{PY} workspace/environment.py",
     ),
     Check("layout", "build", "Build positional and SQL readers, check memory maps", "bash tests/layout.sh"),
+    Check(
+        "mirror-generation",
+        "build",
+        "Regenerate the 4,097-file fixture in memory and check all file spans and posting boundaries",
+        f"{PY} benchmarks/platforms/mirror_fixture.py",
+        ("tools",),
+    ),
     Check(
         "variants",
         "build",

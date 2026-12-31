@@ -170,6 +170,14 @@ def start(multinode=False, *, lambda_only=False, mirror_only=False):
 
 
 def stop():
+    import mirror_volume
+
+    with mirror_volume.lease():
+        mirror_volume.remove()
+        _stop()
+
+
+def _stop():
     name = lab_id()
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(stop_lambda, range(16)))

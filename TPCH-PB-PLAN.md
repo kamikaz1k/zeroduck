@@ -290,55 +290,65 @@ the data distribution before budgeting any skip benefit.
 
 ### Compute priorities
 
-**Goal.** Scale indexed analytical reads with demand while keeping
-storage independent, resources bounded and each answer tied to one
-snapshot. Measure whether extra workers reduce latency or increase
-throughput enough to justify the added work.
+**Goal.** Keep indexed reads correct and bounded as Kubernetes adds or
+retires workers. A query should still read one snapshot, respect a shared
+budget and finish without uploading objects. ZeroDuck exposes the work
+waiting and safely uses ready workers. Kubernetes chooses the replica count.
 
-**Current work · S18.** [Staged queries](benchmarks/results/platforms/rounds.md)
-bound the number of active task records separately from key state. Keep
-the [S17 scheduler](benchmarks/results/platforms/compute.md#timings) focused
-on ready workers. Kubernetes owns changes in capacity. S20 will supply
-signals and safe draining. The [S14 direct R2 sample](benchmarks/platforms/README.md#reproduce-the-direct-worker-tests)
-can proceed separately once a read-only signing key is available. S12
-and S17 still need independent hosts for failure and contention tests.
-The numbered list below includes the work that made a local start possible.
+The [staged queries](benchmarks/results/platforms/rounds.md) and
+[local spill experiment](benchmarks/results/platforms/spill.md) finished
+the planned S18 tests with fixed pools. S18 remains partial for wider
+SQL and production sizing. The next test changes membership during work.
+Use the [local HTTPS mirror](benchmarks/platforms/README.md#lightweight-local-comparisons-on-a-mac)
+and a local controller first. Keep real Lambda and EKS deployment deferred.
 
 ### Proposed order after removing the task ceiling
 
-[The disk experiment](benchmarks/results/platforms/spill.md) now handles
-more than ten million distinct keys per reducer at 256 MiB each.
-No query wrote any objects, changed an index or saved a recovery
-checkpoint. Workers and the coordinator used temporary local files.
-The default task window avoided nine early merges and reduced local
-block writes by 81% versus the eight-task stress case.
+1. **S20 · Add and retire workers without losing work.** Report queue age,
+   runnable work, ready slots and storage saturation. Give every process
+   a fresh identity and reject replies from previous occupants. Let a
+   ready pod take new work. Stop assignments during drain, retaining
+   each accepted task and reducer's disk until the result is consumed.
+   Start with stable reducer owners for in-flight queries. Simulate
+   one worker → four → one on a burst, including slow startup, a late
+   reply and retirement during a merge. Require complete answers,
+   zero extra storage GETs due to graceful drain and zero object writes.
+   Compare fixed one and four with the changing pool for both engines.
+   Count startup, idle and drain time. Aim for burst p95 within 10% of
+   four fixed workers. At ten quiet and ten busy minutes, the ideal
+   worker cost falls from 80 to 50 worker-minutes (37.5%) before transition
+   overhead. Allowing a minute each for startup and drain adds six
+   worker-minutes, leaving 30% savings. The coordinator is constant and
+   counted separately. [Vary both assumptions in the model](http://127.0.0.1:8798/movielens/plan#S20).
+2. **S17 · Give useful work to ready slots.** Size tasks by request count
+   and bytes. Share one bandwidth allowance as the pool changes.
+   [Four to eight tiny files per task](benchmarks/results/platforms/rounds.md)
+   saved 30% of measured Linux traffic. On CELLxGENE, two to eight saved
+   under 1%. Test unseen layouts against fixed sizes. Aim for 20% less
+   small-file traffic and large-read p95 within 5% of the fixed baseline.
+   Report time in queue separately from useful work and storage waits.
+3. **S12 · Bound recovery after abrupt loss.** Killing a worker after
+   it accumulated counts forced replay from 4,365 to 8,730 GETs in a
+   fault test. The real failure rate is unknown. With an optional
+   surviving local disk, aim to redo at most 256 of 1,025 tasks, about
+   75% less repeated work on this failure. Compare healthy-query local
+   disk writes and latency with recovery disabled. Fence stale replies
+   and count every retry against the same query budget. If neither the
+   state nor a retry allowance remains, fail the query explicitly.
 
-1. **S18 · Establish memory headroom.** Earlier attempts in both engines
-   hit the Linux memory limit. The successful series still reached
-   256 MiB with page cache included. On a dedicated Linux ARM64 host,
-   compare 256 and 384 MiB in both arms, with and without cgroup sampling.
-   The extra 128 MiB per process costs 640 MiB across the five slots.
-   Target 100 consecutive correct completions without a kill. Include
-   skew and a constrained private volume. For the full ordered result,
-   reading verified worker replies directly could avoid a 219 MB local
-   copy. Wider payloads and key types remain separate work.
-2. **S17 · Size tasks by requests and bytes.** Changing from four to
-   eight tiny files per task cut measured Linux traffic by 30%. On
-   CELLxGENE, moving from two to eight saved under 1%. Compare with
-   fixed sizes on unseen layouts. Target 20% less small-file traffic
-   while keeping large-read latency within 5% of the fixed baseline.
-   Validate on separate hosts with S14 before recommending a default.
-   Provisioning and replica counts belong to Kubernetes.
-3. **S12 · Recover acknowledged batches when requested.** An injected
-   late loss doubled GETs with replay enabled. We have no field failure
-   rate. With a retained volume and the same snapshot, aim to redo at
-   most 256 of 1,025 tasks. That saves about 75% of the retry work in
-   this scenario. Compare with the cost of saving state on healthy
-   queries. Keep recovery opt-in and object storage read-only.
-   S20 covers safe draining when Kubernetes retires a worker.
+These savings are targets or estimates. Hold both engines to the same
+total CPU, memory, swap, disk, network and concurrency at each pool size.
+Use the same input, startup schedule and independent answer checks.
 
-These are proposed targets. See the [earlier S18 measurements](benchmarks/results/platforms/rounds.md)
-and [roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps).
+**Before recommending a deployment.** Repeat S18 on dedicated ARM64 Linux
+at 256 and 384 MiB per slot. The higher setting costs 640 MiB across
+five slots. Earlier attempts hit the memory limit. Require 100 consecutive
+correct completions without a kill, with and without cgroup sampling,
+including skew and a tight disk. Reading worker replies directly could
+save a 219 MB local copy for the full ordered result. Use independent
+hosts for contention and failure checks, then [S14 direct R2 reads](benchmarks/platforms/README.md#reproduce-the-direct-worker-tests)
+with a scoped read-only key to measure real transfer times. Those results
+are still open. See the [roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps).
 
 ### Earlier compute work and deployment checks
 

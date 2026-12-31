@@ -330,7 +330,7 @@ function showQueue(){
 }
 function scaleDemo(){
   return `<figure class="demo">
-    <div class="row"><label for="quietMinutes">How quiet is a 20-minute window?</label>
+    <div class="row"><label for="quietMinutes">Demand over 20 minutes</label>
       <select id="quietMinutes">
         <option value="0">Always busy</option>
         <option value="4">4 quiet minutes</option>
@@ -338,20 +338,40 @@ function scaleDemo(){
         <option value="16">16 quiet minutes</option>
         <option value="20">Always quiet</option>
       </select></div>
+    <div class="row"><label for="transitionMinutes">Time to start and to drain</label>
+      <select id="transitionMinutes">
+        <option value="0">Instant</option>
+        <option value="1" selected>1 min each</option>
+        <option value="2">2 min each</option>
+      </select></div>
     <div class="capacityGrid" id="capacityGrid" aria-hidden="true"></div>
-    <div class="capacityKey"><span>1 row per worker</span><span>1 column per minute</span></div>
+    <div class="capacityKey"><span>4 workers</span><span>1 column per minute</span></div>
+    <div class="capacityLegend">
+      <span><i class="on"></i>Ready</span><span><i class="start"></i>Starting</span>
+      <span><i class="drain"></i>Draining</span><span><i></i>Off</span>
+    </div>
     <figcaption class="hint" aria-live="polite"><strong id="capacityTotal"></strong>
-      Model only. Green means running. Kubernetes would keep one worker during quiet periods and four during the burst. Starting and draining take time in practice.</figcaption>
+      <span id="capacityCost"></span> Model only. Each row is one worker.
+      The coordinator runs in both cases and is excluded.</figcaption>
   </figure>`;
 }
 function showCapacity(){
   const quiet=Number($("quietMinutes").value);
-  const minutes=80-3*quiet;
+  const edge=quiet/2, burst=quiet>0&&quiet<20;
+  $("transitionMinutes").disabled=!burst;
+  const transition=burst?Number($("transitionMinutes").value):0;
+  const ideal=80-3*quiet, overhead=6*transition, minutes=ideal+overhead;
   $("capacityGrid").innerHTML=Array.from({length:80},(_,i)=>{
-    const minute=i%20, on=i<20 || (minute>=quiet/2 && minute<20-quiet/2);
-    return on?'<i class="on"></i>':'<i></i>';
+    const minute=i%20;
+    if(i<20 || (minute>=edge && minute<20-edge))return '<i class="on"></i>';
+    if(minute>=edge-transition && minute<edge)return '<i class="start"></i>';
+    if(minute>=20-edge && minute<20-edge+transition)return '<i class="drain"></i>';
+    return '<i></i>';
   }).join("");
   $("capacityTotal").textContent=`${minutes} of 80 worker-minutes · ${(80-minutes)*100/80}% saved`;
+  $("capacityCost").textContent=burst?
+    `With instant changes, the pool uses ${ideal} worker-minutes. Starting three workers before the burst and letting them finish accepted work afterward adds ${overhead}.`:
+    quiet===0?"All four workers stay ready throughout.":"One worker handles the whole interval.";
 }
 function reducerDemo(){
   return `<figure class="demo">
@@ -489,14 +509,14 @@ function showDetails(x){
   const size=$("files")?.value;
   const change=$("iceChange")?.value;
   const op=$("relOp")?.value;
-  const previous=new Map(["quietMinutes","reducerCount","reducerOutput","fileRun","activeKeys","runStorage"].map(id=>[id,$(id)?.value]));
+  const previous=new Map(["quietMinutes","transitionMinutes","reducerCount","reducerOutput","fileRun","activeKeys","runStorage"].map(id=>[id,$(id)?.value]));
   const offset=dest.scrollTop;
   dest.innerHTML=detailHTML(x);
   for(const [id,value] of previous){
     const node=$(id);
     if(!node)continue;
     if(value!==undefined)node.value=value;
-    const update={quietMinutes:showCapacity,fileRun:showWindows,activeKeys:keyMemory,runStorage:keyMemory};
+    const update={quietMinutes:showCapacity,transitionMinutes:showCapacity,fileRun:showWindows,activeKeys:keyMemory,runStorage:keyMemory};
     node.addEventListener("change",update[id]||showReducers);
   }
   if($("quietMinutes"))showCapacity();

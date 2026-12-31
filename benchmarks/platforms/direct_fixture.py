@@ -1,7 +1,7 @@
 """Build an exact local, read-only mirror of one pinned CELLxGENE dataset.
 
-Only the storage service sees the files. No new R2 access or copies of
-the 3.6 GB of local data. The independent reference covers all 45 files.
+This step verifies the original 45 files and emits only metadata. The
+local lab can then stage them once on Linux without any R2 access.
 """
 
 from contextlib import closing
