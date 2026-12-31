@@ -310,11 +310,6 @@ def read_ticket(path):
 class Directory:
     """Read-only, fixed-size page cache. Files are resolved by ordinal on demand."""
 
-    # Subclasses with a different inventory layout must also distinguish
-    # both the outer ticket and its content-addressed root.
-    magic = MAGIC
-    field = 2
-
     def __init__(self, wire, ticket, *, byte_limit=256 * MIB, get_limit=16384, cache=8):
         self.wire = wire
         self.left = integer(byte_limit, 1)
@@ -325,15 +320,15 @@ class Directory:
         self.pending_peak = 0
         self.last = None
         self.template = None
-        check(ticket["format"] == self.magic, "wrong ticket")
+        check(ticket["format"] == MAGIC, "wrong ticket")
         self.root = root = json.loads(self.page(ticket["root"]))
-        check(root["format"] == self.magic and ticket["identity"] == root["meta"]["identity"], "unrelated pin")
+        check(root["format"] == MAGIC and ticket["identity"] == root["meta"]["identity"], "unrelated pin")
         self.meta = m = root["meta"]
         self.count = integer(m["files"], 1)
         integer(m["groups"], self.count, self.count * 64)
         integer(m["rows"], m["groups"])
         integer(m["size"], 1)
-        check(m["identity"]["field"] == self.field, "bad field")
+        check(m["identity"]["field"] == 2, "bad field")
         hexword(m["source"])
         self.alias = root["templates"] is not None
         check_node(root["inventory"], "alias" if self.alias else "file")

@@ -11,8 +11,7 @@ from qa_report import (
     LABELS,
     RESULTS,
     SCHEDULE,
-    audit_nodes,
-    audit_row,
+    dashboard,
     read,
     summarize,
 )
@@ -22,12 +21,10 @@ class ReceiptTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.evidence = read()
-        cls.report = summarize(cls.evidence)
+        cls.report = dashboard()
 
     def test_existing_dashboard(self):
-        self.assertEqual(
-            self.report, json.loads(DASHBOARD.read_bytes())["analytics"]["study"]
-        )
+        self.assertEqual(self.report, json.loads(DASHBOARD.read_bytes())["analytics"]["study"])
         self.assertEqual(set(self.report["cases"]), set(LABELS))
         self.assertEqual(len(self.evidence["rows"]), len(SCHEDULE) * len(ENGINES) * 4)
         self.assertEqual(self.report["metrics"]["object_writes"], 0)
@@ -38,30 +35,16 @@ class ReceiptTest(unittest.TestCase):
         self.assertEqual(self.report["cases"]["accounts"]["zero"]["spill"], 0)
         self.assertGreater(self.report["cases"]["spill"]["zero"]["spill"], 0)
 
-    def test_first_round(self):
-        # The earlier receipt predates individual AVG witnesses and the
-        # secondary no-pruning controls. Never pool it with the final sample.
-        first = read(RESULTS / "initial.json.gz")
-        audit_nodes(first)
-        for field in ("oracle", "image", "budget", "source", "version", "reps"):
-            self.assertEqual(first[field], self.evidence[field], field)
-        seen = {}
-        for part in ("rows", "profiles"):
-            for old, new in zip(first[part], self.evidence[part], strict=True):
-                audit_row(first, old, seen)
-                for field in (
-                    "rep",
-                    "name",
-                    "engine",
-                    "capacity",
-                    "plan",
-                    "assignment",
-                    "storage",
-                    "expected",
-                    "result_rows",
-                ):
-                    self.assertEqual(old[field], new[field], field)
-        self.assertNotIn("witness", first)
+    def test_three_rounds(self):
+        history = self.report["history"]
+        self.assertEqual(len(history), 3)
+        self.assertNotIn("witness", read(RESULTS / "initial.json.gz"))
+        for name, case in self.report["cases"].items():
+            for engine in ENGINES:
+                self.assertEqual(history[-1]["ms"][name][engine], case[engine]["ms"])
+        for metric in ("geomean", "sum_ratio"):
+            self.assertEqual(self.report["metrics"][metric], history[-1][metric])
+        self.assertEqual([h["sum_ratio"] for h in history[:2]], [1.547, 1.465])
 
     def test_partial_page_estimate(self):
         # Required dictionary, a gap, unaligned column pages, and a hit
@@ -87,9 +70,7 @@ class ReceiptTest(unittest.TestCase):
             "missing": lambda d: d["rows"].pop(),
             "missing bypass": lambda d: d["bypass"].pop(),
             "unvalidated bypass": lambda d: d["bypass"][0].update(pruned=True),
-            "wrong aggregate": lambda d: d["rows"][0]["averages"].__setitem__(
-                0, -123456.7
-            ),
+            "wrong aggregate": lambda d: d["rows"][0]["averages"].__setitem__(0, -123456.7),
             "wrong nullability": lambda d: d["witness"]["accounts"]["averages"].pop(),
             "order": lambda d: d["rows"].reverse(),
             "omitted profile": lambda d: d["profiles"].pop(),

@@ -6,17 +6,18 @@ import json
 import socket
 import sys
 import tempfile
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 from threading import Event, Lock
 from time import monotonic
 
 from qa_driver import Budget, Cancellation, run
-from qa_index import Selector
+from qa_index import Catalog, Selector
 from qa_native import Stream, bind
 from qa_oracle import compare, parse
 from qa_wire import schema
-from r2_pages import Directory, Local
+from r2_pages import MAGIC, Directory, Local, encode, store_page
 
 
 class Meter(Local):
@@ -43,6 +44,47 @@ def fail(function, contains):
         assert contains in str(exc), exc
         return
     raise AssertionError("expected rejection")
+
+
+def catalog_checks(lake, pin):
+    # Sharing the page traversal code must not let a renamed ZDR1 ticket
+    # pass for ZQA1 or allow a schema to drift beneath a trusted pin.
+    original = Catalog(lake, pin, cache=0)
+    assert original.gets == 1 and not original.cache
+    legacy = dict(pin, format=MAGIC)
+    fail(lambda: Catalog(lake, legacy), "wrong ticket")
+    fail(lambda: Directory(lake, legacy), "unrelated pin")
+    fail(lambda: Catalog(lake, pin, get_limit=0), "integer")
+    fail(lambda: Catalog(lake, pin, byte_limit=1), "Index transfer")
+    fail(lambda: Catalog(lake, pin, cache=33), "integer")
+    for change, reason in [
+        (lambda root: root.update(format=MAGIC), "unrelated pin"),
+        (lambda root: root.update(templates=root["inventory"]), "inventory"),
+        (lambda root: root["meta"].update(postings=0), "coverage counters"),
+        (lambda root: root["meta"].update(groups=0), "integer"),
+        (
+            lambda root: root["meta"]["identity"].update(field=original.field % 63 + 1),
+            "unrelated pin",
+        ),
+        (
+            lambda root: root["meta"]["schema"][1][0].__setitem__(0, "other_name"),
+            "inventory",
+        ),
+        (lambda root: root.update(hits=None, scan=None), "missing coverage"),
+        (lambda root: root["inventory"].__setitem__(1, 99), "sparse inventory"),
+        (
+            lambda root: root["meta"].update(files=root["meta"]["files"] + 1),
+            "incomplete file root",
+        ),
+    ]:
+        changed = deepcopy(original.root)
+        change(changed)
+        with tempfile.TemporaryDirectory() as folder:
+            altered_store = Meter(folder)
+            altered = dict(pin, root=store_page(altered_store, encode(changed)))
+            fail(lambda store=altered_store, p=altered: Catalog(store, p), reason)
+            assert not altered_store.reads
+    assert not lake.reads
 
 
 def cancellation(root, header):
@@ -125,10 +167,14 @@ def main(root, folder):
         lambda: run(root, lake, primary, case["sql"], replace(budget, index_gets=1)),
         "Index transfer",
     )
-    fail(lambda: run(root, lake, primary, case["sql"], replace(budget, data_gets=1)), "GET budget")
+    fail(
+        lambda: run(root, lake, primary, case["sql"], replace(budget, data_gets=1)),
+        "GET budget",
+    )
     fail(lambda: run(root, lake, primary, case["sql"], Budget(memory_mib=511)), "reserve")
     fail(lambda: run(root, lake, primary, case["sql"], Budget(descriptors=63)), "reserve")
     fail(lambda: Directory(lake, primary), "wrong ticket")
+    catalog_checks(lake, primary)
     assert not lake.reads
     fail(lambda: run(root, Meter(home, fault=True), primary, case["sql"]), "checksum")
     large = bundle["refill"]

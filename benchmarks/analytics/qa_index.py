@@ -10,12 +10,13 @@ import itertools
 import json
 import struct
 import subprocess
+from collections import OrderedDict
 from pathlib import Path
 from threading import Timer
 
 from qa_native import remaining
 from qa_wire import routing, schema
-from r2_pages import MIB, Blob, Directory, check, digest, hexword, integer
+from r2_pages import MIB, Blob, Directory, check, check_node, digest, hexword, integer
 
 FORMAT = "ZQA1"
 LENGTH = struct.Struct("<I")
@@ -24,15 +25,47 @@ PAIR = struct.Struct("<ii")
 
 
 class Catalog(Directory):
-    magic = FORMAT
+    """Use the same bounded page and posting traversal as the ZDR1 worker.
 
-    def __init__(self, wire, pin, **kwargs):
+    The formats have separate roots. The original packaged worker validates
+    a fixed field and can use templates. ZQA1 binds a schema and always
+    requires physical files. Keep both root validators format-specific.
+    """
+
+    def __init__(self, wire, pin, *, byte_limit=256 * MIB, get_limit=16384, cache=8):
+        check(pin["format"] == FORMAT, "wrong ticket")
         self.field = integer(pin["identity"]["field"], 1, 63)
-        super().__init__(wire, pin, **kwargs)
+        self.wire = wire
+        self.left = integer(byte_limit, 1)
+        self.calls = integer(get_limit, 1)
+        self.cap = integer(cache, 0, 32)
+        self.cache = OrderedDict()
+        self.gets = self.size = self.high = self.peak = self.pending_peak = 0
+        self.last = self.template = None
+        self.alias = False
+        self.root = root = json.loads(self.page(pin["root"]))
+        check(
+            root["format"] == FORMAT and pin["identity"] == root["meta"]["identity"],
+            "unrelated pin",
+        )
+        self.meta = meta = root["meta"]
+        self.count = integer(meta["files"], 1)
+        integer(meta["groups"], self.count, self.count * 64)
+        integer(meta["rows"], meta["groups"])
+        integer(meta["size"], 1)
+        hexword(meta["source"])
+        check_node(root["inventory"], "file")
+        check(root["inventory"][:3] == [0, self.count - 1, self.count], "incomplete file root")
+        check(root["hits"] or root["scan"], "missing coverage")
+        for name in ("hits", "scan"):
+            if root[name] is not None:
+                check_node(root[name], "post")
+        if root["scan"]:
+            check(root["scan"][:2] == [0, 0], "invalid mandatory stream")
         self.definition = self.meta["schema"]
         self.header = schema(*self.definition, self.field)
         check(
-            not self.alias
+            root["templates"] is None
             and self.meta["source"] == pin["identity"]["manifest"]
             and digest(self.header) == pin["identity"]["schema"],
             "wrong analytical inventory",

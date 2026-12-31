@@ -81,7 +81,7 @@ boundary. These examples are starting points.
 | Change | Checks to combine |
 |---|---|
 | Plan or dashboard | `roadmap` and the report checks for each displayed measurement |
-| Schema-bound analytical SQL | `analytics-layout analytics analytics-guest analytics-report pool-protocol` |
+| Schema-bound analytical SQL | `analytics-layout analytics analytics-guest analytics-report pool-protocol scatter-report scatter-controls` |
 | Worker selection, admission or limits | `pool-protocol pool-sharing pool-budget` |
 | Live reader changes, projected batch sizes or reader replay | `capacity-protocol capacity-model capacity-report rounds-protocol peer-guest` |
 | Worker evidence or traffic accounting | `pool-report pool-budget-report pool-controls` |

@@ -795,10 +795,10 @@ task. The comparison used a read-only HTTPS mirror on one physical host.
 Live R2, decimal prices and date predicates still need work.
 
 Four readers and one coordinator per engine each had one CPU and
-256 MiB. On eight statements, the medians added up to **1.60 s for
-ZeroDuck and 2.34 s for DuckDB 2.0.1**. Six synthetic sales queries
+256 MiB. On eight statements, the medians added up to **1.56 s for
+ZeroDuck and 2.32 s for DuckDB 2.0.1**. Six synthetic sales queries
 accounted for most of the time saved. The two CELLxGENE queries were
-only 1.09× faster by summed medians. Both engines used the same range
+only 1.12× faster by summed medians. Both engines used the same range
 planner. The control ran stock DuckDB CLIs with projected Parquet
 files and CSV partial results.
 

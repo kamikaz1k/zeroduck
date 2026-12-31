@@ -102,8 +102,7 @@ def audit_nodes(receipt):
         "unrecognized native programs",
     )
     check(
-        set(receipt["source"]) == set(PHYSICAL)
-        and set(receipt["oracle"]) == set(CASES),
+        set(receipt["source"]) == set(PHYSICAL) and set(receipt["oracle"]) == set(CASES),
         "incomplete inputs",
     )
     for table, expected in PHYSICAL.items():
@@ -111,8 +110,7 @@ def audit_nodes(receipt):
         m = source["meta"]
         pin = source["pin"]
         check(
-            tuple(m[k] for k in ("files", "groups", "rows", "size", "source"))
-            == expected
+            tuple(m[k] for k in ("files", "groups", "rows", "size", "source")) == expected
             and m["mandatory"] == 0
             and m["schema"][0] == table,
             "wrong source identity",
@@ -212,8 +210,7 @@ def audit_row(receipt, row, seen, *, bypass=False):
     )
     check(
         row["result_rows"] > 0
-        and (name == "missing" and not bypass)
-        == (row["tasks"] == row["data_gets"] == 0),
+        and (name == "missing" and not bypass) == (row["tasks"] == row["data_gets"] == 0),
         "empty or unexpectedly scanned case",
     )
     storage = row["storage"]
@@ -252,11 +249,7 @@ def audit_row(receipt, row, seen, *, bypass=False):
     check(all(0 < m["peak_kib"] <= 256 * 1024 for m in meters[:5]), "memory limit")
     tx = sum(m["tx"] for m in meters)
     check(
-        tx
-        >= sum(
-            row[k]
-            for k in ("data_bytes", "index_bytes", "request_bytes", "reply_bytes")
-        ),
+        tx >= sum(row[k] for k in ("data_bytes", "index_bytes", "request_bytes", "reply_bytes")),
         "interface byte counts",
     )
     reserved = row["reservation"]
@@ -266,9 +259,7 @@ def audit_row(receipt, row, seen, *, bypass=False):
         check(row["control_stage"] == 0, "unexpected staging")
         if name == "accounts":
             check(
-                (row["worker_spill"] > 0)
-                == (row["merge_spill"] > 0)
-                == (key[1] == 256),
+                (row["worker_spill"] > 0) == (row["merge_spill"] > 0) == (key[1] == 256),
                 "missing spill or fast path",
             )
     else:
@@ -307,8 +298,7 @@ def check_values(receipt):
     for row in receipt["rows"] + receipt["profiles"] + receipt["bypass"]:
         expected = ref[row["name"]]
         check(
-            row["exact"] == expected["exact"]
-            and row["result_rows"] == expected["result_rows"],
+            row["exact"] == expected["exact"] and row["result_rows"] == expected["result_rows"],
             "different exact cells, order or NULLs",
         )
         actual, target = row["averages"], expected["averages"]
@@ -339,9 +329,7 @@ def summarize(receipt):
     for r in receipt["profiles"]:
         engine = r["engine"]
         check(
-            audit_row(receipt, r, seen) == "spill"
-            and r["rep"] == -1
-            and engine not in profiles,
+            audit_row(receipt, r, seen) == "spill" and r["rep"] == -1 and engine not in profiles,
             "incorrect sampled query",
         )
         profile = r["profile"]
@@ -438,9 +426,7 @@ def summarize(receipt):
         "geomean": round(geometric_mean(ratios), 3),
     }
     for e in ENGINES:
-        metrics[e] = {
-            k: round(sum(c[e][k] for c in main), 3) for k in ("ms", "cpu", "tx", "wire")
-        }
+        metrics[e] = {k: round(sum(c[e][k] for c in main), 3) for k in ("ms", "cpu", "tx", "wire")}
     metrics["sum_ratio"] = round(metrics["duckdb"]["ms"] / metrics["zero"]["ms"], 3)
     metrics["bypass"] = len(controls)
     metrics["object_writes"] = sum(
@@ -461,18 +447,74 @@ def read(path=RESULTS / "paired.json.gz"):
         return json.load(f)
 
 
+def dashboard():
+    """Compare the three independent rounds. Do not pool their timings."""
+    current = read()
+    result = summarize(current)
+    early = read(RESULTS / "initial.json.gz")
+    second = read(RESULTS / "cancellation.json.gz")
+    summarize(second)
+    history = []
+    for label, sample in (
+        ("Initial", early),
+        ("Cancellation fix", second),
+        ("Separate formats", current),
+    ):
+        audit_nodes(sample)
+        for k in ("oracle", "image", "budget", "source", "version", "reps"):
+            check(sample[k] == current[k], "changed comparison input")
+        seen = {}
+        times = defaultdict(lambda: defaultdict(list))
+        for part in ("rows", "profiles"):
+            for row, ref in zip(sample[part], current[part], strict=True):
+                key = audit_row(sample, row, seen)
+                check(
+                    all(
+                        row[k] == ref[k]
+                        for k in (
+                            "rep",
+                            "name",
+                            "engine",
+                            "capacity",
+                            "plan",
+                            "assignment",
+                            "storage",
+                            "expected",
+                            "result_rows",
+                        )
+                    ),
+                    "changed historical workload",
+                )
+                if part == "rows":
+                    times[key][row["engine"]].append(row["elapsed_ns"] / 1e6)
+        medians = {k: {e: round(median(t[e]), 3) for e in ENGINES} for k, t in times.items()}
+        main = [v for k, v in medians.items() if k not in ("spill", "missing")]
+        geo = geometric_mean(c["duckdb"] / c["zero"] for c in main)
+        summed = sum(c["duckdb"] for c in main) / sum(c["zero"] for c in main)
+        history.append(
+            {
+                "label": label,
+                "geomean": round(geo, 3),
+                "sum_ratio": round(summed, 3),
+                "ms": medians,
+            }
+        )
+    result["history"] = history
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "receipt", type=Path, nargs="?", default=RESULTS / "paired.json.gz"
-    )
+    parser.add_argument("receipt", type=Path, nargs="?", default=RESULTS / "paired.json.gz")
     parser.add_argument("--check-dashboard", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     report = summarize(read(args.receipt))
     if args.check_dashboard:
+        archive = dashboard()
+        check(report == {k: v for k, v in archive.items() if k != "history"}, "different round")
         check(
-            report == json.loads(DASHBOARD.read_bytes())["analytics"]["study"],
+            archive == json.loads(DASHBOARD.read_bytes())["analytics"]["study"],
             "stale dashboard",
         )
     if args.json:

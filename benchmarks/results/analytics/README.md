@@ -4,11 +4,11 @@
 [Plan](../../analytics/PLAN.md) · [Trials](paired.json.gz) ·
 [Offline audit](../../analytics/qa_report.py) · [Instruction checks](proofs.json)
 
-ZeroDuck took **1.60 s** and DuckDB 2.0.1 took **2.34 s** when adding the
+ZeroDuck took **1.56 s** and DuckDB 2.0.1 took **2.32 s** when adding the
 median times for the eight different statements that read data. ZeroDuck
 had the lower median on all eight. The six synthetic sales queries gave
-2.23× by summed time. The two CELLxGENE queries gave **1.09×**. They
-accounted for 92% of Parquet traffic and 67% of ZeroDuck time.
+2.26× by summed time. The two CELLxGENE queries gave **1.12×**. They
+accounted for 92% of Parquet traffic and 68% of ZeroDuck time.
 
 These are warm-pool comparisons on a single Mac with an isolated Linux
 HTTPS server. They measure the whole query inside that pool. They do
@@ -24,26 +24,34 @@ assignments on both engines. The Parquet column shows data bytes alone.
 
 | SQL | Groups | GETs | Parquet bytes | ZeroDuck | DuckDB | DuckDB / ZeroDuck |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Revenue by region and category | 8/64 | 13 | 718,764 | 73.7 | 182.0 | 2.47× |
-| Two keys and eight measures | 8/64 | 13 | 718,764 | 81.1 | 210.0 | 2.59× |
-| Text and quantity filters | 8/64 | 21 | 892,503 | 102.1 | 158.9 | 1.56× |
-| Five scalar measures | 8/64 | 21 | 562,032 | 80.0 | 165.6 | 2.07× |
-| First 50 projected rows | 8/64 | 29 | 978,301 | 94.4 | 196.6 | 2.08× |
-| Top accounts | 8/64 | 21 | 827,708 | 91.3 | 251.6 | 2.76× |
-| Two sparse features | 6/16 | 10 | 14,738,533 | 355.2 | 391.1 | 1.10× |
-| Top cells | 16/16 | 21 | 39,475,734 | 721.4 | 787.5 | 1.09× |
-| Control · absent key | 0/64 | 1 | 0 | 15.8 | 91.4 | 5.80× |
-| Control · top accounts with 256 group slots | 8/64 | 21 | 827,708 | 99.5 | 237.9 | 2.39× |
+| Revenue by region and category | 8/64 | 13 | 718,764 | 76.6 | 152.8 | 2.00× |
+| Two keys and eight measures | 8/64 | 13 | 718,764 | 87.6 | 195.9 | 2.24× |
+| Text and quantity filters | 8/64 | 21 | 892,503 | 84.5 | 196.2 | 2.32× |
+| Five scalar measures | 8/64 | 21 | 562,032 | 78.2 | 165.0 | 2.11× |
+| First 50 projected rows | 8/64 | 29 | 978,301 | 92.6 | 217.1 | 2.34× |
+| Top accounts | 8/64 | 21 | 827,708 | 83.5 | 208.7 | 2.50× |
+| Two sparse features | 6/16 | 10 | 14,738,533 | 349.9 | 393.7 | 1.13× |
+| Top cells | 16/16 | 21 | 39,475,734 | 706.8 | 786.5 | 1.11× |
+| Control · absent key | 0/64 | 1 | 0 | 17.5 | 91.1 | 5.20× |
+| Control · top accounts with 256 group slots | 8/64 | 21 | 827,708 | 97.7 | 198.0 | 2.03× |
 
-Dividing the summed medians gives **1.47×**. Giving each ratio equal
-weight gives a geometric mean of **1.86×**. Both summaries exclude the
-miss and the repeat of top accounts with forced ZeroDuck spill. An
-[earlier round](initial.json.gz) gave 1.55× and 1.98× respectively.
-It preceded a peer cancellation fix, the unpruned controls and saving
-individual averages. We kept both rounds separate. With four samples,
-background load matters. For example, one top-cells run took 951 ms in
-ZeroDuck and one top-accounts run took 485 ms in DuckDB. All samples
-remain in the files and the final round is plotted on the dashboard.
+The summed ratio uses the total time for one pass. The geometric mean
+gives every speed ratio equal weight. Both exclude the miss and the
+repeat of top accounts with forced ZeroDuck spill.
+
+| Independent round | Summed ratio | Geometric mean |
+| --- | ---: | ---: |
+| [Initial](initial.json.gz) | 1.547× | 1.976× |
+| [Cancellation fix](cancellation.json.gz) | 1.465× | 1.858× |
+| [Separate index formats](paired.json.gz) | **1.485×** | **1.886×** |
+
+The initial round preceded the bypass controls and saving individual
+averages. The last round includes the package fix described below. The
+native programs, data and budgets were the same throughout. In the last
+round, DuckDB won two of 40 individual pairs. It took 235 ms to ZeroDuck’s
+251 ms on the first top-accounts pair and 385 ms to 393 ms on the last
+sparse-feature pair. The dashboard shows all three rounds separately.
+The detailed table uses the final round.
 
 ## Same limits and a separate correctness check
 
@@ -70,9 +78,9 @@ remain in the files and the final round is plotted on the dashboard.
   averages. All 80 timed answers, two resource profiles and four bypass
   checks passed. No trial with a failed output or unmatched range counts.
 * The Mac load guard pauses between queries. All timed starts had at
-  least 98 GiB free, zero swap-out growth over the preceding minute and
+  least 99 GiB free, zero swap-out growth over the preceding minute and
   load below 70% of logical CPU count. Memory pressure was elevated on
-  24 of the 80 starts. See the [guard](../../platforms/capacity_host.py).
+  46 of the 80 starts. See the [guard](../../platforms/capacity_host.py).
 
 ## What moved and what was written
 
@@ -81,8 +89,8 @@ One pass over the eight main queries per engine used **110 data GETs**
 median bytes sent by compute and storage interfaces, including protocol
 overheads, gives 61.43 MB for ZeroDuck and 61.26 MB for DuckDB. Counting
 all 40 timed executions per engine including controls gives 684 GETs and
-241,635,740 storage bytes each. Total transmitted traffic was 251.31 MB
-and 250.01 MB respectively. Interface traffic includes worker messages
+241,635,740 storage bytes each. Total transmitted traffic was 251.30 MB
+and 250.06 MB respectively. Interface traffic includes worker messages
 and the mirror's responses. Do not add storage bytes again.
 
 * **Object storage.** Zero query writes, checkpoints or uploads. A separate
@@ -93,11 +101,11 @@ and the mirror's responses. Do not add storage bytes again.
 * **Local temporary writes.** The top-accounts stress case wrote 3,216,960
   bytes in the readers and 2,390,720 in the merger. The same result with
   4,096 slots used no spill. Keeping these groups in memory saved 5.61 MB
-  and about 8 ms here. The DuckDB harness staged 836,516 bytes in both
+  and about 14 ms here. The DuckDB harness staged 836,516 bytes in both
   cases. Its own internal spill is unknown. DuckDB retained its normal
   group implementation and the same CPU, RAM and scratch limits.
-* **Linux block writes.** The timed intervals reported 0 bytes for ZeroDuck
-  and 385,024 for DuckDB. Cached writes can be discarded or flushed later.
+* **Linux block writes.** The timed intervals reported zero bytes for both
+  engines. Cached writes can be discarded or flushed later.
   These counters cannot replace the logical counts above.
 * **Worker traffic.** Top accounts had 2.39 MB of uncompressed binary
   partials versus 0.25 MB of CSV. Compression reduced the total interface
@@ -106,9 +114,9 @@ and the mirror's responses. Do not add storage bytes again.
   partial answer. Large outputs need streaming between these stages.
 
 A separate forced-spill run sampled all five cgroups every 5 ms. Combined
-memory peaked at 137.1 MiB and 221.3 MiB in samples. The maximum number
-of open descriptors seen together was 85 and 74. The oldest sample was
-15 ms and 11 ms respectively. Seven of 100 and 20 of 233 process samples
+memory peaked at 157.9 MiB and 235.4 MiB in samples. The maximum number
+of open descriptors seen together was 85 and 72. The oldest sample was
+13 ms and 9 ms respectively. Eight of 141 and 33 of 294 process samples
 missed some descriptors while processes were changing. These are sampled
 observations. Short peaks can be missed. The CLI reserves handles during
 admission and relies on deployment limits for memory enforcement.
@@ -122,6 +130,14 @@ local indexes or bypass them, including NULLs, hash collisions, unknown
 coverage and keys that reach group 64. The remaining 27 run over HTTP
 socket pairs using the actual endpoint with a simulated storage service.
 The publisher also rejected a deliberately incorrect native posting.
+
+An early attempt to share the two root validators changed the digest
+of the historical scatter worker. Two archive checks caught this. The
+new catalog now has its own format-specific validation and still shares
+the bounded page traversal. The S13 package is byte-identical to its
+archived version again. Cross-format pins, mismatched schemas, missing
+coverage, bad inventory bounds and exhausted page allowances must fail
+before any data read.
 
 A 12 MiB message budget let a two-reader query run one task at a time.
 At 8 MiB the first request and maximum reply could not be reserved.

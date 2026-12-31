@@ -1268,6 +1268,13 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 #qaPages .qaRange{display:grid;grid-template-columns:minmax(0,1fr) 70px 64px;align-items:center;gap:4px;padding:4px 0;font-size:13px}
 #qaPages .qaRange b{text-align:right;font:600 12px var(--mono)}
 #qaBars{padding:6px 0 0}
+#qaHistory{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+#qaHistory .qaPast{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;font-size:14px}
+#qaHistory .qaPast b{font:600 13px var(--mono);text-align:right}
+#qaHistory .qaPast i{display:block;margin-top:4px;height:5px;background:var(--soft);border-radius:3px}
+#qaHistory .qaPast em{display:block;height:100%;background:var(--green);border-radius:3px}
+#qaHistory .qaPast b:last-child em{background:var(--amber)}
+#qaHistory .qaPast:first-of-type b{font-size:12px}
 @media(max-width:720px){
  #qaChart .qaCompare,#qaChart .qaControls{grid-template-columns:minmax(0,1fr);gap:12px}
  #qaChart .qaControls{gap:6px}
@@ -1321,6 +1328,12 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
     <div id="qaBars" aria-live="polite"></div>
     <p id="qaNote"></p>
     <details><summary>View the SQL and timing runs</summary><pre id="qaSql"></pre><p id="qaTimes"></p></details>
+    <details id="qaHistory" hidden>
+      <summary>Compare three rounds for this query</summary>
+      <div id="qaPastRows"></div>
+      <p>Each entry is the median of four runs, in milliseconds. Each round used the same data and limits. Background activity varied. The last round is shown above.</p>
+      <p id="qaPastSummary"></p>
+    </details>
    </div>
    <div class="qaFacts">
     <div class="label" id="qaDataset"></div>
@@ -5549,7 +5562,7 @@ function drawAnalytics(s){
  draw()
  $('qaChart').hidden=!a.study
  if(!a.study)return
- const {metrics:m,cases}=a.study
+ const {metrics:m,cases,history:past}=a.study
  const picker=$('qaCase'),metric=$('qaMetric')
  const bytes=n=>n>=1e6?fmt(n/1e6)+' MB':n>=1e3?fmt(n/1e3,1)+' kB':num(n)+' B'
  const mib=n=>fmt(n/(1024*1024),1)+' MiB'
@@ -5580,6 +5593,17 @@ function drawAnalytics(s){
   }[key]
   $('qaSql').textContent=c.sql.replace(/ (FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT) /g,'\n$1 ')
   $('qaTimes').textContent='ZeroDuck took '+c.zero.times.map(num).join(', ')+' ms. DuckDB took '+c.duckdb.times.map(num).join(', ')+' ms.'
+  $('qaHistory').hidden=!past?.length
+  if(past?.length){
+   const max=Math.max(1,...past.flatMap(round=>[round.ms[k].zero,round.ms[k].duckdb]))
+   const values=past.map(round=>{
+    const item=v=>'<b>'+num(v)+'<i aria-hidden="true"><em style="width:'+100*v/max+'%"></em></i></b>'
+    return '<div class="qaPast"><span></span>'+item(round.ms[k].zero)+item(round.ms[k].duckdb)+'</div>'
+   })
+   $('qaPastRows').innerHTML='<div class="qaPast"><span>Round</span><b>ZeroDuck</b><b>DuckDB</b></div>'+values.join('')
+   past.forEach((r,i)=>{$('qaPastRows').children[i+1].firstChild.textContent=r.label})
+   $('qaPastSummary').textContent='Across all eight queries, dividing DuckDB’s summed time by ZeroDuck’s gave '+past.map(r=>fmt(r.sum_ratio,3)+'×').join(', ')+' in that order. Giving each speed ratio equal weight gave geometric means of '+past.map(r=>fmt(r.geomean,3)+'×').join(', ')+'.'
+  }
   $('qaDataset').textContent=(c.table==='sales'?'Sales · 524,288 synthetic rows':'CELLxGENE · 14,998,952 rows')+' · '+bytes(c.source)
   $('qaGroups').textContent=c.groups+' / '+c.total
   $('qaGets').textContent=num(c.gets)

@@ -20,7 +20,7 @@ The [paired study](benchmarks/results/analytics/README.md) ran on
 524,288 synthetic sales rows and 14,998,952 physical CELLxGENE rows.
 The final round had 80 timed answers, two separate profiles and four
 unpruned controls. All matched a whole-file DuckDB reference. Neither
-engine wrote any objects. The eight main queries took 1.60 s and 2.34 s
+engine wrote any objects. The eight main queries took 1.56 s and 2.32 s
 by summed medians. The smaller advantage on CELLxGENE reflects shared
 reads. Its two queries accounted for 92% of the Parquet bytes. Estimated
 page reads reduce bytes but increase requests.
@@ -31,6 +31,15 @@ fault test also found a broken connection when one peer failed as
 another finished. The responding endpoint now handles the disconnect.
 Keep live R2, streaming large partials and a full Q1 comparison open.
 Next, A02 can add dates and exact prices for Q6.
+
+The first full-suite attempt stopped after `scatter-report` and
+`scatter-controls` rejected a changed S13 package digest. Moving the
+two format checks into the common page reader changed the packaged
+source even though the earlier queries used the same behavior. The
+ZQA1 reader now validates its own root. The original ZDR1 package,
+digest and archived trial inputs remain byte-identical. Both S13 checks
+passed after the correction. Keep the analytical runs before and after
+this change separate.
 
 31 December · **S20, S17 and S12 on one Linux bridge.**
 The [membership protocol](benchmarks/platforms/MEMBERSHIP.md) now admits

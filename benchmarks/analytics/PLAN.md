@@ -53,3 +53,7 @@ and [supported statements](../../engine/sql/analytics/README.md).
 S20 still needs a second host with independent shutdown and network paths.
 Kubernetes manages deployment size. Keep the existing admission and
 drain results scoped to the older pool until the new path is integrated.
+
+For package or catalog changes, include `scatter-report scatter-controls`
+in the focused checks. Both audit the original worker manifest. The ZQA1
+root validator lives with its own format to keep that package reproducible.
