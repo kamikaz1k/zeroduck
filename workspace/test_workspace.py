@@ -293,10 +293,14 @@ class Runner(unittest.TestCase):
             "padding": "x" * 450,
             "solved_queries": [{"solver": "bitwuzla", "ms": 60000, "status": "unknown"}],
         }
-        probe = f"import sys;print({json.dumps(receipt)!r});sys.exit(1)"
         script = (
-            f"import sys; sys.path.insert(0, {str(facts.ROOT / 'verification')!r}); "
-            f"from images import invoke; invoke([sys.executable, '-IS', '-c', {probe!r}], '.')"
+            f"import sys; sys.path.insert(0, {str(facts.ROOT / 'verification')!r})\n"
+            "from pathlib import Path\n"
+            "from fragment_log import log_failed_receipt\n"
+            "path = Path('receipt.json')\n"
+            "with log_failed_receipt(path):\n"
+            f"    path.write_text({json.dumps(receipt)!r})\n"
+            "    raise ValueError('inconclusive proof')"
         )
         item = Check("unresolved", "proofs", "", STD + " -c " + shlex.quote(script))
         result = check.run_check(item, self.out, {})

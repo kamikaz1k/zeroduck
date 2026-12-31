@@ -9,6 +9,7 @@ from specs import TARGET
 from toolchain import ROOT
 
 sys.path.insert(0, str(ROOT/"tests"))
+from packed_image import Image
 
 IMAGES = {"v47": "engine/table.hex", "direct-index-next": "experiments/direct-index-next.hex",
           "channel-idle": "experiments/channel-idle.hex"}
@@ -36,11 +37,6 @@ def invoke(cmd, cwd, *, ok=True, env=None, output=None, timeout=120):
     response = p.stdout or p.stderr
     if output is not None:
         output.write_bytes(response)
-    # Fragment directories are temporary. The first 400 bytes of a v2
-    # receipt omit the individual solver outcomes and timings. Keep an
-    # inconclusive receipt in the local check log before raising.
-    if b'"UNKNOWN"' in response and b'"zerolang-proof-receipt-v2"' in response:
-        print(response.decode("utf-8", errors="replace").strip(), file=sys.stderr, flush=True)
     require((p.returncode == 0 if ok else p.returncode > 0),
             f"{cmd[1:3]} exited {p.returncode} in {cwd}  {response[:400]!r}")
     obj = json.loads(response)
@@ -80,8 +76,6 @@ def check_header(raw):
 
 
 def check_boundaries(directory):
-    from packed_image import Image
-
     # Specific control-flow assumptions just outside the SMT ranges.
     # In particular, the direct slot would wrap at distance 2^20.
     for name in IMAGES:

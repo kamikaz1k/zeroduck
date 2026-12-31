@@ -12,6 +12,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from cases import Case, U64
+from fragment_log import log_failed_receipt
 from images import digest, invoke, require, write
 from proofs import command, evaluate, stage
 from receipts import check_receipt
@@ -187,7 +188,10 @@ def run(z, env, tmp, binaries, o, fixtures, negative=False):
         "--hints", folder/"hints.json", "--no-cache", "--jobs", "1",
         "--solver", "z3", "--crosscheck-solver", "--smt-only", "--timeout-ms", "60000",
         f"--fragment-exit={len(code)}", "--emit-smt2", folder/"smt2"]
-    r = invoke(args, folder, env=env, output=folder/"receipt.json", ok=not negative, timeout=240)
+    receipt = folder/"receipt.json"
+    with log_failed_receipt(receipt):
+        r = invoke(args, folder, env=env, output=receipt, ok=not negative, timeout=240)
+        require(r.get("verdict") != "UNKNOWN", f"{name} inconclusive proof")
     info = dict(image=o.image, name=name, offset=start, bytes=len(code), verdict=r["verdict"])
     if negative:
         ce = r.get("counterexample") or {}
