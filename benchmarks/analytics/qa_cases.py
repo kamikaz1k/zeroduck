@@ -162,6 +162,37 @@ CASES = {
 
 # Keep the exact original SQL distinct from the distributed DuckDB control
 # decomposition. Preparation compares these bytes to tpch_queries().
+Q12 = """SELECT
+    l_shipmode,
+    sum(
+        CASE WHEN o_orderpriority = '1-URGENT'
+            OR o_orderpriority = '2-HIGH' THEN
+            1
+        ELSE
+            0
+        END) AS high_line_count,
+    sum(
+        CASE WHEN o_orderpriority <> '1-URGENT'
+            AND o_orderpriority <> '2-HIGH' THEN
+            1
+        ELSE
+            0
+        END) AS low_line_count
+FROM
+    orders,
+    lineitem
+WHERE
+    o_orderkey = l_orderkey
+    AND l_shipmode IN ('MAIL', 'SHIP')
+    AND l_commitdate < l_receiptdate
+    AND l_shipdate < l_commitdate
+    AND l_receiptdate >= CAST('1994-01-01' AS date)
+    AND l_receiptdate < CAST('1995-01-01' AS date)
+GROUP BY
+    l_shipmode
+ORDER BY
+    l_shipmode;
+"""
 Q6 = """SELECT
     sum(l_extendedprice * l_discount) AS revenue
 FROM
@@ -264,3 +295,17 @@ LINEITEM = {
     ),
 }
 ALL_CASES = {**CASES, **LINEITEM}
+
+# Two-pin SF1 benchmark, including the single-table controls.
+LOCAL_QUERIES = {
+    "q1": Q1,
+    "q6": Q6,
+    "q12": Q12,
+    "alternate": Q12.replace("'MAIL', 'SHIP'", "'AIR', 'RAIL', 'TRUCK'")
+    .replace("1994-", "1996-")
+    .replace("1995-", "1997-"),
+    "all": (
+        "SELECT o_orderpriority, COUNT(*), SUM(l_quantity) FROM lineitem "
+        "INNER JOIN orders ON l_orderkey=o_orderkey GROUP BY 1 ORDER BY 1"
+    ),
+}

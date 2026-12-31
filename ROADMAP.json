@@ -1,18 +1,8 @@
 {
   "reviewed": "2026-12-31",
-  "focus": "A09",
-  "headline": "Combine orders and shipments from two tables without dropping repeated matches or exceeding a fixed memory budget.",
+  "focus": "A06",
+  "headline": "Let a worker return a large grouped result in small batches without losing or double-counting rows.",
   "priorities": [
-    {
-      "id": "A09",
-      "title": "Use fields from both tables in the same calculation",
-      "why": "Q12 counts shipments by the priority of the matching order. The single-table shipping experiment already handles its date comparisons and conditional sums.",
-      "target": "Check the complete Q12 SQL on two local pins and test NULLs, duplicate matches, uneven keys and memory exhaustion. Keep joins larger than memory and remote placement open.",
-      "analytics": true,
-      "example": "shipping",
-      "metric": "ms",
-      "link": "See the single-table shipping example"
-    },
     {
       "id": "A06",
       "title": "Stream large answers between workers and the merger",
@@ -22,6 +12,16 @@
       "example": "spill",
       "metric": "partial",
       "link": "Compare the size of partial answers"
+    },
+    {
+      "id": "A09",
+      "title": "Join a second table that exceeds the memory allowance",
+      "why": "The Q12 order lookup needed 36.33 MiB of rows and another 4 MiB for bucket heads. Even a second copy of those rows would exceed the current 64 MiB payload cap.",
+      "target": "Partition both inputs locally and test eight times the current order count. Measure skew, duplicate preservation and local temporary bytes. A multi-worker version must budget every copy of the orders.",
+      "analytics": true,
+      "example": "q12",
+      "metric": "ms",
+      "link": "See the two-table Q12 results"
     },
     {
       "id": "A03",
@@ -43,12 +43,13 @@
     {
       "id": "sql",
       "title": "DuckDB read coverage",
-      "summary": "All 18 selected local queries pass. The analytical worker pool also verified two of 22 complete TPC-H queries, Q1 and Q6, on six million line items. A separate reader handles selected integer joins and distinct keys. Combining columns from two tables is next."
+      "summary": "All 18 selected local queries pass. The analytical reader verified three of 22 complete TPC-H queries locally. Q1 and Q6 also passed in the four-worker pool. Q12 joins 6,001,215 line items to 1.5 million orders on one core. Its lookup must fit in memory."
     }
   ],
   "sources": {
     "analytics": ["benchmarks/results/analytics/README.md", "sqlLab", "Compare SQL, spill and network costs"],
     "lineitem": ["benchmarks/results/analytics/lineitem.md", "sqlLab", "Read the Q1 and Q6 measurements"],
+    "localJoin": ["benchmarks/results/analytics/local.md", "sqlLab", "Read the local Q12 measurements"],
     "distributedSpill": ["benchmarks/results/platforms/spill.md", "spillSQL", "Compare disk writes, uploads and timing"],
     "scatter": ["benchmarks/results/scatter/README.md", "scatter", "Local results"],
     "portable": ["benchmarks/elastic/README.md", "exchange", "R2 worker trials"],
@@ -332,7 +333,7 @@
       "items": [
         {
           "id": "A01", "state": "verified", "title": "Connect operators in a query plan",
-          "today": "One plan now binds a flat table of up to 63 fields. A shared reader combines filters, computed projections, grouping and bounded ranking. Tests compare bound types, complete answers, NULLs and empty inputs with DuckDB in both input orders. Join pipelines and arbitrary operator trees remain open.",
+          "today": "One plan binds a flat table of up to 63 fields or two local inputs with 62 fields in total. A shared reader combines filters, computed projections, grouping and bounded ranking. Tests compare bound types, complete answers, NULLs and empty inputs with DuckDB in both input orders. General operator trees remain open.",
           "tasks": [
             "Represent typed input and output columns in a reusable query plan.",
             "Let each operator consume and emit bounded batches. Reuse the existing indexed scan as one source."
@@ -423,13 +424,14 @@
       "items": [
         {
           "id": "A09", "state": "partial", "title": "Join tables larger than memory",
-          "today": "The dedicated pool joins one integer column from each input. It can return ordered matches with duplicates, unique matches, counts and ranked counts. Projecting payload rows, coordinating table versions and general joins remain open. The single streaming R2 reader has one input.",
+          "today": "Local analytical SQL joins two immutable pins on a signed integer, preserves all matching pairs, and uses columns from either table. Q12 passed at 37 MiB of saved rows and stopped cleanly at 36 MiB. Its build side cannot spill. The separate dedicated pool joins integer keys and counts. The single streaming R2 reader has one input.",
           "tasks": [
             "Read two bounded inputs and spill partitions that do not fit in memory. Preserve duplicate matches even for skewed keys.",
+            "Apply safe single-table filters before lookup. On Q12 this could reduce 6,001,215 probes to 30,988. Measure elapsed time separately and check unmatched rows, errors, NULLs and the unfiltered control.",
             "Add composite, multiway, left, semi and anti joins with SQL NULL semantics."
           ],
           "pass": "Compare complete joined results, including duplicates and unmatched rows, with DuckDB. Repeat with hot keys, tiny budgets and changing source tables.",
-          "needs": ["A02", "A05"], "source": "tpch"
+          "needs": ["A02", "A05"], "source": "localJoin"
         },
         {
           "id": "A10", "state": "partial", "title": "Sort arbitrary rows and run windows",
@@ -452,10 +454,10 @@
           "needs": ["A06", "A09"], "source": "tpch"
         },
         {
-          "id": "A12", "state": "open", "title": "Verify all 22 TPC-H queries",
-          "today": "DuckDB matched all 22 SF1 reference answers. ZeroDuck verified the original Q1 and Q6 statements in the analytical pool. The part-key lookup and the three LINEITEM variations are separate experiments.",
+          "id": "A12", "state": "partial", "title": "Verify all 22 TPC-H queries",
+          "today": "DuckDB matched all 22 SF1 reference answers. ZeroDuck verified the original Q1, Q6 and Q12 locally and Q1 and Q6 in the analytical pool. Parameter changes, the unfiltered join and the part-key lookup do not increase the count.",
           "tasks": [
-            "Start with Q6 and Q1, then work through the six SQL batches in the coverage view.",
+            "Continue through the remaining 19 queries in the six SQL batches. Q14 needs LIKE and arithmetic over aggregate results.",
             "Use complete results, alternate parameters and forced spill. Keep original SQL and avoid query-specific branches."
           ],
           "pass": "Record full answer comparisons for each query, including every failure. Report physical volume and tested query path separately from logical scale.",
@@ -548,7 +550,7 @@
     ["Set operations and nested types", null, null, null, "A13"]
   ],
   "tpch": {
-    "verified": [1, 6],
+    "verified": [1, 6, 12],
     "batches": [
       ["Dates, decimals and grouped measures", [6, 1], ["A02", "A06", "A10"]],
       ["Joins, CASE and ranked revenue", [3, 10, 12, 14, 19], ["A02", "A06", "A09", "A10"]],
@@ -559,6 +561,13 @@
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-31",
+      "label": "A09 · A12",
+      "title": "Use fields from both tables in the same calculation",
+      "why": "All 50 timed answers matched. On one CPU ZeroDuck took 543 ms for Q12 vs DuckDB's 289 ms. The 90 smaller comparisons covered reversed inputs, duplicates, collisions and NULLs. A 36 MiB row allowance failed without output and 37 MiB worked. Both the lookup and the partial result still have hard limits.",
+      "items": ["A09", "A12", "A06"]
+    },
     {
       "date": "2026-12-31",
       "label": "A02 · A06 · A12",

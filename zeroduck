@@ -46,7 +46,7 @@ while (( $# )); do
     echo "Usage: ./zeroduck [--dimension FILE.parquet] [-q|--sql 'SQL'] [--] [FACT.parquet ...]"
     echo "       ./zeroduck --analytics --worker-pool CONFIG --pin ZQA1 --native-dir DIR -q 'SQL' [--stats]"
     echo "       ./zeroduck --publish-analytics --table NAME --index FIELD --pin PIN --objects DIR FILE..."
-    echo "       ./zeroduck --analytics --objects DIR --pin PIN -q 'SQL' [--stats]"
+    echo "       ./zeroduck --analytics --objects DIR --pin PIN [--lookup-pin PIN [--lookup-mib 1..64]] -q 'SQL' [--stats]"
     echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT -q 'SQL' [--readers auto|N] [--deadline-ms M] [--stats]"
     echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT --native-dir DIR --reducers 2|4 [--distributed-sql [--right-pin RECEIPT]] -q 'SQL' [--stats]"
     echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT --native-dir DIR --peer-membership READY --peer-status STATUS [--auto-batch] [--distributed-sql] -q 'SQL' [--stats]"

@@ -98,7 +98,10 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual({r["query"] for r in data["queries"]}, set(range(1, 23)))
         self.assertEqual(data["scale_factor"], 1)
         results = json.loads((RESULTS / "movielens/status.json").read_bytes())
-        cases = results["analytics"]["lineitem"]["cases"]
+        pool = results["analytics"]["lineitem"]["cases"]
+        local = results["analytics"]["local"]["cases"]
+        self.assertEqual({k for k in pool if re.fullmatch(r"q[0-9]+", k)}, {"q1","q6"})
+        cases = {k.removeprefix("local_"): c for k, c in local.items()}
         verified = sorted(int(k[1:]) for k in cases if re.fullmatch(r"q[0-9]+", k))
         self.assertEqual(self.plan["tpch"]["verified"], verified)
         for n in verified:
@@ -122,7 +125,8 @@ class ReviewTests(unittest.TestCase):
         for item in entries:
             if item.get("analytics"):
                 analytics = report["analytics"]
-                case = {**analytics["study"]["cases"], **analytics["lineitem"]["cases"]}[item["example"]]
+                case = {**analytics["study"]["cases"], **analytics["lineitem"]["cases"],
+                        **analytics["local"]["cases"]}[item["example"]]
                 self.assertIn('value="'+item["metric"]+'"',
                               (roadmap.BASE / "index.html").read_text().split('id="qaMetric">')[1].split('</select>')[0])
             elif "capacity" in item:

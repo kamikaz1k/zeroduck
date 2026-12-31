@@ -8,6 +8,44 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+31 December · **A09, A12 and the first two-table TPC-H statement.**
+The [local reader](engine/sql/analytics/README.md#local-inner-join)
+joined two separate pins on an integer equality and reproduced the
+original Q12 answer. This brings complete local SF1 coverage to **3 of
+22**. Only Q1 and Q6 have also passed on the analytical worker pool.
+The 90 small comparisons include mixed integer widths, repeated and NULL
+keys, reversed inputs, byte budgets, bypassed pruning and forced group
+spill. Empty inputs send no partial. The merger returns the scalar
+count of zero. Verify that last step, including after a join.
+
+The [single-CPU comparison](benchmarks/results/analytics/local.md)
+uses the same 512 MiB and read-only local files for each engine. Q12
+requires 36.33 MiB of saved order rows plus 4 MiB of lookup heads.
+The 36 MiB row allowance failed without a partial answer. 37 MiB worked.
+Every shipping filter touched all the groups in this layout. Nine
+smaller fixture comparisons did save Parquet bytes with the index.
+
+All 50 timed answers matched. Local Q12 took 543 ms vs DuckDB's 289 ms.
+The unfiltered join was close at 483 vs 482 ms. A [work estimate](benchmarks/results/analytics/local.md#why-filtering-before-the-join-is-promising)
+from the real key distribution suggests the planner could avoid 99.48%
+of Q12 order lookups by checking shipment predicates before joining.
+Actual elapsed savings are unknown. The unfiltered control should
+continue to perform all lookups. Test both with the same caps.
+
+Keep the [excluded timing attempts](benchmarks/results/analytics/local.md#excluded-attempts)
+out of the medians. The small join fixture initially expected only one
+mandatory group. Three more contained only NULLs and also required
+fallback. The answers matched. Fix the expectation and retain the
+coverage check. The first proof run under host pressure timed out on
+the decimal product scale. The same unmodified condition passed with a
+quiet host. An empty join test initially read the worker partial as a
+final count. It now runs the actual merger.
+
+Next for A06, send bounded batches when a task has more than 4 MiB
+of partial results. A09 still needs partitioning for large lookups.
+Keep A03's smaller-range experiment separate and measure how many
+additional requests it costs. Live R2 and independent hosts remain open.
+
 31 December · **A02 and the first two complete TPC-H statements.**
 The [analytical pool](benchmarks/results/analytics/lineitem.md) matched
 DuckDB on the original Q1 and Q6 over 6,001,215 rows, plus three variants.
@@ -18,8 +56,8 @@ The first sparse CLI control accidentally left out external Bloom filters.
 Restoring 49,344 bytes fixed a one-file reproduction. Use the same files
 without those optional filters for both arms. Keep that guard in setup.
 
-The next [SQL experiment](benchmarks/analytics/PLAN.md) is a bounded
-two-input inner join for Q12. Test duplicates and NULLs independently.
+We picked a bounded two-input inner join for Q12 as the next
+[SQL experiment](benchmarks/analytics/PLAN.md). Test duplicates and NULLs independently.
 Keep the partial reply cap, larger-than-memory joins, two-host behavior
 and live storage validation visible until each has separate evidence.
 

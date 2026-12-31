@@ -7,6 +7,7 @@ from pathlib import Path
 
 import qa_guest
 import qa_index_guest
+import qa_join_guest
 import qa_protocol_guest
 import qa_values_guest
 from qa_oracle import compare, parse
@@ -19,6 +20,7 @@ def main(root, folder):
     qa_index_guest.main(root, folder)
     qa_protocol_guest.main(root, folder)
     qa_values_guest.main(root, folder)
+    qa_join_guest.main(root, folder)
     case = json.loads((folder / "tests.json").read_bytes())["cases"][0]
     args = [
         sys.executable,

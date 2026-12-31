@@ -1,0 +1,34 @@
+{
+  "fixture": "d0e2e5b033aa7c5b6caaab20700bfa09169d5180549ae116e5bdadfdbb7183fe",
+  "histogram": [
+    [
+      5,
+      72864,
+      1455571,
+      7496,
+      11553
+    ],
+    [
+      6,
+      189280,
+      4545644,
+      23492,
+      35289
+    ]
+  ],
+  "work": {
+    "buckets": 262144,
+    "slots": 1048576,
+    "longest": 6,
+    "probes": 6001215,
+    "comparisons": 34551719,
+    "filtered_probes": {
+      "q12": 30988,
+      "alternate": 46842
+    },
+    "filtered_comparisons": {
+      "q12": 178432,
+      "alternate": 269499
+    }
+  }
+}

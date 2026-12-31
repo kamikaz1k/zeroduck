@@ -25,7 +25,6 @@ for directory in ("remote_stream", "platforms", "movielens"):
 from capacity_host import permits
 from qa_cases import CASES, LINEITEM
 from qa_driver import Budget
-from qa_native import IMAGES
 from qa_oracle import witness
 from qa_pages import estimate
 from r2_pages import MIB, check, digest, encode, hexword, integer
@@ -33,6 +32,8 @@ from r2_pages import MIB, check, digest, encode, hexword, integer
 ENGINES = ("zero", "duckdb")
 # Keep this historical sales/Census study tied to the binaries it timed.
 ORIGINAL_IMAGE = "6b05c89bb6a319819368cae62420901ee439143eb2d6b09e4ddebe11d0520792"
+# SF1 distributed study at 1826513. A newer local reader cannot attest to these runs.
+LINEITEM_IMAGE = "244363b414522cf7bb2bcd589e03825c0bfaa4cd43cae9a8ef42dadb1215a159"
 LIMITS = Budget(scratch_mib=200)
 PHYSICAL = {
     "sales": (
@@ -151,8 +152,7 @@ def audit_nodes(receipt, *, lineitem=False):
         "unexpected version or resource budget",
     )
     check(
-        receipt["image"]
-        == (digest("".join(IMAGES.values()).encode()) if lineitem else ORIGINAL_IMAGE),
+        receipt["image"] == (LINEITEM_IMAGE if lineitem else ORIGINAL_IMAGE),
         "unrecognized native programs",
     )
     check(

@@ -11,6 +11,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from qa_codes import producer
 from qa_fixtures import prepare, sales_file
+from qa_join_fixtures import prepare as prepare_joins
 from qa_publish import publish
 from qa_value_fixtures import prepare as prepare_values
 from r2_pages import Local, encode
@@ -139,6 +140,7 @@ def pins(folder, root):
         bundle.update(refill=ticket(large), refill_cases=cases)
         (folder / "pins.json").write_bytes(encode(bundle))
         prepare_values(folder, lake, codes)
+        prepare_joins(folder, lake, codes)
 
         def broken(header, sql, frame):
             result = codes(header, sql, frame)

@@ -3,7 +3,11 @@
 import json
 import unittest
 from copy import deepcopy
+from unittest.mock import Mock
 
+from qa_join_report import report as local_report
+from qa_join_study import STOP, await_capacity
+from qa_join_work import audit_work
 from qa_pages import estimate, ranges
 from qa_report import (
     DASHBOARD,
@@ -26,7 +30,9 @@ class ReceiptTest(unittest.TestCase):
         cls.report = dashboard()
 
     def test_existing_dashboard(self):
-        self.assertEqual(self.report, json.loads(DASHBOARD.read_bytes())["analytics"]["study"])
+        self.assertEqual(
+            self.report, json.loads(DASHBOARD.read_bytes())["analytics"]["study"]
+        )
         self.assertEqual(set(self.report["cases"]), set(LABELS))
         self.assertEqual(len(self.evidence["rows"]), len(SCHEDULE) * len(ENGINES) * 4)
         self.assertEqual(self.report["metrics"]["object_writes"], 0)
@@ -50,7 +56,9 @@ class ReceiptTest(unittest.TestCase):
 
     def test_lineitem(self):
         report = sf1()
-        self.assertEqual(report, json.loads(DASHBOARD.read_bytes())["analytics"]["lineitem"])
+        self.assertEqual(
+            report, json.loads(DASHBOARD.read_bytes())["analytics"]["lineitem"]
+        )
         self.assertEqual(set(report["cases"]), set(SF1_LABELS))
         self.assertEqual(report["metrics"]["timed"], 40)
         self.assertEqual(report["metrics"]["object_writes"], 0)
@@ -61,6 +69,109 @@ class ReceiptTest(unittest.TestCase):
                 self.assertEqual(case["reads"], 6_001_215)
         self.assertEqual(report["cases"]["q1"]["result"], 4)
         self.assertEqual(report["cases"]["q6"]["result"], 1)
+
+    def test_local_joins(self):
+        local = local_report()
+        self.assertEqual(
+            local, json.loads(DASHBOARD.read_bytes())["analytics"]["local"]
+        )
+        self.assertEqual(local["metrics"]["timed"], 50)
+        self.assertEqual(local["cases"]["q12"]["result"], 2)
+        self.assertEqual(local["cases"]["q12"]["groups"], 120)
+        self.assertEqual(local["cases"]["q12"]["build"], 6552396)
+        self.assertEqual(local["cases"]["q12"]["data"], 48168472)
+        self.assertEqual(local["cases"]["local_q1"]["build"], 0)
+        for case in local["cases"].values():
+            self.assertEqual(
+                case["zero_wins"],
+                sum(
+                    z < d
+                    for z, d in zip(
+                        case["zero"]["times"], case["duckdb"]["times"], strict=True
+                    )
+                ),
+            )
+
+    def test_reject_local_changes(self):
+        evidence = read(RESULTS / "local.json.gz")
+        for label, change in {
+            "changed priority count": lambda d, z: z["answer"][0].__setitem__(1, 6203),
+            "wrong lookup side": lambda d, z: z["stats"]["build"].update(rows=6001215),
+            "different input size": lambda d, z: z["stats"]["probe"].update(
+                source_bytes=1
+            ),
+            "build outside clock": lambda d, z: z["stats"]["build"].update(
+                feed_ns=z["wall_ns"]
+            ),
+            "over cap": lambda d, z: z.update(peak_so_far=513 << 20),
+            "boundary bypass": lambda d, z: d["boundary"][1]["stats"]["build"].update(
+                rows=0
+            ),
+            "incomplete read budget": lambda d, z: z["stats"].update(
+                data_bytes=41616076
+            ),
+            "corrupt SQL": lambda d, z: z.update(statement="0" * 64),
+            "wrong index": lambda d, z: z["stats"]["probe"].update(index_gets=4),
+            "different statement": lambda d, z: d["fixture"]["oracle"]["q12"].update(
+                sql="x"
+            ),
+            "missing pair": lambda d, z: d["rows"].pop(),
+            "different affinity": lambda d, z: d["rows"][1]["limits"].update(
+                affinity=[0, 1]
+            ),
+            "more RAM": lambda d, z: z["limits"].update({"memory.max": "max"}),
+            "bad preflight": lambda d, z: z["host"].update(pressure=3),
+            "spill": lambda d, z: z["stats"].update(worker_spill=1),
+            "unexpected network": lambda d, z: z["limits"].update(
+                network=["lo", "eth0"]
+            ),
+            "small lookup returned data": lambda d, z: d["control"].update(output=12),
+            "wrong memory step": lambda d, z: d["boundary"][0].update(limit=35),
+        }.items():
+            with self.subTest(label):
+                d = deepcopy(evidence)
+                z = next(
+                    r for r in d["rows"] if r["engine"] == "zero" and r["case"] == "q12"
+                )
+                change(d, z)
+                with self.assertRaises(ValueError):
+                    local_report(d)
+
+    def test_order_work(self):
+        counts = audit_work()
+        self.assertEqual(
+            counts, json.loads(DASHBOARD.read_bytes())["analytics"]["work"]
+        )
+        self.assertEqual(counts["filtered_probes"]["q12"], 30_988)
+        self.assertLess(counts["filtered_comparisons"]["q12"], counts["comparisons"])
+        source = json.loads((RESULTS / "join-work.json").read_bytes())
+        for label, change in {
+            "omitted bucket": lambda r: r["histogram"][0].__setitem__(1, 1),
+            "unfiltered visits": lambda r: r["work"].update(comparisons=1),
+            "changed filter": lambda r: r["histogram"][-1].__setitem__(3, 1),
+        }.items():
+            with self.subTest(label):
+                record = deepcopy(source)
+                change(record)
+                with self.assertRaises(ValueError):
+                    audit_work(record)
+
+    def test_capacity_wait(self):
+        pace = Mock()
+        pace.wait.side_effect = [ValueError(STOP), None]
+        await_capacity(pace)
+        self.assertEqual(pace.wait.call_count, 2)
+        for reason, calls in [
+            (STOP, 6),
+            ("critical or unknown Mac memory pressure", 1),
+            ("Mac free space reserve", 1),
+        ]:
+            with self.subTest(reason):
+                pace.wait.reset_mock()
+                pace.wait.side_effect = ValueError(reason)
+                with self.assertRaises(ValueError):
+                    await_capacity(pace)
+                self.assertEqual(pace.wait.call_count, calls)
 
     def test_lineitem_rejections(self):
         evidence = read(RESULTS / "lineitem.json.gz")
@@ -75,9 +186,9 @@ class ReceiptTest(unittest.TestCase):
             "no proof of date lookup": lambda d: next(
                 r for r in d["rows"] if r["name"] == "one_day"
             ).update(pruned=False),
-            "uncounted bytes": lambda d: d["rows"][0]["storage"]["totals"]["data"].update(
-                size=1
-            ),
+            "uncounted bytes": lambda d: d["rows"][0]["storage"]["totals"][
+                "data"
+            ].update(size=1),
             "worker pairs reordered": lambda d: d["rows"].reverse(),
             "remote write": lambda d: d["profiles"][1].update(object_writes=1),
             "local spill": lambda d: d["rows"][0].update(worker_spill=2),
@@ -113,7 +224,9 @@ class ReceiptTest(unittest.TestCase):
             "missing": lambda d: d["rows"].pop(),
             "missing bypass": lambda d: d["bypass"].pop(),
             "unvalidated bypass": lambda d: d["bypass"][0].update(pruned=True),
-            "wrong aggregate": lambda d: d["rows"][0]["averages"].__setitem__(0, -123456.7),
+            "wrong aggregate": lambda d: d["rows"][0]["averages"].__setitem__(
+                0, -123456.7
+            ),
             "wrong nullability": lambda d: d["witness"]["accounts"]["averages"].pop(),
             "order": lambda d: d["rows"].reverse(),
             "omitted profile": lambda d: d["profiles"].pop(),

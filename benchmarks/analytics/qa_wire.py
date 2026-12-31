@@ -24,7 +24,9 @@ def field_type(kind):
     precision, scale = int(p), int(s)
     # Widths 1..8 denote big-endian two's complement. Codes 9 and 10
     # denote the little-endian INT32 and INT64 Parquet encodings.
-    physical = 9 if storage == "int32" else 10 if storage == "int64" else int(storage[-1])
+    physical = (
+        9 if storage == "int32" else 10 if storage == "int64" else int(storage[-1])
+    )
     width = {9: 4, 10: 8}.get(physical, physical)
     if scale > precision or 10**precision > 1 << (8 * width - 1):
         raise ValueError("invalid DECIMAL precision, scale or physical width")
@@ -64,6 +66,25 @@ def statement(header, sql):
     return header + data.ljust(16384, b"\0")
 
 
+def join_header(probe, build, indexed):
+    """Two individually verified schemas. Last header slot names the other relation."""
+    left, fields = probe
+    right, extra = build
+    if (
+        left == right
+        or not fields
+        or not extra
+        or len(fields) + len(extra) > 62
+        or not 1 <= indexed <= len(fields)
+    ):
+        raise ValueError(
+            "expected two different tables with at most 62 columns in total"
+        )
+    schema(right, extra, 1)
+    header = schema(left, [*fields, *extra], indexed)
+    return header[:4032] + struct.pack("<QQ48s", len(fields), 0, right.encode())
+
+
 def routing(plan):
     """Only the binder selects safe posting keys and mandatory columns."""
     if len(plan) != BLOCK:
@@ -82,6 +103,7 @@ FRAME = struct.Struct("<QQ")
 COLUMN = struct.Struct("<IIQ")
 PAGE = struct.Struct("<6I")
 END = FRAME.pack(0, 0)
+PROBE = FRAME.pack(1, 0)  # Exactly once after all build frames, only in join scan mode.
 
 
 def frame(rows, columns):
@@ -103,5 +125,5 @@ def frame(rows, columns):
     return FRAME.pack(len(data), rows) + data
 
 
-def config(mode, capacity=4096, fd=3, scratch=64 << 20, output=8 << 20):
-    return struct.pack("<8Q", mode, capacity, fd, scratch, output, 0, 0, 0)
+def config(mode, capacity=4096, fd=3, scratch=64 << 20, output=8 << 20, lookup=0):
+    return struct.pack("<8Q", mode, capacity, fd, scratch, output, lookup, 0, 0)

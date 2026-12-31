@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from cases import U64, Case
 from images import digest, require, write
 from index_creation import fragment, run
-from specs import add, band, bor, choose, eq, le, lt, mul, param, result, sub
+from specs import add, band, bor, choose, eq, le, lt, mul, op, param, result, shr, sub
 from toolchain import ROOT, ZERO_VERSION, proof_env, zero
 
 sys.path.insert(0, str(ROOT / "benchmarks/analytics"))
@@ -21,6 +21,33 @@ MASK = (1 << 32) - 1
 
 
 def checks():
+    # Check the two deployed instruction ranges independently. The 20-bit
+    # address only selects a chain. Equality still uses the full key.
+    key, slot = param("key"), result("slot")
+    for phase, pc in (("build", 2456), ("probe", 2517)):
+        yield fragment(
+            "qa-exec", "join-bucket-" + phase, pc, pc + 2,
+            [("key", "x0")], {"slot": "x12"}, [],
+            [eq(slot, band(op("bitxor", key, shr(key, 32)), (1 << 20) - 1)),
+             lt(mul(slot, 4), 4 << 20)],
+            [Case({"key": k}, {"slot": (k ^ (k >> 32)) % (1 << 20)})
+             for k in (0, 1, (1 << 20) + 1, (1 << 32) + 1, U64, 1 << 63, MAX)],
+        )
+    # Assuming the header reservation succeeded and prior links point
+    # backwards, converting a fresh record address to u32 loses no bits.
+    base, pos = param("base"), param("pos")
+    link = result("link")
+    yield fragment(
+        "qa-exec", "join-link", 2459, 2460,
+        [("base", "x8"), ("pos", "x9")], {"link": "x4"},
+        [le(base, U64 - (68 << 20)), le(add(base, 4 << 20), pos),
+         le(pos, add(base, (68 << 20) - 12))],
+        [eq(link, band(link, MASK)), eq(add(base, link), pos), le(4 << 20, link),
+         le(add(link, 12), 68 << 20)],
+        [Case({"base": start, "pos": start + offset}, {"link": offset})
+         for start, offset in ((0, 4 << 20), (1 << 32, (4 << 20) + 13),
+                               (U64 - (68 << 20), (68 << 20) - 12))],
+    )
     a, b = param("prior"), param("added")
     out = result("combined")
     # Three-valued truth order 0 = FALSE, 1 = UNKNOWN, 2 = TRUE.

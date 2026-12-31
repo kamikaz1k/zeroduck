@@ -772,15 +772,33 @@ and conditional totals with CASE. The original **TPC-H Q1 and Q6**
 matched on all 6,001,215 SF1 line items. On the same four-worker HTTPS
 mirror, Q1 took 880 vs 1,056 ms and Q6 took 820 vs 978 ms using the
 DuckDB CLI control. See the [matched trials and limits](benchmarks/results/analytics/lineitem.md).
-These two queries establish one-table coverage only.
+Q1 and Q6 each read one table.
 
-It runs locally or on a fixed pool of Linux ARM64 workers. This command
-builds the three ZeroLang programs and tries a query on disposable data
-using the [development environment](workspace/README.md).
+For two local snapshots, add `--lookup-pin orders-v1.json`. The reader
+matches one integer key and can group or filter on columns from either
+table. Repeated keys produce every matching pair. NULL keys do not match.
+The lookup has a configurable 1–64 MiB row limit plus 4 MiB for the
+bucket heads. If it fills up, the query fails without returning partial
+counts. [Try a local join](engine/sql/analytics/README.md#local-inner-join).
+
+The [one-CPU study](benchmarks/results/analytics/local.md) verified
+**3 of 22 complete TPC-H statements at SF1**. Q12 joined 1.5 million
+orders to the line items in 543 ms for ZeroDuck and 289 ms for DuckDB.
+The unfiltered join variant was close at 483 vs 482 ms. DuckDB also
+led on local Q1 and Q6. Both programs had 512 MiB and read intact
+local files. In the four-worker experiment above, the control staged
+projected files and ran a DuckDB CLI per task. The timings describe
+different execution paths.
+
+Single-table queries run locally or on a fixed pool of Linux ARM64
+workers. Joins run locally. The following commands build the three
+ZeroLang programs and try queries on disposable data using the
+[development environment](workspace/README.md).
 
 ```sh
 bash engine/sql/analytics/build.sh
 bash benchmarks/analytics/qualify.sh --example-dates
+bash benchmarks/analytics/qualify.sh --example-join
 bash benchmarks/analytics/qualify.sh --example \
   "SELECT region, product_category, SUM(revenue), AVG(quantity)
      FROM sales
@@ -799,8 +817,8 @@ See the [example with your own files and supported SQL](engine/sql/analytics/REA
 [comparison with DuckDB](benchmarks/results/analytics/README.md)
 and [proof scope](verification/README.md#analytical-sql-on-pinned-columns).
 This reader has its own ZQA1 pin and a 4 MiB partial-result limit per
-task. The comparison used a read-only HTTPS mirror on one physical host.
-Live R2, decimal prices and date predicates still need work.
+task. The four-worker comparisons used a read-only HTTPS mirror on one physical host.
+Live R2, joins on this worker pool and a larger-than-memory lookup remain open.
 
 Four readers and one coordinator per engine each had one CPU and
 256 MiB. On eight statements, the medians added up to **1.56 s for
@@ -813,7 +831,7 @@ files and CSV partial results.
 ## Which reader to use
 
 **Use `./zeroduck --analytics` on a ZQA1 pin** for the
-[single-table analytical path](#analytical-sql-on-an-indexed-table).
+[analytical path](#analytical-sql-on-an-indexed-table). A second local pin enables one inner join.
 
 **Use `./zeroduck --local-pin RECEIPT -q 'SQL'` for the local worker study.**
 See [the scope and sample](#split-one-query-across-local-workers).

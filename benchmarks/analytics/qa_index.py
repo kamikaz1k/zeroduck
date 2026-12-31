@@ -180,9 +180,13 @@ def candidates(directory, selector, keys, stats):
 
 
 def tasks(directory, selector, plan, stats, *, no_index=False):
-    """One file assignment at a time. Keep only selected page descriptors."""
     ids, keys = routing(plan)
-    for ordinal, masks in candidates(directory, selector, [] if no_index else keys, stats):
+    yield from projected_tasks(directory, selector, ids, [] if no_index else keys, stats)
+
+
+def projected_tasks(directory, selector, ids, keys, stats):
+    """One file assignment at a time. Keep only selected page descriptors."""
+    for ordinal, masks in candidates(directory, selector, keys, stats):
         obj, footer, groups = directory.file(ordinal)
         n = len(groups)
         bits = (1 << n) - 1 if masks is None else selector.union(n, masks)

@@ -5,7 +5,7 @@
 0000000040003800 0200000000000000
 0100000005000000 0000000000000000
 0000400000000000 0000400000000000
-9020000000000000 9020000000000000
+2022000000000000 2022000000000000
 0010000000000000
 51e5746406000000 0000000000000000
 0000000000000000 0000000000000000
@@ -178,7 +178,7 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 18030191 dfb200f1 61000054 b1feff97
 e8ffff17 79ee01a9 400080d2 fdfdff97
 ; @548 FROM pinned table
-df6e01f1 e1f8ff54 e00317aa 610a4091
+d4050014 e1f8ff54 e00317aa 610a4091
 21400091 97feff97 41f8ff54 a5feff97
 df0e00f1 61000054 a2feff97 b5000094
 ; @560 aggregate required for GROUP BY. No aggregates -> regular projection
@@ -291,8 +291,8 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 1f2003d5 1f2003d5 1f2900f1 28020054
 e7fc50d3 e70100b4 ff4800f1 a8010054
 ff0006eb 63010054 06000014 1f2003d5
-; @892 Heap end is the start of the 64-byte storage vector.
-600a4091 000001d1 c0035fd6 1f2003d5
+; @892 Reserve the 16-byte join descriptor and 64-byte storage vector.
+600a4091 004001d1 c0035fd6 1f2003d5
 ; @896
 670a4091 e70001d1 e8682438 35fdff17
 ; @900
@@ -436,7 +436,7 @@ df6e01f1 81000054 42010014 230080d2
 94feff97 430080d2 fe0741f8 05000014
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @1300 Emit {op, result type, six reserved bytes, payload}.
-640a4091 844001d1 9f0304eb a8d0ff54
+640a4091 848001d1 9f0304eb a8d0ff54
 632001aa 830381a8 c0035fd6 1f2003d5
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @1312 Binary operation. x2 left type, x1 right type, x3 operator.
@@ -490,7 +490,7 @@ a9030891 3f0500f9 ce000010 35feff17
 ; Encode a short sequence of post-leaf reductions for () and NOT,
 ; retaining the short-circuit fast path for ordinary AND/OR lists.
 f96bbea9 fb7b01a9 190080d2 1a0080d2
-78021091 0f000094 7a020239 3a0100b5
+78021091 9f020094 7a020239 3a0100b5
 ; @1436 Flat predicates use only the original clause marker.
 60021091 1f2003d5 1ffc02a9 00000191
 1f0018eb a3ffff54 1f2003d5 1f2003d5
@@ -668,7 +668,7 @@ df7201f1 e0000054 df3e00f1 97fdff17
 e00317aa 010080d2 02144038 a2000034
 21040091 3fe000f1 89ffff54 21fcff17
 ; @1916
-82530091 4200018b 630a4091 630001d1
+82530091 4200018b 630a4091 634001d1
 5f0003eb 6883ff54 e36080d2 1f2003d5
 24100091 831381a8 814700b8 c10000b4
 e00317aa 02144038 82170038 210400f1
@@ -709,3 +709,41 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 435482da 240080d2 450180d2 847c059b
 630400f1 c1ffff54 5f0000f1 845484da
 041f00f9 3bfeff17 1f2003d5 1f2003d5
+; @2040 One ordinary table or two explicitly pinned catalogs. The final
+; schema slot is available for the split and the second name only when
+; the combined schema has at most 62 fields. Reject unknown sides.
+df6e01f1 41080054 600240f9 1ffc00f1
+4045ff54 69e257f9 0945ffb4 3f0100eb
+62070054 69da0ff9 3e000094 ea030eaa
+; @2052 Comma syntax requires the equijoin first. Explicit INNER JOIN
+; puts the equality in ON and permits any supported WHERE afterwards.
+eb0316aa dfb200f1 80010054 df6e01f1
+61060054 e00317aa 41090010 b5f8ff97
+41000054 c3f8ff97 01090010 c1feff97
+04000014 1f2003d5 bef8ff97 1f2003d5
+; @2068 Opposite relation and connector.
+2c000094 5f010eeb a0040054 7fb100f1
+80000054 e1070010 b6feff97 05000014
+600080d2 03f8ff97 22010491 62da0ff9
+; @2080 Two signed integer fields. Normalize key order by side,
+; independent of the SQL table or comparison order.
+44f9ff97 3f0800f1 28030054 ea0300aa
+400880d2 fbf7ff97 3ef9ff97 3f0800f1
+68020054 5f0100eb 4191809a 4281809a
+3f0009eb c8010054 5f0009eb 89010054
+; @2096 The last 16 bytes below the storage widths hold split and keys.
+61ba1fb9 62be1fb9 7fb100f1 213fff54
+df1200f1 203fff54 faf9ff17 1f2003d5
+; @2104 A top-level OR would change the meaning of the implicit join.
+; Accept explicit parentheses around an OR in a later conjunction.
+60da4ff9 e0af4737 6efdff17 edf7ff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @2112 Resolve exactly one table token. x14 says primary.
+df6e01f1 41ffff54 ef031eaa e00317aa
+610a4091 21400091 7af8ff97 2e0080d2
+00010054 e00317aa 610e4091 21c000d1
+74f8ff97 c1fdff54 0e0080d2 1f2003d5
+fe030faa 7ff8ff17 1f2003d5 1f2003d5
+; @2132 contextual join words
+696e6e6572000000 6a6f696e00000000
+6f6e000000000000 0000000000000000

@@ -671,7 +671,7 @@ function showCoverage(){
     </section>
     <section class="bench">
       <div class="benchTitle"><h2>Path to the 22 TPC-H queries</h2>${report("sqlLab","See the SQL comparisons")}</div>
-      <p>Each check mark requires a complete ZeroDuck answer that matches the reference. Q1 and Q6 used all 6,001,215 line items. The part-key lookup and alternative shipping queries are separate experiments.</p>
+      <p>Each check mark requires the original SQL and the full SF1 result. Q1 and Q6 passed locally and in the four-worker pool. Q12 also reads 1.5 million orders and passed on one core. Parameter changes and the part-key lookup are separate experiments.</p>
       <div id="batches">${batches.join("")}</div>
     </section>`;
   $("matrixChoice").onchange=e=>{

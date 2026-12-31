@@ -1,6 +1,6 @@
 # Two complete TPC-H queries on the worker pool
 
-31 December 2026 · [Trials](lineitem.json.gz) · [Reference values](lineitem-answers.json) · [Original SQL and controls](../../analytics/qa_cases.py) · [Coverage](../../../ROADMAP.json)
+31 December 2026 · Reader at `1826513` · [Trials](lineitem.json.gz) · [Reference values](lineitem-answers.json) · [Original SQL and controls](../../analytics/qa_cases.py) · [Coverage](../../../ROADMAP.json)
 
 ZeroDuck's opt-in `--analytics` reader matched **Q1 and Q6** on the
 entire SF1 LINEITEM table. This is a development comparison of two of 22
@@ -118,6 +118,12 @@ page-index offsets. All five full-table references remained identical.
 The separate ZeroDuck row-group directory is still present.
 
 ## Reproduction
+
+The first command audits the archived numbers from the current checkout.
+Run the remaining commands at commit `1826513` to reproduce the exact
+reader timed here. A later reader has different instruction bytes and
+needs its own receipt. See the [single-CPU comparison](local.md) for
+the next build.
 
 Run from the repository root. The [offline mirror lab](../../platforms/README.md#lightweight-local-comparisons-on-a-mac)
 needs the normal workspace, Linux ARM64 binaries, and DuckDB 2.0.1 with

@@ -31,10 +31,11 @@ def load(db):
     check(statements == {1: Q1, 6: Q6}, "TPC-H statement bytes changed")
 
 
-def blocks(folder, sf=1, parts=PARTS):
+def blocks(folder, sf=1, parts=PARTS, *, table="lineitem"):
     """Bound the generator by creating and retiring one DBGEN partition at a time."""
+    check(table in ("lineitem", "orders"), "unsupported fixture table")
     with TemporaryDirectory(dir=folder) as tmp:
-        path = Path(tmp) / "lineitem.parquet"
+        path = Path(tmp) / (table + ".parquet")
         for step in range(parts):
             with duckdb.connect(
                 config={
@@ -51,7 +52,7 @@ def blocks(folder, sf=1, parts=PARTS):
                 # copy for the stock CLI would otherwise advertise optional
                 # footer-referenced Bloom data it never received.
                 db.execute(
-                    f"COPY lineitem TO ? (FORMAT PARQUET, PARQUET_VERSION V1, "
+                    f"COPY {table} TO ? (FORMAT PARQUET, PARQUET_VERSION V1, "
                     f"COMPRESSION SNAPPY, WRITE_BLOOM_FILTER FALSE, ROW_GROUP_SIZE {GROUP})",
                     [str(path)],
                 )
@@ -71,7 +72,10 @@ def blocks(folder, sf=1, parts=PARTS):
 
 def confirm(db):
     load(db)
-    check(db.execute("SELECT count(*) FROM lineitem").fetchone() == (ROWS,), "SF1 row count")
+    check(
+        db.execute("SELECT count(*) FROM lineitem").fetchone() == (ROWS,),
+        "SF1 row count",
+    )
     for n, query in ((1, Q1), (6, Q6)):
         (answer,) = db.execute(
             "SELECT answer FROM tpch_answers() WHERE scale_factor=1 AND query_nr=?", [n]

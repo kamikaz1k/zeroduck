@@ -1,12 +1,12 @@
 #!/bin/bash
-# Pass --example or --example-dates for disposable data on the same guest.
+# Pass an example flag for disposable data on the same guest.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 root=$PWD
 base=$root/.build/vm-input
 native=$base/analytics
-if [[ $# -gt 0 && ( ( $1 != --example && $1 != --example-dates ) || $# -gt 2 ) ]]; then
-  echo "Usage: bash benchmarks/analytics/qualify.sh [--example|--example-dates [SQL]]" >&2
+if [[ $# -gt 0 && ( ( $1 != --example && $1 != --example-dates && $1 != --example-join ) || $# -gt 2 ) ]]; then
+  echo "Usage: bash benchmarks/analytics/qualify.sh [--example|--example-dates|--example-join [SQL]]" >&2
   exit 2
 fi
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
@@ -29,7 +29,17 @@ else
   images=/inputs/analytics
 fi
 
-if [[ $# -gt 0 ]]; then
+if [[ ${1:-} == --example-join ]]; then
+  .venv/bin/python -B benchmarks/analytics/qa_join_fixtures.py "$stage"
+  for pair in lineitem,l_shipmode orders,o_orderpriority; do
+    table=${pair%,*}
+    ./zeroduck --publish-analytics --objects "$stage/objects" --pin "$stage/$table.json" \
+      --table "$table" --index "${pair#*,}" "$stage/$table"-*.parquet >&2
+  done
+  statement=$(PYTHONPATH="$root/benchmarks/analytics" .venv/bin/python -B -c 'from qa_cases import Q12; print(Q12)')
+  "${driver[@]}" "$scripts/qa_cli.py" --native-dir "$images" --objects "$guest/objects" \
+    --pin "$guest/lineitem.json" --lookup-pin "$guest/orders.json" --stats -q "${2:-$statement}"
+elif [[ $# -gt 0 ]]; then
   if [[ $1 == --example-dates ]]; then
     .venv/bin/python -B benchmarks/analytics/qa_value_fixtures.py "$stage"
     table=lineitem

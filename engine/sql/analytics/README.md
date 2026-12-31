@@ -1,8 +1,8 @@
 # Analytical SQL on an immutable Parquet index
 
-The opt-in `--analytics` path uses one schema-bound plan for local files and
-a dedicated Linux ARM64 worker pool. The query is SQL. You do not need to
-supply a list of row groups, a predicate template or a partial aggregate.
+The opt-in `--analytics` path runs SQL on one table locally or on a
+dedicated Linux ARM64 worker pool. A [two-table join](#local-inner-join)
+is available locally. Both modes bind the query to immutable table snapshots.
 
 ## A small example
 
@@ -68,6 +68,68 @@ empty string. The optional JSON receipt goes to stderr. Use `--no-index` to
 scan the pinned inventory without posting-list pruning. It still checks
 column hashes. Publication and queries are separate actions.
 
+## Local inner join
+
+Try `bash benchmarks/analytics/qualify.sh --example-join`. It runs the
+original Q12 SQL on six tiny files with NULLs and duplicates. Expected
+CSV is `"MAIL",5,11` and `"SHIP",7,17`. A quoted second argument runs
+your own query against those tables.
+
+With compatible line items and orders, publish each table to the same
+directory and select both snapshots for the query.
+
+```sh
+./zeroduck --publish-analytics --table lineitem --index l_shipmode \
+  --objects lake --pin items-v1.json lineitem/*.parquet
+./zeroduck --publish-analytics --table orders --index o_orderpriority \
+  --objects lake --pin orders-v1.json orders/*.parquet
+./zeroduck --analytics --objects lake --pin items-v1.json \
+  --lookup-pin orders-v1.json --lookup-mib 64 --stats -q \
+  "SELECT l_shipmode, o_orderpriority, COUNT(*), SUM(l_quantity)
+     FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_shipmode IN ('MAIL', 'SHIP')
+    GROUP BY 1, 2 ORDER BY 1, 2"
+```
+
+* `--lookup-pin` picks the side that must fit in memory. Each query
+  loads only its referenced fields plus the join key. Every matching
+  row contributes, even when a key occurs several times on both sides.
+  NULL keys never match. The main pin streams in batches and can use
+  its indexed field to skip row groups.
+* SQL table order and the order of the two keys are independent of pin
+  order. Use one `[INNER] JOIN ... ON key = key` or a comma pair with the
+  equality first in WHERE. Put other filters in WHERE. In the comma form
+  use AND after the key comparison and parenthesize any OR underneath it.
+  This prevents pruning rows permitted by a top-level OR.
+* Join keys must be signed INT32 or INT64. Use different table names and
+  unique field names across both tables, up to 62 fields total. Qualified
+  column names, table aliases, extra ON clauses, composite keys and outer
+  joins are outside this path. Select pins from consistent snapshots. A
+  cross-table transaction or a shared commit timestamp is not checked.
+* The native binder identifies both sides, key types, the fields to read
+  and safe posting keys. Python verifies both roots, budgets their reads
+  together and frames the selected compressed columns. It sends a single
+  boundary marker after the last lookup batch. `qa-exec` decodes and
+  joins the rows, evaluates predicates and builds the aggregate states.
+  The join is local to one scan process. Passing `--worker-pool` with a
+  lookup pin fails before any remote request.
+* `--lookup-mib` reserves 1–64 MiB (default 64) for the saved rows.
+  Heads cost another 4 MiB. Each saved row uses 12 bytes for its key and
+  predecessor. Every additional selected field costs a validity byte.
+  A defined number or date adds eight bytes and a defined string adds
+  four bytes plus its UTF-8 length. Text is copied before the next batch
+  overwrites the vectors. Full keys are compared after hashing. Worst-case
+  collisions can still make a probe walk a long chain.
+* An oversized lookup stops the query. Only grouping can spill to local
+  disk. The single scan's combined partial result must fit in 4 MiB
+  even when group state was spilled. No result is sent to the caller
+  after a capacity error. The persistent table indexes are unchanged.
+
+On the [full SF1 Q12 query](../../../benchmarks/results/analytics/local.md),
+the key and order priority from 1.5 million orders took 38,099,829 bytes
+of row space. A 36 MiB allowance failed cleanly. The query ran at 37 MiB
+and returned both expected shipping groups.
+
 ## What the plan can express
 
 | Operator | Supported here |
@@ -78,7 +140,7 @@ column hashes. Publication and queries are separate actions.
 | Aggregates | `COUNT(*)`, `COUNT(expr)`, numeric `SUM` and `AVG`, numeric or date `MIN` and `MAX`. Group in select-list order. Use aliases or ordinals for complex expressions. A scalar aggregate on empty input returns a row with zero counts and NULL for undefined measures. |
 | HAVING | One projected numeric measure compared with a constant representable at the measure's scale after the global merge. |
 | Ranking | Ascending order by a prefix of the grouped keys can stream without LIMIT. Other supported rankings use one selected expression, ASC or DESC, optional ascending tie breakers in key order, NULLs last, with LIMIT 1–4,096. Include tie breakers for reproducible boundary rows. |
-| Other SQL | Joins, DISTINCT, DOUBLE columns, general functions, division, window functions and arbitrary ORDER BY remain outside this path. The [existing workers](../exchange/README.md) separately handle a subset of joins and distinct counts. |
+| Other SQL | Distributed joins, DISTINCT, DOUBLE columns, general functions, division, window functions and arbitrary ORDER BY remain outside this path. The [existing workers](../exchange/README.md) separately handle a subset of joins and distinct counts. |
 
 ### Dates and money
 
@@ -146,12 +208,12 @@ column hashes. Publication and queries are separate actions.
    rational comparisons precede decimal formatting. HAVING and the bounded
    ranking heap see complete groups, including groups split across runs.
 
-The three [literal programs](build.sh) together occupy **18,768 ELF bytes**
-(8,336 for binding, 752 for routing and 9,680 for execution). The number
+The three [literal programs](build.sh) together occupy **20,016 ELF bytes**
+(8,736 for binding, 752 for routing and 10,528 for execution). The number
 excludes Python, the launcher, publication tools, TLS and container layers.
 Python manages object identities, page streams, range grants, flow control,
 scratch files and the test harness. SQL parsing, predicate evaluation,
-Parquet value decoding, arithmetic, grouping, ranking and CSV production
+Parquet value decoding, join execution, arithmetic, grouping, ranking and CSV production
 are hand-authored ZeroLang machine code. DuckDB is a test control.
 
 ## Limits and failure behavior

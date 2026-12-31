@@ -63,7 +63,7 @@ def assemble(out, *, controls=False, coordinator=False, exchange=False, analytic
             shutil.copyfile(source / filename, out / filename)
         names += ["analytics/qa_" + n + ".py" for n in ("wire", "native", "index", "worker")]
         if coordinator:
-            names += ["analytics/qa_driver.py", "analytics/qa_cli.py"]
+            names += ["analytics/qa_driver.py", "analytics/qa_cli.py", "analytics/qa_join.py"]
         if controls:
             names += ["analytics/qa_control.py", "analytics/qa_cases.py", "analytics/qa_profile.py"]
     if coordinator:

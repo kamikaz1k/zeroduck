@@ -7,7 +7,7 @@
 0000000040003800 0200000000000000
 0100000005000000 0000000000000000
 0000400000000000 0000400000000000
-d025000000000000 d025000000000000
+2029000000000000 2029000000000000
 0010000000000000
 51e5746406000000 0000000000000000
 0000000000000000 0000000000000000
@@ -38,14 +38,14 @@ e10313aa 020884d2 daffff97 603240f9
 802a00f9 810640f9 3f0800f1 a3f9ff54
 020090d2 3f0002eb 48f9ff54 220400d1
 3f0002ea e1f8ff54 810240f9 210400d1
-3f0800f1 e8f7ff54 e6000014 1f2003d5
+3f0800f1 e8f7ff54 f6080014 1f2003d5
 ; @84 read batch or explicit end, verify input and byte limits
 fe0b00f9 81020191 020280d2 c1ffff97
 810a44a9 620100b4 1f2003d5 0012a0d2
 3f0000eb e8f6ff54 1f2003d5 5f0044f1
 88f6ff54 1f2003d5 1f2003d5 0d000014
 ; @100 end
-81f5ffb5 000080d2 81020191 220080d2
+0c090014 000080d2 81020191 220080d2
 e80780d2 010000d4 c0f4ffb5 000080d2
 fe0b40f9 c0035fd6 1f2003d5 1f2003d5
 ; @112 body arrives at base +20MiB
@@ -221,7 +221,7 @@ b2ffff17
 1f2003d5 1f2003d5 1f2003d5
 ; @312 read one batch, aggregate state survives frame boundaries.
 1cffff97 e00000b4 810240f9 3f0800f1
-00010054 83000094 2e020094 f9ffff17
+00010054 83000094 4a080094 f9ffff17
 64020014 1f2003d5 1f2003d5 1f2003d5
 1c030094 f3ffff17 1f2003d5 1f2003d5
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
@@ -321,9 +321,11 @@ e24540b8 5f0010eb 42ddff54 c17962f8
 ; @624 advance column
 18070091 57ffff17 bf0216eb 21dbff54
 fe1b40f9 c0035fd6 1f2003d5 1f2003d5
-; @632 fetch field x0 at row x21 -> x0 value, x1 defined
-82020491 4210008b 400440a9 007875f8
-21687538 c0035fd6 1f2003d5 1f2003d5
+; @632 Fetch field x0 at row x21 -> x0 value, x1 defined. Probe
+; columns have a vector and validity pointer. Matched build fields
+; use their scalar value and a literal 0 or 1 in the same two words.
+82020491 4210008b 400440a9 3f0400f1
+69000054 007875f8 21687538 c0035fd6
 ; @640 lexicographic byte compare x0/x1 and x2/x3 -> 1 LT, 2 EQ or 4 GT
 3f0003eb 2430839a e40000b4 05144038
 46144038 bf0006eb 81000054 840400f1
@@ -945,3 +947,87 @@ c07d019b c17d419b 07000014 1f2003d5
 ; @2368
 e10301cb 057c419b 047c019b e0030eaa
 01fc7f93 bbfcff97 96ffff17 1f2003d5
+; @2376 A local two-table scan has a second anonymous, non-executable
+; arena. Four MiB of offsets plus an explicit 1..64 MiB row allowance.
+; The ordinary single-table scan and final merge allocate neither.
+60da4ff9 091c4092 c9fdfeb4 3f0400f1
+80fdfe54 e10500b5 811640f9 a10500b4
+0280a0d2 3f0002eb 48050054 21005091
+000080d2 620080d2 430480d2 04008092
+050080d2 c81b80d2 010000d4 4004f8b7
+; @2396 Base, cursor and exclusive limit. All links are byte offsets.
+807600f9 0100018b 02005091 82060fa9
+; @2400 Split the signed projection, preserving original field ids.
+; During the build decode just the second table. Save its payload
+; mask separately since every entry has exactly one key already.
+430080d2 6320c99a 630400d1 640a40f9
+8500038a 856e00f9 8400238a 640a00f9
+65be5fb9 260080d2 c520c59a 8400258a
+847200f9 866a00f9 caf7ff17 1f2003d5
+; @2416 End-of-stream or exactly one build/probe barrier {1,0}.
+; Truncation during build cannot retire an incomplete table.
+806a40f9 3f0400f1 c0000054 210100b5
+1f0400f1 e0000054 eff6ff17 1f2003d5
+1f0400f1 61000054 06000014 1f2003d5
+; @2428 malformed or exhausted
+94f6ff17 97f6ff17 1f2003d5 1f2003d5
+; @2432 Switch to the primary projection exactly once.
+806e40f9 600a00f9 400080d2 806a00f9
+b4f7ff17 1f2003d5 1f2003d5 1f2003d5
+; @2440 Dispatch only once per decoded batch.
+806a40f9 603cffb4 fe8300f9 150080d2
+1f0400f1 61080054 1f2003d5 1f2003d5
+; @2448 Insert every defined key. An empty bucket has offset zero.
+; Entries contain a u32 link, full signed key and projected payload.
+; Later duplicates chain to earlier entries in the same bucket.
+60be5fb9 e7f8ff97 c10600b4 887640f9
+892a4fa9 22310091 5f000aeb c8fcff54
+0c8040ca 8c4d4092 03796cb8 240108cb
+04792cb8 234500b8 208500f8 8b7240f9
+; @2464 Visit each requested payload once in column order. A NULL
+; takes one byte. Defined values add a word or length-prefixed text.
+cb0400b4 6d01c0da ad11c0da 6c0500d1
+6b010c8a e0030daa d2f8ff97 3f010aeb
+a2faff54 21150038 c1feffb4 63020291
+63686d38 7f0c00f1 c0000054 22210091
+5f000aeb 88f9ff54 208500f8 edffff17
+; @2484 Check the entire string before copying, including its length.
+010040b9 21100091 2201018b 5f000aeb
+a8f8ff54 3f2000f1 a3000054 038440f8
+238500f8 212000d1 fbffff17 21fcffb4
+; @2496
+03144038 23150038 210400f1 a1ffff54
+dcffff17 1f2003d5 897a00f9 1f2003d5
+; @2504 Next build row or return to the frame loop.
+b5060091 802640f9 bf0200eb a3f8ff54
+fe8340f9 c0035fd6 1f2003d5 1f2003d5
+; @2512 Probe the same bucket, compare all 64 bits, ignore NULL.
+60ba5fb9 a7f8ff97 c10700b4 e08700f9
+887640f9 0c8040ca 8c4d4092 09796cb8
+; @2520 Zero ends the chain. Links and strings here are always
+; process-local, created by the checked insertion loop above.
+090700b4 0901098b 2b4540b8 2c8540f8
+e08740f9 9f0100eb 41070054 eb8b00f9
+; @2528 Bind a scalar at the lookup key's slot. Probe fields are
+; still vectors. A zero or one in the validity position denotes a
+; scalar, distinct from the vector pointers into the decoder.
+85020491 62be5fb9 210080d2 a310028b
+600400a9 8b7240f9 1f2003d5 1f2003d5
+; @2536 Reconstruct only projected payloads. A string stays in the
+; join arena until the last probe, including any intervening spill.
+8b0200b4 6d01c0da ad11c0da 6c0500d1
+6b010c8a 000080d2 21154038 410100b4
+63020291 63686d38 7f0c00f1 60000054
+208540f8 04000014 e00309aa 244540b8
+2901048b a3100d8b 600400a9 edffff17
+; @2556 Use the existing SQL predicate, typed expressions, group
+; table and bounded output. A rejected row does not end the chain.
+f8f8ff97 e00100b4 36f9ff97 613640f9
+010100b4 e10300aa 822a40f9 75f6ff97
+08000014 1f2003d5 1f2003d5 1f2003d5
+c0f9ff97 1f2003d5 1f2003d5 1f2003d5
+; @2572 Continue after the matching entry even on a filtered row.
+887640f9 e98b40f9 caffff17 1f2003d5
+b5060091 802640f9 bf0200eb a3f7ff54
+b8ffff17 1f2003d5 1f2003d5 1f2003d5
+e9030baa bfffff17 1f2003d5 1f2003d5

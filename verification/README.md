@@ -19,8 +19,8 @@ The readers execute the original hand-authored instructions.
 ## Analytical SQL on pinned columns
 
 The [ZQA1 checks](analytics_proofs.py) pack all three native images again
-and match their deployed hashes. Z3 and Bitwuzla agreed on 22 conditions
-in 11 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
+and match their deployed hashes. Z3 and Bitwuzla agreed on 28 conditions
+in 14 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
 also covers a negative test. Keeping just the first posting loses a group
 when two keys contribute disjoint masks.
 
@@ -35,9 +35,18 @@ addition of operand scales for a decimal product, and the absolute
 coefficient and exclusive 10^18 limit used in the magnitude check.
 Truth values are already encoded as false, unknown and true. The scale
 inputs are in 0…18. These proofs end before the decision to accept or
-reject the result. The 108 bytes checked across the 11 fragments and
-89 concrete examples leave the parser, date conversion, decimal rounding,
-complete expressions, aggregates, ordering and distributed execution open.
+reject the result.
+
+Three A09 fragments check the inner join. Both hash calculations choose
+the same in-range bucket for a given 64-bit input. A new record's offset
+fits in 32 bits if its header fits the allocated lookup area and the
+base plus 68 MiB cannot wrap. Full key comparison, traversal, preservation
+of duplicates, allocation checks and the handoff between inputs still
+depend on the [join tests](../benchmarks/analytics/qa_join_guest.py).
+
+The 128 bytes checked across 14 fragments and 106 concrete examples
+leave the parser, date conversion, decimal rounding, complete expressions,
+aggregates, ordering and distributed execution open.
 The [SQL fixture and fault tests](../benchmarks/analytics/qualify.sh)
 exercise those combinations on Linux ARM64.
 

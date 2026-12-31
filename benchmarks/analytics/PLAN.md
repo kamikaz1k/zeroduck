@@ -7,11 +7,12 @@ pool and the default command-line reader.
 
 | Milestone | Tested here | Remaining boundary |
 | --- | --- | --- |
-| A01 | One ZeroLang binder and execution plan for a pinned schema, computed columns, filters and aggregates. | The scan has a fixed operator order. Joins and DISTINCT use the earlier reader. |
+| A01 | One ZeroLang binder and execution plan for a pinned schema, computed columns, filters and aggregates. | The scan has a fixed operator order. DISTINCT uses the earlier reader. |
 | A02 | DATE, scaled arithmetic, explicit casts, NULL logic and searched CASE passed Q1 and Q6. | 18 digits for scalar decimals, no timestamps or arbitrary functions. |
 | A03 | Local and dedicated workers use the same exact and fallback masks, handle collisions and recheck every row. | The network result is from a local HTTPS mirror. Verify direct R2 and the no-pruning control with a scoped key. |
 | A05 | One reservation covers the admitted slots. Test concurrent spill, exhaustion, corrupt input, stale replies, failed workers and cleanup. | A failed task aborts this query. Already issued GETs may finish. Memory needs deployment enforcement. |
 | A06 | Four group keys, eight measures, NULL state, weighted averages, post-merge HAVING and bounded ranking with spill. Q1 passed both normal and forced-spill tests. | A worker's complete response still needs to fit 4 MiB. |
+| A09 | Local integer equijoin with two pins, duplicate-preserving matches and nullable payloads. | The build side must fit in memory. The analytical worker protocol still accepts one pin. |
 
 ## Acceptance checks
 
@@ -39,17 +40,43 @@ the immutable index, files, limits and transport. Benchmarks use a separate
 DuckDB control. See the [reproduction commands and paired measurements](../results/analytics/README.md)
 and [supported statements](../../engine/sql/analytics/README.md).
 
+## Two-table acceptance checks
+
+The [fixture](qa_join_fixtures.py) and [guest tests](qa_join_guest.py)
+exercise both orders of the two relations, mixed integer widths, repeated
+and missing keys, deliberate hash collisions, positive and negative
+extremes, dates, nullable text, exact prices and conditional aggregates.
+DuckDB runs the whole SQL against all six files independently. Check
+full scans against indexed results, compare both orientations and force
+both stages of grouping to spill. A join with an exhausted memory budget,
+missing or repeated boundary marker, corrupted bytes or an unsafe OR
+must not return a partial answer. Hold the [local study](qa_join_study.py)
+to the same CPU, memory and storage limits for both engines. Re-run the
+two single-table statements and two additional join variants.
+
+The [local Q12 study](../results/analytics/local.md) used eight files
+from each table. Both exact shipping totals and the alternate filters
+are checked against full-file DuckDB answers. A 37 MiB row budget
+sufficed for 1.5 million orders and a 36 MiB budget failed cleanly.
+The worker pool still supports only the two single-table statements
+from this three-query set.
+
 ## What to try next
 
-1. A09 starts with the next [TPC-H batch](../../ROADMAP.json). Combine
-   two pinned tables locally on an integer key. Preserve duplicates and
-   skip NULL keys. Charge the build table to a fixed memory limit and
-   reject exhaustion before publishing a result. Verify Q12, including
-   the exact query, reversed inputs and unrelated tables with uneven
-   keys. Two-input remote placement and partition spill are separate work.
-2. Carry bounded batches of partial groups across the worker connection.
-   Exercise failure before the last batch, backpressure and rollback.
-   Compare every group when spilling, retaining Q1 as a regression case.
+1. A06 needs bounded batches of partial groups across the worker
+   connection. Exercise failure before the last batch, backpressure and
+   rollback. Compare every group when spilling, retaining Q1 as a
+   regression case. A 4 MiB response divided into 64 KiB batches
+   requires 64 batches before any framing overhead.
+2. A09 still needs a partitioned join when the smaller projected table
+   exceeds 64 MiB. Measure skew and spilled bytes separately from group
+   spill, and preserve duplicates across partitions. On a remote reader,
+   count every repeated download and pin both input versions for retries.
+   Compare the cost of copying the smaller side to each worker with
+   partitioning both sides. Before routing, consider filters safe on
+   unmatched rows. The [Q12 estimate](../results/analytics/local.md#why-filtering-before-the-join-is-promising)
+   drops from over six million lookups to 30,988. Count the CPU and
+   network effect separately. A local lookup saves no transfer bytes.
 3. Compare row groups and page postings for selective and scattered keys.
    Account for index bytes, requests, update effort and latency. A
    reduction in Parquet bytes alone cannot predict a faster query.

@@ -14,16 +14,32 @@ from r2_pages import Local, check, encode, read_ticket
 def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("--pin", type=Path, required=True, help="trusted ZQA1 ticket")
+    p.add_argument(
+        "--lookup-pin", type=Path, help="second local ZQA1 pin for an inner join"
+    )
+    p.add_argument(
+        "--lookup-mib", type=int, help="build payload cap, 1 to 64 MiB (default 64)"
+    )
     group = p.add_mutually_exclusive_group(required=True)
-    group.add_argument("--objects", type=Path, help="directory of immutable local objects")
-    group.add_argument("--worker-pool", type=Path, help="private HTTPS worker configuration")
+    group.add_argument(
+        "--objects", type=Path, help="directory of immutable local objects"
+    )
+    group.add_argument(
+        "--worker-pool", type=Path, help="private HTTPS worker configuration"
+    )
     p.add_argument("--native-dir", type=Path, default=Path(".build/vm-input/analytics"))
     p.add_argument("-q", "--sql", required=True)
     p.add_argument("--scratch-dir", type=Path)
-    p.add_argument("--no-index", action="store_true", help="bypass pruning, still recheck all rows")
-    p.add_argument("--stats", action="store_true", help="send the resource receipt to stderr")
+    p.add_argument(
+        "--no-index", action="store_true", help="bypass pruning, still recheck all rows"
+    )
+    p.add_argument(
+        "--stats", action="store_true", help="send the resource receipt to stderr"
+    )
     for option in Budget.__dataclass_fields__:
-        p.add_argument("--" + option.replace("_", "-"), type=int, default=getattr(Budget, option))
+        p.add_argument(
+            "--" + option.replace("_", "-"), type=int, default=getattr(Budget, option)
+        )
     return p
 
 
@@ -34,6 +50,10 @@ def main(args):
     )
     pin = read_ticket(args.pin)
     budget = Budget(**{k: getattr(args, k) for k in Budget.__dataclass_fields__})
+    check(
+        args.lookup_mib is None or args.lookup_pin, "--lookup-mib requires --lookup-pin"
+    )
+    check(not (args.lookup_pin and args.worker_pool), "joins require local --objects")
     if args.worker_pool:
         from endpoints import Indexed, PoolClient
         from pool_cli import config
@@ -49,16 +69,30 @@ def main(args):
         check(args.objects.is_dir(), "missing local object directory")
         store = Local(args.objects)
         channels = None
-    data, stats = run(
-        args.native_dir,
-        store,
-        pin,
-        args.sql,
-        budget,
-        channels=channels,
-        no_index=args.no_index,
-        folder=args.scratch_dir,
-    )
+    options = {"no_index": args.no_index, "folder": args.scratch_dir}
+    if args.lookup_pin:
+        from qa_join import join
+
+        data, stats = join(
+            args.native_dir,
+            store,
+            pin,
+            read_ticket(args.lookup_pin),
+            args.sql,
+            budget,
+            lookup_mib=64 if args.lookup_mib is None else args.lookup_mib,
+            **options,
+        )
+    else:
+        data, stats = run(
+            args.native_dir,
+            store,
+            pin,
+            args.sql,
+            budget,
+            channels=channels,
+            **options,
+        )
     sys.stdout.buffer.write(data)
     if args.stats:
         sys.stderr.buffer.write(encode(stats) + b"\n")

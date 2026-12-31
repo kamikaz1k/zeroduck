@@ -2,10 +2,11 @@
 
 [Current tasks](../ROADMAP.json) · [Open the dashboard](../benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Last recorded run](record.json) · [Test recipes](suites.py) · [Proof evidence](../verification/README.md)
 
-**A01, A02, A03, A05 and A06.** [Indexed analytical SQL](../engine/sql/analytics/README.md)
+**A01, A02, A03, A05, A06 and A09.** [Indexed analytical SQL](../engine/sql/analytics/README.md)
 adds a separate schema-bound path. One plan drives local reads and a fixed
 pool of dedicated readers. See the [matched measurements and limitations](../benchmarks/results/analytics/README.md).
-Use `analytics-layout` for native images, `analytics` for 11 instruction
+The [two-pin inner join](../engine/sql/analytics/README.md#local-inner-join) runs locally.
+Use `analytics-layout` for native images, `analytics` for 14 instruction
 fragments, `analytics-guest` for typed results, index and endpoint errors
 and `analytics-report` for the paired runs and dashboard. This path
 still needs live R2 validation. S20 needs two independent machines.
@@ -156,7 +157,9 @@ checks the Mac before launch and each wave with an extra 4 GiB allowance,
 requiring at least 28 GiB free by default. It cannot reserve blocks
 against other processes. See the [runbook](../benchmarks/scatter/README.md#disk-space).
 
-**Keep three trials separate.** The [R2 results](../benchmarks/results/remote_stream/README.md) cover a real 3,603,055,378-byte CELLxGENE snapshot of 45 files, an independent 4,097-object fixture that bypassed Iceberg capture, and a 1,953,125-file model using 39 small source files. The last models a petabyte's file count. It never read a physical petabyte. The [64-bit TPC-H study](../benchmarks/results/tpch/README.md) is a different experiment. The newer [analytical pool](../benchmarks/results/analytics/lineitem.md) verified Q1 and Q6 at SF1 using all 6,001,215 line items in a different eight-file layout. DuckDB separately checked [all 22 references](../benchmarks/results/tpch/sf1-reference.json).
+**Keep three trials separate.** The [R2 results](../benchmarks/results/remote_stream/README.md) cover a real 3,603,055,378-byte CELLxGENE snapshot of 45 files, an independent 4,097-object fixture that bypassed Iceberg capture, and a 1,953,125-file model using 39 small source files. The last models a petabyte's file count. It never read a physical petabyte.
+
+**TPC-H coverage.** The [64-bit part-key study](../benchmarks/results/tpch/README.md) measures indexed lookups. The [analytical pool](../benchmarks/results/analytics/lineitem.md) verified Q1 and Q6 at SF1 using all 6,001,215 line items in a different eight-file layout. The [single-CPU study](../benchmarks/results/analytics/local.md) verified both queries and Q12 with 1.5 million orders. Its lookup must fit in memory. DuckDB separately checked [all 22 references](../benchmarks/results/tpch/sf1-reference.json).
 
 ## What counts as evidence?
 
@@ -165,7 +168,7 @@ against other processes. See the [runbook](../benchmarks/scatter/README.md#disk-
 | R2 delivery and replay | [Read-only and earlier checkpoint timings](../benchmarks/results/elastic/README.md) · [recovery model](../verification/scatter/README.md#recovery-model) · [negative controls](../benchmarks/elastic/test_audit.py) | One Mac. Direct replies, optional attached disk, manual restart and a retained pin. Local checkpoints cap payloads at 1 GiB per job and leave 1 GiB free on their volume. The 200-state model assumes atomic conditional writes. The relay and storage implementation have no whole-system proof. |
 | Local delivery | [S13 protocol checks](../verification/scatter/README.md) · [86 completed trials](../benchmarks/results/scatter/README.md) · [26 isolated invocations](../benchmarks/results/scatter/isolation.json) | TLA+ explored 604 states at three tasks, two live slots and two attempts. Five retries in 185 generated comparisons at 1–16 readers. One direct control interrupted. No cloud, durable recovery or general distributed SQL claim. |
 | Code layout and identity | `build` packs readers, checks [negative layouts](../tests/sql/layout.sh), verifies digests and matches instruction slices. | ELF describes the Linux executable. A valid memory map alone says nothing about SQL results. |
-| Local instruction properties | `proofs` runs the [thirteen contract sets](suites.py) and the abstract models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and earlier SQL operators add fourteen local properties with two negative controls. The new analytical path adds 22 conditions across 11 fragments and one deliberate mask error. |
+| Local instruction properties | `proofs` runs the [thirteen contract sets](suites.py) and the abstract models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and earlier SQL operators add fourteen local properties with two negative controls. The new analytical path adds 28 conditions across 14 fragments and one deliberate mask error. |
 | Whole-reader verification | [Reader investigation](../verification/reader/README.md) · [later decoder experiment](../verification/reader/PAIRWISE.md) | **Open.** Both the original SQL control and shared reader hit `elf-inline-data` at byte 976 with ZeroLang 0.17.0. Reproducing that diagnostic passes a regression check. It proves no end-to-end SQL claim. |
 | Storage protocol | [Invariants](../INDEX-PROTOCOL.md) · [TLA+ retirement pilot](../verification/retirement/README.md) · [system validation plan](../INDEX-VALIDATION.md) | Nine finite TLC configurations and 16 replay cases. Two real design hazards involve reuse after confirmation and a delayed delete retry. Remote cleanup stays disabled. Models do not establish implementation correctness. |
 | Query answers and failures | `guest` runs DuckDB differential tests, explicit refusals, spill and protocol checks against local Parquet, index tests and cleanup replays. | Remote protocol tests use local storage. [Archived live R2 trials](../benchmarks/results/remote_stream/measurements.json) are checked separately. |

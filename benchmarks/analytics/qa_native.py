@@ -44,7 +44,18 @@ class Stream:
     """
 
     def __init__(
-        self, root, plan, mode, *, capacity, scratch, output, folder, deadline, cancelled=None
+        self,
+        root,
+        plan,
+        mode,
+        *,
+        capacity,
+        scratch,
+        output,
+        folder,
+        deadline,
+        cancelled=None,
+        lookup=0,
     ):
         if mode not in (1, 2, 3) or len(plan) != BLOCK:
             raise ValueError("pipeline entry")
@@ -53,10 +64,12 @@ class Stream:
             and not capacity & (capacity - 1)
             and 0 <= scratch <= 1 << 40
             and 0 < output <= 8 * MIB
+            and 0 <= lookup <= (64 * MIB if mode == 1 else 0)
         ):
             raise ValueError("query budget outside reader limits")
         self.root, self.plan, self.mode = Path(root).resolve(), plan, mode
         self.capacity, self.scratch, self.output = capacity, scratch, output
+        self.lookup = lookup
         self.folder, self.deadline = folder, deadline
         self.data = bytearray()
         self.spill = 0
@@ -103,7 +116,9 @@ class Stream:
         if self.scratch:
             self.temp = tempfile.TemporaryFile(dir=self.folder)  # noqa: SIM115 - owned by Stream
         fd = self.temp.fileno() if self.temp else 0
-        options = config(self.mode, self.capacity, fd, self.scratch, self.output)
+        options = config(
+            self.mode, self.capacity, fd, self.scratch, self.output, self.lookup
+        )
         return [self.root / "qa-exec"], (fd,) if fd else (), self.plan + options
 
     terminator = END
@@ -132,7 +147,7 @@ class Stream:
             raise self.error
         if self.process.returncode == 3:
             raise ValueError(
-                "SQL capacity exceeded (vectors, key width, spill runs, scratch or output)"
+                "SQL capacity exceeded (vectors, lookup, key width, spill runs, scratch or output)"
             )
         if self.process.returncode:
             raise ValueError(
@@ -197,8 +212,8 @@ class Stream:
 
 # Pins identify immutable, directly authored Linux AArch64 image bytes.
 IMAGES = {
-    "qa-bind": "8e8d2c61fa8b0c932d3808458fab98c2c9ed050ef59ebc6c085c97a1f2ed015f",
-    "qa-exec": "65efeb89a7512c0fd313397502472432839618de406eb4f2f18faec703df479e",
+    "qa-bind": "f45ba27aebe451f1901fa0b3b1553e2125baea4ebf38fb611e48ebc9d6e61fa4",
+    "qa-exec": "90ae11dfb743e8267381ccd104bf90a4aa300c774a9467224f8246369bea5906",
     "qa-route": "256362ec89c90215d3d89bd2724a32468a7e7207598b46a295ec8d2db6a80fcd",
 }
 

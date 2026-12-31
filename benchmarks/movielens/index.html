@@ -1259,6 +1259,11 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 #qaChart .qaMeter i{background:var(--soft);height:15px;border-radius:2px}
 #qaChart .qaMeter em{display:block;background:var(--green);height:100%;border-radius:2px}
 #qaChart .qaMeter:last-child em{background:var(--amber)}
+#qaFilter label{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+#qaFilter input{height:18px;width:18px;accent-color:var(--green);margin:0}
+#qaFilter .qaTrack{display:block;background:var(--line);height:10px;margin:12px 0 8px;border-radius:2px}
+#qaFilter .qaTrack span{display:block;background:var(--green);height:100%;border-radius:2px}
+#qaFilter b{font:600 15px var(--mono)}
 #qaChart .qaFacts{background:var(--soft);padding:14px 18px;border-radius:9px;min-width:0}
 #qaChart .qaPoints{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
 #qaChart .qaPoints strong{display:block;font:600 clamp(17px,2.1vw,24px) var(--mono)}
@@ -1304,12 +1309,12 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 </div></header>
 <main>
 <section id="sqlLab" hidden aria-labelledby="qaTitle">
- <div class="row"><div class="label">Distributed SQL &nbsp; / &nbsp; A01 · A02 · A03 · A05 · A06</div><small id="qaState"></small></div>
- <h2 id="qaTitle">How do we keep a price exact?</h2>
+ <div class="row"><div class="label">Analytical SQL &nbsp; / &nbsp; A02 · A06 · A09 · A12</div><small id="qaState"></small></div>
+ <h2 id="qaTitle">How do shipments find their orders?</h2>
  <div class="qaBody">
   <div class="qaIllustration">
    <label for="qaTour" class="label">Illustration &nbsp; / &nbsp; Follow a query</label>
-   <select id="qaTour"><option value="prices">Q6 · A discount on a shipment</option><option value="groups">Sales · When to apply HAVING</option></select>
+   <select id="qaTour"><option value="join">Q12 · Shipping priority</option><option value="prices">Q6 · A discount on a shipment</option><option value="groups">Sales · When to apply HAVING</option></select>
    <div class="qaStrip" id="qaTiles"></div>
    <input id="qaStep" type="range" aria-label="Step through the query" min="0" max="4" step="1" value="0">
    <p id="qaExplain" class="qaText" aria-live="polite"></p>
@@ -1317,7 +1322,7 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
   <div><strong id="qaNow"></strong><p id="qaWhy"></p><small id="qaNext"></small></div>
  </div>
  <div id="qaChart" hidden>
-  <div class="label">Measured locally &nbsp; / &nbsp; Four readers and one coordinator</div>
+  <div class="label" id="qaSetup">Local measurements</div>
   <p id="qaStudy"></p>
   <p id="qaSummary"></p>
   <div class="qaCompare">
@@ -1332,6 +1337,20 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
     </div>
     <div id="qaBars" aria-live="polite"></div>
     <p id="qaNote"></p>
+    <details id="qaPhases" hidden>
+     <summary>Where did ZeroDuck spend its time?</summary>
+     <p id="qaIntervals"></p>
+     <p>Each interval is a median. Feeding an input includes local reads, checks and waiting for the native reader. The reader can keep working after the final batch. These times cannot isolate hashing or decoding alone.</p>
+    </details>
+    <details id="qaFilter" hidden>
+     <summary>What if we filtered shipments first?</summary>
+     <p>Today each shipment looks up its order before we check the dates and delivery method. The shipment file alone has everything needed for those checks.</p>
+     <label><input type="checkbox" id="qaPreJoin"> Model filtering before lookup</label>
+     <span class="qaTrack" aria-hidden="true"><span id="qaProbeBar"></span></span>
+     <b id="qaProbeCount" aria-live="polite"></b>
+     <p id="qaProbeCost"></p>
+     <p>These work counts come from the data and lookup algorithm. The proposed change keeps the same Parquet reads. Its effect on elapsed time is unknown.</p>
+    </details>
     <details><summary>View the SQL and timing runs</summary><pre id="qaSql"></pre><p id="qaTimes"></p></details>
     <details id="qaHistory" hidden>
       <summary>Compare three rounds for this query</summary>
@@ -1344,10 +1363,17 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
     <div class="label" id="qaDataset"></div>
     <div class="qaPoints">
      <div><strong id="qaGroups"></strong><span>Groups read</span></div>
-     <div><strong id="qaGets"></strong><span>GET requests</span></div>
+     <div><strong id="qaGets"></strong><span id="qaGetsLabel">GET requests</span></div>
      <div><strong id="qaWrites"></strong><span>Object writes</span></div>
     </div>
     <p id="qaRead"></p><p id="qaDisk"></p>
+    <details id="qaLookup" hidden>
+     <summary>Would a smaller lookup fit?</summary>
+     <label for="qaCap">Memory for saved order rows</label>
+     <input id="qaCap" type="range" min="1" max="64" value="36" step="1">
+     <p id="qaCapResult" aria-live="polite"></p>
+     <p>Q12 keeps 12 bytes for an order number and a link to an earlier match, plus one byte for validity, four for length and the priority text. Another 4 MiB holds the bucket heads. Grouping and decoding use separate memory.</p>
+    </details>
     <div id="qaPages" hidden>
      <div class="label">What if we indexed smaller pages?</div>
      <p id="qaTrade"></p><div id="qaRanges"></div>
@@ -2202,7 +2228,7 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
   </div>
   <details id="pbPath"><summary>What we tested locally and what remains open</summary>
     <ol>
-      <li><b>M0</b><span>DuckDB matched all 22 SF1 answers. No complete TPC-H query is verified in ZeroDuck yet.</span><small>Reference only</small></li>
+      <li><b>M0</b><span>DuckDB matched all 22 SF1 answers. The later analytical reader verified Q1, Q6 and Q12 separately from this experiment.</span><small>Reference</small></li>
       <li><b>M1</b><span>Check 371,228 signed keys across two fixtures. Replay 1.15 GB of decoded keys in 4.63–5.28 seconds including comparison.</span><small>Local extraction</small></li>
       <li><b>M2</b><span>Test 14,356 lookups across four directory depths. Separate probes returned 226,155 correct IDs from a domain of 133 million groups.</span><small>Sampled paths</small></li>
       <li><b>M3</b><span>Connect the ID lists to SQL over 1,024 real files. The part 15 lookup asked for 148,144 index bytes in eight reads before accessing the selected files.</span><small>Local reader</small></li>
@@ -5543,6 +5569,65 @@ function showPeer(s){
  $('peerQuery').onchange=$('peerMetric').onchange=draw
  draw()
 }
+function sqlMeters(c,key,unit){
+ const cap=Math.max(1,c.zero[key],c.duckdb[key])
+ $('qaBars').innerHTML=[c.zero[key],c.duckdb[key]].map((v,i)=>'<div class="qaMeter"><span>'+(i?'DuckDB':'ZeroDuck')+'</span><i><em style="width:'+100*v/cap+'%"></em></i><b>'+unit(v)+'</b></div>').join('')
+ $('qaSql').textContent=c.sql.replace(/ (FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT) /g,'\n$1 ')
+ $('qaTimes').textContent='ZeroDuck took '+c.zero.times.map(num).join(', ')+' ms. DuckDB took '+c.duckdb.times.map(num).join(', ')+' ms.'
+}
+function drawLocal(c,m,key,bytes,work,example){
+ const duration=c.zero[key],control=c.duckdb[key],wall=key==='ms'
+ const joined=c.build>0
+ $('qaStudy').textContent='A09 · 3 of 22 complete TPC-H queries verified locally'
+ const lead=duration>control?'DuckDB':'ZeroDuck'
+ const ratio=Math.max(duration,control)/Math.min(duration,control)
+ const other=lead==='DuckDB'?'ZeroDuck':'DuckDB'
+ $('qaSummary').textContent=lead+(wall?' finished in ':' used ')+fmt(Math.min(duration,control),1)+(wall?' ms. ':' ms of CPU time. ')+other+(wall?' took ':' used ')+fmt(ratio,2)+'× as much time.'
+ sqlMeters(c,key,v=>fmt(v,1)+' ms')
+ const range=r=>fmt(Math.min(...r.times),1)+' to '+fmt(Math.max(...r.times),1)+' ms'
+ $('qaTimes').textContent+=' In paired rounds, ZeroDuck finished first '+c.zero_wins+' of '+m.reps+' times.'
+ if(wall)$('qaSummary').textContent+=' ZeroDuck ranged from '+range(c.zero)+' and DuckDB from '+range(c.duckdb)+'.'
+ $('qaNote').textContent='Median of '+m.reps+' runs. '+(wall?'The clock starts before launching each command and stops after collecting the answer.':'CPU includes process startup and all children inside the shared limit.')+' Network access and disk spill were disabled for both engines.'
+ $('qaHistory').hidden=$('qaPages').hidden=true
+ const phases=c.phases_ms
+ $('qaPhases').hidden=!phases
+ const filtered=work?.filtered_probes[example]
+ $('qaFilter').hidden=filtered===undefined
+ if(filtered!==undefined){
+  const check=$('qaPreJoin')
+  check.onchange=()=>{
+   const n=check.checked?filtered:work.probes
+   const visits=check.checked?work.filtered_comparisons[example]:work.comparisons
+   $('qaProbeBar').style.width=(100*n/work.probes)+'%'
+   $('qaProbeCount').textContent=num(n)+' order lookups'
+   const note=check.checked?fmt(100*(1-n/work.probes),2)+'% fewer lookups. ':'The current reader visits every entry in a bucket to keep duplicate matches. '
+   $('qaProbeCost').textContent=note+num(visits)+' full order number comparisons across '+num(n)+' shipments.'
+  }
+  check.onchange()
+ }
+ if(phases){
+  const t=key=>fmt(phases[key],1)+' ms'
+  $('qaIntervals').textContent='Feeding orders took '+t('build')+'. Feeding line items took '+t('probe')+'. Opening both indexes and binding SQL took '+t('bind')+'. Another '+t('wrapper')+' fell outside the query driver, including launching Python and returning the result.'
+ }
+ $('qaDataset').textContent=(joined?'Orders and line items':'LINEITEM')+' · '+bytes(c.source)+' · ZeroDuck'
+ $('qaGroups').textContent=c.groups+' / '+c.total
+ $('qaGets').textContent=num(c.gets)
+ $('qaWrites').textContent=m.object_writes
+ $('qaRead').textContent=(joined?'ZeroDuck read '+bytes(c.build)+' from orders and '+bytes(c.data-c.build)+' from line items. ':'ZeroDuck read '+bytes(c.data)+' from line items. ')+'Index pages added '+bytes(c.index)+'. DuckDB chose its own ranges in the same read-only files. Its read volume was not measured.'
+ $('qaDisk').textContent=joined?'The 1.5 million orders require '+fmt(m.lookup/2**20,2)+' MiB of saved rows plus 4 MiB for the lookup table. Q12 stopped without an answer at 36 MiB of row space and succeeded at 37 MiB. Timed runs allowed 64 MiB for rows.':'This query uses one table. It needs no order lookup.'
+ $('qaLookup').hidden=!joined
+ const slider=$('qaCap')
+ slider.oninput=()=>{
+  const cap=+slider.value,gap=cap-m.lookup/2**20
+  const label=[32,36,37,64].includes(cap)?'Tested on Q12':'Estimated from row sizes'
+  const msg=cap+' MiB · '+(gap<0?'Short by ':'Fits with ')+fmt(Math.abs(gap),2)+' MiB'+(gap<0?'':' free')+'. '+label+'.'
+  $('qaCapResult').textContent=msg
+  slider.setAttribute('aria-valuetext',msg)
+ }
+ slider.oninput()
+ $('qaProfile').textContent='Each engine had one CPU and 512 MiB total on the same Linux VM. There is no per-query memory measurement. Both started fresh for every statement after one warm-up. ZeroDuck includes the Python driver. DuckDB includes defining views on the files.'
+ $('qaMethod').textContent=m.timed+' timed answers matched on the original Parquet files. Q1, Q6 and Q12 also matched DuckDB’s SF1 references. The two variations do not count toward TPC-H coverage. These are engineering measurements. Only Q1 and Q6 have also run through the four-worker pool.'
+}
 function drawAnalytics(s){
  const a=s.analytics
  $('sqlLab').hidden=$('qaLink').hidden=!a
@@ -5552,9 +5637,15 @@ function drawAnalytics(s){
  const tour=$('qaTour')
  if(!slider.moved)slider.value=a.phase===4?0:a.phase
  function draw(){
-  const prices=tour.value==='prices'
-  $('qaTitle').textContent=prices?'How do we keep a price exact?':'When does a group qualify?'
-  const steps=prices?[
+  const prices=tour.value==='prices',join=tour.value==='join'
+  $('qaTitle').textContent=join?'How do shipments find their orders?':prices?'How do we keep a price exact?':'When does a group qualify?'
+  const steps=join?[
+   [['42','51','42'],['Mail','Ship','Mail'],[1,1,1],'The shipping file has order numbers, dates and delivery methods. Only the orders file has priority. In this example, all three shipments meet the date rules.'],
+   [['42','51','62'],['Urgent','Low','High'],[1,1,0],'Read the order number and priority into a temporary lookup table once. It lives in memory for this query. The permanent Parquet index helps choose which row groups to read.'],
+   [['42','51','42'],['Urgent','Low','Urgent'],[1,1,1],'Look up each shipment by its full order number. Order 42 appears on two shipment rows, so both contribute to the result. An unknown or missing order number contributes nothing.'],
+   [['Mail','Mail','Ship'],['High +1','High +1','Low +1'],[1,1,1],'For each matching pair, the SQL CASE expressions add one to the appropriate count. If two order rows had the same number, both matches would count too.'],
+   [['Mail','Ship'],['2 high','1 low'],[1,1],'The final result groups counts by delivery method. The real query loads 1.5 million orders. If the lookup fills up, ZeroDuck stops before returning an incomplete answer.']
+  ]:prices?[
    [['1993','1994','1995'],['Skip','Keep','Skip'],[0,1,0],'Q6 asks about shipments in 1994. January 1 counts. January 1 of the following year is outside the range. A date can appear in every file.'],
    [['4%','5%','6%','7%'],['Skip','Keep','Keep','Keep'],[0,1,1,1],'Keep discounts between 5% and 7%, including both ends. An unknown discount does not qualify.'],
    [['23','24','25'],['Keep','Skip','Skip'],[1,0,0],'Quantity must be below 24. A row with quantity 23 and a 6% discount passes all three filters.'],
@@ -5577,7 +5668,7 @@ function drawAnalytics(s){
  draw()
  $('qaChart').hidden=!a.study
  if(!a.study)return
- const cases={...a.lineitem?.cases,...a.study.cases}
+ const cases={...a.local?.cases,...a.lineitem?.cases,...a.study.cases}
  const picker=$('qaCase'),metric=$('qaMetric')
  const bytes=n=>n>=1e6?fmt(n/1e6)+' MB':n>=1e3?fmt(n/1e3,1)+' kB':num(n)+' B'
  const mib=n=>fmt(n/(1024*1024),1)+' MiB'
@@ -5592,23 +5683,33 @@ function drawAnalytics(s){
    return opt
   }
   picker.replaceChildren()
-  if(a.lineitem)picker.append(group('TPC-H SF1 and variants',a.lineitem))
+  if(a.local)picker.append(group('One core · local Parquet',a.local))
+  if(a.lineitem)picker.append(group('Four workers · SF1 on HTTPS',a.lineitem))
   picker.append(group('Sales and CELLxGENE · earlier build',a.study))
   picker.dataset.keys=Object.keys(cases).join()
  }
- picker.value=Object.hasOwn(cases,prev)?prev:(a.lineitem?'q6':'sales')
+ picker.value=Object.hasOwn(cases,prev)?prev:(a.local?'q12':a.lineitem?'q6':'sales')
  function redraw(){
-  const k=picker.value,c=cases[k],key=metric.value
+  const k=picker.value,c=cases[k],local=!!s.analytics.local?.cases[k]
+  for(const o of metric.options)o.disabled=local&&!['ms','cpu'].includes(o.value)
+  if(metric.selectedOptions[0]?.disabled)metric.value='ms'
+  const key=metric.value
+  $('qaGetsLabel').textContent=local?'Local reads':'GET requests'
+  $('qaSetup').textContent=local?'Local Parquet · one CPU · 512 MiB':'Local HTTPS mirror · four readers and one coordinator'
+  if(local){
+   drawLocal(c,s.analytics.local.metrics,key,bytes,s.analytics.work,k)
+   return
+  }
+  $('qaLookup').hidden=$('qaPhases').hidden=$('qaFilter').hidden=true
   const sf=c.table==='lineitem'
   const {metrics:m,history:past}=sf?s.analytics.lineitem:s.analytics.study
   const z=m.profiles.zero,d=m.profiles.duckdb
-  $('qaStudy').textContent=sf?'A02 · 2 of 22 complete TPC-H queries verified':'Earlier build · 8 queries and 2 controls'
+  $('qaStudy').textContent=sf?'A02 · Q1 and Q6 on the worker pool':'Earlier build · 8 queries and 2 controls'
   $('qaSummary').textContent=(sf?'Q1, Q6 and three additional queries matched DuckDB. ':'')+'ZeroDuck was faster on '+m.wins+' of '+m.count+' queries that read data. The median times add up to '+fmt(m.zero.ms/1000,2)+' s for ZeroDuck and '+fmt(m.duckdb.ms/1000,2)+' s for DuckDB.'
   $('qaProfile').textContent='Separate '+(sf?'Q1':'top-accounts')+' runs sampled the five compute slots together every '+z.period_ms+' ms. Peak sampled memory reached '+mib(z.memory)+' for ZeroDuck and '+mib(d.memory)+' for DuckDB. The combined limit was 1,280 MiB. Shorter peaks can fall between samples.'
   $('qaMethod').textContent=m.timed+' timed answers checked against DuckDB 2.0.1 on the original files. '+(sf?'Only Q1 and Q6 count toward the 22 queries. All five use the same eight SF1 files. This is an engineering comparison, not an official TPC-H result.':'Each data-reading query counts once. Missing-key and forced-spill results are separate. Another '+m.bypass+' checks bypassed pruning.')+' Each engine ran on the same five Linux slots, each with one CPU and 256 MiB. The HTTPS storage mirror shared a 64 MiB/s link on one Mac. The clock includes starting the programs inside the running pool. Live cloud latency and starting the containers are outside the test.'
-  const a=c.zero[key],b=c.duckdb[key],cap=Math.max(1,a,b)
   const unit=v=>key==='ms'||key==='cpu'?num(v)+' ms':bytes(v)
-  $('qaBars').innerHTML=[a,b].map((v,i)=>'<div class="qaMeter"><span>'+(i?'DuckDB':'ZeroDuck')+'</span><i><em style="width:'+100*v/cap+'%"></em></i><b>'+unit(v)+'</b></div>').join('')
+  sqlMeters(c,key,unit)
   $('qaNote').textContent={
    ms:'Median of '+m.reps+' runs, including SQL binding, index lookup, fetching, scanning and final merging. DuckDB used the same selected ranges and a stock CLI for each SQL stage.',
    tx:'Bytes sent across all six network interfaces, including the storage server. This includes TLS and HTTP overhead. The client response is excluded.',
@@ -5617,8 +5718,6 @@ function drawAnalytics(s){
    cpu:'Total CPU time charged to all five compute slots. Several slots can work at the same time.',
    written:'Linux block writes during the query. The filesystem can defer these. Logical temporary files are shown separately.'
   }[key]
-  $('qaSql').textContent=c.sql.replace(/ (FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT) /g,'\n$1 ')
-  $('qaTimes').textContent='ZeroDuck took '+c.zero.times.map(num).join(', ')+' ms. DuckDB took '+c.duckdb.times.map(num).join(', ')+' ms.'
   $('qaHistory').hidden=!past?.length
   if(past?.length){
    const max=Math.max(1,...past.flatMap(round=>[round.ms[k].zero,round.ms[k].duckdb]))
