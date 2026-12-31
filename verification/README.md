@@ -26,6 +26,38 @@ counterexamples. The executable tests exercise dropped results, a killed
 worker, snapshot changes and disk spill. Neither the model nor the local
 contracts verify recovery on independent machines.
 
+The [S19 router](exchange.py) adds four local contracts for hash ownership,
+bucket offsets and cursor arithmetic. [S18](relations.py) adds ten for
+join multiplication, the two accumulators, second-cursor setup,
+decimal conversion, binding two independent key columns and sizing the
+product buffer. Both repack the actual executable and check its
+digest first. The high-word product proof assumes two unsigned 32-bit
+inputs. The low-word proof covers all 64-bit inputs. The tests also
+exercise overflow and malformed streams. Z3 and Bitwuzla rejected
+deliberately broken claims about routing and multiplication.
+[Routing receipts](../benchmarks/results/scatter/exchange-proofs.json)
+and [operator receipts](../benchmarks/results/scatter/relations-proofs.json)
+cover instruction fragments only. SQL equivalence, the Python transport,
+publication order and crash recovery require separate evidence.
+
+The [S18 disk merge](disk_merge.py) adds ten local contracts for 64-bit
+sums, frame ends, heap slots, child indices and output advances.
+The [proof receipts](../benchmarks/results/scatter/disk-merge-proofs.json)
+bind these to the packed 3,776-byte image. A deliberate eight-byte
+cursor instead of sixteen fails the slot check. The contract assumes
+valid entry bounds. It proves neither the heap invariant nor end-to-end
+ordering and delivery. The [native tests](../benchmarks/scatter/test_external.py)
+and [disk checks](../benchmarks/platforms/test_spill.py) exercise those cases.
+
+The [two-input exchange model](scatter/README.md#two-input-exchange)
+explored 10,576 states with three input tasks, two pinned versions and
+two reducers. TLC exposed nine intentionally incorrect rules and found
+a successful path after both a reader and reducer retry. The model
+checks complete coverage even when a missing piece would be empty.
+The [staging model](scatter/README.md#staged-merges) checks replacement
+of task records with a verified total, delayed cleanup and restart on
+the same pins after a lost intermediate result.
+
 The separate [S12 recovery model](scatter/README.md#recovery-model) explored
 200 states with four tasks and two owners. Seven deliberately broken
 policies produced counterexamples. The [S14 and S12 R2 trials](../benchmarks/results/elastic/README.md)

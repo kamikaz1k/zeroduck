@@ -2,7 +2,7 @@
 from contextlib import contextmanager
 from struct import Struct,unpack
 import subprocess
-from guest import MACHINE
+from guest import MACHINE,open_guest
 from common import SHARED
 from native_io import Session,Rejected
 from native_pack import check
@@ -65,7 +65,7 @@ def relay():
     check(SHARED/'native')
     cmd=['container','exec','-i',MACHINE,'taskset','-c','0-3','bash','-ec',
          'cd /tmp/ml32 && exec ./native-pipe']
-    with subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
+    with open_guest(cmd) as proc:
         try:
             pipe=Pipe(proc)
             yield pipe

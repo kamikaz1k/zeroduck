@@ -645,5 +645,12 @@ class Native(Fixture):
                 z.finish()
 
 
+def setUpModule():
+    if os.environ.get("ZD_TEST_CHANNELS") == "1":
+        from guest_channels import runtime_transport
+
+        unittest.enterModuleContext(runtime_transport())
+
+
 if __name__ == "__main__":
     unittest.main()

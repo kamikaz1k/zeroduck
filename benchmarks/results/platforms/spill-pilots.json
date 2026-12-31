@@ -1,0 +1,33 @@
+{
+  "scope": "Single completed ZeroDuck distinct counts from incomplete development runs. Unpaired counters only, excluded from all timing comparisons.",
+  "rows": [
+    {
+      "variant": "regroup",
+      "image": "efbe4a568644ec8937e9687f36c66313ff719111f7df23c14640e8b089ef2dbc",
+      "answer": "c0f18d197272a5a28ae6931e288c565030669e405be6cd9c7a0e6f255b7f9d18",
+      "input": "47e875b99998ff91d38f04971dd9b4dd8f9dff074fd02a6e85f11bae17176833",
+      "tasks": 80,
+      "folds": 9,
+      "storage": 84119650,
+      "earlyOperatorBytes": 2516590680,
+      "finalOperatorBytes": 1342180512,
+      "savedRuns": 704644080,
+      "finalCounts": 335544432,
+      "blockWrites": null
+    },
+    {
+      "variant": "sorted",
+      "image": "f107969b8ce2b818e817b0e7bb578cbf04459393325eb6232a9f91f81bdab22a",
+      "answer": "c0f18d197272a5a28ae6931e288c565030669e405be6cd9c7a0e6f255b7f9d18",
+      "input": "47e875b99998ff91d38f04971dd9b4dd8f9dff074fd02a6e85f11bae17176833",
+      "tasks": 80,
+      "folds": 9,
+      "storage": 84119650,
+      "earlyOperatorBytes": 704654336,
+      "finalOperatorBytes": 335545728,
+      "savedRuns": 704644080,
+      "finalCounts": 335544432,
+      "blockWrites": 2080722944
+    }
+  ]
+}

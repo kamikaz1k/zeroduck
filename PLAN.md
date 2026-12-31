@@ -8,6 +8,169 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+31 December · **S18 on private local disk.** [92 complete answers](benchmarks/results/platforms/spill.md)
+matched across 16 cases. Two of four workers handled more than ten
+million distinct keys each. A fifth slot coordinated the query. Each
+slot had one CPU and 256 MiB. Delivering all 20,971,522 ordered rows to
+a local client took 7.18 s for ZeroDuck and 19.61 s for the DuckDB
+control. Both wrote zero objects, made no index changes and saved no
+recovery checkpoints. Temporary local block writes were 2.38 GB and
+3.41 GB. The 256-task default avoided nine early merges for the count
+and cut local block writes 81% versus eight tasks. A smaller ranked
+join still wrote 41% more in ZeroDuck than DuckDB.
+
+Earlier attempts hit Linux memory limits. An interruption during Mac
+memory pressure led to a second, lighter lab mode with no idle cloud
+emulator and checks between timed queries. Keep the Apple guest for
+native regressions. [Batch interactive commands](workspace/README.md#reproduce-a-run)
+in the offline tests because the Apple VM helper retained a pipe after
+an interactive command. The five groups used 25 connections for 601 commands. The idle Mac
+helper held 25 additional pipe descriptors afterward. The next proposal
+is to test the memory floor on dedicated Linux before changing task sizing
+or investing in optional recovery. See the [priority order](TPCH-PB-PLAN.md#proposed-order-after-removing-the-task-ceiling).
+
+31 December · **S18 large repeat and network tests.** All
+[344 indexed answers across 92 cases](benchmarks/results/platforms/rounds.md)
+matched. The updated 102,425-task exact distinct query completed in
+12m 28s for ZeroDuck and 26m 43s for DuckDB on the same four workers
+and coordinator. Both returned 409,700 distinct IDs. A separate verifier
+matched all 819,400 original rows. Linux measured 2.02 and 2.04 GB of
+network traffic on 152.6 MB of storage reads. There were zero object
+writes. This is one local run per engine, with no claim about cloud
+latency. The million-key ranked join medians were 235 and 401 ms.
+On CELLxGENE, the selective distinct count medians were 320 and 531 ms.
+
+Merging runs of similar sizes reduced ZeroDuck's early scratch writes
+to 26.2 MB. Reusing a connection per task cut Linux traffic on 4,097
+tiny files by 34% without saving a single GET. A lost worker's data
+still triggered a full optional replay. The [proposed order](TPCH-PB-PLAN.md#proposed-order-after-removing-the-task-ceiling)
+is larger reducer state (S18), bounded recovery (S12) and grouping
+files by bytes and requests (S17). Kubernetes keeps control of capacity.
+
+30 December · **S18 staging and key projection.** The
+[first staged pool](benchmarks/results/platforms/rounds.md) completed 102,425
+tasks on 409,700 physical two-row files with at most 256 active task
+records. ZeroDuck took 20m 48s and DuckDB took 37m 41s on the same four
+workers and coordinator. Both returned 409,700 distinct keys. Despite
+only 152.6 MB of storage reads, ZeroDuck processed 626.8 MB of application
+messages and wrote 3.39 GB of temporary data across the early merges.
+Measure connection costs and repeated local work separately. Kubernetes
+owns replica counts. S20 will expose demand and support draining.
+
+30 December · **Earlier S18 on four existing workers.** The
+[indexed SQL runs](benchmarks/results/platforms/relations.md) matched
+DuckDB for 880 timings and 128 controls. A separate 100 timings and 28
+checks on a constrained storage link matched too. For the compacted
+CELLxGENE lookup the simulated shared link brought the four-reducer
+medians to 3.72 s and 3.78 s. The pool handles exact distinct counts, unique
+or repeated ordered keys and integer inner-join counts. Each side can
+pin its own table. Full output, retries, skew, ties, NULLs and spill
+are covered. Returning payload columns, additional types, queries over
+more than 1,024 tasks and recovery from the loss of a peer were open
+at this point. No managed AWS run was planned.
+
+30 December · **S01 and S02 on a physical Iceberg table.** The
+[publisher](benchmarks/results/platforms/iceberg.md) streamed 409,700
+different two-row files, then added the next file in 83 ms. In a separate
+test, indexing 3.60 GB of new CELLxGENE layout took 42.65 seconds after
+commit. Both engines returned the same selective result, but the new
+layout required 78% more Parquet bytes. Keep data layout and index
+freshness as separate measurements. Replayed or dropped notifications
+did not lose a commit in the two local 96-commit tests.
+
+30 December · **S19 completed on the fixed pool.** [Distributed merge results](benchmarks/results/platforms/reducers.md)
+cover 600 paired timed runs and 32 controls. Four reducers helped large
+groupings. Keep the single merger for small or highly overlapping results.
+The [two goals](TPCH-PB-PLAN.md#two-goals) remain bounded execution and wider
+coverage of DuckDB read queries. This work preceded the writer and
+distributed SQL experiments above. S14 still needs
+a read-only direct R2 key.
+Keep DuckDB API comparisons and CPU tuning deferred. Use [focused checks](workspace/README.md#choosing-checks)
+during development and the full suite before handing work back.
+
+30 December · **S12 accounting correction.** Two counter handles could
+reuse the same debit. The [32-byte regression](FIXED.md) now refuses
+the stale handle. A failed disk sync prevents dispatch. A lost reply
+stays charged. The [repeat](benchmarks/results/platforms/compute.md#interruptions-before-and-after-delivery)
+matched both engines on 12 recoveries under snapshot change, 40 controls,
+34 more interruptions and two lost-reply checks. Keep this second run
+out of the primary timing comparison because the Mac was busy.
+
+30 December · **S17 queue order.** In the [3,136 follow-up answers](benchmarks/results/platforms/compute.md#queue-ordering)
+priority cut short p95 in the original shared-link Auto burst from 3.82
+to 1.82 s for ZeroDuck and 4.29 to 2.39 s for DuckDB. With shuffled
+arrivals the direction of the change depended on individual pairs.
+Priority shifted delay, saved no GETs and sometimes reduced throughput.
+Keep arrival order as the default. Across the four timed local studies
+all 8,916 answers matched with 125,724 GETs, 195.74 GB read, 0.66% extra
+message bytes and zero storage writes.
+
+30 December · **S14 second-link decision.** In [40 paired
+comparisons](benchmarks/results/platforms/compute.md#is-a-second-machine-worth-testing)
+two workers moved to a second simulated 32 MiB/s limit. All 48 exact
+range reads matched across both conditions and engines. The split won
+10/10 pairs per engine. It saved 29.3% for ZeroDuck and 28.6% for DuckDB.
+The same four slots are worth testing across two physical hosts when an
+independent connection is available. No host was provisioned.
+
+30 December · **S12 and S17 follow-up.** 34 additional coordinator kills
+led to 20 correct recoveries and six safe refusals. The CLI replay of a
+completed job fetched only 9,144 index bytes. All [5,200 scheduling
+requests](benchmarks/results/platforms/compute.md#timings) matched.
+With four slots, fast-store bursts ran at 17.16 / 10.72 queries per
+second in ZeroDuck / DuckDB. The shared connection narrowed that to
+1.28 / 1.25. Other Mac activity coincided with a 12.8% slowdown in round
+19. Keep every observation and report sensitivity to the final rounds.
+
+30 December · **S14 direct range reads.** [540 paired local
+answers](benchmarks/results/platforms/compute.md) matched the original
+CELLxGENE reference, including a miss, a rare hit and a scattered top ten.
+Both engines used 48 GETs and 101.27 MB for the top ten at every width.
+With four slots the local HTTPS median was 251 ms in ZeroDuck and 311 ms
+in DuckDB. A modeled 25 ms per GET and 32 MiB/s shared link brought both
+to about 3.7 s. The direct private R2 check needs a read-only signing key.
+The [host comparison](TPCH-PB-PLAN.md#when-to-use-a-second-machine)
+holds total compute constant and changes only available network capacity.
+
+30 December · **S12 restarts during a table rewrite.** Twelve process
+interruptions across both engines, two seeds and three widths preserved
+the initial 12,011 identities through four new snapshots. Another 40
+local comparisons matched. One equal-count substitution changed the
+answer digest. Wider incomplete waves cost more to replay. Native Linux
+can supervise a fixed-width job with a private checkpoint and a lifetime
+index allowance. The old files and intact disk still have to survive.
+
+30 December · **S17 confirmation after a lost reply.** An opt-in check
+recovered a slot with a 166-byte exchange across two restarts. It retained
+32 GETs and 163,950 spent bytes. The [TLA+ model](verification/scatter/README.md#confirming-completion-after-a-lost-reply)
+explored 554 states and rejected six unsafe variants. A silently replayed
+POST violates its assumptions. Unknown tickets stay charged.
+
+30 December · **Local elasticity first.** Managed Lambda and EKS trials
+(S15 and S16) are deferred. [The compute plan](TPCH-PB-PLAN.md#compute-priorities)
+starts with direct R2 reads from local workers and recovery during a
+snapshot change. S17 chooses how many existing slots to use. S20 tests a
+separate local controller that can start and drain containers as demand
+changes. The hosted checks stay open. S01 and S02 cover Iceberg publication
+independently of the worker pool.
+
+30 December · **S19 matched single-merger baseline.** [360 Linux answers and
+60 Mac diagnostics](benchmarks/results/platforms/README.md#s19-equal-resource-limits)
+matched with zero object writes. One CPU and 256 MiB on all five containers
+gave medians of 338 ms for ZeroDuck and 614 ms for DuckDB. Disabling reply
+compression raised ZeroDuck to 400 ms. Raising its group budget from 8,192
+to 131,072 brought the compressed median to 324 ms. The earlier slow handoff
+did not recur. The harness now caps DuckDB spill in both SQL stages and
+rejects different resource profiles. No multiple-merger experiment ran.
+
+30 December · **S19 distributed merging, planned.** Both engines used
+one final merger in the [million-group comparison](benchmarks/results/platforms/README.md#how-the-million-group-query-ran).
+DuckDB finished 621 ms sooner on the Lambda emulator path. On local pods
+the gap was 6 ms in ZeroDuck's favor. Each comparison ran once. The
+[experiment](TPCH-PB-PLAN.md#s19-distributed-merging-for-grouped-counts)
+starts by isolating data transfer and memory use, then compares several
+mergers with the best single process. Keep S14 first.
+
 30 December · **S17 budgets on attached disk.** The optional
 [ledger](benchmarks/platforms/README.md#keep-a-read-budget-across-process-restarts)
 remembered 75,744 bytes from a lost task, held its slot, let a second

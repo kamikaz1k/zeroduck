@@ -14,3 +14,10 @@ The normal packer and the proof tools have separate pins. The workspace
 runner keeps raw evidence under `.build/workspace/` and compares fresh
 receipts with [reviewed results](benchmarks/results). The end-to-end SQL
 proof remains open even when the diagnostic checks pass.
+
+During implementation run [focused checks](workspace/README.md#choosing-checks)
+for the changed behavior and its callers. Combine names to share prerequisites.
+Before handing a completed change back for the next assignment, run
+`.venv/bin/python -B workspace/check.py full --record` on the final inputs
+and confirm `python3 workspace/check.py status`. Keep partial results and
+failed attempts visible. The full suite runs offline.

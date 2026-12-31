@@ -92,13 +92,13 @@ def saved():
     return json.loads(buf)
 
 
-def validate_row(r, refs):
+def validate_row(r, refs, *, runtimes=("pod", "lambda")):
     d = refs[r["dataset"]]
     check(
         d["duckdb"] == "2.0.1" and r["result"] == d["cases"][r["query"]], "wrong reference answer"
     )
     check(
-        r["runtime"] in ("pod", "lambda") and r["worker"] == FINGERPRINTS[r["engine"]],
+        r["runtime"] in runtimes and r["worker"] == FINGERPRINTS[r["engine"]],
         "wrong runtime",
     )
     for name in ("spec_id", "plan_sha", "partial_sha"):

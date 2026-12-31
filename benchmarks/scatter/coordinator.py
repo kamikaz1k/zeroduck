@@ -134,14 +134,21 @@ class Window:
             # No final trailer (and therefore no answer) if a read, digest
             # or write fails. A partial sent before that point is speculative.
             path.unlink()
-            self.worker_peak = max(self.worker_peak, r["usage"]["rss_kib"])
-            self.cpu += r["usage"]["user_us"] + r["usage"]["system_us"]
-            if "peak_scratch" in r["stats"]:
-                self.scratch = max(self.scratch or 0, r["stats"]["peak_scratch"])
-                self.runs = (self.runs or 0) + r["stats"]["runs"]
-            self.stage = max(self.stage, r["stage"])
-            del self.slots[n]
-            self.accepted = n
+            self.accept(n)
+
+    def accept(self,n):
+        """Advance only in contiguous receipt order, after transport verification."""
+        check(n==self.accepted+1 and n in self.slots,"unexpected committed task")
+        r=self.slots[n].receipt
+        check(r is not None,"missing worker receipt")
+        self.worker_peak = max(self.worker_peak, r["usage"]["rss_kib"])
+        self.cpu += r["usage"]["user_us"] + r["usage"]["system_us"]
+        if "peak_scratch" in r["stats"]:
+            self.scratch = max(self.scratch or 0, r["stats"]["peak_scratch"])
+            self.runs = (self.runs or 0) + r["stats"]["runs"]
+        self.stage = max(self.stage, r["stage"])
+        del self.slots[n]
+        self.accepted = n
 
     def close(self, expected, files, gets, size):
         check(self.accepted == self.issued == expected and not self.slots, "missing work")

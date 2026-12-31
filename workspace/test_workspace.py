@@ -3,17 +3,111 @@
 import json
 import os
 import re
+import shlex
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from unittest.mock import patch
 
 import check
 import facts
-from suites import CHECKS, STD, Check
+from suites import CHANNEL_TESTS, CHECKS, STD, Check
+
+sys.path.append(str(facts.ROOT / "benchmarks/census"))
+import guest_channels as apple
+
+
+class OfflineChannels(unittest.TestCase):
+    def setUp(self):
+        # Same protocol as the offline guest. Omit Linux CPU affinity on the host.
+        script = (
+            "import sys; sys.path.insert(0,sys.argv[1]); import guest_channels as a;"
+            "a.relay(lambda args: a.command(args)[3:])"
+        )
+        self.pool = apple.Pool([sys.executable, "-IBSu", "-c", script, str(Path(apple.__file__).parent)])
+        self.addCleanup(self.pool.close)
+
+    def job(self, code, **kw):
+        argv = apple.PREFIX + ["taskset", "-c", "0", sys.executable, "-IBSu", "-c", code]
+        return self.pool.open(argv, **kw)
+
+    def test_status_and_eof_stay_with_the_right_command(self):
+        raw = bytes(range(256)) * 2049
+        for code in (0, 3, 0):
+            errors = BytesIO()
+            with self.job(
+                "import sys; data=sys.stdin.buffer.read(); sys.stderr.buffer.write(data[-7:]);"
+                "sys.stdout.buffer.write(data[::-1]); sys.exit(" + str(code) + ")",
+                stderr=errors,
+            ) as p:
+                self.assertEqual(p.stdin.write(raw), len(raw))
+                p.stdin.close()
+                self.assertEqual(p.stdout.read(), raw[::-1])
+                self.assertEqual(p.wait(10), code)
+                self.assertEqual(p.poll(), code)
+                self.assertEqual(errors.getvalue(), raw[-7:])
+        self.assertEqual((self.pool.started, self.pool.calls), (1, 3))
+
+    def test_concurrent_and_early_exit(self):
+        code = "import sys; print(sys.stdin.readline().strip(),flush=True)"
+        with self.job(code) as a, self.job(code) as b:
+            a.stdin.write(b"one\n")
+            b.stdin.write(b"two\n")
+            a.stdin.flush()
+            b.stdin.flush()
+            self.assertEqual(b.stdout.readline(), b"two\n")
+            self.assertEqual(a.stdout.readline(), b"one\n")
+            self.assertEqual(b.wait(10), 0)
+            self.assertEqual(a.wait(10), 0)
+        with self.job("import sys; sys.exit(2)") as p:
+            p.stdin.write(b"ignored" * 10000)
+            self.assertEqual(p.wait(10), 2)
+        with self.job("import sys; print(len(sys.stdin.buffer.read()))") as p:
+            p.stdin.close()
+            self.assertEqual(p.stdout.read(), b"0\n")
+        self.assertEqual((self.pool.started, self.pool.calls), (2, 4))
+
+    def test_connection_limit_preserves_existing_sessions(self):
+        with patch.object(apple, "LIMIT", 1):
+            with self.job("import sys; print(len(sys.stdin.buffer.read()))") as first:
+                with self.assertRaisesRegex(RuntimeError, "guest limit"):
+                    self.job("print(42)")
+                first.stdin.close()
+                self.assertEqual(first.stdout.read(), b"0\n")
+            with self.job("print(42)") as second:
+                self.assertEqual(second.stdout.read(), b"42\n")
+            self.assertEqual((self.pool.started, self.pool.calls), (1, 2))
+
+    def test_reject_bad_frame_and_broken_link(self):
+        with self.assertRaises(ValueError):
+            apple.receive(BytesIO(apple.HEADER.pack(b"I", apple.CHUNK + 1)))
+        with self.assertRaises(EOFError):
+            apple.receive(BytesIO(apple.HEADER.pack(b"O", 10) + b"abc"))
+        with self.assertRaises(ValueError):
+            self.pool.open(["other"])
+        p = self.job("import sys; sys.stdin.read()")
+        with self.assertRaises(subprocess.TimeoutExpired):
+            p.wait(0)
+        p.terminate()
+        self.assertNotEqual(p.wait(1), 0)
+        self.assertEqual(self.pool.idle, [])
+        with self.job("print('fresh')", bufsize=0) as p:
+            self.assertEqual(os.read(p.stdout.fileno(), 128), b"fresh\n")
+        self.assertEqual(self.pool.started, 2)
+
+    def test_enabled_only_for_offline_guest_suites(self):
+        with patch.dict(os.environ, {"ZD_TEST_CHANNELS": "1"}):
+            for item in CHECKS:
+                self.assertEqual(
+                    check.env_for(item).get("ZD_TEST_CHANNELS") == "1",
+                    item.key
+                    in ("remote-protocol", "remote-physical", "ice-publication", "replay", "index-tests"),
+                )
 
 
 class Claims(unittest.TestCase):
@@ -45,6 +139,7 @@ class Claims(unittest.TestCase):
                     "code": 0,
                     "reference": s.receipt,
                     "log": "private-log",
+                    **({"apple_channels": 1, "apple_invocations": 2} if s.key in CHANNEL_TESTS else {}),
                 }
                 for s in CHECKS
             ],
@@ -54,8 +149,17 @@ class Claims(unittest.TestCase):
             "guest": {"duckdb": "v2.0.1 test", "path": "private-machine"},
         }
         visible = json.dumps(facts.public_summary(report))
+        self.assertEqual(json.loads(visible)["peer"], {
+            "counterexample": 9, "witness": 1, "distinct": 10576
+        })
+        self.assertEqual(json.loads(visible)["rounds"], {
+            "counterexample": 9, "witness": 1, "distinct": 732
+        })
         self.assertNotIn("private-", visible)
         self.assertNotIn("command", visible)
+        guest = next(row for row in report["checks"] if row["key"] in CHANNEL_TESTS)
+        with patch.dict(guest, apple_invocations=0), self.assertRaisesRegex(ValueError, "Apple session"):
+            facts.public_summary(report)
         report["checks"][-1]["state"] = "failed"
         with self.assertRaisesRegex(ValueError, "did not pass"):
             facts.public_summary(report)
@@ -105,6 +209,8 @@ class Claims(unittest.TestCase):
                           c["r2_scratch_mib"], c["r2_log_mib"], c["r2_result_mib"]), (2, 2, 3, 8, 48, 32, 64))
         self.assertEqual((c["checkpoint_mib"], c["checkpoint_reserve_mib"]), (1024, 1024))
         self.assertEqual(c["pool_ledger_mib"], 1)
+        self.assertEqual((c["peer_window"], c["peer_window_cap"], c["peer_owner_mib"], c["peer_tx_mib"]), (256, 1024, 24, 512))
+        self.assertEqual((c["writer_parents"], c["writer_block_mib"], c["writer_disk_mib"]), (4096, 16, 8192))
 
 
 class Runner(unittest.TestCase):
@@ -126,18 +232,75 @@ class Runner(unittest.TestCase):
         self.assertTrue(all(s.group == "audit" and ".venv" not in s.command for s in check.select("audit")))
         self.assertTrue(all("--r2" not in s.command and "--write" not in s.command for s in CHECKS))
 
+    def test_combined_checks_run_shared_dependencies_once(self):
+        jobs = check.select("scatter-guest", "remote-protocol", "scatter-guest", "layout")
+        self.assertEqual([s.key for s in jobs], ["layout", "vm", "remote-protocol", "scatter-guest"])
+        self.assertEqual(check.select("pool-sharing", "audit"), check.select("audit"))
+        self.assertEqual(check.select("guest", "proofs", "audit", "build"), CHECKS)
+
+    def test_focused_run_records_scope_but_keeps_portable_record(self):
+        check.save(self.record, {"previous": True})
+        with (
+            patch("sys.argv", ["check.py", "pool-sharing", "pool-protocol", "pool-sharing"]),
+            patch.object(check, "run_check", side_effect=lambda task, *_: {
+                "key": task.key, "state": "pass", "seconds": 0.01,
+            }),
+            redirect_stdout(StringIO()),
+        ):
+            self.assertEqual(check.main(), 0)
+        result = facts.read(self.runs / "latest.json")
+        self.assertEqual(result["profile"], "pool-sharing+pool-protocol")
+        self.assertEqual([r["key"] for r in result["checks"]], ["pool-protocol", "pool-sharing"])
+        self.assertEqual(facts.read(self.record), {"previous": True})
+
+    def test_invalid_scope_is_rejected_before_running(self):
+        for args in [
+            ["pool-sharing", "typo"], ["audit", "history"], ["list", "build"],
+            ["full", "pool-protocol"], ["pool-sharing", "full", "--record"],
+            ["audit", "build", "proofs", "guest", "--record"],
+        ]:
+            with self.subTest(args=args), patch.object(check, "execute") as execute:
+                with (
+                    patch("sys.argv", ["check.py", *args]),
+                    redirect_stderr(StringIO()),
+                    self.assertRaises(SystemExit) as stopped,
+                ):
+                    check.main()
+                self.assertEqual(stopped.exception.code, 2)
+                execute.assert_not_called()
+        self.assertFalse((self.runs / "latest.json").exists())
+
     def test_env(self):
         with patch.dict(
             os.environ,
             PYTHONOPTIMIZE="1",
             ZERODUCK_R2_BUCKET="unused",
             CENSUS_RESULTS="other",
+            ZD_TEST_CHANNEL_LOG="other",
             ZERODUCK_SQL_READER="baseline",
         ):
             env = check.env_for(check.select("index-tests")[-1])
         for key in ("PYTHONOPTIMIZE", "ZERODUCK_R2_BUCKET", "CENSUS_RESULTS", "ZERODUCK_SQL_READER"):
             self.assertNotIn(key, env)
         self.assertEqual(env["ML_TEST_LOCAL_BINDING"], "1")
+        self.assertNotIn("ZD_TEST_CHANNEL_LOG", env)
+
+    def test_guest_counts_are_separate_from_cli_output(self):
+        for i, data in enumerate(("2 8\n1 1\n", "", "1 0\n", "17 40\n", "1 2 3\n")):
+            out = self.out / f"counts-{i}"
+            out.mkdir()
+            script = (
+                'import os; print("Ran 3 tests in 0.1s"); '
+                'open(os.environ["ZD_TEST_CHANNEL_LOG"], "a").write(' + repr(data) + ')'
+            )
+            item = Check("remote-protocol", "guest", "", STD + " -c " + shlex.quote(script))
+            result = check.run_check(item, out, {})
+            self.assertEqual((out / "remote-protocol.log").read_bytes(), b"Ran 3 tests in 0.1s\n")
+            if i == 0:
+                self.assertEqual(result["state"], "pass")
+                self.assertEqual((result["apple_channels"], result["apple_invocations"]), (3, 9))
+            else:
+                self.assertEqual(result["state"], "failed")
 
     def test_dependency(self):
         command = Check("child", "guest", "never invoked", "no_such_program", ("vm",))

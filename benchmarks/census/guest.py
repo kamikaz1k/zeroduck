@@ -1,12 +1,18 @@
 """Pinned offline guest API. No remote credentials enter the SQL guest."""
 from contextlib import contextmanager,nullcontext
-import selectors,subprocess
+import os,selectors,subprocess
 from common import NODE,SHARED
 from scratch import Scratch
 
 MACHINE='zeroduck-'+NODE if NODE else 'zerolang-parquet'
 COMMAND=['container','exec','-i',MACHINE,'taskset','-c','0-3',
          'bash','/scripts/census/isolated.sh' if NODE else '/scripts/census/guest.sh']
+
+def open_guest(cmd):
+    if os.environ.get("ZD_TEST_CHANNELS") == "1" and not NODE:
+        from guest_channels import channels
+        return channels.open(cmd)
+    return subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
 
 def bits(s):return int.from_bytes(bytes.fromhex(s),'little')
 def string(mask,length):
@@ -108,7 +114,7 @@ def server(layout,source='local',cache=False,encoder=False,*,reuse='move'):
         meta=read(RESULT/'producer.json',{})
         if not cache or digest(SHARED/'dict-sizes')!=meta['meta']:raise ValueError('encoder metadata differs')
         extra=['cache',meta['sha'],'dictionary']
-    with subprocess.Popen(COMMAND+['serve',source]+extra,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
+    with open_guest(COMMAND+['serve',source]+extra) as proc:
         try:
             reader=Reader(proc,layout)
             with Scratch(reader.nf,move=reuse=='move') if reuse else nullcontext() as scratch:

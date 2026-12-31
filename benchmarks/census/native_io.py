@@ -6,7 +6,7 @@ from uuid import UUID
 import os,selectors,subprocess
 
 from common import SHARED
-from guest import MACHINE
+from guest import MACHINE,open_guest
 from ice_limits import CapacityError,DEFAULT
 from native_pack import check
 
@@ -107,7 +107,7 @@ def session(sql):
     check(SHARED/'native')
     if not isinstance(sql,str) or '\0' in sql or len(sql.encode())>8192:raise Rejected('invalid SQL frame')
     cmd=['container','exec','-i',MACHINE,'taskset','-c','0-3',PLAN,'--sql',sql,'','',WITNESS]
-    with subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
+    with open_guest(cmd) as proc:
         try:
             s=Session(proc,sql)
             yield s

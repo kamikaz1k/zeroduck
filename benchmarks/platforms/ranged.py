@@ -24,11 +24,14 @@ def grant(query):
     # the HTTP path, host, method or any header.
     check(type(query) is str and 0 < len(query) <= MAX_GRANT, "grant size")
     check(re.fullmatch(r"[A-Za-z0-9_.~%=&+-]+", query), "grant encoding")
-    parts = parse_qs(query, strict_parsing=True, keep_blank_values=True, max_num_fields=16)
+    parts = parse_qs(
+        query, strict_parsing=True, keep_blank_values=True, max_num_fields=16
+    )
     check(all(len(v) == 1 for v in parts.values()), "duplicate grant field")
     check(parts.get("X-Amz-SignedHeaders") == ["host;if-match;range"], "unscoped range")
     check(
-        parts.get("X-Amz-Algorithm") == ["AWS4-HMAC-SHA256"] and "X-Amz-Signature" in parts,
+        parts.get("X-Amz-Algorithm") == ["AWS4-HMAC-SHA256"]
+        and "X-Amz-Signature" in parts,
         "grant method",
     )
     return query
@@ -61,7 +64,9 @@ class Origin:
                 host, port = config["route"]
                 addr = ipaddress.IPv4Address(host)
                 check(
-                    addr.is_private and not addr.is_unspecified and not addr.is_link_local,
+                    addr.is_private
+                    and not addr.is_unspecified
+                    and not addr.is_link_local,
                     "emulator route",
                 )
                 self.route = (str(addr), integer(port, 1, 65535))
@@ -110,19 +115,28 @@ class Origin:
             )
         return link
 
-    def fetch(self, obj, lo, hi, run, kind, query, end):
+    def fetch(self, obj, lo, hi, run, kind, query, end, *, task=None):
         key = self.target(run, kind, obj)
         integer(lo, 0, obj.size - 1)
-        integer(hi, lo + 1, min(obj.size, lo + (GROUP_CAP if kind == "data" else PACKED)))
-        conn = self.connect(end)
+        integer(
+            hi, lo + 1, min(obj.size, lo + (GROUP_CAP if kind == "data" else PACKED))
+        )
+        reusable = task is not None and task.reuse
+        if task is None:
+            conn = self.connect(end)
+        else:
+            check(kind == "data" and task.origin is self, "unexpected range scope")
+            conn = task.take(end)
         try:
+            if conn.sock is not None:
+                conn.sock.settimeout(time_left(end))
             conn.request(
                 "GET",
                 key + "?" + grant(query),
                 headers={
                     "Range": f"bytes={lo}-{hi - 1}",
                     "If-Match": obj.tag,
-                    "Connection": "close",
+                    "Connection": "keep-alive" if reusable else "close",
                 },
             )
             conn.sock.settimeout(time_left(end))
@@ -135,12 +149,60 @@ class Origin:
                 and res.getheader("Content-Range") == f"bytes {lo}-{hi - 1}/{obj.size}"
                 and res.getheader("Content-Length") == str(hi - lo)
                 and not res.chunked
+                and res.getheader("Transfer-Encoding") is None
                 and not res.getheader("Content-Encoding"),
                 "object version or range mismatch",
             )
             body = res.read(hi - lo + 1)
             check(len(body) == hi - lo, "short range")
             time_left(end)
+            # Only reuse a fully consumed, self-delimiting response. If
+            # the service chooses to close, start a new connection next time.
+            if (
+                reusable
+                and res.isclosed()
+                and not res.will_close
+                and conn.sock is not None
+            ):
+                task.idle, conn = conn, None
             return body
         finally:
-            conn.close()
+            if conn is not None:
+                conn.close()
+
+
+class TaskRanges:
+    """One serial map attempt owns at most one open storage connection.
+
+    Every GET still uses its own signed grant, expected version and byte
+    range. A broken stream fails the attempt. Never replay a GET here.
+    """
+
+    def __init__(self, origin, reuse):
+        check(type(reuse) is bool, "connection policy")
+        self.origin = origin
+        self.reuse = reuse
+        self.idle = None
+        self.opens = 0
+        self.closed = False
+
+    def take(self, end):
+        check(not self.closed, "closed range session")
+        conn, self.idle = self.idle, None
+        if conn is None:
+            self.opens += 1
+            conn = self.origin.connect(end)
+        return conn
+
+    def fetch(self, obj, lo, hi, run, kind, query, end):
+        return self.origin.fetch(obj, lo, hi, run, kind, query, end, task=self)
+
+    def __enter__(self):
+        check(not self.closed, "closed range session")
+        return self
+
+    def __exit__(self, *exc):
+        self.closed = True
+        if self.idle is not None:
+            self.idle.close()
+            self.idle = None

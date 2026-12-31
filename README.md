@@ -22,6 +22,7 @@ made any file’s top ten. [Follow those 57 rows through the reader](https://kam
 | Skip remote data for an integer lookup | [Experimental secondary index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) | 98.2% fewer Parquet bytes for [one selective R2 query](benchmarks/results/census/README.md#when-the-index-is-late). Common values can still touch most files. |
 | Stream a pinned index into a remote aggregate | [`--r2-pin` research adapter](#stream-a-pinned-r2-snapshot) | 97.2% fewer bytes including the index for one grouped read on R2. The query driver held at 33.4 MiB in a separate [petabyte file-count model](benchmarks/results/remote_stream/README.md). |
 | Split indexed reads across workers | [`--worker-pool`](#query-an-index-through-a-worker-pool) | [2,702 runtime and scheduling answers](benchmarks/results/platforms/README.md) plus [896 disk budget comparisons](benchmarks/results/platforms/README.md#what-survives-a-restart) on local Lambda emulators and EKS Distro pods. Zero object writes during queries. |
+| Share the merge across four existing workers | [`--reducers` and `--distributed-sql`](engine/sql/exchange/README.md) | [One vs. four mergers](benchmarks/results/platforms/reducers.md) and [joins, sorting and exact distinct counts](benchmarks/results/platforms/relations.md) on indexed, pinned inputs. |
 
 [SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-compact/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Performance dashboard](PROGRESS.html) · [Interactive roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Experiment log](PLAN.md) · [Verification](verification/README.md)
 
@@ -425,6 +426,112 @@ Runtime Interface Emulator and Kubernetes pods using EKS Distro. These
 [local tests](benchmarks/results/platforms/README.md) used AWS Emulator
 storage on one Mac. Managed AWS and physical host loss remain untested.
 
+**Optional distributed reducers.** Four dedicated Linux ARM64 workers can
+read the selected groups and then merge their own share of the keys.
+The [million-group top ten](benchmarks/results/platforms/reducers.md)
+went from 270 to 173 ms in ZeroDuck and 374 to 333 ms in DuckDB when
+moving from one merger to four. A selective CELLxGENE query got slower
+with four, so a single coordinator merge stays the default.
+
+The [distributed SQL preview](engine/sql/exchange/README.md#distributed-sql-on-pinned-tables)
+adds exact distinct counts, ordered keys, repeated matches and ranked
+counts of inner-join matches. Each input is pinned. Use `JOIN t` for a
+second filter at the same version or `JOIN u` with a second receipt.
+This example uses a [configured dedicated pool](engine/sql/exchange/README.md#deployment-boundary).
+
+```sh
+./zeroduck --worker-pool pool.json --native-dir .build/vm-input/remote \
+  --pin left.json --right-pin right.json --distributed-sql --reducers 4 --stats \
+  -q 'SELECT COUNT(*) FROM t a JOIN u b ON a.cell_id=b.cell_id WHERE a.feature_id=-7 AND b.feature_id=2085'
+```
+
+Both inputs need the indexed three-column INT32 schema and the same
+object-store origin. Each side can use `cell_id` or `value_count`.
+Use the same flags and pins to rank keys by their number of matches.
+
+```sql
+SELECT a.cell_id,COUNT(*) n FROM t a JOIN u b ON a.cell_id=b.cell_id
+WHERE a.feature_id=-7 AND b.feature_id=2085
+GROUP BY 1 ORDER BY 2 DESC,1 LIMIT 10
+```
+
+**Long queries.** The [staged pool](benchmarks/results/platforms/rounds.md)
+ran **102,425 tasks over 409,700 physical Parquet files** with 256
+active task records. This stress test used small two-row files and a
+local HTTPS service. One exact distinct count took 12m 28s for ZeroDuck
+and 26m 43s for DuckDB under the same resource limits. Both read 152.6 MB
+in 435,923 GETs with zero object writes. Total Linux network traffic reached
+2.02 GB and 2.04 GB. See the [network breakdown](benchmarks/results/platforms/rounds.md#where-the-network-traffic-went).
+
+The old 1,024-task ceiling now applies to the active batch. Set
+`--stage-tasks` from 1 to 1,024 (default 256) and
+`--peer-timeout-s` from 1 to 86,400 (default 180). Read, transfer,
+distinct-key state, spill and output budgets still apply. Optional
+`--peer-replay` permits one restart from the same pins after confirmed
+worker state loss, charging both attempts to the original budgets.
+Queries write no state to object storage. A [late-loss test](benchmarks/results/platforms/rounds.md#failure-cost)
+repeated all 1,025 tasks and doubled GETs from 4,365 to 8,730.
+A lost coordinator or permanently missing worker still requires
+intervention. Kubernetes owns
+replica counts. These dedicated queries use four existing reader slots.
+
+The default window also applies to large grouped counts. By default, each reducer
+has 24 MiB for retained counts shared across both inputs. A
+single uncompressed run holds at most 1,572,861 keys. The final merge
+and output each use a separate 64 MiB budget. See the [large query
+settings](engine/sql/exchange/README.md#running-past-1024-tasks) before
+raising the read and time limits.
+
+**Large key sets.** With [private scratch disks](engine/sql/exchange/README.md#using-a-private-disk-for-a-large-number-of-keys)
+on the dedicated coordinator and each worker, add `--peer-disk-mib 3072`
+to a distributed SQL query. For larger answers also set `--result-mib 256`.
+Counts can then outgrow RAM. Each reducer keeps up to 511.75 MiB of
+counts across its inputs. [These temporary local writes](benchmarks/results/platforms/spill.md)
+never update the index or save a recovery checkpoint. Object storage
+stays read-only. The pool can still exhaust a disk, memory, exchange
+or answer budget.
+
+On the local HTTPS mirror, two reducers handled **over ten million
+distinct keys apiece**, each under a 256 MiB memory limit. Listing every
+distinct key took **7.18 s in ZeroDuck and 19.61 s in the DuckDB
+control**, including delivery of 177 MB to a local client. That query
+wrote 2.38 and 3.41 GB respectively to local disk. An earlier build hit
+the memory limit in both engines. See the [92 complete answers, another
+join where ZeroDuck wrote more, and the limits of this test](benchmarks/results/platforms/spill.md).
+
+With the same total CPU and memory limits, the [million-key ranked
+join](benchmarks/results/platforms/rounds.md#correctness-cases-that-would-expose-early-pruning)
+took **235 ms in ZeroDuck and 401 ms in DuckDB** at the median of
+five trials. On the [3.60 GB CELLxGENE snapshot](benchmarks/results/platforms/rounds.md#real-rows-and-uneven-joins),
+ranking matches on values between two filters took **1.21 s and 1.51 s**
+on a local HTTPS mirror. These are indexed reads in the same harness.
+They exclude startup and final delivery to the caller.
+
+The [earlier operator comparison](benchmarks/results/platforms/relations.md)
+uses the same planner, transport and final merge for both engines.
+It measures DuckDB inside this pool, separate from standalone DuckDB.
+On a local emulator, four reducers joined a million distinct keys to
+another table and returned counts for 13 keys in **298 ms for ZeroDuck
+and 563 ms for DuckDB** at the median. Returning every distinct key
+instead of a count can cost more in network traffic than reading the
+indexed Parquet ranges.
+
+In the [matched worker study](benchmarks/results/platforms/compute.md)
+four Linux ARM64 workers ran an indexed top ten over 1.35 billion
+CELLxGENE rows. The local HTTPS median was **251 ms for ZeroDuck and
+311 ms for DuckDB**. Sharing a simulated 32 MiB/s with 25 ms per GET
+brought both engines to about 3.7 seconds. Each used 48 GETs, 101.27 MB
+and zero storage writes. This compares both SQL engines in the same
+indexed pool. The [earlier real R2 reads](benchmarks/results/elastic/README.md)
+used a Mac relay.
+
+In [bursts of seven queries](benchmarks/results/platforms/compute.md#timings),
+up to four workers per query gave the highest throughput. Sharing the
+32 MiB/s limit reduced the gap from 17.16 vs 10.72 queries per second
+on local HTTPS to 1.28 vs 1.25. First come, first served remains the
+default. [Limited priority](benchmarks/results/platforms/compute.md#queue-ordering)
+can help short requests and make larger ones wait longer.
+
 After [starting the local lab](benchmarks/platforms/README.md#start-a-local-lab),
 choose the Lambda runtime or pod service. Put `--worker-pool` first.
 
@@ -443,7 +550,8 @@ Lambda emulators, ZeroDuck's median was **49 ms** versus **103 ms** for
 DuckDB 2.0.1 using the same index. Automatic sizing used 29% less mean
 worker time for ZeroDuck and increased the median to 80 ms. These are
 42 synthetic queries per configuration, including misses. A target is
-advisory. A separate million-group merge was faster in DuckDB.
+advisory. The separate [million-group study](benchmarks/results/platforms/README.md#s19-equal-resource-limits)
+reports both the earlier slow ZeroDuck merge and the equal-limit rerun.
 
 The [worker guide](benchmarks/platforms/README.md) covers the SQL subset,
 Python orchestration, deadline and byte controls, sharing slots between
@@ -454,6 +562,15 @@ in memory. The optional [pool ledger](benchmarks/platforms/README.md#keep-a-read
 retains the number of attempts, GETs, bytes and unresolved slots on a
 private disk. It does not store partial results. The [roadmap](TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers)
 tracks the remaining deployment work.
+
+The native Linux coordinator can [restart a killed query
+process](benchmarks/platforms/README.md#recovery-on-the-same-disk) with
+`--checkpoint-dir` and `--restart-limit 1`. In 12 local crash tests,
+both engines returned the original 12,011 row IDs while the Iceberg table
+changed. Checkpointing is optional. It needs the same private disk and
+the original files. The shared pool can also [check a worker's completion
+ticket](benchmarks/platforms/README.md#release-a-slot-after-a-lost-acknowledgement)
+before reusing a slot after reply loss.
 
 ### Resume a private R2 query
 
@@ -557,14 +674,27 @@ ranges. A second ZeroLang executable evaluates SQL, spills and renders
 rows. Python walks the directory, coordinates the bounded downloads
 and hands verified groups to the guest. The default local executable is
 unchanged. Each physical file must fit within 98 MB and 64 row groups.
-The compatibility publisher still admits up to 4,096 physical files
-and needs a new verified view for each snapshot. The larger tests build
-their own immutable directories. Transfer and disk
+The original compatibility publisher admits up to 4,096 physical files.
+The streaming publisher below goes beyond that limit. The logical PB
+tests build their own immutable directories. Transfer and disk
 limits stop the query on exhaustion. Adjust cumulative allowances with
 `--reads`, `--data-mib`, `--index-gets`, `--index-mib` and `--result-mib`.
 Larger allowances permit more work while keeping the same queue sizes.
 
-**When files change.** The [earlier Iceberg adapter](benchmarks/census/STUDY.md#read-a-pinned-version-with-sql)
+**Publish an Iceberg change.** The [streaming writer](benchmarks/remote_stream/README.md#publish-an-iceberg-change)
+reads committed Iceberg manifests, tracks file locations on disk and
+publishes new index pages only where needed. A reader keeps its old pin
+until it finishes. On a local unpartitioned v2 table with 409,700
+distinct two-row files, the next file took **83 ms** to publish and
+wrote 12 index pages. A separate 3.60 GB CELLxGENE rewrite took
+**42.65 s after commit**. The same selective query then read 78% more
+Parquet bytes because the new row groups were larger.
+[Publication lag and read costs](benchmarks/results/platforms/iceberg.md)
+include 504 matched indexed reads on a private HTTPS mirror, with zero
+writes from queries. The writer assumes one trusted checkpoint and
+fixed schema. Row-level deletes and distributed pin publication remain open.
+
+**Earlier update mode.** The [earlier Iceberg adapter](benchmarks/census/STUDY.md#read-a-pinned-version-with-sql)
 compares committed snapshots,
 reuses unchanged index pieces and verifies replacements before publishing
 a new directory. While coverage lags, a reader excludes retired files

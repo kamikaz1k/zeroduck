@@ -1,6 +1,6 @@
 # Indexed queries on a worker pool
 
-[Measurements](../results/platforms/README.md) · [Protocol checks](../../verification/scatter/README.md#shared-capacity) · [Research roadmap](../../ROADMAP.json)
+[Controlled reads and recovery](../results/platforms/compute.md) · [Earlier comparisons](../results/platforms/README.md) · [Protocol checks](../../verification/scatter/README.md#shared-capacity) · [Research roadmap](../../ROADMAP.json)
 
 The coordinator reads the index for an immutable snapshot. A task contains
 a small set of projected row groups and short-lived permission to fetch
@@ -9,11 +9,20 @@ and returns one compressed partial result directly. **Index and data
 objects are read-only during queries.** Publishing fixtures is a separate
 step. Neither the Lambda worker nor the pod needs a shared directory.
 
+The [distributed SQL trials](../results/platforms/relations.md) and
+[merger comparison](../results/platforms/reducers.md) use four isolated
+Linux ARM64 workers and one coordinator on one Mac. The same workers
+read and reduce. Only the emulated object store or local mirror can open
+the Parquet files. Both engines share the same resource limits.
+[S14, S12 and S17](#reproduce-the-direct-worker-tests) cover
+reads, restart during table rewrites and contention for a fixed pool.
+
 The same ARM64 program runs in the [AWS Lambda Runtime Interface Emulator](https://github.com/aws/aws-lambda-runtime-interface-emulator)
 and in Kubernetes pods. The tests used the [Amazon EKS Distro](https://aws.amazon.com/eks/eks-distro/)
 node image in the [EKS Anywhere release bundle](https://anywhere-assets.eks.amazonaws.com/releases/bundles/134/manifest.yaml)
 with [kind](https://kind.sigs.k8s.io/). All ran on one Mac. The store was
-the S3 API of [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html).
+the S3 API of [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html)
+for small fixtures and a private HTTPS range server for CELLxGENE.
 It is intended for development. These timings describe the local setup.
 The earlier [private R2 measurements](../results/elastic/README.md) used
 a Mac relay. Direct access to R2 from a hosted worker, managed Lambda,
@@ -21,11 +30,45 @@ managed EKS, IAM and provider billing still require separate tests.
 
 ## Try an indexed read
 
+For large ordered group counts, see [the dedicated peer pool](../../engine/sql/exchange/README.md)
+and [one, two and four reducer timings](../results/platforms/reducers.md).
+The default remains one merger at the coordinator.
+
 Use a [prepared lab](#start-a-local-lab) or configure [your own endpoints](#deployment-boundary).
 Put `--worker-pool` first. One trusted ZDR1 pin selects one table version.
 The SQL subset accepts a single integer equality on `feature_id` and
 `COUNT(*)`, `SUM(value_count)`, both, or counts grouped by `cell_id`.
 The full local SQL reader has broader coverage.
+
+For the dedicated Linux pool, the [distributed SQL preview](../../engine/sql/exchange/README.md#distributed-sql-on-pinned-tables)
+supports exact distinct counts, ordered keys, repeated or distinct
+inner-join matches, pair counts and ranking by pair count. Each side can
+independently use `cell_id` or `value_count`. `JOIN u` requires a second
+version via `--right-pin`. Pass `--distributed-sql --reducers 4` or
+`--distributed-sql --reducers 2` with the native directory. The
+[first comparison](../results/platforms/relations.md) measures the cost
+of returning every key.
+
+The [staged queries](../results/platforms/rounds.md) keep a bounded
+manifest. `--stage-tasks` sets the maximum active task count (1–1,024,
+default 256). Reducers keep sorted counts until the final step, including
+keys that fall outside a batch's top ten. `--peer-timeout-s` sets the
+overall time budget (1–86,400 seconds, default 180). For longer jobs
+check `--data-mib`, `--reads`, `--index-mib` and `--index-gets` too.
+The [protocol](../../engine/sql/exchange/README.md#running-past-1024-tasks)
+describes the separate byte limits. For large sets of distinct keys,
+the [local disk option](../../engine/sql/exchange/README.md#using-a-private-disk-for-a-large-number-of-keys)
+uses temporary files on each worker and the coordinator. Its
+[measurements](../results/platforms/spill.md) distinguish Linux block I/O
+from object requests and durable recovery writes.
+
+If a reachable peer reports a missing generation, `--peer-replay`
+permits one full restart against the same pins. Prior usage still counts
+toward the same budgets. No remote checkpoints are written. The shared
+pool and attached-disk coordinator below use separate modes. Dedicated
+peer jobs require the same four available slots until completion.
+Kubernetes can manage replica counts independently. Exposing workload
+signals and safely draining a dedicated slot are future work.
 
 ```sh
 dir=.build/platforms/lab
@@ -68,6 +111,34 @@ attempt ledger. Use a compatible pool with at least that many slots.
 Automatic sizing and new scheduling budgets are rejected for disk jobs.
 The optional whole-pool budget below has a separate lifetime. The
 [older object-checkpoint experiment](../elastic/README.md) is separate.
+
+To restart automatically after a **child process** is killed, use the
+native Linux ARM64 coordinator with a fresh checkpoint and a fixed width.
+This example assumes the packaged driver with a writable private volume.
+
+```sh
+/var/lang/bin/python -B /var/task/pool_cli.py --native-dir /var/task \
+  --worker-pool "$config" --pin "$pin" --stats --readers 2 \
+  --checkpoint-dir /retained/job-001 --restart-limit 1 -q "$sql"
+```
+
+[The supervisor](supervise.py) retries only a SIGKILL, up to the requested
+limit of one to three restarts. It requires a valid durable head and
+exclusive access to the same filesystem. It stages the result in a
+private temporary file and checks its size and digest before delivery.
+A failed attempt cannot output a CSV prefix. Keep space for another
+result up to `--result-mib` in addition to the journal and disk reserve.
+A dead supervisor or machine still needs an external restart.
+
+Supervised jobs charge index GETs before send across all attempts and
+replays. A stale counter cannot reuse the previous reservation for
+another read of the same size. If a disk sync fails, no index request
+can be sent with that counter. Reopen the job on an intact volume
+before proceeding. Parquet reservations already survive with the job journal.
+`--stats` reports their combined `reserved_storage_bytes` and
+`reserved_storage_gets`. These include failed attempts. An interruption
+before send can use up the allowance. Existing manual checkpoints
+continue to use per-process index limits.
 
 ## How the scheduler works
 
@@ -148,17 +219,30 @@ def answer(pin_path, sql, output):
     )
 ```
 
-Admission is first come, first served. The scheduler lends free slots to
+Admission defaults to first come, first served. The scheduler lends free slots to
 ready queries in turn. A lone query can use all slots. Shared accounting
 charges index GETs and assigned data GETs before work. A token bucket
 can pace data assignments with `data_bytes_s`, with an initial burst up
 to `max_inflight_bytes`. Index concurrency is separately bounded per query.
-Shared cumulative limits last until the pool is retired. No durable
-cross-process cost ledger or provider-wide bandwidth guarantee exists.
+Shared cumulative limits last until the pool is retired. The optional
+ledger below extends the limits across owners on the same volume.
+Independent pools do not share this budget.
+
+Two experimental choices are available separately in this API.
+
+* `SharedPool(..., max_bypasses=2)` lets a waiting request with an
+  earlier deadline pass an older one. Each older request can be passed
+  at most twice. Ties retain arrival order. This cannot pause a running
+  query or guarantee a deadline. Set zero for the default ordering.
+* `pool.execute(..., schedule={"deadline_ms": 500}, balance=True)`
+  shares predicted bandwidth and slots among admitted queries on each
+  wave. It estimates the next wave only. It uses the ordinary hard
+  limits and rejects a simultaneous fixed width. A deadline includes
+  queue time and is advisory. Pool size stays fixed.
 
 A timeout leaves uncertainty. By default a slot returns to the pool
 with a cooldown and the attempt stays charged. With `hold_uncertain=True`,
-the slot and its range allowance remain reserved for the pool's lifetime.
+the slot and its range allowance remain reserved unless confirmed below.
 Retries use remaining capacity. If none is available the query fails.
 Creating a replacement pool while old work could still run breaks this
 stronger combined limit. See [the finite model](../../verification/scatter/README.md#shared-capacity).
@@ -235,6 +319,25 @@ the shared limit. There is no fencing across different disks, automatic
 provider cancellation, or monetary cap. To recover a query's partials use
 the separate [job checkpoint](#recovery-on-the-same-disk) facility.
 
+### Release a slot after a lost acknowledgement
+
+For a trusted synchronous pod endpoint per slot, enable
+`confirm_finished=True` on a new retained pool, or together with
+`hold_uncertain=True` on an in-memory pool. Reopen with identical
+settings. Call `pool.reconcile(timeout=5)` after a lost reply or restart.
+This checks each held ticket at most once within a shared time budget.
+The returned counters describe the number of probes, confirmed releases
+and known message body bytes.
+
+Only the worker that finished the exact attempt can confirm it. The
+authenticated `POST /finished` path carries a random ticket. It cannot
+publish a result or refund any read. A worker retains at most 256 recent
+completions in RAM. A negative or missing reply leaves capacity reserved.
+Use a transport without automatic POST retries. The [model and
+assumptions](../../verification/scatter/README.md#confirming-completion-after-a-lost-reply)
+explain the risk of redelivery. Lambda and provider cancellation remain
+outside this protocol.
+
 ## Start a local lab
 
 The recorded host used Apple Silicon, Docker Desktop, a local
@@ -281,6 +384,176 @@ stores no production data. When testing, use only one coordinator per
 local RIE slot. The Mac adapters use file locks and the native lab leases
 the whole selected set. The local fault barrier is specific to the
 benchmark pod. Keep it out of deployed images.
+
+### Lightweight local comparisons on a Mac
+
+Native regression tests use the [existing Apple guest](../vm/guests.sh).
+The isolated comparison harness uses Docker for private networking,
+independent CPU and memory limits, separate volumes and Linux counters.
+Keep only one group of workers alive at a time. For S18 mirror trials,
+use `laboratory.py start --mirror-only` in the sourced environment in
+place of the general lab startup. This creates only an internal network.
+No emulator, Kubernetes node or published port is needed. The local
+mirror checks range grants structurally with a disposable identity.
+The setup cannot be used to validate cloud credentials.
+
+The [disk comparison](../results/platforms/spill.md#reproduce) runs
+five compute processes at 1 CPU and 256 MiB each plus a mirror at
+2 CPUs and 512 MiB. The combined container ceilings are 7 CPUs and
+1.75 GiB, excluding the Linux VM, Docker and Mac processes. Containers
+and temporary volumes close after each study. The optional
+`external_trials.py --guard-host` check refuses to start the next
+query if the one-minute load reaches twice the logical CPU count
+or macOS reports memory pressure. It leaves the completed rows on
+disk as a partial series. With `--cooldown-s 10`, each new query in the
+same series waits ten seconds outside its timer. After a warning, it
+allows up to one additional minute for pressure to clear. A critical
+reading ends the series. Timing comparisons require a complete run.
+After experiments, run `lab_python laboratory stop` to remove this
+lab's network. Leave shared VM settings alone.
+
+### Reproduce the direct worker tests
+
+**Audit the saved results anywhere with Python 3.11+.** This uses the
+reviewed, anonymized receipts. It never opens a network connection.
+The [cross-check](compute_results.py) rejects missing local trials,
+repeated invocation IDs, changes to the same query's plan or traffic,
+and differing partial results within either engine. It permits a
+separate direct R2 receipt once that trial is available.
+
+```sh
+python3 -B -S benchmarks/platforms/compute_results.py --check-dashboard
+python3 -B -S benchmarks/platforms/compute_results.py --summary
+python3 -B -S benchmarks/platforms/test_evidence.py
+```
+
+**For a fresh lab**, use the tools, binaries, schema witness and DuckDB
+CLI from the setup above. Stop before starting a lab. The small restart
+tests use synthetic data in the local AWS emulator. The larger study
+also requires the research machine's [existing CELLxGENE
+capture](../remote_stream/README.md#small-physical-iceberg-snapshot),
+including the immutable local files, reviewed pin, reference and
+`source2/verified.sqlite`. Reuse that capture. Rebuilding a different
+snapshot or binary needs a new reference and an explicit review of the
+expected identities. The repository does not contain the private pin.
+
+Run one timing study at a time. For reproducible latency use an idle
+dedicated host. The paired bandwidth and queue trials log host-wide
+one-minute load averages and free space before each block, outside the
+measured query. Neither signal selects or drops samples.
+
+```bash
+set -e
+source benchmarks/platforms/env.sh
+export PYTHONPATH="$PYTHONPATH:$PWD/.build/census/iceberg-site:$PWD/.build/census/python"
+lab_python() { .venv/bin/python -B "benchmarks/platforms/$1.py" "${@:2}"; }
+lab_python check_direct_sdk
+lab_python laboratory start --lambda-only
+out=.build/platforms/lab
+.venv/bin/python -B -c 'from fixtures_lab import small; small()'
+lab_python confirm_trials "$out/confirm.json.gz"
+lab_python boundary_trials "$out/boundaries.json.gz"
+lab_python rewrite_trials "$out/rewrite-drills.json.gz"
+
+# Repeat the recovery checks in new containers after changing the counter.
+lab_python confirm_trials "$out/confirm-repeat.json.gz"
+lab_python boundary_trials "$out/boundaries-repeat.json.gz"
+lab_python rewrite_trials "$out/rewrite-repeat.json.gz"
+
+lab_python direct_fixture
+for mode in local delay shared; do
+  lab_python direct_trials "$mode" "$out/direct-$mode.json.gz"
+done
+lab_python link_trials "$out/links.json.gz"
+
+# Optional independent offline check of all 15 reference answers.
+lab_python mix_reference
+cmp "$out/mix-reference.json" benchmarks/results/platforms/mix-reference.json
+for mode in local shared; do
+  lab_python mix_trials "$mode" "$out/mix-$mode.json.gz"
+  lab_python admission_trials "$mode" "$out/admit-$mode.json.gz"
+done
+lab_python laboratory stop
+```
+
+The [SDK preflight](check_direct_sdk.py) checks six signed index and
+Parquet requests with synthetic settings. It uses the coordinator's
+signer and worker request decoder, blocks DNS and connections and
+supplies a simulated response. Only the optional live run can establish
+that the provider accepts the requests.
+
+The lab flag skips Kubernetes. The comparison uses direct HTTPS
+workers even in this configuration. [The mirror](mirror_server.py) checks
+paths, range bounds, ETags and signed header names. It does not validate
+the signature. It avoids copying the 3.60 GB source into the emulator.
+Only the fixture service mounts the source, read-only. The [rewrite
+drill](rewrite_source.py) uses PyIceberg 0.12.0 with a local SQL catalog.
+Fixture publication runs separately from the read-only queries. Timed
+mixes use the **saved** calibration and references, so a new run cannot
+silently tune the scheduler on its own measurements. The recorder refuses
+to replace a receipt. A file ending in `.unverified.gz` needs investigation.
+
+**Optional live run.** With a fresh lab running, the direct R2 path
+uses an existing private pin and a bucket-scoped [Object Read only
+S3 key](https://developers.cloudflare.com/r2/api/tokens/). On the host
+set the two variables in the deployment section below or put one
+`NAME=value` pair per line in `.build/remote-stream/direct.env` with
+mode 0600. Set `ZERODUCK_R2_ACCOUNT_ID` there too if the account is
+ambiguous. Keep the file out of Git. The coordinator receives the key
+over a private pipe. Workers only see short-lived range grants.
+
+```sh
+lab_python direct_trials r2 "$out/direct-r2.json.gz"
+```
+
+That command runs three repetitions of three indexed queries at three
+widths for two engines. With no retries this is 990 GETs and 1.87 GB of
+response bodies. It has no upload, scan or deployment step. It makes
+real storage requests. Keep it separate from local timing sweeps.
+
+### Replay the million-group comparison
+
+The [S19 study](../results/platforms/README.md#s19-equal-resource-limits)
+compares two one-thread SQL engines in the **same Linux containers**.
+The coordinator and four workers can each use one CPU and 256 MiB with
+swap disabled. Each gets 340 MiB of tmpfs, charged to its memory budget.
+ZeroDuck and DuckDB both receive a 48 MiB spill allowance per SQL stage.
+The driver checks the live limits before warm-up and after the timed
+blocks. The original Mac route is a diagnostic only. No cloud access
+or Kubernetes cluster is needed.
+
+Start with the tools, binaries, witness files and local DuckDB copy from
+the setup above, before starting any lab. Use a fresh lab directory.
+
+```bash
+set -e
+source benchmarks/platforms/env.sh
+lab_python() { .venv/bin/python -B "benchmarks/platforms/$1.py" "${@:2}"; }
+lab_python laboratory start --lambda-only
+lab_python lab build
+.venv/bin/python -B -c 'import native_lab, fixtures_lab; native_lab.build(); fixtures_lab.extra()'
+lab_python lab lambda 4 --uniform
+out=.build/platforms/lab
+lab_python merge_trials --check-spill
+lab_python merge_trials "$out/merge-uniform.json.gz" --uniform
+
+# Vary coordinator memory separately with the larger worker profile.
+lab_python lab stop-lambda 4
+lab_python lab lambda 4
+lab_python merge_trials "$out/merge-linux.json.gz" --memory 960
+lab_python merge_trials "$out/merge-tight.json.gz" --memory 256
+lab_python merge_trials "$out/merge-bridge.json.gz" --bridge --repeats 10
+lab_python merge_pipe "$out/merge-pipe.json"
+lab_python laboratory stop
+```
+
+The last step retains a private results directory and removes the local
+runtime credentials. Use `lab_python laboratory stop` after an interrupted
+trial too. The [offline audit](merge_evidence.py) verifies coverage,
+worker replies, budgets, complete ordered answers and all six settings
+in each block. `python3 -B -S benchmarks/platforms/merge_evidence.py`
+prints the archived figures. `python3 workspace/check.py pool-controls`
+tests damaged receipts, changed limits and dashboard drift.
 
 ### Reproduce the comparisons
 
@@ -359,7 +632,8 @@ The Lambda handler is `remote_worker.handler`. A pod can launch
 `/var/lang/bin/python -B /var/task/pod.py` with a private, authenticated
 service and a TLS terminator. Supply the trusted origin JSON via
 `ZD_ORIGIN` and the pod's 64-hex bearer token via `ZD_WORKER_TOKEN`.
-The pod exposes `/ready` and `/task`. It stops accepting work on
+The pod exposes `/ready`, `/task` and the authenticated completion
+check at `/finished`. It stops accepting work on
 termination. Keep `ZD_CONTROLS` unset. The Python HTTP adapter is for
 a trusted service network. The coordinator needs a protected config and
 its own access to the input store. Paths are relative to the config file.

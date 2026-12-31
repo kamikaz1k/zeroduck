@@ -104,3 +104,51 @@ No SQL reader defect has been established. No upstream report filed.
 Recheck the pinned and current generators before using large-scale
 reference data. The [1 PB plan](TPCH-PB-PLAN.md#m0-freeze-the-test)
 requires domain and referential-integrity checks on every shard.
+
+## Observation · Object cache in the independent file check
+
+30 December 2026 · DuckDB 2.0.1 on macOS ARM64. A separate verifier
+opened fresh sets of 512 two-row Parquet files in the same in-memory
+database. With one thread, 128 MiB of memory and disk spill disabled,
+it stopped for lack of memory after the 229,386-file progress mark.
+Both [distributed benchmark paths](benchmarks/results/platforms/rounds.md)
+had already completed under their equal budgets.
+
+On a short repeat, DuckDB reported 4,079,616 bytes of `OBJECT_CACHE`
+after 8,192 files. Rereading those same files left the counter unchanged.
+Two further sets of 8,192 new files took it to 8,159,232 and 12,238,848
+bytes. That's 498 bytes per new file on this fixture. This is a
+connection-lifetime resource observation. We haven't established a leak
+or a correctness defect. No upstream report filed.
+
+With the [synthetic inventory](benchmarks/results/platforms/rounds.md#reproduce-the-audit)
+already present, this small local reproduction uses the verifier's
+row-by-row checks and leaves the source unchanged.
+
+```sh
+source benchmarks/platforms/env.sh
+export PYTHONPATH="$PYTHONPATH:$PWD/.build/census/iceberg-site:$PWD/.build/census/python:$PWD/benchmarks/census"
+.venv/bin/python -B - <<'PY'
+from contextlib import closing
+from hashlib import sha256
+import sqlite3
+import duckdb
+from round_files import INVENTORY, batch
+uri = (INVENTORY / "expected.sqlite").resolve().as_uri() + "?mode=ro"
+cfg = dict(threads=1, memory_limit="128MiB", max_temp_directory_size="0B")
+with closing(sqlite3.connect(uri, uri=True)) as s, duckdb.connect(config=cfg) as db:
+    db.execute("CREATE TEMP TABLE t(cell_id INTEGER, feature_id INTEGER, value_count INTEGER)")
+    for offset in (0, 0, 8192, 16384):
+        rows = s.execute("SELECT i,h,size FROM source WHERE i>? ORDER BY i LIMIT 8192", (offset,))
+        for j in range(16):
+            batch(db, rows.fetchmany(512), INVENTORY, sha256(), offset + 512*j + 1)
+        print(offset, db.execute(
+            "SELECT memory_usage_bytes FROM duckdb_memory() WHERE tag='OBJECT_CACHE'"
+        ).fetchone()[0])
+PY
+```
+
+The [independent verifier](benchmarks/platforms/round_files.py) closes
+the database at most every 32,768 files. It keeps the actual rows in a
+small private DuckDB file for the final SQL query. This workaround
+changes no timed query or worker limit.

@@ -15,7 +15,11 @@ from unittest.mock import Mock, patch
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / s) for s in ("elastic", "scatter", "remote_stream", "movielens")]
-from endpoints import PoolClient
+from endpoints import Indexed, PoolClient
+from native import LostWorker
+from attached import Attached
+from objects import Conflict
+from supervise import transfer
 from pool_budget import DISK_LIMIT
 from r2_pages import digest, encode
 from shared import SharedPool
@@ -314,6 +318,229 @@ class Budget(unittest.TestCase):
             f.truncate(DISK_LIMIT)
         with self.assertRaisesRegex(ValueError, "disk quota"), pool(self.db, True):
             pass
+
+    def tracked_cfg(self):
+        token = self.base / "token"
+        token.write_text("3" * 64)
+        nodes = [
+            dict(url=f"http://127.0.0.1:{port}/task", token_file=str(token))
+            for port in (9911, 9912)
+        ]
+        return dict(CFG, workers=nodes)
+
+    def test_slot_confirmation_bound_to_invocation_across_two_restarts(self):
+        cfg = self.tracked_cfg()
+        opts = dict(cfg=cfg, confirm_finished=True, max_calls=2)
+        with pool(self.db, **opts) as p, p.admit() as a:
+            ep = acquire(a)
+            ticket = a.ticket(ep)
+            a.release(ep, lost=True)
+        with (
+            self.assertRaisesRegex(ValueError, "changed"),
+            pool(self.db, True, cfg=cfg, max_calls=2),
+        ):
+            pass
+        with pool(self.db, True, **opts) as p:
+            ep = p.channels[0]
+            self.assertEqual(p.tickets[ep], ticket)
+            for body in (
+                dict(ticket=ticket, done=False),
+                dict(ticket="1" * 64, done=True),
+                dict(ticket=ticket, done=1),
+                dict(ticket=ticket, done=True, extra=1),
+            ):
+                with patch.object(ep, "_send", return_value=encode(body)):
+                    self.assertEqual(p.reconcile()["confirmed"], 0)
+                    self.assertEqual(p.live, 7)
+            with patch.object(ep, "_send", side_effect=LostWorker()):
+                self.assertEqual(p.reconcile()["confirmed"], 0)
+            with patch.object(ep, "_send", return_value=encode(dict(ticket=ticket, done=True))):
+                self.assertEqual(p.reconcile()["confirmed"], 1)
+                self.assertEqual(p.reconcile()["probes"], 0)
+            self.assertEqual((p.live, p.calls, p.bytes, p.gets), (0, 1, 7, 2))
+        with pool(self.db, True, **opts) as p, p.admit() as b:
+            self.assertFalse(p.held)
+            ep = acquire(b)
+            self.assertNotEqual(ticket, b.ticket(ep))
+            b.release(ep, lost=True)
+            with patch.object(ep, "_send", return_value=encode(dict(ticket=ticket, done=True))):
+                self.assertEqual(p.reconcile()["confirmed"], 0)
+            self.assertEqual(p.live, 7)
+            with self.assertRaisesRegex(ValueError, "read budget"):
+                acquire(b)
+
+    def test_status_wait_does_not_block_other_query_or_release_twice(self):
+        cfg = self.tracked_cfg()
+        started, resume = Event(), Event()
+
+        def status(ticket, end):
+            started.set()
+            self.assertTrue(resume.wait(3))
+            return True, 162
+
+        with pool(self.db, cfg=cfg, confirm_finished=True) as p, p.admit() as a:
+            ep = acquire(a)
+            a.release(ep, lost=True)
+            with patch.object(ep, "finished", side_effect=status), ThreadPoolExecutor(1) as ex:
+                pending = ex.submit(p.reconcile)
+                self.assertTrue(started.wait(2))
+                try:
+                    self.assertEqual(p.reconcile()["probes"], 0)
+                    a.release(acquire(a, 9))
+                    self.assertEqual((p.live, p.calls, p.bytes), (7, 2, 16))
+                finally:
+                    resume.set()
+                self.assertEqual(pending.result()["confirmed"], 1)
+            self.assertEqual((len(p.idle), p.live, p.calls, p.bytes), (2, 0, 2, 16))
+
+    def test_failed_confirmation_persistence_keeps_slot_quarantined(self):
+        opts = dict(cfg=self.tracked_cfg(), confirm_finished=True)
+        with pool(self.db, **opts) as p, p.admit() as a:
+            ep = acquire(a)
+            a.release(ep, lost=True)
+            with (
+                patch.object(ep, "finished", return_value=(True, 123)),
+                patch("attached.os.replace", side_effect=OSError("sync")),
+                self.assertRaises(OSError),
+            ):
+                p.reconcile()
+            self.assertIn(ep, p.held)
+            with self.assertRaisesRegex(ValueError, "uncertain"):
+                p.reconcile()
+        with pool(self.db, True, **opts) as p:
+            self.assertEqual((len(p.held), p.live), (1, 7))
+
+    def test_stale_status_after_release_and_reuse(self):
+        cfg = self.tracked_cfg()
+        with pool(self.db, cfg=cfg, confirm_finished=True) as p, p.admit() as a:
+            ep, other = acquire(a), acquire(a)
+            first = a.ticket(other)
+            a.release(ep, lost=True)
+            a.release(other, lost=True)
+
+            # Another probe confirms slot 2, then the next invocation on it
+            # is lost before the outer loop reaches its obsolete snapshot.
+            def race(ticket, end):
+                self.assertEqual(p.reconcile()["confirmed"], 1)
+                second = acquire(a)
+                self.assertIs(other, second)
+                self.assertNotEqual(a.ticket(second), first)
+                a.release(second, lost=True)
+                return True, 123
+
+            with (
+                patch.object(ep, "finished", side_effect=race),
+                patch.object(other, "finished", return_value=(True, 123)) as probe,
+            ):
+                self.assertEqual(p.reconcile()["confirmed"], 1)
+                self.assertEqual(probe.call_count, 1)
+            self.assertEqual((len(p.held), p.live, p.calls), (1, 7, 3))
+
+    def test_unsupported_resolver_and_missing_or_duplicate_tickets(self):
+        with self.assertRaisesRegex(ValueError, "completion"), pool(self.db, confirm_finished=True):
+            pass
+        opts = dict(cfg=self.tracked_cfg(), confirm_finished=True)
+        with pool(self.db, **opts) as p, p.admit() as a:
+            a.release(acquire(a), lost=True)
+            a.release(acquire(a), lost=True)
+        path = self.db / "head"
+        original = json.loads(path.read_bytes()[32:])
+        for tickets in ([], [None, None], ["f" * 64] * 2, ["a", "b"]):
+            raw = encode(dict(original, tickets=tickets))
+            path.write_bytes(bytes.fromhex(digest(raw)) + raw)
+            with self.assertRaises(ValueError), pool(self.db, True, **opts):
+                pass
+
+    def test_index_charges_across_parallel_gets_and_replay(self):
+        raw = encode({"pin": {"run": "5" * 16}})
+        job = digest(raw)
+        with Attached(self.db) as disk:
+            disk.put(job, "job", raw)
+            debit, state = disk.index_budget(job, 7, 100)
+            with ThreadPoolExecutor(4) as ex:
+                list(ex.map(debit, [10] * 6))
+            self.assertEqual(state, dict(job=job, calls=6, bytes=60))
+        with Attached(self.db, resume=True) as disk:
+            debit, state = disk.index_budget(job, 7, 100)
+            with self.assertRaises(ValueError):
+                debit(41)
+            debit(39)
+            with self.assertRaises(ValueError):
+                debit(1)
+            self.assertEqual(state, dict(job=job, calls=7, bytes=99))
+        (self.db / "index").unlink()
+        with Attached(self.db, resume=True) as disk, self.assertRaises(FileNotFoundError):
+            disk.index_budget(job, 7, 100)
+
+    def test_two_equal_index_requests_need_separate_reservations(self):
+        raw = encode({"pin": {"run": "5" * 16}})
+        job = digest(raw)
+        with Attached(self.db) as disk:
+            disk.put(job, "job", raw)
+            disk.index_budget(job, 1, 32)
+        with Attached(self.db, resume=True) as disk:
+            one, _ = disk.index_budget(job, 1, 32)
+            stale, _ = disk.index_budget(job, 1, 32)
+            with patch("attached.os.getpid", return_value=os.getpid() + 1):
+                with self.assertRaisesRegex(ValueError, "inactive index"):
+                    one(32)
+            one(32)
+            with self.assertRaisesRegex(Conflict, "stale index"):
+                stale(32)
+            with self.assertRaisesRegex(ValueError, "inactive index"):
+                stale(32)
+        with Attached(self.db, resume=True) as disk:
+            debit, state = disk.index_budget(job, 1, 32)
+            self.assertEqual(state, dict(job=job, calls=1, bytes=32))
+            with self.assertRaises(ValueError):
+                debit(1)
+
+    def test_uncertain_sync_stops_index_gets_until_reopen(self):
+        raw = encode({"pin": {"run": "5" * 16}})
+        job = digest(raw)
+        origin = Mock()
+        with Attached(self.db) as disk:
+            disk.put(job, "job", raw)
+            reserve, _ = disk.index_budget(job, 3, 96)
+            with patch("endpoints.Origin", return_value=origin):
+                store = Indexed({"origin": {}}, "5" * 16, client=Mock(), account_index=reserve)
+            sync = os.fsync
+
+            def failed_directory_sync(fd):
+                if fd == disk.folder:
+                    raise OSError("injected directory sync failure")
+                sync(fd)
+
+            with patch("attached.os.fsync", side_effect=failed_directory_sync):
+                with self.assertRaisesRegex(OSError, "directory sync"):
+                    store.span(None, 0, 32, "index")
+            with self.assertRaisesRegex(ValueError, "inactive index"):
+                store.span(None, 0, 32, "index")
+            origin.fetch.assert_not_called()
+            origin.sign.assert_not_called()
+        with Attached(self.db, resume=True) as disk:
+            store.account_index, state = disk.index_budget(job, 3, 96)
+            self.assertEqual(state, dict(job=job, calls=1, bytes=32))
+            origin.fetch.side_effect = TimeoutError("lost read")
+            with self.assertRaises(TimeoutError):
+                store.span(None, 0, 32, "index")
+            origin.fetch.assert_called_once()
+        with Attached(self.db, resume=True) as disk:
+            _, state = disk.index_budget(job, 3, 96)
+            self.assertEqual(state, dict(job=job, calls=2, bytes=64))
+
+    def test_no_output_on_failed_digest_or_size(self):
+        from io import BytesIO
+
+        with tempfile.TemporaryFile() as spool:
+            spool.write(b"verified")
+            buf = BytesIO()
+            for size, sha in ((8, digest(b"not good")), (9, digest(b"verified"))):
+                with self.assertRaises(ValueError):
+                    transfer(spool, buf, dict(bytes=size, sha=sha))
+                self.assertFalse(buf.getvalue())
+            transfer(spool, buf, dict(bytes=8, sha=digest(b"verified")))
+            self.assertEqual(buf.getvalue(), b"verified")
 
 
 if __name__ == "__main__":

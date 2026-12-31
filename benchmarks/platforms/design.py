@@ -4,8 +4,28 @@ import random
 from statistics import median
 
 from cases import Case
-from r2_pages import check
+from r2_pages import check, digest, encode
 from sizing import Profile
+
+
+def comparison(spec, *, vary_merge=False):
+    """Only implementation identity and nonce may differ in a paired run.
+
+    The S19 matrix explicitly varies two more dimensions, both recorded
+    per sample. Keep every other limit, the query and snapshot fixed.
+    """
+    options = dict(spec["options"])
+    options.pop("engine")
+    shared = dict(
+        pool=dict(spec["pool"]), sql=spec["sql"], snapshot=digest(encode(spec["pin"])),
+        options=options,
+    )
+    if vary_merge:
+        options.pop("groups")
+    else:
+        shared["codec"] = spec["codec"]
+    return shared
+
 
 # Neither query names nor key values enter the scheduler. The sizes here
 # deliberately avoid the calibration inventory's 12/16/128 file counts.

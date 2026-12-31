@@ -1,0 +1,183 @@
+{
+  "checks": {
+    "carry": {
+      "result": "counterexample",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "Lose",
+        "Replay"
+      ],
+      "violation": "Exact"
+    },
+    "checked": {
+      "distinct": 732,
+      "generated": 2026,
+      "remaining": 0,
+      "result": "checked"
+    },
+    "early": {
+      "result": "counterexample",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Ack",
+        "Trim"
+      ],
+      "violation": "Barrier"
+    },
+    "follow": {
+      "result": "counterexample",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "MoveHead",
+        "Lose",
+        "Replay"
+      ],
+      "violation": "Pinned"
+    },
+    "late": {
+      "result": "counterexample",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "Load",
+        "Late"
+      ],
+      "violation": "Occupancy"
+    },
+    "old": {
+      "result": "counterexample",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "Lose",
+        "Replay",
+        "Load",
+        "Prepare"
+      ],
+      "violation": "Current"
+    },
+    "partial": {
+      "result": "counterexample",
+      "steps": [
+        "Publish"
+      ],
+      "violation": "Complete"
+    },
+    "refund": {
+      "result": "counterexample",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "Lose",
+        "Replay"
+      ],
+      "violation": "Covered"
+    },
+    "repeat": {
+      "result": "counterexample",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Retry"
+      ],
+      "violation": "Exact"
+    },
+    "truncate": {
+      "result": "counterexample",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "Load",
+        "Prepare"
+      ],
+      "violation": "Exact"
+    },
+    "witness": {
+      "result": "witness",
+      "steps": [
+        "Load",
+        "Prepare",
+        "Retry",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "MoveHead",
+        "Lose",
+        "Replay",
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "Load",
+        "Prepare",
+        "Ack",
+        "Prepare",
+        "Ack",
+        "Trim",
+        "Trim",
+        "Advance",
+        "Publish"
+      ],
+      "violation": "NoRecovery"
+    }
+  },
+  "jar_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+  "model_sha256": "6dcd6fc63fcc12eed1e9b6d28b210a7514eee581b71f5ddfaf4f66fb5d56e07b",
+  "owners": 2,
+  "rounds": 3,
+  "sessions": 2
+}

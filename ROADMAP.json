@@ -1,27 +1,59 @@
 {
-  "reviewed": "2026-12-30",
-  "focus": "S14",
-  "headline": "Verify that workers on separate machines can read assigned ranges directly from R2 and return correct answers without writing to the bucket.",
+  "reviewed": "2026-12-31",
+  "focus": "S18",
+  "headline": "Make sure large indexed reads stay reliable when several workers share a machine with limited memory.",
+  "priorities": [
+    {
+      "id": "S18",
+      "title": "Find a reliable memory limit for large queries",
+      "why": "Two reducers handled over ten million keys each at 256 MiB. Earlier attempts in both engines hit the Linux memory cap. Some slots still reached that cap with file cache included.",
+      "target": "Compare 256 MiB and 384 MiB on dedicated Linux ARM64, with and without sampling. Require complete answers and no kills across 100 repeats before proposing a default.",
+      "example": "big-sort",
+      "metric": "written",
+      "link": "Compare disk traffic for the full answer"
+    },
+    {
+      "id": "S17",
+      "title": "Group reads by bytes and requests",
+      "why": "Larger tasks cut Linux traffic 30% for tiny files. The change was under 1% on CELLxGENE.",
+      "target": "Aim for 20% less traffic on unseen small files and keep larger reads within 5% of baseline latency. Validate on separate hosts.",
+      "example": "network-eight",
+      "metric": "interfaceTx",
+      "link": "Compare task sizes"
+    },
+    {
+      "id": "S12",
+      "title": "Make recovery optional on a surviving disk",
+      "why": "We deliberately erased one worker’s counts just before merging. Replay doubled storage reads from 4,365 to 8,730 GETs. We have no measured crash rate.",
+      "target": "Aim to repeat at most 256 of 1,025 tasks after a late loss. Measure the extra local writes per healthy query. Keep object storage read-only.",
+      "example": "network-resume",
+      "metric": "interfaceTx",
+      "link": "See the cost of replay"
+    }
+  ],
   "goals": [
     {
       "id": "scale",
       "title": "Bounded execution",
-      "summary": "Local Lambda emulators and EKS Distro pods read their assigned ranges directly from an emulated store. The separate R2 study used a Mac relay. Independent hosts, managed AWS and a streaming Iceberg writer remain open."
+      "summary": "The pool ran 102,425 tasks over 409,700 two-row files with 256 task records active. A separate disk test handled more than ten million keys per reducer at 256 MiB. Large outputs and uneven keys can still hit a limit. A planning model used 12.5 million logical files."
     },
     {
       "id": "sql",
       "title": "DuckDB read coverage",
-      "summary": "All 18 selected local queries pass. No full TPC-H query is verified yet."
+      "summary": "All 18 selected local queries pass. The dedicated pool can join one integer key across pinned inputs and return repeated keys, distinct keys and ranked counts. General typed rows and join outputs remain open. ZeroDuck has verified 0 of 22 complete TPC-H queries."
     }
   ],
   "sources": {
+    "spill": ["benchmarks/results/platforms/spill.md", "spillSQL", "Compare disk writes, uploads and timing"],
     "scatter": ["benchmarks/results/scatter/README.md", "scatter", "Local results"],
     "portable": ["benchmarks/elastic/README.md", "exchange", "R2 worker trials"],
     "platforms": ["benchmarks/results/platforms/README.md", "platforms", "Local AWS runtime tests"],
+    "merge": ["benchmarks/results/platforms/reducers.md", "peerMerge", "Compare one, two and four mergers"],
+    "relations": ["benchmarks/results/platforms/relations.md", "distributedSQL", "Compare joins, ordering and distinct counts"],
     "recovery": ["benchmarks/results/elastic/README.md", "exRecovery", "Recovery replay"],
-    "inventory": ["benchmarks/remote_stream/capture.py", "rsLimits", "R2 limits"],
+    "inventory": ["benchmarks/results/platforms/iceberg.md", "icePublisher", "Iceberg and query results"],
     "writer": ["benchmarks/remote_stream/README.md", "remote-stream", "R2 study"],
-    "snapshot": ["CENSUS-PLAN.md", "rdGoals", "Index experiments"],
+    "snapshot": ["benchmarks/remote_stream/README.md", "icePublisher", "Index update experiments"],
     "safety": ["INDEX-VALIDATION.md", "rdSafety", "Correctness checks"],
     "retirement": ["verification/retirement/README.md", "rdSafety", "Retirement checks"],
     "scale": ["INDEX-SCALE.md", "rsCapacity", "1 PB model"],
@@ -32,6 +64,7 @@
     "tpch": ["TPCH-PB-PLAN.md", "petabyte", "TPC-H study"],
     "storage": ["benchmarks/results/tpch/README.md", "pbPath", "Local replay"],
     "local": ["engine/sql/CAPABILITIES.md", "", "SQL coverage"],
+    "rounds": ["benchmarks/results/platforms/rounds.md", "stagedSQL", "Compare large queries and network costs"],
     "operators": ["engine/sql/stream/README.md", "execution", "Local streaming"],
     "spill": ["benchmarks/results/stream/README.md", "execution", "Spill tests"]
   },
@@ -50,65 +83,76 @@
           "needs": ["S10"], "source": "scatter"
         },
         {
-          "id": "S14", "state": "partial", "title": "Run the same worker on Lambda and EKS",
-          "today": "The same ARM64 worker ran in the AWS Lambda runtime emulator and EKS Distro pods on one machine. It fetched signed ranges directly from local AWS Emulator storage and returned partial counts in memory. In the separate R2 study, all 50 indexed trials matched with zero writes through a Mac relay.",
+          "id": "S14", "state": "partial", "title": "Read directly from R2 with local workers",
+          "today": "All 540 direct local HTTPS queries and 40 bandwidth trials matched. A second simulated link cut top-ten latency 29% for both engines using the same four slots. Earlier 50 indexed R2 reads through a Mac relay matched with zero writes. The SDK preflight passed offline. Direct R2 still needs a read-only signing key.",
           "tasks": [
-            "Verify signed, version-bound ranges against real object storage from independent hosts. Keep the read path free of shared mounts and writes.",
-            "Run the packaged worker on managed Lambda and EKS. Check the worker digest, partials and final DuckDB answer. Time startup, execution and traffic separately.",
-            "Check cancellation, lost responses, storage limits and cleanup across the real network. A client timeout can leave work running."
+            "Run the 54-query direct R2 sample from one host with the read-only signing key. Compare exact ranges and answers with the captured reference.",
+            "Test the same four slots on one dedicated Linux ARM64 host and split across two. Check independent bandwidth, latency to the coordinator and the GET budget. Keep managed Lambda and EKS deferred."
           ],
-          "pass": "Both AWS runtimes execute the same worker and return the expected bytes with no shared mounts, no Mac relay and zero R2 writes. S15 measures Lambda bursts. S16 tests EKS scaling and pod loss.",
+          "pass": "Match the complete reference answers and expected ranges with zero R2 writes, no shared data mounts and no Mac relay. Identify where more workers stop helping. Report the limits of one host and one network link.",
           "needs": ["S13"], "source": "portable"
         },
         {
-          "id": "S12", "state": "partial", "title": "Scatter/gather queries across machines",
-          "today": "Workers retry by default. A lost coordinator starts over unless the caller opted into disk recovery. After a crash the replacement reused four batches, reran two and reread 1,440 of 78,818 Parquet bytes. The local lab repeated this in both directions between the Lambda emulator and EKS Distro pods. Both coordinators used the same disk.",
+          "id": "S12", "state": "partial", "title": "Recover a query without losing or double-counting rows",
+          "today": "Two passes of 12 local Iceberg recoveries preserved all 12,011 IDs. Each pass also tested 34 kills with 20 complete results and six safe refusals. Earlier R2 recovery reread 1,440 of 78,818 Parquet bytes. The separate four-worker mode can replay once on confirmed state loss. A loss after 1,025 tasks doubled GETs from 4,365 to 8,730 in each engine.",
           "tasks": [
-            "Move readers onto independent hosts. Automate process restart using the same volume. Bound attempts, abandoned storage and time across restarts. Treat complete volume loss separately.",
-            "Protect all pinned objects while a job can resume. Test cleanup during publication, interrupted spill and a real Iceberg rewrite. Verify the complete output independently."
+            "On a surviving volume, recover a completed batch under the original budgets. Include the cost of saving it. Test missing volumes, delayed replies and overlapping callers across independent hosts.",
+            "Keep the original objects reachable throughout a query and prove that remote cleanup cannot race a live pin. Keep object storage read-only during queries."
           ],
           "pass": "Compare one, two and four readers against DuckDB on independent machines. Test skew, duplicate and late replies, failures and snapshot changes. Measure wall time, network traffic, spill and peak memory including the coordinator.",
           "needs": ["S10", "V01", "S13", "S14"], "source": "recovery"
         },
         {
-          "id": "S15", "state": "partial", "title": "Test burst capacity on AWS Lambda",
-          "today": "144 local Lambda emulator queries used 1, 4 or 16 slots. Warm ZeroDuck medians were 700, 363 and 311 ms. The first query with 16 fresh runtimes was slower than with four. These timings exclude provisioning and AWS service delays.",
+          "id": "S17", "state": "partial", "title": "Share available workers across queries",
+          "today": "All 5,200 mixed queries and 3,136 queue tests matched. With four slots, the shared-link burst ran at 1.28 queries/s for ZeroDuck and 1.25 for DuckDB. Priority cut short p95 from 3.82 s to 1.82 s for ZeroDuck with Auto. Shuffling arrivals changed the outcome. Earlier local tests cut p95 from 313 to 80 ms. Separate real R2 sessions took 4.57 s with one reader and 5.61 s with four. Both used 48 GETs and zero PUTs.",
           "tasks": [
-            "Use scoped reads and direct replies. Bound tasks, return sizes, concurrent invocations and total bytes. Only test remote spill as a separate opt-in mode.",
-            "Test indexing changed files separately. Publish only after all fragments match one committed Iceberg version."
+            "Choose files per task using range sizes and expected requests. On one host, eight tiny files per task cut Linux traffic 30% compared with four. Test previously unseen data against the best fixed size.",
+            "Keep arrival order by default. Repeat on a dedicated host with sustained demand and independent storage bandwidth. Include the cost of waiting and long jobs.",
+            "Keep uncertain attempts charged across restarts. Exact completion can free a slot on a trusted synchronous worker. Test cancellation and delayed requests on independent hosts."
           ],
-          "pass": "Measure cold and warm p50 and p95, bytes, retries and cost per correct query at one, four and sixteen invocations. Compare ZeroDuck and DuckDB on the same S3 objects.",
+          "pass": "Compare with fixed widths on unseen workloads under equal caps. Report p95, missed deadlines, throughput, bytes and worker time per correct answer. S15 and S16 retain the separate billing checks.",
           "needs": ["S14"], "source": "platforms"
         },
         {
-          "id": "S16", "state": "partial", "title": "Add and drain workers on EKS",
-          "today": "A local EKS Distro node scaled from 1 to 4 pods and back to 1, lost a pod and saw a new snapshot. A second cluster lost a worker node mid-query. Each engine retried one of 12 tasks and kept the original answer. All nodes shared one Mac.",
+          "id": "S20", "state": "open", "title": "Give Kubernetes the signals to adjust worker capacity",
+          "today": "ZeroDuck assigns queries to existing workers. Kubernetes will own the number of pods. The earlier local replica test used a preset schedule.",
           "tasks": [
-            "Measure routing delays, graceful drain and retry on independent machines. Test real catalog publication and loss of a host.",
-            "Keep a small warm pool for short requests. Measure provisioning separately from query execution."
+            "Report queue age, ready slots, outstanding tasks and when additional workers would run into the storage bandwidth limit.",
+            "Let a retiring worker finish accepted work safely. Keep accepting valid replies and charge retries against the same budget.",
+            "Test starts, delayed terminations and overlapping queries on a local cluster before any managed deployment."
           ],
-          "pass": "Scale from one to four pods and back to one during a query, kill a pod and change the latest snapshot. Match the pinned DuckDB answer and report recovery time, traffic and cost.",
-          "needs": ["S12"], "source": "platforms"
+          "pass": "Show that an external change from one to four workers and back preserves complete answers without object writes. Measure tail latency and worker time including startup, idle time and draining.",
+          "needs": ["S13", "S17"],
+          "startWith": {"S17": "The scheduler returned 5,200 correct answers using a fixed local pool. It can report demand independently of the deployment policy."},
+          "source": "platforms"
         },
         {
-          "id": "S17", "state": "partial", "title": "Choose worker count by deadline and cost",
-          "today": "Automatic sizing saved 29% mean worker time at a cost of 31 ms median latency on Linux with local Lambda emulators. Sharing cut short-query p95 from 313 to 80 ms in the lighter mix. In the heavier mix all 20 short requests missed 100 ms when taking turns. An optional disk budget survived two restarts. With real R2, one reader and four workers took 4.57 s and 5.61 s in separate CELLxGENE sessions. Each used 48 GETs and zero PUTs.",
+          "id": "S19", "state": "verified", "title": "Split large GROUP BY merges across workers",
+          "today": "Across 600 timed queries and 32 additional checks on one machine, all answers matched DuckDB. Four mergers cut the million-group top ten from 270 to 173 ms in ZeroDuck. The same choice slowed a selective CELLxGENE read from 267 to 293 ms. One merger stays the default. Four local instruction properties passed two solvers.",
           "tasks": [
-            "Test safe release of uncertain slots with provider confirmation. Today a retained pool charges them for the lifetime of its ledger. A new disk or another independent coordinator would need fencing.",
-            "Measure on independent hosts. Track shared bandwidth, billed time, unreachable deadlines and the cost of attempts that outlive the caller."
+            "The same four workers read and merge. Each key has one owner. A global ranking combines the sorted owner answers.",
+            "Lost replies, hot and NULL keys, ties and forced spill passed. The million-group top ten moved 12% fewer internal bytes. Returning all groups moved 23% more.",
+            "The first experiment stopped at 1,024 tasks. The current four-slot path uses up to 256 active tasks by default and repeats batches. Separate byte limits still apply."
           ],
-          "pass": "Compare against fixed pools on unseen queries. Report deadline misses, p95, cost per correct query and the point where extra readers stop helping.",
-          "needs": ["S15", "S16"], "source": "platforms"
+          "pass": "Match the complete ordered DuckDB answer. Report where distributed merging beats the best single merger on repeated trials at comparable total memory and CPU budgets, including p50, p95, spill and bytes transferred. Keep one merger if there is no win.",
+          "needs": ["S13", "A08"], "source": "merge"
         },
         {
-          "id": "S18", "state": "open", "title": "Distribute joins, distinct counts and sorting",
-          "today": "Adding local counts only works for disjoint row contributions. The same distinct value can occur on several workers.",
+          "id": "S18", "state": "partial", "title": "Distribute joins, distinct counts and sorting",
+          "today": "The 92 new disk answers matched. Returning 20,971,522 ordered rows took 7.18 s for ZeroDuck and 19.61 s for DuckDB. Both used four workers plus a coordinator on one Mac and wrote zero objects. Temporary local disk writes were 2.38 GB and 3.41 GB. Earlier runs hit real memory failures. Separately, 344 staged answers matched, including 102,425 tasks over 409,700 files. The native tests cover 54 operator and column combinations.",
+          "startWith": {
+            "S12": "The dedicated peer pool checks task, owner and attempt identity. A reported loss can trigger one optional replay on the same snapshots. Cross-host recovery stays open.",
+            "A07": "The grouped integer reader spills signed keys and preserves a separate NULL count.",
+            "A09": "The first join needs only two filtered integer counts per key. Each input has its own fixed snapshot. Broader joins remain separate.",
+            "A10": "The existing sorted runs and merge support one signed integer order with NULLs last."
+          },
           "tasks": [
-            "Partition intermediate rows by the full join or distinct key. Bound disk, exchange bytes and merge memory under skew.",
-            "Order globally and apply limits after all relevant results have arrived."
+            "Vary memory and monitoring on dedicated Linux. Include badly uneven inputs, delayed disk errors and a constrained volume. Check all answers and report failures separately.",
+            "Keep both merge inputs and every reply bounded as key counts rise. Investigate reading verified worker files directly to avoid one copy of about 219 MB for the full answer.",
+            "Extend ordered and joined output to more key types and additional columns. Keep complete-answer comparisons and enforce the shared budgets on both sides."
           ],
           "pass": "Compare full answers to DuckDB with repeated keys, NULLs, ties, uneven partitions, failed exchanges and a forced spill.",
-          "needs": ["S12", "A07", "A09", "A10"], "source": "tpch"
+          "needs": ["S12", "A07", "A09", "A10"], "source": "spill"
         }
       ]
     },
@@ -116,8 +160,8 @@
       "goal": "scale", "order": "01", "title": "Iceberg publishing",
       "items": [
         {
-          "id": "S01", "state": "partial", "title": "Stream the Iceberg file list",
-          "today": "The publisher reads Iceberg manifests, then keeps every live file in memory. It stops at 4,096 files before the R2 reader gets a chance to run.",
+          "id": "S01", "state": "verified", "title": "Stream the Iceberg file list",
+          "today": "The original publisher stops at 4,096 files. The streaming writer checked up to 409,700 separate Parquet files against an independent inventory under one 384 MiB host memory threshold. It uses a local disk catalog. The table has one fixed schema and no row deletes.",
           "tasks": [
             "Read manifests in fixed batches and move duplicate checks and per-key counts to bounded disk storage.",
             "Validate file identities and row groups without retaining a local copy of the lake."
@@ -126,8 +170,8 @@
           "source": "inventory"
         },
         {
-          "id": "S02", "state": "partial", "title": "Update only changed index pages",
-          "today": "The earlier Iceberg adapter reused unchanged pieces. The streaming reader needs a newly verified view for each snapshot. Its publisher still walks every input file.",
+          "id": "S02", "state": "verified", "title": "Update only changed index pages",
+          "today": "A 409,700-file table grew by one file in 83 ms, writing 12 pages. One writer caught up with 192 small commits despite losing every fifth notification. A 3.60 GB rewrite was visible in 42.65 seconds. All 504 indexed reads matched under equal limits on a local HTTPS mirror. Host recovery and live service timings are separate.",
           "tasks": [
             "Compare committed snapshots even if notifications are late, repeated or missing.",
             "Reuse verified pages, rebuild changed locations after compaction and publish a new immutable root."
@@ -227,7 +271,7 @@
       "items": [
         {
           "id": "V01", "state": "partial", "title": "Check changing snapshots independently",
-          "today": "Fixed snapshots and 56 local replacements have reference answers. An aggregate alone can still hide a missed row if another row was counted twice.",
+          "today": "Two deterministic local Iceberg histories passed 40 checks across both engines with and without indexing. The row digest distinguished two snapshots with the same 13,598 matches. The original pin survived 12 process restarts.",
           "tasks": [
             "Generate reproducible append, delete, reorder, compaction and restart histories. Keep an independent record of the expected rows.",
             "Compare ZeroDuck and DuckDB, each with and without the index. Shrink a failing history to the shortest useful replay."
@@ -237,7 +281,7 @@
         },
         {
           "id": "V02", "state": "partial", "title": "Keep old snapshots safe during cleanup",
-          "today": "The TLA+ pilot found two schedules where a late delete can remove a newer reference. Local replays confirmed the risk. Remote deletion remains disabled.",
+          "today": "The local retention registry protected active pins, rejected stale sweeps and honored the grace period in 12 drills. Remote deletion stays disabled. The TLA+ pilot found two schedules in which delayed deletion can remove a newer reference.",
           "tasks": [
             "Model competing publishers, pinned readers, lease expiry, physical object generations and delayed retries together.",
             "Check safety and eventual recovery separately. Replay counterexamples against the implementation."
@@ -347,7 +391,7 @@
         },
         {
           "id": "A07", "state": "partial", "title": "Deduplicate across files and spills",
-          "today": "The local reader supports selected COUNT(DISTINCT) queries. Adding per-file distinct counts would double-count a value present in two files.",
+          "today": "The dedicated pool counts distinct signed keys exactly across batches and matching rows, using cell_id or value_count. It omits NULL from the count and returns one NULL in a distinct list. Grouped distinct measures and arbitrary projected rows are still open.",
           "tasks": [
             "Deduplicate complete keys across runs, including group and value for grouped distinct counts.",
             "Keep SELECT DISTINCT row semantics separate from COUNT(DISTINCT) NULL handling."
@@ -372,7 +416,7 @@
       "items": [
         {
           "id": "A09", "state": "partial", "title": "Join tables larger than memory",
-          "today": "Local SQL can aggregate one integer inner equijoin. The streaming R2 reader has one input and cannot join. Several large tables need a consistent set of pinned versions.",
+          "today": "The dedicated pool joins one integer column from each input. It can return ordered matches with duplicates, unique matches, counts and ranked counts. Projecting payload rows, coordinating table versions and general joins remain open. The single streaming R2 reader has one input.",
           "tasks": [
             "Read two bounded inputs and spill partitions that do not fit in memory. Preserve duplicate matches even for skewed keys.",
             "Add composite, multiway, left, semi and anti joins with SQL NULL semantics."
@@ -382,7 +426,7 @@
         },
         {
           "id": "A10", "state": "partial", "title": "Sort arbitrary rows and run windows",
-          "today": "The reader can rank selected grouped counts. General ORDER BY, offsets, window frames and QUALIFY need ordered rows and bounded storage.",
+          "today": "The dedicated pool orders one signed key globally, restores duplicates and places NULL last. It ranks grouped joins by count with smaller keys breaking ties. General ORDER BY, offsets, window frames and QUALIFY remain open.",
           "tasks": [
             "Add external sort for multiple typed keys, explicit NULL placement and ties.",
             "Use it for partitioned windows, including frames that cross several spill runs."
@@ -423,6 +467,31 @@
       ]
     },
     {
+      "goal": "scale", "order": "Later", "title": "Managed AWS tests · deferred",
+      "items": [
+        {
+          "id": "S15", "state": "partial", "title": "Test burst capacity on managed Lambda",
+          "today": "144 local Lambda emulator queries used 1, 4 or 16 slots. Warm ZeroDuck medians were 700, 363 and 311 ms. The first query with 16 fresh runtimes was slower than with four. These timings exclude provisioning and AWS service delays.",
+          "tasks": [
+            "When hosted testing resumes, verify the packaged worker, permissions, direct range reads, cancellation and bounded replies. Account for attempts still running after the caller stops.",
+            "Test indexing changed files separately. Publish only after all fragments match one committed Iceberg version."
+          ],
+          "pass": "Measure cold and warm p50 and p95, bytes, retries and billed cost per correct query at one, four and sixteen invocations. Compare ZeroDuck and DuckDB on the same objects.",
+          "needs": ["S14"], "source": "platforms"
+        },
+        {
+          "id": "S16", "state": "partial", "title": "Add and drain workers on managed EKS",
+          "today": "A local EKS Distro node scaled from 1 to 4 pods and back to 1, lost a pod and saw a new snapshot. A second cluster lost a worker node mid-query. Each engine retried one of 12 tasks and kept the original answer. All nodes shared one Mac.",
+          "tasks": [
+            "When hosted testing resumes, verify worker identity, permissions and direct R2 reads. Measure routing delays, graceful drain and retry on independent machines.",
+            "Keep a small warm pool for short requests. Measure provisioning separately from query execution."
+          ],
+          "pass": "Scale from one to four pods and back to one during a query, kill a pod and change the latest snapshot. Match the pinned DuckDB answer and report recovery time, traffic and billed cost.",
+          "needs": ["S12", "S20"], "source": "platforms"
+        }
+      ]
+    },
+    {
       "goal": "scale", "order": "Later", "title": "Storage decision",
       "items": [
         {
@@ -438,6 +507,16 @@
       ]
     }
   ],
+  "poolCoverage": {
+    "COUNT and SUM": "Study columns",
+    "Integer filters": "One per input",
+    "GROUP BY with COUNT": "One integer",
+    "COUNT(DISTINCT)": "One integer",
+    "ORDER BY and top-N": "Keys or counts",
+    "JOIN": "Keys and counts",
+    "Row projection": "Ordered key",
+    "SELECT DISTINCT": "One integer"
+  },
   "coverage": [
     ["COUNT and SUM", "One measure", "One measure", "Study columns", "A06"],
     ["MIN and MAX", "One measure", "One measure", null, "A06"],
@@ -468,6 +547,127 @@
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-31",
+      "label": "S18 local disk",
+      "title": "Keep counts on private disks and verify the entire answer before delivery",
+      "why": "The default 256-task window reduced local block writes by 81% compared with eight tasks on the same 80 files. Neither engine wrote to object storage or a recovery log. A two-snapshot join still wrote more locally in ZeroDuck. Check memory headroom first, then task sizes. Treat saving work after rare failures as optional.",
+      "items": ["S18", "S17", "S12"]
+    },
+    {
+      "date": "2026-12-31",
+      "label": "S18 measured",
+      "title": "Bound the task window and keep complete key counts",
+      "why": "102,425 tasks finished with 256 live records. The large repeat reduced early ZeroDuck scratch writes from 3.39 GB to 26.2 MB. A late loss still doubled GETs. Larger tasks cut network traffic on tiny files by 30% but barely changed it on CELLxGENE. Next, address distinct-key state, recovery and sizing tasks. Kubernetes owns replica counts.",
+      "items": ["S18", "S12", "S17", "S20"]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "S18 in progress",
+      "title": "Run past 1,024 tasks and keep Kubernetes in charge of capacity",
+      "why": "A worker holds all the partitions for a query until the last file arrives. Test merging a bounded set at a time, keeping the per-key counts for later joins and sorting. Check exact answers, transferred bytes and limits on both engines.",
+      "items": ["S18", "S19", "S20"]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Distributed SQL",
+      "title": "Four existing workers can join two pinned inputs and count distinct keys",
+      "why": "A 134-million-pair example used counts per key. Two separate CELLxGENE filters produced zero matching pairs after reading 453 MB. An index can locate each feature without knowing which cells overlap. Keep the single merger for small queries and measure bytes alongside latency.",
+      "items": ["S18", "S19", "S02", "S20"]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Results and next test",
+      "title": "The index can grow on disk and the existing pool can share aggregation",
+      "why": "S19 improved a million-group top ten but slowed selective reads. S01 and S02 passed physical inventory and snapshot checks. Larger groups after compaction raised a selective read from 56.8 MB to 101 MB. S18 will test repeated signed keys, NULLs, sorted output, skew and faults under the same worker limits.",
+      "items": ["S19","S01","S02","S18"]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Priority change",
+      "title": "Distribute the merge on the existing workers first",
+      "why": "Only 15 of 1,048,592 key counts disappear when combining duplicates in the million-group fixture. Assigning each key to an owner could spread that work. Keep four workers and the same coordinator for both engines. Follow S19 with streaming Iceberg publication, incremental changes and distributed SQL. Leave automatic provisioning for later.",
+      "items": ["S19", "S01", "S02", "S18", "S20"]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Compute and storage",
+      "title": "Test a changing worker pool locally, then distribute large merges",
+      "why": "S17 can share running workers. S20 can now test growing from one to four and safely draining back to one. S19 will test distributing group totals when one merger limits the query. S14 still needs read-only R2 credentials. Streaming the Iceberg inventory and publishing changed index pages solve separate problems on the write path. DuckDB API comparisons and CPU tuning are deferred.",
+      "items": ["S20", "S17", "S19", "S18", "S14", "S01", "S02"]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Recovery accounting",
+      "title": "Reject stale counters before sending an index read",
+      "why": "Two counters on one job accepted the same 32-byte charge against a one-read limit. The ordinary coordinator uses one counter. The fix checks the previous version even for identical writes. Both engines passed the full recovery drill again. Keep the timings separate because of heavy host activity.",
+      "items": [
+        "S12",
+        "S17"
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Queue policy",
+      "title": "Keep arrival order after 3,136 paired queue tests",
+      "why": "Priority reduced short p95 in the original burst, but shuffled arrivals changed which queries benefited. It shifted waiting time and saved zero GETs. Use dedicated machines to separate small differences from unrelated host load. The next direct R2 sample needs a bucket-scoped signing key.",
+      "items": [
+        "S17",
+        "S14"
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Next hardware test",
+      "title": "A second simulated link saved 29% for both engines",
+      "why": "Each engine won all ten matched pairs with the same four workers reading the same 48 ranges. This clears the 20% and eight-pair threshold for testing two dedicated hosts when available. A common upstream bandwidth cap could erase the gain.",
+      "items": [
+        "S14",
+        "S12",
+        "S17"
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Recovery and scheduling",
+      "title": "Verify crash boundaries and compare 5,200 mixed requests",
+      "why": "Across two link settings four slots finished more queries per second, while smaller widths often protected short requests. Measure when deadlines expire and whether the queue can help. Keep the original pin and lifetime read limits through a restart.",
+      "items": [
+        "S12",
+        "S17"
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "Direct reads and restart",
+      "title": "540 timed reads and 12 process restarts matched",
+      "why": "The link can hide an engine advantage. Compare scheduling on a shared pool while live direct R2 awaits a read-only key. Forty local Iceberg controls checked identities during changes. Keep distributed cleanup and independent machine failure open.",
+      "items": [
+        "S14",
+        "S12",
+        "V01",
+        "V02",
+        "S17"
+      ]
+    },
+    {
+      "date": "2026-12-30", "label": "Compute priorities",
+      "title": "Test elasticity locally and defer managed Lambda and EKS",
+      "why": "First connect local workers directly to real R2 and verify recovery across snapshot changes. S17 shares available workers. S20 asks a local controller to change pool size. Keep independent host failure and AWS billing unverified until measured. Continue the Iceberg publishing work separately.",
+      "items": ["S14", "S12", "V01", "V02", "S17", "S20", "S19", "S18", "S15", "S16", "S01", "S02"]
+    },
+    {
+      "date": "2026-12-30", "label": "Benchmark fairness",
+      "title": "Retest the million-group query under identical limits",
+      "why": "All 360 capped Linux queries and 60 separate Mac diagnostics matched with zero object writes. The tests reject mismatched CPU, memory, swap and scratch settings. The original DuckDB win came during one slow handoff. Its cause remains unknown.",
+      "items": ["S19", "S17"]
+    },
+    {
+      "date": "2026-12-30", "label": "Distributed merging",
+      "title": "Measure the cost of gathering counts before adding more mergers",
+      "why": "The DuckDB control ran one final SQL query on one thread. Its advantage in one local trial came during delivery of partial counts. S19 will test whether sharing that work helps after accounting for memory, data transfer and the final ordered output. S14 remains the current priority.",
+      "items": ["S19", "S18", "S14"]
+    },
     {
       "date": "2026-12-30", "label": "Coordinator restarts",
       "title": "Test on-disk read budgets with 896 more indexed answers",

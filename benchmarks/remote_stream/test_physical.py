@@ -191,5 +191,12 @@ class Physical(unittest.TestCase):
             self.assertEqual(checks, 28)
 
 
+def setUpModule():
+    if os.environ.get("ZD_TEST_CHANNELS") == "1":
+        from guest_channels import runtime_transport
+
+        unittest.enterModuleContext(runtime_transport())
+
+
 if __name__ == "__main__":
     unittest.main()

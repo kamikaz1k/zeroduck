@@ -62,6 +62,15 @@ def validate(plan):
         if key in seen:
             return
         entry = items[key]
+        # A local experiment may build on named, already tested behavior.
+        # Completion still requires every dependency to be verified.
+        start = entry.get("startWith", {})
+        check(
+            isinstance(start, dict)
+            and set(start) <= set(entry.get("needs", []))
+            and all(isinstance(v, str) and v.strip() for v in start.values()),
+            "missing or unrelated evidence for starting " + key,
+        )
         for need in entry.get("needs", []):
             visit(need, path | {key})
             if entry["state"] == "verified":
@@ -76,8 +85,25 @@ def validate(plan):
     focus = items[plan["focus"]]
     check(focus["state"] != "verified", "choose the next open item")
     check(
-        all(items[k]["state"] == "verified" for k in focus.get("needs", [])),
+        all(
+            items[k]["state"] == "verified"
+            or (items[k]["state"] == "partial" and k in focus.get("startWith", {}))
+            for k in focus.get("needs", [])
+        ),
         "next item blocked",
+    )
+    proposed = plan.get("priorities", [])
+    check(
+        len(proposed) == 3
+        and len({row["id"] for row in proposed}) == 3
+        and all(
+            row["id"] in items and items[row["id"]]["state"] != "verified"
+            and row["metric"] in {"ms", "interfaceTx", "rewritten", "total", "written"}
+            and re.fullmatch(r"[a-z0-9-]+", row["example"])
+            and all(row[key].strip() for key in ("title", "why", "target", "link"))
+            for row in proposed
+        ),
+        "invalid proposed priorities",
     )
     for change in plan["changes"]:
         current = date.fromisoformat(change["date"])
@@ -86,6 +112,9 @@ def validate(plan):
             "invalid change date or item",
         )
         as_of = current
+    pool = plan["poolCoverage"]
+    check(set(pool) <= {c[0] for c in plan["coverage"]} and all(
+        type(v) is str and v.strip() for v in pool.values()), "invalid worker coverage")
     for _, _, _, _, key in plan["coverage"]:
         check(key in items, f"unknown SQL link {key}")
     queries = []

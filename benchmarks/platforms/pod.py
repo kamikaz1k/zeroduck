@@ -1,5 +1,7 @@
 """Single-operation worker for a private Kubernetes service."""
 
+from collections import OrderedDict
+from contextlib import ExitStack
 import json
 import os
 import re
@@ -8,10 +10,11 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from secrets import compare_digest
 from time import monotonic
 
-from r2_pages import check, encode
+from r2_pages import check, encode, hexword
 from remote_worker import MAX_REQUEST, handler, origin
 
 draining = False
+MAX_FINISHED = 256
 
 
 class Context:
@@ -46,7 +49,13 @@ class Worker(BaseHTTPRequestHandler):
     def do_POST(self):
         if draining:
             return self.answer(503)
-        if self.path != "/task" or not compare_digest(
+        if getattr(self.server, "exchange", None) is not None and self.path.startswith(
+            "/exchange/"
+        ):
+            from exchange_node import CLEAR, FOLD, MAP, OWNER, TRIM, serve_request
+
+            return serve_request(self, (MAP, FOLD, OWNER, TRIM, CLEAR))
+        if self.path not in ("/task", "/finished") or not compare_digest(
             self.headers.get("Authorization", "").encode(), self.server.auth
         ):
             return self.answer(403)
@@ -54,7 +63,7 @@ class Worker(BaseHTTPRequestHandler):
         if (
             len(lengths) != 1
             or not re.fullmatch("[1-9][0-9]{0,6}", lengths[0])
-            or int(lengths[0]) > MAX_REQUEST
+            or int(lengths[0]) > (128 if self.path == "/finished" else MAX_REQUEST)
             or "Transfer-Encoding" in self.headers
         ):
             return self.answer(413)
@@ -62,12 +71,36 @@ class Worker(BaseHTTPRequestHandler):
         try:
             raw = self.rfile.read(int(lengths[0]))
             event = json.loads(raw)
-            check(len(raw) == int(lengths[0]) and encode(event) == raw, "request encoding")
+            check(
+                len(raw) == int(lengths[0]) and encode(event) == raw, "request encoding"
+            )
+            if self.path == "/finished":
+                check(
+                    type(event) is dict and set(event) == {"ticket"},
+                    "invalid status request",
+                )
+                ticket = hexword(event["ticket"])
+                return self.answer(
+                    200, {"ticket": ticket, "done": ticket in self.server.finished}
+                )
+            ids = self.headers.get_all("X-ZeroDuck-Ticket") or []
+            check(len(ids) <= 1, "conflicting tickets")
+            ticket = hexword(ids[0]) if ids else None
         except (ValueError, TypeError, RecursionError):
             return self.answer(400)
         if draining:
             return self.answer(503)
-        self.answer(200, handler(event, context))
+        if ticket and ticket in self.server.finished:
+            return self.answer(409)
+        result = handler(event, context)
+        # This server executes one invocation synchronously. Only record
+        # completion after the handler has released the query resources,
+        # but before the response can be lost. No raw request is cached.
+        if ticket and "receipt" in result:
+            self.server.finished[ticket] = None
+            if len(self.server.finished) > MAX_FINISHED:
+                self.server.finished.popitem(last=False)
+        self.answer(200, result)
 
 
 def drain(*args):
@@ -75,17 +108,40 @@ def drain(*args):
     draining = True
 
 
-def serve():
+def serve(*, tls=None, exchange=None):
     token = os.environ["ZD_WORKER_TOKEN"]
     check(re.fullmatch("[0-9a-f]{64}", token), "configure a worker token")
     origin()
     signal.signal(signal.SIGTERM, drain)
     signal.signal(signal.SIGINT, drain)
-    with HTTPServer(("0.0.0.0", 8080), Worker) as server:
+    with ExitStack() as stack:
+        server = stack.enter_context(HTTPServer(("0.0.0.0", 8080), Worker))
+        if tls is not None:
+            server.socket = tls.wrap_socket(server.socket, server_side=True)
         server.auth = ("Bearer " + token).encode()
+        server.exchange = exchange
+        if exchange is not None:
+            from threading import Thread
+            from exchange_node import PULL, serve_request
+
+            class Download(Worker):
+                def do_POST(self):
+                    return serve_request(self, (PULL,))
+
+            check(tls is not None, "peer exchange requires TLS")
+            data = stack.enter_context(HTTPServer(("0.0.0.0", 8081), Download))
+            data.socket = tls.wrap_socket(data.socket, server_side=True)
+            data.auth, data.exchange = server.auth, exchange
+            thread = Thread(target=data.serve_forever, args=(0.1,), daemon=True)
+            thread.start()
+            stack.callback(thread.join)
+            stack.callback(data.shutdown)
+        server.finished = OrderedDict()
         server.timeout = 0.4
         while not draining:
             server.handle_request()
+            if exchange is not None:
+                exchange.pieces.expire()
 
 
 if __name__ == "__main__":

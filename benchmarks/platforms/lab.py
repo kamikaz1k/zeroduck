@@ -8,6 +8,7 @@ import secrets
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -21,6 +22,14 @@ LAB = ROOT / "lab"
 BUCKET = "zeroduck-emulator-lab"
 NS = "zd-workers"
 PORT = 54389
+UNIFORM = (1, 256, 340)  # CPUs, MiB RAM and MiB tmpfs per container
+
+
+def capacity(cpus, memory, temp):
+    return [
+        f"--cpus={cpus}", f"--memory={memory}m", f"--memory-swap={memory}m",
+        "--tmpfs", f"/tmp:rw,size={temp}m",
+    ]
 
 
 def lab_id():
@@ -118,10 +127,11 @@ def lambda_name(i):
     return f"{lab_id()}-lambda-{integer(i, 0, 15)}"
 
 
-def lambda_worker(i):
+def lambda_worker(i, *, uniform=False):
     name = lambda_name(i)
     network = lab_id()
     record = LAB / f"lambda-{i}.id"
+    limits = UNIFORM if uniform else (1, 640, 340)
     if record.exists():
         check(
             run("docker", "inspect", "--format", "{{.Id}}", name) == record.read_text().strip(),
@@ -130,6 +140,11 @@ def lambda_worker(i):
         check(
             run("docker", "inspect", "--format", "{{.Config.Image}}", name) == image(),
             "rotate existing lab first",
+        )
+        check(
+            int(run("docker", "inspect", "--format", "{{.HostConfig.Memory}}", name))
+            == limits[1] << 20,
+            "stop the previous worker before changing its resource limits",
         )
     else:
         ident = run(
@@ -144,17 +159,13 @@ def lambda_worker(i):
             network + "-loop",
             "--platform",
             "linux/arm64",
-            "--cpus=1",
-            "--memory=640m",
-            "--memory-swap=640m",
+            *capacity(*limits),
             "--read-only",
             "--user",
             "10001:10001",
             "--cap-drop=ALL",
             "--security-opt",
             "no-new-privileges",
-            "--tmpfs",
-            "/tmp:rw,size=340m",
             "-e",
             "ZD_ORIGIN=" + encode(origin(worker=True)).decode(),
             "-e",
@@ -208,13 +219,14 @@ def workers(kind, n):
     return dict(config(), workers=pool)
 
 
-def prepare(kind, n):
+def prepare(kind, n, *, uniform=False):
     check(kind in ("lambda", "pod"), "lab target")
+    check(not uniform or kind == "lambda", "uniform trials use the Lambda emulators")
     integer(n, 1, 16)
     disk()
     if kind == "lambda":
         with ThreadPoolExecutor(min(n, 4)) as p:
-            list(p.map(lambda_worker, range(n)))
+            list(p.map(partial(lambda_worker, uniform=uniform), range(n)))
     else:
         from lab_kube import deploy
 
@@ -253,6 +265,7 @@ if __name__ == "__main__":
     p.add_argument("action", choices=["build", "lambda", "pod", "stop-lambda"])
     p.add_argument("count", nargs="?", type=int, default=1, choices=range(1, 17))
     p.add_argument("--cold", action="store_true")
+    p.add_argument("--uniform", action="store_true", help="Use the S19 256 MiB Lambda workers")
     a = p.parse_args()
     if a.action == "build":
         build()
@@ -260,7 +273,7 @@ if __name__ == "__main__":
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(stop_lambda, range(a.count)))
     else:
-        cfg = prepare(a.action, a.count)
+        cfg = prepare(a.action, a.count, uniform=a.uniform)
         if not a.cold:
             with ThreadPoolExecutor(4) as pool:
                 list(pool.map(ping, cfg["workers"]))

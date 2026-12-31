@@ -60,6 +60,22 @@ h1:focus{outline:none}
 .goalStats{gap:17px;color:#e4eee7;margin-top:10px;font-size:12.5px}
 .goalStats>span{display:inline-flex;align-items:center;gap:6px}
 .mark{display:inline-block;width:9px;height:9px;border-radius:2px;flex:none}
+#priorities{margin:14px 0 -8px;background:var(--wash);border-radius:9px;padding:0 17px}
+#priorities summary{display:flex;align-items:center;gap:9px;cursor:pointer;color:var(--green);font-weight:650;padding:12px 0;list-style:none}
+#priorities summary::-webkit-details-marker{display:none}
+#priorities summary::before{content:"+";font:600 18px var(--mono)}
+#priorities[open] summary::before{content:"−"}
+#priorities summary span{margin-left:auto;color:var(--muted);font-size:12px;font-weight:500}
+#rankedTasks{padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;list-style:none}
+#rankedTasks li{display:flex;flex-direction:column;gap:8px;padding:13px 0 17px;border-top:1px solid #bdd6c5;font-size:14px;line-height:1.42}
+#rankedTasks .suggested{display:flex;gap:8px;align-items:flex-start;color:var(--green);font-size:16px;font-weight:650;line-height:1.25}
+#rankedTasks .suggested .icon{margin:2px 0 0 auto}
+#rankedTasks .bullet{background:var(--green);color:white;font-weight:600}
+#rankedTasks p{margin:0}
+#rankedTasks b{color:var(--green);margin-right:3px}
+#rankedTasks .jump{margin:auto 0 0;padding-top:5px}
+@media(max-width:900px){#rankedTasks{display:block}#priorities{padding-inline:13px;margin-bottom:0}}
+@media(max-width:380px){#priorities summary span{display:none}}
 #workspace{display:grid;grid-template-columns:minmax(0,1.29fr) minmax(400px,1fr);align-items:start;gap:clamp(24px,3.1vw,46px);margin-top:30px}
 .tools{justify-content:space-between;align-items:stretch;gap:10px;padding-bottom:12px;border-bottom:1px solid #cdd6cb}
 .modes{gap:clamp(14px,1.65vw,24px)}
@@ -185,6 +201,10 @@ dialog::backdrop{background:#0f2826a8}
 .deliveryFlow b,.deliveryFlow span{display:grid;place-items:center;min-height:54px;border-radius:4px;padding:5px;background:#fff}
 .deliveryFlow b{background:var(--green);color:white}.deliveryFlow i{font-style:normal}
 .deliveryFlow .future{background:#f7e1bf;color:#763516;border:1px dashed #b7612e}
+#stageNote{margin-bottom:18px}
+.keyGauge{height:11px;border-radius:3px;background:#dbe5d7;overflow:hidden}
+.keyGauge i{display:block;height:100%;background:var(--green)}
+.keyGauge i.excess{background:repeating-linear-gradient(-45deg,#a14725,#a14725 5px,#be6832 5px,#be6832 9px)}
 .demo .row,.mini{justify-content:space-between;gap:6px}
 .demo .row{margin-bottom:13px;font-size:13px;flex-wrap:wrap;font-weight:600}
 .demo select{font-size:13px;padding:5px 7px;max-width:100%;border-radius:5px;background:white;border:1px solid #c9d5c8}
@@ -196,6 +216,11 @@ dialog::backdrop{background:#0f2826a8}
 .mini.overLimit span:last-child{color:#984214}
 .overLimit .cells .on{background:repeating-linear-gradient(-55deg,#bb5d29 0 3px,#e39b69 3px 5px)}
 .demo .hint{font-size:12.5px;margin-top:12px;line-height:1.45}
+.capacityGrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.capacityGrid i{height:16px;border-radius:3px;background:#d9e2d6}
+.capacityGrid .on{background:var(--green)}
+.capacityKey{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+#capacityTotal{display:block;font:600 14px/1.35 var(--mono);color:var(--green);margin-bottom:5px}
 .prefixGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;text-align:center}
 .prefixGrid span{padding:12px 0;border-radius:4px;font:600 15px var(--mono);background:var(--green);color:white}
 .prefixGrid[data-step="0"] span:nth-child(n+5){background:#ecede8;border:1px dashed #778079;color:#4a534c}
@@ -223,6 +248,13 @@ dialog::backdrop{background:#0f2826a8}
 .matrix th a{display:flex;align-items:center;justify-content:space-between;gap:7px;color:var(--ink);font-weight:600}
 .matrix th a .icon{width:14px;height:14px;color:var(--green)}
 .matrix th:first-child{width:33%}
+.matrixView{display:none}
+@media(max-width:720px){
+  .matrixView{display:grid;gap:5px;font-weight:600;font-size:14px}
+  .matrixView select{width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:9px;border:1px solid var(--line);border-radius:5px;background:white;color:var(--green)}
+  .matrix[data-view="remote"] tr>:is(:nth-child(2),:nth-child(3)),
+  .matrix[data-view="local"] tr>:is(:nth-child(4),:nth-child(5)){display:none}
+}
 #batches{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin-top:20px}
 .batch{padding:19px 0;border-top:1px solid var(--line)}
 .batch h3,.history h2{font:650 17px/1.4 var(--sans);letter-spacing:-.25px}

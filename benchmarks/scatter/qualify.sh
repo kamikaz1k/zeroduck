@@ -5,11 +5,9 @@ cd "$(dirname "$0")/../.."
 root=$PWD
 base="$root/.build/vm-input"
 source benchmarks/remote_stream/env.sh
+[[ $# -eq 0 || ( $# -eq 1 && $1 == --peers ) ]] || { echo "Usage: bash benchmarks/scatter/qualify.sh [--peers]" >&2; exit 2; }
 stage=$(mktemp -d "$base/sg-verify.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
-.venv/bin/python -B benchmarks/scatter/fixtures.py "$stage"
-.venv/bin/python -B benchmarks/remote_stream/model.py --files 128 --width 64 --fan 4 --out "$stage/model"
-.venv/bin/python -B benchmarks/scatter/package.py "$stage/bundle" --zip "$stage/worker.zip"
 run_guest() {
     if [[ $(uname -sm) == 'Linux aarch64' ]]; then
         ZD_SCATTER_FIXTURES="$stage" ZD_SCATTER_BIN="$base/remote" \
@@ -23,6 +21,18 @@ run_guest() {
           "/inputs/$rt" -B -S "/scripts/scatter/$1"
     fi
 }
+if [[ ${1:-} == --peers ]]; then
+    bash engine/sql/exchange/build.sh
+    run_guest test_route.py
+    run_guest test_relations.py
+    .venv/bin/python -B benchmarks/scatter/staged_fixtures.py "$stage"
+    run_guest test_staged.py
+    run_guest test_external.py
+    exit 0
+fi
+.venv/bin/python -B benchmarks/scatter/fixtures.py "$stage"
+.venv/bin/python -B benchmarks/remote_stream/model.py --files 128 --width 64 --fan 4 --out "$stage/model"
+.venv/bin/python -B benchmarks/scatter/package.py "$stage/bundle" --zip "$stage/worker.zip"
 # The guest streams stdout and stderr independently. Wait for unittest's
 # progress on stderr to drain before adding the JSON receipt to the log.
 run_guest test_scatter.py > "$stage/totals.json"

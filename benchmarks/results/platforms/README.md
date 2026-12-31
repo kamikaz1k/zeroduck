@@ -1,6 +1,23 @@
 # Local scatter/gather and worker sizing
 
-30 December 2026 · S14, S12, S15, S16 and S17 · [Run it](../../platforms/README.md) · [Chart data](summary.json) · [Trial receipts](measurements.json.gz) · [Audit](../../platforms/evidence.py) · [Shared capacity model](../../../verification/scatter/README.md#shared-capacity)
+**Latest results on the existing four workers**
+
+| Question | Experiment |
+|---|---|
+| What gets written for 21 million distinct keys? | [S18 · Read-only objects, temporary disk, verified client output](spill.md) |
+| How does a query continue after 1,024 tasks? | [S18 · Bounded batches, ordered joins, recovery and network measurements](rounds.md) |
+| When does a second reduction stage help? | [S19 · One, two and four mergers](reducers.md) |
+| How long after an Iceberg change can a reader see the new index? | [S01 and S02 · 409,700 physical files, a 3.60 GB rewrite and 504 timed reads](iceberg.md) |
+| Can the pool count joins between snapshots, deduplicate and sort? | [S18 · Seven SQL forms, the same total resource limits and traffic by connection](relations.md) |
+
+**Earlier compute study** · [Direct HTTPS reads, crash recovery during Iceberg
+rewrites and a fixed pool under load](compute.md). Those trials used
+isolated ARM64 containers, a local replica of the physical CELLxGENE
+capture for reads and synthetic data for interruptions. All 8,916 timed
+indexed answers matched. The emulated runtime measurements below are
+a separate cohort.
+
+30 December 2026 · [S19 equal limits](#s19-equal-resource-limits) · [Run it](../../platforms/README.md) · [Chart data](summary.json) · [Trial receipts](measurements.json.gz) · [Audit](../../platforms/evidence.py) · [Shared capacity model](../../../verification/scatter/README.md#shared-capacity)
 
 **Four slots are a reasonable starting point for this local pool.**
 With a Linux coordinator and the Lambda runtime emulators, the median
@@ -178,7 +195,8 @@ GETs across all widths and about 447 KB of total payload per ZeroDuck query.
   of ZeroDuck replies versus 3.18 MB for DuckDB. ZeroDuck took 2.25 s
   versus 1.63 s. Feeding partials and finishing the merge took 1.77 s
   versus 1.09 s. On the pod path the same fixture took 1.99 and 2.00 s.
-  Each is one measurement. Adding workers cannot remove the serial merge.
+  Each is one measurement. [The repeated trial below](#s19-equal-resource-limits)
+  reversed the Lambda result.
 - Outside the timed set, two fresh worker ZIP builds were identical at
   65,026 bytes. The Linux worker is 60,352 bytes. The ZIP adds Python
   transport and supporting files and excludes the runtime and DuckDB.
@@ -186,6 +204,112 @@ GETs across all widths and about 447 KB of total payload per ZeroDuck query.
   winners and a 17-task sum. The SDK Invoke adapter and direct HTTP agreed
   on six more comparisons over two local emulators. The SDK test used
   unsigned loopback calls and stubbed throttling and refusal responses.
+
+### How the million-group query ran
+
+Our [coordinator](../../elastic/query_job.py) scheduled 16 tasks over four
+worker slots and fed one final process for each engine. The [DuckDB
+control](../../scatter/duck_control.py) ran a one-thread CLI for each
+task and a separate one-thread CLI for the entire merge. Each task
+counted matching rows by `cell_id`. The final process read their CSV
+from a pipe, summed the counts by key and ordered **all** groups by
+total descending, then key ascending. A local DuckDB 2.0.1 `EXPLAIN`
+of the generated final SQL showed a hash aggregation followed by a sort.
+
+Both engines read 5,440,049 Parquet bytes and produced the same 1,048,577
+ordered rows. These are single observations with a Mac coordinator and a
+Linux VM. The timers below exclude other steps such as planning.
+
+| Local Lambda emulator | ZeroDuck | DuckDB |
+|---|---:|---:|
+| Worker waves | 265 ms | 375 ms |
+| Feed partials into the merger | 1,236 ms | 514 ms |
+| Finish merge and receive output | 529 ms | 580 ms |
+| End to end, including other steps | 2,246 ms | 1,625 ms |
+| Decoded partials | 16,778,240 B | 9,374,730 B |
+| Peak resident memory of final process | 2,720 KiB | 133,380 KiB |
+
+The [feed timer](../../scatter/coordinator.py) includes reading local
+partials, checking digests, writing to the pipe and waiting for the merger
+to accept data. ZeroDuck held up to 8,192 non-NULL groups at a time
+and wrote 129 runs. DuckDB had a 256 MiB memory limit. Its CLI supplied
+no spill counters. These measurements locate the time gap but cannot
+isolate the cost of transport, encoding or spill. On local EKS Distro
+pods the same query took 1,993 ms and 1,999 ms respectively.
+[S19](../../../TPCH-PB-PLAN.md#s19-distributed-merging-for-grouped-counts)
+will test whether additional mergers help.
+
+## S19. Equal resource limits
+
+**The earlier DuckDB win did not repeat.** The [new Linux comparison](merge-uniform.json.gz)
+ran four warm Lambda runtime emulators and one coordinator on one Mac.
+Each container had **one CPU, 256 MiB of RAM, no swap and a 340 MiB
+RAM-backed temporary filesystem**. Each engine had one SQL thread and
+48 MiB for spill per SQL process. The same four workers and coordinator
+served both engines within each comparison. One process still merged
+all counts. The store was the local AWS Emulator.
+
+| Profile | Median | p95 | Worker replies | Worker SQL CPU¹ | Final SQL CPU |
+|---|---:|---:|---:|---:|---:|
+| ZeroDuck, 8,192 keys, compressed | 338 ms | 567 ms | 2.47 MB | 103 ms | 210 ms |
+| ZeroDuck, 8,192 keys, raw | 400 ms | 689 ms | 22.38 MB | 103 ms | 212 ms |
+| ZeroDuck, 131,072 keys, compressed | 324 ms | 369 ms | 2.47 MB | 121 ms | 196 ms |
+| ZeroDuck, 131,072 keys, raw | 378 ms | 417 ms | 22.38 MB | 124 ms | 192 ms |
+| DuckDB 2.0.1, compressed | 614 ms | 927 ms | 3.18 MB | 657 ms | 349 ms |
+| DuckDB 2.0.1, raw | 642 ms | 777 ms | 12.51 MB | 665 ms | 353 ms |
+
+¹ Worker CPU sums the SQL processes for 16 tasks. CPU columns are medians
+of user plus system time. Wall time includes the transport and its Python
+runtime. The worker CPU column excludes reply compression. Reply sizes
+include JSON and base64 and exclude HTTP headers. All rows have 20 timed
+queries in shuffled blocks after one warm-up per setting. p95 is the
+19th smallest observation. Outliers remain in the sample.
+
+- **CPU.** The default compressed ZeroDuck query was faster in 19 of 20
+  pairs. The 8,192-key limit is a tuning choice within the OS budget.
+  DuckDB manages its own groups under a 256 MiB internal memory setting.
+  Only the cgroup caps all memory in each container, including scratch
+  pages and Python. Changing ZeroDuck to 131,072 keys removed 144 worker
+  runs and reduced final runs from 129 to 9. The median fell by 14 ms.
+- **Compression.** With the default key budget, compressing worker replies
+  saved 89% of response bytes and 62 ms between medians. Worker waves fell
+  from 159 to 101 ms. The median time to feed the final merger stayed at
+  61 ms either way because the coordinator had already decoded the replies.
+  Parquet compression stayed fixed.
+- **Fairness.** The original DuckDB comparator did not set its temporary
+  file limit to the query's spill budget. Both distributed SQL stages now
+  do. A forced sort failed at zero bytes and succeeded at 48 MiB. The
+  [test harness](../../platforms/merge_trials.py) checks container
+  identities, CPU quotas, RAM, swap, temporary filesystem sizes, control
+  code and out-of-memory kills before and after. A live mismatch was
+  rejected before any timed query. Historical runs retain their original scope.
+
+### Additional comparisons
+
+Medians with worker compression enabled. The first two rows used
+one CPU and 640 MiB per worker. Each engine faced the same limits.
+
+| Coordinator | Runs per setting | ZeroDuck 8,192 | ZeroDuck 131,072 | DuckDB |
+|---|---:|---:|---:|---:|
+| [2 CPUs, 256 MiB](merge-tight.json.gz) | 20 | 337 ms | 319 ms | 577 ms |
+| [2 CPUs, 960 MiB](merge-linux.json.gz) | 20 | 334 ms | 318 ms | 587 ms |
+| [Mac with Apple VM, diagnostic](merge-bridge.json.gz) | 10 | 484 ms | 498 ms | 879 ms |
+
+The Mac coordinator has no matching cgroup cap. The original 1,236 ms
+handoff dropped to a 20 ms median for the same ZeroDuck setting. The
+[byte counter](merge-pipe.json) took 17 ms to send 16.78 MB and 10 ms
+to send 9.37 MB into the same VM, excluding command startup. Waiting for
+the byte count back took the totals to 61 and 35 ms. The send timer can
+end while bytes remain buffered. The original run recorded no breakdown
+of queueing, hashing, host I/O or time blocked on the receiving process.
+The 722 ms handoff difference remains unexplained.
+
+The [audit](../../platforms/merge_evidence.py) checks 360 capped Linux
+queries and 60 Mac diagnostics against the original synthetic data.
+All read 16 Parquet ranges totaling 5,440,049 bytes plus 2,798 index
+bytes in three requests. Every ordered result matched the original-file
+reference, every partial digest matched its engine's earlier run, and
+no query wrote to object storage. [Reproduction](../../platforms/README.md#replay-the-million-group-comparison).
 
 ## S16 · What a lost reply costs
 

@@ -1,0 +1,243 @@
+; @384 CSV input has been checked by the same cursor as the ranking path.
+; Copy up to the comma, terminate the key with LF and expand multiplicity
+; only when the query requests all matching keys. Stop at the global limit.
+a00540a9 62031c8b 03144038 7fb00071
+60000054 43140038 fcffff17 430180d2
+43140038 5c001bcb 08f89fd2 9f0308eb
+a3000054 e1031baa e2031caa b1feff97
+1c0080d2 bf0b00f1 41f9ff54 100600f1
+00f9ff54 f3f8ffb4 730600d1 e9ffff17
+; @408 dispatch
+df2600f1 203f0054 a80a0054 3d3800b5
+; @412 Modes 4 through 7 validate one or two ordered count streams.
+df2200f1 60190054 600643a9 000001aa
+e00300b5 6c3642a9 a20214cb 9f0102eb
+68030054 42000ccb 5f000deb 01030054
+790a40f9 590000b5 19008092 1c0080d2
+1d0080d2 8c020c8b f8030caa e00314aa
+e1030caa 83000094 fa0303aa 94c20091
+df1200f1 60010054 df1e00f1 a0010054
+3a000014 e10315aa 7a000094 18c30091
+18000014 1f2003d5 1f2003d5 7dfeff17
+; @448 Owner COUNT DISTINCT takes the non-null key count.
+9f0115eb c1ffff54 fd0302aa 3d000014
+; @452 Preserve multiplicity for ordered projection. NULL goes last.
+9f0115eb 41ffff54 9f020ceb a2000054
+820ec1a8 43000094 fcffff17 1f2003d5
+3a0700b4 0200f092 e3031aaa 3d000094
+35000014 1f2003d5 1f2003d5 1f2003d5
+; @468 Two-way inner equijoin on non-null signed keys. Skip unmatched
+; groups. The product of multiplicities is exactly the number of pairs.
+9f020ceb e2020054 1f0315eb a2020054
+820e40a9 041740a9 5f0004eb ec010054
+94420091 ebfeff54 88010014 667cc59b
+660500b5 637c059b df1600f1 81000054
+bd0303ab c2040054 eeffff17 b5010094
+ecffff17 1f2003d5 18430091 e9ffff17
+; @495 Modes 10 and 11 receive one validated buffer. Start a second
+; cursor on the same buffer, then use the ordinary join and overflow checks.
+df1600f1 60020054 ba010014 df2e00f1
+; @496
+e8f9ff54 aaffff17 df1e00f1 e9000054
+9f0115eb 41f9ff54 d61600d1 f80314aa
+dcffff17 1f2003d5 e00318aa beffff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @512 Scalar answer then bounded write.
+e0031daa 57000094 410180d2 616b3c38
+9c070091 e1031baa e2031caa 39feff97
+32feff17 1f2003d5 1f2003d5 31feff17
+; @524 Signed INT32 or NULL and unsigned multiplicity as one CSV row.
+990400b4 390700d1 f1031eaa f00303aa
+0f00f092 5f000feb 40010054 5f0000f1
+aa000054 a10580d2 616b3c38 9c070091
+e20302cb e00302aa 3e000094 05000014
+c1a98ad2 8189a9f2 616b3cb8 9c130091
+810580d2 616b3c38 9c070091 e00310aa
+34000094 410180d2 616b3c38 9c070091
+08f89fd2 9f0308eb a3000054 e1031baa
+e2031caa 13feff97 1c0080d2 20025fd6
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; @564 Validate the entire group, even a suffix that cannot win LIMIT.
+240000cb 9fc000f1 23040054 050840a9
+bf0800f1 c1030054 84c000d1 9f0c40f2
+61030054 84fc44d3 9f0002eb 01030054
+031041a9 051842a9 840005aa 840006aa
+640200b5 00c00091 04008092 847c60d3
+1f0001eb 80010054 0518c1a8 860100b4
+bfc025eb 41010054 bf0004eb 0d010054
+e40305aa f7ffff17 1f2003d5 1f2003d5
+1f2003d5 c0035fd6 1f2003d5 e5fdff17
+; @600 Unsigned decimal. The cursor area on stack is idle on this path.
+e1030491 440180d2 0508c49a a680049b
+c6c00011 26fc1f38 e00305aa 60ffffb5
+e2030491 26144038 666b3c38 9c070091
+3f0002eb 83ffff54 c0035fd6 1f2003d5
+; @616 Add exactly one nonnegative decimal per owner, fail on overflow.
+73820091 180080d2 1c0080d2 1d0080d2
+460180d2 697a78f8 aa0214cb 3f010aeb
+a8030054 3f0900f1 63030054 3f5500f1
+28030054 8a02098b 85164038 a5c00051
+bf240071 88020054 e30305aa 65000035
+3f0900f1 01020054 1f2003d5 1f2003d5
+; @640 checked accumulation, final byte must be LF
+85164038 bf280071 40020054 9f020aeb
+02010054 a5c00051 bf240071 a8000054
+677cc69b 670000b5 637c069b 05000014
+b0fdff17 affdff17 1f2003d5 1f2003d5
+630005ab 82ffff54 eeffff17 1f2003d5
+; @660 complete the owner
+9f020aeb e1feff54 bd0303ab a2feff54
+18070091 1f0317eb 63faff54 9f0215eb
+01feff54 63ffff17 1f2003d5 1f2003d5
+; @672 binder
+a00214cb 1f0840f1 28090054 790f4091
+; @676 Lexer for the typed plans. The first 12 KiB hold at most 8,192
+; one-byte tokens and an end marker. Signed literals follow at x25.
+fa0319aa fc031baa 9f0215eb a20d0054
+84164038 9f800071 80ffff54 85240051
+bf040071 29ffff54 9f340071 e0feff54
+9fb40071 e0010054 85c00051 bf240071
+09010054 9f000171 c2060054 9fa00071
+63060054 84170038 ecffff17 1f2003d5
+; @700 sign and first digit
+070080d2 0b000014 1f2003d5 1f2003d5
+9f0215eb 42050054 84164038 85c00051
+a6040051 df200071 a8040054 270080d2
+; @712 more digits. Reject an identifier glued to the number.
+460180d2 9f0215eb c2010054 84024039
+9f000171 c2030054 84c00051 9f240071
+08010054 450300b4 a510069b a4fc60d3
+e40200b5 94060091 f3ffff17 1f2003d5
+ff0000f1 a50485da bfc025eb 01020054
+458700f8 e4038052 dbffff17 1f2003d5
+; @736
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 51fdff17
+; @748 Keyword table, ASCII case fold and identifier boundaries.
+940600d1 e8190010 270080d2 e91b8052
+e00314aa 05154038 c5010034 1f0015eb
+82030054 04144038 9ffc0171 82feff54
+8400090a 9f00056b e0feff54 15000014
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f0015eb e2000054 04004039 86c00051
+df240071 e9000054 9f000171 a2000054
+f40300aa e403072a afffff17 1f2003d5
+; @780 Next candidate, or skip a mismatching keyword.
+05014039 c5fbff34 e7040091 e1ffff17
+05154038 e5ffff35 faffff17 1f2003d5
+; @788 Grammar cursor. A match returns operation, left and right feature,
+; and an optional positive limit. Unmatched suffixes cannot be ignored.
+9f030039 f0180010 1f2003d5 0c164038
+6cfaff34 53000014 ea0319aa 0d0080d2
+0e0080d2 0f0080d2 04164038 24050034
+25154038 8f000014 c0020054 9f700071
+83000054 9f780071 c9000054 1f2003d5
+48000014 a0feff54 2a000014 1f2003d5
+bf7c0071 e1040054 468540f8 9f700071
+81000054 df0400f1 41040054 ebffff17
+9f740071 cd008d9a ce108e9a e7ffff17
+; @824 Optional LIMIT then a strictly positive bound.
+bf2c0071 60000054 290500d1 e3ffff17
+25154038 bf7c0071 c1020054 4f8540f8
+ff0100f1 6d020054 dcffff17 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @840 Allow one trailing semicolon and verify every integer was bound.
+24154038 9fec0071 41000054 24014039
+64f9ff35 5f011aeb 21f9ff54 ec3700a9
+ee3f01a9 e1030091 020480d2 05000014
+04164038 e4ffff35 c1ffff17 1f2003d5
+e8fcff97 e1fcff17 1f2003d5 1f2003d5
+; @860 Style one on join operators 5, 6, 10 and 11 means DISTINCT.
+; The scalar mode adds one per matching key. Ordered keys also use
+; multiplicity one, even when the full Cartesian count would overflow.
+bf0700f1 e1060054 df1600f1 03ccff54
+df1a00f1 69c7ff54 df2a00f1 22c7ff54
+5bfeff17 1f2003d5
+; @870 Advance the right cursor once. Plain joins retain the product.
+18430091 660e40f9 e6ce0736 230080d2
+78feff17 1f2003d5
+; @876 Reset the selected left column on each new grammar candidate.
+e9031baa 07008052 acffff17 1f2003d5
+; @880 Token 04 binds a left column. Token 16 hex selects the right one.
+9f100071 e0000054 9f580071 20020054
+9f00056b 20f5ff54 deffff17 1f2003d5
+; @888 CELL_ID or VALUE_COUNT. Bit 4 selects the alternative left key.
+07010035 e703052a bf100071 60f4ff54
+bf500071 e1faff54 8c410011 9fffff17
+; @896 Every later left reference must match the first.
+bf00076b a0f3ff54 d2ffff17 1f2003d5
+; @900 Right join key. Bit 5 selects VALUE_COUNT independently.
+bf100071 20f3ff54 bf500071 a1f9ff54
+8c810011 95ffff17 1f2003d5 1f2003d5
+; @908 Mode 3 always uses 64 KiB. Only a binary product buffer
+; (join with style 2) needs as many bytes as the input mapping.
+2100a0d2 bf0b00f1 e193ff54 df0e00f1
+21009c9a 9cfcff17
+; @914 SQL binding always needs the standard buffer and style zero.
+bdc5ffb5 0dffff17
+; @916 Only modes 6 and 11 may write grouped products. No LIMIT here.
+df1a00f1 60000054 df2e00f1 01c5ff54
+660a40f9 c6c4ffb5 02feff17 1f2003d5
+; @924 The grouped output has at most as many keys as the left input.
+; Check 48 header bytes and the complete next pair before every store.
+660e40f9 df0800f1 c1cdff54 a60213cb
+c60001d1 9f0306eb 28cdff54 66031c8b
+c20c03a9 9c430091 2efeff17 1f2003d5
+; @936 Counted group header. Anonymous memory starts zeroed. No NULL joins.
+660e40f9 df0800f1 61cbff54 400080d2
+81ff44d3 600700a9 9cc30091 56feff17
+; @944 Token 1a accepts the alias N or the ordinal 2. DESC is token 15.
+9f680071 60000054 9f6c0071 6fffff17
+bf440071 20edff54 bf7c0071 a1f3ff54
+468540f8 df0800f1 41f3ff54 63ffff17
+; @956 Data. IDs 1..21 SELECT COUNT DISTINCT CELL_ID FROM T WHERE
+; FEATURE_ID ORDER BY LIMIT A B JOIN ON AND N GROUP U VALUE_COUNT DESC.
+53454c45435400434f554e5400444953
+54494e43540043454c4c5f4944004652
+4f4d0054005748455245004645415455
+52455f4944004f52444552004259004c
+494d495400410042004a4f494e004f4e
+00414e44004e0047524f555000550056
+414c55455f434f554e54004445534300
+00000000000000000000000000000000
+; @988 Fifteen productions. Bytes 1b..1e are optional limit, ordinal 1,
+; first integer and second integer. A zero ends a production or the list.
+01010228030429050607083d1d000201
+0304050607083d1d090a1c1b00030104
+050607083d1d090a1c1b0004010c2e04
+2c02282a291105060c0e060d0f0c2e04
+3d0d2e16070c2e083d1d100d2e083d1e
+120a1c090a1c1b00050102282a290506
+0c0e060d0f0c2e043d0d2e16070c2e08
+3d1d100d2e083d1e0006010c2e042c02
+; @1020 JOIN u (token 13 in hex) requires a separate pin, even for
+; matching numeric predicates. Modes 6 and 7 preserve input identity.
+282a291105060c0e130d0f0c2e043d0d
+2e16070c2e083d1d100d2e083d1e120a
+1c090a1c1b00070102282a2905060c0e
+130d0f0c2e043d0d2e16070c2e083d1d
+; End of 7, then alternating t/u pairs. 8 and 9 preserve duplicates.
+; 10 and 11 list distinct keys. 12 and 13 count distinct matching keys.
+100d2e083d1e0008010c2e0405060c0e
+060d0f0c2e043d0d2e16070c2e083d1d
+100d2e083d1e090a1c1b0009010c2e04
+05060c0e130d0f0c2e043d0d2e16070c
+2e083d1d100d2e083d1e090a1c1b000a
+01030c2e0405060c0e060d0f0c2e043d
+0d2e16070c2e083d1d100d2e083d1e09
+0a1c1b000b01030c2e0405060c0e130d
+0f0c2e043d0d2e16070c2e083d1d100d
+2e083d1e090a1c1b000c010228030c2e
+042905060c0e060d0f0c2e043d0d2e16
+070c2e083d1d100d2e083d1e000d0102
+28030c2e042905060c0e130d0f0c2e04
+3d0d2e16070c2e083d1d100d2e083d1e
+; @1092 Rank complete join counts, using a second input in 15.
+000e010c2e042c02282a291105060c0e
+060d0f0c2e043d0d2e16070c2e083d1d
+100d2e083d1e120a1c090a1a152c1c1b
+000f010c2e042c02282a291105060c0e
+130d0f0c2e043d0d2e16070c2e083d1d
+100d2e083d1e120a1c090a1a152c1c1b
+00000000000000000000000000000000

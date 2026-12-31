@@ -1,5 +1,30 @@
 # Resolved issues
 
+## Two equal index reservations could be counted once · 2026-12-30
+
+The S12 supervisor stores a small counter for index bytes and GETs
+on the coordinator's optional disk. I opened two counter handles under
+one exclusive lease with one GET and 32 bytes left. Each accepted a
+32-byte reservation. Reopening the job showed only one GET and 32 bytes
+spent. This was a local reproduction with no network calls. The query
+runner shares one counter between all index threads. Its benchmark
+results did not use the two-handle path.
+
+The [disk writer](benchmarks/elastic/attached.py) recognized an identical
+replacement before checking the previous version. A reused value is
+useful for immutable pages. Two equal debits need independent charges.
+An index reservation now checks the previous version first. A stale
+counter, a forked process or an uncertain write stops before dispatch.
+The [regression cases](benchmarks/platforms/test_budget.py) also inject
+a directory sync failure and a timeout after sending a request.
+
+```sh
+python3 -B -S benchmarks/platforms/test_budget.py \
+  Budget.test_two_equal_index_requests_need_separate_reservations \
+  Budget.test_uncertain_sync_stops_index_gets_until_reopen \
+  Budget.test_index_charges_across_parallel_gets_and_replay
+```
+
 ## Earlier shard lost its minimum or maximum in a range join · 2026-12-24
 
 The first range experiment failed its first NYC taxi warmup. It returned

@@ -2,13 +2,35 @@
 
 [Current tasks](../ROADMAP.json) · [Open the dashboard](../benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Last recorded run](record.json) · [Test recipes](suites.py) · [Proof evidence](../verification/README.md)
 
-**Current goal.** S14 needs direct reads from R2 on independent machines.
+**Latest work.** [S19](../benchmarks/results/platforms/reducers.md)
+uses the same four workers for reading and merging. The
+[S01 and S02 publisher](../benchmarks/results/platforms/iceberg.md)
+streams Iceberg manifests, updates affected pages and issues an immutable
+pin. [S18](../benchmarks/results/platforms/relations.md) uses one or two
+pins for integer joins, exact distinct counts and ordering. The
+[staged pool](../benchmarks/results/platforms/rounds.md) keeps the
+task window bounded and supports ranked join counts. All 344 timed and
+fault-injected answers matched across 92 cases. The largest local query
+used 102,425 tasks over 409,700 different two-row Parquet files.
+The [optional disk path](../benchmarks/results/platforms/spill.md) adds a
+3,776-byte sorted merge executable and 64 KiB reply streaming to this pool.
+Retained run bytes and final result bytes remain bounded separately.
+S20 covers demand
+signals and safe draining. Kubernetes controls the worker count. The [S14, S12 and S17
+study](../benchmarks/results/platforms/compute.md) covers a local HTTPS
+replica of the original 45 CELLxGENE files, fixed network limits,
+recovery during Iceberg rewrites and concurrent requests. Direct private
+R2 verification still needs a scoped read-only key.
+The [compute priorities](../TPCH-PB-PLAN.md#compute-priorities) separate
+using available workers (S17) from starting and draining them (S20).
 The [local runtime tests](../benchmarks/results/platforms/README.md)
 cover direct signed reads from an emulated store, two logical worker nodes,
 S12 disk recovery, S15 bursts, S16 node loss and S17 shared scheduling.
+The [earlier single-merger baseline](../benchmarks/results/platforms/README.md#s19-equal-resource-limits)
+applies the same container and SQL spill limits to both engines.
 The separate [real R2 tests](../benchmarks/results/elastic/README.md)
-used a Mac relay. [Physical host failure and managed AWS](../TPCH-PB-PLAN.md#s12-scattergather-queries-across-readers)
-remain open. S01 tracks the separate Iceberg publishing limit.
+used a Mac relay. Independent host failure remains unverified. Managed
+Lambda and EKS tests are deferred.
 
 ## Start here
 
@@ -27,14 +49,49 @@ python3 workspace/check.py audit
 - **Audit** checks the saved SQL, TPC-H, spill and R2 evidence, proof conditions, SQL capability generator and dashboard. It runs negative controls against the reporting code. It makes no new performance measurements.
 - **Record** only changes on an explicit `python3 workspace/check.py full --record`. It includes the base revision and local edit flag, selected input digests, environment, commands, outcomes, binary hashes and scope. The runner checks inputs before and after, compares fresh evidence to archived references, and refuses to replace the record on a difference or skipped test. The dashboard's **Checks** tab shows this dated record. A partial rerun stays local.
 
+## Choosing checks
+
+During iteration pass one or more names to `python3 workspace/check.py`.
+The runner uses the registered order and runs each shared prerequisite once.
+Select the behavior at risk and expand coverage when a change crosses a
+boundary. These examples are starting points.
+
+| Change | Checks to combine |
+|---|---|
+| Plan or dashboard | `roadmap` and the report checks for each displayed measurement |
+| Worker selection, admission or limits | `pool-protocol pool-sharing pool-budget` |
+| Worker evidence or traffic accounting | `pool-report pool-budget-report pool-controls` |
+| Recovery and lost replies | `pool-budget ledger-model confirmation-model recovery-model` |
+| Scatter/gather execution and range delivery | `scatter-guest remote-protocol remote-physical` |
+| Distributed reducers and SQL | `peer-protocol peer-report relation-report peer-guest exchange relations exchange-model` |
+| Multi-batch execution and lost worker state | `rounds-protocol rounds-model rounds-report pool-protocol peer-guest` |
+| Large reducer state and verified result delivery | `spill-protocol spill-report disk-merge rounds-protocol peer-guest` |
+| Iceberg inventory and publishing | `ice-publication ice-report index-tests` plus the models for the changed protocol |
+| Saved benchmark results spanning several readers | `audit` |
+
+For example, `python3 workspace/check.py pool-sharing pool-budget` runs
+just those two checks. Use `list` to find the corresponding proof or
+guest check when changing an implementation. The runner records the scope in
+the local history. A focused run cannot update the portable record.
+
+Before handing back an implementation for the next assignment, finish
+editing, run `.venv/bin/python -B workspace/check.py full --record`, then
+`python3 workspace/check.py status`. Investigate any failure with a focused
+replay before repeating the full suite. Preserve the original failure.
+This workflow uses the existing local guest and saved network observations.
+It makes no live R2 requests.
+
 ## Which program ran?
 
 | Path | Implementation | Scope |
 |---|---|---|
+| Worker pool with `--reducers 2` or `--reducers 4` | [Exchange](../engine/sql/exchange/README.md) · [Transport](../benchmarks/platforms/exchange_driver.py) · [Relational driver](../benchmarks/platforms/relation_driver.py) | Four dedicated ARM64 slots. The 1,712-byte router partitions grouped counts. `--distributed-sql` adds the 4,656-byte binder and operator with a 60,816-byte ordered gatherer. The coordinator validates and merges complete results. |
+| `advance.py` | [Writer and checkpoint](../benchmarks/remote_stream/README.md#publish-an-iceberg-change) | One writer follows an Iceberg v2 parent chain. PyIceberg reads metadata, SQLite holds writer state and native builders produce row-group coverage. Existing readers can retain a prior pin. |
 | `--worker-pool CONFIG --pin FILE` | [Guide](../benchmarks/platforms/README.md) · [Handler](../benchmarks/platforms/remote_worker.py) · [Scheduler](../benchmarks/platforms/sizing.py) · [Shared capacity](../benchmarks/platforms/shared.py) | Direct signed Parquet GETs with a compressed reply. The coordinator reads the index. Python manages transport and scheduling. Linux ARM64 ZeroLang executes SQL. Up to four slots by default, auto by request. Optional local disk uses fixed readers. |
 | `--local-pin` | [Local planner, 60,352-byte worker and 60,736-byte gatherer](../engine/sql/scatter) | One prepared local ZDR1 directory. Feature equality, scalar count and sum or grouped count. [Python scheduler](../benchmarks/scatter/coordinator.py) dispatches opaque tasks. The coordinator must survive the query. |
 | `--r2-pin --readers N` | [Isolated workers](../benchmarks/elastic/README.md) · [Coordinator](../benchmarks/elastic/query_job.py) · [GET-only binding](../benchmarks/elastic/read.mjs) | Same aggregate subset. Local pipes carry assignments and counts. Workers can retry. Rerun after coordinator loss. |
 | `--checkpoint-dir NEW_DIR` or `--resume-job DIR` | [Local storage](../benchmarks/elastic/attached.py) · [Checkpoint protocol](../benchmarks/elastic/journal.py) | Same read-only requests, optional process restart using one trusted disk. The separate legacy `--r2-checkpoints` experiment persists jobs and replies in R2. Both require retained inputs and explicit cleanup. |
+| Worker-pool `--checkpoint-dir NEW_DIR --restart-limit N` | [Supervisor](../benchmarks/platforms/supervise.py) · [User guide](../benchmarks/platforms/README.md#recovery-on-the-same-disk) | Optional native Linux ARM64 child restart after SIGKILL, one to three replacements. Charges both index and data across attempts. Manual worker-pool reopen uses `--resume DIR`. |
 | `./zeroduck` and `-q` | [Launcher](../zeroduck) → [reader selection](../table) → [SQL](../engine/sql/README.md) | Default `shared` reader, 74,204 bytes. Filtered aggregates, exact distinct, ranking and restricted integer inner joins. See [28 capability rows](../engine/sql/CAPABILITIES.md). |
 | `--files-from` | [Counted list and spill](../engine/sql/stream/README.md), 60,208 bytes | One file at a time. Scalar integer aggregates or one signed key and grouped `COUNT(*)`. Merge counts before ranking. |
 | `--r2-pin` | [Range planner and reader](../engine/sql/remote/README.md), 62,192 and 60,288 bytes | One immutable prepared snapshot. ZeroLang binds SQL, selects ranges, decodes, aggregates and spills. [Python transport](../benchmarks/remote_stream/query.py) walks the trees, downloads, checks integrity and hands off files. One reader owns the aggregate. |
@@ -47,11 +104,14 @@ The [memory map](../engine/MEMORY.md) and [layout checks](../tests/layout.sh) co
 
 | Stage | Default or format limit | Authority |
 |---|---|---|
+| Dedicated SQL peers with `--peer-disk-mib` | 192–3,072 MiB per process on a private local disk. Up to 511.75 MiB per retained generation per reducer across both sides. Up to 512 MiB client output, 64 MiB by default. No durable checkpoints or object writes. | [Configuration](../engine/sql/exchange/README.md#using-a-private-disk-for-a-large-number-of-keys) · [Metered comparison](../benchmarks/results/platforms/spill.md) |
+| Dedicated reducer pool by default | 256 tasks per stage by default (1,024 maximum per stage), 32 MiB of retained pieces per reader, 24 MiB per reducer reply, a separate 24 MiB per reducer input spool for S18, 64 MiB final input and 512 MiB of exchange reservations. The measured Linux containers each had one CPU, 256 MiB RAM and a 48 MiB SQL spill limit. | [Limits](../benchmarks/platforms/route_wire.py) · [two-input accounting](../benchmarks/platforms/relation_driver.py) |
+| Streaming publisher | Up to 4,096 parent steps, 16 MiB per decoded Avro block and 65,536 records per block. Each SQLite database defaults to 8 GiB. Check 28 GiB of free disk during publication. Catalog metadata still resides in memory. | [Limits](../benchmarks/remote_stream/writer_limits.py) · [manifest reader](../benchmarks/remote_stream/stream_ice.py) · [checkpoint](../benchmarks/remote_stream/ice_writer.py) |
 | Direct workers | Up to 16 slots per pool. 3,000,000 bytes per request, 5,900,000 per reply, 320 MiB local reservation per worker. Default 256 MiB of assigned ranges in flight per query. | [CLI](../benchmarks/platforms/pool_cli.py) · [budgets](../benchmarks/platforms/README.md#how-the-scheduler-works) |
 | Local workers | Two readers, four occurrences per task and two attempts. At most twice the reader count in flight. Each process gets its own 8,192-key and 256 MiB spill allowance. | [Limits](../benchmarks/scatter/scatter_limits.py) · [admission](../benchmarks/scatter/README.md#bounded-execution) |
 | Local result transfer | 32 MiB per attempt and 512 MiB cumulative accepted state. Logical staging defaults to 8,192 MiB divided by the reader count. | [Worker](../benchmarks/scatter/worker.py) · [memory map](../engine/MEMORY.md#local-scatter-and-gather) |
 | Isolated R2 workers | Default 2 of at most 4 VMs, 2 files per task, 3 attempts. Default 4,096 MiB of data, 48 MiB scratch per process, 8 MiB per partial, 512 MiB accepted, 32 MiB checkpoint log and 64 MiB of CSV. | [CLI](../benchmarks/elastic/command.py) · [request budgets](../benchmarks/elastic/objects.py) · [guest admission](../benchmarks/elastic/fleet.py) |
-| Iceberg inventory | 4,096 files per compatibility capture. The smaller of the 65,536-file directory budget and 4,096-file fetch budget wins. | [Budget](../benchmarks/census/ice_limits.py) · [inventory](../benchmarks/census/ice_parts.py) |
+| Earlier Iceberg compatibility capture | 4,096 files per capture. The smaller of the 65,536-file directory budget and 4,096-file fetch budget wins. | [Budget](../benchmarks/census/ice_limits.py) · [inventory](../benchmarks/census/ice_parts.py) |
 | Remote physical layout | At most 64 row groups per file, 65,535 footer bytes, 8 MiB per group range and 98,000,000 bytes per projected file. | [Page format](../benchmarks/remote_stream/r2_pages.py) |
 | Reader working set | 8 files per frame by default, up to 64. Two projected file slots, six download workers and eight cached pages of up to 256 KiB. | [Options and queue](../benchmarks/remote_stream/query.py) · [wire protocol](../benchmarks/remote_stream/runtime.py) |
 | Grouping | `--groups-in-memory` defaults to 131,072 local or 8,192 remote non-NULL keys. `--scratch-mib` defaults to 256. Zero forbids spill. | [Spill contract](../engine/sql/stream/README.md#limits-and-reporting) |
@@ -79,7 +139,7 @@ against other processes. See the [runbook](../benchmarks/scatter/README.md#disk-
 | R2 delivery and replay | [Read-only and earlier checkpoint timings](../benchmarks/results/elastic/README.md) · [recovery model](../verification/scatter/README.md#recovery-model) · [negative controls](../benchmarks/elastic/test_audit.py) | One Mac. Direct replies, optional attached disk, manual restart and a retained pin. Local checkpoints cap payloads at 1 GiB per job and leave 1 GiB free on their volume. The 200-state model assumes atomic conditional writes. The relay and storage implementation have no whole-system proof. |
 | Local delivery | [S13 protocol checks](../verification/scatter/README.md) · [86 completed trials](../benchmarks/results/scatter/README.md) · [26 isolated invocations](../benchmarks/results/scatter/isolation.json) | TLA+ explored 604 states at three tasks, two live slots and two attempts. Five retries in 185 generated comparisons at 1–16 readers. One direct control interrupted. No cloud, durable recovery or general distributed SQL claim. |
 | Code layout and identity | `build` packs readers, checks [negative layouts](../tests/sql/layout.sh), verifies digests and matches instruction slices. | ELF describes the Linux executable. A valid memory map alone says nothing about SQL results. |
-| Local instruction properties | `proofs` runs the [nine contract sets](suites.py) and six abstract index models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. A deliberately false contract must be refuted. |
+| Local instruction properties | `proofs` runs the [eleven contract sets](suites.py) and six abstract index models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and SQL operators add fourteen local properties with two negative controls across both solvers. |
 | Whole-reader verification | [Reader investigation](../verification/reader/README.md) · [later decoder experiment](../verification/reader/PAIRWISE.md) | **Open.** Both the original SQL control and shared reader hit `elf-inline-data` at byte 976 with ZeroLang 0.17.0. Reproducing that diagnostic passes a regression check. It proves no end-to-end SQL claim. |
 | Storage protocol | [Invariants](../INDEX-PROTOCOL.md) · [TLA+ retirement pilot](../verification/retirement/README.md) · [system validation plan](../INDEX-VALIDATION.md) | Nine finite TLC configurations and 16 replay cases. Two real design hazards involve reuse after confirmation and a delayed delete retry. Remote cleanup stays disabled. Models do not establish implementation correctness. |
 | Query answers and failures | `guest` runs DuckDB differential tests, explicit refusals, spill and protocol checks against local Parquet, index tests and cleanup replays. | Remote protocol tests use local storage. [Archived live R2 trials](../benchmarks/results/remote_stream/measurements.json) are checked separately. |
@@ -102,6 +162,43 @@ The individual groups are useful for diagnosis. `full` runs their union once in 
 - **Guest.** The local [Apple VM](../benchmarks/remote_stream/README.md#prepare-a-research-node) is `zerolang-parquet`, Linux ARM64. The guest uses `/store/parquet/duckdb`, `/tmp/zd-remote-meter` and read-only inputs at `/inputs`. The [index tests](../benchmarks/census/STUDY.md#guest-and-independent-checks) need the existing study inputs, Iceberg packages and a local Wrangler binding. The file-list CLI starts a separate network-isolated Apple container from the cached `rust:1.90-slim-bookworm` image. These checks never provision a VM or run a live R2 campaign.
 - **Private data.** Keep receipts with object names, temporary files, credentials and raw output out of the portable record. The CLI uses `ZERODUCK_R2_BUCKET` only for explicit private R2 work. The runner unsets it.
 
+**Mac resource use.** The [offline test transport](../benchmarks/census/guest_channels.py)
+reuses an interactive connection to the existing Apple guest. On this
+Mac with Apple container CLI 1.0.0, a single interactive `cat` command
+left one pipe descriptor in the VM helper after the command finished.
+A non-interactive command left the count unchanged. This is a local
+observation. In a 25-command check with binary data, nonzero exits and
+fresh process IDs, the adapter started one interactive session and the
+helper held one additional pipe after exit. Reuse reduces this growth.
+It cannot reclaim descriptors the Apple runtime has already retained.
+
+On 31 December the five groups below ran 601 guest commands over 25
+sessions, saving 576 interactive starts compared with one per command.
+An idle-to-idle `lsof` count on the same `container-runtime-linux` process
+rose from 13 to 38 pipe descriptors. A new nonblocking Mac pipe still
+accepted 65,536 bytes. The final test setup also runs five nested CLI
+commands using the original transport. The dashboard counts just the
+commands handled through the shared sessions. Rerun the five groups together with
+`python3 workspace/check.py ice-publication remote-protocol remote-physical replay index-tests`.
+Count open pipes only after the last guest has closed. Commands in flight
+also hold temporary descriptors. The observed counts can vary with test
+concurrency and the Apple runtime version.
+
+The five index and remote test groups launched through `workspace/check.py`
+start a fresh Linux child for every command, with one connection per
+concurrent command and a ceiling of 16 starts per host test process.
+The adapter uses framed stdio and validates completion before reuse.
+No new guest network, persistent server or on-disk message queue is
+required. The session counters appear in the Checks tab and in the
+portable record. Direct scripts and the timed worker pool keep their
+usual transport. For the [isolated Docker comparison](../benchmarks/platforms/README.md#lightweight-local-comparisons-on-a-mac),
+use the internal mirror when the broader emulator is unnecessary.
+The [Apple guest recipe](../benchmarks/vm/guests.sh) gives one offline VM
+8 virtual CPUs and 5 GiB of memory. These are ceilings. Avoid running
+both test environments during a simulator build. Use dedicated ARM64
+Linux for long comparisons under pressure so a busy Mac cannot affect
+a timing run. Closing the test lab leaves unrelated workloads alone.
+
 The [local pool setup](../benchmarks/scatter/README.md#try-the-small-example)
 also needs guest CPython 3.13.16 on this VM and two small schema witnesses.
 Run `python3 workspace/check.py scatter-guest` for just the fixture suite
@@ -116,13 +213,22 @@ commands starts the [live R2 campaign](../benchmarks/elastic/README.md#reproduce
 `pool-report` regenerates the [direct worker report](../benchmarks/results/platforms/README.md)
 from its archived receipts. `pool-protocol` checks message and scheduling
 limits, `pool-sharing` checks contention and ambiguous loss, and
-`pool-controls` rejects altered evidence. `sharing-model` reruns both
+`pool-controls` rejects altered evidence, unequal resource limits and
+unpaired [S19 replays](../benchmarks/platforms/README.md#replay-the-million-group-comparison).
+`sharing-model` reruns both
 [shared capacity models](../verification/scatter/README.md#shared-capacity).
 `pool-budget` checks the optional [retained pool](../benchmarks/platforms/README.md#keep-a-read-budget-across-process-restarts),
 including file corruption, single ownership and process death. It caps
 the ledger at 1 MiB and reserves 1 GiB free on the disk. `ledger-model`
 checks the [replacement protocol](../verification/scatter/README.md#retained-read-budgets).
 `pool-budget-report` checks 896 additional trial responses and the dashboard.
+`confirmation-model` tests an exact completion ticket, two restarts and
+six unsafe alternatives. [The retained budget checks](../benchmarks/platforms/test_budget.py)
+include concurrent index reservations, a missing counter, stale worker
+status, disk failures and exclusive ownership. `pool-controls` also
+replays the [direct worker results](../benchmarks/platforms/compute_results.py)
+from their receipts. Use [the lab recipe](../benchmarks/platforms/README.md#reproduce-the-direct-worker-tests)
+for new timing runs. A live R2 calibration is always separate.
 The [local AWS lab](../benchmarks/platforms/README.md#start-a-local-lab)
 is optional. These checks use no cloud account, emulator or active pod.
 
@@ -135,6 +241,8 @@ Open `.build/workspace/<run>/run.json`, then the named check's `.log` and fresh 
 | Many nonempty `.err` files | The 30 December review found 27 [MovieLens logs](../benchmarks/movielens/stream_check.py) and 83 archived goal logs containing only digest lines. Stderr alone cannot establish success or failure. Check the command exit, expected row count and digest. Without evidence, the outcome is unknown. |
 | Emulator exited on signal 4 | Two checks stopped in the restricted environment. The same recipes completed with the installed host emulator. Record the environment as part of the result. |
 | Solver returned `UNKNOWN` | A 60 s Bitwuzla timeout on the join `endpoints` contract and a Z3 timeout on the historical `count_4568` diagnostic both failed the run. The join inputs matched prior receipts byte for byte. Six isolated ZeroLang replays passed. The cause of that delay remains unknown. Keep the failed receipt and rerun the same check with both solvers. |
+| Bitwuzla timed out on `default_2963` | On 31 December Z3 finished in 2 ms and the second solver timed out after 60 s. Six isolated runs with the same code, spec, hints, solver versions and query bytes all passed. Bitwuzla took 10–13 ms on the affected condition in those runs. The cause remains unknown. Keep both solvers enabled. |
+| S13 package hash changed | An early attempt to share Apple sessions modified `remote_stream/runtime.py`, which ships in the worker ZIP. The test modules now install the launcher just for the duration of their own tests. The original package matches the unchanged [isolation receipt](../benchmarks/results/scatter/isolation.json). Run `scatter-report scatter-controls` after changing any [packaged source](../benchmarks/scatter/package.py). |
 | Apple runtime reported a stopped container | One CLI test lost its exit status. The same `stream-cli` test passed on rerun. A runtime failure cannot stand in for an expected SQL rejection. |
 | Worker metrics appeared mid-line in a test log | The Apple guest forwarded a JSON receipt between two pieces of unittest progress. The [fixture runner](../benchmarks/scatter/qualify.sh) now captures that receipt separately and emits it after the guest exits. The workspace still checks the complete JSON and both test counts against the same reference. |
 | SQL capability page drift | The generator had lost the streaming and R2 notes. `audit` now checks [its output](../benchmarks/sql/capabilities.py) against the [published table](../engine/sql/CAPABILITIES.md). |

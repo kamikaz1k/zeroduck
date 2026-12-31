@@ -101,6 +101,12 @@ Those counts measure this test set only. They do not estimate SQL coverage.
   The [isolated worker option](../../benchmarks/elastic/README.md) returns
   counts directly. It can restart from an optional coordinator disk log.
   Both paths read from R2 without writing query state there.
+- The [dedicated worker pool](../sql/exchange/README.md#distributed-sql-on-pinned-tables)
+  can also deduplicate and sort a signed integer key. Inner joins on
+  one or two pinned inputs can return matching keys, distinct keys, pair
+  counts and grouped counts ranked by frequency. Either side can choose
+  `cell_id` or `value_count`. A join still cannot project a non-key field.
+  This opt-in Linux ARM64 path has a separate grammar and resource limits.
 
 ## Recheck the table
 

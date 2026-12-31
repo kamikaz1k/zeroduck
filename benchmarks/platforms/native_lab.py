@@ -11,9 +11,9 @@ from tempfile import TemporaryDirectory
 
 from bundle import docker_context
 from fleet import disk
-from lab import LAB, ROOT, lab_id, lambda_name, origin, run, workers
+from lab import LAB, ROOT, UNIFORM, capacity, lab_id, lambda_name, origin, run, workers
 from native import Partial
-from r2_pages import check, digest, encode
+from r2_pages import check, digest, encode, integer
 from trials import scenario, summarize
 
 
@@ -48,26 +48,34 @@ def build():
 
 def setup(width):
     cluster = lab_id()
-    names = [*(lambda_name(i) for i in range(width)), cluster + "-control-plane"]
+    pods = not (LAB / "lambda-only").exists()
+    names = [lambda_name(i) for i in range(width)]
+    if pods:
+        names.append(cluster + "-control-plane")
     fmt = '{{with index .NetworkSettings.Networks "' + cluster + '"}}{{.IPAddress}}{{end}}'
     ips = run("docker", "inspect", "--format", fmt, *names).splitlines()
     check(len(ips) == len(names) and all(ips), "private addresses")
     task = workers("lambda", width)["workers"]
     instances = [
-        {"url": item["url"], "route": [ip, 8080]} for item, ip in zip(task, ips[:-1], strict=True)
+        {"url": item["url"], "route": [ip, 8080]} for item, ip in zip(task, ips[:width], strict=True)
     ]
-    pod = {"url": workers("pod", 1)["workers"][0]["url"], "route": [ips[-1], 30129]}
+    pod_pool = []
+    if pods:
+        pod = {"url": workers("pod", 1)["workers"][0]["url"], "route": [ips[-1], 30129]}
+        pod_pool = [pod] * width
     return {
         "origin": origin(worker=True),
-        "workers": {"pod": [pod] * width, "lambda": instances},
+        "workers": {"pod": pod_pool, "lambda": instances},
         "ca": (LAB / "ca.pem").read_text(),
         "reader": (LAB / "emulator_credentials").read_text(),
-        "token": (LAB / "pod-token").read_text(),
+        "token": (LAB / "pod-token").read_text() if pods else "",
     }
 
 
 @contextlib.contextmanager
-def coordinator(width, *, retained=False):
+def coordinator(width, *, retained=False, memory_mib=960, uniform=False):
+    integer(memory_mib, 256, 960)
+    limits = UNIFORM if uniform else (2, memory_mib, 600)
     cfg = setup(width)
     name = (LAB / "driver").read_text()
     cluster = lab_id()
@@ -83,17 +91,13 @@ def coordinator(width, *, retained=False):
         cluster,
         "--platform",
         "linux/arm64",
-        "--cpus=2",
-        "--memory=960m",
-        "--memory-swap=960m",
+        *capacity(*limits),
         "--read-only",
         "--user",
         "10001:10001",
         "--cap-drop=ALL",
         "--security-opt",
         "no-new-privileges",
-        "--tmpfs",
-        "/tmp:rw,size=600m",
         *(["--volume", "/retained"] if retained else []),
         "-e",
         "AWS_EC2_METADATA_DISABLED=true",

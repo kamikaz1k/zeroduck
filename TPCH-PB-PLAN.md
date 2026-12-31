@@ -8,6 +8,29 @@ physical petabyte, full-size R2 allocation or distributed cluster is planned.
 Measure correct answers, peak resources and transfer volume first. Speed
 is useful when it survives changes in layout and query selectivity.
 
+## Two goals
+
+1. **Keep each machine’s working set bounded as data grows.** A reader
+   can already stream a prepared index and spill grouped counts. The
+   [12.5 million entry test](#remote-follow-up) exercised planning. The
+   [streaming Iceberg writer](benchmarks/results/platforms/iceberg.md)
+   grew from 4,095 to 409,700 physical files in separate initializations
+   with bounded host memory and growing local disk. The dedicated worker
+   pool can share aggregation across two or four of its readers. A single
+   coordinator still checks and combines the final output. Its
+   [staged reader](benchmarks/results/platforms/rounds.md) holds at most
+   256 tasks by default, discards their records after merging and charges
+   later rounds to the same budgets. Broader work needs spillable
+   summaries, larger output streams and independent-host measurements.
+2. **Execute the range of analytical reads supported by DuckDB.** All
+   [18 selected local queries](engine/sql/CAPABILITIES.md) pass. ZeroDuck
+   has verified zero of the 22 complete TPC-H queries. The distributed
+   path supports [integer distinct counts, ordered keys, matching keys
+   and ranked join counts](engine/sql/exchange/README.md). Wider
+   keys, arbitrary row payloads, expressions and operator composition
+   remain open.
+   TPC-H is an intermediate test of coverage.
+
 ## Remote follow-up
 
 The [connected streaming study](benchmarks/remote_stream/README.md)
@@ -144,13 +167,17 @@ include all errors and the DuckDB controls.
   each file before releasing it. Verify cumulative transfers, checksums,
   termination, spill and full output. A failure discards the result.
   A retry starts over. [Read protocol and checks](benchmarks/remote_stream/README.md).
-- [ ] **Publish a large live inventory.** Remove the 4,096-file cap in
-  the Iceberg compatibility writer without transferring it to the query
-  node. Carry exact coverage through compaction and failure for INT64
-  tables. The R2 model creates the complete logical index separately and
-  reuses tiny physical templates. It measures file-count scaling only.
-- [ ] **Extend other operators separately.** For DISTINCT deduplicate
-  across batches. For joins preserve multiplicities. For grouped SUM,
+- [x] **Publish a large local inventory.** S01 and S02 supersede the
+  4,096-file compatibility capture for the supported INT32 tables. Read
+  the committed Iceberg manifests in bounded blocks, update changed
+  row-group locations and publish immutable pins. Validate old and new
+  answers through the same reader.
+- [ ] **Widen and deploy the writer.** Carry exact coverage through
+  compaction and failure for INT64 tables, row deletes and changing
+  schemas. The R2 file-count model uses tiny physical templates. Live
+  publication of a comparable inventory remains untested.
+- [ ] **Extend other operators separately.** Preserve multiplicities
+  across batches and carry joined payloads. For grouped SUM,
   MIN and MAX preserve widths and NULL state. Before parallelizing, bound
   combined worker memory, scratch and open files under cancellation.
   Keep the in-memory controls and compare full answers and peak resources
@@ -260,20 +287,178 @@ the data distribution before budgeting any skip benefit.
   reads and four overlapping queries with both engines. Keep normal
   execution in memory. The [model](verification/scatter/README.md#retained-read-budgets)
   assumes one owner and an intact disk.
-- [ ] **S14 next · Check each managed AWS runtime.** Run the same ARM64 task on Lambda
-  and in one EKS pod. Compare the binary digest, partial result and final
-  answer against local evidence and the independent DuckDB reference.
-  Time startup separately from the indexed query and count both directions
-  of traffic. Validate direct R2 access, the signed byte interval, IAM,
-  cancellation and retry without the Mac relay. Keep index publication
-  separate and refuse incomplete or oversized results without a bucket write.
-- [ ] **S17 · Calibrate the hosted pool.** Account for actual billing,
-  throttled requests, shared network capacity, fencing across hosts
-  and safe release after a caller or volume disappears. Compare fixed widths on
-  unseen mixes before changing defaults.
-- [ ] **S12 · Repeat across independent hosts.** Include network headers, peak
-  aggregate memory, real cold starts, retained bytes, orphan cleanup and
-  end-to-end recovery after a host loss or an Iceberg rewrite.
+
+### Compute priorities
+
+**Goal.** Scale indexed analytical reads with demand while keeping
+storage independent, resources bounded and each answer tied to one
+snapshot. Measure whether extra workers reduce latency or increase
+throughput enough to justify the added work.
+
+**Current work · S18.** [Staged queries](benchmarks/results/platforms/rounds.md)
+bound the number of active task records separately from key state. Keep
+the [S17 scheduler](benchmarks/results/platforms/compute.md#timings) focused
+on ready workers. Kubernetes owns changes in capacity. S20 will supply
+signals and safe draining. The [S14 direct R2 sample](benchmarks/platforms/README.md#reproduce-the-direct-worker-tests)
+can proceed separately once a read-only signing key is available. S12
+and S17 still need independent hosts for failure and contention tests.
+The numbered list below includes the work that made a local start possible.
+
+### Proposed order after removing the task ceiling
+
+[The disk experiment](benchmarks/results/platforms/spill.md) now handles
+more than ten million distinct keys per reducer at 256 MiB each.
+No query wrote any objects, changed an index or saved a recovery
+checkpoint. Workers and the coordinator used temporary local files.
+The default task window avoided nine early merges and reduced local
+block writes by 81% versus the eight-task stress case.
+
+1. **S18 · Establish memory headroom.** Earlier attempts in both engines
+   hit the Linux memory limit. The successful series still reached
+   256 MiB with page cache included. On a dedicated Linux ARM64 host,
+   compare 256 and 384 MiB in both arms, with and without cgroup sampling.
+   The extra 128 MiB per process costs 640 MiB across the five slots.
+   Target 100 consecutive correct completions without a kill. Include
+   skew and a constrained private volume. For the full ordered result,
+   reading verified worker replies directly could avoid a 219 MB local
+   copy. Wider payloads and key types remain separate work.
+2. **S17 · Size tasks by requests and bytes.** Changing from four to
+   eight tiny files per task cut measured Linux traffic by 30%. On
+   CELLxGENE, moving from two to eight saved under 1%. Compare with
+   fixed sizes on unseen layouts. Target 20% less small-file traffic
+   while keeping large-read latency within 5% of the fixed baseline.
+   Validate on separate hosts with S14 before recommending a default.
+   Provisioning and replica counts belong to Kubernetes.
+3. **S12 · Recover acknowledged batches when requested.** An injected
+   late loss doubled GETs with replay enabled. We have no field failure
+   rate. With a retained volume and the same snapshot, aim to redo at
+   most 256 of 1,025 tasks. That saves about 75% of the retry work in
+   this scenario. Compare with the cost of saving state on healthy
+   queries. Keep recovery opt-in and object storage read-only.
+   S20 covers safe draining when Kubernetes retires a worker.
+
+These are proposed targets. See the [earlier S18 measurements](benchmarks/results/platforms/rounds.md)
+and [roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps).
+
+### Earlier compute work and deployment checks
+
+Use local containers, emulators and small indexed R2 reads. Keep the
+query path read-only. Run both engines with the same CPU, RAM, swap,
+spill, concurrency and transfer limits at each worker count. Validate
+answers against independent source data. Keep full scans offline or
+use archived results unless a specific anomaly needs a live control.
+
+1. **S14 · Connect local workers directly to R2.** The coordinator reads
+   the index and signs the selected byte ranges. Each worker fetches its
+   own ranges and sends results directly back. Compare one, two and four
+   workers on a pinned CELLxGENE miss, rare hit and top ten. Confirm the
+   requested ranges and result hashes. Separate startup, reads, worker
+   replies and merge time. Record GETs, bytes per hop, latency, throughput
+   and worker time. Use local replay for longer sweeps and label small R2
+   samples separately. Find the point where the network stops scaling.
+   The [direct HTTPS study](benchmarks/results/platforms/compute.md)
+   matched 540 local answers on the physical capture. The next live
+   check uses a read-only R2 signing key to compare 54 indexed requests
+   with the archived oracle. Keep the earlier relay numbers separate.
+2. **S12, V01 and V02 · Check recovery during a rewrite.** Inject lost,
+   delayed and duplicate replies. Interrupt spill and restart the
+   coordinator on its optional retained volume while a new Iceberg
+   snapshot commits. Verify row identity, charges and snapshot retention
+   under replay. A successful result must contain each contribution
+   exactly once. Keep remote deletion disabled. Independent machine loss
+   remains a separate test under V03.
+   [Local rewrites](benchmarks/platforms/rewrite_trials.py) passed at
+   one, two and four slots for both engines. The new Linux supervisor
+   supports up to three automatic child replacements with an intact disk.
+   Another 34 interruptions covered eight stages through staging the
+   verified CSV, including repeated kills. All 20 recoverable jobs
+   delivered once and six failed safely. The accounting checks compare
+   actual and reserved traffic separately. Loss of the host, disk rollback
+   and failure of the client during delivery remain outside this guarantee.
+3. **S17 · Share a fixed pool.** Compare automatic scheduling with fixed
+   widths on unseen mixes of short and long queries. Count time in the
+   queue, p95 latency, deadline misses, completed queries per second and
+   worker-seconds per correct answer. Keep timed-out work charged until
+   it is known to have stopped. Test budget ownership across restarts.
+   [The controlled workloads](benchmarks/platforms/mix_design.py) use
+   the S14 calibration and fifteen additional lookups. Four slots gave
+   the highest throughput in the seven-query burst. Earlier deadlines
+   can now move ahead of waiting work with at most two passes per
+   request. Keep arrival order as the default. The [queue study](benchmarks/results/platforms/compute.md#queue-ordering)
+   shows the delay and throughput trade-offs. Before changing defaults,
+   repeat with sustained traffic and independent hardware.
+   [Exact completion checks](verification/scatter/README.md#confirming-completion-after-a-lost-reply)
+   can recover occupied capacity. They never refund a spent attempt.
+4. **S20 · Help Kubernetes adjust capacity.** Report queue age, ready
+   slots and bandwidth saturation. Let Kubernetes start or stop pods.
+   Replay quiet periods, bursts and sustained load. Demonstrate an
+   externally managed 1 → 4 → 1 cycle,
+   including a slow startup and a scale-down mid-query. Compare against
+   fixed pools of one and four, including idle and startup time. Prefer
+   fewer worker-seconds at comparable p95 or more correct queries per
+   second at the same budget. Report any losses. Local worker time
+   cannot establish a cloud bill.
+
+   For example, a fixed pool of four uses 80 worker-minutes in 20 minutes.
+   Ten minutes at one worker and ten at four use 50, a theoretical 37.5%
+   reduction before startup and draining. Record the actual time from
+   starting each worker until it exits, including any overlap during
+   replacement. Count the coordinator separately. Inspect short and large
+   query latency separately. Use the same maximum resource budget and
+   workload for DuckDB. Exercise cold starts, a saturated link, late
+   replies and a busy worker asked to drain. A draining worker takes no
+   new work. Its accepted tasks still count exactly once.
+5. **S19 · Distributed merge, checked on one host.** One, two and four
+   mergers shared the same total resource limits. Keep the direct path
+   for small answers. See [S19 below](#s19-distributed-merging-for-grouped-counts).
+6. **S18 · Distributed SQL, partial.** One signed integer key now works
+   across the dedicated pool. [The measured cases](benchmarks/results/platforms/relations.md)
+   include skew, NULLs, ties, retries and spill. [Staged queries](benchmarks/results/platforms/rounds.md)
+   can rank matching keys and recover from reported loss of cached state.
+   Carrying extra fields through a join, streaming large reducer states
+   and recovery after losing a host are separate work.
+
+**Storage work.** S01 streamed the Iceberg inventory past 4,096 files.
+S02 reused unchanged index pages for a one-file addition and a partial
+rewrite. Replacing every file required reading the replacement data.
+S03, S04 and S06 cover deletes, 64-bit remote keys and larger files.
+
+**Deferred.** S15 and S16 retain the real Lambda and EKS trials. When
+revisited, check worker identity, IAM, signed range access, cancellation,
+throttling, cold starts and billing on the hosted services. A local
+controller test cannot establish independent host recovery or cloud costs.
+
+#### When to use a second machine
+
+First separate CPU from link contention on one host. Hold the four
+worker slots, coordinator, engine settings, pin and requested bytes
+fixed. Move two workers to a second **modeled** 32 MiB/s connection.
+Use ten alternating pairs per engine. A median wall-time reduction
+of at least 20% with wins in eight or more pairs for both engines is
+enough to justify measuring real independent links. This is an
+experiment selection rule. It is not a deployment requirement.
+
+[All ten pairs per engine](benchmarks/results/platforms/compute.md#is-a-second-machine-worth-testing)
+favored the split, with 29.3% less wall time for ZeroDuck and 28.6%
+for DuckDB. A dedicated host is also useful for controlling unrelated
+work during latency measurements. The local tests meet the threshold
+to plan the physical comparison. They establish no cloud speedup.
+Adding a hypothetical 300 ms of non-overlapping work per two-link
+query still clears the threshold for both engines. An added 500 ms
+would put both below it. Measure the whole critical path.
+
+For the next physical comparison, use two comparable Linux ARM64 hosts,
+with two workers on each and the same single coordinator. Check actual
+read throughput from both simultaneously. A common NAT or upstream quota
+could erase the gain. Compare the same four slots packed onto one host
+and split across two, and hold **total** CPU, RAM, swap and spill budgets
+constant. Separate worker-to-store reads from worker-to-driver replies.
+Measure added round trips, p95, billed network traffic and restart with
+the retained disk available and unavailable. Keep both input and index
+read-only. A separate machine is useful for real failure isolation
+regardless of the speed result. Managed Lambda and EKS stay deferred.
+
+#### Evidence behind the priorities
 
 The earlier scattered R2 tests varied match locations for a single reader.
 Keep the following experiments separate from those results.
@@ -300,21 +485,104 @@ Keep the following experiments separate from those results.
    batches after SIGKILL. A caller still has to resume. The next gate is
    automatic recovery after machine loss plus pin retention and safe
    retirement with V01. No real catalog commit ran during this drill.
-4. **S15 and S16 · Cloud trials.** Repeat the local smoke tests with managed
-   services. Compare Lambda bursts with a warm EKS
-   pool. For EKS, change worker count from one to four and back while work
-   is outstanding. For Lambda, test capped concurrency, bounded replies
-   and an explicit error if a result cannot be returned. Measure optional
-   object storage separately. Keep index publication outside the read path.
+4. **S15 and S16 · Local runtime checks.** The local Lambda emulators
+   exercised 1, 4 and 16 slots. The local EKS Distro tests changed
+   replica counts and stopped a worker node during a query. The test
+   harness chose the changes in advance. S20 will expose demand to
+   Kubernetes and let workers finish accepted tasks during scale-down.
 5. **S17 and S18 · Scheduling and operators.** The Linux coordinator and
    emulated Lambda workers used 29% less mean worker time with auto than
    with four slots, but median latency rose from 49 to 80 ms. Keep auto
-   opt-in until independent deployment measurements exist. Introduce partitioned
-   exchanges for distinct counts, joins and sorting with shared budgets.
+   opt-in until independent deployment measurements exist. S18 uses the
+   dedicated workers and shared budgets for a subset of indexed SQL.
+6. **S19 · Distributed merging.** Grouped counts established the
+   crossover independently of the additional SQL features.
 
-Keep cloud trials small and report real bytes separately from modeled
-file counts. A reader benchmark in a single VM cannot qualify multi-host
-recovery, autoscaling or any cloud cost claim.
+Keep real bytes separate from modeled file counts.
+
+### S19. Distributed merging for grouped counts
+
+**Question.** When do several mergers finish a large indexed query faster
+than one, including the cost of returning the answer? The [local comparison](benchmarks/results/platforms/README.md#how-the-million-group-query-ran)
+used a single merger for both engines. S20 tests draining when Kubernetes
+changes the ready pool. S19 tests moving merge work off the coordinator.
+
+**Example.** For a million uniformly distributed keys, four reducers
+would own about 250,000 keys each. Route all partial counts for a given
+key to the same owner, including contributions from different workers.
+After combining complete totals, each owner can send its top ten to the
+coordinator. With the same deterministic order everywhere, a key ranked
+eleventh by its owner already has ten keys ahead of it globally. At most
+40 candidates reach the final ranking. The reader-to-reducer transfers
+still happen. A query returning every group must still deliver one
+million rows. Skew can also concentrate most of the work on one owner.
+
+- [x] **Establish the single-process baseline.** The [matched experiments](benchmarks/results/platforms/README.md#s19-equal-resource-limits)
+  varied the group limit, container memory, CPU allocation and worker
+  compression. Linux and Mac runs used the original input and output hashes.
+  Linux comparisons require matching hard limits. The Mac serves as a
+  diagnostic because its host process has no matching container cap.
+- [ ] **If the handoff delay recurs**, separate time waiting on the input
+  pipe from integrity checks, sorting, spill and output on that same run.
+  The byte-only replay did not reproduce the delay.
+- [x] **Route by key.** Compare one, two and four mergers for a fixed set
+  of readers. Every reader can send to every merger. All counts for a key,
+  including NULL, must have one owner. Bound buffers and scratch, throttle
+  senders when a receiver is full and allow no object-store writes.
+  Each owner emits totals ordered by count and key. Stream the sorted
+  outputs together for the final order. Test full output and global top-N.
+- [x] **Check exact coverage.** Bind each contribution to the pinned query,
+  task and destination. Accept one complete contribution per pair of task
+  and destination, including empty partitions. Retry across a failed
+  merger without mixing attempts. Reject incomplete output. Test duplicate
+  and late replies, skew, ties across owners, shared keys and forced spill.
+  Compare the complete ordered answer with DuckDB on the original files.
+- [x] **Find the local crossover.** Repeat small indexed lookups, heavily
+  overlapping groups and nearly unique groups at equal total CPU,
+  memory and spill budgets. Report p50 and p95, peak memory, spill, retries and
+  bytes on each hop including final delivery. Recheck on separate hosts
+  before making scale claims. Keep one merger for short queries and
+  workloads where distributing the merge adds cost without saving time.
+
+[S19 results](benchmarks/results/platforms/reducers.md) cover the fixed pool
+on one Mac. Four mergers helped both million-group queries and slowed the
+selective CELLxGENE lookup. The experimental exchange has bounded buffers
+and refuses excess work. It still requires a dedicated pool and does not
+support resuming after the loss of the host storing a needed partition.
+
+### S01 and S02. Publish changes independently of reads
+
+The [single-writer study](benchmarks/results/platforms/iceberg.md) used
+real Iceberg v2 snapshots. A local checkpoint holds reverse postings.
+Immutable pins enable old and new versions to coexist. File 409,701
+required reading 674 bytes of Parquet and writing 12 index pages. Two
+short streams committed 192 files with 38 missed notifications. Both
+drained. A full 3.60 GB replacement took 42.65 seconds after commit.
+Catalog metadata still has to fit in memory. Failover and pruning
+objects after all readers release their pins remain separate tasks.
+
+### S18. Reuse the exchange for signed integer keys
+
+- [x] Bind indexed predicates on one or two pins. Partition each key
+  consistently across both sides, including negative keys and NULLs.
+  Compare every result to a separate DuckDB query on the originals.
+- [x] Count matches by multiplying the two multiplicities. A single key
+  represented 134,217,728 pairs without constructing those rows. Deduplicate
+  before counting, and merge ordered keys before enforcing the final limit.
+  Track object reads, traffic between workers, replies and output separately.
+- [x] Run beyond 1,024 tasks using bounded batches. Check both sides and
+  retain complete counts before joining, deduplicating or ranking. The
+  dedicated workers accept either signed key column and return repeated
+  keys, unique keys, counts of unique matches and ranked pair counts.
+- [x] Model lost intermediate state, duplicate acknowledgements, pin changes
+  and replay under the original budgets. Check the implementation using
+  [staged reads](benchmarks/results/platforms/rounds.md) and the
+  [TLA+ model](verification/scatter/README.md#staged-merges).
+- [ ] Stream high-cardinality state and results larger than current byte
+  limits. Carry non-key columns through joins and support other key types.
+  Test replacing an unavailable host separately from losing cached state.
+  Each pin names one snapshot. Two pins alone give no transaction across
+  two tables. See [the SQL and limits](engine/sql/exchange/README.md).
 
 ### M5. Choose the storage backend
 

@@ -17,10 +17,19 @@ def main():
     p.add_argument("--pin", type=Path, required=True)
     p.add_argument("--require-r2", action="store_true", help="reject local replay pins")
     p.add_argument("--data", type=Path, help="only for local replay")
+    p.add_argument(
+        "--iceberg",
+        type=Path,
+        help="local digest-named data directory for the streaming writer",
+    )
     p.add_argument("--sql", "-q", required=True)
     p.add_argument("--engine", choices=["zero", "duckdb", "plan"], default="zero")
     p.add_argument("--scan", action="store_true")
-    p.add_argument("--plan-only", action="store_true", help="report selected ranges without reading data")
+    p.add_argument(
+        "--plan-only",
+        action="store_true",
+        help="report selected ranges without reading data",
+    )
     p.add_argument(
         "--prefetch-files",
         action="store_true",
@@ -37,6 +46,8 @@ def main():
         a.engine = "plan"
     opts = Options(**{name: getattr(a, name) for name in vars(Options())})
     pin = read_ticket(a.pin)
+    if a.iceberg is not None and (a.data is not None or pin["mode"] != "disk"):
+        p.error("--iceberg requires a local writer pin and replaces --data")
     if a.require_r2 and (pin["mode"] != "R2" or a.data is not None):
         p.error("expected a private R2 receipt")
     with TemporaryFile() as out:
@@ -44,8 +55,16 @@ def main():
             with binding(pin["run"], index_only=opts.engine == "plan") as w:
                 metrics = run(w, pin, a.sql, opts, out)
                 metrics["http"] = dict(w.metrics)
+        elif a.iceberg is not None:
+            from sharded import Sharded
+
+            metrics = run(
+                Sharded(a.pin.parent / "pages", a.iceberg), pin, a.sql, opts, out
+            )
         else:
-            metrics = run(Local(a.pin.parent / "objects", a.data), pin, a.sql, opts, out)
+            metrics = run(
+                Local(a.pin.parent / "objects", a.data), pin, a.sql, opts, out
+            )
         if a.plan_only:
             http = metrics.get("http", {})
             check(

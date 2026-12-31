@@ -1,7 +1,7 @@
 """Choose concurrency per bounded wave. No lookup by SQL, key, table or engine."""
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from heapq import heapify, heapreplace
 from time import monotonic_ns
 
@@ -128,6 +128,7 @@ class Sizer:
         max_calls=65536,
         worker_budget_ms=None,
         fixed=None,
+        share=None,
     ):
         self.profile = profile
         self.deadline = None if deadline_ms is None else integer(deadline_ms, 1, 10**10)
@@ -136,6 +137,8 @@ class Sizer:
         self.max_calls = integer(max_calls, 1, 1 << 40)
         self.budget = None if worker_budget_ms is None else integer(worker_budget_ms, 1, 10**13)
         self.fixed = None if fixed is None else integer(fixed, 1, MAX_READERS)
+        check(share is None or (callable(share) and fixed is None), "automatic share only")
+        self.share = share
         self.hist = Counter()
         self.used_ms = self.launches = self.unreachable = self.max_live = 0
         self.predicted_cost_us = self.slot_ns = 0
@@ -155,8 +158,25 @@ class Sizer:
         elapsed = (monotonic_ns() - self.start) // 1000
         if self.deadline is not None:
             remaining = 1000 * (self.deadline - self.queue_ms) - elapsed
-        options = list(offers(tasks, self.limit, self.profile, self.max_bytes))
-        chosen, unlikely = choose(options, remaining, self.fixed)
+        limit, profile = self.limit, self.profile
+        if self.share is not None:
+            # Take a snapshot for prediction only. The dispatcher still
+            # enforces actual slot, rate and byte limits under its lock.
+            slots, peers = self.share()
+            limit = min(limit, up(integer(slots, 1, MAX_READERS), integer(peers, 1, MAX_READERS)))
+            profile = replace(
+                profile,
+                shared_mib_s=max(1, profile.shared_mib_s // peers),
+                shared_gets_s=max(1, profile.shared_gets_s // peers),
+            )
+        options = list(offers(tasks, limit, profile, self.max_bytes))
+        # A full wave may be followed by more work. Spending the entire
+        # remaining query deadline on each such wave serializes long scans.
+        target = remaining
+        if self.share is not None and n >= 2 * self.limit:
+            near = up(min(o.duration_us for o in options) * 11, 10)
+            target = near if remaining is None else min(near, remaining)
+        chosen, unlikely = choose(options, target, self.fixed)
         cap = integer(int(timeout * 1000), 1, 180000)
         if self.budget is not None:
             # Reserve all pending attempts before the first send. An
@@ -195,7 +215,7 @@ class Sizer:
         check(self.pending is None and self.start is not None, "unclosed budget")
         total = integer(duration_ns) + self.queue_ms * 1_000_000
         return {
-            "policy": "auto" if self.fixed is None else "fixed",
+            "policy": "balanced" if self.share else ("auto" if self.fixed is None else "fixed"),
             "fixed": self.fixed,
             "deadline_ms": self.deadline,
             "queue_ms": self.queue_ms,

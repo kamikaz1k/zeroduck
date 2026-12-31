@@ -1,0 +1,14 @@
+; Same checked input protocol as gather, with the sorted pair writer from partial.
+90ed0000 ; 24 30eb0000  RX length
+90ed0000 ; 26 30eb0000  RX memory
+0d000014 ; 5382 a90100b4  Skip byte arena
+60600054 ; 14281 60000054  Gather entry
+e2020014 ; 14410 510000b5  Pair source
+000080d2 ; 14831 800f43f9  Merge by signed key
+37010014 ; 14873 13000014  Non-NULL count and NULL multiplicity
+22010014 ; 14906 170100b4  Next complete ordered pair
+0a000014 ; 14920 580100b4  NULL count was already included
+d4feff17 ; 15192 48ffff17  Continue from first key
+83d9ff54 ; 15200 03e8ff54  Buffer has room
+1bffff97 ; 15201 8fffff97  Flush
+cafeff17 ; 15202 3effff17  Next ordered pair

@@ -1,0 +1,99 @@
+{
+  "zero": "0.17.0",
+  "images": {
+    "route": "sha256:8c472f6675cdb45c0d42edc4cdac1807559a0beb0035d30d002d75167f347bd3"
+  },
+  "local": [
+    {
+      "image": "route",
+      "name": "owner",
+      "offset": 896,
+      "bytes": 20,
+      "verdict": "PROVED",
+      "cases": 24,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:207f7186e41d8015e6fff739bb61633291cfd78270f9e85d3e5b68838be653b4",
+      "spec_sha256": "sha256:c01a0746333d1bca3edec5f13a36a7547d6477c4e4ed997076a90858b96e911c",
+      "hints_sha256": "sha256:23aa72dd9263d1f4af40d63c4c57a2e8b69f7beebcd540ccf2efa01e970da1be",
+      "vc_set_sha256": "sha256:39a7499712368e4abbd22662f7c3bb88b2aa56725f180dc96e24ccf9cb524936",
+      "solved_query_set_sha256": "sha256:2c845aae7e003df0a7a4eb51feb2e7bbb09ffff82f2e0292102852f27ab1584e",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0
+    },
+    {
+      "image": "route",
+      "name": "binary-offset",
+      "offset": 724,
+      "bytes": 8,
+      "verdict": "PROVED",
+      "cases": 16,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:113f51b19937a5dcf9a059b96acf201afd1eb9f14e6b8bb50b09282e21ca70f8",
+      "spec_sha256": "sha256:cacba48a92dbc5741753104e9dac0cc695563856f535bf0c810abbf67c93a3f2",
+      "hints_sha256": "sha256:b62d89acccdc8c33ffaea3a68cf84e4e4e68475c1e6748b3f854e1ddba942299",
+      "vc_set_sha256": "sha256:fe7d779ac7f2286700dffe2e1491c22b5dc351d0d305096d315ef47941f37ec4",
+      "solved_query_set_sha256": "sha256:7a2f89c5b9cb40c1f76843a9b81b6c8dec4647a630a72eed09d944bcaea0e691",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0
+    },
+    {
+      "image": "route",
+      "name": "csv-offset",
+      "offset": 792,
+      "bytes": 8,
+      "verdict": "PROVED",
+      "cases": 16,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:113f51b19937a5dcf9a059b96acf201afd1eb9f14e6b8bb50b09282e21ca70f8",
+      "spec_sha256": "sha256:cacba48a92dbc5741753104e9dac0cc695563856f535bf0c810abbf67c93a3f2",
+      "hints_sha256": "sha256:b62d89acccdc8c33ffaea3a68cf84e4e4e68475c1e6748b3f854e1ddba942299",
+      "vc_set_sha256": "sha256:fe7d779ac7f2286700dffe2e1491c22b5dc351d0d305096d315ef47941f37ec4",
+      "solved_query_set_sha256": "sha256:7a2f89c5b9cb40c1f76843a9b81b6c8dec4647a630a72eed09d944bcaea0e691",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0
+    },
+    {
+      "image": "route",
+      "name": "cursor",
+      "offset": 1328,
+      "bytes": 4,
+      "verdict": "PROVED",
+      "cases": 8,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:50dd1ed366d8d1a8dceab4d061fde97e3c8c681be0fa873b2c0c2d33da3a9f34",
+      "spec_sha256": "sha256:72bb65ee7d209770296e844a8003ca6adbbdbc44777b188f272a8647f26d21e8",
+      "hints_sha256": "sha256:d118e2d5afd05b01042eff70c3328fc81dc2116e777aa5ea27ac13fdc9bbc1a6",
+      "vc_set_sha256": "sha256:a2420d52b55371c65e174ef7cc92bdeca23a05a68f7c01fed6c41297f5918c4b",
+      "solved_query_set_sha256": "sha256:e1a8d16cb45d707784d6e427248e6b4626cf66494a58cfa3877f22bc8173f548",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0
+    }
+  ],
+  "negative_control": {
+    "image": "route",
+    "name": "wrong-owner",
+    "offset": 896,
+    "bytes": 20,
+    "verdict": "REFUTED",
+    "code_sha256": "sha256:207f7186e41d8015e6fff739bb61633291cfd78270f9e85d3e5b68838be653b4",
+    "spec_sha256": "sha256:0d55c8b0cdb2c257c8c7b62a8b590cd5833f9058e039f28ccd8c2ca111514425",
+    "query_sha256": "sha256:45144cc9373e8cfdca098449691164ff7e182f55dc8ef71aa0258190e871cf7d",
+    "condition": "vc_entry_0_ret",
+    "refuted_by": [
+      "bitwuzla",
+      "z3"
+    ]
+  }
+}

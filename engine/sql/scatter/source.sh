@@ -6,11 +6,17 @@ export LC_ALL=C
 case "$1" in
     partial) size=15088 ;;
     gather) size=15184 ;;
+    ordered) size=15204 ;;
     *) exit 2 ;;
 esac
 {
     bash ../stream/source.sh
-    cat "$1.hex"
+    if [[ $1 == ordered ]]; then
+        cat gather.hex
+        sed -n '/^; w816/,$p' partial.hex
+    else
+        cat "$1.hex"
+    fi
 } | awk -v size="$size" '
 function fail(m){print m > "/dev/stderr";bad=1;exit 1}
 NR==FNR {

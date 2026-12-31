@@ -1,0 +1,142 @@
+; ZeroDuck · distributed count router and bounded final merge. Linux arm64.
+; Byte 176 = word 0. The 64-byte regular-file header is described in README.md.
+7f454c4602010100 0000000000000000
+0200b70001000000 b000400000000000
+4000000000000000 0000000000000000
+0000000040003800 0200000000000000
+0100000005000000 0000000000000000
+0000400000000000 0000400000000000
+b006000000000000 b006000000000000
+0010000000000000
+51e5746406000000 0000000000000000
+0000000000000000 0000000000000000
+0000000000000000 0000000000000000
+1000000000000000
+; @0 lseek stdin. Header and at most 64 MiB, mapped read-only.
+000080d2 010080d2 420080d2 c80780d2
+010000d4 1f0001f1 c3060054 0180a0d2
+; @8
+1f0001eb 68060054 fc0300aa e10300aa
+000080d2 220080d2 430080d2 040080d2
+050080d2 c81b80d2 010000d4 1f0000f1
+0b050054 f30300aa 14000191 15001c8b
+; @24 mode, fan, mask. Reserve one cursor per owner on stack.
+765e40a9 f80600d1 1f0f00f1 28040054
+ff0218ea e1030054 600e40f9 a00300b5
+1f2003d5 1f2003d5 1900f092 ba828fd2
+5ae9aff2 3a37cff2 fac6f3f2 ff0304d1
+; @40 anonymous mapping. A sparse bucket per owner or one output page.
+df0e00f1 61000054 2100a0d2 02000014
+817f179b 000080d2 620080d2 430480d2
+04008092 050080d2 c81b80d2 010000d4
+1f0000f1 eb000054 fb0300aa df0e00f1
+801a0054 13000014 000080d2 02000014
+; @60 malformed input, allocation failure or broken stream
+400080d2 a80b80d2 010000d4 000020d4
+; @64 write x2 bytes at x1. Retry interrupts and handle partial writes.
+620100b4 200080d2 080880d2 010000d4
+1f1000b1 80ffff54 1f0000f1 adfeff54
+2100008b 420000eb e1feff54 c0035fd6
+; @76 validate unused split fields, mode. x20 points past header.
+600641a9 000001aa 620e42a9 420003aa
+000002aa 620e43a9 420003aa 000002aa
+00fdffb5 df0600f1 c0000054 df0a00f1
+81fcff54 3b000014 1f2003d5 1f2003d5
+; @92 Zero grouped body. Check type, length, reserved fields and pair count.
+ab0214cb 7fc100f1 c3fbff54 6bc100d1
+7f0d40f2 61fbff54 800640a9 1f0800f1
+01fbff54 6bfd44d3 3f000beb a1faff54
+800641a9 820e42a9 210002aa 210003aa
+01faffb5 600f00f9 94c20091 ec031baa
+; @112 48-byte header for each owner. Only bucket 0 owns NULL.
+0b0080d2 0d0680d2 4f0080d2 8d3d00a9
+8c011c8b 6b050091 7f0117eb 83ffff54
+ef0314aa 1f2003d5 1f2003d5 1f2003d5
+; @124 route signed ascending i32 keys, strictly positive multiplicities
+9f0215eb 60050054 820ec1a8 a3f7ffb4
+5fc022eb 61f7ff54 f0410091 9f0210eb
+60000054 5f000eeb cdf6ff54 ee0302aa
+2c000094 8b7f0a9b 6b011b8b 6c0940f9
+6d0140f9 70010d8b 028e00a9 8c050091
+ad410091 6c0900f9 6d0100f9 e9ffff17
+; @148 DuckDB CSV. Preserve bytes and give each key the same owner.
+9f0215eb 60020054 e00314aa e10315aa
+24000094 1b000094 8b7f0a9b 6b011b8b
+6d0140f9 6e010d8b 0f0014cb ad010f8b
+6d0100f9 ce210091 90164038 d0150038
+9f0200eb a3ffff54 eeffff17 1f2003d5
+; @168 one length-prefixed frame per owner, even when empty
+f3031baa f40317aa e10313aa 620240f9
+42200091 93ffff97 73021c8b 940600f1
+41ffff54 89ffff17 1f2003d5 1f2003d5
+; @180 high two bits of a multiplicative hash, masked by fan - 1.
+4a7c1a9b 4afd7ed3 4a01188a 5f0019eb
+ea038a9a c0035fd6 1f2003d5 1f2003d5
+; @188 read one complete canonical headerless CSV line from [x0,x1).
+; Returns key x2 (NULL = INT64_MAX), positive u64 x3, advanced x0.
+; Reject truncated signs, delimiters, leading zeros and decimal overflow.
+1f0001eb e2efff54 05144038 bf380171
+81010054 260000cb df1000f1 23efff54
+060040b9 a78a89d2 8789a5f2 df00076b
+81eeff54 e20319aa 00100091 27000014
+; @204 signed decimal key
+040080d2 bfb40071 c1000054 1f0001eb
+82edff54 05144038 240080d2 1f2003d5
+a5c00051 bf240071 c8ecff54 e20305aa
+460180d2 e5000035 44ecffb5 1f0001eb
+02ecff54 05144038 12000014 1f2003d5
+; @224 next key digit, or comma
+1f0001eb 62ebff54 05144038 bfb00071
+00010054 a5c00051 bf240071 a8eaff54
+4214069b 47fc60d3 47eaffb5 f5ffff17
+; @236 delimiter and range
+9f0000f1 420482da 5fc022eb a1e9ff54
+bfb00071 61e9ff54 1f0001eb 22e9ff54
+03144038 63c00051 65040051 bf200071
+88e8ff54 460180d2 1f2003d5 1f2003d5
+; @252 next count digit or LF
+1f0001eb e2e7ff54 05144038 bf280071
+40010054 a5c00051 bf240071 28e7ff54
+677cc69b e7e6ffb5 637c069b 630005ab
+82e6ff54 f3ffff17 c0035fd6 1f2003d5
+; @268 final ordered merge. Four 64-byte cursor records on the stack.
+; x19 output quota (0 in envelope means unlimited). x28 buffered bytes.
+0c0080d2 f6030091 7c0a40f9 73820091
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @276 owner lengths consume exactly the payload. Unused lengths are zero.
+697a6cf8 aa0214cb 3f010aeb a8e4ff54
+9f0117eb e3000054 49e4ffb5 0d000014
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @288 initialize the active stream head
+cb1a0c8b e00314aa 9402098b 60d100a9
+7f1100f9 43000094 1f2003d5 1f2003d5
+; @296 next stream
+8c050091 9f1100f1 43fdff54 9f0215eb
+01e2ff54 9f0300f1 13008092 73029c9a
+1c0080d2 1f2003d5 1f2003d5 1f2003d5
+; @308 find best non-empty head, (count DESC, signed key ASC NULLS LAST)
+eb0316aa 0c0080d2 100080d2 1f2003d5
+; @312
+628d41a9 630100b4 7f0010eb 23010054
+88000054 5f000feb ca000054 1f2003d5
+ed030baa ee030caa ef0302aa f00303aa
+; @324 
+6b010191 8c050091 9f0117eb 23feff54
+100300b4 730200b4 730600d1 1f2003d5
+; @332 copy the selected canonical line. Maximum line length 33.
+a00540a9 62031c8b 03144038 43140038
+1f0001eb a3ffff54 5c001bcb 1f2003d5
+08f89fd2 1f2003d5 9f0308eb a3000054
+e1031baa e2031caa e6feff97 1c0080d2
+; @348 advance winning owner, including the suffix after LIMIT
+eb030daa ec030eaa 0a000094 d5ffff17
+; @352 final drain
+e1031baa e2031caa defeff97 d7feff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @360 advance cursor x11. Reject wrong owner or out-of-order data.
+f1031eaa 608540a9 600100f9 1f0001eb
+81000054 7f1100f9 20025fd6 1f2003d5
+4cffff97 43ffff97 5f010ceb 21d9ff54
+649541a9 e50000b4 7f0005eb a8d8ff54
+61000054 5f0004eb 4dd8ff54 1f2003d5
+600500f9 628d01a9 20025fd6 1f2003d5

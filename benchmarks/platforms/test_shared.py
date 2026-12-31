@@ -4,6 +4,7 @@ import sys
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from itertools import permutations
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -12,7 +13,7 @@ sys.path[:0] = [str(HERE.parent / s) for s in ("elastic", "scatter", "remote_str
 from endpoints import PoolClient
 from native import LostWorker
 from r2_pages import encode
-from shared import SharedPool
+from shared import Allocation, SharedPool
 from test_pool import CFG, assignment, fake, response
 
 
@@ -28,6 +29,53 @@ def await_count(p, n):
 
 
 class Shared(unittest.TestCase):
+    def test_bounded_preference_for_earlier_deadlines(self):
+        for bound, expected in ((0, [0, 1, 2, 3, 4]), (2, [3, 4, 0, 1, 2])):
+            p = pool(active=1, queued=5, max_bypasses=bound)
+            order = []
+
+            def run(i, target, p=p, order=order):
+                with p.admit(deadline_ns=target) as job:
+                    order.append((i, job.passed, job.overtaken))
+
+            with ThreadPoolExecutor(5) as group:
+                tasks = []
+                with p.admit():
+                    for i, target in enumerate((None, 400, 100, 50, 50)):
+                        tasks.append(group.submit(run, i, target))
+                        end = time.monotonic() + 2
+                        while p.summary()["queued"] != i + 1:
+                            self.assertLess(time.monotonic(), end)
+                            time.sleep(0.001)
+                for t in tasks:
+                    t.result(timeout=2)
+            self.assertEqual([v[0] for v in order], expected)
+            self.assertEqual(sum(v[1] for v in order), sum(v[2] for v in order))
+            self.assertLessEqual(max(v[2] for v in order), bound)
+            self.assertEqual(p.summary()["peak_queries"], 1)
+
+    def test_all_six_request_permutations_respect_bypass_limit(self):
+        p = pool(max_bypasses=2)
+        for targets in permutations(range(6)):
+            jobs = [Allocation(p) for _ in targets]
+            for job, d in zip(jobs, targets, strict=True):
+                job.target = d
+                p.admission.append(job)
+            order = []
+            while p.admission:
+                chosen = p.next_waiter()
+                order.append(chosen)
+                for older in p.admission:
+                    if older is chosen:
+                        break
+                    older.overtaken += 1
+                p.admission.remove(chosen)
+            self.assertEqual(order[0].target, 0)
+            for i, job in enumerate(jobs):
+                passed = sum(order.index(x) < order.index(job) for x in jobs[i + 1 :])
+                self.assertEqual(job.overtaken, passed)
+                self.assertLessEqual(passed, 2)
+
     def test_when_full_reject_without_starting_another_query(self):
         p = pool(active=1, queued=0)
         with p.admit() as a:

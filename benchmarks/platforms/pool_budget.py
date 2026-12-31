@@ -10,7 +10,7 @@ import json
 import os
 from threading import Lock
 
-from r2_pages import MIB, check, digest, encode, integer
+from r2_pages import MIB, check, digest, encode, hexword, integer
 
 # Job + head + pending replacement. Even orphaned temporary files left
 # by repeated process kills count against the quota in Attached.
@@ -30,7 +30,7 @@ class PoolBudget:
         scope = {k: pool.config[k] for k in ("origin", "workers")}
         contract = encode(
             {
-                "format": "ZDB1",
+                "format": "ZDB2" if pool.confirm_finished else "ZDB1",
                 "scope": digest(encode(scope)),
                 "width": pool.width,
                 "bytes": pool.max_bytes,
@@ -47,7 +47,11 @@ class PoolBudget:
             item = json.loads(raw)
             check(
                 isinstance(item, dict)
-                and set(item) == {"job", "calls", "gets", "bytes", "slots"}
+                and set(item)
+                == (
+                    {"job", "calls", "gets", "bytes", "slots"}
+                    | ({"tickets"} if pool.confirm_finished else set())
+                )
                 and item["job"] == self.job
                 and encode(item) == raw,
                 "invalid pool reservation",
@@ -65,9 +69,17 @@ class PoolBudget:
             )
             # Neither a crash nor elapsed local time confirms completion.
             # Charge reserved but unsent work too. No fresh rate burst.
-            for ep, n in zip(pool.channels, self.sizes, strict=True):
+            tickets = item.get("tickets", [None] * pool.width)
+            check(type(tickets) is list and len(tickets) == pool.width, "wrong ticket count")
+            for ep, n, ticket in zip(pool.channels, self.sizes, tickets, strict=True):
+                if pool.confirm_finished and n:
+                    check(hexword(ticket) not in pool.tickets.values(), "duplicate ticket")
+                    pool.tickets[ep] = ticket
+                else:
+                    check(ticket is None, "no reservation for ticket")
                 if n:
                     pool.held.add(ep)
+                    pool.held_sizes[ep] = n
                     pool.idle.remove(ep)
             pool.live = pool.peak_bytes = pool.held_bytes = sum(self.sizes)
             pool.peak_slots = len(pool.held)
@@ -98,6 +110,16 @@ class PoolBudget:
                     "gets": pool.gets,
                     "bytes": pool.bytes,
                     "slots": self.sizes,
+                    **(
+                        {
+                            "tickets": [
+                                pool.tickets[ep] if n else None
+                                for ep, n in zip(pool.channels, self.sizes, strict=True)
+                            ]
+                        }
+                        if pool.confirm_finished
+                        else {}
+                    ),
                 }
             )
             self.sequence += 1

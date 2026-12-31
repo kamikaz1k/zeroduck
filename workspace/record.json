@@ -1,32 +1,32 @@
 {
-  "base": "b98cee146120a099c6bdbe01e2b89f4ac530c8c5",
+  "base": "fc2a54ba1519978f25bc1e6d478f2be32f2ceeff",
   "checks": [
     {
       "code": 0,
       "command": "python3 -B -S workspace/facts.py",
       "group": "audit",
       "key": "facts",
-      "seconds": 0.2,
+      "seconds": 0.25,
       "state": "pass",
       "what": "Reader defaults, proof controls, capability page"
     },
     {
-      "cases": 16,
+      "cases": 25,
       "code": 0,
       "command": "python3 -B -S workspace/test_workspace.py -v",
       "group": "audit",
       "key": "workspace",
-      "seconds": 0.57,
+      "seconds": 1.02,
       "state": "pass",
       "what": "Detect drift, skipped checks and mismatched receipts"
     },
     {
-      "cases": 19,
+      "cases": 26,
       "code": 0,
       "command": "python3 -B -S benchmarks/movielens/test_roadmap.py -v",
       "group": "audit",
       "key": "roadmap",
-      "seconds": 0.42,
+      "seconds": 0.52,
       "state": "pass",
       "what": "Roadmap, dependencies, references and exports"
     },
@@ -35,7 +35,7 @@
       "command": "python3 -B -S benchmarks/sql/joins/compact.py",
       "group": "audit",
       "key": "sql-archive",
-      "seconds": 1.53,
+      "seconds": 1.02,
       "state": "pass",
       "what": "Local SQL and join result archive"
     },
@@ -44,7 +44,7 @@
       "command": "python3 -B -S benchmarks/tpch/report.py --check",
       "group": "audit",
       "key": "tpch-archive",
-      "seconds": 0.08,
+      "seconds": 0.09,
       "state": "pass",
       "what": "TPC-H sample and lookup archive"
     },
@@ -53,7 +53,7 @@
       "command": "python3 -B -S benchmarks/stream/report.py --check-dashboard",
       "group": "audit",
       "key": "spill-archive",
-      "seconds": 0.07,
+      "seconds": 0.09,
       "state": "pass",
       "what": "Spill timings and dashboard"
     },
@@ -62,7 +62,7 @@
       "command": "python3 -B -S benchmarks/remote_stream/report.py --check-dashboard",
       "group": "audit",
       "key": "remote-archive",
-      "seconds": 0.62,
+      "seconds": 0.61,
       "state": "pass",
       "what": "R2 trials and dashboard"
     },
@@ -72,7 +72,7 @@
       "command": "python3 -B -S benchmarks/remote_stream/test_report.py -v",
       "group": "audit",
       "key": "report-controls",
-      "seconds": 2.4,
+      "seconds": 2.28,
       "state": "pass",
       "what": "Reject damaged benchmark records"
     },
@@ -81,7 +81,7 @@
       "command": "python3 -B -S benchmarks/scatter/report.py --check-dashboard",
       "group": "audit",
       "key": "scatter-report",
-      "seconds": 0.09,
+      "seconds": 0.14,
       "state": "pass",
       "what": "Verify S13 against DuckDB, original masks, limits and dashboard"
     },
@@ -91,7 +91,7 @@
       "command": "python3 -B -S benchmarks/scatter/test_report.py -v",
       "group": "audit",
       "key": "scatter-controls",
-      "seconds": 0.32,
+      "seconds": 0.31,
       "state": "pass",
       "what": "Reject incomplete local comparisons and chart drift"
     },
@@ -100,7 +100,7 @@
       "command": "python3 -B -S benchmarks/elastic/audit.py --check-dashboard",
       "group": "audit",
       "key": "elastic-report",
-      "seconds": 0.24,
+      "seconds": 0.25,
       "state": "pass",
       "what": "Check S14 and S12 plans, R2 traffic, recovery and dashboard against saved observations"
     },
@@ -120,7 +120,7 @@
       "command": "python3 -B -S benchmarks/elastic/test_protocol.py -v",
       "group": "audit",
       "key": "elastic-protocol",
-      "seconds": 0.8,
+      "seconds": 0.82,
       "state": "pass",
       "what": "Exercise disk and R2 checkpoint ownership, attempts, limits and recovery offline"
     },
@@ -129,7 +129,7 @@
       "command": "node benchmarks/elastic/test_read_binding.mjs",
       "group": "audit",
       "key": "elastic-binding",
-      "seconds": 0.08,
+      "seconds": 0.09,
       "state": "pass",
       "what": "Verify only pinned input reads can reach the default R2 binding"
     },
@@ -138,37 +138,112 @@
       "command": "python3 -B -S benchmarks/platforms/evidence.py --check-dashboard",
       "group": "audit",
       "key": "pool-report",
-      "seconds": 0.26,
+      "seconds": 0.25,
       "state": "pass",
       "what": "Check Lambda emulator and EKS Distro trials, sizing, faults and diagram values"
     },
     {
+      "cases": 14,
+      "code": 0,
+      "command": "python3 -B -S benchmarks/platforms/test_exchange.py -v",
+      "group": "audit",
+      "key": "peer-protocol",
+      "seconds": 0.52,
+      "state": "pass",
+      "what": "Check partition identity, owner coverage, resource caps and retry fencing"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S benchmarks/platforms/writer_evidence.py",
+      "group": "audit",
+      "key": "ice-report",
+      "seconds": 0.15,
+      "state": "pass",
+      "what": "Check physical inventory, update lag, paired reads and dashboard against the archived ledger"
+    },
+    {
+      "cases": 28,
+      "code": 0,
+      "command": "python3 -B -S benchmarks/platforms/test_rounds.py -v",
+      "group": "audit",
+      "key": "rounds-protocol",
+      "seconds": 0.6,
+      "state": "pass",
+      "what": "Check staged coverage, input sides, delayed release, compression limits and recovery"
+    },
+    {
       "cases": 18,
+      "code": 0,
+      "command": "python3 -B -S benchmarks/platforms/test_spill.py -v",
+      "group": "audit",
+      "key": "spill-protocol",
+      "seconds": 1.96,
+      "state": "pass",
+      "what": "Check disk caps, expiry, final streams, digest failures and cancelled attempts"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S benchmarks/platforms/external_evidence.py",
+      "group": "audit",
+      "key": "spill-report",
+      "seconds": 0.15,
+      "state": "pass",
+      "what": "Verify matched SQL results, memory caps, local disk traffic and read-only object requests"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S benchmarks/platforms/round_evidence.py",
+      "group": "audit",
+      "key": "rounds-report",
+      "seconds": 0.2,
+      "state": "pass",
+      "what": "Verify staged reads, complete SQL answers, identical resources, recovery and message bytes"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S benchmarks/platforms/exchange_evidence.py",
+      "group": "audit",
+      "key": "peer-report",
+      "seconds": 0.21,
+      "state": "pass",
+      "what": "Verify paired one, two and four reducer results and the measured dashboard"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S benchmarks/platforms/relation_evidence.py",
+      "group": "audit",
+      "key": "relation-report",
+      "seconds": 0.27,
+      "state": "pass",
+      "what": "Check distributed SQL results, operator bindings, identical limits, retries and network bytes"
+    },
+    {
+      "cases": 22,
       "code": 0,
       "command": "python3 -B -S benchmarks/platforms/test_pool.py -v",
       "group": "audit",
       "key": "pool-protocol",
-      "seconds": 0.21,
+      "seconds": 0.26,
       "state": "pass",
       "what": "Check request bounds, range assignment, slot leases, retries and concurrency budgets"
     },
     {
-      "cases": 10,
+      "cases": 12,
       "code": 0,
       "command": "python3 -B -S benchmarks/platforms/test_shared.py -v",
       "group": "audit",
       "key": "pool-sharing",
-      "seconds": 0.19,
+      "seconds": 0.21,
       "state": "pass",
       "what": "Check overlapping queries, admission, shared budgets, fairness and lease cleanup"
     },
     {
-      "cases": 13,
+      "cases": 22,
       "code": 0,
       "command": "python3 -B -S benchmarks/platforms/test_budget.py -v",
       "group": "audit",
       "key": "pool-budget",
-      "seconds": 1.36,
+      "seconds": 1.43,
       "state": "pass",
       "what": "Single-writer pool ledger, kill boundaries, changed limits and failed disk updates"
     },
@@ -177,17 +252,17 @@
       "command": "python3 -B -S benchmarks/platforms/budget_trials.py --check-dashboard",
       "group": "audit",
       "key": "pool-budget-report",
-      "seconds": 0.25,
+      "seconds": 0.21,
       "state": "pass",
       "what": "Ledger restarts, two sets of 896 local answers, request counts and dashboard figures"
     },
     {
-      "cases": 20,
+      "cases": 36,
       "code": 0,
       "command": "python3 -B -S benchmarks/platforms/test_evidence.py -v",
       "group": "audit",
       "key": "pool-controls",
-      "seconds": 2.48,
+      "seconds": 4.53,
       "state": "pass",
       "what": "Reject incomplete trials, incorrect answers, unpaired access and false cost claims"
     },
@@ -205,7 +280,7 @@
       "command": "bash tests/layout.sh",
       "group": "build",
       "key": "layout",
-      "seconds": 7.72,
+      "seconds": 7.82,
       "state": "pass",
       "what": "Build positional and SQL readers, check memory maps"
     },
@@ -214,7 +289,7 @@
       "command": "bash tests/sql/layout.sh --stages",
       "group": "build",
       "key": "variants",
-      "seconds": 4.0,
+      "seconds": 3.98,
       "state": "pass",
       "what": "Historical join layouts and corruption controls"
     },
@@ -223,7 +298,7 @@
       "command": "python3 -B -S workspace/facts.py --images",
       "group": "build",
       "key": "images",
-      "seconds": 0.26,
+      "seconds": 0.2,
       "state": "pass",
       "what": "Match actual ELF bytes to archived CPU instruction claims"
     },
@@ -232,7 +307,7 @@
       "command": "bash benchmarks/tpch/pack.sh",
       "group": "build",
       "key": "wide-build",
-      "seconds": 1.11,
+      "seconds": 0.86,
       "state": "pass",
       "what": "Pack 64-bit index study"
     },
@@ -241,7 +316,7 @@
       "command": ".venv/bin/python -B benchmarks/tpch/layout.py",
       "group": "build",
       "key": "wide-layout",
-      "seconds": 0.08,
+      "seconds": 0.09,
       "state": "pass",
       "what": "64-bit index layouts and pins"
     },
@@ -250,7 +325,7 @@
       "command": ".venv/bin/python -B tests/sql/check_plans.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "sql-plans",
-      "seconds": 0.91,
+      "seconds": 0.9,
       "state": "pass",
       "what": "Emulate SQL plan selection"
     },
@@ -260,7 +335,7 @@
       "group": "build",
       "key": "stream-io",
       "reference": "stream/io.json",
-      "seconds": 3.75,
+      "seconds": 3.7,
       "state": "pass",
       "what": "Emulate short, interrupted and failed local I/O"
     },
@@ -270,7 +345,7 @@
       "group": "build",
       "key": "remote-io",
       "reference": "remote_stream/reader-io.json",
-      "seconds": 2.9,
+      "seconds": 2.89,
       "state": "pass",
       "what": "Emulate remote file handoff and failure"
     },
@@ -279,7 +354,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_plans.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "join-plans",
-      "seconds": 0.33,
+      "seconds": 0.38,
       "state": "pass",
       "what": "Join plans emulation"
     },
@@ -288,7 +363,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_range.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "join-range",
-      "seconds": 0.2,
+      "seconds": 0.21,
       "state": "pass",
       "what": "Join range emulation"
     },
@@ -297,7 +372,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_attributes.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "join-attributes",
-      "seconds": 0.51,
+      "seconds": 0.42,
       "state": "pass",
       "what": "Join attributes emulation"
     },
@@ -306,7 +381,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_worker.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "join-worker",
-      "seconds": 0.38,
+      "seconds": 0.37,
       "state": "pass",
       "what": "Join worker emulation"
     },
@@ -316,7 +391,7 @@
       "group": "proofs",
       "key": "frontend",
       "reference": "sql/release-proofs.json",
-      "seconds": 2.89,
+      "seconds": 2.88,
       "state": "pass",
       "what": "Original SQL slices and NULL controls"
     },
@@ -326,7 +401,7 @@
       "group": "proofs",
       "key": "joins",
       "reference": "sql-compact/checks/shared-proof.json",
-      "seconds": 10.34,
+      "seconds": 10.09,
       "state": "pass",
       "what": "Shared join kernels"
     },
@@ -336,7 +411,7 @@
       "group": "proofs",
       "key": "buffer",
       "reference": "sql-compact/checks/shared-buffer.json",
-      "seconds": 0.65,
+      "seconds": 0.58,
       "state": "pass",
       "what": "Shared scheduler, CSV and Snappy slices"
     },
@@ -346,7 +421,7 @@
       "group": "proofs",
       "key": "stream",
       "reference": "stream/proofs.json",
-      "seconds": 1.39,
+      "seconds": 1.35,
       "state": "pass",
       "what": "Streaming counter and merge contracts"
     },
@@ -356,7 +431,7 @@
       "group": "proofs",
       "key": "remote",
       "reference": "remote_stream/proofs.json",
-      "seconds": 3.17,
+      "seconds": 2.82,
       "state": "pass",
       "what": "Remote planner and reader contracts"
     },
@@ -366,9 +441,39 @@
       "group": "proofs",
       "key": "scatter",
       "reference": "scatter/proofs.json",
-      "seconds": 1.92,
+      "seconds": 1.83,
       "state": "pass",
       "what": "Worker and gatherer arithmetic and memory contracts"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B verification/exchange.py --save {out}/exchange.json",
+      "group": "proofs",
+      "key": "exchange",
+      "reference": "scatter/exchange-proofs.json",
+      "seconds": 0.81,
+      "state": "pass",
+      "what": "Peer hash ownership, bucket offsets and cursor positions"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B verification/relations.py --save {out}/relations.json",
+      "group": "proofs",
+      "key": "relations",
+      "reference": "scatter/relations-proofs.json",
+      "seconds": 1.43,
+      "state": "pass",
+      "what": "Join count arithmetic, shared cursor and decimal overflow checks"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B verification/disk_merge.py --save {out}/disk-merge.json",
+      "group": "proofs",
+      "key": "disk-merge",
+      "reference": "scatter/disk-merge-proofs.json",
+      "seconds": 0.88,
+      "state": "pass",
+      "what": "Bounded frame, heap slots, page cursor and count overflow predicates"
     },
     {
       "code": 0,
@@ -376,7 +481,7 @@
       "group": "proofs",
       "key": "writer",
       "reference": "census/index_creation.json",
-      "seconds": 1.81,
+      "seconds": 1.58,
       "state": "pass",
       "what": "Index extraction and membership"
     },
@@ -386,7 +491,7 @@
       "group": "proofs",
       "key": "selector",
       "reference": "census/index_protocol.json",
-      "seconds": 1.61,
+      "seconds": 1.44,
       "state": "pass",
       "what": "Earlier index planner"
     },
@@ -396,7 +501,7 @@
       "group": "proofs",
       "key": "wide",
       "reference": "tpch/wide-proof.json",
-      "seconds": 1.96,
+      "seconds": 1.62,
       "state": "pass",
       "what": "64-bit key and directory arithmetic"
     },
@@ -406,7 +511,7 @@
       "group": "proofs",
       "key": "model-publication",
       "reference": "census/index_publication.json",
-      "seconds": 0.88,
+      "seconds": 0.49,
       "state": "pass",
       "what": "Abstract publication model"
     },
@@ -416,7 +521,7 @@
       "group": "proofs",
       "key": "model-catalog",
       "reference": "census/index_catalog.json",
-      "seconds": 0.7,
+      "seconds": 0.42,
       "state": "pass",
       "what": "Abstract catalog model"
     },
@@ -426,7 +531,7 @@
       "group": "proofs",
       "key": "model-lineage",
       "reference": "census/index_lineage.json",
-      "seconds": 0.37,
+      "seconds": 0.52,
       "state": "pass",
       "what": "Abstract lineage model"
     },
@@ -436,7 +541,7 @@
       "group": "proofs",
       "key": "model-manifests",
       "reference": "census/index_manifests.json",
-      "seconds": 0.41,
+      "seconds": 0.35,
       "state": "pass",
       "what": "Abstract manifests model"
     },
@@ -446,7 +551,7 @@
       "group": "proofs",
       "key": "model-membership",
       "reference": "census/index_membership.json",
-      "seconds": 0.37,
+      "seconds": 0.48,
       "state": "pass",
       "what": "Abstract membership model"
     },
@@ -456,7 +561,7 @@
       "group": "proofs",
       "key": "model-regions",
       "reference": "census/index_regions.json",
-      "seconds": 0.99,
+      "seconds": 0.97,
       "state": "pass",
       "what": "Abstract regions model"
     },
@@ -465,7 +570,7 @@
       "command": ".venv/bin/python -B tests/sql/check_reader.py",
       "group": "proofs",
       "key": "reader-archive",
-      "seconds": 0.31,
+      "seconds": 0.27,
       "state": "pass",
       "what": "Historical verifier diagnostics and stored counterexamples"
     },
@@ -475,7 +580,7 @@
       "group": "proofs",
       "key": "reader-boundary",
       "reference": "verification/reader.json",
-      "seconds": 228.15,
+      "seconds": 224.85,
       "state": "pass",
       "what": "Reproduce the whole-reader refusal on the original SQL control"
     },
@@ -484,7 +589,7 @@
       "command": "python3 -B -S verification/retirement/check_retirement.py --jar .build/tla/tla2tools-1.8.0.jar --check verification/retirement/model.json",
       "group": "proofs",
       "key": "retirement",
-      "seconds": 3.4,
+      "seconds": 3.93,
       "state": "pass",
       "what": "TLA+ cleanup model and counterexamples"
     },
@@ -502,7 +607,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --recovery --check verification/scatter/recovery.json",
       "group": "proofs",
       "key": "recovery-model",
-      "seconds": 3.99,
+      "seconds": 3.3,
       "state": "pass",
       "what": "TLA+ durable prefix and takeover, seven counterexamples and a completion witness"
     },
@@ -511,7 +616,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --shared --check verification/scatter/shared.json",
       "group": "proofs",
       "key": "sharing-model",
-      "seconds": 6.03,
+      "seconds": 6.08,
       "state": "pass",
       "what": "TLA+ overlapping queries, timeouts, conservative reservations and eight broken rules"
     },
@@ -526,10 +631,37 @@
     },
     {
       "code": 0,
+      "command": "python3 -B -S verification/scatter/check_protocol.py --confirmation --check verification/scatter/confirmation.json",
+      "group": "proofs",
+      "key": "confirmation-model",
+      "seconds": 2.81,
+      "state": "pass",
+      "what": "TLA+ exact invocation confirmation, two restarts and six unsafe changes"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S verification/scatter/check_protocol.py --exchange --check verification/scatter/exchange.json",
+      "group": "proofs",
+      "key": "exchange-model",
+      "seconds": 5.56,
+      "state": "pass",
+      "what": "TLA+ two-input exchange, retries, missing partitions and nine broken rules"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S verification/scatter/check_protocol.py --rounds --check verification/scatter/rounds.json",
+      "group": "proofs",
+      "key": "rounds-model",
+      "seconds": 4.4,
+      "state": "pass",
+      "what": "TLA+ rolling prefix, charged replay and nine unsafe policies"
+    },
+    {
+      "code": 0,
       "command": ".venv/bin/python -B workspace/environment.py --guest",
       "group": "guest",
       "key": "vm",
-      "seconds": 0.7,
+      "seconds": 0.75,
       "state": "pass",
       "what": "Check isolated ARM64 guest and DuckDB reference"
     },
@@ -539,7 +671,7 @@
       "group": "guest",
       "key": "capabilities",
       "reference": "sql-compact/checks/shared-capabilities.json",
-      "seconds": 0.91,
+      "seconds": 0.92,
       "state": "pass",
       "what": "Compare examples and explicit refusals with DuckDB"
     },
@@ -555,7 +687,7 @@
       "group": "guest",
       "key": "sql-fuzz",
       "reference": "sql-compact/checks/shared-sql-918284.json",
-      "seconds": 1.82,
+      "seconds": 1.88,
       "state": "pass",
       "what": "SQL differential cases, seed 918284"
     },
@@ -572,7 +704,7 @@
       "group": "guest",
       "key": "join-fuzz",
       "reference": "sql-compact/checks/shared-join-93811.json",
-      "seconds": 7.25,
+      "seconds": 7.34,
       "state": "pass",
       "what": "Join differential cases, seed 93811"
     },
@@ -586,7 +718,7 @@
       "group": "guest",
       "key": "join-codec",
       "reference": "sql-compact/checks/shared-codec.json",
-      "seconds": 0.69,
+      "seconds": 0.65,
       "state": "pass",
       "what": "Shared Parquet decoder and joins"
     },
@@ -595,27 +727,43 @@
       "command": "bash tests/sql/stream.sh",
       "group": "guest",
       "key": "stream-cli",
-      "seconds": 5.9,
+      "seconds": 6.38,
       "state": "pass",
       "what": "Public file-list CLI, spill and rejection behavior"
     },
     {
+      "apple_channels": 4,
+      "apple_invocations": 30,
+      "cases": 10,
+      "code": 0,
+      "command": ".venv/bin/python -B -m unittest -v test_writer_pages test_writer",
+      "group": "guest",
+      "key": "ice-publication",
+      "seconds": 9.3,
+      "state": "pass",
+      "what": "Stream Iceberg v2, rebuild changed pages and query old pins on local disk and local R2"
+    },
+    {
+      "apple_channels": 2,
+      "apple_invocations": 171,
       "cases": 29,
       "code": 0,
       "command": ".venv/bin/python -B benchmarks/remote_stream/test_streaming.py -v",
       "group": "guest",
       "key": "remote-protocol",
-      "seconds": 23.36,
+      "seconds": 13.24,
       "state": "pass",
       "what": "Remote protocol on local data, both engines"
     },
     {
+      "apple_channels": 2,
+      "apple_invocations": 68,
       "cases": 3,
       "code": 0,
       "command": ".venv/bin/python -B benchmarks/remote_stream/test_physical.py -v",
       "group": "guest",
       "key": "remote-physical",
-      "seconds": 7.97,
+      "seconds": 3.41,
       "state": "pass",
       "what": "Real Parquet and faults on local storage"
     },
@@ -631,35 +779,53 @@
       "group": "guest",
       "key": "scatter-guest",
       "reference": "scatter/qualification.json",
-      "seconds": 15.3,
+      "seconds": 14.16,
       "state": "pass",
       "what": "Pinned local scatter/gather, retries, damaged frames and worker packaging"
     },
     {
+      "cases": 30,
+      "code": 0,
+      "command": "bash benchmarks/scatter/qualify.sh --peers",
+      "group": "guest",
+      "key": "peer-guest",
+      "seconds": 8.19,
+      "state": "pass",
+      "what": "Test native partitioning, ordering, SQL binding, join multiplicities and overflow"
+    },
+    {
+      "apple_channels": 2,
+      "apple_invocations": 2,
       "cases": 16,
       "code": 0,
       "command": ".venv/bin/python -B verification/retirement/replay.py",
       "group": "guest",
       "key": "replay",
-      "seconds": 1.95,
+      "seconds": 2.43,
       "state": "pass",
       "what": "Replay deletion races with the index writer"
     },
     {
+      "apple_channels": 10,
+      "apple_invocations": 325,
       "cases": 214,
       "code": 0,
       "command": ".venv/bin/python -B -m unittest discover -s benchmarks/census -p test_*.py -v",
       "group": "guest",
       "key": "index-tests",
-      "seconds": 183.08,
+      "seconds": 168.59,
       "state": "pass",
       "what": "Iceberg, index creation, publishing and reader races"
     }
   ],
   "complete": true,
-  "dirty": false,
+  "dirty": true,
   "facts": {
     "binaries": {
+      "external": {
+        "bytes": 3776,
+        "sha256": "eaa8aa783c05e6082bebcd062b732c4e5a2f387905517b2f6119392d713eec2e"
+      },
       "frontend": {
         "bytes": 57008,
         "sha256": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca"
@@ -667,6 +833,10 @@
       "gather": {
         "bytes": 60736,
         "sha256": "f190744074f0c417c89bf61b0bb8d846dfee3342903477de6f56bdb76fe39da5"
+      },
+      "ordered": {
+        "bytes": 60816,
+        "sha256": "6ca031326dedfbbf929cf9c4146cc3e0bd2700145c8865ede7a1bd4b05567ae8"
       },
       "partial": {
         "bytes": 60352,
@@ -676,9 +846,17 @@
         "bytes": 62192,
         "sha256": "4d4f8ad70c2342aff802c0229e47a40ee1eba74bebfd601504ba13208929e3e1"
       },
+      "relations": {
+        "bytes": 4656,
+        "sha256": "2a76b1dfd4d81ce9e25f601cf6327eb3773185c294730deeb3168d187ec7f043"
+      },
       "remote": {
         "bytes": 60288,
         "sha256": "b528573ebb6e88a9b026177041e3121b31052f317a50acc50d368ec6dd59aef3"
+      },
+      "route": {
+        "bytes": 1712,
+        "sha256": "8c472f6675cdb45c0d42edc4cdac1807559a0beb0035d30d002d75167f347bd3"
       },
       "shared": {
         "bytes": 74204,
@@ -690,6 +868,12 @@
       }
     },
     "capability_rows": 28,
+    "confirmation": {
+      "checked": 1,
+      "counterexample": 6,
+      "distinct": 554,
+      "witness": 1
+    },
     "delivery": {
       "checked": 1,
       "counterexample": 7,
@@ -727,6 +911,17 @@
       "inventory_files": 4096,
       "local_keys": 131072,
       "partial_mib": 32,
+      "peer_block_bytes": 65536,
+      "peer_disk_max_mib": 3072,
+      "peer_disk_min_mib": 192,
+      "peer_held_mib": 32,
+      "peer_map_mib": 8,
+      "peer_owner_mib": 24,
+      "peer_rank_mib": 64,
+      "peer_tx_mib": 512,
+      "peer_window": 256,
+      "peer_window_cap": 1024,
+      "peer_writeback_mib": 16,
       "pool_ledger_mib": 1,
       "projection_bytes": 98000000,
       "r2_attempts": 3,
@@ -746,7 +941,12 @@
       "rpc_scratch_mib": 320,
       "scatter_readers": 2,
       "scratch_mib": 256,
-      "task_bytes": 1000000
+      "task_bytes": 1000000,
+      "writer_block_mib": 16,
+      "writer_block_records": 65536,
+      "writer_disk_mib": 8192,
+      "writer_parents": 4096,
+      "writer_reserve_mib": 28672
     },
     "models": {
       "model-catalog": 16,
@@ -756,12 +956,30 @@
       "model-publication": 14,
       "model-regions": 13
     },
+    "peer": {
+      "checked": 1,
+      "counterexample": 9,
+      "distinct": 10576,
+      "witness": 1
+    },
     "proofs": {
       "buffer": {
         "conditions": 8,
         "ineligible": 0,
         "refuted": 0,
         "slices": 3
+      },
+      "disk-merge": {
+        "conditions": 20,
+        "ineligible": 0,
+        "refuted": 1,
+        "slices": 10
+      },
+      "exchange": {
+        "conditions": 8,
+        "ineligible": 0,
+        "refuted": 1,
+        "slices": 4
       },
       "frontend": {
         "conditions": 28,
@@ -774,6 +992,12 @@
         "ineligible": 0,
         "refuted": 3,
         "slices": 24
+      },
+      "relations": {
+        "conditions": 20,
+        "ineligible": 0,
+        "refuted": 1,
+        "slices": 10
       },
       "remote": {
         "conditions": 53,
@@ -824,6 +1048,12 @@
       "replays": 16,
       "witness": 2
     },
+    "rounds": {
+      "checked": 1,
+      "counterexample": 9,
+      "distinct": 732,
+      "witness": 1
+    },
     "sharing": {
       "checked": 2,
       "counterexample": 8,
@@ -833,7 +1063,7 @@
     },
     "whole_reader_proved": false
   },
-  "finished": "2026-12-30T09:10:20+00:00",
+  "finished": "2026-12-31T02:47:17+00:00",
   "guest": {
     "duckdb": "v2.0.1 (Cyanoptera) 8d78114e90",
     "inputs": "four mounted files matched",
@@ -841,29 +1071,29 @@
   },
   "inputs": {
     "harness": {
-      "files": 1486,
-      "sha256": "0cc41575ffdba2db8761e6b6017d13d1e8548722413010e8892f44ce694429a2"
+      "files": 1497,
+      "sha256": "ab62bee2425a7b3596719200e8916ad7eae21052ebe8e1c75231b4f03222cae5"
     },
     "plan": {
       "files": 10,
-      "sha256": "2ac630c0f49f71d47c365a3803f0521319b5f01e57961b13693e5be33dda234a"
+      "sha256": "d61f873e81893bb575dbebafcdb9fa35c5eecbe4edc931654ff12019f3794fd4"
     },
     "readers": {
-      "files": 174,
-      "sha256": "a76efd5720d287073357495bb6858348adc0c3701bd33b5334d9885fa76fd947"
+      "files": 184,
+      "sha256": "013c5bec8eccc50fdcee2749c71a45eb1253f4e917e3a3218cf08e4ccecd9a4a"
     },
     "references": {
-      "files": 1551,
-      "sha256": "c53badefe7a276f0438dc7fc52d429ed5246827a58ab01b8bc8c88b955529461"
+      "files": 1608,
+      "sha256": "0ff7e82c6c787e0884c6d307ed7e38638b00581fadb133876d59cd95b342a0a2"
     },
     "transport": {
-      "files": 447,
-      "sha256": "e2777a4e2b6dc1e15542f1cc6c7e7827f7e8bb1afd7fa714130ba9932d418c71"
+      "files": 523,
+      "sha256": "0fbb6a2e49665f9e9af785de296e7246412aed1489402ffea722124476f822eb"
     }
   },
   "profile": "full",
-  "run": "20261230T090058Z-8qfbb3_9",
-  "started": "2026-12-30T09:00:58+00:00",
+  "run": "20261231T023750Z-nhzu1dj8",
+  "started": "2026-12-31T02:37:50+00:00",
   "tools": {
     "bitwuzla": "0.11.1",
     "capstone": "5.0.9",
@@ -877,5 +1107,5 @@
     "unicorn": "2.1.4",
     "z3": "Z3 version 5.1.0 - 64 bit"
   },
-  "total": 66
+  "total": 82
 }

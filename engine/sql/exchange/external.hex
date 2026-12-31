@@ -1,0 +1,87 @@
+; @672 Style 1 counts distinct matches or projects each matching key once.
+bf0700f1 61020054 df1600f1 83e3ff54
+df1a00f1 e9deff54 df2a00f1 a2deff54
+17ffff17 1f2003d5 1f2003d5 1f2003d5
+; @684 Advance the second cursor for an equal key. Distinct uses one,
+; otherwise return to the checked 64-bit multiply.
+18430091 660e40f9 26e60736 230080d2
+32ffff17 1f2003d5 1f2003d5 1f2003d5
+; @692 Only style 2 on a full join can emit binary products.
+bf0b00f1 41e1ff54 df1a00f1 60000054
+df2e00f1 c1e0ff54 660a40f9 86e0ffb5
+e0feff17 1f2003d5 1f2003d5 1f2003d5
+; @704 Product output. x28 is an aligned cursor in [0,65520] here.
+; x29 counts non-null keys, bounded by the number in the left stream.
+660e40f9 df0800f1 41e9ff54 66031c8b
+c20c00a9 9c430091 bd070091 9f4340f1
+83e1ff54 0f000014 1f2003d5 1f2003d5
+; @716 Flush any remaining pairs, then the 48-byte binary count header.
+; The caller feeds that trailer first to the existing ordered ranker.
+660e40f9 df0800f1 e1e6ff54 e1031baa
+e2031caa 6ffdff97 400080d2 607700a9
+7f7f01a9 7f7f02a9 1c0680d2 2effff17
+; @728 Write a complete page. No product array grows with input size.
+e1031baa e2031caa 66fdff97 1c0080d2
+f8feff17 1f2003d5 1f2003d5 1f2003d5
+; @736 Compare counts in ranked streams. Equal counts use key order.
+7f0010eb 63ccff54 c8cbff54 5afeff17
+; @740 Style 3 copies the whole line, like style zero.
+bf0f00f1 e0ccff54 5dd3ffb5 65feff17
+; @744 A ranked cursor must have decreasing count or a later tied key.
+7f0005eb 68aaff54 43d2ff54 8efeff17
+; @748 Mode 12. Require fan 1. Validate style and limit at @872.
+df3200f1 e1a9ff54 ff0600f1 a1a9ff54
+6c0641a9 620e43a9 761242a9 420003aa
+420004aa e2a8ffb5 72000014 1f2003d5
+; @760 At most 1,152 frames. x25 addresses the second 64 KiB page.
+; x26 counts live streams, x24 NULLs, x23 keys and x28 output bytes.
+df0212f1 68a8ff54 79434091 1a0080d2
+180080d2 170080d2 1c0080d2 1f2003d5
+; @768 A length precedes each sorted body. Validate the whole frame
+; before putting a nonempty stream on the one-based heap.
+b60200b4 a00214cb 1f2000f1 23a7ff54
+818640f8 002000d1 3f0000eb a8a6ff54
+8102018b e00314aa 2affff97 180303ab
+02a6ff54 a20000b4 5a070091 26131a8b
+94c20091 d40400a9 f40301aa d60600f1
+; @788 Exact EOF then bottom-up heapify, starting at floor(live/2).
+81fdff54 9f0215eb c1a4ff54 56ff41d3
+160100b4 e00316aa 32000094 d60600f1
+a1ffff54 1f2003d5 1f2003d5 1f2003d5
+; @800 Gather all contributions to the current minimum signed key.
+; Replace an exhausted root with the last stream. Check every addition.
+9a0b00b4 200b40f9 130040f9 140080d2
+220f41a9 4414c1a8 7f0204eb a1010054
+940205ab 62a2ff54 5f0003eb a1000054
+26131a8b c20c40a9 5a0700f1 a0000054
+220f01a9 200080d2 1a000094 f1ffff17
+; @820 Emit signed key and count. Flush after 4,096 pairs.
+9d0700b5 60031c8b 135000a9 f7060091
+9c430091 9f4340f1 c3fcff54 0c000014
+; @828 Flush the final page, then append a counted header. The caller
+; places this fixed-length trailer first for the next native operator.
+e1031baa e2031caa 02fdff97 400080d2
+605f00a9 787f01a9 7f7f02a9 1c0680d2
+c1feff17 1f2003d5 1f2003d5 e1031baa
+e2031caa f7fcff97 1c0080d2 d5ffff17
+; @844 Sift the cursor at index x0 down. Each node holds (next,end).
+; At most 1,152 * 16 + 16 bytes of heap space are addressed.
+2113008b 220c40a9 440040f9 1f2003d5
+0500008b bf001aeb 48020054 2613058b
+c70040f9 e80040f9 00010054 c90840f9
+2a0140f9 1f010aeb 8d000054 a5040091
+c6400091 e8030aaa 9f0008eb ad000054
+c92840a9 292800a9 e00305aa 03000014
+220c00a9 c0035fd6 e10306aa e9ffff17
+; @872 Style 0 writes another binary run. Style 1 counts distinct
+; non-NULL keys. Only style 2 (ordered CSV) permits a row limit.
+bf0b00f1 689aff54 40000054 2c9affb5
+4c0000b5 0c008092 8affff17 1f2003d5
+; @880 Finish a non-NULL key without a second materialization. The CSV
+; helper clobbers x0..x8, x15..x17, x25 and x28. Keep the heap base.
+f7060091 bf0700f1 c0f5ff54 e20313aa
+e30314aa ed0319aa f9030caa 95feff97
+ec0319aa f9030daa a6ffff17 1f2003d5
+; @892 Emit the last binary page, an optional NULL count, or the scalar.
+1df8ffb4 bf0700f1 80000054 fa0318aa
+f9030caa 4bfeff17 fd0317aa 7dfeff17

@@ -20,6 +20,7 @@ STD = "python3 -B -S"
 BUILD = ("layout",)
 SOLVERS = ("tools",)
 VM = ("vm", "layout")
+CHANNEL_TESTS = {"remote-protocol", "remote-physical", "ice-publication", "replay", "index-tests"}
 CHECKS = [
     Check("facts", "audit", "Reader defaults, proof controls, capability page", f"{STD} workspace/facts.py"),
     Check(
@@ -99,6 +100,54 @@ CHECKS = [
         "audit",
         "Check Lambda emulator and EKS Distro trials, sizing, faults and diagram values",
         f"{STD} benchmarks/platforms/evidence.py --check-dashboard",
+    ),
+    Check(
+        "peer-protocol",
+        "audit",
+        "Check partition identity, owner coverage, resource caps and retry fencing",
+        f"{STD} benchmarks/platforms/test_exchange.py -v",
+    ),
+    Check(
+        "ice-report",
+        "audit",
+        "Check physical inventory, update lag, paired reads and dashboard against the archived ledger",
+        f"{STD} benchmarks/platforms/writer_evidence.py",
+    ),
+    Check(
+        "rounds-protocol",
+        "audit",
+        "Check staged coverage, input sides, delayed release, compression limits and recovery",
+        f"{STD} benchmarks/platforms/test_rounds.py -v",
+    ),
+    Check(
+        "spill-protocol",
+        "audit",
+        "Check disk caps, expiry, final streams, digest failures and cancelled attempts",
+        f"{STD} benchmarks/platforms/test_spill.py -v",
+    ),
+    Check(
+        "spill-report",
+        "audit",
+        "Verify matched SQL results, memory caps, local disk traffic and read-only object requests",
+        f"{STD} benchmarks/platforms/external_evidence.py",
+    ),
+    Check(
+        "rounds-report",
+        "audit",
+        "Verify staged reads, complete SQL answers, identical resources, recovery and message bytes",
+        f"{STD} benchmarks/platforms/round_evidence.py",
+    ),
+    Check(
+        "peer-report",
+        "audit",
+        "Verify paired one, two and four reducer results and the measured dashboard",
+        f"{STD} benchmarks/platforms/exchange_evidence.py",
+    ),
+    Check(
+        "relation-report",
+        "audit",
+        "Check distributed SQL results, operator bindings, identical limits, retries and network bytes",
+        f"{STD} benchmarks/platforms/relation_evidence.py",
     ),
     Check(
         "pool-protocol",
@@ -235,6 +284,24 @@ PROOFS = [
         "scatter/proofs.json",
     ),
     (
+        "exchange",
+        "Peer hash ownership, bucket offsets and cursor positions",
+        "verification/exchange.py --save",
+        "scatter/exchange-proofs.json",
+    ),
+    (
+        "relations",
+        "Join count arithmetic, shared cursor and decimal overflow checks",
+        "verification/relations.py --save",
+        "scatter/relations-proofs.json",
+    ),
+    (
+        "disk-merge",
+        "Bounded frame, heap slots, page cursor and count overflow predicates",
+        "verification/disk_merge.py --save",
+        "scatter/disk-merge-proofs.json",
+    ),
+    (
         "writer",
         "Index extraction and membership",
         "verification/index_creation.py --save",
@@ -333,6 +400,33 @@ CHECKS.append(
     )
 )
 
+CHECKS.append(
+    Check(
+        "confirmation-model",
+        "proofs",
+        "TLA+ exact invocation confirmation, two restarts and six unsafe changes",
+        f"{STD} verification/scatter/check_protocol.py --confirmation --check verification/scatter/confirmation.json",
+    )
+)
+
+CHECKS.append(
+    Check(
+        "exchange-model",
+        "proofs",
+        "TLA+ two-input exchange, retries, missing partitions and nine broken rules",
+        f"{STD} verification/scatter/check_protocol.py --exchange --check verification/scatter/exchange.json",
+    )
+)
+
+CHECKS.append(
+    Check(
+        "rounds-model",
+        "proofs",
+        "TLA+ rolling prefix, charged replay and nine unsafe policies",
+        f"{STD} verification/scatter/check_protocol.py --rounds --check verification/scatter/rounds.json",
+    )
+)
+
 # The guest is already prepared, offline, and controlled by the user.
 # No credential lookup, download, upload or dataset generation on R2.
 CHECKS += [
@@ -379,6 +473,13 @@ CHECKS += [
         VM,
     ),
     Check(
+        "ice-publication",
+        "guest",
+        "Stream Iceberg v2, rebuild changed pages and query old pins on local disk and local R2",
+        f"{PY} -m unittest -v test_writer_pages test_writer",
+        VM,
+    ),
+    Check(
         "remote-protocol",
         "guest",
         "Remote protocol on local data, both engines",
@@ -397,6 +498,13 @@ CHECKS += [
         "guest",
         "Pinned local scatter/gather, retries, damaged frames and worker packaging",
         "bash benchmarks/scatter/qualify.sh",
+        VM,
+    ),
+    Check(
+        "peer-guest",
+        "guest",
+        "Test native partitioning, ordering, SQL binding, join multiplicities and overflow",
+        "bash benchmarks/scatter/qualify.sh --peers",
         VM,
     ),
     Check(

@@ -12,9 +12,11 @@ import http.client
 import ipaddress
 import json
 import os
+import ssl
 import threading
 from collections import Counter
 from contextlib import contextmanager
+from copy import copy
 from pathlib import Path
 from queue import Queue
 from time import monotonic, monotonic_ns, sleep
@@ -88,16 +90,28 @@ class Indexed:
         self.lock = threading.Lock()
         self.meter = {}
 
+    def at_run(self, run):
+        """Select another immutable prefix in the same bucket for one job.
+
+        Share the signer, lock and transfer counters. The input pin can
+        change the run identifier, never the configured origin or authority.
+        """
+        view=copy(self)
+        view.run=hexword(run,16)
+        return view
+
     def sign(self, obj, lo, hi, kind):
         return self.origin.sign(self.client, self.run, kind, obj, lo, hi, 240)
 
     def span(self, obj, lo, hi, kind):
         check(kind == "index", "the coordinator cannot fetch Parquet")
+        end = min(monotonic() + 30, getattr(self, "read_deadline", float("inf")))
+        time_left(end)
         if self.account_index is not None:
             self.account_index(hi - lo)
         begin = monotonic_ns()
         raw = self.origin.fetch(
-            obj, lo, hi, self.run, kind, self.sign(obj, lo, hi, kind), monotonic() + 30
+            obj, lo, hi, self.run, kind, self.sign(obj, lo, hi, kind), end
         )
         self.account(kind, 1, len(raw), monotonic_ns() - begin)
         return raw
@@ -138,6 +152,12 @@ class Endpoint:
         self.conn = (
             http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
         )
+        # A private deployment may supply its own worker trust root.
+        # This never changes trust for object storage or other services.
+        self.tls = {}
+        if "ca_file" in config:
+            check(u.scheme == "https" and u.path == "/task", "worker TLS required")
+            self.tls["context"] = ssl.create_default_context(cafile=config["ca_file"])
         self.netloc, self.path = u.netloc, u.path
         if "route" in config:
             host, port = config["route"]
@@ -179,11 +199,33 @@ class Endpoint:
         with self.exclusive(end):
             return self._send(payload, end)
 
-    def _send(self, payload, end):
+    def tracked(self, payload, end, ticket):
+        check(self.path == "/task", "tracked attempts require a synchronous worker")
+        return self._send(payload, end, ticket=hexword(ticket))
+
+    def finished(self, ticket, end):
+        check(self.path == "/task", "status requires a synchronous worker")
+        request_body = encode({"ticket": hexword(ticket)})
+        raw = self._send(request_body, end, status=True)
+        check(
+            raw
+            in (
+                encode({"ticket": ticket, "done": False}),
+                encode({"ticket": ticket, "done": True}),
+            ),
+            "unbound worker status",
+        )
+        return json.loads(raw)["done"], len(request_body) + len(raw)
+
+    def _send(self, payload, end, *, ticket=None, status=False):
         check(0 < len(payload) <= MAX_REQUEST, "task message budget")
-        conn = self.conn(self.netloc, timeout=time_left(end))
+        conn = self.conn(self.netloc, timeout=time_left(end), **self.tls)
+        cap = 128 if status else MAX_RESPONSE
+        headers = self.headers if ticket is None else {**self.headers, "X-ZeroDuck-Ticket": ticket}
         try:
-            conn.request("POST", self.path, body=payload, headers=self.headers)
+            conn.request(
+                "POST", "/finished" if status else self.path, body=payload, headers=headers
+            )
             conn.sock.settimeout(time_left(end))
             response = conn.getresponse()
             if response.status in (429, 500, 502, 503, 504):
@@ -194,10 +236,10 @@ class Endpoint:
             )
             n = response.getheader("Content-Length")
             if n is not None:
-                integer(int(n), 1, MAX_RESPONSE)
-            raw = response.read(MAX_RESPONSE + 1)
+                integer(int(n), 1, cap)
+            raw = response.read(cap + 1)
             check(
-                len(raw) <= MAX_RESPONSE and (n is None or int(n) == len(raw)),
+                len(raw) <= cap and (n is None or int(n) == len(raw)),
                 "short or oversized reply",
             )
             time_left(end)
@@ -230,7 +272,7 @@ def request(store, t, attempt, case, codec, ms):
     return body, image, spec["partial_limit"]
 
 
-def verify(raw, t, attempt, image, limit, codec):
+def verify(raw, t, attempt, image, limit, codec, *, partitions=False):
     check(0 < len(raw) <= MAX_RESPONSE, "unexpected worker response size")
     answer = json.loads(raw)
     if answer == {"rpc": RPC, "error": "retry"}:
@@ -276,6 +318,8 @@ def verify(raw, t, attempt, image, limit, codec):
     )
     integer(answer["read_ns"], 0, integer(answer["worker_ns"]))
     hexword(answer["instance"], 16)
+    if partitions:
+        return answer
     body = base64.b64decode(answer["body"], validate=True)
     return answer, body, unpack(body, receipt, codec)
 
@@ -359,7 +403,10 @@ class PoolClient:
                 self.transfer["peak_calls"] = max(self.busy, self.transfer["peak_calls"])
                 self.transfer["max_request"] = max(len(payload), self.transfer["max_request"])
             unconfirmed = True
-            raw = endpoint.send(payload, end)
+            if self.allocation is not None and self.allocation.pool.confirm_finished:
+                raw = endpoint.tracked(payload, end, self.allocation.ticket(endpoint))
+            else:
+                raw = endpoint.send(payload, end)
             with self.lock:
                 self.transfer.update(response_bytes=len(raw))
                 self.transfer["max_response"] = max(len(raw), self.transfer["max_response"])

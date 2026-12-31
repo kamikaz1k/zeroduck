@@ -9,9 +9,9 @@ from hashlib import sha256
 from pathlib import Path
 
 if __package__:
-    from .suites import CHECKS, PROOFS
+    from .suites import CHANNEL_TESTS, CHECKS, PROOFS
 else:
-    from suites import CHECKS, PROOFS
+    from suites import CHANNEL_TESTS, CHECKS, PROOFS
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmarks/results"
@@ -24,6 +24,10 @@ IMAGES = {
     "planner": "vm-input/remote/plan",
     "partial": "vm-input/remote/partial",
     "gather": "vm-input/remote/gather",
+    "route": "vm-input/remote/route",
+    "ordered": "vm-input/remote/ordered",
+    "relations": "vm-input/remote/relations",
+    "external": "vm-input/remote/external",
 }
 # A digest of selected inputs, not a claim that HEAD includes local changes.
 INPUTS = {
@@ -113,6 +117,9 @@ def configuration():
     # Import just the local dataclasses, without opening a VM or storage.
     sys.path[:0] = [str(ROOT / "benchmarks" / s) for s in ("platforms", "elastic", "scatter", "remote_stream", "movielens", "census")]
     import r2_pages as pages
+    import route_wire as peers
+    import peer_spill as spill
+    import writer_limits as writer
     from attached import MAX_BYTES, RESERVE
     from pool_budget import DISK_LIMIT
     from command import DEFAULTS as isolated, WORKERS as guests
@@ -139,9 +146,26 @@ def configuration():
         (pages.RAW, pages.FAN, pages.DEPTH, MAX_FILES) == (262144, 128, 10, 64), "review remote format limits"
     )
     require((DEFAULT.files, DEFAULT.fetch_files) == (65536, 4096), "review inventory admission limits")
+    require(
+        (writer.MAX_PARENTS, writer.HEADER, writer.AVRO_BLOCK, writer.MAX_RECORDS,
+         writer.DEFAULT_DISK, writer.DEFAULT_RESERVE) == (4096, 1 << 20, 16 << 20, 65536, 8192, 28 << 10),
+        "review streaming writer limits",
+    )
+    require(
+        (peers.DEFAULT_WINDOW, peers.MAX_WINDOW, peers.MAX_MAP, peers.MAX_HELD, peers.MAX_OWNER, peers.MAX_RANK + 64, peers.MAX_TX)
+        == (256, 1024, 8 << 20, 32 << 20, 24 << 20, 64 << 20, 512 << 20),
+        "review distributed reducer limits",
+    )
+    require((peers.MAX_RUNS, peers.MAX_PIECES, peers.MAX_MESSAGE, peers.MAX_META)
+            == (128, 1152, 3_000_000, 65_536), "review staged message limits")
     require((pool.readers, pool.batch_files, pool.attempts, pool.partial_mib, pool.exchange_mib,
              MAX_BODY, MAX_TASK_FILES) == (2, 4, 2, 32, 512, 1_000_000, 8), "review scatter limits")
+    require((spill.MIN_DISK,spill.MAX_DISK,spill.BLOCK,spill.PAD,spill.WRITE_WINDOW) ==
+            (192,3072,65536,262144,16<<20) and "--peer-disk-mib 192..3072" in cli,
+            "review private scratch limits")
     require("--local-pin" in cli and "--readers 1..16" in cli, "missing local worker switch")
+    require("--stage-tasks 1..1024" in cli and "--peer-replay" in cli and
+            "--peer-timeout-s 1..86400" in cli, "missing staged command help")
     require("--worker-pool" in cli and (MAX_REQUEST, MAX_RESPONSE, SCRATCH >> 20)==
             (3000000,5900000,320), "review worker HTTP limits")
     require(all(s in cli for s in ("--worker-job", "--resume-job", "--index-window 1..6", "--readers 1..4")),
@@ -165,6 +189,22 @@ def configuration():
         "rpc_request_bytes": MAX_REQUEST,
         "rpc_reply_bytes": MAX_RESPONSE,
         "rpc_scratch_mib": SCRATCH >> 20,
+        "peer_window": peers.DEFAULT_WINDOW,
+        "peer_window_cap": peers.MAX_WINDOW,
+        "peer_map_mib": peers.MAX_MAP >> 20,
+        "peer_held_mib": peers.MAX_HELD >> 20,
+        "peer_owner_mib": peers.MAX_OWNER >> 20,
+        "peer_rank_mib": (peers.MAX_RANK + 64) >> 20,
+        "peer_tx_mib": peers.MAX_TX >> 20,
+        "peer_disk_min_mib": spill.MIN_DISK,
+        "peer_disk_max_mib": spill.MAX_DISK,
+        "peer_block_bytes": spill.BLOCK,
+        "peer_writeback_mib": spill.WRITE_WINDOW >> 20,
+        "writer_parents": writer.MAX_PARENTS,
+        "writer_block_mib": writer.AVRO_BLOCK >> 20,
+        "writer_block_records": writer.MAX_RECORDS,
+        "writer_disk_mib": writer.DEFAULT_DISK,
+        "writer_reserve_mib": writer.DEFAULT_RESERVE,
         "r2_attempts": guests.attempts,
         "r2_batch_files": guests.batch_files,
         "r2_partial_mib": guests.partial_mib,
@@ -253,7 +293,7 @@ def proof_set(key, d, images, expected):
             require(re.fullmatch("sha256:[a-f0-9]{64}", p[field]), label + " bad proof hash")
         # The writer, original selector and 64-bit study rebuild and verify their
         # own temporary images inside the proof runners. A planner name is reused.
-        if images and key in ("frontend", "joins", "buffer", "stream", "remote", "scatter"):
+        if images and key in ("frontend", "joins", "buffer", "stream", "remote", "scatter", "exchange", "relations", "disk-merge"):
             raw = images[image]
             require(sha256(raw).hexdigest() == digest, label + " wrong executable")
             code = raw[off : off + n]
@@ -282,6 +322,9 @@ def audit(images=False):
         "stream": (12, 1),
         "remote": (24, 1),
         "scatter": (19, 1),
+        "exchange": (4, 1),
+        "relations": (10, 1),
+        "disk-merge": (10, 1),
         "writer": (13, 1),
         "selector": (10, 1),
         "wide": (14, 1),
@@ -352,6 +395,39 @@ def audit(images=False):
     require(retained == {"checked":1, "witness":1, "counterexample":6}
             and restart["remaining"] == 0 and restart["distinct"] == 9060
             and ledger["checks"]["witness"]["violation"] == "NoHandoff", "review ledger controls")
+    confirmation = read(protocol / "confirmation.json")
+    require(confirmation["model_sha256"] == sha256((protocol / "Confirm.tla").read_bytes()).hexdigest(),
+            "stale completion confirmation model")
+    confirm_counts = Counter(c["result"] for c in confirmation["checks"].values())
+    confirm_cases = confirmation["checks"]
+    require(confirm_counts == {"checked":1, "witness":1, "counterexample":6}
+            and confirm_cases["checked"]["remaining"] == 0 and confirm_cases["checked"]["distinct"] == 554
+            and confirm_cases["witness"]["steps"].count("Restart")==2
+            and confirm_cases["redeliver"]["violation"]=="Protected", "review confirmation controls")
+    rounds = read(protocol / "rounds.json")
+    rx = rounds["checks"]
+    round_counts = Counter(v["result"] for v in rx.values())
+    require(rounds["model_sha256"] == sha256((protocol / "Rounds.tla").read_bytes()).hexdigest()
+            and round_counts == {"checked":1, "counterexample":9, "witness":1}
+            and (rounds["owners"],rounds["rounds"],rounds["sessions"]) == (2,3,2)
+            and rx["checked"]["remaining"] == 0 and rx["checked"]["distinct"] == 732
+            and rx["refund"]["violation"] == "Covered"
+            and rx["truncate"]["violation"] == "Exact"
+            and {"Retry","Lose","Replay","Publish"} <= set(rx["witness"]["steps"]),
+            "review staged exchange controls")
+    peer = read(protocol / "exchange.json")
+    require(peer["model_sha256"] == sha256((protocol / "Exchange.tla").read_bytes()).hexdigest(),
+            "stale two-input exchange model")
+    peer_cases = peer["checks"]
+    peer_counts = Counter(c["result"] for c in peer_cases.values())
+    require(peer_counts == {"checked": 1, "witness": 1, "counterexample": 9}
+            and (peer["owners"], peer["tasks"], peer["attempts"], peer["pins"]) == (2, 3, 2, 2)
+            and peer_cases["checked"]["remaining"] == 0
+            and peer_cases["checked"]["distinct"] == 10576
+            and peer_cases["omit_empty"]["violation"] == "Coverage"
+            and peer_cases["duplicate_owner"]["violation"] == "Once"
+            and {"RetryMap", "RetryOwner", "MoveHead", "Publish"} <= set(peer_cases["witness"]["steps"]),
+            "review peer exchange controls")
     require(tla == {"counterexample": 5, "witness": 2, "completed": 2}, "review cleanup safety assumptions")
     replays = [json.loads(x) for x in (PILOT / "replay-results.jsonl").read_text().splitlines()]
     require(len(replays) == 16 and sum(x["missing"] > 0 for x in replays) == 8, "cleanup replay controls")
@@ -366,6 +442,9 @@ def audit(images=False):
         "recovery": dict(negative, distinct=recovery_states["distinct"]),
         "sharing": dict(overlap, distinct=trials["checked"]["distinct"], held=trials["hold"]["distinct"]),
         "ledger": dict(retained, distinct=restart["distinct"]),
+        "confirmation": dict(confirm_counts, distinct=confirm_cases["checked"]["distinct"]),
+        "peer": dict(peer_counts, distinct=peer_cases["checked"]["distinct"]),
+        "rounds": dict(round_counts, distinct=rx["checked"]["distinct"]),
         "whole_reader_proved": False,
         "binaries": {k: {"bytes": len(v), "sha256": sha256(v).hexdigest()} for k, v in raw.items()},
     }
@@ -384,6 +463,14 @@ def validate_record(report):
             item.key + " changed recipe",
         )
         require(row["state"] == "pass" and row["code"] == 0, item.key + " did not pass")
+        if item.key in CHANNEL_TESTS:
+            opened, commands = row.get("apple_channels"), row.get("apple_invocations")
+            require(
+                type(opened) is int and type(commands) is int and 1 <= opened <= commands,
+                item.key + " invalid Apple session counts",
+            )
+        else:
+            require("apple_channels" not in row and "apple_invocations" not in row, "unexpected Apple counts")
         if item.receipt:
             require(row["reference"] == item.receipt, item.key + " wrong reference")
     require(report["facts"]["whole_reader_proved"] is False, "unverified reader claim")
@@ -417,6 +504,7 @@ def public_summary(report):
                 group=job.group,
                 what=job.what,
                 **numbers(row, ["cases"] if "cases" in row else []),
+                **numbers(row, ["apple_channels", "apple_invocations"] if "apple_channels" in row else []),
             )
         )
     limits = numbers(
@@ -429,6 +517,22 @@ def public_summary(report):
             "rpc_request_bytes",
             "rpc_reply_bytes",
             "rpc_scratch_mib",
+            "peer_window",
+            "peer_window_cap",
+            "peer_map_mib",
+            "peer_held_mib",
+            "peer_owner_mib",
+            "peer_rank_mib",
+            "peer_tx_mib",
+            "peer_disk_min_mib",
+            "peer_disk_max_mib",
+            "peer_block_bytes",
+            "peer_writeback_mib",
+            "writer_parents",
+            "writer_block_mib",
+            "writer_block_records",
+            "writer_disk_mib",
+            "writer_reserve_mib",
             "r2_attempts",
             "r2_batch_files",
             "r2_partial_mib",
@@ -483,6 +587,9 @@ def public_summary(report):
         "recovery": numbers(f["recovery"], ["counterexample", "distinct", "witness"]),
         "sharing": numbers(f["sharing"], ["counterexample", "distinct", "held","witness"]),
         "ledger": numbers(f["ledger"], ["counterexample", "distinct", "witness"]),
+        "confirmation": numbers(f["confirmation"], ["counterexample", "distinct", "witness"]),
+        "peer": numbers(f["peer"], ["counterexample", "distinct", "witness"]),
+        "rounds": numbers(f["rounds"], ["counterexample", "distinct", "witness"]),
     }
 
 

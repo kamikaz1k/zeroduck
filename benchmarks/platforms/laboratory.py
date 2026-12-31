@@ -28,11 +28,12 @@ def guard():
     os.umask(0o077)
 
 
-def start(multinode=False):
+def start(multinode=False, *, lambda_only=False, mirror_only=False):
     disk()
+    check(sum((multinode,lambda_only,mirror_only))<=1, "conflicting lab modes")
     check(not LAB.exists() and not Path(os.environ["KUBECONFIG"]).exists(), "lab already exists")
     check(
-        (ROOT / "bin/aws-emulator").is_file() and (ROOT / "bin/kind").is_file(),
+        mirror_only or ((ROOT / "bin/aws-emulator").is_file() and (lambda_only or (ROOT / "bin/kind").is_file())),
         "install local runtimes first",
     )
     LAB.mkdir(mode=0o700)
@@ -40,6 +41,14 @@ def start(multinode=False):
     name = lab_id()
     store = name + "-store"
     label = "org.zeroduck.study=" + name
+    if mirror_only:
+        # Range trials already have their own read-only HTTPS fixture.
+        # No cloud emulator, published ports, loopback or Kubernetes node.
+        identity = run("docker","network","create","--internal","--label",label,name)
+        (LAB / "network-id").write_text(hexword(identity))
+        (LAB / "mirror-only").touch(exist_ok=False)
+        print("Created", name, "for offline read-only mirrors")
+        return
     for filename, network, extra in [
         ("network-id", name, ["--internal"]),
         ("net-loop-id", name + "-loop", []),
@@ -125,6 +134,10 @@ def start(multinode=False):
         )
         with (LAB / file).open("x") as f:
             f.write(text + "\n")
+    if lambda_only:
+        (LAB / "lambda-only").touch(exist_ok=False)
+        print("Created", name, "for local Lambda emulators only")
+        return
     layout = LAB / "cluster.yaml"
     layout.write_text(
         (HERE / "cluster.yaml").read_text().rstrip()
@@ -224,10 +237,13 @@ def stop():
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("command", choices=["start", "stop"])
-    p.add_argument("--multinode", action="store_true", help="Add two local Kubernetes worker nodes")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--multinode", action="store_true", help="Add two local Kubernetes worker nodes")
+    mode.add_argument("--mirror-only",action="store_true",help="Only an internal network for read-only mirror trials")
+    mode.add_argument("--lambda-only", action="store_true", help="Skip the Kubernetes cluster")
     args = p.parse_args()
     guard()
     if args.command == "start":
-        start(args.multinode)
+        start(args.multinode, lambda_only=args.lambda_only, mirror_only=args.mirror_only)
     else:
         stop()

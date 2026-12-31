@@ -14,6 +14,21 @@ phone. The data never goes through that proxy.
 
 ## Review gaps and next steps
 
+Start with [the network comparison](http://127.0.0.1:8798/movielens/#computeReads).
+Change the link and query to compare one, two and four workers under
+matched limits. The GET price is a projection. The direct workers use
+a local HTTPS replica of the captured data. The [second-host
+slider](http://127.0.0.1:8798/movielens/#cpTopology) adds a hypothetical
+coordination delay once per two-link query to the matched measurements.
+[The crash
+drill](http://127.0.0.1:8798/movielens/#computeRecovery) shows how much
+work repeats between checkpoints. [The load
+test](http://127.0.0.1:8798/movielens/#cpMix) separates throughput, time
+in the queue, short and large query p95, missed deadlines and worker
+time. [The admission comparison](http://127.0.0.1:8798/movielens/#cpAdmission)
+tests allowing a limited number of passes for earlier deadlines. See
+the [study and replay instructions](../results/platforms/compute.md).
+
 The [worker pool](http://127.0.0.1:8798/movielens/#platforms) compares
 fixed and automatic sizing. Try the [shared queue](http://127.0.0.1:8798/movielens/#sharedQueue)
 to see why a miss can wait behind a larger read, then inspect a
@@ -29,7 +44,31 @@ compares one, two and four CPUs. Switch between real CELLxGENE reads,
 nearby and scattered matches in a logical PB, and a million-group spill.
 Expand the raw timings to see outliers. [S13](http://127.0.0.1:8798/movielens/plan#S13)
 records what passed. [S14](http://127.0.0.1:8798/movielens/plan#S14)
-separates the local runtime checks from future managed Lambda and EKS trials.
+compares the planned direct R2 path with the tested Mac relay and local
+emulators. [S17](http://127.0.0.1:8798/movielens/plan#S17) shares existing
+workers. The [S20 example](http://127.0.0.1:8798/movielens/plan#S20)
+shows how quiet periods affect worker time. Kubernetes owns changes to
+the replica count. ZeroDuck assigns work to available slots.
+The [S19 example](http://127.0.0.1:8798/movielens/plan#S19) shows how
+partitioning complete groups by key changes the work left for the coordinator.
+Both are illustrations. Managed Lambda and EKS trials are deferred.
+[Next three priorities](http://127.0.0.1:8798/movielens/plan#priorities)
+links each proposed target to the exact benchmark and metric behind it.
+The [S18 task window](http://127.0.0.1:8798/movielens/plan#S18) illustrates
+how a fixed number of task records supports a much longer query.
+[Large queries](http://127.0.0.1:8798/movielens/#stagedSQL) compares
+measured times, read and message bytes, spill, and Linux network counters
+where available. Its DuckDB control runs inside the same fixed pool.
+Changing the case or metric on the live report updates the shareable link.
+For example, the [worker loss comparison](http://127.0.0.1:8798/movielens/?read=network-resume&measure=interfaceTx#stagedSQL)
+selects the Linux traffic measured across the four workers, coordinator
+and local storage service.
+The [measured merger comparison](http://127.0.0.1:8798/movielens/#peerMerge),
+[Iceberg writer](http://127.0.0.1:8798/movielens/#icePublisher) and
+[distributed SQL](http://127.0.0.1:8798/movielens/#distributedSQL) have
+separate sections. The SQL panel keeps the local and simulated
+bandwidth-limited runs separate. The [coverage table](http://127.0.0.1:8798/movielens/plan#coverage)
+distinguishes the worker pool from the single streaming reader.
 The run selector keeps the original set of 87 timings separate from
 the 86 completed timings with the revised worker. The direct DuckDB
 control on one CPU has only two samples in that rerun. The
@@ -80,7 +119,11 @@ The roadmap works on its own. Keep the adjacent file ending in
 
 Edit [ROADMAP.json](../../ROADMAP.json) as part of a milestone update.
 Preserve task IDs so saved notes and links remain useful. Set `focus` to the
-next unblocked item and keep `headline` to a single sentence. When a goal,
+next experiment that can start and keep `headline` to a single sentence.
+If a local experiment can use the tested part of a partial dependency,
+explain the specific evidence in `startWith` under that dependency’s ID.
+The task still requires every dependency in `needs` to be verified before
+it can count as verified. When a goal,
 priority or scope changes, prepend a dated entry to `changes` with the reason
 and affected IDs. Update `reviewed` and any affected goal summary, task state,
 SQL matrix and TPC-H evidence together. A new timing alone cannot move a

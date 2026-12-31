@@ -214,6 +214,73 @@ also fails cleanly with a generous limit. Account for the runtime, stack,
 file mappings, temporary files and OS separately. Address reservations
 are different from resident memory and cloud function settings.
 
+### Dedicated worker pool
+
+The [router](sql/exchange/README.md) is a separate 1,712-byte ARM64 ELF.
+Bytes 0–175 contain its headers. The next 384 instructions fill one
+read-execute segment. The 4,656-byte relational executable has the same
+headers, 956 instructions and 656 bytes of inline grammar data starting
+at byte 4,000. Both load at 0x400000 with entry 0x4000b0 and a
+non-executable stack. The ordered 60,816-byte gatherer is an overlay of
+the 60,736-byte gatherer above with entry 0x40beb0. The build checks
+each executable hash, direct branches and the new image boundaries in
+[route_layout.py](../tests/sql/route_layout.py) and
+[relation_layout.py](../tests/sql/relation_layout.py).
+
+Each map body can occupy 8 MiB per task. The coordinator holds up to
+1,024 tasks at a time (default 256). On each side of a join, each
+owner also keeps at most one sorted run per bit of a positive signed
+64-bit task count. A request can describe up to 1,152 pieces, including
+space for 128 run receipts across both sides. Each reader retains up to
+32 MiB of compressed map pieces. An owner can also hold two generations
+of runs during a barrier. By default a generation has a 24 MiB raw cap across
+both sides, with up to 128 KiB extra for encoding on the wire. An owner returns up to 24 MiB of decoded
+output and uses a separately checked spool up to 24 MiB across both join
+sides. The coordinator limits its final merge input to 64 MiB including
+the 64-byte header. A separate answer spool is capped at 64 MiB. See
+[the protocol limits](../benchmarks/platforms/route_wire.py). The Linux
+trials charged tmpfs pages to each container's 256 MiB memory limit.
+These ceilings are independent. A worker can exhaust its container
+before reaching a particular file limit. A failed stage produces no
+accepted answer.
+
+The optional [disk path](sql/exchange/README.md#using-a-private-disk-for-a-large-number-of-keys)
+uses the separate 3,776-byte `external` ELF. The 176-byte header is
+followed by 900 ARM64 instructions. The image accepts a read-only file
+of at most 512 MiB. Mode 12 uses 128 KiB of anonymous memory. The first
+64 KiB buffers output. The second holds at most 1,152 one-based
+16-byte cursor slots. Even the last cursor ends at 18,448 bytes within
+this second region. An input starts with a 64-byte envelope followed by
+eight bytes of length per run and the corresponding sorted bodies.
+Style 0 emits 16-byte key/count records and a final 48-byte header.
+The caller reserves the header at offset zero, installs it and hashes
+the completed file. Styles 1 and 2 emit a scalar or ordered counts
+directly. Join products can also leave the image in 64 KiB blocks.
+
+For `--peer-disk-mib D` let S = floor(D / 6) MiB. Four shares cover
+the previous generation, current input, replacement and reply. SQL
+scratch has a separate 2S allowance. One data share holds at most
+S − 256 KiB of raw data to allow for framing and compression overhead.
+The result budget is separate, at most min(floor(D / 2), 512) MiB.
+Retained runs live on disk and stay on the owner. Reader map pieces
+still have the same 32 MiB limit. The streaming receiver uses 64 KiB
+blocks. Temporary files count toward the Linux page cache. On large
+writes [the spill adapter](../benchmarks/platforms/peer_spill.py)
+requests writeback at 16 MiB intervals and advises the kernel to
+release clean pages. This is backpressure. There is no durable commit
+or recovery journal. These checks bound individual allocations and
+temporary files. They cannot guarantee that a process fits a cgroup.
+
+Most relation operations use a 64 KiB anonymous buffer. For join
+ranking, modes 6 and 11 with style 2 map a separate writable buffer
+the size of the input, bounded by the 64 MiB image interface. Each
+product is one 16-byte record after a 48-byte header. PCs 927–933
+check the whole next store against the allocation. The host limits
+this body to the size of the left input and runs the ordinary gatherer
+with the same spill budget. The SQL parser only accepts style zero.
+[Two local proofs](../verification/relations.py) check the available
+space and address arithmetic under the given entry bounds.
+
 With W readers, the coordinator keeps at most 2W pending tasks and at
 most W live readers plus one gatherer and one planner. Each task references
 at most eight file occurrences. The file staging budget is divided by W.

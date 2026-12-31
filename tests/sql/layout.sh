@@ -12,6 +12,7 @@ mv -f "$tmp/reader" .build/zeroduck-sql
 bash engine/sql/stream/build.sh --check
 bash engine/sql/remote/build.sh --check
 bash engine/sql/scatter/build.sh --check
+bash engine/sql/exchange/build.sh
 function pack_join_reader() {
     local name=$1
     shift

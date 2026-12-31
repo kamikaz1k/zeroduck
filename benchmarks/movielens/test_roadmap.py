@@ -64,6 +64,28 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unverified dependency"):
             roadmap.validate(self.plan)
 
+    def test_local_start_does_not_verify_a_partial_prerequisite(self):
+        self.plan["focus"] = "S20"
+        item = self.items["S20"]
+        self.assertEqual(item["state"], "open")
+        self.assertEqual(self.items["S17"]["state"], "partial")
+        self.assertIn("5,200", item["startWith"]["S17"])
+        roadmap.validate(self.plan)
+        item["state"] = "verified"
+        with self.assertRaisesRegex(ValueError, "unverified dependency"):
+            roadmap.validate(self.plan)
+        item["state"] = "open"
+        self.items["S17"]["state"] = "open"
+        with self.assertRaisesRegex(ValueError, "next item blocked"):
+            roadmap.validate(self.plan)
+
+    def test_local_start_requires_specific_evidence(self):
+        self.plan["focus"] = "S20"
+        for start in ({}, {"S17": ""}, {"S01": "unrelated"}, ["S17"]):
+            self.items["S20"]["startWith"] = start
+            with self.subTest(start=start), self.assertRaises(ValueError):
+                roadmap.validate(self.plan)
+
     def test_tpc_h_reference_is_separate(self):
         data = json.loads((RESULTS / "tpch/sf1-reference.json").read_text())
         self.assertEqual({r["query"] for r in data["queries"]}, set(range(1, 23)))
@@ -79,6 +101,19 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(len(expected), 18)
         self.assertEqual(Counter(row.split()[2] for row in cli[1:-1]), expected + expected)
         self.assertEqual(cli[-1], "verified 36 one-shot queries and 36 REPL queries")
+
+    def test_proposed_priorities(self):
+        entries = self.plan["priorities"]
+        self.assertEqual(entries[0]["id"], self.plan["focus"])
+        report = json.loads((RESULTS / "movielens/status.json").read_bytes())
+        for item in entries:
+            study = "spill" if item["metric"] == "written" else "rounds"
+            case = report[study]["cases"][item["example"]]
+            for engine in ("zero", "duckdb"):
+                self.assertGreater(case[engine][item["metric"]], 0)
+        entries[1] = entries[0]
+        with self.assertRaisesRegex(ValueError, "invalid proposed priorities"):
+            roadmap.validate(self.plan)
 
     def test_distributed_work_is_open(self):
         self.assertEqual(self.items["S13"]["state"], "verified")
@@ -109,6 +144,65 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(workers["traffic"]["puts"], 0)
         self.assertIn(f"{single['gets']} GETs and zero PUTs", note)
 
+    def test_network_recovery_and_scheduling_claims(self):
+        report = json.loads((RESULTS / "movielens/status.json").read_bytes())["compute"]
+        sizes = {mode: trials["count"] for mode, trials in report["reads"].items()}
+        self.assertEqual({k:sizes[k] for k in ("local", "delay", "shared")},
+                         {"local":360, "delay":90, "shared":90})
+        self.assertIn("540", self.items["S14"]["today"])
+        self.assertEqual(report["links"]["count"], 40)
+        self.assertTrue(report["links"]["candidate"])
+        for engine in ("zero", "duckdb"):
+            perf = report["links"]["engines"][engine]
+            self.assertEqual(perf["wins"], 10)
+            self.assertEqual(round(perf["saved_pct"]), 29)
+            scenarios = perf["scenarios"]
+            self.assertEqual([s["ms"] for s in scenarios], list(range(0,1501,50)))
+            self.assertEqual(scenarios[0]["saved_pct"], perf["saved_pct"])
+            self.assertTrue(scenarios[6]["passes"])
+            self.assertFalse(scenarios[10]["passes"])
+            self.assertEqual(scenarios[-1]["wins"],0)
+            for path in ("single", "split"):
+                self.assertEqual(perf[path]["gets"], 48)
+                self.assertEqual(perf[path]["index"] + perf[path]["parquet"], 101272789)
+        self.assertEqual(report["recovery"]["trials"], 12)
+        self.assertEqual(report["boundaries"]["kills"], 34)
+        self.assertEqual(report["boundaries"]["refused"], 6)
+        self.assertEqual(report["boundaries"]["unsent"], {"bytes":76450, "gets":5})
+        self.assertEqual(report["repeat"], {
+            "trials": 12, "controls": 40, "kills": 34, "recovered": 20,
+            "refused": 6, "confirmations": 2,
+        })
+        self.assertIn("12,011", self.items["S12"]["today"])
+        self.assertEqual(set(report["scheduling"]), {"local","shared"})
+        self.assertEqual(sum(r["count"] for r in report["scheduling"].values()),5200)
+        self.assertEqual(set(report["admission"]), {"local","shared"})
+        self.assertEqual(sum(r["count"] for r in report["admission"].values()),3136)
+        self.assertEqual(report["timed"], 8916+sizes.get("r2",0))
+        self.assertEqual(report["local"]["answers"],8916)
+        self.assertEqual(report["local"]["gets"],125724)
+        self.assertEqual(report["local"]["storage"],195738075060)
+        for trial in report["admission"].values():
+            self.assertEqual(len(trial["groups"]),16)
+            for key,group in trial["groups"].items():
+                self.assertLessEqual(group["maximum"],int(key[-1]))
+                self.assertEqual(group["queries"],7*trial["reps"])
+                if key.endswith("-2"):
+                    trend = group["sensitivity"]
+                    self.assertLessEqual(trend["min_pct"],trend["max_pct"])
+                    self.assertLessEqual(trend["faster_max"],trial["reps"])
+        report_html = (roadmap.BASE / "index.html").read_text()
+        plan_html = roadmap.render()[0].decode()
+        for section in ("computeReads","computeRecovery","cpMix","cpAdmission"):
+            self.assertIn(f'id="{section}"',report_html)
+            self.assertIn(f'href="#{section}"',report_html)
+        self.assertIn('id="queuePolicy"',plan_html)
+        for control in ("quietMinutes", "reducerCount", "reducerOutput"):
+            self.assertEqual(plan_html.count(f'id="{control}"'), 1)
+        self.assertIn('id="cpExtra"',report_html)
+        self.assertIn("cpTopology",plan_html)
+        self.assertIn("cpAdmission",plan_html)
+
     def test_pool_restarts(self):
         state=json.loads((RESULTS/"movielens/status.json").read_bytes())
         table=state["ledger"]
@@ -121,6 +215,88 @@ class ReviewTests(unittest.TestCase):
         html=(roadmap.BASE/"index.html").read_text()
         for name in ("ledgerLink","poolLedger","ledgerEngine","ledgerRuntime","ledgerStep","ledgerStats","ledgerTimes"):
             self.assertIn(f'id="{name}"',html)
+
+    def test_worker_pool_coverage_and_reporting(self):
+        status = json.loads((RESULTS / "movielens/status.json").read_bytes())
+        operators = status["relations"]
+        self.assertEqual((operators["timed"], operators["checks"]), (880, 128))
+        link = operators["shared"]
+        self.assertEqual((link["timed"], link["checks"], link["repeats"]), (100, 28, 5))
+        self.assertEqual(set(link["cases"]), {"old", "new", "skew", "skew-list", "tables"})
+        for name, group in link["cases"].items():
+            for slot, timed in group.items():
+                base = operators["cases"][name][slot]
+                self.assertEqual((timed["storage"], timed["rows"]), (base["storage"], base["rows"]))
+                self.assertIsNone(timed["p95"])
+        self.assertEqual(set(operators["cases"]), set(operators["queries"]))
+        self.assertEqual(set(operators["cases"]) - set(operators["first"]), {"tables", "dimension"})
+        self.assertEqual(operators["cases"]["dimension"]["zero4"]["rows"], 13)
+        self.assertEqual(operators["cases"]["unique"]["duckdb4"]["rows"], 1048577)
+        html = (roadmap.BASE / "index.html").read_text()
+        choices = html.split('id="opQuery">')[1].split("</select>")[0]
+        self.assertCountEqual(re.findall(r'option value="([^"]+)"', choices), operators["queries"])
+        for key in ("icePublisher", "peerMerge", "distributedSQL", "stagedSQL", "spillSQL"):
+            self.assertEqual(html.count(f'id="{key}"'), 1)
+            self.assertIn(f'href="#{key}"', html)
+        pool = self.plan["poolCoverage"]
+        self.assertEqual(pool["JOIN"], "Keys and counts")
+        self.assertEqual(pool["COUNT(DISTINCT)"], "One integer")
+        self.assertNotIn("Window functions", pool)
+        pool["nonexistent"] = "Yes"
+        with self.assertRaisesRegex(ValueError, "invalid worker coverage"):
+            roadmap.validate(self.plan)
+
+    def test_large_query_coverage_and_reporting(self):
+        history = json.loads((RESULTS / "movielens/status.json").read_bytes())["rounds"]
+        cases = history["cases"]
+        self.assertEqual(history["independentlyRead"], 409700)
+        self.assertEqual(history["total"], sum(2 * x["trials"] for x in cases.values()))
+        self.assertEqual((len(cases), history["total"]), (92, 344))
+        measured = cases["large-runs"]
+        self.assertEqual(measured["count"], "409700")
+        for e in ("zero", "duckdb"):
+            row = measured[e]
+            self.assertEqual((row["tasks"], row["peak"], row["folds"]), (102425, 256, 400))
+            self.assertEqual((row["dataGets"], row["indexGets"]), (409700, 26223))
+            self.assertEqual(row["opens"], row["tasks"])
+            self.assertGreater(row["interfaceTx"], row["total"])
+            self.assertLess(
+                cases["network-packed"][e]["storageLink"],
+                cases["network-fresh"][e]["storageLink"],
+            )
+            self.assertEqual(
+                cases["network-resume"][e]["dataGets"],
+                2 * cases["network-grouped"][e]["dataGets"],
+            )
+        html = (roadmap.BASE / "index.html").read_text()
+        block = html.split("function showRounds(s){", 1)[1].split("const prior=pick.value",1)[0]
+        names = re.findall(r"^  '([-a-z]+)':", block, re.M)
+        self.assertCountEqual(names, cases.keys())
+        self.assertEqual(self.items["S18"]["state"], "partial")
+        self.assertIn("102,425", self.items["S18"]["today"])
+        self.assertIn("Kubernetes", self.items["S20"]["today"])
+        self.assertIn("24 MiB", (roadmap.TEMPLATE / "review.js").read_text())
+
+    def test_temporary_disk_section(self):
+        study = json.loads((RESULTS / "movielens/status.json").read_bytes())["spill"]
+        cases = study["cases"]
+        self.assertEqual(study["total"], sum(2 * c["reps"] for c in cases.values()))
+        self.assertEqual((study["total"], len(cases)), (92, 16))
+        html = (roadmap.BASE / "index.html").read_text()
+        script = html.split("function showSpill(s){",1)[1].split("const initial=",1)[0]
+        self.assertCountEqual(re.findall(r"^  '([-a-z]+)':",script,re.M),cases.keys())
+        for engine in ("zero", "duckdb"):
+            for c in cases.values():
+                trial = c[engine]
+                self.assertEqual((trial["objectPuts"],trial["objectWritten"]),(0,0))
+                self.assertLessEqual(trial["largestBlock"],65536)
+                self.assertEqual(trial["blocks"], (c["bytes"] + 65535) // 65536)
+            a, b = cases["normal-ndv"][engine], cases["big-ndv"][engine]
+            self.assertEqual(a["storage"], b["storage"])
+            self.assertEqual((a["folds"], b["folds"]), (0,9))
+            self.assertLess(a["written"], b["written"])
+        self.assertEqual(cases["big-sort"]["rows"], study["keys"] + 1)
+        self.assertIn("runStorage", (roadmap.TEMPLATE / "review.js").read_text())
 
     def test_local_platform_evidence(self):
         data=json.loads((RESULTS/"platforms/summary.json").read_bytes())

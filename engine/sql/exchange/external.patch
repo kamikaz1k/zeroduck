@@ -1,0 +1,19 @@
+; External merge overlay. PC zero is byte 176. The appended words
+; replace SQL tokenization, which remains in the unchanged relations image.
+c00e0000 ; -20 30120000
+c00e0000 ; -18 30120000
+0100a4d2 ; 7 0180a0d2  file-backed, read-only input of at most 512 MiB
+1f0c00f1 ; 31 1f0800f1  style 3 for ranked merge
+4100a0d2 ; 42 62030014  fixed 64 KiB output and 64 KiB heap
+bf0f00f1 ; 314 d00000b4  compare signed keys, or count then signed key
+a0340054 ; 315 1f2003d5
+900000b4 ; 316 1f2003d5
+99010014 ; 331 bd0600b5
+bf0f00f1 ; 374 1f2003d5  verify even the tail past LIMIT
+202e0054 ; 375 1f2003d5
+c0040054 ; 409 203f0054  no SQL binding on this path
+bd2000b5 ; 411 3d3800b5
+ce000014 ; 478 88010014
+d9000094 ; 487 b5010094
+de000014 ; 494 ba010014
+881f0054 ; 496 e8f9ff54  check for mode 12

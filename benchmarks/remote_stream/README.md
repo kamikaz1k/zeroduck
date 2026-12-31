@@ -6,6 +6,76 @@ a fixed amount of live query state as the file count and group count grow.
 Time, total traffic and spill space can grow. Keep the old local reader
 and the earlier research adapters as controls.
 
+## Publish an Iceberg change
+
+The [streaming publisher](advance.py) emits the same ZDR1 pins the reader
+already accepts. It supersedes the 4,096-file **capture** step for the
+supported layout. The [measurements](../results/platforms/iceberg.md)
+include a 409,700-file initial inventory, a one-file update, two streams
+of small commits and a 3.60 GB physical rewrite.
+
+The smallest local example uses the prepared Iceberg environment and the
+two native index builders from the [Census study](../census/STUDY.md).
+Create a fresh SQL catalog once, then keep the checkpoint directory across
+runs. The command prints the immutable pin path and separate counters.
+
+```sh
+source benchmarks/remote_stream/env.sh
+lab=$(mktemp -d .build/ice-quick.XXXXXXXX)
+.venv/bin/python -B benchmarks/remote_stream/writer_fixture.py "$lab/lake" --files 4095
+.venv/bin/python -B benchmarks/remote_stream/advance.py \
+  --lake "$lab/lake" --out "$lab/checkpoint" > "$lab/publication.json"
+pin=$(.venv/bin/python -c 'import json,sys; print(json.load(open(sys.argv[1]))["pin"])' "$lab/publication.json")
+.venv/bin/python -B benchmarks/remote_stream/cli.py \
+  --pin "$pin" --iceberg "$lab/lake/data" \
+  -q 'SELECT COUNT(*),SUM(value_count) FROM t WHERE feature_id=-1'
+```
+
+Expected output is `1,1`. To reconcile after a commit, a repeated event or
+a periodic poll, rerun `advance.py` with the same two directories. Add
+`--previous "$pin"` to require a specific starting checkpoint. A fresh
+process can re-export an already committed pin after a lost reply.
+Distribute the chosen pin to readers together with access to the immutable
+data and index objects. A local example requires filesystem access to the
+pages next to the ticket. Preserve all objects referenced by old pins
+while those pins can still be read.
+
+**Writer contract**
+
+1. A trusted Iceberg v2 catalog provides the current snapshot and its
+   parents. Events only wake the writer. The input is an unpartitioned
+   table with the study's field IDs and name mapping for `cell_id`,
+   `feature_id` and `value_count`, all INT32. Reject row deletes, changed
+   schema, missing history and the wrong table. The local layout uses
+   `data/<first two hex digits>/<sha256>.parquet` with immutable objects.
+2. [Manifest streaming](stream_ice.py) limits Avro headers to 1 MiB and
+   blocks to 16 MiB and 65,536 records. Catalog metadata still needs to
+   fit in memory. At most 4,096 parent steps may separate the checkpoint
+   and target. An expired base requires an explicit fresh checkpoint.
+3. [The writer](ice_writer.py) keeps file ordinals, group masks and reverse
+   lookups in SQLite on attached storage. It checks inventory totals and
+   verifies all bytes of each replacement file, in ranges of up to 8 MiB.
+   Native ZeroLang builds and folds postings. A group without adequate
+   dictionary coverage becomes mandatory to read. Missing or damaged
+   input cannot be silently dropped. The file profile allows at most
+   98,000,000 bytes, 64 groups and a 65,535-byte footer region.
+4. [Page updates](writer_pages.py) reuse unchanged subtrees. New pages
+   are written before the checkpoint transaction commits. Export the
+   immutable pin last. A failed attempt can leave unreachable immutable
+   pages. This implementation does not collect them. Keep one trusted writer
+   and a dedicated checkpoint for each table and storage namespace.
+5. The default `--disk-mib 8192` bounds each SQLite database and
+   `--reserve-mib 28672` checks free space. Leave additional room for the
+   journal, temporary files and retained pages. The database and total
+   index grow with the inventory. Use the [boundary tests](test_writer.py)
+   and [page tests](test_writer_pages.py) to review failures and recovery.
+
+The explicit `--publish-r2 RUN` path writes new immutable pages to the
+project's existing private study layout. The local binding passed the
+protocol tests. The measurements above used a local catalog and a
+read-only HTTPS mirror. Direct remote publishing still needs a live run.
+Queries never invoke the publisher.
+
 ## Work and acceptance criteria
 
 1. **Pin the input.** Publish an immutable, paged view of a verified

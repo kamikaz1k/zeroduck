@@ -1,0 +1,16 @@
+; PC is relative to the first instruction at byte 176. Reject shifted source.
+30120000 ; -20 b0060000
+30120000 ; -18 b0060000
+1f0800f1 ; 31 a00300b5  output mode 0 grouped, 1 distinct, 2 ordered rows
+88030054 ; 32 1f2003d5
+fd0300aa ; 33 1f2003d5
+63020054 ; 41 61000054  only merge and relational operations
+62030014 ; 42 2100a0d2  joined products need up to the input size
+5f010014 ; 57 13000014  dispatch
+d00000b4 ; 314 7f0010eb  empty best, then compare signed keys alone
+1f2003d5 ; 315 23010054
+1f2003d5 ; 316 88000054
+bd0600b5 ; 331 1f2003d5  emit only the key
+1f2003d5 ; 374 7f0005eb  require strict signed ascending keys
+1f2003d5 ; 375 a8d8ff54
+1f2003d5 ; 376 61000054

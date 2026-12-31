@@ -3,11 +3,13 @@
 from collections import deque
 from contextlib import contextmanager
 from copy import deepcopy
+from secrets import token_hex
 from threading import Condition
 from time import monotonic, monotonic_ns
 
 from attached import Attached
-from endpoints import Indexed, PoolClient, channel, signer
+from endpoints import Endpoint, Indexed, PoolClient, channel, signer
+from native import LostWorker
 from pool_budget import DISK_LIMIT, PoolBudget
 from query_job import execute_query
 from r2_pages import MIB, check, integer
@@ -24,6 +26,8 @@ class Allocation:
         self.pool = pool
         self.active = False
         self.last = self.wait_ns = self.index_bytes = self.data_bytes = self.calls = 0
+        self.target = None
+        self.overtaken = self.passed = 0
 
     def index(self, size):
         p = self.pool
@@ -33,6 +37,12 @@ class Allocation:
             self.index_bytes += size
         if p.ledger is not None:
             p.ledger.flush(p, mark)
+
+    def ticket(self, endpoint):
+        p = self.pool
+        with p.ready:
+            check(p.confirm_finished and p.running[endpoint][0] is self, "wrong ticket owner")
+            return p.tickets[endpoint]
 
     def acquire(self, size, gets, end):
         p = self.pool
@@ -101,8 +111,10 @@ class Allocation:
             if lost and p.hold_uncertain:
                 p.held.add(endpoint)
                 p.held_bytes += size
+                p.held_sizes[endpoint] = size
             else:
                 p.live -= size
+                p.tickets.pop(endpoint, None)
                 if lost:
                     p.cooldown[endpoint] = monotonic() + 3
                 p.idle.append(endpoint)
@@ -112,7 +124,7 @@ class Allocation:
 class SharedPool:
     """Hard dispatch limits. Account for uncertain attempts even when a worker disappears.
 
-    Query admission is FIFO. Task-level round robin rotates between queries
+    Query admission defaults to FIFO. Task-level round robin rotates between queries
     with work ready now. No key, SQL string or future wave is inspected.
     """
 
@@ -128,6 +140,8 @@ class SharedPool:
         max_bytes=1 << 40,
         data_bytes_s=None,
         hold_uncertain=False,
+        confirm_finished=False,
+        max_bypasses=0,
         order="round-robin",
         client=None,
     ):
@@ -135,6 +149,7 @@ class SharedPool:
         self.width = integer(len(config["workers"]), 1, 16)
         self.active = integer(active, 1, 16)
         self.queued = integer(queued, 0, 1024)
+        self.max_bypasses = integer(max_bypasses, 0, 32)
         self.max_live = integer(max_inflight_bytes, 1)
         self.max_calls = integer(max_calls, 1)
         self.max_gets = integer(max_gets, 1)
@@ -143,6 +158,9 @@ class SharedPool:
         check(type(hold_uncertain) is bool, "uncertain attempt policy")
         self.hold_uncertain = hold_uncertain
         self.held = set()
+        self.held_sizes = {}
+        self.confirming = set()
+        self.tickets = {}
         self.held_bytes = 0
         self.credit = self.max_live * SECOND
         self.updated = monotonic_ns()
@@ -150,6 +168,18 @@ class SharedPool:
             channel(item, emulator=config["origin"]["mode"] == "emulator")
             for item in config["workers"]
         )
+        check(
+            type(confirm_finished) is bool
+            and (
+                not confirm_finished
+                or (
+                    hold_uncertain
+                    and all(isinstance(ep, Endpoint) and ep.path == "/task" for ep in self.channels)
+                )
+            ),
+            "completion checks need held slots on synchronous workers",
+        )
+        self.confirm_finished = confirm_finished
         self.signer = signer(config) if client is None else client
         check(order in ("fifo", "round-robin"), "unknown dispatch order")
         self.order = order
@@ -176,8 +206,8 @@ class SharedPool:
             type(resume) is bool and options.pop("hold_uncertain", True) is True,
             "retained pools must keep uncertain slots",
         )
+        pool = cls(deepcopy(config), hold_uncertain=True, **options)
         with Attached(path, resume=resume, limit=DISK_LIMIT) as disk:
-            pool = cls(deepcopy(config), hold_uncertain=True, **options)
             pool.ledger = PoolBudget(disk, pool)
             try:
                 yield pool
@@ -188,9 +218,72 @@ class SharedPool:
                     pool.ledger.failed = True
                     pool.ready.notify_all()
                     check(
-                        not (pool.admitted or pool.admission or pool.running or pool.waiting),
+                        not (
+                            pool.admitted
+                            or pool.admission
+                            or pool.running
+                            or pool.waiting
+                            or pool.confirming
+                        ),
                         "join all callers before closing the pool",
                     )
+
+    def reconcile(self, timeout=5):
+        """Return capacity only for the exact held invocation, never its budget.
+
+        Probe each candidate at most once. No pool lock is held over a network
+        call or sync. If the worker lost its memory, the slot remains held.
+        The reply cannot carry a result into a query, even after a restart.
+        """
+        check(self.confirm_finished, "worker status checks are disabled")
+        end = monotonic() + integer(timeout, 1, 180)
+        total = released = probes = 0
+        with self.ready:
+            if self.ledger:
+                self.ledger.check_owner()
+            held = [(ep, self.tickets[ep]) for ep in self.channels if ep in self.held]
+        for ep, ticket in held:
+            with self.ready:
+                if self.ledger:
+                    self.ledger.check_owner()
+                if (
+                    ep not in self.held
+                    or ep in self.confirming
+                    or self.tickets.get(ep) != ticket
+                    or monotonic() >= end
+                ):
+                    continue
+                self.confirming.add(ep)
+            try:
+                probes += 1
+                try:
+                    done, n = ep.finished(ticket, end)
+                except (LostWorker, TimeoutError, ValueError):
+                    continue
+                total += n
+                if done is not True:
+                    continue
+                with self.ready:
+                    check(ep in self.held and self.tickets[ep] == ticket, "stale confirmation")
+                    if self.ledger:
+                        mark = self.ledger.mark(self, ep, 0)
+                if self.ledger:
+                    self.ledger.flush(self, mark)
+                with self.ready:
+                    if self.ledger:
+                        self.ledger.check_owner()
+                    self.held.remove(ep)
+                    size = self.held_sizes.pop(ep)
+                    self.live -= size
+                    self.held_bytes -= size
+                    del self.tickets[ep]
+                    self.idle.append(ep)
+                    released += 1
+            finally:
+                with self.ready:
+                    self.confirming.remove(ep)
+                    self.ready.notify_all()
+        return dict(probes=probes, confirmed=released, known_body_bytes=total)
 
     def turn(self):
         # FIFO within one query. Reserve room for the chosen task rather
@@ -198,6 +291,10 @@ class SharedPool:
         if self.order == "fifo":
             return self.waiting[0]
         return min(self.waiting, key=lambda pair: pair[0].last)
+
+    def share(self):
+        with self.ready:
+            return max(1, self.width - len(self.held)), max(1, self.admitted)
 
     def refill(self, size):
         if self.rate is not None:
@@ -225,14 +322,34 @@ class SharedPool:
         self.calls += calls
         self.gets += gets
         self.bytes += size
+        if endpoint is not None and self.confirm_finished:
+            self.tickets[endpoint] = token_hex(32)
         if self.ledger is not None:
             return self.ledger.mark(self, endpoint, size)
         return None
 
+    def next_waiter(self):
+        """Earliest advisory deadline within the unprotected queue prefix.
+
+        Stop at the first request that has already given up its turn the
+        allowed number of times. It can still win over earlier requests.
+        Never displace a running job. FIFO for tied or absent deadlines.
+        """
+        first = best = self.admission[0]
+        if not self.max_bypasses:
+            return first
+        for job in self.admission:
+            if job.target is not None and (best.target is None or job.target < best.target):
+                best = job
+            if job.overtaken >= self.max_bypasses:
+                break
+        return best
+
     @contextmanager
-    def admit(self, timeout=30):
+    def admit(self, timeout=30, *, deadline_ns=None):
         end = monotonic() + integer(timeout, 1, 180)
         job = Allocation(self)
+        job.target = deadline_ns
         with self.ready:
             if self.ledger is not None:
                 self.ledger.check_owner()
@@ -241,11 +358,17 @@ class SharedPool:
             )
             self.admission.append(job)
             try:
-                while self.admission[0] is not job or self.admitted >= self.active:
+                while self.admitted >= self.active or self.next_waiter() is not job:
                     self.ready.wait(time_left(end))
                 time_left(end)
                 if self.ledger is not None:
                     self.ledger.check_owner()
+                for older in self.admission:
+                    if older is job:
+                        break
+                    check(older.overtaken < self.max_bypasses, "admission fairness")
+                    older.overtaken += 1
+                    job.passed += 1
                 # A newcomer can precede the most recent winner once. A
                 # stream of arrivals cannot jump ahead of an older waiter.
                 job.last = max(0, self.calls - 1)
@@ -276,13 +399,20 @@ class SharedPool:
         output=None,
         profile=None,
         schedule=None,
+        balance=False,
         queue_timeout=30,
         attempt_timeout=180,
         hook=lambda *args: None,
     ):
         """Synchronous, thread-safe native API. One private spool per caller."""
         start = monotonic_ns()
-        with self.admit(queue_timeout) as job:
+        target = None
+        if self.max_bypasses and schedule is not None and schedule.get("deadline_ms") is not None:
+            remaining = integer(schedule["deadline_ms"], 1, 10**10) - integer(
+                schedule.get("queue_ms", 0), 0, 10**10
+            )
+            target = start + remaining * 1_000_000
+        with self.admit(queue_timeout, deadline_ns=target) as job:
             store = Indexed(
                 self.config, spec["pin"]["run"], client=self.signer, account_index=job.index
             )
@@ -290,8 +420,11 @@ class SharedPool:
             options = (
                 dict(schedule)
                 if schedule is not None
-                else {"fixed": min(4, spec["pool"]["readers"])}
+                else ({} if balance else {"fixed": min(4, spec["pool"]["readers"])})
             )
+            check(type(balance) is bool and "share" not in options, "invalid scheduling choice")
+            if balance:
+                options["share"] = self.share
             queue = monotonic_ns() - start
             options["queue_ms"] = integer(options.get("queue_ms", 0)) + up(queue, 1_000_000)
             sizer = Sizer(profile or Profile(**self.config.get("profile", {})), **options)
@@ -309,6 +442,8 @@ class SharedPool:
             row["elapsed_ns"] = monotonic_ns() - start
             row["admission_ns"] = queue
             row["slot_wait_ns"] = job.wait_ns
+            row["overtaken"] = job.overtaken
+            row["passed"] = job.passed
             row["rpc"] = fleet.summary()
             row["reserved"] = {"index": job.index_bytes, "data": job.data_bytes, "calls": job.calls}
             return row

@@ -109,7 +109,7 @@ def program(spec, opts, native_dir=None, installed=None):
     check(duck.image == DUCK_SHA, "wrong DuckDB image")
     if native_dir is None:
         duck.db = DB
-    return duck, args + duck.gather_args(sql), b""
+    return duck, args + duck.gather_args(sql, opts.scratch_mib), b""
 
 
 def dispatch(
@@ -285,6 +285,7 @@ def execute_query(
     sizing=None,
     native_dir=None,
     installed=None,
+    exchange=None,
 ):
     if installed is not None:
         check(native_dir is None, "choose one coordinator installation")
@@ -349,11 +350,18 @@ def execute_query(
 
     space()
     journal = Journal(checkpoint, job, opts, pool) if checkpoint is not None else None
+    lifetime = {}
+    if spec.get("persist_index"):
+        check(mode == "disk" and store.account_index is None, "need exclusive disk accounting")
     if journal:
         if resume:
             journal.take()
         else:
             journal.start(spec)
+        if spec.get("persist_index"):
+            store.account_index, lifetime = checkpoint.index_budget(
+                job, opts.index_gets, opts.index_mib * MIB
+            )
     hook("started", journal)
     begin = clock()
     directory = Directory(
@@ -416,42 +424,67 @@ def execute_query(
                 z.finish()
                 plan_ns += clock() - begin
 
-            if native_dir is None:
-                merger = Process(args)
+            if exchange is not None:
+                check(
+                    native_dir is not None and mode=="direct" and sizing is None
+                    and not opts.scan and pool.readers==fleet.width==4
+                    and getattr(fleet,"allocation",None) is None,
+                    "exchange requires a dedicated fixed four-worker direct pool",
+                )
+                details, stats, gather_usage = exchange.run(
+                    store, fleet, spec, engine, batches(), window, z.key, result,
+                    Path(tmp), timeout, space,
+                )
+                metrics = window.close(total,files,z.gets,z.size)
+                check(z.usage,"unsealed plan")
+                if getattr(exchange,"parts_only",False):
+                    # Internal map barrier for S18. The task stream is sealed.
+                    # This cannot return a CSV or a public answer receipt.
+                    check(output is None and not spool.tell() and stats is None and gather_usage is None,
+                          "unexpected output at map barrier")
+                    return dict(inventory=directory.count,index_gets=directory.gets,
+                                index_bytes=directory.size,index_peak=max(1,directory.pending_peak),
+                                selection_ns=plan_ns,planner=z.usage,ns=clock()-start,
+                                files=files,groups=groups,plan_sha=coverage.hexdigest(),
+                                data_gets=z.gets,data_bytes=z.size,**metrics,**details)
             else:
-                merger, witness = engine.gather(sql, opts.groups, opts.scratch_mib, Path(tmp))
-            with merger as proc:
-                proc.send(witness)
-                details = dispatch(
-                    store,
-                    fleet,
-                    journal,
-                    engine,
-                    spec,
-                    batches(),
-                    window,
-                    proc,
-                    pool,
-                    opts,
-                    hook,
-                    timeout,
-                    sizing,
-                    space,
-                )
-                if journal:
-                    h = journal.head
-                    window.charged_gets, window.charged_bytes = h["reads"], h["data"]
-                    window.retries, window.descriptors = h["retries"], h["descriptors"]
-                metrics = window.close(total, files, z.gets, z.size)
-                check(z.usage and (not opts.scan or files == directory.count), "unsealed plan")
-                gather_start = clock()
-                proc.send(engine.close(total))
-                proc.end()
-                result.receive(proc)
-                stats = engine.stats(
-                    proc.complete("merge failed"), total, opts.groups, opts.scratch_mib
-                )
-                details["finish_ns"] = clock() - gather_start
+                if native_dir is None:
+                    merger = Process(args)
+                else:
+                    merger, witness = engine.gather(sql, opts.groups, opts.scratch_mib, Path(tmp))
+                with merger as proc:
+                    proc.send(witness)
+                    details = dispatch(
+                        store,
+                        fleet,
+                        journal,
+                        engine,
+                        spec,
+                        batches(),
+                        window,
+                        proc,
+                        pool,
+                        opts,
+                        hook,
+                        timeout,
+                        sizing,
+                        space,
+                    )
+                    if journal:
+                        h = journal.head
+                        window.charged_gets, window.charged_bytes = h["reads"], h["data"]
+                        window.retries, window.descriptors = h["retries"], h["descriptors"]
+                    metrics = window.close(total, files, z.gets, z.size)
+                    check(z.usage and (not opts.scan or files == directory.count), "unsealed plan")
+                    gather_start = clock()
+                    proc.send(engine.close(total))
+                    proc.end()
+                    result.receive(proc)
+                    stats = engine.stats(
+                        proc.complete("merge failed"), total, opts.groups, opts.scratch_mib
+                    )
+                    details["finish_ns"] = clock() - gather_start
+                gather_usage = proc.usage
         answer = result.summary()
         check(spool.tell() == answer["bytes"], "CSV size")
         spool.seek(0)
@@ -493,6 +526,8 @@ def execute_query(
             epoch=journal.head["epoch"] if journal else 0,
             handoff=mode,
             local_io=checkpoint.stats() if mode == "disk" else {},
+            **({"index_charged": dict(gets=lifetime["calls"], bytes=lifetime["bytes"])}
+               if lifetime else {}),
             inventory=directory.count,
             index_gets=directory.gets,
             index_bytes=directory.size,
@@ -500,7 +535,7 @@ def execute_query(
             index_peak=max(1, directory.pending_peak),
             selection_ns=plan_ns,
             planner=z.usage,
-            gather=proc.usage,
+            gather=gather_usage,
             stats=stats,
             driver_kib=rss(),
             ns=done - start,

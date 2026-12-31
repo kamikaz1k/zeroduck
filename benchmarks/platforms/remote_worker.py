@@ -57,7 +57,9 @@ def unpack_request(event, image):
     body = base64.b64decode(event["payload"], validate=True)
     spec, items, stage = decode(body, key, image)
     check(
-        spec["groups"] <= 131072 and spec["scratch"] <= 48 and spec["partial_limit"] <= 8 * MIB,
+        spec["groups"] <= 131072
+        and spec["scratch"] <= 48
+        and spec["partial_limit"] <= 8 * MIB,
         "worker resource limit",
     )
     check(stage <= 4096 * MIB, "logical stage limit")
@@ -68,7 +70,11 @@ def unpack_request(event, image):
     )
     for q in event["grants"]:
         grant(q)
-    needed = sum(hi - lo + 8192 for _, lo, hi in spans) + len(items) * 73728 + spec["scratch"] * MIB
+    needed = (
+        sum(hi - lo + 8192 for _, lo, hi in spans)
+        + len(items) * 73728
+        + spec["scratch"] * MIB
+    )
     needed += spec["partial_limit"] + 8 * MIB
     check(needed <= SCRATCH, "worker scratch budget")
     return body, spans, needed
@@ -77,7 +83,8 @@ def unpack_request(event, image):
 class Direct:
     """The immutable task and its short-lived read grants arrive together."""
 
-    def __init__(self, event, origin, end, image):
+    def __init__(self, event, origin, end, image, sink=None):
+        self.sink = sink
         self.body, self.spans, self.needed = unpack_request(event, image)
         self.event, self.origin, self.end = event, origin, end
         self.result = None
@@ -89,7 +96,9 @@ class Direct:
 
     def span(self, obj, a, b, kind):
         check(
-            kind == "data" and self.pos < len(self.spans) and self.spans[self.pos] == (obj, a, b),
+            kind == "data"
+            and self.pos < len(self.spans)
+            and self.spans[self.pos] == (obj, a, b),
             "outside assignment",
         )
         start = monotonic_ns()
@@ -108,6 +117,9 @@ class Direct:
             self.pos == len(self.spans) and self.result is None,
             "incomplete or duplicate reply",
         )
+        if self.sink is not None:
+            self.result = self.sink(path, receipt, guard, self.body)
+            return
         body = pack(path.read_bytes(), receipt, self.event["codec"])
         check(4 * ((len(body) + 2) // 3) < MAX_RESPONSE, "reply will not fit")
         self.result = base64.b64encode(body).decode("ascii")
@@ -125,25 +137,42 @@ def control_binary(here):
     return db
 
 
-def run(event, origin, work, deadline, *, here=HERE, controls=False, cancel=lambda: False):
+def run(
+    event,
+    origin,
+    work,
+    deadline,
+    *,
+    here=HERE,
+    controls=False,
+    cancel=lambda: False,
+    sink=None,
+):
     start = monotonic_ns()
     control = event["control"]
     db = None
     if control is not None:
         check(
-            controls and isinstance(control, list) and len(control) == 3,
+            controls
+            and isinstance(control, list)
+            and (len(control) == 3 or len(control) == 4 and sink is not None),
             "control disabled",
         )
         from cases import Case
 
-        k, group, limit = control
+        k, group, limit = control[:3]
         integer(k, -(1 << 31), (1 << 31) - 1)
         check(type(group) is bool, "group mode")
         integer(limit, 0, 1 << 31)
         db = copy(control_binary(here))
-        db.case = Case(k, group, limit)
+        db.case = Case(*control)
+        check(db.case.control == control, "noncanonical benchmark projection")
+        if db.case.column == "value_count":
+            from peer_control import ValueControl
+
+            db = ValueControl(db)
     image = Partial.binary_sha if db is None else db.image
-    store = Direct(event, origin, deadline, image)
+    store = Direct(event, origin, deadline, image, sink)
     fs = os.statvfs(work)
     check(fs.f_bavail * fs.f_frsize >= store.needed, "insufficient worker space")
 

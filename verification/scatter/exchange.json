@@ -1,0 +1,145 @@
+{
+  "attempts": 2,
+  "checks": {
+    "carry": {
+      "result": "counterexample",
+      "steps": [
+        "Seal",
+        "Seal",
+        "Seal",
+        "Pull",
+        "Pull",
+        "Pull",
+        "RetryOwner"
+      ],
+      "violation": "Bags"
+    },
+    "checked": {
+      "distinct": 10576,
+      "generated": 44897,
+      "remaining": 0,
+      "result": "checked"
+    },
+    "duplicate_owner": {
+      "result": "counterexample",
+      "steps": [
+        "Seal",
+        "Seal",
+        "Seal",
+        "Pull",
+        "Pull",
+        "Pull",
+        "Accept",
+        "Accept"
+      ],
+      "violation": "Once"
+    },
+    "duplicate_piece": {
+      "result": "counterexample",
+      "steps": [
+        "Seal",
+        "Seal",
+        "Seal",
+        "Pull",
+        "Pull"
+      ],
+      "violation": "Bags"
+    },
+    "early": {
+      "result": "counterexample",
+      "steps": [
+        "Seal",
+        "Seal",
+        "Seal",
+        "Publish"
+      ],
+      "violation": "Complete"
+    },
+    "follow": {
+      "result": "counterexample",
+      "steps": [
+        "Seal",
+        "MoveHead",
+        "Seal"
+      ],
+      "violation": "Pinned"
+    },
+    "late_map": {
+      "result": "counterexample",
+      "steps": [
+        "RetryMap",
+        "Seal"
+      ],
+      "violation": "MapCurrent"
+    },
+    "late_owner": {
+      "result": "counterexample",
+      "steps": [
+        "Seal",
+        "Seal",
+        "Seal",
+        "Pull",
+        "Pull",
+        "Pull",
+        "RetryOwner",
+        "Pull",
+        "Pull",
+        "Pull",
+        "Accept"
+      ],
+      "violation": "OwnerCurrent"
+    },
+    "omit_empty": {
+      "result": "counterexample",
+      "steps": [
+        "Seal",
+        "Seal",
+        "Seal",
+        "LosePiece",
+        "Pull",
+        "Pull",
+        "Accept"
+      ],
+      "violation": "Coverage"
+    },
+    "swap": {
+      "result": "counterexample",
+      "steps": [
+        "Seal",
+        "Seal",
+        "Seal",
+        "Pull"
+      ],
+      "violation": "Bags"
+    },
+    "witness": {
+      "result": "witness",
+      "steps": [
+        "RetryMap",
+        "Seal",
+        "Seal",
+        "MoveHead",
+        "Seal",
+        "Pull",
+        "Pull",
+        "Pull",
+        "Pull",
+        "Pull",
+        "Pull",
+        "RetryOwner",
+        "Pull",
+        "Pull",
+        "Pull",
+        "Accept",
+        "Accept",
+        "Publish"
+      ],
+      "violation": "NoRecovery"
+    }
+  },
+  "jar_sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+  "model_sha256": "614fe4065700adce78890b2bdac9a0034b0f12ed4f9adfe6daed4ec84aafd058",
+  "owners": 2,
+  "pins": 2,
+  "tasks": 3
+}

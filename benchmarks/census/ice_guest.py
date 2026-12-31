@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from threading import Lock
 import os,secrets,subprocess,selectors
 from common import SHARED
-from guest import COMMAND,bits,Reader
+from guest import COMMAND,bits,Reader,open_guest
 from scratch import Scratch
 from ice_limits import BATCH,FRAME,CapacityError
 from struct import unpack_from,pack
@@ -33,7 +33,7 @@ class PageSession:
 
 @contextmanager
 def page_session():
-    with subprocess.Popen(COMMAND+['cache'],stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
+    with open_guest(COMMAND+['cache']) as proc:
         try:yield PageSession(proc)
         finally:
             try:
@@ -108,7 +108,7 @@ def guest(role):
     folder.mkdir(parents=True,exist_ok=False)
     try:
         args=['post'] if role=='post' else ['ice',role]
-        with subprocess.Popen(COMMAND+args,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as proc:
+        with open_guest(COMMAND+args) as proc:
             try:
                 with Scratch(1) as scratch:yield Guest(proc,folder,attempt,scratch)
             finally:

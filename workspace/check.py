@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -12,7 +13,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from suites import CHECKS, GROUPS
+from suites import CHANNEL_TESTS, CHECKS, GROUPS
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -36,16 +37,20 @@ def git(*args):
     return p.stdout.strip() if p.returncode == 0 else None
 
 
-def select(requested):
+def select(requested, *others):
     chosen = {}
     for item in CHECKS:
         if item.key in chosen or not set(item.needs).issubset(chosen):
             raise ValueError("duplicate or out-of-order check " + item.key)
         chosen[item.key] = item
-    if requested in GROUPS or requested == "full":
-        keys = {x.key for x in CHECKS if requested in (x.group, "full")}
-    else:
-        keys = {requested}
+    names = {requested, *others}
+    unknown = names.difference(chosen, GROUPS, {"full"})
+    if unknown:
+        raise ValueError("unknown check " + ", ".join(sorted(unknown)))
+    if "full" in names and others:
+        raise ValueError("run full on its own")
+    # Share prerequisites across checks, even when callers list them out of order.
+    keys = {x.key for x in CHECKS if x.key in names or x.group in names or "full" in names}
     for x in reversed(CHECKS):
         if x.key in keys:
             keys.update(x.needs)
@@ -59,6 +64,8 @@ def env_for(item):
         "PYTHONPATH",
         "PYTHONOPTIMIZE",
         "ZD_GUEST_TEST",
+        "ZD_TEST_CHANNELS",
+        "ZD_TEST_CHANNEL_LOG",
         "ZEROLANG_READER",
         "ZERODUCK_TEST_NODE",
         "CENSUS_RESULTS",
@@ -72,9 +79,10 @@ def env_for(item):
     ):
         env.pop(key, None)
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", WRANGLER_SEND_METRICS="false")
-    if item.key in ("remote-protocol", "remote-physical", "replay", "index-tests"):
+    if item.key in CHANNEL_TESTS:
         env.update(
             ZD_GUEST_TEST="1",
+            ZD_TEST_CHANNELS="1",
             PYICEBERG_MAX_WORKERS="4",
             CENSUS_SILENT="1",
             ML_TEST_LOCAL_BINDING="1",
@@ -108,11 +116,16 @@ def run_check(item, out, results):
     log = out / (item.key + ".log")
     started = time.monotonic()
     try:
+        env = env_for(item)
+        if env.get("ZD_TEST_CHANNELS") == "1":
+            meter = out / (item.key + ".channels")
+            meter.touch(mode=0o600, exist_ok=False)
+            env["ZD_TEST_CHANNEL_LOG"] = str(meter.resolve())
         with log.open("wb") as fh:
             proc = subprocess.run(
                 args,
                 cwd=ROOT,
-                env=env_for(item),
+                env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=fh,
                 stderr=subprocess.STDOUT,
@@ -131,6 +144,10 @@ def run_check(item, out, results):
             kind = "blocked" if item.key in ("tools", "vm") else "failed"
             return dict(result, state=kind, reason=f"exit {proc.returncode}")
         if item.key in (
+            "ice-publication",
+            "peer-protocol",
+            "rounds-protocol",
+            "spill-protocol",
             "remote-protocol",
             "remote-physical",
             "roadmap",
@@ -144,14 +161,15 @@ def run_check(item, out, results):
             "pool-budget",
             "pool-controls",
             "scatter-guest",
+            "peer-guest",
             "index-tests",
         ):
-            import re
-
             text = log.read_text()
             runs = [int(n) for n in re.findall(r"Ran (\d+) tests? in", text)]
             if not runs or "skipped=" in text or not min(runs):
                 return dict(result, state="failed", reason="unconfirmed or skipped tests")
+            if item.key == "peer-guest" and runs != [2, 15, 5, 8]:
+                return dict(result, state="failed", reason="peer operator coverage changed")
             if item.key == "scatter-guest":
                 result["reference"] = "scatter/qualification.json"
                 expected = json.loads((ROOT / "benchmarks/results" / result["reference"]).read_text())
@@ -160,6 +178,14 @@ def run_check(item, out, results):
                     return dict(result, state="failed", reason="local worker coverage changed")
                 result["examples"] = metrics
             result["cases"] = sum(runs)
+        if env.get("ZD_TEST_CHANNELS") == "1":
+            counts = [tuple(map(int, line.split())) for line in meter.read_text().splitlines()]
+            if not counts or any(
+                len(row) != 2 or not 1 <= row[0] <= min(16, row[1]) for row in counts
+            ):
+                return dict(result, state="failed", reason="invalid interactive guest counts")
+            result["apple_channels"] = sum(n for n, _ in counts)
+            result["apple_invocations"] = sum(n for _, n in counts)
         if item.key == "replay":
             rows = [json.loads(line) for line in log.read_text().splitlines()]
             expected = ROOT / "verification/retirement/replay-results.jsonl"
@@ -189,10 +215,11 @@ def run_check(item, out, results):
         return dict(result, state=state, reason=type(e).__name__)
 
 
-def run(group, record):
-    if record and group != "full":
+def run(group, record, *others):
+    if record and (group != "full" or others):
         raise ValueError("only a full run can replace the record")
-    jobs = select(group)
+    jobs = select(group, *others)
+    profile = "+".join(dict.fromkeys((group, *others)))
     RUNS.mkdir(parents=True, exist_ok=True)
     # Layout and guest checks use common binary paths. Avoid mixing two runs.
     with (RUNS / "lock").open("a") as lock:
@@ -201,7 +228,7 @@ def run(group, record):
         except BlockingIOError:
             print("Another workspace check is still running.", file=sys.stderr)
             return 2
-        return execute(jobs, group, record)
+        return execute(jobs, profile, record)
 
 
 def execute(jobs, group, record):
@@ -267,28 +294,32 @@ def main():
         sys.exit("Run with Python assertions enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "group",
-        nargs="?",
-        default="audit",
-        choices=["list", "full", "status", "history", *GROUPS, *(x.key for x in CHECKS)],
+        "groups", nargs="*", metavar="CHECK",
+        help="Check names or groups (audit by default, build, proofs, guest). Use list, status, history or full alone.",
     )
     parser.add_argument(
         "--record", action="store_true", help="Refresh the portable evidence after a passing full run"
     )
     args = parser.parse_args()
-    if args.record and args.group != "full":
+    group, *others = args.groups or ["audit"]
+    if args.record and (group != "full" or others):
         parser.error("--record requires full")
-    if args.group == "list":
+    if others and {"list", "full", "status", "history"}.intersection(args.groups):
+        parser.error("list, full, status and history must each run alone")
+    if group == "list":
         for item in CHECKS:
             print(f"{item.group:6} {item.key:20} {item.what}\n       {item.command}")
         return 0
-    if args.group in ("status", "history"):
+    if group in ("status", "history"):
         import facts
 
-        if args.group == "history":
+        if group == "history":
             return facts.history(RUNS)
         return facts.status(RECORD, RUNS)
-    return run(args.group, args.record)
+    try:
+        return run(group, args.record, *others)
+    except ValueError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

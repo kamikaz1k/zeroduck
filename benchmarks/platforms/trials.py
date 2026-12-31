@@ -6,6 +6,7 @@ from time import monotonic_ns
 
 from attached import Attached
 from cases import Case
+from design import comparison
 from distinct import CASE as MILLION
 from endpoints import Indexed, PoolClient
 from fixtures_lab import inputs
@@ -141,6 +142,9 @@ def summarize(runtime, data, query, spec, r, transfer):
         rpc=transfer,
         storage={"known_gets": reads, "known_bytes": body, "puts": writes},
         final_kib=r["gather"]["rss_kib"],
+        final_cpu_us=r["gather"]["user_us"] + r["gather"]["system_us"],
+        final_user_us=r["gather"]["user_us"],
+        final_system_us=r["gather"]["system_us"],
         planner_kib=r["planner"]["rss_kib"],
         final_scratch=r["stats"].get("peak_scratch"),
         final_runs=r["stats"].get("runs"),
@@ -170,10 +174,15 @@ def matrix():
         batch = 1 if data == "million" else 2
         engines = ["zero", "duckdb"] if index % 2 == 0 else ["duckdb", "zero"]
         rows = []
+        common = None
         for engine in engines:
             if engine == "duckdb" and data.startswith("pin") and CASES[query] is None:
                 continue
             spec, answer = scenario(data, query, engine, n, batch=batch)
+            profile = comparison(spec)
+            if common is None:
+                common = profile
+            check(profile == common, "unmatched scatter/gather query or limits")
             for runtime in ["lambda", "pod"] if index % 2 == 0 else ["pod", "lambda"]:
                 row = once(runtime, data, query, spec, answer)
                 rows.append(row)

@@ -82,6 +82,13 @@ class Retention:
         with self.lock:
             rid=key_for(w,s,n,True)
             refs=references(w,t,s,n)
+            return self.register(rid,refs)
+
+    def register(self,rid,refs):
+        """Register an independently enumerated, immutable index graph."""
+        with self.lock:
+            refs=frozenset(refs)
+            if not refs or rid not in refs:raise ValueError('incomplete root')
             if rid in self.expired or rid in self.roots and self.roots[rid]!=refs:
                 raise ValueError('cannot change retained graph')
             self.roots[rid]=refs

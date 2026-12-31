@@ -55,6 +55,10 @@
   </div>
   <div id="panel-work">
     <div id="goals" role="group" aria-label="Filter by goal"></div>
+    <details id="priorities">
+      <summary>Next three priorities <span>Proposed order</span></summary>
+      <ol id="rankedTasks"></ol>
+    </details>
     <div id="workspace">
       <div id="list">
         <div class="tools">
@@ -72,7 +76,7 @@
               <select id="subset" aria-label="Filter gaps">
                 <option value="">All gaps</option><option value="partial">Partially supported</option>
                 <option value="open">Missing</option><option value="ready">No open dependencies</option>
-                <option value="waiting">Waiting on another task</option>
+                <option value="waiting">Has open dependencies</option>
               </select>
             </label>
           </div>

@@ -161,6 +161,8 @@ function renderList(){
   const groups=data.phases.map(phase=>{
     const rows=visible.filter(x=>x.phase===phase);
     if(!rows.length)return "";
+    const next=rows.findIndex(x=>x.id===data.focus);
+    if(next>0)rows.unshift(...rows.splice(next,1));
     return `<section><div class="phaseTitle">
       <span class="phaseKey">${esc(phase.order)}</span><h2>${esc(phase.title)}</h2><span class="phaseCount">${rows.length}</span>
       </div>${rows.map(x=>taskRow(x,r,x===item)).join("")}</section>`;
@@ -176,12 +178,12 @@ function renderList(){
 
 function fileDemo(){
   return `<figure class="demo">
-    <div class="row"><label for="files">File entries in memory</label>
+    <div class="row"><label for="files">How large is the file list?</label>
     <select id="files" aria-label="Files in the Iceberg snapshot">
-      ${[1024,4096,4097,8192,65536,1048576].map(n=>`<option value="${n}"${n===8192?" selected":""}>${n.toLocaleString("en-US")} files</option>`).join("")}
+      ${[4095,4096,4097,40970,409700].map(n=>`<option value="${n}"${n===409700?" selected":""}>${n.toLocaleString("en-US")} files</option>`).join("")}
     </select></div>
     <div id="simulation" aria-live="polite"></div>
-    <figcaption class="hint">Illustration · Each block represents 256 file entries. The proposed writer would reuse one batch.</figcaption>
+    <figcaption class="hint">Illustration · Each tiny test file has one row group. The new writer sorts file identities on disk and reuses a buffer for up to 30 groups at a time. A bar block represents space for 256 entries.</figcaption>
   </figure>`;
 }
 function simulate(){
@@ -190,14 +192,98 @@ function simulate(){
     <span class="cells" aria-hidden="true">${Array.from({length:16},(_,i)=>i<count?'<i class="on"></i>':'<i></i>').join("")}</span>
     <span>${result}</span></div>`;
   const number=x=>x.toLocaleString("en-US");
-  $("simulation").innerHTML=row("Today",Math.ceil(n/256),n>4096?"Stops at 4,096":number(n)+" held",n>4096)
-    +row("Proposed",1,number(Math.ceil(n/256))+" batches");
+  $("simulation").innerHTML=row("Original",Math.ceil(n/256),n>4096?"Stops at 4,096":number(n)+" held",n>4096)
+    +row("Streaming",1,number(Math.ceil(n/30))+" batches");
 }
 
+function windowDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="fileRun">How does a query cross 1,024 tasks?</label>
+      <select id="fileRun">
+        <option value="4096">4,096 files</option>
+        <option value="4097" selected>4,097 files</option>
+        <option value="40970">40,970 files</option>
+        <option value="409700">409,700 files</option>
+        <option value="1000000">1 million files</option>
+      </select></div>
+    <div class="deliveryFlow"><span id="mapTasks"></span><i aria-hidden="true">→</i><b id="stageCount"></b><i aria-hidden="true">→</i><span id="stageTail"></span></div>
+    <p class="hint" id="stageNote" aria-live="polite"></p>
+    <div class="row"><label for="activeKeys">How many different keys reach one reducer?</label>
+     <select id="activeKeys">
+       <option value="50000">50,000</option>
+       <option value="1000000">1 million</option>
+       <option value="1572861">1,572,861</option>
+       <option value="1572862">1,572,862 · One over the default</option>
+       <option value="3000000">3 million</option>
+       <option value="10485761" selected>10,485,761 · Stress test</option>
+     </select></div>
+    <div class="row"><label for="runStorage">Storage per worker</label>
+     <select id="runStorage">
+       <option value="0">Default · 24 MiB for counts</option>
+       <option value="192">192 MiB of local disk</option>
+       <option value="3072" selected>3 GiB of local disk</option>
+     </select></div>
+    <div class="keyGauge" aria-hidden="true"><i id="keyUsed"></i></div>
+    <figcaption class="hint" id="keyNote" aria-live="polite"></figcaption>
+  </figure>`;
+}
+function showWindows(){
+  const n=Math.ceil(Number($("fileRun").value)/4), full=Math.floor((n-1)/256), rest=n-256*full;
+  const f=x=>x.toLocaleString("en-US");
+  $("mapTasks").textContent=f(n)+" tasks";
+  $("stageCount").textContent=f(full)+" batches of 256";
+  $("stageTail").textContent=rest===1?"1 last task":f(rest)+" final tasks";
+  $("stageNote").textContent="Illustration with four files per task. "+(n>1024?"This exceeds the previous limit. ":"This just fit the old limit. ")+"Workers keep counts per key after each batch and drop its task records. Only the last step joins or ranks the totals.";
+}
+function keyMemory(){
+  const n=Number($("activeKeys").value), bytes=n*16+48, storage=Number($("runStorage").value);
+  const cap=storage?Math.floor(storage/6)-0.25:24, max=cap*1024*1024;
+  const over=bytes>max;
+  $("keyUsed").style.width=Math.min(100,100*bytes/max)+"%";
+  $("keyUsed").classList.toggle("excess",over);
+  const margin=Math.abs(bytes-max).toLocaleString("en-US");
+  $("keyNote").textContent="One sorted list uses "+(bytes/1048576).toFixed(2)+" MiB for 16 bytes per key and a 48-byte header. "+
+    (over?"This exceeds the "+cap+" MiB limit by "+margin+" bytes. The query would stop before returning rows.":margin==="0"?"This fills the entire "+cap+" MiB.":"This fits the "+cap+" MiB limit with "+margin+" bytes free.")+
+    (storage?" The remaining disk space covers copies, replies and SQL scratch. These files disappear after the query.":" Try local disk to store more keys.")+
+    " Other lists and the second join input share that space. A smaller batch can’t reduce the final number of keys.";
+}
+function operationDemo(){
+  return `<figure class="demo">
+   <div class="row"><label for="relOp">Why send equal keys together?</label>
+    <select id="relOp"><option value="unique">Distinct count</option><option value="pairs">Join matches</option><option value="rank">Ordered rows</option></select></div>
+   <div class="deliveryFlow"><span id="relLeft"></span><i aria-hidden="true">→</i><b id="relStep"></b><i aria-hidden="true">→</i><span id="relResult"></span></div>
+   <figcaption class="hint" id="relReason" aria-live="polite"></figcaption>
+  </figure>`;
+}
+function explainOp(){
+  const a={
+    unique:["7, 7, NULL and 7, 8","Group by key","2 values","Two workers each saw 7. Adding their local distinct counts gives 3. Counting each non-null key on its assigned worker gives the correct answer, 2."],
+    pairs:["Two 7s on the left","Three 7s on the right","6 matches","Each left row matches all three right rows. Multiplying the two counts gives the exact number of matching pairs without building six rows. NULL never joins on equality."],
+    rank:["1, 7, 7 and 2, 5","Merge in order","1, 2, 5","For the first three rows, concatenating two sorted lists could give 1, 7, 7. The coordinator must compare each worker’s next key before choosing the next row."]
+  }[$("relOp").value];
+  ["relLeft","relStep","relResult","relReason"].forEach((id,i)=>$(id).textContent=a[i]);
+}
+function updateDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="iceChange">What changed in Iceberg?</label>
+     <select id="iceChange"><option value="append">One new file</option><option value="rewrite">Compact 81 files</option><option value="duplicate">A repeated alert</option></select></div>
+    <div class="deliveryFlow"><span id="iceBefore"></span><i aria-hidden="true">→</i><b id="iceAction"></b><i aria-hidden="true">→</i><span id="iceAfter"></span></div>
+    <figcaption class="hint" id="iceWhy" aria-live="polite"></figcaption>
+  </figure>`;
+}
+function showUpdate(){
+  const steps={
+    append:["409,700 files","Read 1 new file","409,701 files","The writer copies the pages for the new file and its keys. Unchanged branches keep their old addresses."],
+    rewrite:["81 files","Read 45 new files","45 files","A compaction changed every physical location. The same 1.35 billion rows now sit in larger groups. A selective query fetched 101 MB, up from 56.8 MB."],
+    duplicate:["Latest pin","Verify root","Same pin","An alert tells the writer to check the catalog. When the committed snapshot already matches, the writer opens no Parquet files and creates no pages."]
+  };
+  const chosen=steps[$("iceChange").value];
+  ["iceBefore","iceAction","iceAfter","iceWhy"].forEach((id,i)=>$(id).textContent=chosen[i]);
+}
 function deliveryDemo(){
   return `<figure class="demo">
     <div class="row"><label for="deliveryMode">Where does a batch run?</label>
-      <select id="deliveryMode"><option value="lambda">Lambda emulator</option><option value="pod">EKS Distro pod</option><option value="r2">R2 reads · default</option><option value="disk">Attached disk · optional</option><option value="bucket">Earlier R2 checkpoints</option><option value="command">Local command</option><option value="retry">Local retry in handler</option><option value="isolated">Offline container</option></select>
+      <select id="deliveryMode"><option value="direct">Local HTTPS · R2 pending</option><option value="r2">R2 via Mac relay</option><option value="lambda">Lambda emulator</option><option value="pod">EKS Distro pod</option><option value="disk">Attached disk · optional</option><option value="bucket">Earlier R2 checkpoints</option><option value="command">Local command</option><option value="retry">Local retry in handler</option><option value="isolated">Offline container</option></select>
     </div>
     <div class="deliveryFlow"><span>Same task</span><i aria-hidden="true">→</i><b id="deliveryWorker"></b><i aria-hidden="true">→</i><span>One result</span></div>
     <figcaption class="hint" id="deliveryHint" aria-live="polite"></figcaption>
@@ -206,6 +292,7 @@ function deliveryDemo(){
 function showDelivery(){
   const choice=$("deliveryMode").value;
   const [label,hint]={
+    direct:["Local worker","The coordinator grants access to selected byte ranges. Each container downloads just those ranges and replies directly. Four workers took about 3.71 seconds for either engine when the local mirror limited their combined bandwidth to 32 MiB/s. Direct R2 needs a read-only key."],
     r2:["VM via pipe","The coordinator reads the index. Isolated workers read only the assigned Parquet ranges via a Mac relay and return counts over pipes. The filtered top ten took 48 R2 reads and zero writes. A lost worker can retry. A lost coordinator starts the query again."],
     disk:["VM via pipe","Workers reply directly. The coordinator also saves progress to its own disk, which a replacement can reopen. The same top ten took 48 R2 reads and zero writes."],
     bucket:["VM via R2","Earlier experiment for a replacement host without the original disk. Saving assignments, replies and progress in R2 cost 24 extra reads and 33 writes on the four-worker top ten. This requires explicit opt-in."],
@@ -216,8 +303,78 @@ function showDelivery(){
     pod:["EKS Distro","One local Kubernetes node scaled from one to four pods and back. A pod died with a completed reply. Its replacement reran the task and the final count included it once. Managed EKS and machine loss remain open."]
   }[choice];
   $("deliveryWorker").textContent=label;
-  $("deliveryWorker").classList.remove("future");
   $("deliveryHint").textContent=hint;
+}
+function queueDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="queuePolicy">Which waiting query gets the next opening?</label>
+      <select id="queuePolicy">
+        <option value="fifo">Arrival order</option>
+        <option value="bounded">Two passes allowed</option>
+        <option value="protected">Two passes already used</option>
+      </select>
+    </div>
+    <div class="deliveryFlow" aria-label="Illustrative admission order" id="queueExample"></div>
+    <figcaption class="hint" id="queueWhy" aria-live="polite"></figcaption>
+  </figure>`;
+}
+function showQueue(){
+  const policy=$("queuePolicy").value;
+  const order=policy==="bounded"?["Lookup A","Lookup B","Large job"]:["Large job","Lookup A","Lookup B"];
+  $("queueExample").innerHTML=order.map((name,i)=>i===0?`<b>${name}</b>`:`<span>${name}</span>`).join('<i aria-hidden="true">→</i>');
+  $("queueWhy").textContent={
+    fifo:"Three queries are already running. A large job arrived before two urgent lookups, so it starts first. Even a lookup with no matches can be late before it checks the index.",
+    bounded:"Both lookups have earlier deadlines. They can each move up one place. The large job has now waited its full allowance, so the next opening goes to it.",
+    protected:"Two other lookups already passed this job. Even the shortest new deadline must wait. This limits how often a job can lose its turn. No running query is interrupted."
+  }[policy];
+}
+function scaleDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="quietMinutes">How quiet is a 20-minute window?</label>
+      <select id="quietMinutes">
+        <option value="0">Always busy</option>
+        <option value="4">4 quiet minutes</option>
+        <option value="10" selected>10 quiet minutes</option>
+        <option value="16">16 quiet minutes</option>
+        <option value="20">Always quiet</option>
+      </select></div>
+    <div class="capacityGrid" id="capacityGrid" aria-hidden="true"></div>
+    <div class="capacityKey"><span>1 row per worker</span><span>1 column per minute</span></div>
+    <figcaption class="hint" aria-live="polite"><strong id="capacityTotal"></strong>
+      Model only. Green means running. Kubernetes would keep one worker during quiet periods and four during the burst. Starting and draining take time in practice.</figcaption>
+  </figure>`;
+}
+function showCapacity(){
+  const quiet=Number($("quietMinutes").value);
+  const minutes=80-3*quiet;
+  $("capacityGrid").innerHTML=Array.from({length:80},(_,i)=>{
+    const minute=i%20, on=i<20 || (minute>=quiet/2 && minute<20-quiet/2);
+    return on?'<i class="on"></i>':'<i></i>';
+  }).join("");
+  $("capacityTotal").textContent=`${minutes} of 80 worker-minutes · ${(80-minutes)*100/80}% saved`;
+}
+function reducerDemo(){
+  return `<figure class="demo">
+    <div class="row"><label for="reducerCount">Who combines a million groups?</label>
+      <select id="reducerCount">
+        <option value="1">One reducer</option><option value="2">Two reducers</option>
+        <option value="4" selected>Four reducers</option>
+      </select></div>
+    <div class="row"><label for="reducerOutput">Which rows do we need?</label>
+      <select id="reducerOutput"><option value="ten">Top ten</option><option value="all">All groups</option></select></div>
+    <div class="deliveryFlow"><span>1,000,000 keys</span><i aria-hidden="true">→</i>
+      <b id="ownerShare"></b><i aria-hidden="true">→</i><span id="finalRows"></span></div>
+    <figcaption class="hint" id="reduceHint" aria-live="polite"></figcaption>
+  </figure>`;
+}
+function showReducers(){
+  const count=Number($("reducerCount").value), ten=$("reducerOutput").value==="ten";
+  $("ownerShare").textContent=`${(1000000/count).toLocaleString("en-US")} per reducer`;
+  $("finalRows").textContent=ten?(count===1?"10 winners":`${10*count} candidates`):"1,000,000 rows";
+  $("reduceHint").textContent="Even split, rounded for illustration. Each key has one owner. "+
+    (count===1?"The coordinator receives every partial count and ranks the totals.":ten?
+      "Every owner sends its top ten. Anything discarded already has ten keys ahead of it. The coordinator ranks all candidates using the same tie-breaker.":
+      "Each reducer returns sorted totals. The coordinator must still merge and return every row.");
 }
 function recoveryDemo(){
   return `<figure class="demo">
@@ -279,18 +436,32 @@ function detailHTML(x){
     </div>
     <h2 id="detailTitle" tabindex="-1">${esc(x.title)}</h2>
     <p>${esc(x.today)}</p>
+    ${x.id==="S14"?report("computeReads","Compare 540 direct local reads"):""}
+    ${x.id==="S14"?report("cpTopology","Estimate when a second host helps"):""}
+    ${x.id==="S17"?report("cpMix","Compare throughput and missed deadlines"):""}
+    ${x.id==="S17"?report("cpAdmission","Compare arrival order and limited priority"):""}
+    ${x.id==="S19"||x.id==="S18"?report("stagedSQL","Compare large queries and network bytes"):""}
+    ${x.id==="S18"?source:""}
+    ${x.id==="S20"?report("cpMix","See measured results with a fixed pool"):""}
+    ${["S12","V01","V02"].includes(x.id)?report("computeRecovery","Replay the Iceberg crash drill"):""}
     ${pinned?`<label class="kicker" for="note">Your review note</label>
       <textarea id="note" maxlength="1500" rows="3" placeholder="What should we decide or check?">${esc(saved.get(x.id))}</textarea>
       <p class="hint" id="where">${esc(privacy())}</p>`:""}
     ${x.id==="S01"?fileDemo():""}
+    ${x.id==="S02"?updateDemo():""}
+    ${x.id==="S18"?windowDemo()+operationDemo():""}
     ${x.id==="S13"?rankDemo():""}
     ${x.id==="S12"?recoveryDemo():""}
     ${x.id==="S14"?deliveryDemo():""}
+    ${x.id==="S17"?queueDemo():""}
+    ${x.id==="S20"?scaleDemo():""}
+    ${x.id==="S19"?reducerDemo():""}
+    ${needs.filter(id=>x.startWith?.[id]).map(id=>`<p>${esc(x.startWith[id])}</p>`).join("")}
     <h3 class="kicker">${done?"What we tested":"To do"}</h3>
     ${list(x.tasks,done)}
     <div class="criteria"><h3 class="kicker">${done?"Verified result":"How we’ll know it works"}</h3><p>${esc(x.pass)}</p></div>
-    ${related.length?`<h3 class="kicker">${needs.length?"Depends on":"Enables"}</h3>${chips(related)}`:""}
-    <div class="source"><code>${esc(path)}</code>${source}</div>
+    ${related.length?`<h3 class="kicker">${needs.length?"Needed to finish":"Enables"}</h3>${chips(related)}`:""}
+    <div class="source"><code>${esc(path)}</code>${x.id==="S18"?report("distributedSQL","See earlier operator comparisons"):source}</div>
   </article>`;
 }
 function closeTask(){
@@ -314,13 +485,42 @@ function showDetails(x){
   const changed=active?.id!==x.id;
   active=x;
   const mode=$("deliveryMode")?.value;
+  const policy=$("queuePolicy")?.value;
   const size=$("files")?.value;
+  const change=$("iceChange")?.value;
+  const op=$("relOp")?.value;
+  const previous=new Map(["quietMinutes","reducerCount","reducerOutput","fileRun","activeKeys","runStorage"].map(id=>[id,$(id)?.value]));
   const offset=dest.scrollTop;
   dest.innerHTML=detailHTML(x);
+  for(const [id,value] of previous){
+    const node=$(id);
+    if(!node)continue;
+    if(value!==undefined)node.value=value;
+    const update={quietMinutes:showCapacity,fileRun:showWindows,activeKeys:keyMemory,runStorage:keyMemory};
+    node.addEventListener("change",update[id]||showReducers);
+  }
+  if($("quietMinutes"))showCapacity();
+  if($("fileRun")){showWindows();keyMemory();}
+  if($("relOp")){
+    if(op)$("relOp").value=op;
+    $("relOp").addEventListener("change",explainOp);
+    explainOp();
+  }
+  if($("iceChange")){
+    if(change)$("iceChange").value=change;
+    $("iceChange").addEventListener("change",showUpdate);
+    showUpdate();
+  }
+  if($("reducerCount"))showReducers();
   if($("deliveryMode")){
     if(mode)$("deliveryMode").value=mode;
     $("deliveryMode").addEventListener("change",showDelivery);
     showDelivery();
+  }
+  if($("queuePolicy")){
+    if(policy)$("queuePolicy").value=policy;
+    $("queuePolicy").addEventListener("change",showQueue);
+    showQueue();
   }
   if($("rankStage")){
     $("rankStage").addEventListener("change",showRank);
@@ -421,7 +621,7 @@ function showCoverage(){
     ["22 / 22","SF1 reference answers","DuckDB control"]
   ];
   const matrix=data.coverage.map(([name,local,files,r2,id])=>{
-    const cells=[local,files,r2].map(value=>value?`<td>${esc(value)}</td>`:
+    const cells=[local,files,r2,data.poolCoverage[name]].map(value=>value?`<td>${esc(value)}</td>`:
       '<td class="missing"><span aria-hidden="true">—</span><span class="sr">Unsupported</span></td>').join("");
     return `<tr data-r2="${!!r2}"><th scope="row"><a href="#${id}">${esc(name)} ${icon("next")}</a></th>${cells}</tr>`;
   });
@@ -437,15 +637,21 @@ function showCoverage(){
         <label class="modeToggle"><input type="checkbox" id="onlyMissing">Unsupported on R2</label>
       </div>
       <p>Select a feature to see the related task. A dash means unsupported in that mode. Each label describes the supported subset.</p>
-      <table class="matrix"><thead><tr><th scope="col">Feature</th><th scope="col">Local SQL</th><th scope="col">File stream</th><th scope="col">Pinned R2</th></tr></thead>
+      <label class="matrixView">Compare
+       <select id="matrixChoice"><option value="remote">Pinned R2 and the worker pool</option><option value="local">Local SQL and file streaming</option></select>
+      </label>
+      <table class="matrix" data-view="remote"><thead><tr><th scope="col">Feature</th><th scope="col">Local SQL</th><th scope="col">File stream</th><th scope="col">Pinned R2</th><th scope="col">Worker pool</th></tr></thead>
       <tbody>${matrix.join("")}</tbody></table>
-      <p>File streams use a supplied path list. Pinned R2 uses the three-column study schema and one integer equality. These examples do not measure overall SQL compatibility.</p>
+      <p>File streams use a supplied path list. Pinned R2 is the single streaming reader. The worker pool adds the dedicated S18 and S19 paths on the three-column schema, tested on one host with indexed HTTPS reads. ${report("distributedSQL","Compare pool timings")}</p>
     </section>
     <section class="bench">
       <div class="benchTitle"><h2>Path to the 22 TPC-H queries</h2>${report("petabyte","See the study")}</div>
       <p>Start with Q6 and Q1. A check mark requires a complete ZeroDuck answer that matches the reference. The part-key lookup is a separate experiment.</p>
       <div id="batches">${batches.join("")}</div>
     </section>`;
+  $("matrixChoice").onchange=e=>{
+    $("panel-coverage").querySelector(".matrix").dataset.view=e.target.value;
+  };
   $("onlyMissing").onchange=e=>{
     document.querySelectorAll("tr[data-r2=true]").forEach(tr=>tr.hidden=e.target.checked);
   };
@@ -459,9 +665,11 @@ function showChecks(){
   }
   const fmt=n=>n.toLocaleString("en-US"), l=r.limits, t=r.tools, w=r.proofs.writer, pilot=r.retirement;
   const groupNames={audit:"Saved results & documentation",build:"Build, layout & I/O",proofs:"Local proofs & models",guest:"DuckDB & guest tests"};
-  const proofNames={frontend:"Original SQL front end",joins:"Shared reader joins",buffer:"Buffer and scheduler",stream:"File list and spill",remote:"R2 planner and reader",scatter:"Worker and gatherer",writer:"Index creation",selector:"Earlier index selector",wide:"64-bit index study"};
-  const imageNames={shared:"Default SQL + joins",stream:"File list + spill",remote:"Remote reader",planner:"Range planner",partial:"Batch worker",gather:"Final merge",frontend:"Original SQL control"};
+  const proofNames={frontend:"Original SQL front end",joins:"Shared reader joins",buffer:"Buffer and scheduler",stream:"File list and spill",remote:"R2 planner and reader",scatter:"Worker and gatherer",exchange:"Key owners and offsets",relations:"Join and distinct arithmetic","disk-merge":"Disk merge offsets and counts",writer:"Index creation",selector:"Earlier index selector",wide:"64-bit index study"};
+  const imageNames={shared:"Default SQL + joins",stream:"File list + spill",remote:"Remote reader",planner:"Range planner",partial:"Batch worker",gather:"Final merge",route:"Key routing + ordered merge",ordered:"Ordered counts",relations:"Distributed SQL operators",external:"Merge sorted counts on disk",frontend:"Original SQL control"};
   const definition=(key,text)=>`<div><dt>${esc(key)}</dt><dd>${esc(text)}</dd></div>`;
+  const channels=r.tests.reduce((sum,row)=>sum+(row.apple_channels||0),0);
+  const commands=r.tests.reduce((sum,row)=>sum+(row.apple_invocations||0),0);
   const groups=Object.entries(groupNames).map(([group,name])=>{
     const rows=r.tests.filter(x=>x.group===group);
     return `<details class="suite"><summary>${name}<span>${rows.length} passed</span></summary>
@@ -477,6 +685,7 @@ function showChecks(){
     <div class="checkGrid">
       <section><h2>What ran</h2><p>Expand a group to see the individual checks. Each short name works with <code>python3 workspace/check.py NAME</code>.</p>
         ${groups}
+        ${channels?`<p><b>Apple test connections</b> · ${fmt(commands)} fresh Linux processes shared ${fmt(channels)} interactive sessions across the instrumented test groups. One session can serve many commands. Open pipes on the Mac require a separate measurement.</p>`:""}
         <p>Git base <code>${esc(r.base)}</code>${r.dirty?" plus local changes":""}. Run <code>python3 workspace/check.py status</code> to compare this record with the current checkout and any later attempts.</p>
       </section>
       <section><h2>What the proofs cover</h2>
@@ -490,15 +699,22 @@ function showChecks(){
         ${r.recovery?`<p>The recovery model explored ${fmt(r.recovery.distinct)} states for four tasks and two leaders. It caught ${r.recovery.counterexample} broken rules, including a late result, a duplicate and a change of snapshot. It assumes conditional writes work. It cannot prove the complete reader or guarantee progress after a crash.</p>${report("exRecovery","Replay the live R2 crash test")}`:""}
         ${r.sharing?`<p>The shared pool model checked ${fmt(r.sharing.distinct)} states and caught ${r.sharing.counterexample} broken rules. Two slots could leave three remote attempts outstanding. Keeping every uncertain slot reserved ruled that out across ${fmt(r.sharing.held)} states and can exhaust the pool.</p>${report("sharedQueue","Compare four queries in one pool")}`:""}
         ${r.ledger?`<p>The disk budget model checked ${fmt(r.ledger.distinct)} states and caught ${r.ledger.counterexample} unsafe changes. A replacement can use a free slot while another reply is still unconfirmed. This assumes one owner and atomic disk updates.</p>${report("poolLedger","Replay the two restarts")}`:""}
+        ${r.confirmation?`<p>The confirmation model checked ${fmt(r.confirmation.distinct)} states and caught ${r.confirmation.counterexample} unsafe changes. An old completion can never free a newer invocation under the one-send assumption. A proxy that silently resends requests breaks this guarantee.</p>${report("cpMix","See the lost reply experiment")}`:""}
+        ${r.rounds?`<p>The staged query model checked ${fmt(r.rounds.distinct)} states. It caught ${r.rounds.counterexample} unsafe changes, including counting an acknowledged batch twice, discarding its data too soon or giving a retry a fresh read budget.</p>`:""}
+        ${r.peer?`<p>The two-input exchange model checked ${fmt(r.peer.distinct)} states and caught ${r.peer.counterexample} unsafe changes. With three input tasks and two reducers, the model required a receipt for every contribution, even empty ones. A separate trace finished after both a reader retry and a reducer retry.</p>${report("distributedSQL","See the measured join cases")}`:""}
         <div class="checkNote"><h3>Why a passing test can reveal a risk</h3>
           <p>The cleanup model produced ${pilot.counterexample} expected counterexamples. All ${pilot.replays} replays matched the saved outcomes, including cases where a delayed delete broke a new snapshot. Remote deletion remains disabled.</p>
           <a href="#V01">Review snapshot correctness →</a></div>
       </section>
       <section><h2>Which limit applies?</h2>
-        <p>The writer gathers a file inventory before publishing. Once a prepared index exists, a reader can consume many successive batches.</p>
-        <dl>${definition("Iceberg inventory",fmt(l.inventory_files)+" files per capture")}
+        <p>The new writer streams manifests and keeps its working inventory on disk. The original capture path has a separate file limit.</p>
+        <dl>${definition("Original Iceberg capture",fmt(l.inventory_files)+" files per capture")}
+          ${definition("Streaming publisher","409,700 physical files checked in one local snapshot")}
+          ${l.writer_parents?definition("Iceberg manifest blocks",l.writer_block_mib+" MiB or "+fmt(l.writer_block_records)+" records per block. Up to "+fmt(l.writer_parents)+" parent steps per update.")+definition("Publisher defaults",fmt(l.writer_disk_mib)+" MiB per SQLite database. Reserve "+fmt(l.writer_reserve_mib)+" MiB of free disk."):""}
           ${definition("Directory budget",fmt(l.directory_files)+" files")}
           ${l.rpc_reply_bytes?definition("Direct worker messages",fmt(l.rpc_request_bytes)+" bytes per request, "+fmt(l.rpc_reply_bytes)+" bytes per reply, "+fmt(l.rpc_scratch_mib)+" MiB of local scratch per worker."):""}
+          ${l.peer_window?definition("Dedicated pool",fmt(l.peer_window)+" tasks per batch by default, up to "+fmt(l.peer_window_cap)+". The job can repeat batches. Up to "+l.peer_map_mib+" MiB per partial and "+l.peer_held_mib+" MiB retained per reader.")+definition("Default reducer limits",l.peer_owner_mib+" MiB per reply, "+l.peer_rank_mib+" MiB final input, "+l.peer_tx_mib+" MiB reserved for exchanges including retries."):""}
+          ${l.peer_disk_max_mib?definition("Optional local disk",fmt(l.peer_disk_min_mib)+" to "+fmt(l.peer_disk_max_mib)+" MiB per process. "+fmt(l.peer_block_bytes/1024)+" KiB blocks. Backpressure every "+l.peer_writeback_mib+" MiB. No object writes or recovery log."):""}
           ${definition("Reader batch",l.frame_files+" files by default, "+l.frame_max+" max")}
           ${definition("In-memory keys",fmt(l.local_keys)+" local, "+fmt(l.remote_keys)+" remote")}
           ${definition("Scratch per reader",l.scratch_mib+" MiB, plus the same for the final merge")}
@@ -508,7 +724,7 @@ function showChecks(){
           ${definition("Direct R2 data budget",fmt(l.data_reads)+" ranges or "+fmt(l.data_mib)+" MiB")}
           ${definition("Index budget",fmt(l.index_gets)+" reads or "+l.index_mib+" MiB")}
           ${definition("Direct R2 result budget",l.result_mib+" MiB")}</dl>
-        <div class="chips">${chip("S01")}</div>
+        <div class="chips">${chip("S01")}${chip("S02")}${chip("S18")}${chip("S19")}</div>
       </section>
       <section><h2>Reader builds</h2><p>The file size and first 12 digits of each SHA-256 identify the build used for these checks.</p>
         <dl>${Object.entries(imageNames).filter(([k])=>r.binaries[k]).map(([k,name])=>definition(name,fmt(r.binaries[k].bytes)+" B · "+r.binaries[k].sha)).join("")}</dl>
@@ -529,10 +745,10 @@ function showChanges(){
 // catches edits on the same day, even when their totals stay the same.
 function trackReview(){
   const key = "zeroduck.roadmap.reviewed.v1";
-  const {focus, goals, headline, coverage, tpch, reviewed}=data;
+  const {focus, goals, headline, coverage, poolCoverage, tpch, reviewed}=data;
   const items=entries.map(({phase,...item})=>({...item,stage:phase.order}));
   const latest=data.changes[0]?.title;
-  const current=JSON.stringify({focus,goals,headline,items,coverage,tpch,reviewed,latest});
+  const current=JSON.stringify({focus,goals,headline,items,coverage,poolCoverage,tpch,reviewed,latest});
   const raw=localStorage.getItem(key);
   if(!raw){localStorage.setItem(key,current);return}
   const before=JSON.parse(raw);
@@ -565,7 +781,7 @@ function trackReview(){
   for(const old of before.items){
     if(!byID.has(old.id))changes.push("Removed "+esc(old.id+" · "+old.title)+".");
   }
-  if(different(coverage,before.coverage) || different(tpch,before.tpch)){
+  if(different(coverage,before.coverage) || different(poolCoverage,before.poolCoverage) || different(tpch,before.tpch)){
     changes.push('The <a href="#coverage">SQL coverage or TPC-H results</a> changed.');
   }
   if(before.latest!==latest)changes.push(`New decision · <a href="#changes">${esc(latest)}</a>`);
@@ -604,6 +820,11 @@ function navigate(){
   $("headline").textContent=description;
   if(r.page==="work"){
     const item=renderList();
+    if(location.hash==="#priorities"){
+      $("priorities").open=true;
+      $("priorities").scrollIntoView({block:"start"});
+      return;
+    }
     if(!r.id){window.scrollTo(0,0);return}
     if(!item)return;
     const target=$("row-"+item.id);
@@ -626,6 +847,15 @@ function navigate(){
   }
 }
 $("goals").innerHTML=data.goals.map(goalCard).join("");
+$("rankedTasks").innerHTML=data.priorities.map((r,i)=>{
+  const disk=r.metric==="written", query=new URLSearchParams(disk?{spill:r.example}:{read:r.example,measure:r.metric});
+  return `<li>
+    <a class="suggested" href="#${esc(r.id)}"><span class="bullet">${i+1}</span>${esc(r.title)} ${icon("next")}</a>
+    <p>${esc(r.why)}</p>
+    <p><b>Target</b> ${esc(r.target)}</p>
+    <a class="jump" href="${esc(data.report)}?${esc(query.toString())}#${disk?"spillSQL":"stagedSQL"}">${esc(r.link)} ${icon("jump")}</a>
+  </li>`;
+}).join("");
 $("report").href=data.report;
 $("research").href=data.report+"#updates";
 $("foot").textContent=(data.live?"":"Offline copy · ")+"Counts refer to tracked items. Verified results apply only to the tests described.";
