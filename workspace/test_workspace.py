@@ -285,6 +285,25 @@ class Runner(unittest.TestCase):
         self.assertEqual(env["ML_TEST_LOCAL_BINDING"], "1")
         self.assertNotIn("ZD_TEST_CHANNEL_LOG", env)
 
+    def test_inconclusive_proof_preserves_solver_detail_without_passing(self):
+        receipt = {
+            "schema": "zerolang-proof-receipt-v2",
+            "ok": False,
+            "verdict": "UNKNOWN",
+            "padding": "x" * 450,
+            "solved_queries": [{"solver": "bitwuzla", "ms": 60000, "status": "unknown"}],
+        }
+        probe = f"import sys;print({json.dumps(receipt)!r});sys.exit(1)"
+        script = (
+            f"import sys; sys.path.insert(0, {str(facts.ROOT / 'verification')!r}); "
+            f"from images import invoke; invoke([sys.executable, '-IS', '-c', {probe!r}], '.')"
+        )
+        item = Check("unresolved", "proofs", "", STD + " -c " + shlex.quote(script))
+        result = check.run_check(item, self.out, {})
+        self.assertEqual(result["state"], "failed")
+        lines = (self.out / "unresolved.log").read_text().splitlines()
+        self.assertEqual(json.loads(lines[0]), receipt)
+
     def test_guest_counts_are_separate_from_cli_output(self):
         for i, data in enumerate(("2 8\n1 1\n", "", "1 0\n", "17 40\n", "1 2 3\n")):
             out = self.out / f"counts-{i}"
