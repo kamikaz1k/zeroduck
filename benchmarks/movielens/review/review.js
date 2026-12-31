@@ -670,8 +670,8 @@ function showCoverage(){
       <p>File streams use a supplied path list. Pinned R2 is the single streaming reader. The worker pool includes the earlier three-column queries and the new analytical SQL mode. Both use dedicated Linux workers on one host. The new mode used an HTTPS mirror. ${report("sqlLab","Compare analytical queries")} ${report("distributedSQL","Earlier pool timings")}</p>
     </section>
     <section class="bench">
-      <div class="benchTitle"><h2>Path to the 22 TPC-H queries</h2>${report("petabyte","See the study")}</div>
-      <p>Start with Q6 and Q1. A check mark requires a complete ZeroDuck answer that matches the reference. The part-key lookup is a separate experiment.</p>
+      <div class="benchTitle"><h2>Path to the 22 TPC-H queries</h2>${report("sqlLab","See the SQL comparisons")}</div>
+      <p>Each check mark requires a complete ZeroDuck answer that matches the reference. Q1 and Q6 used all 6,001,215 line items. The part-key lookup and alternative shipping queries are separate experiments.</p>
       <div id="batches">${batches.join("")}</div>
     </section>`;
   $("matrixChoice").onchange=e=>{

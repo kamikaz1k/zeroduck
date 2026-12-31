@@ -1,12 +1,12 @@
 #!/bin/bash
-# Pass --example for a small, disposable query on the same guest.
+# Pass --example or --example-dates for disposable data on the same guest.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 root=$PWD
 base=$root/.build/vm-input
 native=$base/analytics
-if [[ $# -gt 0 && ( $1 != --example || $# -gt 2 ) ]]; then
-  echo "Usage: bash benchmarks/analytics/qualify.sh [--example [SQL]]" >&2
+if [[ $# -gt 0 && ( ( $1 != --example && $1 != --example-dates ) || $# -gt 2 ) ]]; then
+  echo "Usage: bash benchmarks/analytics/qualify.sh [--example|--example-dates [SQL]]" >&2
   exit 2
 fi
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
@@ -29,11 +29,20 @@ else
   images=/inputs/analytics
 fi
 
-if [[ ${1:-} == --example ]]; then
-  .venv/bin/python -B benchmarks/analytics/qa_fixtures.py "$stage" >&2
+if [[ $# -gt 0 ]]; then
+  if [[ $1 == --example-dates ]]; then
+    .venv/bin/python -B benchmarks/analytics/qa_value_fixtures.py "$stage"
+    table=lineitem
+    indexed=l_shipdate
+    statement="SELECT SUM(l_extendedprice * l_discount) AS revenue FROM lineitem WHERE l_shipdate >= DATE '1994-01-01' AND l_shipdate < DATE '1994-01-01' + INTERVAL 1 YEAR AND l_discount BETWEEN .05 AND .07 AND l_quantity < 24"
+  else
+    .venv/bin/python -B benchmarks/analytics/qa_fixtures.py "$stage" >&2
+    table=sales
+    indexed=region
+    statement="SELECT region, product_category, SUM(revenue), AVG(quantity) FROM sales WHERE region IN ('US','UK') AND revenue > 100 GROUP BY 1,2 HAVING SUM(revenue)>100 ORDER BY 3 DESC,1,2 LIMIT 10"
+  fi
   ./zeroduck --publish-analytics --objects "$stage/objects" --pin "$stage/table.json" \
-    --table sales --index region "$stage"/part-*.parquet >&2
-  statement="SELECT region, product_category, SUM(revenue), AVG(quantity) FROM sales WHERE region IN ('US','UK') AND revenue > 100 GROUP BY 1,2 HAVING SUM(revenue)>100 ORDER BY 3 DESC,1,2 LIMIT 10"
+    --table "$table" --index "$indexed" "$stage"/part-*.parquet >&2
   "${driver[@]}" "$scripts/qa_cli.py" --native-dir "$images" --objects "$guest/objects" \
     --pin "$guest/table.json" --stats -q "${2:-$statement}"
 else

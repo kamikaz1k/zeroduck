@@ -12,6 +12,7 @@ import pyarrow.parquet as pq
 from qa_codes import producer
 from qa_fixtures import prepare, sales_file
 from qa_publish import publish
+from qa_value_fixtures import prepare as prepare_values
 from r2_pages import Local, encode
 
 QUERIES = [
@@ -91,7 +92,10 @@ def pins(folder, root):
                     "bucket": pa.array([n // group_rows for n in range(count)], pa.int32()),
                     "key_id": pa.array(range(count), pa.int64()),
                     "value": pa.array(
-                        [None if (n + i) % 17 == 0 else (i + 1) * (n - 1000) for n in range(count)],
+                        [
+                            None if (n + i) % 17 == 0 else (i + 1) * (n - 1000)
+                            for n in range(count)
+                        ],
                         pa.int64(),
                     ),
                 }
@@ -134,6 +138,7 @@ def pins(folder, root):
                 )
         bundle.update(refill=ticket(large), refill_cases=cases)
         (folder / "pins.json").write_bytes(encode(bundle))
+        prepare_values(folder, lake, codes)
 
         def broken(header, sql, frame):
             result = codes(header, sql, frame)

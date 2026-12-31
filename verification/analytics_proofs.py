@@ -23,6 +23,46 @@ MASK = (1 << 32) - 1
 def checks():
     a, b = param("prior"), param("added")
     out = result("combined")
+    # Three-valued truth order 0 = FALSE, 1 = UNKNOWN, 2 = TRUE.
+    # These slices cover the reduction, independently of predicate parsing.
+    truth = param("truth")
+    yield fragment(
+        "qa-exec", "sql-not", 2216, 2218, [("truth", "x3")], {"combined": "x3"},
+        [le(truth, 2)],
+        [eq(out, choose(eq(truth, 1), 1, choose(eq(truth, 0), 2, 0))), le(out, 2)],
+        [Case({"truth": i}, {"combined": 2 - i}) for i in range(3)],
+    )
+    operator = param("operator")
+    yield fragment(
+        "qa-exec", "sql-and-or", 2221, 2226,
+        [("prior", "x5"), ("added", "x3"), ("operator", "x4")], {"combined": "x3"},
+        [le(a, 2), le(b, 2), le(1, operator), le(operator, 2)],
+        [eq(out, choose(eq(operator, 1), choose(le(a, b), a, b), choose(le(a, b), b, a))),
+         le(out, 2)],
+        [Case({"prior": i, "added": j, "operator": k},
+              {"combined": (min if k == 1 else max)(i, j)})
+         for k in (1,2) for i in range(3) for j in range(3)],
+    )
+    # Scope ends before the unsupported-scale branch, which is tested separately.
+    yield fragment(
+        "qa-bind", "product-scale", 1334, 1335,
+        [("prior", "x5"), ("added", "x6")], {"combined": "x1"},
+        [le(a, 18), le(b, 18)],
+        [eq(out, add(a,b)), le(out, 36), le(a,out), le(b,out)],
+        [Case({"prior": i, "added": j}, {"combined": i+j})
+         for i,j in ((0,0), (2,2), (4,2), (0,18), (9,10), (18,18))],
+    )
+    # Check signed absolute value, including INT64_MIN, and the actual
+    # exclusive DECIMAL coefficient limit loaded by the execution image.
+    coefficient = param("coefficient")
+    yield fragment(
+        "qa-exec", "decimal-magnitude", 2045, 2050,
+        [("coefficient", "x0")], {"magnitude": "x4", "limit": "x6"}, [],
+        [eq(result("magnitude"), choose(lt(coefficient, 1 << 63), coefficient, sub(0,coefficient))),
+         eq(result("limit"), 10**18)],
+        [Case({"coefficient": i & U64}, {"magnitude": abs(i), "limit": 10**18})
+         for i in (0, -1, 1, 10**18-1, 10**18, -(10**18), MAX, -(1 << 63))],
+    )
     for name, pc, incoming in (("posting-union", 68, "x4"), ("keep-unindexed", 73, "x1")):
         yield fragment(
             "qa-route",

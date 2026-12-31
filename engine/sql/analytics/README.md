@@ -27,6 +27,22 @@ bash benchmarks/analytics/qualify.sh --example \
     GROUP BY 1 HAVING count(*) > 5 ORDER BY 3 DESC, 1 LIMIT 10"
 ```
 
+For a date and price query on 213 synthetic line items, use
+
+```sh
+bash benchmarks/analytics/qualify.sh --example-dates \
+  "SELECT l_shipmode, COUNT(*), SUM(l_extendedprice * l_discount) AS revenue
+     FROM lineitem
+    WHERE l_shipdate >= DATE '1994-01-01'
+      AND l_shipdate < DATE '1994-01-01' + INTERVAL 1 YEAR
+      AND (l_discount BETWEEN .05 AND .07 OR l_quantity < 10)
+    GROUP BY 1 ORDER BY 1"
+```
+
+The fixture has NULLs, negative prices and dates before 1970. The
+[full-size comparison](../../../benchmarks/results/analytics/lineitem.md)
+uses eight generated SF1 files and the exact Q1 and Q6 statements.
+
 On Linux ARM64 you can also use your own compatible files. Publication
 copies and verifies the selected files and builds an immutable directory.
 Allow disk space for those copies, index pages and the publication
@@ -56,13 +72,35 @@ column hashes. Publication and queries are separate actions.
 
 | Operator | Supported here |
 | --- | --- |
-| Input | One immutable flat table. At most 63 named INT32, INT64 or UTF-8 string fields. Optional columns are supported. Use unique lower-case ASCII names starting with a letter or underscore. |
-| WHERE | Up to 16 predicates, 64 literals in total. Signed comparisons, `IS [NOT] NULL`, `BETWEEN`, `IN` with up to 16 items, `starts_with` and `contains`. Flat AND/OR with AND binding more tightly. Text comparisons use bytes. |
-| Projection | Up to four scalar outputs, or up to four grouped keys followed by up to eight measures. One checked `+`, `-` or `*` per numeric expression with a column or integer on the right. Explicit `AS` aliases must be unique and must not shadow a source field. |
-| Aggregates | `COUNT(*)`, `COUNT(expr)`, integer `SUM`, `AVG`, `MIN`, `MAX`. Group in select-list order using the same expressions, ordinals or aliases. A scalar aggregate on empty input returns a row with zero counts and NULL for undefined measures. |
-| HAVING | One projected measure compared with a signed integer after the global merge. |
-| Ranking | One selected sort expression, ASC or DESC, optional ascending tie breakers in key order, NULLs last. Ranked queries require a LIMIT of 1–4,096. Include tie breakers for reproducible boundary rows. |
-| Other SQL | Joins, DISTINCT, dates, DECIMAL, DOUBLE columns, arbitrary nested expressions, window functions and a general ORDER BY are outside this path. The [existing workers](../exchange/README.md) separately handle a subset of joins and distinct counts. |
+| Input | One immutable flat table with up to 63 named INT32, INT64, DATE, DECIMAL or UTF-8 string fields. Optional columns are supported. Use unique lower-case ASCII names starting with a letter or underscore. |
+| WHERE | Up to 16 predicate leaves per Boolean program, 64 literals in total. Parentheses, NOT, AND and OR use SQL three-valued logic. Compare fields with literals or compatible fields. Supports `IS [NOT] NULL`, `[NOT] BETWEEN`, `[NOT] IN` with up to 16 items, `starts_with` and `contains`. Text comparisons use bytes. |
+| Projection | Up to four scalar outputs, or up to four grouped keys followed by up to eight measures. Checked `+`, `-`, `*`, parentheses, numeric casts and a searched `CASE WHEN … THEN … [ELSE …] END` with one condition per CASE. CASE can nest. Only the selected arm is evaluated. Explicit `AS` aliases must be unique and must not shadow a source field. |
+| Aggregates | `COUNT(*)`, `COUNT(expr)`, numeric `SUM` and `AVG`, numeric or date `MIN` and `MAX`. Group in select-list order. Use aliases or ordinals for complex expressions. A scalar aggregate on empty input returns a row with zero counts and NULL for undefined measures. |
+| HAVING | One projected numeric measure compared with a constant representable at the measure's scale after the global merge. |
+| Ranking | Ascending order by a prefix of the grouped keys can stream without LIMIT. Other supported rankings use one selected expression, ASC or DESC, optional ascending tie breakers in key order, NULLs last, with LIMIT 1–4,096. Include tie breakers for reproducible boundary rows. |
+| Other SQL | Joins, DISTINCT, DOUBLE columns, general functions, division, window functions and arbitrary ORDER BY remain outside this path. The [existing workers](../exchange/README.md) separately handle a subset of joins and distinct counts. |
+
+### Dates and money
+
+* DATE uses a Parquet INT32 day count. Literals accept ISO dates from
+  0001-01-01 through 9999-12-31, either `DATE '…'` or `CAST('…' AS DATE)`.
+  A literal may add or subtract a whole DAY, MONTH or YEAR interval. Month
+  and year shifts clamp to the last valid day. Timestamp and time zone
+  semantics are outside this reader.
+* DECIMAL supports 1–18 digits, scale 0 through precision, using Parquet
+  INT32, INT64 or fixed-width big-endian coefficients of 1–8 bytes. All
+  files in one pin must agree on the physical representation. INTEGER,
+  BIGINT and DECIMAL casts check the destination range. Fractions round
+  to nearest, with ties away from zero, when explicitly reducing scale.
+* Arithmetic keeps scaled integers. A product adds scales. Row expressions
+  reject scales above 18 or decimal coefficients of magnitude 10^18 or
+  greater. Some expressions DuckDB can evaluate at higher precision fail
+  here. SUM and the numerator for AVG use checked signed 128-bit totals.
+  We compare exact decimal results without a floating-point conversion
+  and validate AVG separately as a floating-point result.
+* A statement must also fit its 8 KiB plan. The parser limits Boolean
+  nesting to 16 and scalar nesting to 24 levels. Text, CASE expressions
+  and other scalar operations share the plan's variable-length space.
 
 ## Where the work happens
 
@@ -85,12 +123,14 @@ column hashes. Publication and queries are separate actions.
    independently binds them and checks the fingerprint before scanning.
    Bad SQL can cost an index root GET. It causes no Parquet reads.
 3. **Route.** The binder chooses one safe indexed equality or membership
-   list from a conjunction. Signed integers use the low 32 bits. Strings
+   list from a conjunction. Signed integers, day counts and scaled
+   coefficients use the low 32 bits. Strings
    use a 32-bit hash of the UTF-8 bytes. `qa-route` selects postings and
    unions the masks for each file with its mandatory mask. Duplicate keys
    and overlapping groups do not multiply reads. A collision such as
-   `'Aa'` and `'BB'` only admits extra candidates. OR and unindexed
-   conditions fall back to the inventory. The scanner evaluates the full
+   `'Aa'` and `'BB'` only admits extra candidates. Negation and OR can
+   disable pruning. A condition inside CASE cannot restrict the input.
+   The scanner evaluates the full
    predicate on each row before computing projected arithmetic.
 4. **Execute.** Each task gets only the selected contiguous column ranges.
    The scan checks their hashes, decompresses the supported pages, handles
@@ -106,8 +146,8 @@ column hashes. Publication and queries are separate actions.
    rational comparisons precede decimal formatting. HAVING and the bounded
    ranking heap see complete groups, including groups split across runs.
 
-The three [literal programs](build.sh) together occupy **12,288 ELF bytes**
-(3,664 for binding, 752 for routing and 7,872 for execution). The number
+The three [literal programs](build.sh) together occupy **18,768 ELF bytes**
+(8,336 for binding, 752 for routing and 9,680 for execution). The number
 excludes Python, the launcher, publication tools, TLS and container layers.
 Python manages object identities, page streams, range grants, flow control,
 scratch files and the test harness. SQL parsing, predicate evaluation,

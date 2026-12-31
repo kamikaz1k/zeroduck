@@ -6,8 +6,29 @@ import re
 import struct
 
 BLOCK = 8192
-TYPES = ("", "int32", "int64", "string")
+TYPES = ("", "int32", "int64", "string", "date32[day]")
+DECIMAL = re.compile(
+    r"decimal128\(([1-9][0-9]?), ([0-9]|[1-9][0-9])\):(int32|int64|fixed[1-8])"
+)
 ID = re.compile("[a-z_][a-z_0-9]*")
+
+
+def field_type(kind):
+    """Low byte is the SQL type. DECIMAL carries its physical width separately."""
+    if kind in TYPES[1:]:
+        return TYPES.index(kind)
+    match = DECIMAL.fullmatch(kind) if isinstance(kind, str) else None
+    if match is None:
+        raise ValueError("unsupported pinned column")
+    p, s, storage = match.groups()
+    precision, scale = int(p), int(s)
+    # Widths 1..8 denote big-endian two's complement. Codes 9 and 10
+    # denote the little-endian INT32 and INT64 Parquet encodings.
+    physical = 9 if storage == "int32" else 10 if storage == "int64" else int(storage[-1])
+    width = {9: 4, 10: 8}.get(physical, physical)
+    if scale > precision or 10**precision > 1 << (8 * width - 1):
+        raise ValueError("invalid DECIMAL precision, scale or physical width")
+    return 32 + scale + (physical << 8) + (precision << 16)
 
 
 def schema(table, fields, indexed):
@@ -29,11 +50,10 @@ def schema(table, fields, indexed):
             or not ID.fullmatch(name)
             or len(name) >= 56
             or name in names
-            or kind not in TYPES[1:]
         ):
             raise ValueError("invalid or repeated pinned column")
         names.add(name)
-        result += struct.pack("<Q56s", TYPES.index(kind), name.encode())
+        result += struct.pack("<Q56s", field_type(kind), name.encode())
     return bytes(result).ljust(4096, b"\0")
 
 

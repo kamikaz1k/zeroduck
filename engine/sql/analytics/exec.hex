@@ -7,7 +7,7 @@
 0000000040003800 0200000000000000
 0100000005000000 0000000000000000
 0000400000000000 0000400000000000
-c01e000000000000 c01e000000000000
+d025000000000000 d025000000000000
 0010000000000000
 51e5746406000000 0000000000000000
 0000000000000000 0000000000000000
@@ -243,7 +243,7 @@ c1ffff54 eafcffb5 20000014 1f2003d5
 ; @376 packed groups, 0..32 bits. Bits consumed LSB first
 7f0400f1 61faff54 77000014 1f2003d5
 1f2003d5 421d0091 42fc43d3 df0102eb
-88f9ff54 cef17dd3 0f0080d2 100080d2
+88c50054 cef17dd3 0f0080d2 100080d2
 ; @388
 1f0209eb 02010054 1f0006eb a2f8ff54
 02144038 4220d09a ef0102aa 10220091
@@ -253,7 +253,7 @@ f8ffff17 e2010c8a ef25c99a 100209cb
 20025fd6 1f2003d5 1f2003d5 1f2003d5
 ; @412 plain() x0 cursor, x6 end, x25 physical type, x1 signed integer
 ; or pointer to little-endian byte array. Embedded NULs are not terminators.
-c20000cb 5f1000f1 c3f5ff54 3f0700f1
+c20000cb ff050014 c3f5ff54 3f0700f1
 61000054 014480b8 c0035fd6 3f0b00f1
 a1000054 5f2000f1 c3f4ff54 018440f8
 c0035fd6 e10300aa 024440b8 c30000cb
@@ -274,7 +274,7 @@ b602168b 173aa0d2 7702178b 380080d2
 a0064029 1f0018eb 41efff54 3f0400f1
 08efff54 814a00f9 00008092 804e00f9
 ba0640f9 7aeeffb4 b5420091 60020291
-19687838 9b2640f9 fc0317aa fd0e1b8b
+19687838 a7050014 fc0317aa fd0e1b8b
 b7031b8b cfffff97 80020491 0010188b
 1c7400a9 03000014 1f2003d5 1f2003d5
 ; @488 page header, codec validation and input span
@@ -334,7 +334,7 @@ fe1b40f9 c0035fd6 1f2003d5 1f2003d5
 820140f9 5f0d00f1 41010054 e0030eaa
 014440b8 830540f9 6202028b e5ffff17
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
-df0102eb e0fdff54 8bfdff54 800080d2
+df0102eb 60a20054 8bfdff54 800080d2
 c0035fd6 1f2003d5 1f2003d5 1f2003d5
 ; @680 starts_with / contains. Empty substring matches every defined value.
 820d40a9 6202028b e0030eaa 014440b8
@@ -347,27 +347,27 @@ e0015fd6 1f2003d5 1f2003d5 1f2003d5
 ; @708 Filter term x7. NULL only passes explicit IS NULL.
 ef031eaa e02c40a9 6a020291 4a696038
 b0ffff97 7f3900f1 c0000054 7f4100f1
-e0000054 41feffb4 ee0300aa 09000014
+e0000054 e1be00b4 ee0300aa 09000014
 200080d2 000001cb e0015fd6 e00301aa
 e0015fd6 1f2003d5 1f2003d5 1f2003d5
 ; @728 non-null
-ed3041a9 60022091 0c100c8b 7f4500f1
+ed3041a9 e3050014 0c100c8b 7f4500f1
 00010054 7f4900f1 c0010054 7f5100f1
 09f9ff54 b3ffff97 00000b8a e0015fd6
 ; @740 membership
 b0ffff97 1f0800f1 e0faff54 8c410091
-ad0500f1 61ffff54 d5ffff17 1f2003d5
+ad0500f1 61ffff54 d6050014 1f2003d5
 ; @748 inclusive range (lower <= cell <= upper)
 a8ffff97 1f0400f1 20faff54 8c410091
 a4ffff97 1f1000f1 a0f9ff54 caffff17
 ; @756 flat AND binds more tightly than OR. Stop at the first true clause.
-fe1f00f9 701640f9 310080d2 67021091
+fe1f00f9 701640f9 9a050014 67021091
 900100b4 e01040f9 600000b4 310100b5
-310080d2 710000b4 c6ffff97 f10300aa
+310080d2 710000b4 c6ffff97 11084092
 e7000191 100600d1 f6ffff17 1f2003d5
 e00311aa fe1f40f9 c0035fd6 1f2003d5
 ; @776 scalar expression x22 -> x0,x1 or reject arithmetic overflow.
-ef031eaa 1f2003d5 c00240f9 600400b4
+ef031eaa af040014 c00240f9 600400b4
 6cffff97 610400b4 c30640f9 230400b4
 e40300aa c00641a9 610000b4 65ffff97
 010300b4 7fa800f1 c0000054 7fac00f1
@@ -731,9 +731,9 @@ bf010ceb 63000054 ad010ccb 00040091
 2508c79a a684079b 08fc60d3 088106aa
 0209c79a 46a0079b e803002a 088106aa
 0309c79a 66a0079b c6c00091 46fd1f38
-608002aa e10305aa 040001aa 24feffb5
+608002aa e10305aa 040001aa 242000b4
 ; @1828 reverse scratch digits are now forward text
-42154038 22150038 5f010beb a3ffff54
+f0ffff17 22150038 5f010beb a3ffff54
 4d0200b4 c20580d2 22150038 ce0480d2
 ; @1836 fractional part. Multiply remainder by ten at full width
 a57dc79b ad7d079b 020680d2 650000b5
@@ -750,20 +750,198 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 41000054 24150038 420400f1 41ffff54
 23150038 c0035fd6 1f2003d5 1f2003d5
 ; @1876 signed integer
-000440f9 01fc7f93 2c0080d2 a5ffff17
+b8000014 01fc7f93 2c0080d2 a5ffff17
 c0035fd6 1f2003d5 1f2003d5 1f2003d5
 ; @1884 Emit a complete row as CSV without a header. Four escaped
-; 56-byte strings + eight signed measures fit the 1024-byte line.
+; 56-byte strings + eight signed measures fit the 1280-byte line.
 fe6f00f9 ef0300aa 100080d2 710e40f9
-621240f9 3102028b 89023091 1f2003d5
+621240f9 3102028b 89022c91 1f2003d5
 ; @1892
 700000b4 820580d2 22150038 64020491
 8418108b 821040f9 c20000b5 821440f9
 e001028b 811840f9 d2ffff97 08000014
 ; @1904
 e0030faa e10310aa 7efeff97 830000b4
-ec0302aa 87ffff97 1f2003d5 1f2003d5
+ec0302aa 9f000094 1f2003d5 1f2003d5
 ; @1912
 10060091 1f0211eb 43fdff54 420180d2
-22150038 81023091 220101cb fe6f40f9
+22150038 81022c91 220101cb fe6f40f9
 f8f8ff17 1f2003d5 1f2003d5 1f2003d5
+; @1924 Resolve physical storage once per column before either PLAIN
+; or dictionary decoding. 1 = signed LE32, 2 = LE64, 3 = UTF-8,
+; 4..11 = FIXED_LEN_BYTE_ARRAY with length equal to code minus 3.
+3f0f00f1 29020054 1f2003d5 1f2003d5
+; @1928
+3f1300f1 60010054 790a4091 390301d1
+396b7838 3f2700f1 c0000054 3f2b00f1
+00010054 390f0091 04000014 1f2003d5
+; @1940
+390080d2 01000014 9b2640f9 47faff17
+590080d2 fdffff17 1f2003d5 1f2003d5
+; @1948 Bound each input before loading it, including 1, 2 and 3 bytes.
+3f0f00f1 68000054 5f1000f1 fff9ff17
+; @1952 sign extend the first byte and shift in the remaining bytes
+230f00d1 5f0003eb 4335ff54 01148038
+630400f1 a0000054 02144038 412001aa
+630400f1 a1ffff54 c0035fd6 1f2003d5
+; @1964 DuckDB may write a full 32-group (256-entry) terminal
+; bit-packed block for dictionary ids. The page end test at 406 still
+; requires the exact encoded length. 400 suppresses every padded store.
+df8100f1 e133ff54 02d2a0d2 6202028b
+7f0102eb 6333ff54 cff9ff17 1f2003d5
+; @1972 Equal integral parts can have a fractional remainder. The
+; binder carries the exact relation for this one case.
+800540f9 605bffb4 c0035fd6 1f2003d5
+; @1976 Evaluate general, typed postfix expressions. Keep the
+; direct column and two-input integer fast paths. The private operand
+; area starts at state +80 KiB, above the 64 KiB output buffer.
+c21e40f9 226affb4 6702028b c80a40f9
+e800088b 89524091 1f2003d5 1f2003d5
+; @1984 One descriptor = opcode/type and a signed payload.
+e310c1a8 65fc48d3 631c4092 7f0400f1
+00010054 7f0800f1 40010054 7f0c00f1
+40080054 17010014 1f2003d5 1f2003d5
+; @1996 Column and literal leaves. NULL propagates to the root.
+e00304aa abfaff97 810700b4 35000014
+e00304aa 23000014 1f2003d5 1f2003d5
+; @2004 Pop the two operands. A precomputed signed power of ten
+; aligns the inputs only for addition and subtraction.
+2009ffa9 e40100b4 9f0000f1 cb000054
+067c449b 007c049b dffc80eb c1050054
+08000014 e40304cb 467c449b 427c049b
+dffc82eb 01050054 1f2003d5 1f2003d5
+; @2020
+7fa800f1 20010054 7fac00f1 80000054
+000002eb 06040054 0a000014 000002ab
+a6030054 07000014 067c429b 007c029b
+dffc80eb 01030054 1f2003d5 1f2003d5
+; @2036 Signed INT32 and INT64, and fixed-point coefficients with
+; at most 18 digits. Only the SUM state is promoted to 128 bits.
+bf0400f1 a1000054 067c4093 df0000eb
+21020054 0b000014 bf0800f1 20010054
+1f2003d5 86ecb4d2 66d6d6f2 06bce1f2
+1f0000f1 045480da 9f0006eb c2000054
+; @2052
+208500f8 ff0008eb 43f7ff54 210080d2
+e0015fd6 7bfbff17 22fbff17 1f2003d5
+; @2060 Key or measure -> {signed numerator, positive denominator,
+; logical type}. COUNT always has scale zero, including COUNT(date).
+ee0301aa 000440f9 01fc7f93 2c0080d2
+0c000014 1f2003d5 1f2003d5 1f2003d5
+; @2068
+6e020491 ce19108b ce1940f9 9f5400f1
+ce119f9a 03000014 1f2003d5 1f2003d5
+; @2076
+df1100f1 e0040054 ce8100f1 ce219f9a
+dcfeff17 1f2003d5 1f2003d5 1f2003d5
+; @2084 Decimal formatting divides the exact integer by the count
+; first. Shift the printed point, avoiding denominator * 10^scale.
+8e0200b4 62010ecb 030680d2 5f0102eb
+83000054 43fd1f38 fdffff17 1f2003d5
+; @2092
+43154038 23150038 5f0102eb a3ffff54
+c30580d2 23150038 43154038 23150038
+5f010beb a3ffff54 8de0ffb4 f4feff17
+; @2104 Four-digit proleptic Gregorian DATE, shifting the start
+; of the year to March to put leap day at the end of the year.
+42154038 22150038 5f010beb a3ffff54
+; @2108
+ecfeff17 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @2116 Validate date domain. Use a March origin for 400-year eras.
+41279fd2 4101a0f2 0000018b 423b97d2
+e206a0f2 1f0002eb e8f7ff54 00c80491
+; @2124
+215687d2 4100a0f2 0208c19a 4380019b
+1f2003d5 013280d2 447c019b 81b680d2
+6208c19a 620002cb 81d591d2 6508c19a
+4200058b 015687d2 4100a0f2 6508c19a
+420005cb a12d80d2 4208c19a 8400028b
+; @2144 Day of March year and zero-based month.
+438c019b 630842cb 810c80d2 4208c19a
+6300028b a10080d2 420080d2 6208019b
+211380d2 4508c19a 420080d2 a208019b
+a10080d2 4208c19a 660002cb c6040091
+; @2160
+bf2800f1 83000054 a52400d1 84040091
+02000014 a50c0091 ee031eaa e00304aa
+017d80d2 420180d2 0e000094 a30580d2
+23150038 e00305aa e10302aa 09000094
+; @2176
+a30580d2 23150038 e00306aa e10302aa
+fe030eaa 03000014 1f2003d5 1f2003d5
+; @2184 Write a zero-padded four- or two-digit component.
+0308c19a 6080019b 63c00091 23150038
+2108c29a 61ffffb5 c0035fd6 1f2003d5
+; @2192 Grouped Boolean predicates. Encode FALSE=0, UNKNOWN=1,
+; TRUE=2. AND takes the minimum and OR the maximum, so NOT can
+; preserve UNKNOWN. At each leaf consume its reductions in order.
+60024239 310080d2 a04cff34 110080d2
+67021091 1f2003d5 1f2003d5 1f2003d5
+; @2200
+2cfaff97 1f0000f1 e1079f9a 2100018b
+1f2000f1 200080d2 2110809a 310811aa
+e21440f9 620200b4 23064092 44044092
+42fc42d3 31fe42d3 9f0c00f1 81000054
+450080d2 a30003cb 08000014 25064092
+31fe42d3 bf0003eb a630839a a120839a
+9f0400f1 c300819a 710811aa eeffff17
+; @2228
+e7000191 100600f1 41fcff54 3f0a00f1
+f1179f9a 4bfaff17 1f2003d5 1f2003d5
+; @2236 A comparison with no non-NULL alternative is UNKNOWN.
+0d0100b4 6c01f8b7 60022091 1bfaff17
+; @2240 A non-match in an IN list containing NULL is UNKNOWN.
+e01c40f9 c03fffb4 1f2003d5 1f2003d5
+; @2244 Preserve the legacy positive-only path's treatment of NULL.
+02000014 1f2003d5 000180d2 e0015fd6
+; @2248 Column-to-column comparison. A NULL on either side yields
+; UNKNOWN. Use the same three relation bits as literal predicates.
+e0030daa aff9ff97 41ffffb4 5f0d00f1
+01010054 e20300aa 434440b8 e0030eaa
+014440b8 aff9ff97 0a000014 1f2003d5
+; @2260
+60000014 400080d2 c0000054 210080d2
+820080d2 20b0829a 1f2003d5 1f2003d5
+00000b8a e0015fd6 1f2003d5 1f2003d5
+; @2272 A cast consumes one operand. CASE has a conditional
+; entry and an unconditional jump over the alternative expression.
+7f1800f1 e0000054 7f1000f1 a0060054
+7f1400f1 e1080054 6702048b 1effff17
+; @2280 Numeric casts. The binder checked both widths. Scale
+; reduction rounds halfway values away from zero, including negatives.
+208d5ff8 811c4092 84fc48d3 a28000f1
+42209f9a 420001eb 230080d2 460180d2
+820300b4 415482da 637c069b 210400f1
+c1ffff54 5f0000f1 cb000054 017c439b
+007c039b 3ffc80eb e1e1ff54 11000014
+; @2300
+010cc39a 2280039b 1f0000f1 200080d2
+425482da 005480da 4200028b 5f0003eb
+; @2308
+0000018b 0020819a 06000014 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @2316 Explicit precision can be narrower than the storage type.
+04ddffb4 230080d2 637c069b 840400f1
+c1ffff54 1f0000f1 015480da 3f0003eb
+a2deff54 dffeff17 1f2003d5 1f2003d5
+; @2328 Reuse SQL three-valued WHERE evaluation for CASE WHEN.
+; Neither unselected branch is evaluated, even on overflow.
+ff4301d1 e82700a9 ef0b00f9 f00c40a9
+6702048b e118108b 6202038b e18b01a9
+110080d2 60000010 e01f00f9 75ffff17
+; @2340
+e82740a9 ef0b40f9 e18b41a9 ff430191
+1f0000f1 2710829a 96feff17 1f2003d5
+; @2348 An inline string has the same representation as a decoded
+; Parquet string, and its pointer is copied into a key before transfer.
+7f1c00f1 e1d4ff54 e00307aa e700048b
+d4feff17 1f2003d5 1f2003d5 1f2003d5
+; @2356 For decimal column comparisons use signed 128-bit
+; products. Both operands and the rescale factor fit in 64 bits.
+e11c40f9 610000b5 df0100eb 9effff17
+3f0000f1 eb000054 e40300aa 05fc7f93
+c07d019b c17d419b 07000014 1f2003d5
+; @2368
+e10301cb 057c419b 047c019b e0030eaa
+01fc7f93 bbfcff97 96ffff17 1f2003d5

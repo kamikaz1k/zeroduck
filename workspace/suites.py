@@ -286,7 +286,7 @@ for stage in ("plans", "range", "attributes", "worker"):
 PROOFS = [
     (
         "analytics",
-        "Posting masks, text hash, aggregate count, sum carry and refill arithmetic",
+        "Posting masks, text hash, count, carry, refill, NULL logic and decimal arithmetic",
         "verification/analytics_proofs.py --save",
         "analytics/proofs.json",
     ),

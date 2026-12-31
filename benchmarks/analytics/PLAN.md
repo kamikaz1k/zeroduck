@@ -8,9 +8,10 @@ pool and the default command-line reader.
 | Milestone | Tested here | Remaining boundary |
 | --- | --- | --- |
 | A01 | One ZeroLang binder and execution plan for a pinned schema, computed columns, filters and aggregates. | The scan has a fixed operator order. Joins and DISTINCT use the earlier reader. |
+| A02 | DATE, scaled arithmetic, explicit casts, NULL logic and searched CASE passed Q1 and Q6. | 18 digits for scalar decimals, no timestamps or arbitrary functions. |
 | A03 | Local and dedicated workers use the same exact and fallback masks, handle collisions and recheck every row. | The network result is from a local HTTPS mirror. Verify direct R2 and the no-pruning control with a scoped key. |
 | A05 | One reservation covers the admitted slots. Test concurrent spill, exhaustion, corrupt input, stale replies, failed workers and cleanup. | A failed task aborts this query. Already issued GETs may finish. Memory needs deployment enforcement. |
-| A06 | Four group keys, eight measures, NULL state, weighted averages, post-merge HAVING and bounded ranking with spill. | Dates and fixed-point expressions for Q1 require A02. A worker's complete response is still capped. |
+| A06 | Four group keys, eight measures, NULL state, weighted averages, post-merge HAVING and bounded ranking with spill. Q1 passed both normal and forced-spill tests. | A worker's complete response still needs to fit 4 MiB. |
 
 ## Acceptance checks
 
@@ -40,11 +41,15 @@ and [supported statements](../../engine/sql/analytics/README.md).
 
 ## What to try next
 
-1. Add exact date and price arithmetic. Run Q6 across multiple inputs
-   against DuckDB before claiming a complete TPC-H query.
+1. A09 starts with the next [TPC-H batch](../../ROADMAP.json). Combine
+   two pinned tables locally on an integer key. Preserve duplicates and
+   skip NULL keys. Charge the build table to a fixed memory limit and
+   reject exhaustion before publishing a result. Verify Q12, including
+   the exact query, reversed inputs and unrelated tables with uneven
+   keys. Two-input remote placement and partition spill are separate work.
 2. Carry bounded batches of partial groups across the worker connection.
    Exercise failure before the last batch, backpressure and rollback.
-   Compare every group when spilling, including Q1 once the types exist.
+   Compare every group when spilling, retaining Q1 as a regression case.
 3. Compare row groups and page postings for selective and scattered keys.
    Account for index bytes, requests, update effort and latency. A
    reduction in Parquet bytes alone cannot predict a faster query.

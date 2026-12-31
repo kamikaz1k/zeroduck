@@ -16,12 +16,12 @@ from capacity_host import MacPacing
 from capacity_lab import compute_limit
 from direct_lab import check_host, deployment
 from project_footer import Groups
-from qa_cases import CASES
+from qa_cases import ALL_CASES as CASES
 from qa_codes import producer
 from qa_driver import Budget
 from qa_fixtures import sales_file
 from qa_native import verify
-from qa_oracle import compare, duck, parse
+from qa_oracle import compare, duck, parse, reference, witness
 from qa_publish import publish
 from r2_pages import Local, check, digest, encode
 
@@ -62,7 +62,7 @@ class Fixture:
                 emit((RUN, kind, p.name, p.stat().st_size), p)
 
 
-def prepare(folder, census=True):
+def prepare(folder, census=True, lineitem=False):
     check(duckdb.__version__ == "2.0.1", "reference pin")
     folder.mkdir(parents=True, exist_ok=False)
     (folder / "data").mkdir()
@@ -79,12 +79,21 @@ def prepare(folder, census=True):
     lake.put = observe
     facts = {"tables": {}, "oracle": {}, "version": duckdb.__version__, "image": verify(BIN)}
     with producer(BIN) as codes:
-        for table in ("sales", "census") if census else ("sales",):
+        selected = (
+            ("lineitem",) if lineitem else (("sales", "census") if census else ("sales",))
+        )
+        for table in selected:
             files.clear()
             if table == "sales":
                 sources = (sales_file(i, 8192, 8, clustered=True) for i in range(8))
                 detail = {"seed": 90131, "cluster_groups": 8}
                 field = 1
+            elif table == "lineitem":
+                import qa_lineitem
+
+                sources = qa_lineitem.blocks(folder)
+                detail = {}
+                field = 11
             else:
                 sample = sorted(CLOSED.iterdir())[:4]
                 check(len(sample) == 4, "need the physical CELLxGENE snapshot")
@@ -92,7 +101,9 @@ def prepare(folder, census=True):
                 detail = {"parents": [p.name for p in sample], "groups_per_parent": 4}
                 field = 2
             t = monotonic_ns()
-            pin, meta = publish(lake, sources, table, field, codes, page_cap=2048, folder=folder)
+            pin, meta = publish(
+                lake, sources, table, field, codes, page_cap=2048, folder=folder
+            )
             check(
                 len(files) == meta["files"] and len(set(files)) == len(files),
                 "duplicated physical input",
@@ -105,23 +116,32 @@ def prepare(folder, census=True):
                 "setup_ns": monotonic_ns() - t,
             }
             print(
-                table, len(files), meta["groups"], meta["rows"], meta["size"], "bytes", flush=True
+                table,
+                len(files),
+                meta["groups"],
+                meta["rows"],
+                meta["size"],
+                "bytes",
+                flush=True,
             )
-            with duckdb.connect(config={"threads": 1, "memory_limit": "128MiB"}) as db:
+            with duckdb.connect(
+                config={
+                    "threads": 1,
+                    "memory_limit": "128MiB",
+                    "autoinstall_known_extensions": False,
+                }
+            ) as db:
                 db.from_parquet(list(map(str, files))).create_view(table)
                 check(
                     db.execute(f"select count(*) from {table}").fetchone() == (meta["rows"],),
                     "independent source size",
                 )
+                if table == "lineitem":
+                    detail.update(qa_lineitem.confirm(db))
                 for name, case in CASES.items():
                     if case.table != table:
                         continue
-                    source = db.execute(case.sql)
-                    answer = {
-                        "sql": case.sql,
-                        "types": [str(t[1]) for t in source.description],
-                        "rows": source.fetchall(),
-                    }
+                    answer = reference(db, case.sql)
                     facts["oracle"][name] = answer
                     print(name, len(answer["rows"]), "result rows", flush=True)
     (folder / "fixture.json").write_bytes(encode(facts))
@@ -136,40 +156,20 @@ def check_row(row):
         )
     check(set(row["storage"]["totals"]) <= {"data", "index"}, "unknown storage request")
     check(
-        len(row["meters"]) == 6 and max(m["peak_kib"] for m in row["meters"][:-1]) <= 256 * 1024,
+        len(row["meters"]) == 6
+        and max(m["peak_kib"] for m in row["meters"][:-1]) <= 256 * 1024,
         "Linux memory limit",
     )
     tx = sum(m["tx"] for m in row["meters"])
     check(
-        tx >= sum(row[k] for k in ("data_bytes", "index_bytes", "request_bytes", "reply_bytes")),
+        tx
+        >= sum(row[k] for k in ("data_bytes", "index_bytes", "request_bytes", "reply_bytes")),
         "independent network byte count",
     )
     check(
         row["elapsed_ns"] > 0 and row["deployment"]["query_ns"] >= row["elapsed_ns"],
         "inverted clocks",
     )
-
-
-def witness(answer, oracle):
-    """Compare all exact cells by hash and each average by value.
-
-    Ordered queries preserve sequence. Other comparisons normalize order
-    using the typed row, so raw CSV quoting and concurrent arrival order
-    do not affect the witness. No input identifiers are published.
-    """
-    if "order by" not in oracle["sql"].lower():
-        answer = sorted(answer, key=lambda row: [(x is None, x) for x in row])
-    averages = []
-    exact = []
-    for row in answer:
-        values = []
-        for value, dtype in zip(row, oracle["types"], strict=True):
-            if dtype == "DOUBLE" and value is not None:
-                averages.append(value)
-                value = "<avg>"
-            values.append(value)
-        exact.append(values)
-    return {"exact": digest(encode(exact)), "averages": averages, "result_rows": len(answer)}
 
 
 def attempt(call, fixture, name, engine, rep, groups, *, profile=False, no_index=False):
@@ -218,7 +218,14 @@ def collect(folder, output, reps, names, pacing):
         raise RuntimeError("assertions required")
     fixture = Fixture(folder)
     facts = fixture.facts
-    check(verify(BIN) == facts["image"] and facts["version"] == duckdb.__version__, "wrong build")
+    if "lineitem" in facts["tables"]:
+        check(
+            facts["tables"]["lineitem"]["fixture"].get("bloom_filters") is False,
+            "regenerate LINEITEM without external Bloom data for sparse CLI staging",
+        )
+    check(
+        verify(BIN) == facts["image"] and facts["version"] == duckdb.__version__, "wrong build"
+    )
     items = [(n, 4096) for n in names or facts["oracle"]]
     if "accounts" in dict(items):
         items.append(("accounts", 256))
@@ -251,7 +258,7 @@ def collect(folder, output, reps, names, pacing):
     ) as (call, report):
         result["nodes"] = report
         check(report["cap"] == compute_limit(), "unexpected deployment")
-        if "accounts" in dict(items):
+        if "accounts" in dict(items) or "q1" in dict(items):
             # Warm up both controls, including the pinned CLI hash check.
             # Sampling is kept out of all reported latency comparisons.
             for engine in ("zero", "duckdb"):
@@ -259,7 +266,8 @@ def collect(folder, output, reps, names, pacing):
                     pacing.wait()
                 else:
                     check_host(cooldown=2)
-                row = attempt(call, fixture, "accounts", engine, -1, 256, profile=True)
+                name, slots = ("q1", 4096) if "q1" in dict(items) else ("accounts", 256)
+                row = attempt(call, fixture, name, engine, -1, slots, profile=True)
                 if pacing:
                     row["mac"] = pacing.last
                 result["profiles"].append(row)
@@ -311,7 +319,8 @@ def collect(folder, output, reps, names, pacing):
                 if pacing:
                     row["mac"] = pacing.last
                 check(
-                    row["groups"] == row["source_groups"] and not row["pruned"], "incomplete bypass"
+                    row["groups"] == row["source_groups"] and not row["pruned"],
+                    "incomplete bypass",
                 )
                 result["bypass"].append(row)
                 print("unpruned check", name, engine, row["groups"], "groups", flush=True)
@@ -324,7 +333,9 @@ def main():
     parser.add_argument("action", choices=["prepare", "run"])
     parser.add_argument("--fixture", type=Path, default=WORK / "paired")
     parser.add_argument("--output", type=Path, default=WORK / "measure.json.gz")
-    parser.add_argument("--quick", action="store_true", help="sales only")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--quick", action="store_true", help="sales only")
+    mode.add_argument("--lineitem", action="store_true", help="TPC-H SF1 lineitem only")
     parser.add_argument("--reps", type=int, choices=range(1, 11), default=3)
     parser.add_argument("--queries", nargs="+", choices=CASES)
     args = parser.parse_args()
@@ -335,7 +346,7 @@ def main():
     else:
         check_host(cooldown=2)
     if args.action == "prepare":
-        prepare(args.fixture, not args.quick)
+        prepare(args.fixture, not args.quick, args.lineitem)
     else:
         collect(args.fixture, args.output, args.reps, args.queries, pacing)
 

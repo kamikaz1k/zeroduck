@@ -81,6 +81,77 @@ def suite(invoke):
     assert routing(plan) == ([4, 5], [-3, 0, 77])
     wide = schema("t", [(f"f{i}", "int32") for i in range(63)], 63)
     assert routing(bind("SELECT f0, f62 FROM t where f62 = -3", wide)) == ([1, 63], [-3])
+    fields = [
+        ("k", "date32[day]"),
+        ("a", "decimal128(18, 2):int64"),
+        ("b", "int32"),
+        ("s", "string"),
+    ]
+    calendar, money = (schema("v", fields, i) for i in (1, 2))
+    prefix = "select count(*) from v where "
+    for value, epoch_day in [
+        ("date '0001-01-01'", -719162),
+        ("date '1969-12-31'", -1),
+        ("date '1970-01-01'", 0),
+        ("cast('2000-02-29' as date)", 11016),
+        ("date '2000-01-31' + interval 1 month", 11016),
+        ("date '2000-03-01' - interval '1' day", 11016),
+        ("date '9999-12-31'", 2932896),
+    ]:
+        assert routing(bind(prefix + "k=" + value, calendar)) == ([1], [epoch_day])
+    for sql, keys in [
+        ("a=.05", [5]),
+        ("a=-.0500", [-5]),
+        # Conservative candidate. The scan retains the fractional remainder.
+        ("a=0.0501", [5]),
+        ("a in (0.10, -.05, .1)", [-5, 10]),
+        ("a in (0.10, NULL)", []),
+        ("not (a=.05)", []),
+        ("a=.05 or b=3", []),
+        ("a=b", []),
+    ]:
+        assert routing(bind(prefix + sql, money))[1] == keys, sql
+    assert routing(bind("select case when a=.05 then b else 0 end from v", money)) == (
+        [2, 3],
+        [],
+    )
+    bind(prefix + "(" * 16 + "b=1" + ")" * 16, calendar)
+    bind("select " + "(" * 24 + "a" + ")" * 24 + " from v", calendar)
+    for bad in [
+        "k=date '0000-01-01'",
+        "k=date '1900-02-29'",
+        "k=date '2001-13-01'",
+        "k=date '2001-04-31'",
+        "k=date '2001-1-1'",
+        "k=date '9999-12-31' + interval 1 day",
+        "k=date '0001-01-01' - interval 1 day",
+        "k=date '2001-01-01' + interval 1000000 year",
+        "k=9",
+        "k=a",
+        "k=s",
+        "b=s",
+        "a=.",
+        "a=.0.0",
+        "a=.1234567890123456789",
+        "(" * 17 + "b=1" + ")" * 17,
+        "not " * 17 + "b=1",
+    ]:
+        bind(prefix + bad, calendar, ok=False)
+    for expr in [
+        "sum(k)",
+        "avg(k)",
+        "a+k",
+        "cast(k as int)",
+        "cast(s as bigint)",
+        "cast(a as decimal(19, 2))",
+        "cast(a as decimal(3, 4))",
+        "case when k is null then s else a end",
+        "case when k is null then 1",
+        "a*1.23456789012345678",
+        "(" * 25 + "a" + ")" * 25,
+        "+".join(["a"] * 200),
+    ]:
+        bind("select " + expr + " from v", calendar, ok=False)
     for cmp, code in zip(["<", "=", "<=", ">", "<>", ">=", "!="], [65, 66, 67, 68, 69, 70, 69]):
         plan = bind("SELECT revenue FROM sales WHERE revenue " + cmp + " +3")
         assert words(plan, 1032, 1) == (code,)

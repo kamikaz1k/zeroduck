@@ -1239,6 +1239,9 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 #sqlLab .qaStrip{display:flex;gap:6px;margin:14px 0}
 #sqlLab .qaStrip span{flex:1;min-width:0;text-align:center;background:var(--paper);color:var(--muted);padding:12px 0;border-radius:5px;font:600 13px var(--mono)}
 #sqlLab .qaStrip b{display:block;font:600 13px system-ui;margin-top:4px}
+#sqlLab #qaTour{width:100%;margin-top:5px;font-size:16px}
+#qaStudy{font:600 12px/1.5 var(--mono);color:var(--green);text-transform:uppercase;letter-spacing:.07em}
+#qaChart .qaControls label,#qaChart .qaCompare>div{min-width:0}
 #sqlLab .qaStrip .picked{background:var(--green);color:white}
 #sqlLab .qaStrip .hold{background:var(--amber);color:white}
 #sqlLab input{width:100%;accent-color:var(--green)}
@@ -1301,19 +1304,21 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 </div></header>
 <main>
 <section id="sqlLab" hidden aria-labelledby="qaTitle">
- <div class="row"><div class="label">Distributed SQL &nbsp; / &nbsp; A01 · A03 · A05 · A06</div><small id="qaState"></small></div>
- <h2 id="qaTitle">When does a group qualify?</h2>
+ <div class="row"><div class="label">Distributed SQL &nbsp; / &nbsp; A01 · A02 · A03 · A05 · A06</div><small id="qaState"></small></div>
+ <h2 id="qaTitle">How do we keep a price exact?</h2>
  <div class="qaBody">
   <div class="qaIllustration">
-   <label for="qaStep" class="label">Illustration &nbsp; / &nbsp; Follow a sales query</label>
+   <label for="qaTour" class="label">Illustration &nbsp; / &nbsp; Follow a query</label>
+   <select id="qaTour"><option value="prices">Q6 · A discount on a shipment</option><option value="groups">Sales · When to apply HAVING</option></select>
    <div class="qaStrip" id="qaTiles"></div>
-   <input id="qaStep" type="range" min="0" max="4" step="1" value="0">
+   <input id="qaStep" type="range" aria-label="Step through the query" min="0" max="4" step="1" value="0">
    <p id="qaExplain" class="qaText" aria-live="polite"></p>
   </div>
   <div><strong id="qaNow"></strong><p id="qaWhy"></p><small id="qaNext"></small></div>
  </div>
  <div id="qaChart" hidden>
   <div class="label">Measured locally &nbsp; / &nbsp; Four readers and one coordinator</div>
+  <p id="qaStudy"></p>
   <p id="qaSummary"></p>
   <div class="qaCompare">
    <div>
@@ -1322,7 +1327,7 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
      <label><span class="label">Compare</span><select id="qaMetric">
       <option value="ms">Elapsed time</option><option value="tx">Network traffic</option>
       <option value="wire">Worker messages</option><option value="partial">Raw partial results</option>
-      <option value="cpu">CPU time</option><option value="written">Disk writes</option>
+      <option value="cpu">CPU time</option><option value="written">Local disk writes</option>
      </select></label>
     </div>
     <div id="qaBars" aria-live="polite"></div>
@@ -5544,9 +5549,18 @@ function drawAnalytics(s){
  if(!a)return
  for(const [id,key] of [['qaState','status'],['qaNow','now'],['qaWhy','why'],['qaNext','next']])$(id).textContent=a[key]
  const slider=$('qaStep')
- if(!slider.moved)slider.value=a.phase
+ const tour=$('qaTour')
+ if(!slider.moved)slider.value=a.phase===4?0:a.phase
  function draw(){
-  const steps=[
+  const prices=tour.value==='prices'
+  $('qaTitle').textContent=prices?'How do we keep a price exact?':'When does a group qualify?'
+  const steps=prices?[
+   [['1993','1994','1995'],['Skip','Keep','Skip'],[0,1,0],'Q6 asks about shipments in 1994. January 1 counts. January 1 of the following year is outside the range. A date can appear in every file.'],
+   [['4%','5%','6%','7%'],['Skip','Keep','Keep','Keep'],[0,1,1,1],'Keep discounts between 5% and 7%, including both ends. An unknown discount does not qualify.'],
+   [['23','24','25'],['Keep','Skip','Skip'],[1,0,0],'Quantity must be below 24. A row with quantity 23 and a 6% discount passes all three filters.'],
+   [['19.99','× 0.06','1.1994'],['Price','Rate','Amount'],[0,0,1],'The worker multiplies 1,999 by 6 and keeps all four decimal places. Rounding each amount to cents would change the final sum.'],
+   [['1.1994','1.1994','2.3988'],['Worker 1','Worker 2','Total'],[1,1,1],'Two such rows add to 2.3988, even on different workers. The coordinator adds the exact amounts. This illustration uses two made-up rows. The measurements use the complete table.']
+  ]:[
    [['Region','Category','Revenue','Date'],['Filter','Group','Sum','Skip'],[1,1,1,0],'The query needs three columns. It asks for US or UK sales above $100, grouped by region and category. Date has no role.'],
    [['A','B','C','D'],['US','US + UK','France','Unclear'],[1,1,0,2],'The index finds US or UK sales in A and B. Read B only once. Skip C. Read D because its coverage is incomplete.'],
    [['US','US','UK','France'],['$600','$90','$140','$180'],[1,0,1,0],'Workers check each row. A US sale under $100 and a French sale in a mixed group both drop out.'],
@@ -5559,10 +5573,11 @@ function drawAnalytics(s){
   slider.setAttribute('aria-valuetext',$('qaExplain').textContent)
  }
  slider.oninput=()=>{slider.moved=true;draw()}
+ tour.onchange=()=>{slider.moved=true;slider.value=0;draw()}
  draw()
  $('qaChart').hidden=!a.study
  if(!a.study)return
- const {metrics:m,cases,history:past}=a.study
+ const cases={...a.lineitem?.cases,...a.study.cases}
  const picker=$('qaCase'),metric=$('qaMetric')
  const bytes=n=>n>=1e6?fmt(n/1e6)+' MB':n>=1e3?fmt(n/1e3,1)+' kB':num(n)+' B'
  const mib=n=>fmt(n/(1024*1024),1)+' MiB'
@@ -5570,16 +5585,27 @@ function drawAnalytics(s){
  const prev=picker.value||query.get('qa')
  if(!picker.options.length && [...metric.options].some(o=>o.value===query.get('cost')))metric.value=query.get('cost')
  if(picker.dataset.keys!==Object.keys(cases).join()){
-  picker.replaceChildren(...Object.entries(cases).map(([key,c])=>new Option(c.title,key)))
+  const group=(label,s)=>{
+   const opt=document.createElement('optgroup')
+   opt.label=label
+   for(const [key,c] of Object.entries(s.cases))opt.append(new Option(c.title,key))
+   return opt
+  }
+  picker.replaceChildren()
+  if(a.lineitem)picker.append(group('TPC-H SF1 and variants',a.lineitem))
+  picker.append(group('Sales and CELLxGENE · earlier build',a.study))
   picker.dataset.keys=Object.keys(cases).join()
  }
- picker.value=Object.hasOwn(cases,prev)?prev:'sales'
- $('qaSummary').textContent='ZeroDuck was faster on '+m.wins+' of '+m.count+' queries that read data. The median times add up to '+fmt(m.zero.ms/1000,2)+' s for ZeroDuck and '+fmt(m.duckdb.ms/1000,2)+' s for DuckDB.'
- const z=m.profiles.zero,d=m.profiles.duckdb
- $('qaProfile').textContent='Separate top-accounts runs sampled the five compute slots together every '+z.period_ms+' ms. Peak sampled memory reached '+mib(z.memory)+' for ZeroDuck and '+mib(d.memory)+' for DuckDB. The combined limit was 1,280 MiB. Shorter peaks can fall between samples.'
- $('qaMethod').textContent=m.timed+' timed answers checked against DuckDB 2.0.1 on the original files. The summary counts each data-reading query once. Missing-key and forced-spill results are separate.'+(m.bypass?' Another '+m.bypass+' checks bypassed pruning.':'')+' Each engine ran on the same five Linux slots, each with one CPU and 256 MiB. The HTTPS storage mirror shared a 64 MiB/s link on one Mac. The clock includes starting the programs inside the running pool. Live cloud latency and starting the containers are outside the test.'
+ picker.value=Object.hasOwn(cases,prev)?prev:(a.lineitem?'q6':'sales')
  function redraw(){
   const k=picker.value,c=cases[k],key=metric.value
+  const sf=c.table==='lineitem'
+  const {metrics:m,history:past}=sf?s.analytics.lineitem:s.analytics.study
+  const z=m.profiles.zero,d=m.profiles.duckdb
+  $('qaStudy').textContent=sf?'A02 · 2 of 22 complete TPC-H queries verified':'Earlier build · 8 queries and 2 controls'
+  $('qaSummary').textContent=(sf?'Q1, Q6 and three additional queries matched DuckDB. ':'')+'ZeroDuck was faster on '+m.wins+' of '+m.count+' queries that read data. The median times add up to '+fmt(m.zero.ms/1000,2)+' s for ZeroDuck and '+fmt(m.duckdb.ms/1000,2)+' s for DuckDB.'
+  $('qaProfile').textContent='Separate '+(sf?'Q1':'top-accounts')+' runs sampled the five compute slots together every '+z.period_ms+' ms. Peak sampled memory reached '+mib(z.memory)+' for ZeroDuck and '+mib(d.memory)+' for DuckDB. The combined limit was 1,280 MiB. Shorter peaks can fall between samples.'
+  $('qaMethod').textContent=m.timed+' timed answers checked against DuckDB 2.0.1 on the original files. '+(sf?'Only Q1 and Q6 count toward the 22 queries. All five use the same eight SF1 files. This is an engineering comparison, not an official TPC-H result.':'Each data-reading query counts once. Missing-key and forced-spill results are separate. Another '+m.bypass+' checks bypassed pruning.')+' Each engine ran on the same five Linux slots, each with one CPU and 256 MiB. The HTTPS storage mirror shared a 64 MiB/s link on one Mac. The clock includes starting the programs inside the running pool. Live cloud latency and starting the containers are outside the test.'
   const a=c.zero[key],b=c.duckdb[key],cap=Math.max(1,a,b)
   const unit=v=>key==='ms'||key==='cpu'?num(v)+' ms':bytes(v)
   $('qaBars').innerHTML=[a,b].map((v,i)=>'<div class="qaMeter"><span>'+(i?'DuckDB':'ZeroDuck')+'</span><i><em style="width:'+100*v/cap+'%"></em></i><b>'+unit(v)+'</b></div>').join('')
@@ -5604,11 +5630,11 @@ function drawAnalytics(s){
    past.forEach((r,i)=>{$('qaPastRows').children[i+1].firstChild.textContent=r.label})
    $('qaPastSummary').textContent='Across all eight queries, dividing DuckDB’s summed time by ZeroDuck’s gave '+past.map(r=>fmt(r.sum_ratio,3)+'×').join(', ')+' in that order. Giving each speed ratio equal weight gave geometric means of '+past.map(r=>fmt(r.geomean,3)+'×').join(', ')+'.'
   }
-  $('qaDataset').textContent=(c.table==='sales'?'Sales · 524,288 synthetic rows':'CELLxGENE · 14,998,952 rows')+' · '+bytes(c.source)
+  $('qaDataset').textContent=(sf?'LINEITEM · 6,001,215 rows':c.table==='sales'?'Sales · 524,288 synthetic rows':'CELLxGENE · 14,998,952 rows')+' · '+bytes(c.source)
   $('qaGroups').textContent=c.groups+' / '+c.total
   $('qaGets').textContent=num(c.gets)
   $('qaWrites').textContent=m.object_writes
-  const hits=c.hits>c.groups?'The '+c.hits+' index hits overlapped in '+c.groups+' row groups. Each group was scanned once. ':c.groups===0?'The index ruled out every group. ':''
+  const hits=sf?(k==='one_day'?'The leap day appeared in '+c.groups+' of '+c.total+' groups. ':'The date range used the complete inventory. '):c.hits>c.groups?'The '+c.hits+' index hits overlapped in '+c.groups+' row groups. Each group was scanned once. ':c.groups===0?'The index ruled out every group. ':''
   const control=c.bypass?' Bypassing pruning fetched '+bytes(c.bypass.data)+' of Parquet. The answer was unchanged.':''
   $('qaRead').textContent=hits+'Both engines fetched '+bytes(c.index)+' of index pages in '+c.index_gets+' requests and '+bytes(c.data)+' of Parquet in '+(c.gets-c.index_gets)+' requests. The result had '+num(c.result)+(c.result===1?' row.':' rows.')+control
   $('qaDisk').textContent=(c.zero.spill?'ZeroDuck wrote '+bytes(c.zero.spill)+' of local spill runs. ':'ZeroDuck kept the groups in memory and wrote no spill runs. ')+(c.duckdb.staged?'The harness staged '+bytes(c.duckdb.staged)+' of projected Parquet on local disk for the DuckDB CLI. Its internal spill volume is unknown.':'The reference needed no input staging.')

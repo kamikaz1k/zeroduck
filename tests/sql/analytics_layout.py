@@ -23,9 +23,9 @@ def body(src):
 
 
 for name, size, syscalls in [
-    ("bind", 3664, [7, 14, 22, 42, 46, 52]),
+    ("bind", 8336, [7, 14, 22, 42, 46, 52]),
     ("route", 752, [7, 14, 99, 122]),
-    ("exec", 7872, [8, 18, 26, 50, 105, 1278, 1310]),
+    ("exec", 9680, [8, 18, 26, 50, 105, 1278, 1310]),
 ]:
     src = Path(f"engine/sql/analytics/{name}.hex").read_text()
     raw = (base / f"qa-{name}").read_bytes()
@@ -42,7 +42,9 @@ for name, size, syscalls in [
     words = raw[176:]
     code = {}
     for i in range(n):
-        if name == "bind" and 64 <= i < 168:
+        if name == "bind" and (
+            64 <= i < 168 or 996 <= i < 1008 or 1080 <= i < 1088 or 1588 <= i < 1604
+        ):
             continue
         (ins,) = arm.disasm(words[i * 4 : i * 4 + 4], i * 4)
         assert ins.size == 4
@@ -67,9 +69,21 @@ for name, size, syscalls in [
         assert 2 * 32768 * 4 + 2 * 32768 * 8 <= 1 << 20
         assert (4 * 64 + 8 * 32) * 4096 == 2 << 20
         assert 256 * 65536 <= 64 << 20
-        assert 4 * (2 + 2 * 56) + 8 * (40 + 1 + 38) + 12 < 1152
-        # AVG magnitude is at most 2^63. Other measures have no fraction.
-        assert 4 * 114 + 8 * (20 + 1 + 38) + 12 < 1024
+        # Signed 128-bit digits, decimal point, 38 extra quotient digits
+        # and up to 18 places of shifted scale fit even with escaped text.
+        assert 4 * 114 + 8 * (40 + 1 + 38 + 18) + 12 < 4096 - 2816
+        assert code[1890].operands[2].imm == code[1917].operands[2].imm == 2816
+        # The postfix stack lives between the output and spill cursors.
+        # Each 16 B leaf can add at most one eight-byte operand.
+        assert 4096 + 65536 < (80 << 10)
+        assert (80 << 10) + (8128 - 3072) // 16 * 8 < (128 << 10)
+        assert code[1981].operands[2].imm == 20 and code[1981].operands[2].shift.value == 12
+    if name == "bind":
+        assert words[996 * 4:1008 * 4].startswith(b"date\0\0\0\0cast\0")
+        assert unpack_from("<13H", words, 1080 * 4) == (
+            0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365
+        )
+        assert words[1588 * 4:1604 * 4].endswith(b"end\0")
     print(
         name,
         size,

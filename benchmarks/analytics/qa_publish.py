@@ -10,6 +10,8 @@ import base64
 import sqlite3
 import struct
 import tempfile
+from datetime import date
+from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
@@ -37,6 +39,11 @@ from r2_pages import (
 
 def code(value):
     """Independent publisher witness for the binder's int32 address space."""
+    if isinstance(value, date):
+        value = (value - date(1970, 1, 1)).days
+    if isinstance(value, Decimal):
+        sign, digits, _ = value.as_tuple()
+        value = int("".join(map(str, digits))) * (-1 if sign else 1)
     if isinstance(value, str):
         h = 0
         for c in value.encode():
@@ -111,12 +118,16 @@ def publish(
                         source = frame(n, [(field, p, raw[p[0] : p[1]])])
                         observed = codes(header, statement, source)
                         check(
-                            len(observed) <= n * 4 and not len(observed) % 4, "invalid key stream"
+                            len(observed) <= n * 4 and not len(observed) % 4,
+                            "invalid key stream",
                         )
-                        arrow = pf.read_row_group(j, columns=[column], use_threads=False).column(0)
+                        arrow = pf.read_row_group(
+                            j, columns=[column], use_threads=False
+                        ).column(0)
                         unique = pc.unique(arrow)
                         check(
-                            len(observed) // 4 == n - arrow.null_count, "incorrect index occupancy"
+                            len(observed) // 4 == n - arrow.null_count,
+                            "incorrect index occupancy",
                         )
                         # The full witness compares distinct routing codes. Very
                         # wide groups bypass pruning instead of trusting a prefix.
@@ -163,7 +174,9 @@ def publish(
             visible = (
                 (k, i, m & mask) for k, i, m in db.execute("select * from posts order by k,i")
             )
-            required = ((0, i, m & mask) for i, m in db.execute("select * from scan order by i"))
+            required = (
+                (0, i, m & mask) for i, m in db.execute("select * from scan order by i")
+            )
             hits = build_tree(sink, "post", posting_leaves(visible, page_cap), fan=fan)
             scan = build_tree(sink, "post", posting_leaves(required, page_cap), fan=fan)
         finally:
@@ -171,7 +184,11 @@ def publish(
     check_node(inventory_root, "file")
     check(inventory_root[:3] == [0, files - 1, files], "incomplete inventory")
     source = fingerprint.hexdigest()
-    identity = {"field": field, "manifest": source, "schema": digest(schema(table, fields, field))}
+    identity = {
+        "field": field,
+        "manifest": source,
+        "schema": digest(schema(table, fields, field)),
+    }
     meta = {
         "files": files,
         "groups": groups,
@@ -191,7 +208,11 @@ def publish(
         "scan": scan,
         "templates": None,
     }
-    return {"format": FORMAT, "identity": identity, "root": store_page(sink, encode(root))}, meta
+    return {
+        "format": FORMAT,
+        "identity": identity,
+        "root": store_page(sink, encode(root)),
+    }, meta
 
 
 def main():
@@ -200,7 +221,9 @@ def main():
     from qa_codes import producer
     from r2_pages import Local, write_ticket
 
-    p = argparse.ArgumentParser(description="Publish immutable local ZQA1 objects and a fresh pin")
+    p = argparse.ArgumentParser(
+        description="Publish immutable local ZQA1 objects and a fresh pin"
+    )
     p.add_argument("--table", required=True)
     p.add_argument("--index", required=True, help="name of the column to index")
     p.add_argument("--native-dir", type=Path, default=Path(".build/vm-input/analytics"))

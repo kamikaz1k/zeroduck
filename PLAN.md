@@ -8,6 +8,21 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+31 December · **A02 and the first two complete TPC-H statements.**
+The [analytical pool](benchmarks/results/analytics/lineitem.md) matched
+DuckDB on the original Q1 and Q6 over 6,001,215 rows, plus three variants.
+All 40 timed answers passed and both engines issued zero object writes.
+The medians add to 4.54 s vs 5.42 s. A single leap day reached all
+96 groups. Check request cost and layout before adding a finer index.
+The first sparse CLI control accidentally left out external Bloom filters.
+Restoring 49,344 bytes fixed a one-file reproduction. Use the same files
+without those optional filters for both arms. Keep that guard in setup.
+
+The next [SQL experiment](benchmarks/analytics/PLAN.md) is a bounded
+two-input inner join for Q12. Test duplicates and NULLs independently.
+Keep the partial reply cap, larger-than-memory joins, two-host behavior
+and live storage validation visible until each has separate evidence.
+
 31 December · **A01, A03, A05 and A06 on the indexed worker pool.**
 No second independent host was configured for S20. Keep that deployment
 test open. The [single-table plan](benchmarks/analytics/PLAN.md) now
@@ -29,8 +44,7 @@ The [instruction checks](verification/README.md#analytical-sql-on-pinned-columns
 cover selected masks, hashing, arithmetic and file progress. A worker
 fault test also found a broken connection when one peer failed as
 another finished. The responding endpoint now handles the disconnect.
-Keep live R2, streaming large partials and a full Q1 comparison open.
-Next, A02 can add dates and exact prices for Q6.
+This first round left live R2, large partials, Q1 and Q6 open.
 
 The first full-suite attempt stopped after `scatter-report` and
 `scatter-controls` rejected a changed S13 package digest. Moving the

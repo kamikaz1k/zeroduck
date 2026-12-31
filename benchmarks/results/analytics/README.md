@@ -4,6 +4,10 @@
 [Plan](../../analytics/PLAN.md) · [Trials](paired.json.gz) ·
 [Offline audit](../../analytics/qa_report.py) · [Instruction checks](proofs.json)
 
+**The newer [LINEITEM study](lineitem.md) covers Q1 and Q6.** Both
+complete SQL statements passed at SF1. The following sales and CELLxGENE
+timings belong to the earlier 12,288-byte build.
+
 ZeroDuck took **1.56 s** and DuckDB 2.0.1 took **2.32 s** when adding the
 median times for the eight different statements that read data. ZeroDuck
 had the lower median on all eight. The six synthetic sales queries gave
@@ -123,13 +127,15 @@ admission and relies on deployment limits for memory enforcement.
 
 ## Additional checks
 
-The [Linux tests](../../analytics/qualify.sh) exercise 51 binding and
-rejection cases and compare 316 complete results. The 158 direct
+The original [Linux tests](../../analytics/qualify.sh) exercised 51 binding and
+rejection cases and compared 316 complete results. The 158 direct
 executions include reversed files and forced spill. Another 131 use
 local indexes or bypass them, including NULLs, hash collisions, unknown
 coverage and keys that reach group 64. The remaining 27 run over HTTP
 socket pairs using the actual endpoint with a simulated storage service.
 The publisher also rejected a deliberately incorrect native posting.
+The expanded suite now has 98 binding checks plus the
+[date and decimal regressions](lineitem.md#additional-validation).
 
 An early attempt to share the two root validators changed the digest
 of the historical scatter worker. Two archive checks caught this. The
@@ -147,7 +153,7 @@ peer. A late reply to a closed connection originally produced a broken
 pipe at the endpoint. The handler now recognizes this cancellation.
 
 The [instruction proofs](../../../verification/README.md#analytical-sql-on-pinned-columns)
-cover 56 bytes across seven fragments. Whole-reader correctness remains
+cover 108 bytes across 11 fragments in the expanded reader. Whole-reader correctness remains
 open. The release packages were also checked in isolation without the
 benchmark controls or a DuckDB binary.
 
@@ -196,7 +202,8 @@ bash benchmarks/analytics/qualify.sh
 
 The first two commands need only Python. The others use the [workspace
 tools](../../../workspace/README.md) and the ARM64 Linux guest. To run
-the study again, prepare the [offline mirror lab](../../platforms/README.md#lightweight-local-comparisons-on-a-mac)
+the historical study with its pinned image, use revision `0c357f4`.
+Prepare the [offline mirror lab](../../platforms/README.md#lightweight-local-comparisons-on-a-mac)
 and the CELLxGENE snapshot in `.build/census/stage-large1/closed`. Use
 fresh fixture and output paths. Run only one lab at a time.
 

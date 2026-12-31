@@ -767,12 +767,20 @@ python3 benchmarks/census/progress.py --check
 
 The experimental `--analytics` reader can select several indexed keys,
 check additional filters and compute up to eight measures per group.
+It supports DATE, fixed-point DECIMAL, casts, nested Boolean conditions
+and conditional totals with CASE. The original **TPC-H Q1 and Q6**
+matched on all 6,001,215 SF1 line items. On the same four-worker HTTPS
+mirror, Q1 took 880 vs 1,056 ms and Q6 took 820 vs 978 ms using the
+DuckDB CLI control. See the [matched trials and limits](benchmarks/results/analytics/lineitem.md).
+These two queries establish one-table coverage only.
+
 It runs locally or on a fixed pool of Linux ARM64 workers. This command
 builds the three ZeroLang programs and tries a query on disposable data
 using the [development environment](workspace/README.md).
 
 ```sh
 bash engine/sql/analytics/build.sh
+bash benchmarks/analytics/qualify.sh --example-dates
 bash benchmarks/analytics/qualify.sh --example \
   "SELECT region, product_category, SUM(revenue), AVG(quantity)
      FROM sales

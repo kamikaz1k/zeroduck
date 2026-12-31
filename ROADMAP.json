@@ -1,23 +1,23 @@
 {
   "reviewed": "2026-12-31",
-  "focus": "A02",
-  "headline": "Support dates and exact decimal amounts so we can verify the first complete TPC-H query on the worker pool.",
+  "focus": "A09",
+  "headline": "Combine orders and shipments from two tables without dropping repeated matches or exceeding a fixed memory budget.",
   "priorities": [
     {
-      "id": "A02",
-      "title": "Check dates and exact prices on TPC-H Q6",
-      "why": "The workers can filter several columns and sum their products. Q6 also needs date intervals and fixed-point prices and discounts.",
-      "target": "Move from zero complete TPC-H queries to one. Match DuckDB for several date ranges, monetary scales, empty inputs and arithmetic boundaries.",
+      "id": "A09",
+      "title": "Use fields from both tables in the same calculation",
+      "why": "Q12 counts shipments by the priority of the matching order. The single-table shipping experiment already handles its date comparisons and conditional sums.",
+      "target": "Check the complete Q12 SQL on two local pins and test NULLs, duplicate matches, uneven keys and memory exhaustion. Keep joins larger than memory and remote placement open.",
       "analytics": true,
-      "example": "summary",
+      "example": "shipping",
       "metric": "ms",
-      "link": "See an integer calculation today"
+      "link": "See the single-table shipping example"
     },
     {
       "id": "A06",
       "title": "Stream large answers between workers and the merger",
       "why": "Local disk can hold many groups, but a worker still has to fit a complete task reply in 4 MiB. A global LIMIT cannot safely remove groups from individual workers.",
-      "target": "Try bounded 64 KiB batches. Compare all groups with and without disk spill, including a full Q1-style decimal result. Track how much state crosses the network.",
+      "target": "Try bounded 64 KiB batches. Compare all groups with and without disk spill. Exercise an answer above the current limit and disconnect midway.",
       "analytics": true,
       "example": "spill",
       "metric": "partial",
@@ -43,11 +43,12 @@
     {
       "id": "sql",
       "title": "DuckDB read coverage",
-      "summary": "All 18 selected local queries pass. The new single-table pool filters several keys, projects expressions, merges multiple measures and ranks complete groups. A separate reader handles selected integer joins and distinct keys. Date and decimal support for TPC-H remains open. ZeroDuck has verified 0 of 22 complete TPC-H queries."
+      "summary": "All 18 selected local queries pass. The analytical worker pool also verified two of 22 complete TPC-H queries, Q1 and Q6, on six million line items. A separate reader handles selected integer joins and distinct keys. Combining columns from two tables is next."
     }
   ],
   "sources": {
     "analytics": ["benchmarks/results/analytics/README.md", "sqlLab", "Compare SQL, spill and network costs"],
+    "lineitem": ["benchmarks/results/analytics/lineitem.md", "sqlLab", "Read the Q1 and Q6 measurements"],
     "distributedSpill": ["benchmarks/results/platforms/spill.md", "spillSQL", "Compare disk writes, uploads and timing"],
     "scatter": ["benchmarks/results/scatter/README.md", "scatter", "Local results"],
     "portable": ["benchmarks/elastic/README.md", "exchange", "R2 worker trials"],
@@ -340,14 +341,14 @@
           "source": "analytics"
         },
         {
-          "id": "A02", "state": "partial", "title": "Support rows, expressions and dates",
-          "today": "The indexed reader can project four scalar expressions, including checked integer arithmetic, and filter with flat AND and OR. Dates, exact decimals, CASE and general nested expressions are still missing.",
+          "id": "A02", "state": "verified", "title": "Support rows, expressions and dates",
+          "today": "Four projected expressions can use DATE, checked DECIMAL up to 18 digits, casts, a searched CASE, nested arithmetic and three-valued Boolean logic. Q1 and Q6 matched over 6,001,215 rows. Local boundary trials covered 281 answers, 12 expected errors and 146,097 calendar outputs. Timestamps, arbitrary functions and wider decimal expressions remain open.",
           "tasks": [
             "Bind scalar expressions, dates, decimals, casts, aliases and SQL NULL logic.",
             "Project ordinary rows and apply general Boolean expressions, including nested AND and OR."
           ],
           "pass": "Use alternate parameters and input orders for TPC-H Q6. Compare all results and failures for decimal overflow, boundary dates, empty input and NULLs.",
-          "needs": ["A01"], "source": "tpch"
+          "needs": ["A01"], "source": "lineitem"
         },
         {
           "id": "A03", "state": "partial", "title": "Extend remote filters and schemas",
@@ -386,10 +387,11 @@
         },
         {
           "id": "A06", "state": "partial", "title": "Spill grouped measures and multiple keys",
-          "today": "Up to four nullable keys and eight integer measures can spill on workers and at the merger. SUM, COUNT, MIN, MAX, AVG and HAVING matched DuckDB across budgets and reversed inputs. A full Q1 comparison still needs dates and decimals. Each task must fit a 4 MiB partial reply.",
+          "today": "Up to four nullable keys and eight measures can spill on workers and at the merger. The complete SF1 Q1 matched and Q1 on both smaller layouts passed forced spill in both stages. Each task must still fit a 4 MiB partial reply.",
           "tasks": [
             "Merge typed keys, NULL state and multiple aggregate values across runs.",
-            "Apply HAVING and ranking only after every group is complete."
+            "Apply HAVING and ranking only after every group is complete.",
+            "Stream replies beyond 4 MiB using bounded buffers with backpressure and cancellation."
           ],
           "pass": "Compare full Q1-style output and all groups across memory budgets, skew, all-NULL groups and reversed input. Keep the small no-spill path.",
           "needs": ["A02", "A05"], "source": "analytics"
@@ -451,7 +453,7 @@
         },
         {
           "id": "A12", "state": "open", "title": "Verify all 22 TPC-H queries",
-          "today": "DuckDB matched all 22 SF1 reference answers. The ZeroDuck part-key lookup used the same data but is a different query. No complete TPC-H query is verified in ZeroDuck.",
+          "today": "DuckDB matched all 22 SF1 reference answers. ZeroDuck verified the original Q1 and Q6 statements in the analytical pool. The part-key lookup and the three LINEITEM variations are separate experiments.",
           "tasks": [
             "Start with Q6 and Q1, then work through the six SQL batches in the coverage view.",
             "Use complete results, alternate parameters and forced spill. Keep original SQL and avoid query-specific branches."
@@ -514,7 +516,7 @@
   ],
   "poolCoverage": {
     "COUNT and SUM": "Several measures",
-    "MIN and MAX": "Integers",
+    "MIN and MAX": "Integers, dates, decimals",
     "Integer filters": "Ranges and sets",
     "Strings and LIKE": "IN, prefix, contains",
     "GROUP BY with COUNT": "Up to four keys",
@@ -523,7 +525,7 @@
     "ORDER BY and top-N": "Bounded ranks",
     "JOIN": "Keys and counts",
     "Row projection": "Four expressions",
-    "Dates and arithmetic": "Integer +, −, ×",
+    "Dates and arithmetic": "DATE, DECIMAL, CASE",
     "HAVING and AVG": "After merging",
     "SELECT DISTINCT": "One integer"
   },
@@ -546,7 +548,7 @@
     ["Set operations and nested types", null, null, null, "A13"]
   ],
   "tpch": {
-    "verified": [],
+    "verified": [1, 6],
     "batches": [
       ["Dates, decimals and grouped measures", [6, 1], ["A02", "A06", "A10"]],
       ["Joins, CASE and ranked revenue", [3, 10, 12, 14, 19], ["A02", "A06", "A09", "A10"]],
@@ -557,6 +559,13 @@
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-31",
+      "label": "A02 · A06 · A12",
+      "title": "Verify the two single-table TPC-H queries",
+      "why": "All 40 paired answers passed on the local HTTPS mirror. The leap day appeared in all 96 groups. Its index saved no Parquet traffic and added two GETs. The next SQL test is Q12 because it needs an attribute from the matching row in another table.",
+      "items": ["A02", "A06", "A12", "A09", "A03"]
+    },
     {
       "date": "2026-12-31",
       "label": "A01 · A03 · A05 · A06",

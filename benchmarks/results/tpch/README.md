@@ -2,6 +2,10 @@
 
 **29 December 2026 · Local TPC-H-derived experiments**
 
+For complete Q1 and Q6 statements, see the later
+[worker-pool study](../analytics/lineitem.md). This page covers the
+separate part-key lookup and modeled scale.
+
 [Reproduce](../../tpch/README.md) · [Two-run summary](summary.json) · [Lance comparison](lance.json) · [Exact read trace](window-reads.json) · [Next tests](../../../TPCH-PB-PLAN.md)
 
 **Yes, for a bounded set of files.** A ZeroLang SQL reader used a list of

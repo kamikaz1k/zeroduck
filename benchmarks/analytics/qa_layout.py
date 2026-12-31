@@ -67,7 +67,8 @@ class Header:
 
 def chunk(raw, col, optional):
     check(
-        not col.file_path and col.compression in ("UNCOMPRESSED", "SNAPPY"), "column codec or path"
+        not col.file_path and col.compression in ("UNCOMPRESSED", "SNAPPY"),
+        "column codec or path",
     )
     start = col.dictionary_page_offset if col.has_dictionary_page else col.data_page_offset
     end = start + col.total_compressed_size
@@ -108,7 +109,30 @@ def chunk(raw, col, optional):
 
 def describe(raw, table, indexed):
     pf = pq.ParquetFile(pa.BufferReader(raw))
-    fields = [[f.name, str(f.type)] for f in pf.schema_arrow]
+    fields = []
+    for j, f in enumerate(pf.schema_arrow):
+        field = pf.schema.column(j)
+        kind = str(f.type)
+        if pa.types.is_decimal(f.type):
+            check(
+                field.precision == f.type.precision and field.scale == f.type.scale,
+                "mismatched DECIMAL annotation",
+            )
+            storage = field.physical_type.lower()
+            if storage == "fixed_len_byte_array":
+                storage = f"fixed{field.length}"
+            kind += ":" + storage
+        else:
+            physical = {
+                "int32": "INT32",
+                "int64": "INT64",
+                "string": "BYTE_ARRAY",
+                "date32[day]": "INT32",
+            }
+            check(physical.get(kind) == field.physical_type, "unsupported Parquet type")
+            if kind == "date32[day]":
+                check(field.logical_type.type == "DATE", "mismatched DATE annotation")
+        fields.append([f.name, kind])
     schema(table, fields, indexed)
     meta = pf.metadata
     check(meta.num_columns == len(fields) and 1 <= meta.num_row_groups <= 64, "physical schema")
@@ -128,8 +152,7 @@ def describe(raw, table, indexed):
                 and col.path_in_schema == name
                 and not field.max_repetition_level
                 and field.max_definition_level <= 1
-                and col.physical_type
-                == {"int32": "INT32", "int64": "INT64", "string": "BYTE_ARRAY"}[kind],
+                and col.physical_type == field.physical_type,
                 "flat physical columns only",
             )
             part = chunk(raw, col, field.max_definition_level)

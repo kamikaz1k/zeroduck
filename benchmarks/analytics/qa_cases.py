@@ -16,9 +16,12 @@ class Case:
     types: str
     merge: str
     retire: str
+    original: str = ""
 
     @property
     def sql(self):
+        if self.original:
+            return self.original
         return (
             f"SELECT {self.projection} FROM {self.table} WHERE {self.where} "
             f"{self.grouped} {self.final}"
@@ -29,7 +32,14 @@ class Case:
 
     @property
     def merge_sql(self):
-        kinds = {"s": "VARCHAR", "i": "BIGINT", "h": "HUGEINT"}
+        kinds = {
+            "s": "VARCHAR",
+            "i": "BIGINT",
+            "h": "HUGEINT",
+            "d": "DECIMAL(38,2)",
+            "f": "DECIMAL(38,4)",
+            "g": "DECIMAL(38,6)",
+        }
         fields = ",".join(f"'v{i}':'{kinds[c]}'" for i, c in enumerate(self.types))
         read = (
             "read_csv('/dev/stdin',header=false,auto_detect=false,parallel=false,"
@@ -71,7 +81,8 @@ CASES = {
     "text": Case(
         "sales",
         "product_category,count(*),sum(revenue*quantity)",
-        REGIONS + " AND starts_with(extra,'k/') AND contains(extra,'et') AND quantity IS NOT NULL",
+        REGIONS
+        + " AND starts_with(extra,'k/') AND contains(extra,'et') AND quantity IS NOT NULL",
         GROUP,
         "",
         "product_category,count(*),sum(revenue*quantity)",
@@ -148,3 +159,108 @@ CASES = {
         "HAVING sum(v2)>=2 ORDER BY 3 DESC,1 LIMIT 20",
     ),
 }
+
+# Keep the exact original SQL distinct from the distributed DuckDB control
+# decomposition. Preparation compares these bytes to tpch_queries().
+Q6 = """SELECT
+    sum(l_extendedprice * l_discount) AS revenue
+FROM
+    lineitem
+WHERE
+    l_shipdate >= CAST('1994-01-01' AS date)
+    AND l_shipdate < CAST('1995-01-01' AS date)
+    AND l_discount BETWEEN 0.05
+    AND 0.07
+    AND l_quantity < 24;
+"""
+Q1 = """SELECT
+    l_returnflag,
+    l_linestatus,
+    sum(l_quantity) AS sum_qty,
+    sum(l_extendedprice) AS sum_base_price,
+    sum(l_extendedprice * (1 - l_discount)) AS sum_disc_price,
+    sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) AS sum_charge,
+    avg(l_quantity) AS avg_qty,
+    avg(l_extendedprice) AS avg_price,
+    avg(l_discount) AS avg_disc,
+    count(*) AS count_order
+FROM
+    lineitem
+WHERE
+    l_shipdate <= CAST('1998-09-02' AS date)
+GROUP BY
+    l_returnflag,
+    l_linestatus
+ORDER BY
+    l_returnflag,
+    l_linestatus;
+"""
+
+REVENUE_DECIMAL = "sum(l_extendedprice * l_discount)"
+PRICE = "l_extendedprice * (1 - l_discount)"
+SHIP = "l_commitdate < l_receiptdate AND l_shipdate < l_commitdate"
+SHIP_COUNT = (
+    "l_shipmode, count(*), "
+    "sum(CASE WHEN " + SHIP + " THEN 1 ELSE 0 END), "
+    "sum(CASE WHEN NOT (" + SHIP + ") THEN l_extendedprice ELSE 0 END)"
+)
+
+
+def revenue_case(where, original=""):
+    return Case(
+        "lineitem",
+        REVENUE_DECIMAL + " AS revenue",
+        where,
+        "",
+        "",
+        REVENUE_DECIMAL,
+        "f",
+        "sum(v0)",
+        "",
+        original,
+    )
+
+
+LINEITEM = {
+    "q6": revenue_case(
+        "l_shipdate >= CAST('1994-01-01' AS date) AND l_shipdate < CAST('1995-01-01' AS date) "
+        "AND l_discount BETWEEN 0.05 AND 0.07 AND l_quantity < 24",
+        Q6,
+    ),
+    "q1": Case(
+        "lineitem",
+        "",
+        "l_shipdate <= CAST('1998-09-02' AS date)",
+        PAIR,
+        "",
+        f"l_returnflag, l_linestatus, sum(l_quantity), sum(l_extendedprice), sum({PRICE}), "
+        f"sum({PRICE} * (1 + l_tax)), sum(l_discount), count(l_quantity), "
+        "count(l_extendedprice), count(l_discount), count(*)",
+        "ssddfgdiiii",
+        "v0, v1, sum(v2), sum(v3), sum(v4), sum(v5), sum(v2)/nullif(sum(v7),0), "
+        "sum(v3)/nullif(sum(v8),0), sum(v6)/nullif(sum(v9),0), sum(v10)",
+        "ORDER BY 1,2",
+        Q1,
+    ),
+    "bounds": revenue_case(
+        "l_shipdate >= DATE '1996-01-01' AND "
+        "l_shipdate < DATE '1996-01-01' + INTERVAL '1' YEAR AND "
+        "l_discount BETWEEN (0.03 - 0.01) AND (0.03 + 0.01) AND l_quantity < 25"
+    ),
+    "shipping": Case(
+        "lineitem",
+        SHIP_COUNT,
+        "l_shipdate BETWEEN DATE '1994-01-01' AND DATE '1994-12-31' "
+        "AND (l_shipmode IN ('MAIL','SHIP') OR (l_discount > .07 AND l_tax <= .04))",
+        GROUP,
+        "ORDER BY 1",
+        SHIP_COUNT,
+        "sihd",
+        "v0, sum(v1), sum(v2), sum(v3)",
+        "ORDER BY 1",
+    ),
+    "one_day": revenue_case(
+        "l_shipdate = DATE '1996-02-29' AND l_discount BETWEEN .05 AND .07 AND l_quantity < 24"
+    ),
+}
+ALL_CASES = {**CASES, **LINEITEM}

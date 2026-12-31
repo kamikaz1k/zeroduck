@@ -97,6 +97,12 @@ class ReviewTests(unittest.TestCase):
         data = json.loads((RESULTS / "tpch/sf1-reference.json").read_text())
         self.assertEqual({r["query"] for r in data["queries"]}, set(range(1, 23)))
         self.assertEqual(data["scale_factor"], 1)
+        results = json.loads((RESULTS / "movielens/status.json").read_bytes())
+        cases = results["analytics"]["lineitem"]["cases"]
+        verified = sorted(int(k[1:]) for k in cases if re.fullmatch(r"q[0-9]+", k))
+        self.assertEqual(self.plan["tpch"]["verified"], verified)
+        for n in verified:
+            self.assertEqual(cases[f"q{n}"]["result"], data["queries"][n - 1]["answer_rows"])
         self.plan["tpch"]["batches"][0][1].append(6)
         with self.assertRaisesRegex(ValueError, "every TPC-H query"):
             roadmap.validate(self.plan)
@@ -115,7 +121,8 @@ class ReviewTests(unittest.TestCase):
         report = json.loads((RESULTS / "movielens/status.json").read_bytes())
         for item in entries:
             if item.get("analytics"):
-                case = report["analytics"]["study"]["cases"][item["example"]]
+                analytics = report["analytics"]
+                case = {**analytics["study"]["cases"], **analytics["lineitem"]["cases"]}[item["example"]]
                 self.assertIn('value="'+item["metric"]+'"',
                               (roadmap.BASE / "index.html").read_text().split('id="qaMetric">')[1].split('</select>')[0])
             elif "capacity" in item:

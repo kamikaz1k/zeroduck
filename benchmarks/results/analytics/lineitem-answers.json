@@ -1,0 +1,153 @@
+{
+  "bounds": {
+    "rows": [
+      [
+        "67487485.9297"
+      ]
+    ],
+    "sql": "SELECT sum(l_extendedprice * l_discount) AS revenue FROM lineitem WHERE l_shipdate >= DATE '1996-01-01' AND l_shipdate < DATE '1996-01-01' + INTERVAL '1' YEAR AND l_discount BETWEEN (0.03 - 0.01) AND (0.03 + 0.01) AND l_quantity < 25",
+    "types": [
+      "DECIMAL(38,4)"
+    ]
+  },
+  "one_day": {
+    "rows": [
+      [
+        "346600.2895"
+      ]
+    ],
+    "sql": "SELECT sum(l_extendedprice * l_discount) AS revenue FROM lineitem WHERE l_shipdate = DATE '1996-02-29' AND l_discount BETWEEN .05 AND .07 AND l_quantity < 24",
+    "types": [
+      "DECIMAL(38,4)"
+    ]
+  },
+  "q1": {
+    "rows": [
+      [
+        "A",
+        "F",
+        "37734107.00",
+        "56586554400.73",
+        "53758257134.8700",
+        "55909065222.827692",
+        25.522005853257337,
+        38273.129734621674,
+        0.049985295838397614,
+        1478493
+      ],
+      [
+        "N",
+        "F",
+        "991417.00",
+        "1487504710.38",
+        "1413082168.0541",
+        "1469649223.194375",
+        25.516471920522985,
+        38284.4677608483,
+        0.0500934266742163,
+        38854
+      ],
+      [
+        "N",
+        "O",
+        "74476040.00",
+        "111701729697.74",
+        "106118230307.6056",
+        "110367043872.497010",
+        25.50222676958499,
+        38249.11798890827,
+        0.04999658605370408,
+        2920374
+      ],
+      [
+        "R",
+        "F",
+        "37719753.00",
+        "56568041380.90",
+        "53741292684.6040",
+        "55889619119.831932",
+        25.50579361269077,
+        38250.85462609966,
+        0.05000940583012706,
+        1478870
+      ]
+    ],
+    "sql": "SELECT\n    l_returnflag,\n    l_linestatus,\n    sum(l_quantity) AS sum_qty,\n    sum(l_extendedprice) AS sum_base_price,\n    sum(l_extendedprice * (1 - l_discount)) AS sum_disc_price,\n    sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) AS sum_charge,\n    avg(l_quantity) AS avg_qty,\n    avg(l_extendedprice) AS avg_price,\n    avg(l_discount) AS avg_disc,\n    count(*) AS count_order\nFROM\n    lineitem\nWHERE\n    l_shipdate <= CAST('1998-09-02' AS date)\nGROUP BY\n    l_returnflag,\n    l_linestatus\nORDER BY\n    l_returnflag,\n    l_linestatus;\n",
+    "types": [
+      "VARCHAR",
+      "VARCHAR",
+      "DECIMAL(38,2)",
+      "DECIMAL(38,2)",
+      "DECIMAL(38,4)",
+      "DECIMAL(38,6)",
+      "DOUBLE",
+      "DOUBLE",
+      "DOUBLE",
+      "BIGINT"
+    ]
+  },
+  "q6": {
+    "rows": [
+      [
+        "123141078.2283"
+      ]
+    ],
+    "sql": "SELECT\n    sum(l_extendedprice * l_discount) AS revenue\nFROM\n    lineitem\nWHERE\n    l_shipdate >= CAST('1994-01-01' AS date)\n    AND l_shipdate < CAST('1995-01-01' AS date)\n    AND l_discount BETWEEN 0.05\n    AND 0.07\n    AND l_quantity < 24;\n",
+    "types": [
+      "DECIMAL(38,4)"
+    ]
+  },
+  "shipping": {
+    "rows": [
+      [
+        "AIR",
+        19765,
+        2328,
+        "664291062.17"
+      ],
+      [
+        "FOB",
+        19763,
+        2363,
+        "661148766.73"
+      ],
+      [
+        "MAIL",
+        129506,
+        15478,
+        "4350606431.34"
+      ],
+      [
+        "RAIL",
+        19654,
+        2370,
+        "658978155.77"
+      ],
+      [
+        "REG AIR",
+        19552,
+        2300,
+        "661252811.99"
+      ],
+      [
+        "SHIP",
+        129958,
+        15447,
+        "4390497437.69"
+      ],
+      [
+        "TRUCK",
+        19606,
+        2327,
+        "661225347.42"
+      ]
+    ],
+    "sql": "SELECT l_shipmode, count(*), sum(CASE WHEN l_commitdate < l_receiptdate AND l_shipdate < l_commitdate THEN 1 ELSE 0 END), sum(CASE WHEN NOT (l_commitdate < l_receiptdate AND l_shipdate < l_commitdate) THEN l_extendedprice ELSE 0 END) FROM lineitem WHERE l_shipdate BETWEEN DATE '1994-01-01' AND DATE '1994-12-31' AND (l_shipmode IN ('MAIL','SHIP') OR (l_discount > .07 AND l_tax <= .04)) GROUP BY 1 ORDER BY 1",
+    "types": [
+      "VARCHAR",
+      "BIGINT",
+      "HUGEINT",
+      "DECIMAL(38,2)"
+    ]
+  }
+}

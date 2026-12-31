@@ -23,13 +23,16 @@ for directory in ("remote_stream", "platforms", "movielens"):
     sys.path.insert(0, str(BENCH / directory))
 
 from capacity_host import permits
-from qa_cases import CASES
+from qa_cases import CASES, LINEITEM
 from qa_driver import Budget
 from qa_native import IMAGES
+from qa_oracle import witness
 from qa_pages import estimate
 from r2_pages import MIB, check, digest, encode, hexword, integer
 
 ENGINES = ("zero", "duckdb")
+# Keep this historical sales/Census study tied to the binaries it timed.
+ORIGINAL_IMAGE = "6b05c89bb6a319819368cae62420901ee439143eb2d6b09e4ddebe11d0520792"
 LIMITS = Budget(scratch_mib=200)
 PHYSICAL = {
     "sales": (
@@ -60,9 +63,59 @@ LABELS = {
     "spill": "Top accounts with spill",
 }
 SCHEDULE = [(n, 4096) for n in sorted(CASES)] + [("accounts", 256)]
+SF1_SCHEDULE = [(n, 4096) for n in sorted(LINEITEM)]
+SF1_LABELS = {
+    "q1": "Q1 · Price and volume by return flag and status",
+    "q6": "Q6 · Discount revenue",
+    "bounds": "Change the dates and the discount range",
+    "shipping": "Conditional totals by shipping mode",
+    "one_day": "Look up a single leap day",
+}
+SF1_PHYSICAL = {
+    "lineitem": (
+        8,
+        96,
+        6_001_215,
+        207_667_045,
+        "e2248fc6c229557c869636b9644f805149780acb513da19e2986de5006f4bc78",
+    ),
+}
 
 
-def audit_nodes(receipt):
+def check_lineitem(receipt):
+    """Keep the reference independent of the claims inside a trial."""
+    source = receipt["source"]["lineitem"]
+    check(
+        digest(encode([source["meta"], source["pin"], source["fixture"]]))
+        == "8d6594928ace3a564a74f33ce6e57fad6b657c967a3dac4b9f964d4ac31bfe6e",
+        "different LINEITEM layout, index or catalog",
+    )
+    answers = json.loads((RESULTS / "lineitem-answers.json").read_bytes())
+    check(
+        digest(encode(answers))
+        == "3ed119660727a391fcdb4c6ac3129b1158bbe2ba7663829329aec88a912b85a3",
+        "different reference results",
+    )
+    check(
+        receipt["oracle"] == {n: digest(encode(a)) for n, a in answers.items()}
+        and receipt["witness"] == {n: witness(a["rows"], a) for n, a in answers.items()}
+        and all(a["sql"] == LINEITEM[n].sql for n, a in answers.items()),
+        "wrong SF1 answer or SQL",
+    )
+    ref = json.loads((RESULTS.parent / "tpch/sf1-reference.json").read_bytes())
+    for n in (1, 6):
+        query = ref["queries"][n - 1]
+        answer = answers[f"q{n}"]
+        check(
+            query["sql_sha256"] == digest(answer["sql"].encode())
+            and query["answer_rows"] == len(answer["rows"]),
+            "different TPC-H statement",
+        )
+
+
+def audit_nodes(receipt, *, lineitem=False):
+    cases = LINEITEM if lineitem else CASES
+    physical = SF1_PHYSICAL if lineitem else PHYSICAL
     meta = receipt["nodes"]
     control = digest((BENCH / "scatter/duck_control.py").read_bytes())
     check(
@@ -98,14 +151,15 @@ def audit_nodes(receipt):
         "unexpected version or resource budget",
     )
     check(
-        receipt["image"] == digest("".join(IMAGES.values()).encode()),
+        receipt["image"]
+        == (digest("".join(IMAGES.values()).encode()) if lineitem else ORIGINAL_IMAGE),
         "unrecognized native programs",
     )
     check(
-        set(receipt["source"]) == set(PHYSICAL) and set(receipt["oracle"]) == set(CASES),
+        set(receipt["source"]) == set(physical) and set(receipt["oracle"]) == set(cases),
         "incomplete inputs",
     )
-    for table, expected in PHYSICAL.items():
+    for table, expected in physical.items():
         source = receipt["source"][table]
         m = source["meta"]
         pin = source["pin"]
@@ -122,14 +176,19 @@ def audit_nodes(receipt):
             and pin["format"] == "ZQA1",
             "wrong catalog",
         )
+    if lineitem:
+        check_lineitem(receipt)
     return meta
 
 
-def audit_row(receipt, row, seen, *, bypass=False):
+def audit_row(receipt, row, seen, *, bypass=False, lineitem=False):
     name, engine = row["name"], row["engine"]
     key = (name, row["capacity"])
-    check(key in SCHEDULE and engine in ENGINES, "unknown comparison")
-    case = CASES[name]
+    check(
+        key in (SF1_SCHEDULE if lineitem else SCHEDULE) and engine in ENGINES,
+        "unknown comparison",
+    )
+    case = (LINEITEM if lineitem else CASES)[name]
     budget = replace(LIMITS, groups=key[1])
     check(
         row["budget"] == asdict(budget) and row["reservation"] == budget.reserve(4),
@@ -174,12 +233,15 @@ def audit_row(receipt, row, seen, *, bypass=False):
         == [m[k] for k in ("rows", "groups", "size")],
         "wrong source dimensions",
     )
+    indexed = not lineitem or name == "one_day"
+    if lineitem:
+        check(row["key_count"] == int(indexed), "wrong date key count")
     check(
-        row["pruned"] is (not bypass)
-        and 1 <= row["key_count"] <= 16
+        row["pruned"] is (indexed and not bypass)
+        and (1 <= row["key_count"] <= 16 if indexed else row["key_count"] == 0)
         and (
             row["groups"] == m["groups"] and row["rows"] == m["rows"]
-            if bypass
+            if bypass or not indexed
             else row["groups"] <= row["hit_groups"]
         )
         and row["forced_groups"] == 0
@@ -249,7 +311,8 @@ def audit_row(receipt, row, seen, *, bypass=False):
     check(all(0 < m["peak_kib"] <= 256 * 1024 for m in meters[:5]), "memory limit")
     tx = sum(m["tx"] for m in meters)
     check(
-        tx >= sum(row[k] for k in ("data_bytes", "index_bytes", "request_bytes", "reply_bytes")),
+        tx
+        >= sum(row[k] for k in ("data_bytes", "index_bytes", "request_bytes", "reply_bytes")),
         "interface byte counts",
     )
     reserved = row["reservation"]
@@ -257,6 +320,10 @@ def audit_row(receipt, row, seen, *, bypass=False):
         integer(row["worker_spill"], 0, row["tasks"] * reserved["worker_scratch"])
         integer(row["merge_spill"], 0, reserved["merge_scratch"])
         check(row["control_stage"] == 0, "unexpected staging")
+        if lineitem:
+            check(
+                row["worker_spill"] == row["merge_spill"] == 0, "unexpected small result spill"
+            )
         if name == "accounts":
             check(
                 (row["worker_spill"] > 0) == (row["merge_spill"] > 0) == (key[1] == 256),
@@ -292,9 +359,9 @@ def describe(rows):
     }
 
 
-def check_values(receipt):
+def check_values(receipt, *, lineitem=False):
     ref = receipt["witness"]
-    check(set(ref) == set(CASES), "missing reference answers")
+    check(set(ref) == set(LINEITEM if lineitem else CASES), "missing reference answers")
     for row in receipt["rows"] + receipt["profiles"] + receipt["bypass"]:
         expected = ref[row["name"]]
         check(
@@ -314,9 +381,10 @@ def check_values(receipt):
         )
 
 
-def summarize(receipt):
-    nodes = audit_nodes(receipt)
-    check_values(receipt)
+def summarize(receipt, *, lineitem=False):
+    nodes = audit_nodes(receipt, lineitem=lineitem)
+    check_values(receipt, lineitem=lineitem)
+    schedule = SF1_SCHEDULE if lineitem else SCHEDULE
     seen = {}
     reps = integer(receipt["reps"], 3, 10)
     check(
@@ -329,7 +397,9 @@ def summarize(receipt):
     for r in receipt["profiles"]:
         engine = r["engine"]
         check(
-            audit_row(receipt, r, seen) == "spill" and r["rep"] == -1 and engine not in profiles,
+            audit_row(receipt, r, seen, lineitem=lineitem) == ("q1" if lineitem else "spill")
+            and r["rep"] == -1
+            and engine not in profiles,
             "incorrect sampled query",
         )
         profile = r["profile"]
@@ -340,7 +410,7 @@ def summarize(receipt):
             and 0 <= profile["incomplete"] < profile["samples"]
             and 0 < profile["memory"] <= 1280 * MIB
             and 0 < profile["descriptors"]
-            and 0 < profile["scratch"] <= 200 * MIB,
+            and (0 if lineitem and engine == "zero" else 1) <= profile["scratch"] <= 200 * MIB,
             "missing or impossible samples",
         )
         for memory, handles, scratch in profile["process_peaks"]:
@@ -352,9 +422,9 @@ def summarize(receipt):
     check(set(profiles) == set(ENGINES), "missing independent resource profile")
     expected = []
     for rep in range(reps):
-        i = rep % len(SCHEDULE)
-        for case in SCHEDULE[i:] + SCHEDULE[:i]:
-            for e in ENGINES[::-1] if (rep + SCHEDULE.index(case)) % 2 else ENGINES:
+        i = rep % len(schedule)
+        for case in schedule[i:] + schedule[:i]:
+            for e in ENGINES[::-1] if (rep + schedule.index(case)) % 2 else ENGINES:
                 expected.append((rep, *case, e))
     rows = receipt["rows"]
     check(
@@ -363,12 +433,12 @@ def summarize(receipt):
     )
     for r in rows:
         check("profile" not in r, "sampling in a timed run")
-        label = audit_row(receipt, r, seen)
+        label = audit_row(receipt, r, seen, lineitem=lineitem)
         results[label][r["engine"]].append(r)
     controls = receipt["bypass"]
     check(
         [(r["name"], r["engine"]) for r in controls]
-        == [(k, e) for k in ("sales", "missing") for e in ENGINES],
+        == ([] if lineitem else [(k, e) for k in ("sales", "missing") for e in ENGINES]),
         "missing bypass controls",
     )
     bypass = {}
@@ -390,10 +460,10 @@ def summarize(receipt):
             "gets": r["data_gets"] + r["index_gets"],
         }
     cases = {}
-    for label, title in LABELS.items():
+    for label, title in (SF1_LABELS if lineitem else LABELS).items():
         g = results[label]
         r = g["zero"][0]
-        c = CASES[r["name"]]
+        c = (LINEITEM if lineitem else CASES)[r["name"]]
         cases[label] = {
             "title": title,
             "sql": c.sql,
@@ -426,7 +496,9 @@ def summarize(receipt):
         "geomean": round(geometric_mean(ratios), 3),
     }
     for e in ENGINES:
-        metrics[e] = {k: round(sum(c[e][k] for c in main), 3) for k in ("ms", "cpu", "tx", "wire")}
+        metrics[e] = {
+            k: round(sum(c[e][k] for c in main), 3) for k in ("ms", "cpu", "tx", "wire")
+        }
     metrics["sum_ratio"] = round(metrics["duckdb"]["ms"] / metrics["zero"]["ms"], 3)
     metrics["bypass"] = len(controls)
     metrics["object_writes"] = sum(
@@ -437,14 +509,19 @@ def summarize(receipt):
     metrics["gets"] = sum(c["gets"] for c in main)
     # The layout model is independent of the clock and network meter. It
     # first has to reproduce the observed whole-group GETs and bytes.
-    for name, model in estimate(read(RESULTS / "layout.json.gz"), receipt).items():
-        cases[name]["pages"] = model
+    if not lineitem:
+        for name, model in estimate(read(RESULTS / "layout.json.gz"), receipt).items():
+            cases[name]["pages"] = model
     return {"metrics": metrics, "cases": cases}
 
 
 def read(path=RESULTS / "paired.json.gz"):
     with gzip.open(path, "rb") as f:
         return json.load(f)
+
+
+def sf1():
+    return summarize(read(RESULTS / "lineitem.json.gz"), lineitem=True)
 
 
 def dashboard():
@@ -505,16 +582,21 @@ def dashboard():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("receipt", type=Path, nargs="?", default=RESULTS / "paired.json.gz")
+    parser.add_argument("receipt", type=Path, nargs="?")
+    parser.add_argument("--lineitem", action="store_true")
     parser.add_argument("--check-dashboard", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    report = summarize(read(args.receipt))
+    filename = "lineitem.json.gz" if args.lineitem else "paired.json.gz"
+    report = summarize(read(args.receipt or RESULTS / filename), lineitem=args.lineitem)
     if args.check_dashboard:
-        archive = dashboard()
+        archive = sf1() if args.lineitem else dashboard()
         check(report == {k: v for k, v in archive.items() if k != "history"}, "different round")
         check(
-            archive == json.loads(DASHBOARD.read_bytes())["analytics"]["study"],
+            archive
+            == json.loads(DASHBOARD.read_bytes())["analytics"][
+                "lineitem" if args.lineitem else "study"
+            ],
             "stale dashboard",
         )
     if args.json:

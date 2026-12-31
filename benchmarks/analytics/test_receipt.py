@@ -11,8 +11,10 @@ from qa_report import (
     LABELS,
     RESULTS,
     SCHEDULE,
+    SF1_LABELS,
     dashboard,
     read,
+    sf1,
     summarize,
 )
 
@@ -45,6 +47,47 @@ class ReceiptTest(unittest.TestCase):
         for metric in ("geomean", "sum_ratio"):
             self.assertEqual(self.report["metrics"][metric], history[-1][metric])
         self.assertEqual([h["sum_ratio"] for h in history[:2]], [1.547, 1.465])
+
+    def test_lineitem(self):
+        report = sf1()
+        self.assertEqual(report, json.loads(DASHBOARD.read_bytes())["analytics"]["lineitem"])
+        self.assertEqual(set(report["cases"]), set(SF1_LABELS))
+        self.assertEqual(report["metrics"]["timed"], 40)
+        self.assertEqual(report["metrics"]["object_writes"], 0)
+        for name, case in report["cases"].items():
+            self.assertEqual(case["zero"]["spill"], 0)
+            self.assertEqual(case["total"], 96)
+            if name != "one_day":
+                self.assertEqual(case["reads"], 6_001_215)
+        self.assertEqual(report["cases"]["q1"]["result"], 4)
+        self.assertEqual(report["cases"]["q6"]["result"], 1)
+
+    def test_lineitem_rejections(self):
+        evidence = read(RESULTS / "lineitem.json.gz")
+        for name, fn in {
+            "wrong cents": lambda d: d["rows"][0].update(exact="0" * 64),
+            "wrong average": lambda d: d["profiles"][0]["averages"].__setitem__(2, 1.0),
+            "forged reference": lambda d: d["witness"]["q6"].update(exact="0" * 64),
+            "missing worker": lambda d: d["rows"][0]["meters"].pop(),
+            "changed input": lambda d: d["source"]["lineitem"]["meta"].update(size=1),
+            "skipped groups": lambda d: d["rows"][0].update(groups=95),
+            "wrong key": lambda d: d["rows"][0].update(key_count=1),
+            "no proof of date lookup": lambda d: next(
+                r for r in d["rows"] if r["name"] == "one_day"
+            ).update(pruned=False),
+            "uncounted bytes": lambda d: d["rows"][0]["storage"]["totals"]["data"].update(
+                size=1
+            ),
+            "worker pairs reordered": lambda d: d["rows"].reverse(),
+            "remote write": lambda d: d["profiles"][1].update(object_writes=1),
+            "local spill": lambda d: d["rows"][0].update(worker_spill=2),
+            "missing run": lambda d: d["rows"].pop(),
+        }.items():
+            with self.subTest(name):
+                d = deepcopy(evidence)
+                fn(d)
+                with self.assertRaises(ValueError):
+                    summarize(d, lineitem=True)
 
     def test_partial_page_estimate(self):
         # Required dictionary, a gap, unaligned column pages, and a hit

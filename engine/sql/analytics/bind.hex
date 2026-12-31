@@ -5,7 +5,7 @@
 0000000040003800 0200000000000000
 0100000005000000 0000000000000000
 0000400000000000 0000400000000000
-500e000000000000 500e000000000000
+9020000000000000 9020000000000000
 0010000000000000
 51e5746406000000 0000000000000000
 0000000000000000 0000000000000000
@@ -64,7 +64,7 @@ e10313aa 020084d2 200080d2 080880d2
 610a4091 220c40a9 440400d1 9ff800f1
 88efff54 640400d1 9f0002eb 22efff54
 620e00a9 65020291 240080d2 2018048b
-000040f9 060400d1 df0800f1 28eeff54
+000040f9 060400d1 df0c00f1 28560054
 a0682438 84040091 9f0002eb 09ffff54
 14000094 43010014 1f2003d5 1f2003d5
 ; @192 c-string equality x0, x1 -> flags. Does not clobber x4..x17.
@@ -81,7 +81,7 @@ df8200f1 80ffff54 c02600d1 1f1000f1
 ; @224 Punctuation
 dff200f1 e20b0054 df8600f1 a00b0054
 dfee00f1 e00a0054 c0a200d1 1f1400f1
-08fcff54 00015fd6 1f2003d5 1f2003d5
+88cf0054 00015fd6 1f2003d5 1f2003d5
 ; @236 Identifier. Normalize ASCII only.
 f70315aa e00316aa 1f2003d5 010480d2
 020001aa 438401d1 7f6400f1 89000054
@@ -98,7 +98,7 @@ d6060091 df6600f1 49ffff54 760b80d2
 410180d2 e27ec19b 42f6ffb5 f77e019b
 f70200ab e2f5ff54 80024039 00c000d1
 1f2400f1 68000054 94060091 f6ffff17
-560b80d2 00015fd6 1f2003d5 1f2003d5
+560b80d2 67020014 1f2003d5 1f2003d5
 ; @292 quoted tokens, doubled quote escapes
 f70315aa 80164038 40f4ff34 1f0016eb
 a1000054 81024039 3f0016eb 41010054
@@ -140,18 +140,19 @@ ee031eaa 0c0080d2 c05600d1 1f1000f1
 88010054 ec0316aa 0c1300f9 2dffff97
 000580d2 7bfeff97 dfaa00f1 a1000054
 9f5500f1 e1e3ff54 26ffff97 29000014
-1f2003d5 1f2003d5 1f2003d5 1f2003d5
-; @432 base column, working type in x13
-b4ffff97 000300f9 ed0301aa dfaa00f1
-a0000054 dfae00f1 60000054 dfb600f1
-c1020054 bf0d00f1 c0e1ff54 160700f9
-14ffff97 df6e01f1 41010054 a5ffff97
-3f0c00f1 e0e0ff54 220080d2 020f00f9
-bf0101eb ad21819a 07000014 1f2003d5
-; @456 signed constant operand. Promote for a large literal
-bcffff97 017c4093 3f0000eb 40000054
-4d0080d2 000b00f9 0d1b00f9 ec0000b4
-bf0d00f1 61000054 9f5500f1 a1deff54
+; @428 Lower once to typed postfix, retain the compact direct
+; representation for columns and the common two-input integer case.
+ed031caa f96bbfa9 190080d2 19030094
+f96bc1a8 82030dcb a3014039 7f0400f1
+81020054 a00540f9 5f4000f1 c0010054
+5fc000f1 e1010054 3f0800f1 a8010054
+a4414039 9f0800f1 48010054 a5814039
+a60d40f9 9f0400f1 e7179f9a 050700f9
+061f01a9 9b030094 000300f9 06000014
+; @456 General expression descriptors contain a plan-relative span.
+a30113cb 031f00f9 020b00f9 430080d2
+030f00f9 ed0301aa 0d1b00f9 ec0000b4
+bf0d00f1 e1740054 9f5500f1 a1deff54
 200580d2 4bfeff97 c0015fd6 1f2003d5
 ; @472 optional AS name at expression position x26. Reject duplicate aliases.
 df2e00f1 41020054 f1031eaa f5feff97
@@ -190,20 +191,20 @@ e00080d2 ebfdff97 090080d2 51000094
 df2200f1 e1010054 8efeff97 df6a01f1
 00f5ff54 43000094 1f0019eb a3f4ff54
 601e00f9 a4ffff97 761a00f9 85feff97
-38ffff97 602200f9 1f2003d5 1f2003d5
+34030014 602200f9 1f2003d5 1f2003d5
 ; @592 ORDER BY one select-list expression, followed by optional key tie breakers
 df2600f1 61030054 7efeff97 e00080d2
 ccfdff97 33000094 00040091 602600f9
 df3600f1 81000054 200080d2 602a00f9
 03000014 df3200f1 41000054 71feff97
-090080d2 dfb200f1 21010054 6dfeff97
+04030094 dfb200f1 21010054 6dfeff97
 24000094 1f0009eb c1f0ff54 29050091
-3f0119eb 68f0ff54 f7ffff17 1f2003d5
+3f0119eb 68f0ff54 fe020014 1f2003d5
 ; @620 LIMIT positive, up to 4096. Require LIMIT for ranked output.
 df2a00f1 41010054 62feff97 df6a01f1
 81efff54 e00600d1 1f0440f1 22efff54
 772e00f9 5bfeff97 05000014 1f2003d5
-602640f9 60eeffb5 1f2003d5 1f2003d5
+602640f9 e05e00b5 1f2003d5 1f2003d5
 ; @636 optional semicolon, then end
 dfee00f1 41000054 52feff97 b6edffb5
 b0fdff17 1f2003d5 1f2003d5 1f2003d5
@@ -220,31 +221,31 @@ b8031091 1f7f00a9 1f7f01a9 1f7f02a9
 1f7f03a9 fbfeff97 0a0080d2 61020491
 21180a8b e20318aa a30080d2 208440f8
 448440f8 1f0004eb a1000054 630400f1
-61ffff54 e0030aaa 60015fd6 4a050091
+61ffff54 9f020014 60015fd6 4a050091
 5f011aeb 43feff54 3affff17 1f2003d5
 ; @692 No aliases shadowing a field in this dialect.
 650a4091 a60040f9 a5000191 a1200091
 e00317aa 07feff97 40e6ff54 c60400f1
 41ffff54 b77b3af8 2bffff17 1f2003d5
 ; @704 Parse one typed literal for predicate x24. x10 field type.
-ee031eaa 693e40f9 3f0101f1 22e5ff54
+ee031eaa 3f030014 3f0101f1 22e5ff54
 20050091 603e00f9 000b40f9 1f4000f1
 82e4ff54 00040091 000b00f9 60022091
 0910098b 5f0d00f1 61020054 df7201f1
-81e3ff54 800313cb 200100f9 600a4091
+81e3ff54 800313cb 200100f9 a9000094
 f10317aa 1f001ceb c9e2ff54 21164038
 81170038 81ffff35 800313cb 210140f9
 000001cb 000400d1 200500f9 f1fdff97
-c0015fd6 a3feff97 200100f9 c0015fd6
+c0015fd6 df000014 200100f9 c0015fd6
 ; @740 WHERE flat disjunction of conjunctions. OR disables index pruning.
-eb031eaa 0c0080d2 0d0080d2 78021091
+eb031eaa 0c0080d2 0d0080d2 ad020014
 ; @744
 9f4100f1 62e0ff54 603e40f9 000f00f9
 df4e00f1 e0040054 df5200f1 a0040054
-74feff97 000300f9 ea0301aa 160700f9
+74feff97 000300f9 ea0301aa fd020014
 df3a00f1 e0050054 df4600f1 20020054
 df4a00f1 e0000054 f3feff97 d5fdff97
-c4ffff97 2f000014 1f2003d5 1f2003d5
+1c030014 2f000014 1f2003d5 1f2003d5
 ; @768 BETWEEN low AND high
 d0fdff97 bfffff97 800080d2 1dfdff97
 bcffff97 2a000014 1f2003d5 1f2003d5
@@ -261,8 +262,8 @@ f0ffff17 1f2003d5 1f2003d5 1f2003d5
 acfdff97 df4200f1 61000054 160700f9
 a8fdff97 e00180d2 f6fcff97 04000014
 ; @812 Mark a usable key set, but always retain every predicate for recheck.
-14000094 1f2003d5 1f2003d5 1f2003d5
-8c050091 18030191 df1200f1 e0000054
+e8020094 1f2003d5 1f2003d5 1f2003d5
+8c050091 18030191 60035fd6 e0000054
 df1600f1 e1000054 2d0080d2 0d1300f9
 1f2003d5 1f2003d5 96fdff97 adffff17
 6c1600f9 4d0000b4 7f3a00f9 60015fd6
@@ -280,3 +281,431 @@ df1600f1 e1000054 2d0080d2 0d1300f9
 09681b53 2001004b 0000080b a50400f1
 61ffff54 604400b8 840400f1 21feff54
 c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; @872 DATE is logical tag 4. DECIMAL carries a scale in the low
+; byte, physical storage in byte 1 and precision above. Packing
+; storage separately keeps scalar operations independent of the writer.
+001c4092 068000d1 df4800f1 28030054
+; @876 Recover the full field after extracting its scale.
+2718048b e70040f9 e83c48d3 a80200b4
+; @880
+1f2003d5 1f2003d5 1f2900f1 28020054
+e7fc50d3 e70100b4 ff4800f1 a8010054
+ff0006eb 63010054 06000014 1f2003d5
+; @892 Heap end is the start of the 64-byte storage vector.
+600a4091 000001d1 c0035fd6 1f2003d5
+; @896
+670a4091 e70001d1 e8682438 35fdff17
+; @900
+a4fcff17 1f2003d5 1f2003d5 1f2003d5
+; @904 A decimal literal is a checked magnitude plus a scale. Reject a
+; missing fractional part, coefficient overflow and scales over 18.
+1f0800b1 c1020054 94060091 030080d2
+; @908
+80024039 00c000d1 1f2400f1 68010054
+e27ec19b 620100b5 f77e019b f70200ab
+02010054 94060091 63040091 7f4800f1
+89feff54 03000014 430000b4 02000014
+; @924
+50feff17 a38301f9 b60b80d2 00015fd6
+; @928 signed numeric literal -> x0 coefficient, x1 result type.
+f1031eaa 100080d2 dfb600f1 61000054
+300080d2 03000014 dfae00f1 41000054
+28fdff97 0f0080d2 df6a01f1 a0000054
+df7601f1 e1fdff54 af8341f9 ef810091
+; @944
+900000b4 f70317cb 9700f8b7 37fdffb5
+ff0200f1 ebfcff54 f00317aa af0000b5
+027e4093 5f0017eb ef079f9a ef050091
+; @956
+14fdff97 e00310aa e1030faa 20025fd6
+; @960 Numeric comparison. Match the column's scale exactly. For a
+; finer literal keep the sign of the remainder so -1.001 and -1.00
+; stay distinct, including in a routed equality or range endpoint.
+5f1100f1 e0050054 d6030094 428100d1
+5f8100f1 42a09f9a 238000d1 3f8000f1
+63a09f9a 420003eb 020300b4 435482da
+; @972
+240080d2 450180d2 847c059b 630400f1
+c1ffff54 5f0000f1 cb000054 057c449b
+007c049b bffc80eb c1f8ff54 0b000014
+; @984
+050cc49a a680049b e00305aa c60000b4
+df0000f1 270080d2 880080d2 e7c0889a
+270500f9 1f2003d5 200100f9 c0015fd6
+; @996 Date grammar keywords live outside the general keyword list
+; so a table may still have a field named date, year, or month.
+64617465 00000000 63617374 00000000
+696e7465 7276616c 00000000 64617900
+6d6f6e74 68000000 79656172 00000000
+; @1008 Parse CAST('YYYY-MM-DD' AS DATE), DATE '...' or an ISO
+; string in the context of a date predicate.
+0f0080d2 df7201f1 80020054 df6e01f1
+01f5ff54 e00317aa 01feff10 c9fcff97
+00010054 e00317aa 41fdff10 c5fcff97
+01f4ff54 d3fcff97 06000014 1f2003d5
+; @1024
+2f0080d2 cffcff97 000580d2 1dfcff97
+df7201f1 e1f2ff54 f10317aa c9fcff97
+8f0100b4 600180d2 16fcff97 df6e01f1
+01f2ff54 e00317aa c1faff10 b1fcff97
+81f1ff54 bffcff97 200580d2 0dfcff97
+; @1044 Parse the components from the stable token string.
+810080d2 07000094 ef0300aa 11000094
+f00300aa 0f000094 21024039 15000014
+; @1052 unsigned digit span. x17 is the cursor.
+000080d2 430180d2 22164038 42c000d1
+5f2400f1 68efff54 0008039b 210400f1
+41ffff54 c0035fd6 1f2003d5 1f2003d5
+; @1064 two digits after the ISO separator
+20164038 1fb400f1 41eeff54 410080d2
+f0ffff17 1f2003d5 1f2003d5 1f2003d5
+; @1072 Validate the original day before applying any calendar offset.
+81edff35 f10300aa 080080d2 0d000094
+dfae00f1 60070054 dfb600f1 3b000014
+; @1080 Days preceding January through December and next January.
+00001f00 3b005a00 78009700 b500d400
+f3001101 30014e01 6d010000 00000000
+; @1088 Proleptic Gregorian, 0001-01-01 through 9999-12-31.
+e10500d1 e2e184d2 3f0002eb 22ebff54
+020600d1 5f2c00f1 c8eaff54 b1eaffb4
+050080d2 ff0540f2 41010054 830c80d2
+e409c39a 87bc039b 670000b5 9f0440f2
+81000054 250080d2 1f2003d5 1f2003d5
+; @1108 x3 = preceding days, x4 = days in month, leap adjustment.
+86fcff10 c3786278 c4787078 840003cb
+1f0a00f1 61000054 8400058b 03000014
+43000054 6300058b 3f0204eb 69000054
+88e7ffb4 f10304aa 6300118b a42d80d2
+; @1124 days in complete years and correction for leap centuries
+230c049b 6308418b 840c80d2 2508c49a
+630005cb 6308458b 66279fd2 4601a0f2
+600006cb c0035fd6 1f2003d5 1f2003d5
+; @1136 Optional single day, month or year interval. Preserve the
+; validated source date while interpreting the offset at bind time.
+04000014 1f2003d5 01eeff54 01000014
+; @1140
+a05b10a9 5bfcff97 df6e01f1 a1e4ff54
+e00317aa e1edff10 46fcff97 21e4ff54
+54fcff97 df6a01f1 60020054 df7201f1
+81e3ff54 000080d2 e30317aa 410180d2
+; @1156
+62144038 02010034 42c000d1 5f2400f1
+88e2ff54 0008019b 1f0050f1 23ffff54
+10ffff17 630400d1 ff0203eb a0e1ff54
+02000014 e00317aa 1f0050f1 22e1ff54
+; @1172
+a10b50a9 5fb400f1 001480da a00710a9
+38fcff97 df6e01f1 41e0ff54 e00317aa
+e1e9ff10 23fcff97 c0030054 e00317aa
+81e9ff10 1ffcff97 40010054 e00317aa
+; @1188 For month and year changes clamp the day to the end of
+; the destination month (including Feb 29 to Feb 28).
+41e9ff10 1bfcff97 c1deff54 a08340f9
+810180d2 007c019b 03000014 1f2003d5
+; @1196
+a08340f9 810180d2 0002008b e001019b
+000400d1 1f2003d5 0f08c19a f081019b
+10060091 280080d2 8affff97 a08700f9
+18fcff97 a08740f9 28ffff17 1f2003d5
+; @1212 day offset, range must be representable as a four-digit year
+14fcff97 a00750a9 0000018b 41279fd2
+4101a0f2 010001ab 1f2003d5 423b97d2
+e206a0f2 3f0002eb c8daff54 1bffff17
+; @1224 Additive precedence. Parse into the bounded plan arena at
+; x28. The token stream and the operand stack are private to binding.
+fe0f1ff8 13000094 dfae00f1 60000054
+dfb600f1 e1000054 e15bbfa9 01fcff97
+0c000094 e20fc1a8 4e000094 f7ffff17
+fe0741f8 c0035fd6 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1244 Multiplication binds tighter. Both loops associate to the left.
+fe0f1ff8 13000094 dfaa00f1 e1000054
+e15bbfa9 effbff97 0e000094 e20fc1a8
+3c000094 f9ffff17 fe0741f8 c0035fd6
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1264 Atom. Limit parentheses independently of plan length.
+fe0f1ff8 dfa200f1 c1010054 39070091
+3f6300f1 e8d4ff54 dafbff97 d1ffff97
+e10f1ff8 200580d2 26fbff97 e10741f8
+390700d1 fe0741f8 c0035fd6 1f2003d5
+; @1280
+df6e01f1 81000054 42010014 230080d2
+0a000014 67020014 c1000054 c9fbff97
+000080d2 010080d2 630080d2 03000014
+94feff97 430080d2 fe0741f8 05000014
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1300 Emit {op, result type, six reserved bytes, payload}.
+640a4091 844001d1 9f0304eb a8d0ff54
+632001aa 830381a8 c0035fd6 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1312 Binary operation. x2 left type, x1 right type, x3 operator.
+; Addition and subtraction align to the larger scale. A positive
+; multiplier rescales the left input, a negative one the right input.
+440c00d1 9f0400f1 49cfff54 240c00d1
+9f0400f1 e9ceff54 5f0001eb 4420819a
+9f8000f1 e2000054 e10304aa 000080d2
+e8ffff17 1f2003d5 1f2003d5 1f2003d5
+; @1328
+458000f1 a5209f9a 268000f1 c6209f9a
+7fa800f1 e1000054 a100068b 3f4800f1
+88ccff54 21800091 000080d2 d9ffff17
+; @1340
+bf0006eb a120869a 21800091 c40005eb
+40010054 855484da 200080d2 460180d2
+007c069b a50400f1 c1ffff54 9f0000f1
+005480da cbffff17 000080d2 c9ffff17
+; @1356 Same length alone is insufficient to match a recomputed
+; ORDER BY or HAVING expression. Compare every encoded node.
+020f40f9 5f0800f1 81010054 030b40f9
+240840f9 051f40f9 6402048b 6502058b
+868440f8 a78440f8 df0007eb 01abff54
+632000f1 61ffff54 e0030aaa 60015fd6
+; @1372
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1376 Release the temporary span of a compact expression.
+9f7fbfa9 9f030deb c8ffff54 c0035fd6
+; @1380 An explicit ascending prefix of the GROUP BY keys is
+; already available from the global merge, including spilled groups.
+602640f9 1f0400f1 e9179f9a c0035fd6
+df3200f1 019fff54 66fbff97 f6fcff17
+; @1388
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1392 No LIMIT is needed for natural ascending groups.
+1f0400f1 61c5ff54 5bc5ffb4 39c5ffb4
+602a40f9 e0c4ffb5 7f2600f9 05fdff17
+; @1400 DATE supports COUNT, MIN and MAX, never SUM or AVG.
+bf1100f1 618bff54 9f5900f1 20c4ff54
+9f6500f1 e0c3ff54 56fcff17 1f2003d5
+; @1408 HAVING constants are bound in the measure's units. COUNT
+; is integral. A comparison needing a finer scale is rejected before
+; any scan rather than rounded. The global AVG divisor stays separate.
+611e40f9 62020491 4218018b 4a1840f9
+421040f9 5f5400f1 41000054 4a0080d2
+a9030891 3f0500f9 ce000010 35feff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1424
+210540f9 61c1ffb5 bbfcff17 1f2003d5
+; @1428 Boolean precedence parser. 16 predicate leaves at most.
+; Encode a short sequence of post-leaf reductions for () and NOT,
+; retaining the short-circuit fast path for ordinary AND/OR lists.
+f96bbea9 fb7b01a9 190080d2 1a0080d2
+78021091 0f000094 7a020239 3a0100b5
+; @1436 Flat predicates use only the original clause marker.
+60021091 1f2003d5 1ffc02a9 00000191
+1f0018eb a3ffff54 1f2003d5 1f2003d5
+; @1444
+fb7b41a9 f96bc2a8 96fdff17 1f2003d5
+; @1448 disjunction. A predicate on one side cannot justify pruning
+; the whole OR, even if it uses the indexed column.
+fe0f1ff8 0f000094 df1600f1 41010054
+9f4100f1 e2bdff54 2d0080d2 0d1300f9
+20fbff97 07000094 400080d2 35000094
+f6ffff17 fe0741f8 c0035fd6 1f2003d5
+; @1464 conjunction
+fe0f1ff8 0f000094 df1200f1 c1000054
+14fbff97 0b000094 200080d2 29000094
+faffff17 fe0741f8 c0035fd6 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1480 predicate leaf, parenthesized group or prefix NOT
+dfa200f1 e0000054 df4200f1 a0000054
+fb031eaa 1bfdff17 1f2003d5 1f2003d5
+; @1488
+f67bbfa9 1f2003d5 3a0080d2 39070091
+3f4300f1 e8b8ff54 fafaff97 e10340f9
+3f4000f1 a0000054 ceffff97 200580d2
+44faff97 05000014 2d0080d2 e9ffff97
+600080d2 07000094 390700d1 ff7bc1a8
+1f2003d5 c0035fd6 1f2003d5 1f2003d5
+; @1512 Append two bits to the previous leaf. 1 AND, 2 OR,
+; 3 NOT. Reject expressions that exceed the reduction budget.
+018b7ea9 5ff800f1 48b6ff54 0020c29a
+210000aa 42080091 018b3ea9 c0035fd6
+; @1520 Postfix NOT IN and NOT BETWEEN compile to a leaf followed
+; by a single SQL negation. Do not route a negated predicate.
+df4200f1 61010054 defaff97 df4600f1
+60000054 df4a00f1 c1b4ff54 2d0080d2
+3a0080d2 600080d2 410080d2 008702a9
+160700f9 f7fcff17 1f2003d5 1f2003d5
+; @1536 NULL in a comparison or membership list. Store the number
+; of NULL alternatives separately so they cannot become key zero.
+000b40f9 011f40f9 0000018b 1f4000f1
+02b3ff54 df3e00f1 60000054 693e40f9
+bafcff17 000740f9 1f4400f1 60000054
+1f0401f1 e3b1ff54 2d0080d2 3a0080d2
+21040091 011f00f9 befaff97 c0015fd6
+; @1556 Avoid a pointless posting probe when there is no positive
+; key. The final guard at 829 also cancels earlier probes.
+4d0000b5 2bfdff17 c0035fd6 1f2003d5
+; @1560 For a comparison, allow another field of the same logical
+; type or another signed integer. A column match is never a constant
+; posting key. Keep contextual DATE and CAST literals available.
+df6e01f1 61010054 5f1100f1 a1010054
+e00317aa e1b8ff10 a2faff97 a0000054
+e00317aa a1b8ff10 9efaff97 a1000054
+9cfcff97 07fdff17 1f2003d5 1f2003d5
+; @1576
+3cfbff97 3f000aeb c0000054 b5010014
+08aeff54 5f0900f1 c8adff54 1f2003d5
+01008092 000701a9 fdfcff17 1f2003d5
+; @1588 Contextual type and CASE words. No new unquoted column
+; names are reserved. Ordinary identifiers still resolve by field.
+696e7465 67657200 696e7400 62696769
+6e740000 64656369 6d616c00 63617365
+00000000 7768656e 00000000 7468656e
+00000000 656c7365 00000000 656e6400
+; @1604 Look ahead for a call, a DATE string or CASE WHEN.
+e40314aa 85144038 bf8000f1 c0ffff54
+a62400d1 df1000f1 69ffff54 bfa000f1
+00030054 bf9c00f1 c0010054 a5007bb2
+bfdc01f1 e1000054 e00317aa 01fdff10
+6cfaff97 60110054 1f2003d5 1f2003d5
+; @1624
+0cfbff97 aafeff17 1f2003d5 1f2003d5
+; @1628 DATE literal in scalar position
+e00317aa e1b0ff10 62faff97 a1a7ff54
+70faff97 0f0080d2 0e000014 1f2003d5
+; @1636 CAST(expression AS type)
+e00317aa 21b0ff10 5afaff97 a1a6ff54
+68faff97 000580d2 b6f9ff97 df7201f1
+81010054 2f0080d2 1f2003d5 1f2003d5
+; @1648 Date parser writes a temporary slot. Preserve caller
+; registers for ORDER BY / GROUP BY expression matching.
+e93bbfa9 a9030891 4e000010 91fdff17
+e93bc1a8 810080d2 430080d2 97feff17
+; @1656
+39070091 3f6300f1 48a4ff54 4dfeff97
+390700d1 3f0c00f1 c0a3ff54 e10f1ff8
+600180d2 9ff9ff97 df6e01f1 21a3ff54
+; @1668
+e00317aa e1f5ff10 3afaff97 a0020054
+e00317aa a1f5ff10 36faff97 20020054
+e00317aa 41f5ff10 32faff97 60010054
+e00317aa 01f5ff10 2efaff97 20020054
+; @1684
+e00317aa e1a9ff10 2afaff97 a1a0ff54
+800080d2 05000014 400080d2 03000014
+200080d2 1f2003d5 e00f1ff8 31faff97
+; @1696
+e10741f8 020080d2 1a000014 1f2003d5
+; @1700 DECIMAL(precision,scale), 1..18 digits. Neither type
+; widths nor scales are read from the input data at execution time.
+2cfaff97 000580d2 7af9ff97 df6a01f1
+819eff54 e00600d1 1f4400f1 289eff54
+f70f1ff8 23faff97 800580d2 71f9ff97
+df6a01f1 619dff54 e00340f9 ff0200eb
+089dff54 ef0317aa 1afaff97 200580d2
+68f9ff97 e1810091 e20741f8 1f2003d5
+; @1724 A DATE can be cast to itself, never to an integer. Other
+; casts store the source scale plus target precision in the payload.
+e10bbfa9 200580d2 62f9ff97 e10bc1a8
+e40741f8 9f1000f1 81000054 3f1000f1
+019bff54 38feff17 3f1000f1 a09aff54
+808000f1 00209f9a 002002aa c30080d2
+42feff17 1f2003d5 1f2003d5 1f2003d5
+; @1744 Expect a contextual keyword at x1, advance on success.
+df6e01f1 6199ff54 e00317aa fe0f1ff8
+ecf9ff97 e198ff54 fe0741f8 f9f9ff17
+; @1752
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1760 A searched CASE compiles a private Boolean program and
+; separate branches. Its conditions cannot restrict the scan. Save
+; outer parser state, including counters for group and order lookup.
+39070091 3f6300f1 4897ff54 edf9ff97
+21ebff10 ebffff97 e92bbaa9 eb3301a9
+ed3b02a9 f86703a9 fa6f04a9 fc2b00f9
+; @1772 header {4, leaf offset, leaf count, alternate offset}
+90fcff97 008000d1 9f0300eb a895ff54
+810080d2 810300f9 9c830091 b8032091
+e00318aa 010880d2 1f7c81a8 210400f1
+c1ffff54 0c0080d2 2d0080d2 190080d2
+3a0080d2 abfeff97 21e8ff10 d1ffff97
+; @1792 Copy the verified leaves immediately after any strings
+; owned by this conditional. Each leaf is exactly 64 bytes.
+7cfcff97 811b0c8b 3f0000eb 2893ff54
+e22b40f9 830313cb 43b000a9 a3032091
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1804
+6414c1a8 841781a8 9f0301eb a3ffff54
+e92b40a9 eb3341a9 ed3b42a9 f86743a9
+fa6f44a9 ff430191 b2fdff97 e10bbfa9
+; @1816 Save room for a scale conversion and a jump past ELSE.
+64fcff97 008000d1 9f0300eb 2890ff54
+e20b40f9 9c830091 800313cb 400c00f9
+fc0700f9 df6e01f1 418fff54 e00317aa
+a1e3ff10 9bf9ff97 81000054 a9f9ff97
+; @1832
+a0fdff97 05000014 e10340f9 000080d2
+630080d2 e7fdff97 e213c1a8 ff430091
+; @1840 Resolve the branch types and align numeric scales. Only
+; evaluate the selected branch, including its checked arithmetic.
+a50080d2 85001ef8 5e000014 20040054
+230c00d1 7f0400f1 c98cff54 430c00d1
+7f0400f1 698cff54 3f0002eb 2520829a
+bf8000f1 63020054 3f0002eb 23010054
+; @1856 A narrower THEN arm is widened at its exit.
+408000f1 00209f9a c30080d2 632001aa
+83003ea9 0f000014 1f2003d5 1f2003d5
+; @1864 A narrower ELSE arm is widened in place.
+208000f1 00209f9a e10302aa e60304aa
+c30080d2 c7fdff97 e40306aa 05000014
+; @1872
+e10305aa 1f2003d5 1f2003d5 1f2003d5
+; @1876 Patch the forward jumps with plan-relative offsets.
+800313cb a30080d2 83003fa9 85005ef8
+bf1400f1 41000054 80801ef8 e10f1ff8
+e1dcff10 73ffff97 e10741f8 390700d1
+9dfdff17 1f2003d5 1f2003d5 1f2003d5
+; @1892 Also admit a leading decimal point, e.g. .07.
+dfba00f1 e186ff54 940600d1 20008092
+410180d2 1ffcff17 1f2003d5 1f2003d5
+; @1900 An inline text expression is encoded as a length-prefixed
+; value. Text in a CASE arm is never used as a pruning condition.
+df7201f1 e0000054 df3e00f1 97fdff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @1908
+e00317aa 010080d2 02144038 a2000034
+21040091 3fe000f1 89ffff54 21fcff17
+; @1916
+82530091 4200018b 630a4091 630001d1
+5f0003eb 6883ff54 e36080d2 1f2003d5
+24100091 831381a8 814700b8 c10000b4
+e00317aa 02144038 82170038 210400f1
+a1ffff54 43f9ff97 610080d2 6efdff17
+; @1936 An untyped NULL arm inherits its peer's type.
+3f0000f1 2110829a 5f0000f1 4210819a
+3f0002eb 9effff17 1f2003d5 1f2003d5
+; @1944 Fold a checked sum/difference of numeric constants at bind
+; time, e.g. the standard discount bounds 0.06 +/- 0.01. Each
+; coefficient is exact, with signed 64-bit overflow stopping binding.
+ff7bbfa9 dfa200f1 61000054 f60300f9
+34f9ff97 03fcff97 dfae00f1 60000054
+dfb600f1 61050054 e007bea9 f60b00f9
+2cf9ff97 fbfbff97 e20f40a9 e40b40f9
+; @1960
+ff830091 3f0003eb 2520839a 638000f1
+63209f9a 218000f1 21209f9a 630001eb
+40020054 615483da 260080d2 480180d2
+c67c089b 210400f1 c1ffff54 7f0000f1
+cb000054 077c469b 007c069b fffc80eb
+017cff54 05000014 477c469b 427c069b
+fffc82eb 617bff54 9fb400f1 61000054
+400000eb 02000014 400000ab a67aff54
+; @1992
+e10305aa 0f000014 1f2003d5 1f2003d5
+; @1996
+e27bc1a8 e20000b4 e007bfa9 fe0f1ff8
+200580d2 4ff8ff97 fe0741f8 e007c1a8
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; @2008 Enforce the intermediate INT32 width for constant arithmetic.
+3f0400f1 a1f8ff54 027c4093 5f0000eb
+40f8ff54 bffbff17 1f2003d5 1f2003d5
+; @2016 Compare two numeric fields of distinct scales. The plan
+; carries a signed power of ten. The executor widens before comparing.
+220c00d1 5f0400f1 4977ff54 420d00d1
+5f0400f1 e976ff54 228000f1 42209f9a
+438100f1 63209f9a 420003eb a0c8ff54
+435482da 240080d2 450180d2 847c059b
+630400f1 c1ffff54 5f0000f1 845484da
+041f00f9 3bfeff17 1f2003d5 1f2003d5

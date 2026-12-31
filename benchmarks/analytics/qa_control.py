@@ -6,7 +6,7 @@ from pathlib import Path
 
 from duck_control import db_args, relation
 from project_footer import Groups
-from qa_cases import CASES
+from qa_cases import ALL_CASES as CASES
 from qa_native import Stream
 from qa_wire import BLOCK
 from r2_pages import MIB, check
