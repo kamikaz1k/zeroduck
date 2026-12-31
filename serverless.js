@@ -4,7 +4,7 @@ const TIMES={
   warm:{1:[700,1180],4:[363,542],16:[311,459]}
 };
 const SLOW=4,TASKS=16,$=s=>document.querySelector(s);
-const lanes=[...document.querySelectorAll('.lane')],still=matchMedia('(prefers-reduced-motion:reduce)');
+const lanes=[...document.querySelectorAll('.race .lane')],still=matchMedia('(prefers-reduced-motion:reduce)');
 let mode='first',n=4,raf=0;
 function build(){
   const cols={1:1,4:2,16:4}[n];
@@ -51,6 +51,26 @@ document.querySelectorAll('.controls button[data-set]').forEach(b=>b.addEventLis
 $('#replay').addEventListener('click',play);
 $('#race').hidden=false;build();draw(1e9);verdict();
 if(!still.matches)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();play()}},{threshold:.6}).observe($('.race'));
+
+// Arithmetic only: 1 PB at 1 GB/s per worker.
+const K={share:1,workers:1,start:1};
+function span(s){
+  const f=(x,u)=>(x<10?+x.toFixed(1):Math.round(x)).toLocaleString('en-US')+' '+u;
+  return s<120?f(s,'s'):s<7200?f(s/60,'min'):s<172800?f(s/3600,'hours'):f(s/86400,'days');
+}
+function calc(){
+  const move=1e15*K.share/(K.workers*1e9),total=move+K.start,w=K.start/total;
+  $('#total').textContent=span(total);$('#wait').style.width=w*100+'%';
+  $('#waitText').textContent='Starting up: '+span(K.start);$('#moveText').textContent='Moving data: '+span(move);
+  $('#lesson').textContent=w>.5?'Startup now takes more time than the data does. This is where a small worker pays off.':
+    w>.08?'Startup is becoming a real part of the wait. Adding workers can’t shrink it.':
+    K.share===1?'Almost all of this is moving data. A faster engine can’t fix that, so read less.':
+    K.workers<1e4?'Moving data still takes most of the time. More workers will help.':'Moving data still takes most of the time. Reading less will help.';
+}
+document.querySelectorAll('.knobs button').forEach(b=>b.addEventListener('click',()=>{
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));K[b.dataset.k]=+b.dataset.value;calc();
+}));
+$('#calc').hidden=false;calc();
 
 const v=$('#v'),L=[...document.querySelectorAll('.chapters a')],at=a=>+a.hash.slice(3);
 function seek(s,go){
