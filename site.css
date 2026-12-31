@@ -30,3 +30,5 @@ nav [aria-current]{color:var(--ink);font-weight:650;border-color:var(--pink);bac
 .refs li{border:0;color:var(--dim);padding:4px 0;list-style:none}
 .refs li a{display:inline;padding:0;color:var(--pink);text-decoration:underline}
 .refs li a:hover{background:none}
+@media(max-width:400px){nav{gap:9px;font-size:14px}}
+@media(max-width:350px){nav{gap:7px;font-size:12.5px}}

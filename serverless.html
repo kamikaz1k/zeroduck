@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serverless analytics · ZeroDuck</title>
+<meta name="description" content="How ZeroDuck splits one SQL query across small workers, and how fast they answer from a cold start.">
+<meta name="theme-color" content="#191322">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Serverless analytics with 60 KB workers">
+<meta property="og:description" content="How ZeroDuck splits one SQL query across small workers, and how fast they answer from a cold start.">
+<meta property="og:url" content="https://kamikaz1k.github.io/zeroduck/serverless.html">
+<meta property="og:image" content="https://kamikaz1k.github.io/zeroduck/serverless-poster.jpg">
+<meta property="og:image:alt" content="Four workers labeled 1 to 4 read a grid of files and send an answer.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23191322'/%3E%3Cpath d='M1 1h2v2H1zM5 3h2v2H5zM3 5h2v2H3z' fill='%23f4a9b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css?5">
+<link rel="stylesheet" href="serverless.css?2">
+<script src="serverless.js?2" defer></script>
+</head>
+<body>
+<main>
+<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="serverless.html" aria-current="page">Serverless</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<h1>Serverless analytics</h1>
+<p class="lede">ZeroDuck can split one SQL query across many small workers. They start when a query arrives, read their share of the Parquet files and stop when it’s done. Each worker’s program is 60 KB, so there is very little to load.</p>
+<video id="v" controls playsinline preload="metadata" poster="serverless-poster.jpg" src="serverless-analytics.mp4">Your browser can’t play this video. <a href="serverless-analytics.mp4">Download it</a>.</video>
+<h2 id="chapters">Chapters</h2>
+<ol class="chapters" aria-labelledby="chapters">
+<li><a href="#t=0"><time>0:00</time><b>Four new workers</b><span>They start, read 128 files and answer</span></a></li>
+<li><a href="#t=8"><time>0:08</time><b>The worker</b><span>Its whole program is 60 KB</span></a></li>
+<li><a href="#t=17.5"><time>0:17</time><b>Scatter and gather</b><span>Split a query up, then add up the counts</span></a></li>
+<li><a href="#t=31.5"><time>0:31</time><b>Cold start</b><span>The first query on workers that just started</span></a></li>
+<li><a href="#t=43"><time>0:43</time><b>Small workers</b><span>Sorting 21 million rows with 256 MB each</span></a></li>
+<li><a href="#t=52.5"><time>0:52</time><b>Huge queries</b><span>102,425 tasks, 256 open at a time</span></a></li>
+<li><a href="#t=62"><time>1:02</time><b>Taking turns</b><span>Small queries don’t wait behind a big one</span></a></li>
+<li><a href="#t=77.5"><time>1:17</time><b>When a machine dies</b><span>Its unfinished task runs again somewhere else</span></a></li>
+<li><a href="#t=85.5"><time>1:25</time><b>Limits</b><span>What’s still open</span></a></li>
+</ol>
+
+<h2 id="cold">Race two sets of workers</h2>
+<p class="notes">When a query fans out, you wait for the workers to start before you get an answer. Here ZeroDuck and DuckDB run the same query over 128 small files, cut into 16 tasks. Each square is one task.</p>
+<section id="race" aria-label="Replay of the measured query times" hidden>
+<div class="controls">
+<div role="group" aria-label="Number of workers"><span>Workers</span><button type="button" data-set="n" data-value="1" aria-pressed="false">1</button><button type="button" data-set="n" data-value="4" aria-pressed="true">4</button><button type="button" data-set="n" data-value="16" aria-pressed="false">16</button></div>
+<div role="group" aria-label="State of the workers"><button type="button" data-set="mode" data-value="first" aria-pressed="true">Just started</button><button type="button" data-set="mode" data-value="warm" aria-pressed="false">Already warm</button></div>
+<button type="button" id="replay">Replay</button>
+</div>
+<div class="race">
+<div class="lane"><h3>ZeroDuck</h3><div class="clock"></div><div class="pool" aria-hidden="true"></div></div>
+<div class="lane duck"><h3>DuckDB</h3><div class="clock"></div><div class="pool" aria-hidden="true"></div></div>
+</div>
+<p id="verdict" aria-live="polite"></p>
+<p class="small">Slowed down 4×. The total times are measured. When each square fills in is only a drawing.</p>
+</section>
+<figure>
+<div class="scroll"><table>
+<caption>Time to answer, median</caption>
+<thead><tr><th scope="col">Workers</th><th scope="col">ZeroDuck</th><th scope="col">DuckDB</th><th scope="col">Speedup</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 new</th><td>755 ms</td><td>1,530 ms</td><td><strong>2.0×</strong></td></tr>
+<tr><th scope="row">4 new</th><td>486 ms</td><td>867 ms</td><td><strong>1.8×</strong></td></tr>
+<tr><th scope="row">16 new</th><td>650 ms</td><td>1,044 ms</td><td><strong>1.6×</strong></td></tr>
+<tr><th scope="row">1 warm</th><td>700 ms</td><td>1,180 ms</td><td><strong>1.7×</strong></td></tr>
+<tr><th scope="row">4 warm</th><td>363 ms</td><td>542 ms</td><td><strong>1.5×</strong></td></tr>
+<tr><th scope="row">16 warm</th><td>311 ms</td><td>459 ms</td><td><strong>1.5×</strong></td></tr>
+</tbody></table></div>
+<figcaption>Measured on one Mac with AWS’s Lambda emulator. “New” is the median of three fresh starts, and those varied a lot: 460 to 506 ms for four ZeroDuck workers, 686 to 965 ms for DuckDB. Creating the containers took another 0.2 to 1.5 seconds and isn’t included. “Warm” is the median of 21 later queries.</figcaption>
+</figure>
+<div class="notes">
+<p><b>What was DuckDB doing here?</b> DuckDB 2.0.1 ran inside the same workers, with the same index, files and tasks. Both engines launched a fresh process for every task. A DuckDB service that stays running would avoid that cost, and hasn’t been compared yet.</p>
+<p><b>A larger test.</b> With 257 small files and four warm workers, ZeroDuck’s median was 441 ms and DuckDB’s was 986 ms, or 2.2×. Each engine ran it 20 times.</p>
+</div>
+
+<h2 id="worker">What is a worker?</h2>
+<p class="notes">A worker is one running copy of a small package. It could be a Lambda function or a container in Kubernetes. All workers get the same package, and none of them keeps any of the table.</p>
+<ol class="steps">
+<li><b>Plan</b><p>A coordinator reads the <a href="secondary-index.html">index</a>, finds the blocks of rows that could match and cuts the work into small tasks.</p></li>
+<li><b>Scatter</b><p>Each worker takes a task and fetches only its own blocks from storage. It filters the rows and counts or adds them up.</p></li>
+<li><b>Gather</b><p>Workers send back their counts, never raw rows. The coordinator combines them, sorts and returns the answer.</p></li>
+</ol>
+<div class="notes">
+<p class="first"><b>Why compare a worker with all of DuckDB?</b> The 60,352-byte program does only the worker’s job. In these tests the DuckDB workers launched the full DuckDB command-line program for that job, and it is 75.5 MB. That makes the worker 1,251× smaller. All seven of ZeroDuck’s programs for distributed queries add up to 254 KB, or 297× smaller. Python handles scheduling and networking, and isn’t counted in either number.</p>
+</div>
+
+<h2 id="scale">What happens when the query gets big?</h2>
+<div class="notes">
+<p><b>Memory stays limited.</b> When a worker fills its memory, it sorts on its own temporary disk. With 256 MB per worker, ZeroDuck listed 21 million different keys in 7.2 seconds. DuckDB took 19.6 seconds in the same workers.</p>
+<p><b>The to-do list stays short.</b> A query over 409,700 files became 102,425 tasks, with at most 256 open at once. It took 12 and a half minutes. DuckDB took nearly 27. That was one run each.</p>
+<p><b>The petabyte test is simulated.</b> Three real files, 242 MB in total, were listed 12.5 million times to make a 1.009 PB table. It tests finding the right files in a table that size. Nobody stored or scanned a petabyte.</p>
+</div>
+
+<h2 id="limits">What hasn’t been tested yet</h2>
+<div class="notes">
+<p><b>Real AWS.</b> Everything here ran on one Mac, using AWS’s Lambda emulator and a local Kubernetes cluster. Cloud startup times, network speed and cost still need to be measured.</p>
+<p><b>Most SQL.</b> The workers in the video count and add up whole-number columns, with grouping and joins on a key. A <a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/analytics/README.md">newer version</a> adds text filters, averages and <code>HAVING</code>. Its times aren’t on this page.</p>
+<p><b>More isn’t always faster.</b> Sixteen new workers were slower than four in this test. They all shared one Mac, so the cloud may behave differently.</p>
+</div>
+
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/platforms/README.md">How the worker pool works</a>, and how to run it on your own machine</li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/platforms/README.md#s15--fresh-and-warm-runtimes">Cold and warm timings</a> used in the race</li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/platforms/capacity.md">The 257-file test</a>, and adding workers while a query runs</li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/platforms/spill.md">The 21-million-key test</a> and <a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/platforms/rounds.md">the 102,425-task test</a></li>
+<li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/scatter/README.md">The simulated petabyte table</a></li>
+<li><a href="https://github.com/aws/aws-lambda-runtime-interface-emulator">AWS’s Lambda emulator</a> and <a href="https://aws.amazon.com/eks/eks-distro/">EKS Distro</a>, used to run the workers</li>
+<li><a href="https://github.com/vercel-labs/zerolang">zerolang</a>, used to build and check the programs</li>
+<li><a href="https://github.com/duckdb/duckdb/releases/tag/v2.0.1">DuckDB 2.0.1</a>, the version in the comparison</li>
+</ul>
+</main>
+</body>
+</html>
