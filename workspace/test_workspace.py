@@ -427,6 +427,31 @@ class Runner(unittest.TestCase):
             self.assertEqual(facts.history(self.runs), 0)
         self.assertIn("0/1 passed", buf.getvalue())
         self.assertIn("bitwuzla timeout at example", buf.getvalue())
+
+        # The temporary proof directory is gone. Its private log keeps both
+        # the full receipt and a 400-byte excerpt in the exception.
+        raw = json.dumps(
+            dict(
+                schema="zerolang-proof-receipt-v2",
+                verdict="UNKNOWN",
+                ok=False,
+                padding="x" * 450,
+                solved_queries=facts.read(detail / "receipt.json")["solved_queries"],
+            ),
+            separators=(",", ":"),
+        )
+        error = f"exited 1 in /tmp/gone/left-child  {raw[:400].encode()!r}"
+        log.write_text(raw + "\n" + error)
+        self.assertEqual(facts.diagnosis(failed, self.out), "bitwuzla timeout at left-child (60264 ms)")
+        for incomplete in (
+            "",
+            raw[:415],
+            raw + "\n" + raw,
+            raw.replace("padding", "different"),
+            raw.replace('"timeout"', '"unknown"'),
+        ):
+            log.write_text(incomplete + "\n" + error)
+            self.assertEqual(facts.diagnosis(failed, self.out), "prover returned UNKNOWN")
         self.assertEqual(failed["state"], "failed")
 
     def test_malformed_history(self):

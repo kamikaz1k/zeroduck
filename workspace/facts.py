@@ -637,10 +637,28 @@ def diagnosis(row, folder):
             # The driver records the directory of the exact failed check.
             loc = re.search(r"exited 1 in [^\n]+/\.build/(proof-[\w-]+(?:/[\w-]+)+)\s", text)
             if loc:
+                fragment = Path(loc[1]).name
                 receipt = read(folder.parent.parent / loc[1] / "receipt.json")
-                for query in receipt["solved_queries"]:
-                    if query["status"] == "timeout":
-                        return f"{query['solver']} timeout at {Path(loc[1]).name} ({query['ms']} ms)"
+            else:
+                # Temporary fragments disappear. Match the launcher's excerpt
+                # to a single complete receipt in the log, never a temporary path.
+                excerpt = re.search(r"exited 1 in [^\n]+/([\w-]+)  b'(\{[^'\n]+)'", text)
+                if not excerpt:
+                    return reason
+                fragment, prefix = excerpt.groups()
+                matching = [line for line in text.splitlines() if line.startswith(prefix)]
+                if len(matching) != 1:
+                    return reason
+                receipt = json.loads(matching[0])
+                if (
+                    receipt["schema"] != "zerolang-proof-receipt-v2"
+                    or receipt["verdict"] != "UNKNOWN"
+                    or receipt["ok"] is not False
+                ):
+                    return reason
+            for query in receipt["solved_queries"]:
+                if query["status"] == "timeout":
+                    return f"{query['solver']} timeout at {fragment} ({query['ms']} ms)"
     except (OSError, ValueError, KeyError, TypeError):
         pass  # Raw receipts can expire independently of the run ledger.
     return reason
