@@ -122,9 +122,15 @@ def cluster(
         cold = exercise["cold"]
         resident = 1 if cold else 4
         adjust(resident)
+        sampling = request.get("action") == "analytics" and request.get("profile")
+        if sampling:
+            check(not cold, "profile requires fixed workers")
+            for worker in slots.values():
+                check(worker["call"]({"profile": True}) == {"sampling": True}, "missing meter")
         before = {i: v["call"](SAMPLE) for i, v in slots.items()}
         fixture_before = store(SAMPLE)
-        check(not fixture_before["totals"], "unattributed storage requests")
+        check(not fixture_before["totals"] and not fixture_before["non_get"],
+              "unattributed storage requests")
         instance = {str(i): v["instance"] for i, v in slots.items()}
         check(len(set(instance.values())) == resident, "duplicate process identity")
         spec = dict(exercise, workers=instance)
@@ -211,6 +217,14 @@ def cluster(
             delta(fixture_before, fixture_after),
         ]
         r["storage"] = {k: fixture_after[k] for k in ("totals", "ranges")}
+        check(not fixture_after["non_get"], "unexpected object method")
+        if request.get("action") == "analytics":
+            r["object_writes"] = fixture_after["non_get"]
+        if sampling:
+            from qa_profile import totals
+
+            traces = [slots[i]["call"]({"profile": False}) for i in range(4)]
+            r["profile"] = totals([*traces, r.pop("trace")])
         return r
 
     with ExitStack() as root:

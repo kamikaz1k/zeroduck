@@ -667,7 +667,7 @@ function showCoverage(){
       </label>
       <table class="matrix" data-view="remote"><thead><tr><th scope="col">Feature</th><th scope="col">Local SQL</th><th scope="col">File stream</th><th scope="col">Pinned R2</th><th scope="col">Worker pool</th></tr></thead>
       <tbody>${matrix.join("")}</tbody></table>
-      <p>File streams use a supplied path list. Pinned R2 is the single streaming reader. The worker pool adds the dedicated S18 and S19 paths on the three-column schema, tested on one host with indexed HTTPS reads. ${report("distributedSQL","Compare pool timings")}</p>
+      <p>File streams use a supplied path list. Pinned R2 is the single streaming reader. The worker pool includes the earlier three-column queries and the new analytical SQL mode. Both use dedicated Linux workers on one host. The new mode used an HTTPS mirror. ${report("sqlLab","Compare analytical queries")} ${report("distributedSQL","Earlier pool timings")}</p>
     </section>
     <section class="bench">
       <div class="benchTitle"><h2>Path to the 22 TPC-H queries</h2>${report("petabyte","See the study")}</div>
@@ -692,6 +692,8 @@ function showChecks(){
   const groupNames={audit:"Saved results & documentation",build:"Build, layout & I/O",proofs:"Local proofs & models",guest:"DuckDB & guest tests"};
   const proofNames={frontend:"Original SQL front end",joins:"Shared reader joins",buffer:"Buffer and scheduler",stream:"File list and spill",remote:"R2 planner and reader",scatter:"Worker and gatherer",exchange:"Key owners and offsets",relations:"Join and distinct arithmetic","disk-merge":"Disk merge offsets and counts",writer:"Index creation",selector:"Earlier index selector",wide:"64-bit index study"};
   const imageNames={shared:"Default SQL + joins",stream:"File list + spill",remote:"Remote reader",planner:"Range planner",partial:"Batch worker",gather:"Final merge",route:"Key routing + ordered merge",ordered:"Ordered counts",relations:"Distributed SQL operators",external:"Merge sorted counts on disk",frontend:"Original SQL control"};
+  proofNames.analytics="Analytical lookup, grouping and spill";
+  Object.assign(imageNames,{"qa-bind":"Schema and SQL binder","qa-route":"Posting union","qa-exec":"Analytical scan and merge"});
   const definition=(key,text)=>`<div><dt>${esc(key)}</dt><dd>${esc(text)}</dd></div>`;
   const channels=r.tests.reduce((sum,row)=>sum+(row.apple_channels||0),0);
   const commands=r.tests.reduce((sum,row)=>sum+(row.apple_invocations||0),0);
@@ -878,7 +880,7 @@ $("rankedTasks").innerHTML=data.priorities.map((r,i)=>{
     <a class="suggested" href="#${esc(r.id)}"><span class="bullet">${i+1}</span>${esc(r.title)} ${icon("next")}</a>
     <p>${esc(r.why)}</p>
     <p><b>Target</b> ${esc(r.target)}</p>
-    ${r.capacity?capacityReport(r.capacity,r.metric,r.link):
+    ${r.analytics?`<a class="jump" href="${esc(data.report)}?qa=${esc(r.example)}&amp;cost=${esc(r.metric)}#sqlLab">${esc(r.link)} ${icon("jump")}</a>`:r.capacity?capacityReport(r.capacity,r.metric,r.link):
       `<a class="jump" href="${esc(data.report)}?${esc(query.toString())}#${disk?"spillSQL":"stagedSQL"}">${esc(r.link)} ${icon("jump")}</a>`}
   </li>`;
 }).join("");

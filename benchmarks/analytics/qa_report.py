@@ -1,0 +1,483 @@
+"""Offline audit and dashboard summaries of matched indexed SQL trials.
+
+No network, dataset, credential, Docker or DuckDB installation is needed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import math
+import sys
+from collections import defaultdict
+from dataclasses import asdict, replace
+from pathlib import Path
+from statistics import geometric_mean, median
+
+HERE = Path(__file__).resolve().parent
+BENCH = HERE.parent
+RESULTS = BENCH / "results/analytics"
+DASHBOARD = BENCH / "results/movielens/status.json"
+for directory in ("remote_stream", "platforms", "movielens"):
+    sys.path.insert(0, str(BENCH / directory))
+
+from capacity_host import permits
+from qa_cases import CASES
+from qa_driver import Budget
+from qa_native import IMAGES
+from qa_pages import estimate
+from r2_pages import MIB, check, digest, encode, hexword, integer
+
+ENGINES = ("zero", "duckdb")
+LIMITS = Budget(scratch_mib=200)
+PHYSICAL = {
+    "sales": (
+        8,
+        64,
+        524288,
+        15861129,
+        "d51e3005f07f6a2eca69953a82b2169a41cd6e965fefa874ff582b7effc902d4",
+    ),
+    "census": (
+        4,
+        16,
+        14998952,
+        39484087,
+        "616918bdaaa57d6601b4e44967bd6b054f8f5bf34fcaa844c61d200d145af504",
+    ),
+}
+LABELS = {
+    "sales": "Revenue by region and category",
+    "measures": "Two keys and eight measures",
+    "text": "Text and quantity filters",
+    "summary": "Five totals",
+    "rows": "First 50 projected rows",
+    "missing": "Key absent from the index",
+    "features": "Two sparse features",
+    "cells": "Top cells after filtering",
+    "accounts": "Top accounts in memory",
+    "spill": "Top accounts with spill",
+}
+SCHEDULE = [(n, 4096) for n in sorted(CASES)] + [("accounts", 256)]
+
+
+def audit_nodes(receipt):
+    meta = receipt["nodes"]
+    control = digest((BENCH / "scatter/duck_control.py").read_bytes())
+    check(
+        meta["cap"]
+        == {
+            "cpu": 1,
+            "ram": 256 * MIB,
+            "swap": 0,
+            "tmp": 340 * MIB,
+            "oom": 0,
+            "control": control,
+        },
+        "reference constraints changed",
+    )
+    check(
+        (meta["target"], meta["delay_ms"], meta["mib_s"], meta["spill_mib"])
+        == ("mirror", 0, 64, 192),
+        "wrong storage or placement",
+    )
+    check(
+        all(hexword(v, 16) for v in meta["images"]) and len(set(meta["images"])) == 2,
+        "missing worker or coordinator",
+    )
+    fixture = meta["mirror"]
+    check(
+        fixture["read_only"]
+        and fixture["generated"]
+        and fixture["host_binds"] == fixture["compute_mounts"] == 0,
+        "unsafe fixture",
+    )
+    check(
+        receipt["version"] == "2.0.1" and receipt["budget"] == asdict(LIMITS),
+        "unexpected version or resource budget",
+    )
+    check(
+        receipt["image"] == digest("".join(IMAGES.values()).encode()),
+        "unrecognized native programs",
+    )
+    check(
+        set(receipt["source"]) == set(PHYSICAL)
+        and set(receipt["oracle"]) == set(CASES),
+        "incomplete inputs",
+    )
+    for table, expected in PHYSICAL.items():
+        source = receipt["source"][table]
+        m = source["meta"]
+        pin = source["pin"]
+        check(
+            tuple(m[k] for k in ("files", "groups", "rows", "size", "source"))
+            == expected
+            and m["mandatory"] == 0
+            and m["schema"][0] == table,
+            "wrong source identity",
+        )
+        check(
+            pin["identity"] == m["identity"]
+            and pin["identity"]["manifest"] == m["source"]
+            and pin["mode"] == "emulator"
+            and pin["format"] == "ZQA1",
+            "wrong catalog",
+        )
+    return meta
+
+
+def audit_row(receipt, row, seen, *, bypass=False):
+    name, engine = row["name"], row["engine"]
+    key = (name, row["capacity"])
+    check(key in SCHEDULE and engine in ENGINES, "unknown comparison")
+    case = CASES[name]
+    budget = replace(LIMITS, groups=key[1])
+    check(
+        row["budget"] == asdict(budget) and row["reservation"] == budget.reserve(4),
+        "unmatched reservations",
+    )
+    check(permits(row["mac"]), "missing Mac headroom")
+    check(
+        row["correct"] is True
+        and row["object_writes"] == 0
+        and row["expected"] == hexword(receipt["oracle"][name])
+        and row["image"] == receipt["image"]
+        and row["statement"] == digest(case.sql.encode()),
+        "unverified answer or storage write",
+    )
+    for k in ("answer", "exact", "plan", "assignment"):
+        hexword(row[k])
+    for k in (
+        "rows",
+        "result_rows",
+        "files",
+        "groups",
+        "hit_groups",
+        "forced_groups",
+        "tasks",
+        "data_bytes",
+        "index_bytes",
+        "data_gets",
+        "index_gets",
+        "request_bytes",
+        "reply_bytes",
+        "partial_bytes",
+        "output_bytes",
+        "control_stage",
+        "worker_ns",
+        "bind_ns",
+        "elapsed_ns",
+    ):
+        integer(row[k])
+    m = receipt["source"][case.table]["meta"]
+    check(
+        [row[k] for k in ("source_rows", "source_groups", "source_bytes")]
+        == [m[k] for k in ("rows", "groups", "size")],
+        "wrong source dimensions",
+    )
+    check(
+        row["pruned"] is (not bypass)
+        and 1 <= row["key_count"] <= 16
+        and (
+            row["groups"] == m["groups"] and row["rows"] == m["rows"]
+            if bypass
+            else row["groups"] <= row["hit_groups"]
+        )
+        and row["forced_groups"] == 0
+        and row["files"] <= row["tasks"] <= row["groups"] <= m["groups"]
+        and row["peak_inflight"] <= min(4, row["tasks"]),
+        "scan limits",
+    )
+    check(
+        0 < row["index_bytes"] <= budget.index_mib * MIB
+        and 0 < row["index_gets"] <= budget.index_gets
+        and row["data_gets"] <= budget.data_gets
+        and row["data_bytes"] <= min(m["size"], budget.data_mib * MIB)
+        and row["partial_bytes"] <= row["tasks"] * budget.partial_mib * MIB
+        and row["request_bytes"] + row["reply_bytes"] <= budget.exchange_mib * MIB
+        and 0 < row["output_bytes"] <= budget.output_mib * MIB,
+        "query transfer limits",
+    )
+    check(
+        0
+        < row["bind_ns"]
+        < row["elapsed_ns"]
+        <= min(budget.seconds * 10**9, row["deployment"]["query_ns"]),
+        "query clock",
+    )
+    check(
+        row["deployment"]["worker_ns"] == 4 * row["deployment"]["query_ns"],
+        "worker time",
+    )
+    check(
+        row["result_rows"] > 0
+        and (name == "missing" and not bypass)
+        == (row["tasks"] == row["data_gets"] == 0),
+        "empty or unexpectedly scanned case",
+    )
+    storage = row["storage"]
+    hexword(storage["ranges"])
+    expected = {
+        k: {"gets": row[k + "_gets"], "size": row[k + "_bytes"]}
+        for k in ("data", "index")
+        if row[k + "_gets"]
+    }
+    check(storage["totals"] == expected, "storage counter mismatch")
+    fields = (
+        "columns",
+        "key_count",
+        "rows",
+        "groups",
+        "files",
+        "tasks",
+        "plan",
+        "assignment",
+        "storage",
+        "hit_groups",
+        "forced_groups",
+        "result_rows",
+        "exact",
+    )
+    matched = [row[k] for k in fields]
+    check(
+        seen.setdefault((name, bypass), matched) == matched,
+        "different ranges, plan or answer",
+    )
+    meters = row["meters"]
+    check(len(meters) == 6, "missing slot")
+    for m in meters:
+        for value in m.values():
+            integer(value)
+    check(all(0 < m["peak_kib"] <= 256 * 1024 for m in meters[:5]), "memory limit")
+    tx = sum(m["tx"] for m in meters)
+    check(
+        tx
+        >= sum(
+            row[k]
+            for k in ("data_bytes", "index_bytes", "request_bytes", "reply_bytes")
+        ),
+        "interface byte counts",
+    )
+    reserved = row["reservation"]
+    if engine == "zero":
+        integer(row["worker_spill"], 0, row["tasks"] * reserved["worker_scratch"])
+        integer(row["merge_spill"], 0, reserved["merge_scratch"])
+        check(row["control_stage"] == 0, "unexpected staging")
+        if name == "accounts":
+            check(
+                (row["worker_spill"] > 0)
+                == (row["merge_spill"] > 0)
+                == (key[1] == 256),
+                "missing spill or fast path",
+            )
+    else:
+        check(
+            row["worker_spill"] is row["merge_spill"] is None
+            and row["data_bytes"]
+            <= row["control_stage"]
+            <= row["tasks"] * reserved["worker_scratch"],
+            "reference scratch accounting",
+        )
+    return "spill" if key[1] == 256 else name
+
+
+def describe(rows):
+    def mid(fn, digits=1):
+        return round(median(fn(r) for r in rows), digits)
+
+    return {
+        "ms": mid(lambda r: r["elapsed_ns"] / 1e6, 3),
+        "times": [round(r["elapsed_ns"] / 1e6, 3) for r in rows],
+        "tx": mid(lambda r: sum(m["tx"] for m in r["meters"])),
+        "cpu": mid(lambda r: sum(m["cpu_us"] for m in r["meters"][:-1]) / 1000),
+        "wire": mid(lambda r: r["reply_bytes"] + r["request_bytes"]),
+        "partial": mid(lambda r: r["partial_bytes"]),
+        "written": mid(lambda r: sum(m["written"] for m in r["meters"][:-1])),
+        "staged": mid(lambda r: r["control_stage"]),
+        "spill": mid(lambda r: r["merge_spill"] + r["worker_spill"])
+        if rows[0]["engine"] == "zero"
+        else None,
+    }
+
+
+def check_values(receipt):
+    ref = receipt["witness"]
+    check(set(ref) == set(CASES), "missing reference answers")
+    for row in receipt["rows"] + receipt["profiles"] + receipt["bypass"]:
+        expected = ref[row["name"]]
+        check(
+            row["exact"] == expected["exact"]
+            and row["result_rows"] == expected["result_rows"],
+            "different exact cells, order or NULLs",
+        )
+        actual, target = row["averages"], expected["averages"]
+        check(
+            len(actual) == len(target)
+            and all(
+                math.isfinite(a)
+                and math.isfinite(b)
+                and math.isclose(a, b, rel_tol=1e-14, abs_tol=1e-15)
+                for a, b in zip(actual, target, strict=True)
+            ),
+            "wrong averages",
+        )
+
+
+def summarize(receipt):
+    nodes = audit_nodes(receipt)
+    check_values(receipt)
+    seen = {}
+    reps = integer(receipt["reps"], 3, 10)
+    check(
+        min(nodes[key]["free_gib"] for key in ("host_start", "host_end")) >= 48
+        and nodes["mirror"]["storage"] == "volume",
+        "fixture reserve",
+    )
+    results = defaultdict(lambda: defaultdict(list))
+    profiles = {}
+    for r in receipt["profiles"]:
+        engine = r["engine"]
+        check(
+            audit_row(receipt, r, seen) == "spill"
+            and r["rep"] == -1
+            and engine not in profiles,
+            "incorrect sampled query",
+        )
+        profile = r["profile"]
+        check(
+            profile["period_ms"] == 5
+            and len(profile["process_peaks"]) == 5
+            and profile["ticks"] > 0
+            and 0 <= profile["incomplete"] < profile["samples"]
+            and 0 < profile["memory"] <= 1280 * MIB
+            and 0 < profile["descriptors"]
+            and 0 < profile["scratch"] <= 200 * MIB,
+            "missing or impossible samples",
+        )
+        for memory, handles, scratch in profile["process_peaks"]:
+            check(
+                0 < memory <= 256 * MIB and 0 < handles and 0 <= scratch <= 40 * MIB,
+                "process sample",
+            )
+        profiles[engine] = profile
+    check(set(profiles) == set(ENGINES), "missing independent resource profile")
+    expected = []
+    for rep in range(reps):
+        i = rep % len(SCHEDULE)
+        for case in SCHEDULE[i:] + SCHEDULE[:i]:
+            for e in ENGINES[::-1] if (rep + SCHEDULE.index(case)) % 2 else ENGINES:
+                expected.append((rep, *case, e))
+    rows = receipt["rows"]
+    check(
+        [(r["rep"], r["name"], r["capacity"], r["engine"]) for r in rows] == expected,
+        "schedule changed or incomplete",
+    )
+    for r in rows:
+        check("profile" not in r, "sampling in a timed run")
+        label = audit_row(receipt, r, seen)
+        results[label][r["engine"]].append(r)
+    controls = receipt["bypass"]
+    check(
+        [(r["name"], r["engine"]) for r in controls]
+        == [(k, e) for k in ("sales", "missing") for e in ENGINES],
+        "missing bypass controls",
+    )
+    bypass = {}
+    for r in controls:
+        label = audit_row(receipt, r, seen, bypass=True)
+        regular = results[label][r["engine"]][0]
+        check(
+            r["rep"] == -2
+            and r["capacity"] == 4096
+            and r["plan"] == regular["plan"]
+            and r["exact"] == regular["exact"]
+            and r["groups"] > regular["groups"]
+            and r["data_bytes"] > regular["data_bytes"],
+            "wrong bypass execution",
+        )
+        bypass[label] = {
+            "data": r["data_bytes"],
+            "index": r["index_bytes"],
+            "gets": r["data_gets"] + r["index_gets"],
+        }
+    cases = {}
+    for label, title in LABELS.items():
+        g = results[label]
+        r = g["zero"][0]
+        c = CASES[r["name"]]
+        cases[label] = {
+            "title": title,
+            "sql": c.sql,
+            "table": c.table,
+            "groups": r["groups"],
+            "total": r["source_groups"],
+            "hits": r["hit_groups"],
+            "result": r["result_rows"],
+            "reads": r["rows"],
+            "tasks": r["tasks"],
+            "data": r["data_bytes"],
+            "index": r["index_bytes"],
+            "source": r["source_bytes"],
+            "gets": r["index_gets"] + r["data_gets"],
+            "index_gets": r["index_gets"],
+            "bypass": bypass.get(label),
+            "zero": describe(g["zero"]),
+            "duckdb": describe(g["duckdb"]),
+        }
+    # Main summary counts each SQL statement once. Forced spill is a stress
+    # variant. The missing-key check has no worker phase, so show it separately.
+    main = [c for k, c in cases.items() if k not in ("spill", "missing")]
+    ratios = [c["duckdb"]["ms"] / c["zero"]["ms"] for c in main]
+    metrics = {
+        "timed": len(rows),
+        "reps": reps,
+        "profiles": profiles,
+        "count": len(main),
+        "wins": sum(r > 1 for r in ratios),
+        "geomean": round(geometric_mean(ratios), 3),
+    }
+    for e in ENGINES:
+        metrics[e] = {
+            k: round(sum(c[e][k] for c in main), 3) for k in ("ms", "cpu", "tx", "wire")
+        }
+    metrics["sum_ratio"] = round(metrics["duckdb"]["ms"] / metrics["zero"]["ms"], 3)
+    metrics["bypass"] = len(controls)
+    metrics["object_writes"] = sum(
+        r["object_writes"] for r in rows + receipt["profiles"] + controls
+    )
+    metrics["index_bytes"] = sum(c["index"] for c in main)
+    metrics["data_bytes"] = sum(c["data"] for c in main)
+    metrics["gets"] = sum(c["gets"] for c in main)
+    # The layout model is independent of the clock and network meter. It
+    # first has to reproduce the observed whole-group GETs and bytes.
+    for name, model in estimate(read(RESULTS / "layout.json.gz"), receipt).items():
+        cases[name]["pages"] = model
+    return {"metrics": metrics, "cases": cases}
+
+
+def read(path=RESULTS / "paired.json.gz"):
+    with gzip.open(path, "rb") as f:
+        return json.load(f)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "receipt", type=Path, nargs="?", default=RESULTS / "paired.json.gz"
+    )
+    parser.add_argument("--check-dashboard", action="store_true")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    report = summarize(read(args.receipt))
+    if args.check_dashboard:
+        check(
+            report == json.loads(DASHBOARD.read_bytes())["analytics"]["study"],
+            "stale dashboard",
+        )
+    if args.json:
+        print(encode(report).decode())
+    else:
+        print(report["metrics"])
+        for name, case in report["cases"].items():
+            print(name, *(case[e]["ms"] for e in ENGINES), "ms", case["gets"], "GETs")

@@ -24,6 +24,12 @@ CHANNEL_TESTS = {"remote-protocol", "remote-physical", "ice-publication", "repla
 CHECKS = [
     Check("facts", "audit", "Reader defaults, proof controls, capability page", f"{STD} workspace/facts.py"),
     Check(
+        "analytics-report",
+        "audit",
+        "Recompute analytical benchmark pairs, resource profiles and dashboard values",
+        f"{STD} benchmarks/analytics/test_receipt.py -v",
+    ),
+    Check(
         "workspace",
         "audit",
         "Detect drift, skipped checks and mismatched receipts",
@@ -205,6 +211,12 @@ CHECKS = [
     ),
     Check("layout", "build", "Build positional and SQL readers, check memory maps", "bash tests/layout.sh"),
     Check(
+        "analytics-layout",
+        "build",
+        "Pack analytical SQL, audit image pins, branch targets and memory layout",
+        "bash engine/sql/analytics/build.sh",
+    ),
+    Check(
         "mirror-generation",
         "build",
         "Regenerate the 4,097-file fixture in memory and check all file spans and posting boundaries",
@@ -272,6 +284,12 @@ for stage in ("plans", "range", "attributes", "worker"):
 # Run both SMT solvers on the archived contracts, including refutations.
 # Missing proofs and verifier refusals must remain visible in the evidence.
 PROOFS = [
+    (
+        "analytics",
+        "Posting masks, text hash, aggregate count, sum carry and refill arithmetic",
+        "verification/analytics_proofs.py --save",
+        "analytics/proofs.json",
+    ),
     (
         "frontend",
         "Original SQL slices and NULL controls",
@@ -533,6 +551,13 @@ CHECKS += [
         "Pinned local scatter/gather, retries, damaged frames and worker packaging",
         "bash benchmarks/scatter/qualify.sh",
         VM,
+    ),
+    Check(
+        "analytics-guest",
+        "guest",
+        "Analytical SQL, signed expressions, schema, index pruning, spill and cancellation",
+        "bash benchmarks/analytics/qualify.sh",
+        (*VM, "analytics-layout"),
     ),
     Check(
         "peer-guest",

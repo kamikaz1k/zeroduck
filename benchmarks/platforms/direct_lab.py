@@ -107,10 +107,11 @@ def r2_config():
     return dict(origin=settings, **{key: opts[key] for key in KEYS})
 
 
-def build(driver):
+def build(driver, *, analytics=False):
     with TemporaryDirectory(dir=ROOT) as tmp:
         ctx = Path(tmp) / "build"
-        stamp = docker_context(ctx, controls=True, coordinator=driver, exchange=True)
+        stamp = docker_context(ctx, controls=True, coordinator=driver, exchange=True,
+                               analytics=analytics)
         extra = ["direct_node.py", "mirror_server.py", "mirror_store.py", "capacity_meter.py"]
         if driver:
             extra += ["direct_cases.py", "shared_trials.py", "boundary_cases.py"]
@@ -136,10 +137,10 @@ def build(driver):
 
 
 @cache
-def capacity_images(cluster):
+def capacity_images(cluster, analytics=False):
     """Reuse the exact same two Linux images within one benchmark process."""
     check(cluster == lab_id(), "wrong capacity lab")
-    return build(False), build(True)
+    return build(False, analytics=analytics), build(True, analytics=analytics)
 
 
 def certificate(hosts):
@@ -470,6 +471,7 @@ def deployment(
     spill=0,
     elastic=False,
     pacing=None,
+    analytics=False,
 ):
     guard()
     disk()
@@ -482,7 +484,8 @@ def deployment(
         )
     if spill:
         from peer_spill import configuration
-        check(target=="mirror" and not retained and not topology and ice, "local spill lab only")
+        check(target=="mirror" and not retained and not topology and
+              (ice or analytics and generate), "local spill lab only")
         check(configuration(spill)["mib"]==spill and shutil.disk_usage(ROOT).free >= (24<<30)+5*(spill<<20),
               "peer volume reserve")
     check(target in ("mirror", "emulator", "r2"), "unknown target")
@@ -531,7 +534,8 @@ def deployment(
         )
     cluster = lab_id()
     net = cluster + "-loop" if target == "r2" else cluster
-    tag, driver = capacity_images(cluster) if elastic else (build(False), build(True))
+    check(not analytics or elastic, "analytical trials use the instrumented capacity lab")
+    tag, driver = capacity_images(cluster, analytics) if elastic else (build(False), build(True))
     prefix = cluster + "-" + token_hex(4)
     workers = [prefix + f"-w{i}" for i in range(4)]
     names = [*workers, prefix + "-driver"]

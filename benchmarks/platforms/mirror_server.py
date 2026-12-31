@@ -85,6 +85,12 @@ class Reader(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def parse_request(self):
+        valid = super().parse_request()
+        if valid and self.command != "GET" and getattr(self.server, "meter", None):
+            self.server.meter.unexpected_method()
+        return valid
+
     def do_GET(self):
         try:
             u = urlsplit(self.path)

@@ -16,6 +16,23 @@ and leaves the 0.17.0 evidence intact.
 The Python files here describe tests, reference results and proof obligations.
 The readers execute the original hand-authored instructions.
 
+## Analytical SQL on pinned columns
+
+The [ZQA1 checks](analytics_proofs.py) pack all three native images again
+and match their deployed hashes. Z3 and Bitwuzla agreed on 14 conditions
+in seven instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
+also covers a negative test. Keeping just the first posting loses a group
+when two keys contribute disjoint masks.
+
+The properties cover two mask unions, one UTF-8 hash step each in the
+writer and binder, adding two defined counts under a representability
+premise, carry across two 64-bit words and advancing a short disk read.
+The carry proof concerns the result modulo 2^128. It does not include
+the subsequent signed overflow branch. Those 56 bytes of code do not
+prove the whole lookup, parser, decoder, aggregate, ordering or transport.
+The [SQL fixture and fault tests](../benchmarks/analytics/qualify.sh)
+exercise those combinations on Linux ARM64.
+
 ## Local scatter and gather
 
 The [S13 checks](scatter/README.md) cover 19 ZeroLang instruction fragments

@@ -199,6 +199,10 @@ class Endpoint:
         with self.exclusive(end):
             return self._send(payload, end)
 
+    def analytical(self, payload, end, cancel):
+        check(self.path == "/task", "analytical SQL requires a dedicated worker")
+        return self._send(payload, end, cancel=cancel)
+
     def tracked(self, payload, end, ticket):
         check(self.path == "/task", "tracked attempts require a synchronous worker")
         return self._send(payload, end, ticket=hexword(ticket))
@@ -217,16 +221,21 @@ class Endpoint:
         )
         return json.loads(raw)["done"], len(request_body) + len(raw)
 
-    def _send(self, payload, end, *, ticket=None, status=False):
+    def _send(self, payload, end, *, ticket=None, status=False, cancel=None):
         check(0 < len(payload) <= MAX_REQUEST, "task message budget")
         conn = self.conn(self.netloc, timeout=time_left(end), **self.tls)
         cap = 128 if status else MAX_RESPONSE
         headers = self.headers if ticket is None else {**self.headers, "X-ZeroDuck-Ticket": ticket}
+        registered = None
         try:
+            if cancel is not None:
+                check(not cancel.is_set(), "analytical request cancelled")
             conn.request(
                 "POST", "/finished" if status else self.path, body=payload, headers=headers
             )
             conn.sock.settimeout(time_left(end))
+            if cancel is not None:
+                registered = cancel.attach(conn.sock)
             response = conn.getresponse()
             if response.status in (429, 500, 502, 503, 504):
                 raise LostWorker("worker unavailable")
@@ -247,6 +256,8 @@ class Endpoint:
         except (OSError, http.client.HTTPException) as exc:
             raise LostWorker("worker delivery lost") from exc
         finally:
+            if registered is not None:
+                cancel.detach(registered)
             conn.close()
 
 

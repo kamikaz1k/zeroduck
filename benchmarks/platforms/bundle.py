@@ -43,12 +43,29 @@ DRIVER = (
 )
 
 
-def assemble(out, *, controls=False, coordinator=False, exchange=False):
+def assemble(out, *, controls=False, coordinator=False, exchange=False, analytics=False):
     stage(out)
     check(
         image_sha(out / "partial") == Partial.binary_sha, "unexpected ZeroLang worker"
     )
     names = list(EXTRA)
+    if analytics:
+        import sys
+
+        sys.path.insert(0, str(BENCH / "analytics"))
+        try:
+            from qa_native import IMAGES, verify
+        finally:
+            sys.path.pop(0)
+        source = BENCH.parent / ".build/vm-input/analytics"
+        verify(source)
+        for filename in IMAGES:
+            shutil.copyfile(source / filename, out / filename)
+        names += ["analytics/qa_" + n + ".py" for n in ("wire", "native", "index", "worker")]
+        if coordinator:
+            names += ["analytics/qa_driver.py", "analytics/qa_cli.py"]
+        if controls:
+            names += ["analytics/qa_control.py", "analytics/qa_cases.py", "analytics/qa_profile.py"]
     if coordinator:
         names += list(DRIVER)
     if exchange:
@@ -117,6 +134,9 @@ def assemble(out, *, controls=False, coordinator=False, exchange=False):
                 "ordered",
                 "relations",
                 "external",
+                "qa-bind",
+                "qa-exec",
+                "qa-route",
             )
             else 0o644
         )
@@ -135,13 +155,14 @@ def package(path):
                 archive.writestr(info, item.read_bytes(), compress_type=ZIP_DEFLATED)
 
 
-def docker_context(out, *, controls=False, coordinator=False, exchange=False):
+def docker_context(out, *, controls=False, coordinator=False, exchange=False, analytics=False):
     out.mkdir()
     fingerprint = assemble(
-        out / "app", controls=controls, coordinator=coordinator, exchange=exchange
+        out / "app", controls=controls, coordinator=coordinator, exchange=exchange, analytics=analytics
     )
+    entry = "qa_cli.py" if analytics else "pool_cli.py"
     command = (
-        'ENTRYPOINT ["/var/lang/bin/python","-B","/var/task/pool_cli.py","--native-dir","/var/task"]\n'
+        f'ENTRYPOINT ["/var/lang/bin/python","-B","/var/task/{entry}","--native-dir","/var/task"]\n'
         if coordinator
         else 'CMD ["remote_worker.handler"]\n'
     )
@@ -168,10 +189,13 @@ if __name__ == "__main__":
         action="store_true",
         help="Include the dedicated peer exchange for Linux containers",
     )
+    parser.add_argument("--analytics", action="store_true", help="Include pinned ZQA1 analytical SQL")
     args = parser.parse_args()
+    if args.analytics and not (args.docker or args.coordinator):
+        parser.error("analytical SQL currently requires a container image")
     if args.exchange and not (args.docker or args.coordinator):
         parser.error("peer exchange requires a container image")
     if args.docker or args.coordinator:
-        docker_context(args.out, coordinator=args.coordinator, exchange=args.exchange)
+        docker_context(args.out, coordinator=args.coordinator, exchange=args.exchange, analytics=args.analytics)
     else:
         package(args.out)

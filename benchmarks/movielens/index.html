@@ -1234,6 +1234,48 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 #capacityBoard .cbBars>div+div i b{background:var(--amber)}
 #capacityBoard .cbBar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:760px){#capacityBoard .cbGrid,#capacityBoard .cbBars{grid-template-columns:1fr;gap:14px}#capacityBoard .cbScene{padding:14px}#capacityBoard .cbActor{gap:4px}#capacityBoard .cbActor span{font-size:12px}#capacityBoard .cbBar{grid-template-columns:88px minmax(0,1fr) 76px}}
+#sqlLab .qaBody{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;margin:20px 0}
+#sqlLab .qaIllustration{background:var(--soft);border-radius:9px;padding:16px 18px}
+#sqlLab .qaStrip{display:flex;gap:6px;margin:14px 0}
+#sqlLab .qaStrip span{flex:1;min-width:0;text-align:center;background:var(--paper);color:var(--muted);padding:12px 0;border-radius:5px;font:600 13px var(--mono)}
+#sqlLab .qaStrip b{display:block;font:600 13px system-ui;margin-top:4px}
+#sqlLab .qaStrip .picked{background:var(--green);color:white}
+#sqlLab .qaStrip .hold{background:var(--amber);color:white}
+#sqlLab input{width:100%;accent-color:var(--green)}
+#sqlLab p{margin:10px 0}
+#sqlLab strong{font-weight:700}
+#sqlLab .qaText{font-size:15px;min-height:4em}
+#qaChart{border-top:1px solid var(--line);padding-top:18px}
+#qaSummary{font:normal clamp(22px,2.4vw,29px)/1.15 Georgia,serif;letter-spacing:-.025em;max-width:65ch}
+#qaChart .qaCompare{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:start;margin:18px 0}
+#qaChart .qaControls{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+#qaChart select{margin-top:4px;font-size:16px;padding:8px}
+#qaChart .qaMeter{display:grid;grid-template-columns:86px minmax(0,1fr) 96px;gap:10px;align-items:center;margin:12px 0}
+#qaChart .qaMeter span{font-size:15px;font-weight:650}
+#qaChart .qaMeter b{font:600 14px var(--mono);text-align:right}
+#qaChart .qaMeter i{background:var(--soft);height:15px;border-radius:2px}
+#qaChart .qaMeter em{display:block;background:var(--green);height:100%;border-radius:2px}
+#qaChart .qaMeter:last-child em{background:var(--amber)}
+#qaChart .qaFacts{background:var(--soft);padding:14px 18px;border-radius:9px;min-width:0}
+#qaChart .qaPoints{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+#qaChart .qaPoints strong{display:block;font:600 clamp(17px,2.1vw,24px) var(--mono)}
+#qaChart .qaPoints span{font-size:13px}
+#qaChart .qaFacts p,#qaChart details p,#qaNote{font-size:14px}
+#qaChart summary{cursor:pointer;font-weight:650;padding:6px 0}
+#qaSql{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--mono)}
+#qaChart .qaFoot{color:var(--muted);font-size:14px}
+#qaPages{margin:14px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+#qaPages .qaRange{display:grid;grid-template-columns:minmax(0,1fr) 70px 64px;align-items:center;gap:4px;padding:4px 0;font-size:13px}
+#qaPages .qaRange b{text-align:right;font:600 12px var(--mono)}
+#qaBars{padding:6px 0 0}
+@media(max-width:720px){
+ #qaChart .qaCompare,#qaChart .qaControls{grid-template-columns:minmax(0,1fr);gap:12px}
+ #qaChart .qaControls{gap:6px}
+ #qaChart .qaFacts{padding:14px}
+ #qaChart .qaMeter{grid-template-columns:72px minmax(0,1fr) 86px;gap:6px}
+ #qaChart .qaMeter b{font-size:13px}
+}
+@media(max-width:720px){#sqlLab .qaBody{grid-template-columns:minmax(0,1fr);gap:10px}#sqlLab .qaIllustration{padding:14px}}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -1247,10 +1289,58 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
   <div><strong>4.19 s</strong><b>One million paths</b><span>Repeated 64-row file</span></div>
 </div>
 <ol id="rsSteps" hidden aria-label="Remote query milestones"></ol><div id="activeSteps"><div id="steps" role="group" aria-label="Explore the research goals"></div></div>
-<div class="sgNav" id="sgNav" hidden><a id="cbLink" href="#capacityBoard" hidden>Worker changes</a><a id="spLink" href="#spillSQL" hidden>Local disk</a><a id="rdLink" href="#stagedSQL" hidden>Large queries</a><a id="opLink" href="#distributedSQL" hidden>Distributed SQL</a><a id="iceLink" href="#icePublisher" hidden>Iceberg changes</a><a id="peerLink" href="#peerMerge" hidden>Distributed merge</a><a id="mixLink" href="#cpMix" hidden>Latest pool results</a><a id="admitLink" href="#cpAdmission" hidden>Queue policy</a><a id="computeLink" href="#computeReads" hidden>Network limits</a><a id="crashLink" href="#computeRecovery" hidden>Crash test</a><a id="poolLink" href="#platforms" hidden>Worker sizing</a><a id="queueLink" href="#sharedQueue" hidden>Shared queue</a><a id="mergeLink" href="#poolMerge" hidden>Merge costs</a><a id="ledgerLink" href="#poolLedger" hidden>Read budget</a><a href="#exchange">R2 workers</a><a href="#exRecovery">Recovery</a><a href="#scatter">Local trials</a><a href="#sgPortable">Worker</a><a href="#remote-stream">R2 reader</a><a href="#updates">Research log</a><small id="sgDisk" hidden></small></div>
+<div class="sgNav" id="sgNav" hidden><a id="qaLink" href="#sqlLab" hidden>Analytical SQL</a><a id="cbLink" href="#capacityBoard" hidden>Worker changes</a><a id="spLink" href="#spillSQL" hidden>Local disk</a><a id="rdLink" href="#stagedSQL" hidden>Large queries</a><a id="opLink" href="#distributedSQL" hidden>Distributed SQL</a><a id="iceLink" href="#icePublisher" hidden>Iceberg changes</a><a id="peerLink" href="#peerMerge" hidden>Distributed merge</a><a id="mixLink" href="#cpMix" hidden>Latest pool results</a><a id="admitLink" href="#cpAdmission" hidden>Queue policy</a><a id="computeLink" href="#computeReads" hidden>Network limits</a><a id="crashLink" href="#computeRecovery" hidden>Crash test</a><a id="poolLink" href="#platforms" hidden>Worker sizing</a><a id="queueLink" href="#sharedQueue" hidden>Shared queue</a><a id="mergeLink" href="#poolMerge" hidden>Merge costs</a><a id="ledgerLink" href="#poolLedger" hidden>Read budget</a><a href="#exchange">R2 workers</a><a href="#exRecovery">Recovery</a><a href="#scatter">Local trials</a><a href="#sgPortable">Worker</a><a href="#remote-stream">R2 reader</a><a href="#updates">Research log</a><small id="sgDisk" hidden></small></div>
 <div id="work"></div>
 </div></header>
 <main>
+<section id="sqlLab" hidden aria-labelledby="qaTitle">
+ <div class="row"><div class="label">Distributed SQL &nbsp; / &nbsp; A01 · A03 · A05 · A06</div><small id="qaState"></small></div>
+ <h2 id="qaTitle">When does a group qualify?</h2>
+ <div class="qaBody">
+  <div class="qaIllustration">
+   <label for="qaStep" class="label">Illustration &nbsp; / &nbsp; Follow a sales query</label>
+   <div class="qaStrip" id="qaTiles"></div>
+   <input id="qaStep" type="range" min="0" max="4" step="1" value="0">
+   <p id="qaExplain" class="qaText" aria-live="polite"></p>
+  </div>
+  <div><strong id="qaNow"></strong><p id="qaWhy"></p><small id="qaNext"></small></div>
+ </div>
+ <div id="qaChart" hidden>
+  <div class="label">Measured locally &nbsp; / &nbsp; Four readers and one coordinator</div>
+  <p id="qaSummary"></p>
+  <div class="qaCompare">
+   <div>
+    <div class="qaControls">
+     <label><span class="label">Query</span><select id="qaCase"></select></label>
+     <label><span class="label">Compare</span><select id="qaMetric">
+      <option value="ms">Elapsed time</option><option value="tx">Network traffic</option>
+      <option value="wire">Worker messages</option><option value="partial">Raw partial results</option>
+      <option value="cpu">CPU time</option><option value="written">Disk writes</option>
+     </select></label>
+    </div>
+    <div id="qaBars" aria-live="polite"></div>
+    <p id="qaNote"></p>
+    <details><summary>View the SQL and timing runs</summary><pre id="qaSql"></pre><p id="qaTimes"></p></details>
+   </div>
+   <div class="qaFacts">
+    <div class="label" id="qaDataset"></div>
+    <div class="qaPoints">
+     <div><strong id="qaGroups"></strong><span>Groups read</span></div>
+     <div><strong id="qaGets"></strong><span>GET requests</span></div>
+     <div><strong id="qaWrites"></strong><span>Object writes</span></div>
+    </div>
+    <p id="qaRead"></p><p id="qaDisk"></p>
+    <div id="qaPages" hidden>
+     <div class="label">What if we indexed smaller pages?</div>
+     <p id="qaTrade"></p><div id="qaRanges"></div>
+     <p>Estimates use the original Parquet page boundaries. Joining ranges across gaps up to 64 KiB trades bytes for fewer GETs. Extra index traffic, build costs and latency are unknown.</p>
+    </div>
+    <details><summary>How much memory was in use?</summary><p id="qaProfile"></p></details>
+   </div>
+  </div>
+  <p id="qaMethod" class="qaFoot"></p>
+ </div>
+</section>
 <section id="capacityBoard" hidden aria-labelledby="cbTitle">
  <div class="row"><div class="label">Elastic compute &nbsp; / &nbsp; S20 · S17 · S12</div><small id="cbProgress"></small></div>
  <h2 id="cbTitle">When can a worker safely leave?</h2>
@@ -5435,6 +5525,88 @@ function showPeer(s){
  $('peerQuery').onchange=$('peerMetric').onchange=draw
  draw()
 }
+function drawAnalytics(s){
+ const a=s.analytics
+ $('sqlLab').hidden=$('qaLink').hidden=!a
+ if(!a)return
+ for(const [id,key] of [['qaState','status'],['qaNow','now'],['qaWhy','why'],['qaNext','next']])$(id).textContent=a[key]
+ const slider=$('qaStep')
+ if(!slider.moved)slider.value=a.phase
+ function draw(){
+  const steps=[
+   [['Region','Category','Revenue','Date'],['Filter','Group','Sum','Skip'],[1,1,1,0],'The query needs three columns. It asks for US or UK sales above $100, grouped by region and category. Date has no role.'],
+   [['A','B','C','D'],['US','US + UK','France','Unclear'],[1,1,0,2],'The index finds US or UK sales in A and B. Read B only once. Skip C. Read D because its coverage is incomplete.'],
+   [['US','US','UK','France'],['$600','$90','$140','$180'],[1,0,1,0],'Workers check each row. A US sale under $100 and a French sale in a mixed group both drop out.'],
+   [['Worker 1','Worker 2','Worker 3'],['$600','$490','Other'],[2,2,0],'Two workers saw US books. Each subtotal falls below the $1,000 threshold. Keep both, even if they have to spill to temporary disk.'],
+   [['$600','$490','$1,090'],['First','Second','Passes'],[1,1,1],'The merged total for US books exceeds $1,000. Applying HAVING earlier would have lost this group. Only now can we rank the results.']
+  ]
+  const i=+slider.value,[names,labels,styles,explain]=steps[i]
+  $('qaTiles').innerHTML=names.map((n,k)=>'<span class="'+['','picked','hold'][styles[k]]+'">'+n+'<b>'+labels[k]+'</b></span>').join('')
+  $('qaExplain').textContent=(i+1)+' / 5 · '+explain
+  slider.setAttribute('aria-valuetext',$('qaExplain').textContent)
+ }
+ slider.oninput=()=>{slider.moved=true;draw()}
+ draw()
+ $('qaChart').hidden=!a.study
+ if(!a.study)return
+ const {metrics:m,cases}=a.study
+ const picker=$('qaCase'),metric=$('qaMetric')
+ const bytes=n=>n>=1e6?fmt(n/1e6)+' MB':n>=1e3?fmt(n/1e3,1)+' kB':num(n)+' B'
+ const mib=n=>fmt(n/(1024*1024),1)+' MiB'
+ const query=new URLSearchParams(location.search)
+ const prev=picker.value||query.get('qa')
+ if(!picker.options.length && [...metric.options].some(o=>o.value===query.get('cost')))metric.value=query.get('cost')
+ if(picker.dataset.keys!==Object.keys(cases).join()){
+  picker.replaceChildren(...Object.entries(cases).map(([key,c])=>new Option(c.title,key)))
+  picker.dataset.keys=Object.keys(cases).join()
+ }
+ picker.value=Object.hasOwn(cases,prev)?prev:'sales'
+ $('qaSummary').textContent='ZeroDuck was faster on '+m.wins+' of '+m.count+' queries that read data. The median times add up to '+fmt(m.zero.ms/1000,2)+' s for ZeroDuck and '+fmt(m.duckdb.ms/1000,2)+' s for DuckDB.'
+ const z=m.profiles.zero,d=m.profiles.duckdb
+ $('qaProfile').textContent='Separate top-accounts runs sampled the five compute slots together every '+z.period_ms+' ms. Peak sampled memory reached '+mib(z.memory)+' for ZeroDuck and '+mib(d.memory)+' for DuckDB. The combined limit was 1,280 MiB. Shorter peaks can fall between samples.'
+ $('qaMethod').textContent=m.timed+' timed answers checked against DuckDB 2.0.1 on the original files. The summary counts each data-reading query once. Missing-key and forced-spill results are separate.'+(m.bypass?' Another '+m.bypass+' checks bypassed pruning.':'')+' Each engine ran on the same five Linux slots, each with one CPU and 256 MiB. The HTTPS storage mirror shared a 64 MiB/s link on one Mac. The clock includes starting the programs inside the running pool. Live cloud latency and starting the containers are outside the test.'
+ function redraw(){
+  const k=picker.value,c=cases[k],key=metric.value
+  const a=c.zero[key],b=c.duckdb[key],cap=Math.max(1,a,b)
+  const unit=v=>key==='ms'||key==='cpu'?num(v)+' ms':bytes(v)
+  $('qaBars').innerHTML=[a,b].map((v,i)=>'<div class="qaMeter"><span>'+(i?'DuckDB':'ZeroDuck')+'</span><i><em style="width:'+100*v/cap+'%"></em></i><b>'+unit(v)+'</b></div>').join('')
+  $('qaNote').textContent={
+   ms:'Median of '+m.reps+' runs, including SQL binding, index lookup, fetching, scanning and final merging. DuckDB used the same selected ranges and a stock CLI for each SQL stage.',
+   tx:'Bytes sent across all six network interfaces, including the storage server. This includes TLS and HTTP overhead. The client response is excluded.',
+   wire:'Request and reply bodies exchanged with workers. This includes task descriptions, signed read grants and encoded partial results.',
+   partial:'Partial rows before compression. ZeroDuck sends binary records. The reference CLI exchanges typed CSV through the benchmark harness.',
+   cpu:'Total CPU time charged to all five compute slots. Several slots can work at the same time.',
+   written:'Linux block writes during the query. The filesystem can defer these. Logical temporary files are shown separately.'
+  }[key]
+  $('qaSql').textContent=c.sql.replace(/ (FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT) /g,'\n$1 ')
+  $('qaTimes').textContent='ZeroDuck took '+c.zero.times.map(num).join(', ')+' ms. DuckDB took '+c.duckdb.times.map(num).join(', ')+' ms.'
+  $('qaDataset').textContent=(c.table==='sales'?'Sales · 524,288 synthetic rows':'CELLxGENE · 14,998,952 rows')+' · '+bytes(c.source)
+  $('qaGroups').textContent=c.groups+' / '+c.total
+  $('qaGets').textContent=num(c.gets)
+  $('qaWrites').textContent=m.object_writes
+  const hits=c.hits>c.groups?'The '+c.hits+' index hits overlapped in '+c.groups+' row groups. Each group was scanned once. ':c.groups===0?'The index ruled out every group. ':''
+  const control=c.bypass?' Bypassing pruning fetched '+bytes(c.bypass.data)+' of Parquet. The answer was unchanged.':''
+  $('qaRead').textContent=hits+'Both engines fetched '+bytes(c.index)+' of index pages in '+c.index_gets+' requests and '+bytes(c.data)+' of Parquet in '+(c.gets-c.index_gets)+' requests. The result had '+num(c.result)+(c.result===1?' row.':' rows.')+control
+  $('qaDisk').textContent=(c.zero.spill?'ZeroDuck wrote '+bytes(c.zero.spill)+' of local spill runs. ':'ZeroDuck kept the groups in memory and wrote no spill runs. ')+(c.duckdb.staged?'The harness staged '+bytes(c.duckdb.staged)+' of projected Parquet on local disk for the DuckDB CLI. Its internal spill volume is unknown.':'The reference needed no input staging.')
+  const p=c.pages
+  $('qaPages').hidden=!p
+  if(p){
+   $('qaTrade').textContent=num(p.matches)+' rows matched the two feature IDs across '+num(p.feature_pages)+' pages. Reading only those pages and their matching columns could save '+fmt(100*(1-p.bytes_65536/p.current),0)+'% of the Parquet bytes, with more requests.'
+   $('qaRanges').innerHTML=[['Measured groups',p.current,p.groups],['Pages · estimate',p.bytes_0,p.gets_0],['Joined · estimate',p.bytes_65536,p.gets_65536]].map(([label,n,g])=>'<div class="qaRange"><span>'+label+'</span><b>'+bytes(n)+'</b><b>'+num(g)+' GETs</b></div>').join('')
+  }
+ }
+ picker.onchange=metric.onchange=event=>{
+  redraw()
+  if(event.isTrusted&&location.protocol!=='file:'){
+   const active=new URL(location.href)
+   active.searchParams.set('qa',picker.value)
+   active.searchParams.set('cost',metric.value)
+   active.hash='sqlLab'
+   history.replaceState(history.state,'',active)
+  }
+ }
+ redraw()
+}
 function drawWorkerCapacity(s){
  const report=s.capacity
  $('capacityBoard').hidden=$('cbLink').hidden=!report
@@ -5692,6 +5864,7 @@ drawPartitions(s.data.census);drawCapacity(s.data.census);drawIceberg(s.data.cen
 showPetabyte(s.scatter?{...s,done:true,at:s.log.find(x=>x[1].includes('141 SQL comparisons'))?.[0]||s.at}:s)
 showScatter(s)
 showPools(s)
+drawAnalytics(s)
 drawWorkerCapacity(s)
 showExchange(s)
 drawRoadmap(s)

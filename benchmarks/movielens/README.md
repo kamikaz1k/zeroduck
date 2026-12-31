@@ -49,8 +49,9 @@ emulators. [S17](http://127.0.0.1:8798/movielens/plan#S17) shares existing
 workers. The [S20 example](http://127.0.0.1:8798/movielens/plan#S20)
 shows how quiet periods, startup and draining affect worker time. Kubernetes owns changes to
 the replica count. ZeroDuck assigns work to available slots.
-[The next local trial](../../TPCH-PB-PLAN.md#compute-priorities) will
-vary membership during a merge and measure time to start and drain.
+[The local trial](../results/platforms/capacity.md) varied membership
+during a merge and measured time to start and drain. Testing across
+two machines is [still open](../../TPCH-PB-PLAN.md#compute-priorities).
 One [HTTPS mirror](../results/platforms/mirror.md) serves every worker.
 The [S19 example](http://127.0.0.1:8798/movielens/plan#S19) shows how
 partitioning complete groups by key changes the work left for the coordinator.
@@ -69,6 +70,12 @@ The [measurement notes](../results/platforms/capacity.md) explain how
 to reproduce each comparison and interpret the host conditions.
 The [S18 task window](http://127.0.0.1:8798/movielens/plan#S18) illustrates
 how a fixed number of task records supports a much longer query.
+[Analytical SQL](http://127.0.0.1:8798/movielens/?qa=sales&cost=ms#sqlLab)
+shows how two partial results can qualify for HAVING only after merging.
+Choose the query and cost to compare timed results, network bytes, CPU
+and local writes. The [SQL study](../results/analytics/README.md)
+separates the ordinary cases from an index miss and forced spill.
+
 [Large queries](http://127.0.0.1:8798/movielens/#stagedSQL) compares
 measured times, read and message bytes, spill, and Linux network counters
 where available. Its DuckDB control runs inside the same fixed pool.

@@ -156,7 +156,33 @@ def coordinator(setup, work):
     send({"boot_ns": monotonic_ns() - start, "image": code.zero.image})
     while cmd := receive():
         action = cmd.get("action", "query")
-        if action in ("relation", "query"):
+        if action == "analytics":
+            import base64
+            from capacity_meter import measure
+            from qa_driver import Budget, run as analytical_query
+
+            check(setup.get("elastic") and cfg["origin"]["mode"] == "emulator", "lab only")
+            spec = cmd["spec"]
+            store = Indexed(cfg, spec["pin"]["run"], client=client)
+            pool = PoolClient(cfg, controls=True)
+            profile = None
+            if cmd.get("profile"):
+                from qa_profile import Profile
+
+                profile = Profile()
+            before = measure()
+            data, r = analytical_query(
+                HERE, store, spec["pin"], spec["sql"], Budget(**spec["budget"]),
+                folder=os.environ.get("ZERODUCK_PEER_DIR", work),
+                channels=pool.channels, control=spec.get("control"),
+                no_index=spec.get("no_index", False),
+            )
+            r["samples"] = [before, measure()]
+            if profile:
+                r["trace"] = profile.finish()
+            check(len(data) <= 512 * 1024, "comparison output cap")
+            r["csv"] = base64.b64encode(data).decode("ascii")
+        elif action in ("relation", "query"):
             spec = cmd["spec"]
             store = Indexed(cfg, spec["pin"]["run"], client=client)
             pool = PoolClient(cfg, controls=True)

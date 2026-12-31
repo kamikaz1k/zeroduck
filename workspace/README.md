@@ -2,7 +2,15 @@
 
 [Current tasks](../ROADMAP.json) · [Open the dashboard](../benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Last recorded run](record.json) · [Test recipes](suites.py) · [Proof evidence](../verification/README.md)
 
-**Latest work.** [S19](../benchmarks/results/platforms/reducers.md)
+**A01, A03, A05 and A06.** [Indexed analytical SQL](../engine/sql/analytics/README.md)
+adds a separate schema-bound path. One plan drives local reads and a fixed
+pool of dedicated readers. See the [matched measurements and limitations](../benchmarks/results/analytics/README.md).
+Use `analytics-layout` for native images, `analytics` for seven instruction
+fragments, `analytics-guest` for typed results, index and endpoint errors
+and `analytics-report` for the paired runs and dashboard. This path
+still needs live R2 validation. S20 needs two independent machines.
+
+**Earlier pool work.** [S19](../benchmarks/results/platforms/reducers.md)
 uses the same four workers for reading and merging. The
 [S01 and S02 publisher](../benchmarks/results/platforms/iceberg.md)
 streams Iceberg manifests, updates affected pages and issues an immutable
@@ -73,6 +81,7 @@ boundary. These examples are starting points.
 | Change | Checks to combine |
 |---|---|
 | Plan or dashboard | `roadmap` and the report checks for each displayed measurement |
+| Schema-bound analytical SQL | `analytics-layout analytics analytics-guest analytics-report pool-protocol` |
 | Worker selection, admission or limits | `pool-protocol pool-sharing pool-budget` |
 | Live reader changes, projected batch sizes or reader replay | `capacity-protocol capacity-model capacity-report rounds-protocol peer-guest` |
 | Worker evidence or traffic accounting | `pool-report pool-budget-report pool-controls` |
@@ -101,6 +110,7 @@ It makes no live R2 requests.
 
 | Path | Implementation | Scope |
 |---|---|---|
+| `--analytics` on a ZQA1 pin | [SQL contract](../engine/sql/analytics/README.md) · [Transport](../benchmarks/analytics/qa_driver.py) · [Paired trials](../benchmarks/results/analytics/README.md) | Three ARM64 programs bind one pinned schema, union postings and scan or merge typed groups. Four dedicated readers and one coordinator on the local HTTPS mirror. The query uses direct replies and temporary local scratch. |
 | Worker pool with `--reducers 2` or `--reducers 4` | [Exchange](../engine/sql/exchange/README.md) · [Transport](../benchmarks/platforms/exchange_driver.py) · [Relational driver](../benchmarks/platforms/relation_driver.py) | Four dedicated ARM64 slots. The 1,712-byte router partitions grouped counts. `--distributed-sql` adds the 4,656-byte binder and operator with a 60,816-byte ordered gatherer. The coordinator validates and merges complete results. |
 | `advance.py` | [Writer and checkpoint](../benchmarks/remote_stream/README.md#publish-an-iceberg-change) | One writer follows an Iceberg v2 parent chain. PyIceberg reads metadata, SQLite holds writer state and native builders produce row-group coverage. Existing readers can retain a prior pin. |
 | `--worker-pool CONFIG --pin FILE` | [Guide](../benchmarks/platforms/README.md) · [Handler](../benchmarks/platforms/remote_worker.py) · [Scheduler](../benchmarks/platforms/sizing.py) · [Shared capacity](../benchmarks/platforms/shared.py) | Direct signed Parquet GETs with a compressed reply. The coordinator reads the index. Python manages transport and scheduling. Linux ARM64 ZeroLang executes SQL. Up to four slots by default, auto by request. Optional local disk uses fixed readers. |
@@ -155,7 +165,7 @@ against other processes. See the [runbook](../benchmarks/scatter/README.md#disk-
 | R2 delivery and replay | [Read-only and earlier checkpoint timings](../benchmarks/results/elastic/README.md) · [recovery model](../verification/scatter/README.md#recovery-model) · [negative controls](../benchmarks/elastic/test_audit.py) | One Mac. Direct replies, optional attached disk, manual restart and a retained pin. Local checkpoints cap payloads at 1 GiB per job and leave 1 GiB free on their volume. The 200-state model assumes atomic conditional writes. The relay and storage implementation have no whole-system proof. |
 | Local delivery | [S13 protocol checks](../verification/scatter/README.md) · [86 completed trials](../benchmarks/results/scatter/README.md) · [26 isolated invocations](../benchmarks/results/scatter/isolation.json) | TLA+ explored 604 states at three tasks, two live slots and two attempts. Five retries in 185 generated comparisons at 1–16 readers. One direct control interrupted. No cloud, durable recovery or general distributed SQL claim. |
 | Code layout and identity | `build` packs readers, checks [negative layouts](../tests/sql/layout.sh), verifies digests and matches instruction slices. | ELF describes the Linux executable. A valid memory map alone says nothing about SQL results. |
-| Local instruction properties | `proofs` runs the [eleven contract sets](suites.py) and six abstract index models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and SQL operators add fourteen local properties with two negative controls across both solvers. |
+| Local instruction properties | `proofs` runs the [thirteen contract sets](suites.py) and the abstract models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and earlier SQL operators add fourteen local properties with two negative controls. The new analytical path adds fourteen conditions across seven fragments and one deliberate mask error. |
 | Whole-reader verification | [Reader investigation](../verification/reader/README.md) · [later decoder experiment](../verification/reader/PAIRWISE.md) | **Open.** Both the original SQL control and shared reader hit `elf-inline-data` at byte 976 with ZeroLang 0.17.0. Reproducing that diagnostic passes a regression check. It proves no end-to-end SQL claim. |
 | Storage protocol | [Invariants](../INDEX-PROTOCOL.md) · [TLA+ retirement pilot](../verification/retirement/README.md) · [system validation plan](../INDEX-VALIDATION.md) | Nine finite TLC configurations and 16 replay cases. Two real design hazards involve reuse after confirmation and a delayed delete retry. Remote cleanup stays disabled. Models do not establish implementation correctness. |
 | Query answers and failures | `guest` runs DuckDB differential tests, explicit refusals, spill and protocol checks against local Parquet, index tests and cleanup replays. | Remote protocol tests use local storage. [Archived live R2 trials](../benchmarks/results/remote_stream/measurements.json) are checked separately. |

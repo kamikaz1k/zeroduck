@@ -763,7 +763,49 @@ python3 benchmarks/census/progress.py --check
 [Network and update studies](benchmarks/README.md#gigabyte-scale-updates) ·
 [Reproduce the TLA+ checks](verification/retirement/README.md#reproduce-the-pilot)
 
+## Analytical SQL on an indexed table
+
+The experimental `--analytics` reader can select several indexed keys,
+check additional filters and compute up to eight measures per group.
+It runs locally or on a fixed pool of Linux ARM64 workers. This command
+builds the three ZeroLang programs and tries a query on disposable data
+using the [development environment](workspace/README.md).
+
+```sh
+bash engine/sql/analytics/build.sh
+bash benchmarks/analytics/qualify.sh --example \
+  "SELECT region, product_category, SUM(revenue), AVG(quantity)
+     FROM sales
+    WHERE region IN ('US','UK') AND revenue > 100
+    GROUP BY 1,2 HAVING SUM(revenue) > 100
+    ORDER BY 3 DESC,1,2 LIMIT 10"
+```
+
+Workers recheck each row. The coordinator combines totals and counts
+before computing an average, applying HAVING or choosing the top ten.
+Temporary runs stay on local disk. The query sends results directly
+and makes no object-store writes. Publishing a new immutable index
+is a separate operation that copies the source files and writes pages.
+
+See the [example with your own files and supported SQL](engine/sql/analytics/README.md),
+[comparison with DuckDB](benchmarks/results/analytics/README.md)
+and [proof scope](verification/README.md#analytical-sql-on-pinned-columns).
+This reader has its own ZQA1 pin and a 4 MiB partial-result limit per
+task. The comparison used a read-only HTTPS mirror on one physical host.
+Live R2, decimal prices and date predicates still need work.
+
+Four readers and one coordinator per engine each had one CPU and
+256 MiB. On eight statements, the medians added up to **1.60 s for
+ZeroDuck and 2.34 s for DuckDB 2.0.1**. Six synthetic sales queries
+accounted for most of the time saved. The two CELLxGENE queries were
+only 1.09× faster by summed medians. Both engines used the same range
+planner. The control ran stock DuckDB CLIs with projected Parquet
+files and CSV partial results.
+
 ## Which reader to use
+
+**Use `./zeroduck --analytics` on a ZQA1 pin** for the
+[single-table analytical path](#analytical-sql-on-an-indexed-table).
 
 **Use `./zeroduck --local-pin RECEIPT -q 'SQL'` for the local worker study.**
 See [the scope and sample](#split-one-query-across-local-workers).

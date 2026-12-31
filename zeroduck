@@ -2,6 +2,16 @@
 # One statement or an interactive prompt with fixed input relations.
 set -eu
 root=$(cd "$(dirname "$0")" && pwd)
+if [[ ${1:-} == --publish-analytics ]]; then
+  shift
+  export PYTHONPATH="$root/benchmarks/remote_stream:$root/benchmarks/movielens"
+  exec "$root/.venv/bin/python" -B "$root/benchmarks/analytics/qa_publish.py" "$@"
+fi
+if [[ ${1:-} == --analytics ]]; then
+  shift
+  export PYTHONPATH="$root/.build/platforms/sdk:$root/benchmarks/platforms:$root/benchmarks/elastic:$root/benchmarks/scatter:$root/benchmarks/remote_stream:$root/benchmarks/movielens"
+  exec "$root/.venv/bin/python" -B "$root/benchmarks/analytics/qa_cli.py" "$@"
+fi
 if [[ ${1:-} == --worker-pool ]]; then
   export PYTHONPATH="$root/.build/platforms/sdk:$root/benchmarks/platforms:$root/benchmarks/elastic:$root/benchmarks/scatter:$root/benchmarks/remote_stream:$root/benchmarks/movielens"
   if [[ ${2:-} == --help || ${2:-} == -h ]]; then
@@ -34,6 +44,9 @@ while (( $# )); do
   case $1 in
   -h|--help)
     echo "Usage: ./zeroduck [--dimension FILE.parquet] [-q|--sql 'SQL'] [--] [FACT.parquet ...]"
+    echo "       ./zeroduck --analytics --worker-pool CONFIG --pin ZQA1 --native-dir DIR -q 'SQL' [--stats]"
+    echo "       ./zeroduck --publish-analytics --table NAME --index FIELD --pin PIN --objects DIR FILE..."
+    echo "       ./zeroduck --analytics --objects DIR --pin PIN -q 'SQL' [--stats]"
     echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT -q 'SQL' [--readers auto|N] [--deadline-ms M] [--stats]"
     echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT --native-dir DIR --reducers 2|4 [--distributed-sql [--right-pin RECEIPT]] -q 'SQL' [--stats]"
     echo "       ./zeroduck --worker-pool CONFIG --pin RECEIPT --native-dir DIR --peer-membership READY --peer-status STATUS [--auto-batch] [--distributed-sql] -q 'SQL' [--stats]"

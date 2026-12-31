@@ -50,8 +50,19 @@ def worker_meter(send, receive):
     def read():
         from pod import drain
 
+        profile = None
         try:
             while cmd := receive():
+                if cmd == {"profile": True} and profile is None:
+                    from qa_profile import Profile
+
+                    profile = Profile()
+                    send({"sampling": True})
+                    continue
+                if cmd == {"profile": False} and profile is not None:
+                    send(profile.finish())
+                    profile = None
+                    continue
                 check(cmd == {"measure": True}, "unknown measurement")
                 send(measure())
         finally:
@@ -67,6 +78,11 @@ class RangeMeter:
         self.lock = Lock()
         self.totals = {}
         self.tag = 0
+        self.non_get = 0
+
+    def unexpected_method(self):
+        with self.lock:
+            self.non_get += 1
 
     def read(self, path, lo, hi):
         value = int(digest(encode([path, lo, hi])), 16)
@@ -79,7 +95,9 @@ class RangeMeter:
 
     def finish(self):
         with self.lock:
-            result = dict(**measure(compute=False), totals=self.totals, ranges=f"{self.tag:064x}")
+            result = dict(**measure(compute=False), totals=self.totals, ranges=f"{self.tag:064x}",
+                          non_get=self.non_get)
+            self.non_get = 0
             self.totals, self.tag = {}, 0
             return result
 

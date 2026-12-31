@@ -114,7 +114,11 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(entries[0]["id"], self.plan["focus"])
         report = json.loads((RESULTS / "movielens/status.json").read_bytes())
         for item in entries:
-            if "capacity" in item:
+            if item.get("analytics"):
+                case = report["analytics"]["study"]["cases"][item["example"]]
+                self.assertIn('value="'+item["metric"]+'"',
+                              (roadmap.BASE / "index.html").read_text().split('id="qaMetric">')[1].split('</select>')[0])
+            elif "capacity" in item:
                 study = report["capacity"]["studies"][item["capacity"]]
                 case, = (g for g in study["groups"] if g["name"] == item["example"])
             else:

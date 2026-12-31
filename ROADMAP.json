@@ -1,37 +1,37 @@
 {
   "reviewed": "2026-12-31",
-  "focus": "S20",
-  "headline": "Measure how much worker time we can save by starting and stopping readers on two machines as demand changes.",
+  "focus": "A02",
+  "headline": "Support dates and exact decimal amounts so we can verify the first complete TPC-H query on the worker pool.",
   "priorities": [
     {
-      "id": "S20",
-      "title": "Run a real drain cycle on two independent hosts",
-      "why": "All 136 local startup and warm comparisons matched. When all four processes stayed deployed, changing admission saved 7% of active slot time for ZeroDuck but no deployed worker time.",
-      "target": "Exercise a real start, withdrawal and shutdown with overlapping bursts. Keep storage requests flat and p95 within 10% of four warm readers. Ten quiet and ten busy minutes with a minute each for startup and shutdown would save about 30% of worker time.",
-      "capacity": "burst",
-      "example": "warm",
-      "metric": "p95",
-      "link": "Compare p95 with one, four and changing readers"
+      "id": "A02",
+      "title": "Check dates and exact prices on TPC-H Q6",
+      "why": "The workers can filter several columns and sum their products. Q6 also needs date intervals and fixed-point prices and discounts.",
+      "target": "Move from zero complete TPC-H queries to one. Match DuckDB for several date ranges, monetary scales, empty inputs and arithmetic boundaries.",
+      "analytics": true,
+      "example": "summary",
+      "metric": "ms",
+      "link": "See an integer calculation today"
     },
     {
-      "id": "S14",
-      "title": "Find out where a second host buys more bandwidth",
-      "why": "The same 64 MiB/s storage link serves the whole local pool. Sending fewer messages cut total traffic by just 0.15% on the 84 MB projection.",
-      "target": "Compare one and two ARM64 hosts at the same total CPU and RAM. If a second independent link doubles usable bandwidth, transferring 84 MB could fall from 1.25 s to 0.63 s before other costs. Capture real R2 latency separately when a read-only key is available.",
-      "capacity": "wide",
-      "example": "auto",
+      "id": "A06",
+      "title": "Stream large answers between workers and the merger",
+      "why": "Local disk can hold many groups, but a worker still has to fit a complete task reply in 4 MiB. A global LIMIT cannot safely remove groups from individual workers.",
+      "target": "Try bounded 64 KiB batches. Compare all groups with and without disk spill, including a full Q1-style decimal result. Track how much state crosses the network.",
+      "analytics": true,
+      "example": "spill",
+      "metric": "partial",
+      "link": "Compare the size of partial answers"
+    },
+    {
+      "id": "A03",
+      "title": "Test smaller ranges and account for each request",
+      "why": "The sparse lookup needed 14.74 MB for eight matching rows. A page-level index could reduce Parquet traffic to 0.93 MB, but require 25 data GETs instead of six.",
+      "target": "Compare row groups and pages on held-out keys. Include index size, publication work, GETs and elapsed time. Verify direct, read-only R2 behavior when credentials are available.",
+      "analytics": true,
+      "example": "features",
       "metric": "tx",
-      "link": "See what moved across the shared link"
-    },
-    {
-      "id": "S17",
-      "title": "Use spare readers for overlapping queries",
-      "why": "Each changing pool currently serves one query at a time. With 23 selected files and eight per task, only three of four readers received work. The fourth still cost worker time.",
-      "target": "Check per-query isolation, bounded queues and one shared read budget across simultaneous jobs. A spare slot offers up to 25% of this four-slot pool to another query while three readers are busy. Keep p95 within 5% of the fixed baseline for large reads.",
-      "capacity": "cells",
-      "example": "files-8",
-      "metric": "work",
-      "link": "Compare deployed worker time on CELLxGENE"
+      "link": "Inspect the range estimate"
     }
   ],
   "goals": [
@@ -43,10 +43,11 @@
     {
       "id": "sql",
       "title": "DuckDB read coverage",
-      "summary": "All 18 selected local queries pass. The dedicated pool can join one integer key across pinned inputs and return repeated keys, distinct keys and ranked counts. General typed rows and join outputs remain open. ZeroDuck has verified 0 of 22 complete TPC-H queries."
+      "summary": "All 18 selected local queries pass. The new single-table pool filters several keys, projects expressions, merges multiple measures and ranks complete groups. A separate reader handles selected integer joins and distinct keys. Date and decimal support for TPC-H remains open. ZeroDuck has verified 0 of 22 complete TPC-H queries."
     }
   ],
   "sources": {
+    "analytics": ["benchmarks/results/analytics/README.md", "sqlLab", "Compare SQL, spill and network costs"],
     "distributedSpill": ["benchmarks/results/platforms/spill.md", "spillSQL", "Compare disk writes, uploads and timing"],
     "scatter": ["benchmarks/results/scatter/README.md", "scatter", "Local results"],
     "portable": ["benchmarks/elastic/README.md", "exchange", "R2 worker trials"],
@@ -329,18 +330,18 @@
       "goal": "sql", "order": "03", "title": "SQL execution model",
       "items": [
         {
-          "id": "A01", "state": "open", "title": "Connect operators in a query plan",
-          "today": "The reader selects a specialized way to run each supported statement. It cannot pass arbitrary rows from a join into a filter, a group and a sort.",
+          "id": "A01", "state": "verified", "title": "Connect operators in a query plan",
+          "today": "One plan now binds a flat table of up to 63 fields. A shared reader combines filters, computed projections, grouping and bounded ranking. Tests compare bound types, complete answers, NULLs and empty inputs with DuckDB in both input orders. Join pipelines and arbitrary operator trees remain open.",
           "tasks": [
             "Represent typed input and output columns in a reusable query plan.",
             "Let each operator consume and emit bounded batches. Reuse the existing indexed scan as one source."
           ],
           "pass": "Run a filter, computed projection and aggregate in different combinations through one execution path. Check output columns, types, NULLs and empty inputs against DuckDB.",
-          "source": "local"
+          "source": "analytics"
         },
         {
           "id": "A02", "state": "partial", "title": "Support rows, expressions and dates",
-          "today": "The regular SQL reader has selected casts and formatting. General row projection, date intervals, exact decimal arithmetic, CASE and expressions over several columns are missing.",
+          "today": "The indexed reader can project four scalar expressions, including checked integer arithmetic, and filter with flat AND and OR. Dates, exact decimals, CASE and general nested expressions are still missing.",
           "tasks": [
             "Bind scalar expressions, dates, decimals, casts, aliases and SQL NULL logic.",
             "Project ordinary rows and apply general Boolean expressions, including nested AND and OR."
@@ -350,13 +351,13 @@
         },
         {
           "id": "A03", "state": "partial", "title": "Extend remote filters and schemas",
-          "today": "Local SQL accepts several integer and string filters. The R2 reader binds one signed INT32 feature_id equality on three study columns.",
+          "today": "The new ZQA1 reader can union indexed keys, apply up to 16 predicates and recheck every row. It handles mixed encodings and always reads groups with uncertain coverage. The local HTTPS tests include bypassing the index. Live R2 on the new path is untested. The earlier R2 reader still requires one equality.",
           "tasks": [
             "Bind columns by the pinned schema. Support multiple predicates, string comparisons, IN, contains and prefix filters.",
             "Use only safe conditions for pruning and recheck the whole SQL predicate on each candidate."
           ],
           "pass": "Run the same supported SQL locally and on R2, with and without an index. Account for all mandatory groups, missing keys, NULLs and mixed encodings.",
-          "needs": ["A01", "S07"], "source": "writer"
+          "needs": ["A01", "S07"], "source": "analytics"
         },
         {
           "id": "A04", "state": "verified", "title": "Run the 18 selected local queries",
@@ -374,24 +375,24 @@
       "goal": "sql", "order": "04", "title": "Memory & disk spilling",
       "items": [
         {
-          "id": "A05", "state": "partial", "title": "Share a budget across operators",
-          "today": "Page, request, group, scratch and output limits work separately. Two simultaneous operators or workers could each assume the full memory allowance.",
+          "id": "A05", "state": "verified", "title": "Share a budget across operators",
+          "today": "The single-table reader divides temporary storage across admitted workers and the merger. It reserves memory, file handles and exchange bytes before dispatch. Failure cancels outstanding work and suppresses output. In the forced-spill test all five Linux processes shared a 1,280 MiB memory budget. Peaks are sampled. File handles are admission reservations and deployment limits enforce memory.",
           "tasks": [
             "Reserve memory, scratch and file handles across one query. Pause upstream work when the next stage is full.",
             "Cancel all workers and release temporary storage if any stage fails."
           ],
           "pass": "Force several operators to spill together. Measure total peak resources, compare the complete answer with DuckDB and return an explicit error on exhaustion.",
-          "needs": ["A01"], "source": "operators"
+          "needs": ["A01"], "source": "analytics"
         },
         {
           "id": "A06", "state": "partial", "title": "Spill grouped measures and multiple keys",
-          "today": "Streaming GROUP BY spills exact counts for one integer key. General grouped SUM, AVG, MIN, MAX, multiple keys and HAVING need additional merge state.",
+          "today": "Up to four nullable keys and eight integer measures can spill on workers and at the merger. SUM, COUNT, MIN, MAX, AVG and HAVING matched DuckDB across budgets and reversed inputs. A full Q1 comparison still needs dates and decimals. Each task must fit a 4 MiB partial reply.",
           "tasks": [
             "Merge typed keys, NULL state and multiple aggregate values across runs.",
             "Apply HAVING and ranking only after every group is complete."
           ],
           "pass": "Compare full Q1-style output and all groups across memory budgets, skew, all-NULL groups and reversed input. Keep the small no-spill path.",
-          "needs": ["A02", "A05"], "source": "spill"
+          "needs": ["A02", "A05"], "source": "analytics"
         },
         {
           "id": "A07", "state": "partial", "title": "Deduplicate across files and spills",
@@ -512,13 +513,18 @@
     }
   ],
   "poolCoverage": {
-    "COUNT and SUM": "Study columns",
-    "Integer filters": "One per input",
-    "GROUP BY with COUNT": "One integer",
+    "COUNT and SUM": "Several measures",
+    "MIN and MAX": "Integers",
+    "Integer filters": "Ranges and sets",
+    "Strings and LIKE": "IN, prefix, contains",
+    "GROUP BY with COUNT": "Up to four keys",
+    "Grouped measures": "Up to eight",
     "COUNT(DISTINCT)": "One integer",
-    "ORDER BY and top-N": "Keys or counts",
+    "ORDER BY and top-N": "Bounded ranks",
     "JOIN": "Keys and counts",
-    "Row projection": "Ordered key",
+    "Row projection": "Four expressions",
+    "Dates and arithmetic": "Integer +, −, ×",
+    "HAVING and AVG": "After merging",
     "SELECT DISTINCT": "One integer"
   },
   "coverage": [
@@ -551,6 +557,20 @@
     ]
   },
   "changes": [
+    {
+      "date": "2026-12-31",
+      "label": "A01 · A03 · A05 · A06",
+      "title": "Keep complete SQL answers under the same limits",
+      "why": "One plan now binds a pinned table and merges grouped measures. In the physical sample, two keys could select 6 or all 16 row groups. A finer index trades bytes for requests. Next, test dates and decimals for Q6, larger partials for Q1, then direct read-only storage when available. Keep S20 pending a second host.",
+      "items": ["A01", "A02", "A03", "A05", "A06", "S20"]
+    },
+    {
+      "date": "2026-12-31",
+      "label": "A01 · A03 · A05 · A06",
+      "title": "Expand distributed SQL before adding deployment integrations",
+      "why": "No second Linux host is configured for S20. Keep independent shutdown and link measurements open. Work on flexible filters and bounded grouped measures with the existing local TLS pool.",
+      "items": ["A01", "A03", "A05", "A06", "S20", "S14"]
+    },
     {
       "date": "2026-12-31",
       "label": "S20 · Local resize",

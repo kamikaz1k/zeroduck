@@ -370,6 +370,12 @@ original local targets follow so the results can be judged against them.
 
 ### Next compute priorities
 
+The first two items need independent hosts. While one host is available,
+use the [indexed SQL plan](benchmarks/analytics/PLAN.md) for A01, A03,
+A05 and A06. The fixed pool uses the same compute limits for both engines.
+Its [SQL measurements](benchmarks/results/analytics/README.md) do not
+establish multi-host scaling or validate any complete TPC-H query.
+
 1. **S20 · Deployment lifecycle.** Test repeated bursts and quiet
    periods across two independent Linux hosts, including old control
    messages after an address is reused. Require the original pins,

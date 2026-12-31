@@ -5,6 +5,7 @@ from contextlib import ExitStack
 import json
 import os
 import re
+import select
 import signal
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from secrets import compare_digest
@@ -18,8 +19,14 @@ MAX_FINISHED = 256
 
 
 class Context:
-    def __init__(self):
+    def __init__(self, connection=None):
         self.end = monotonic() + 300
+        self.connection = connection
+
+    def disconnected(self):
+        # A synchronous /task connection carries exactly one request.
+        # Once its body was consumed, EOF or further input ends that task.
+        return self.connection is not None and bool(select.select([self.connection], [], [], 0)[0])
 
     def get_remaining_time_in_millis(self):
         return max(0, int(1000 * (self.end - monotonic())))
@@ -77,7 +84,7 @@ class Worker(BaseHTTPRequestHandler):
             or "Transfer-Encoding" in self.headers
         ):
             return self.answer(413)
-        context = Context()
+        context = Context(self.connection)
         try:
             raw = self.rfile.read(int(lengths[0]))
             event = json.loads(raw)
@@ -103,6 +110,16 @@ class Worker(BaseHTTPRequestHandler):
         if ticket and ticket in self.server.finished:
             return self.answer(409)
         result = handler(event, context)
+        if isinstance(event, dict) and event.get("rpc") == "ZQW1":
+            # A different worker may have failed while we were preparing
+            # the final response. There is no saved reply or retry ticket.
+            self.close_connection = True
+            if not context.disconnected():
+                try:
+                    self.answer(200, result)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            return
         # This server executes one invocation synchronously. Only record
         # completion after the handler has released the query resources,
         # but before the response can be lost. No raw request is cached.

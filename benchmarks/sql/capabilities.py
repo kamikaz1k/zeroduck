@@ -140,6 +140,12 @@ def markdown(rows):
     lines = [
         "# ZeroDuck read SQL compared with DuckDB",
         "",
+        "This table covers the default local reader. The separate",
+        "[analytical worker pool](analytics/README.md) supports multiple indexed",
+        "keys, computed projections, grouped measures, AVG and HAVING on a",
+        "single table. Its [measured results](../../benchmarks/results/analytics/README.md)",
+        "use a different reader and workload.",
+        "",
         "The original ZeroDuck SQL prompt accepted one fixed aggregate template.",
         "The current reader parses, binds, plans and executes all [18 selected queries](../../benchmarks/sql/cases.tsv)",
         "in ZeroLang. Previously, none of the 18 worked through SQL. All 14",

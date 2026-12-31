@@ -8,6 +8,30 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+31 December · **A01, A03, A05 and A06 on the indexed worker pool.**
+No second independent host was configured for S20. Keep that deployment
+test open. The [single-table plan](benchmarks/analytics/PLAN.md) now
+binds a pinned schema, projects expressions and merges several measures
+per group. Workers union index hits and always include groups with
+uncertain coverage. The merger applies HAVING and ranking after all
+partials arrive. The older SQL readers keep their own interfaces.
+
+The [paired study](benchmarks/results/analytics/README.md) ran on
+524,288 synthetic sales rows and 14,998,952 physical CELLxGENE rows.
+The final round had 80 timed answers, two separate profiles and four
+unpruned controls. All matched a whole-file DuckDB reference. Neither
+engine wrote any objects. The eight main queries took 1.60 s and 2.34 s
+by summed medians. The smaller advantage on CELLxGENE reflects shared
+reads. Its two queries accounted for 92% of the Parquet bytes. Estimated
+page reads reduce bytes but increase requests.
+
+The [instruction checks](verification/README.md#analytical-sql-on-pinned-columns)
+cover selected masks, hashing, arithmetic and file progress. A worker
+fault test also found a broken connection when one peer failed as
+another finished. The responding endpoint now handles the disconnect.
+Keep live R2, streaming large partials and a full Q1 comparison open.
+Next, A02 can add dates and exact prices for Q6.
+
 31 December · **S20, S17 and S12 on one Linux bridge.**
 The [membership protocol](benchmarks/platforms/MEMBERSHIP.md) now admits
 readers to a running job and separates stopping assignments from stopping

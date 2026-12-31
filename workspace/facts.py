@@ -28,6 +28,9 @@ IMAGES = {
     "ordered": "vm-input/remote/ordered",
     "relations": "vm-input/remote/relations",
     "external": "vm-input/remote/external",
+    "qa-bind": "vm-input/analytics/qa-bind",
+    "qa-route": "vm-input/analytics/qa-route",
+    "qa-exec": "vm-input/analytics/qa-exec",
 }
 # A digest of selected inputs, not a claim that HEAD includes local changes.
 INPUTS = {
@@ -41,6 +44,7 @@ INPUTS = {
         "experiments/*.hex",
     ),
     "transport": (
+        "benchmarks/analytics",
         "benchmarks/census",
         "benchmarks/remote_stream",
         "benchmarks/scatter",
@@ -54,6 +58,7 @@ INPUTS = {
     "references": tuple(
         "benchmarks/results/" + name
         for name in (
+            "analytics",
             "census",
             "remote_stream",
             "scatter",
@@ -293,7 +298,7 @@ def proof_set(key, d, images, expected):
             require(re.fullmatch("sha256:[a-f0-9]{64}", p[field]), label + " bad proof hash")
         # The writer, original selector and 64-bit study rebuild and verify their
         # own temporary images inside the proof runners. A planner name is reused.
-        if images and key in ("frontend", "joins", "buffer", "stream", "remote", "scatter", "exchange", "relations", "disk-merge"):
+        if images and key in ("frontend", "joins", "buffer", "stream", "remote", "scatter", "exchange", "relations", "disk-merge", "analytics"):
             raw = images[image]
             require(sha256(raw).hexdigest() == digest, label + " wrong executable")
             code = raw[off : off + n]
@@ -325,6 +330,7 @@ def audit(images=False):
         "exchange": (4, 1),
         "relations": (10, 1),
         "disk-merge": (10, 1),
+        "analytics": (7, 1),
         "writer": (13, 1),
         "selector": (10, 1),
         "wide": (14, 1),
