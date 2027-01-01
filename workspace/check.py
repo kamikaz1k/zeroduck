@@ -221,7 +221,7 @@ def run_check(item, out, results):
         return dict(result, state=state, reason=type(e).__name__)
 
 
-def run(group, record, *others):
+def run(group, record, *others, fail_fast=False):
     if record and (group != "full" or others):
         raise ValueError("only a full run can replace the record")
     jobs = select(group, *others)
@@ -234,10 +234,10 @@ def run(group, record, *others):
         except BlockingIOError:
             print("Another workspace check is still running.", file=sys.stderr)
             return 2
-        return execute(jobs, profile, record)
+        return execute(jobs, profile, record, fail_fast=fail_fast)
 
 
-def execute(jobs, group, record):
+def execute(jobs, group, record, *, fail_fast=False):
     import facts
 
     before = facts.fingerprints() if record else None
@@ -266,6 +266,12 @@ def execute(jobs, group, record):
         report.pop("active")
         suffix = " " + result.get("reason", "") if result["state"] != "pass" else f" {result['seconds']:.2f}s"
         print(result["state"] + suffix, flush=True)
+        if fail_fast and result["state"] != "pass" and i < len(jobs):
+            # Keep this attempt visible, but it can never replace the record.
+            report.update(stopped_after=item.key, finished=stamp())
+            save(out / "run.json", report)
+            print(f"Stopped after {item.key}. {len(jobs) - i} checks unrun.", file=sys.stderr)
+            return 1
         save(out / "run.json", report)
     report["complete"] = True
     report["finished"] = stamp()
@@ -306,8 +312,13 @@ def main():
     parser.add_argument(
         "--record", action="store_true", help="Refresh the portable evidence after a passing full run"
     )
+    parser.add_argument(
+        "--fail-fast", action="store_true", help="Stop on a failed or blocked check and preserve the partial run"
+    )
     args = parser.parse_args()
     group, *others = args.groups or ["audit"]
+    if args.fail_fast and group in ("list", "history", "status"):
+        parser.error("--fail-fast requires checks to run")
     if args.record and (group != "full" or others):
         parser.error("--record requires full")
     if others and {"list", "full", "status", "history"}.intersection(args.groups):
@@ -323,7 +334,7 @@ def main():
             return facts.history(RUNS)
         return facts.status(RECORD, RUNS)
     try:
-        return run(group, args.record, *others)
+        return run(group, args.record, *others, fail_fast=args.fail_fast)
     except ValueError as exc:
         parser.error(str(exc))
 

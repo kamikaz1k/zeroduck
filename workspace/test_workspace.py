@@ -257,7 +257,7 @@ class Runner(unittest.TestCase):
         for args in [
             ["pool-sharing", "typo"], ["audit", "history"], ["list", "build"],
             ["full", "pool-protocol"], ["pool-sharing", "full", "--record"],
-            ["audit", "build", "proofs", "guest", "--record"],
+            ["audit", "build", "proofs", "guest", "--record"], ["status", "--fail-fast"],
         ]:
             with self.subTest(args=args), patch.object(check, "execute") as execute:
                 with (
@@ -365,6 +365,55 @@ class Runner(unittest.TestCase):
             self.assertEqual(facts.read(self.record), {"previous": True})
         with self.assertRaises(ValueError):
             check.run("audit", True)
+
+    def test_fail_fast_stops_on_failure_or_block_but_never_records_a_subset(self):
+        check.save(self.record, {"previous": True})
+        check.save(self.runs / "latest.json", {"previous": True})
+        for state in ("failed", "blocked"):
+            before = set(self.runs.glob("*/run.json"))
+            with (
+                self.subTest(state=state),
+                patch("sys.argv", ["check.py", "full", "--record", "--fail-fast"]),
+                patch.object(facts, "fingerprints", return_value={}),
+                patch.object(check, "run_check", side_effect=[
+                    {"key": CHECKS[0].key, "state": "pass", "seconds": 0.01},
+                    {"key": CHECKS[1].key, "state": state, "reason": "fixture"},
+                ]) as run,
+                redirect_stdout(StringIO()) as stdout,
+                redirect_stderr(StringIO()),
+            ):
+                self.assertEqual(check.main(), 1)
+                self.assertEqual(run.call_count, 2)
+                new_run, = set(self.runs.glob("*/run.json")) - before
+                latest = facts.read(new_run)
+                self.assertEqual(facts.read(self.runs / "latest.json"), {"previous": True})
+                self.assertEqual(latest["total"], len(CHECKS))
+                self.assertEqual(latest["stopped_after"], CHECKS[1].key)
+                self.assertFalse(latest["complete"])
+                self.assertEqual(latest["checks"][-1]["state"], state)
+                self.assertNotIn("active", latest)
+                self.assertEqual(facts.read(self.record), {"previous": True})
+                self.assertEqual(facts.history(self.runs), 0)
+                self.assertIn("stopped after " + CHECKS[1].key, stdout.getvalue())
+
+    def test_normal_failure_collects_remaining_checks(self):
+        jobs = [Check(name, "audit", "", STD + " -c " + shlex.quote(code)) for name, code in (
+            ("first", "raise SystemExit(1)"), ("last", "pass"),
+        )]
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(check.execute(jobs, "audit", False), 1)
+        report = facts.read(self.runs / "latest.json")
+        self.assertTrue(report["complete"])
+        self.assertEqual([row["state"] for row in report["checks"]], ["failed", "pass"])
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(check.execute(jobs[::-1], "audit", False, fail_fast=True), 1)
+        report = facts.read(self.runs / "latest.json")
+        self.assertTrue(report["complete"])
+        self.assertNotIn("stopped_after", report)
+        self.assertEqual([row["state"] for row in report["checks"]], ["pass", "failed"])
+        with redirect_stdout(StringIO()):
+            self.assertEqual(check.execute(jobs[1:], "audit", False, fail_fast=True), 0)
+        self.assertTrue(facts.read(self.runs / "latest.json")["complete"])
 
     def test_change_during_run_does_not_replace_record(self):
         check.save(self.record, {"previous": True})

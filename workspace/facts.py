@@ -671,6 +671,8 @@ def history(runs):
         passed = sum(r["state"] == "pass" for r in checks)
         total = run.get("total", len(checks) if run["complete"] else "?")
         label = "finished" if run["complete"] else "incomplete " + run.get("active", "")
+        if not run["complete"] and checks and run.get("stopped_after") == checks[-1]["key"]:
+            label = "stopped after " + checks[-1]["key"]
         print(run["run"], f"{run['profile']:<16}", f"{passed}/{total} passed", label)
         for row in checks:
             if row["state"] != "pass":

@@ -107,6 +107,14 @@ replay before repeating the full suite. Preserve the original failure.
 This workflow uses the existing local guest and saved network observations.
 It makes no live R2 requests.
 
+Use `--fail-fast` to stop on the first failure or blocked check when
+investigating a recurring problem. The first 31 December Q12 attempt
+spent 130 seconds reaching the initial timeout and another 676 seconds
+on the remaining checks. An early stop leaves the run incomplete, keeps
+the failure and the full check count in `history`, and preserves the
+previous record. A passing `full --record --fail-fast` runs every check
+with the same evidence requirements. Omit the flag to collect all failures.
+
 ## Which program ran?
 
 | Path | Implementation | Scope |
@@ -274,7 +282,7 @@ Open `.build/workspace/<run>/run.json`, then the named check's `.log` and fresh 
 |---|---|
 | Many nonempty `.err` files | The 30 December review found 27 [MovieLens logs](../benchmarks/movielens/stream_check.py) and 83 archived goal logs containing only digest lines. Stderr alone cannot establish success or failure. Check the command exit, expected row count and digest. Without evidence, the outcome is unknown. |
 | Emulator exited on signal 4 | Two checks stopped in the restricted environment. The same recipes completed with the installed host emulator. Record the environment as part of the result. |
-| Timeouts on `product-scale`, `measure_ref` and `left-child` | On 31 December the analytical check and then two checks in the first full run at `fb17a90` each hit the 60 s Bitwuzla limit. Six isolated replays per fragment matched the original code, spec, hints and query digests. Both solvers agreed on all 18 replays. The affected calls took 10–43 ms. The cause remains open. `python3 workspace/check.py history` now matches an error excerpt from a temporary directory to one complete receipt in the same log. Missing or ambiguous evidence leaves the verdict unresolved. No automatic retries. |
+| The solver reaches its deadline but uses almost no CPU | [macOS process diagnostics](#a-solver-timeout-on-macos) explain two observed delays on 31 December. `history` associates the exception excerpt with a unique complete receipt in the same log for temporary proof directories. Missing or ambiguous evidence leaves the cause unresolved. |
 | Solver returned `UNKNOWN` | A 60 s Bitwuzla timeout on the join `endpoints` contract and a Z3 timeout on the historical `count_4568` diagnostic both failed the run. The join inputs matched prior receipts byte for byte. Six isolated ZeroLang replays passed. The cause of that delay remains unknown. Keep the failed receipt and rerun the same check with both solvers. |
 | Bitwuzla timed out on `default_2963` | On 31 December Z3 finished in 2 ms and the second solver timed out after 60 s. Six isolated runs with the same code, spec, hints, solver versions and query bytes all passed. Bitwuzla took 10–13 ms on the affected condition in those runs. The cause remains unknown. Keep both solvers enabled. |
 | `capture-size` returned `UNKNOWN` | The 31 December run at `7c42a37` failed `wide` after 60.85 s. The log had only the first 400 bytes of the receipt, so it could not identify which solver or condition stalled. Six isolated replays matched the reviewed code, specs, hints and query digests. Both solvers agreed on both conditions each time. The [fragment runner](../verification/index_creation.py) now copies an inconclusive receipt to the private check log before deleting its temporary directory. Keep the timeout and both solvers unchanged. |
@@ -285,6 +293,40 @@ Open `.build/workspace/<run>/run.json`, then the named check's `.log` and fresh 
 | A 128 MiB loader died while staging 409,700 tiny files | The [local importer](../benchmarks/results/platforms/mirror.md#why-setup-needs-a-separate-limit) now limits each process to 16,384 references. Failure leaves the dataset unavailable for the trial. A retry discards the partial file and verifies completed objects. Cold and recovered runs matched in 26 sessions each. |
 | SQL capability page drift | The generator had lost the streaming and R2 notes. `audit` now checks [its output](../benchmarks/sql/capabilities.py) against the [published table](../engine/sql/CAPABILITIES.md). |
 | Result mismatch | Stop the claim, save the fixture and exact reproduction in [open issues](../BUGS.md) or [fixed cases](../FIXED.md), and keep the previous reference until the change is understood. |
+
+### A solver timeout on macOS
+
+On 31 December 2026 the analytical check and two full attempts at
+`fb17a90` and `834b508` reported Bitwuzla timeouts on different
+fragments. Both full attempts failed. The same formulas passed in
+isolation. Keep the failed receipts and the 60-second deadlines.
+
+| Fragment | Timed condition | Query SHA-256 prefix | Bitwuzla ms on six isolated replays |
+|---|---|---|---|
+| `product-scale` | Return value | `2950d8af5428` | 17, 14, 13, 43, 17, 18 |
+| `measure_ref` | Satisfiable preconditions | `ed7b87682b9c` | 12, 10, 12, 10, 11, 15 |
+| `left-child` | Return value | `a1c6ebd70ad3` | 11, 10, 12, 12, 12, 12 |
+| `extrema` | Memory access | `02c2f468ae8d` | 25, 22, 22, 23, 20, 20 |
+| `split-pair` | Satisfiable preconditions | `95f5df0dd30b` | 14, 17, 11, 11, 12, 32 |
+
+For the last two stalls the Mac showed one idle Z3 child and one
+exited child waiting for its parent to collect its status. All 49
+samples taken over one second during `extrema` showed the parent in
+`scr_children_wait` inside `kevent`. This fits a
+[reported macOS event race](https://github.com/vercel-labs/scriptc/issues/5788)
+in [scriptc 0.6.0](https://github.com/vercel-labs/zerolang/blob/v0.17.0/package.json).
+The runtime can consume its [one-shot notification](https://github.com/vercel-labs/scriptc/blob/v0.6.0/packages/runtime/src/scr_child.c#L5922-L5935)
+before macOS makes the exit status available. The next timer may be
+the solver deadline. The earlier three cases lack live process samples.
+
+Run `.venv/bin/python -B workspace/check.py analytics joins disk-merge scatter`
+for a focused repeat. Compare code, specification, hints and query digests
+on each replay. As an independent diagnostic, we also ran the same
+`prove` arguments through Node 26.14.0 and the
+[ZeroLang 0.17.0 source](https://github.com/vercel-labs/zerolang/tree/835078a1acce3345f7a3c68610b216d37d1b4c71)
+with the same solvers. All 14 emitted formulas matched byte for byte.
+The successful receipts differed only in timing. The release check
+continues to require the pinned binary. No automatic retries.
 
 ## Where to update things
 
