@@ -8,6 +8,18 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+1 January 2027 · **A03, short string membership.**
+The first release with local IDs increased the weighted cost of comparing
+an SF1 shipping mode against two literals from 57 to 65 instructions.
+Length rejection and exact comparisons at both ends for 4–8 bytes cut it
+to 27. The [two four-way runs](benchmarks/results/analytics/strings.md#checking-text-membership)
+checked 384 more timed answers. Q12 improved in 13 of 16 paired rounds
+and the alternate filter in 14. In the confirmation, Q12 took 475 ms
+vs 490 for the first dictionary build and 194 in DuckDB. The unfiltered
+join showed no consistent change. Keep the 112-byte addition and the
+tests for NULL, embedded zeros, and all 16 literal positions. A06 still
+needs a way to stream results larger than the worker reply limit.
+
 1 January 2027 · **A03 and A06, Zstandard and repeated strings.**
 [Indexed SQL](engine/sql/analytics/README.md#compression-and-text-keys)
 can publish and read V1 Zstandard pages. A worker can map repeated labels

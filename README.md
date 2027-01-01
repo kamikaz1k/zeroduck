@@ -793,6 +793,12 @@ dictionary orders. The [one-CPU text study](benchmarks/results/analytics/strings
 includes 32,771-group correctness checks, timing controls for less
 repetitive text and the full cost of launching the analytical command.
 
+Text `IN` now skips literals of the wrong byte length. In the
+[one-CPU SF1 confirmation](benchmarks/results/analytics/strings.md#checking-text-membership),
+Q12 took 475 ms, down from 490 ms in the first dictionary build.
+DuckDB took 194 ms. A control that groups all shipments by order
+priority took 386 ms for ZeroDuck and 399 ms for DuckDB.
+
 For two local snapshots, add `--lookup-pin orders-v1.json`. The reader
 matches one integer key and can group or filter on columns from either
 table. Repeated keys produce every matching pair. NULL keys do not match.

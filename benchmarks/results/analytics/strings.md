@@ -3,17 +3,18 @@
 1 January 2027 · [Direct SQL](../../../engine/sql/README.md) · [Indexed SQL](../../../engine/sql/analytics/README.md#compression-and-text-keys) · [Offline audit](../../analytics/qa_text_report.py)
 
 The comparison uses **one CPU, 512 MiB total, no swap and no network**
-inside the same Linux ARM64 VM on a Mac. DuckDB 2.0.1 and both ZeroDuck
+inside the same Linux ARM64 VM on a Mac. DuckDB 2.0.1 and all ZeroDuck
 builds launch a fresh process per statement. Elapsed time includes parsing,
 planning, reading, aggregation and formatting the result. DuckDB defines
 views over the files. Indexed SQL also starts ZeroDuck's Python driver,
 checks the pin and communicates with native workers. The direct SQL reader
 has no Python driver inside the clock. The two paths have separate baselines.
 
-Across [seven studies](../../analytics/qa_text_report.py), **3,204 timed
-answers** and 384 warm-ups passed the result checks. These totals count
-all three programs and all repeated runs. There are 36 distinct workload
-configurations, including both compression choices.
+Across [nine studies](../../analytics/qa_text_report.py), **3,588 timed
+answers** and 432 warm-ups passed the result checks. These totals count
+all programs and repeated runs. There are 36 distinct workload
+configurations, including both compression choices. The last two studies
+[revisit a regression in short text filters](#checking-text-membership).
 
 ## Same pages, different compression
 
@@ -178,7 +179,9 @@ dictionary columns, and the same 30,000 less repetitive labels in both
 forms. Integer and four-byte keys are controls. Each statement counts
 groups and returns a fully ordered top 12.
 
-First pass and immediate second pass in ms, six rounds per pass.
+First pass and immediate second pass in ms, six rounds per pass. Here
+and in the SF1 controls, New is the first release with local string IDs,
+before the change to `IN`.
 [All key trials](strings-keys.json.gz)
 
 | Grouping key | Prior | New | DuckDB | Repeat prior | Repeat new | Repeat DuckDB |
@@ -211,7 +214,7 @@ The [original eight-file layouts per table](local.md) cover 6,001,215
 line items and 1,500,000 orders. Q1 and Q6 read one table. Q12 and the
 two variants use the local inner join with a 64 MiB allowance for saved
 order rows. Only Q1, Q6 and Q12 are original TPC-H statements. These
-runs use current and previous executors on the same host, separate from
+runs compare the first two executors on the same host, separate from
 the earlier benchmarks and the four-worker HTTPS experiment.
 
 First pass and immediate second pass in ms, six rounds per pass.
@@ -231,11 +234,58 @@ slower on repeat. DuckDB retains a clear lead on all three original
 statements. A result from the direct ClickBench reader cannot predict
 the cost of the indexed command.
 
+## Checking text membership
+
+Q12 checks whether a shipping method is in a short list. The first
+string release used the full ordering comparison even when lengths
+clearly differed. For equality we can skip every different-length
+literal. At equal lengths from four through eight bytes, the first and
+last four bytes together cover every position. A match requires both
+parts to agree. The other lengths use a full comparison. This works
+for embedded zeros, multibyte text and arbitrary literals.
+
+The [first measurement](strings-membership-first.json.gz) and
+[confirmation](strings-membership.json.gz) compare the same four
+commands on SF1. Baseline predates local string IDs. Previous adds IDs.
+ZeroDuck adds the new equality path for text `IN`. The alternate filter
+changes both the shipping methods and the year. The unfiltered join
+groups all shipments by priority and never calls this path.
+
+Each study has its own launch seed. After warm-up each of eight rounds
+ran four fresh commands and repeated them in reverse order. The table
+shows the median of the eight pair means, in ms. This keeps both
+orders, including a 799 ms Q12 run in the first study.
+
+| Trial and query | Baseline | Previous | ZeroDuck | DuckDB |
+|---|---:|---:|---:|---:|
+| First · Q12 | 485.0 | 500.4 | 468.3 | 198.1 |
+| First · alternate filter | 533.7 | 533.6 | 509.0 | 208.4 |
+| First · all shipments | 435.8 | 396.4 | 388.6 | 409.5 |
+| Confirmation · Q12 | 489.8 | 490.4 | 475.1 | 193.8 |
+| Confirmation · alternate filter | 521.8 | 540.5 | 497.9 | 201.8 |
+| Confirmation · all shipments | 448.2 | 385.5 | 386.2 | 399.0 |
+
+The new path beat Previous in **13 of 16** paired rounds for Q12 and
+**14 of 16** for the alternate filter. The median per-round reduction
+was 5.1% and 6.4% respectively. Both studies also beat Baseline on the
+filtered medians. DuckDB still completed these commands more than twice
+as fast. The unfiltered join had seven faster rounds and nine slower
+ones, with a median change of +0.6% vs Previous.
+
+We also [counted the ARM64 instructions](../../analytics/qa_membership_work.py)
+from entry into the membership test to return, using the three exact
+executables in Unicorn. We ran every distinct shipping mode and weighted
+each count by its frequency among all 6,001,215 line items. For Q12 the
+average was **57.43 → 64.86 → 26.71** instructions per call. For the
+alternate list it was **78.14 → 88.42 → 36.15**. These weights describe
+the input distribution. Other predicates can change how often the
+filter runs. The counts exclude the rest of the query.
+
 ## What was checked
 
 * [Local launch isolation](../../analytics/qa_join_study.py) stages the
   executables and files in a disposable Linux volume. It is mounted
-  read-only in the timed process. Both arms have affinity to CPU 0, a
+  read-only in the timed process. All programs have affinity to CPU 0, a
   one-CPU quota, a single 512 MiB cgroup limit and a disabled swap
   allowance. DuckDB runs with one thread and no temporary directory
   budget. ZeroDuck had one lane and no spill for these timings. The
@@ -244,9 +294,15 @@ the cost of the indexed command.
 * [Mac pacing](../../platforms/capacity_host.py) gates each group of
   sequential trials. It checks load, free memory, file cache, recent swap
   and at least 48 GiB free disk. The VM may still schedule short-lived
-  commands differently after a pause. The chosen order cycles through
-  all six permutations. Within a round the query order is shuffled.
+  commands differently after a pause. Three-program trials cycle through
+  all six permutations. Four-program trials rotate and reverse the
+  launch order. Within a round the query order is shuffled.
   The warm-up round is checked and excluded from the medians.
+  Including warm-ups, the Mac reported elevated memory pressure
+  before 587 of 658 batches. Four batches had recent swap activity
+  within the 32 MiB allowance over at least 60 seconds. The no-swap
+  limit applies to the Linux processes. Small differences on this
+  shared host need a dedicated-machine check.
 * The [direct trial](../../analytics/qa_text_once.py) compares complete
   rows before recording hashes. The [analytical trial](../../analytics/qa_key_once.py)
   checks typed values and separately records averages, compared within
@@ -257,8 +313,10 @@ the cost of the indexed command.
 * The previous direct ELF is `shared`. The new one is `text`. Each is
   74,204 bytes. The previous analytical executor comes from
   [45aaf3d](https://github.com/kamikaz1k/zeroduck/commit/45aaf3dd453ea06efcdc80da1c6e9fc0fbfcb4d1).
-  The new executor is 15,760 bytes, up from 10,528. The 8,736-byte binder
-  and 752-byte router are unchanged. Each program has its own hash pin.
+  The [first string release](https://github.com/kamikaz1k/zeroduck/commit/1def0993c301f9ec2039f336a544bb0ee53ac892)
+  enlarged that executor from 10,528 to 15,760 bytes. The `IN` change
+  adds 112 bytes for a total of 15,872. The 8,736-byte binder and
+  752-byte router are unchanged. Each program has its own hash pin.
   Only test tooling and metadata preparation use PyArrow or DuckDB.
 
 ## Reproduce
@@ -271,8 +329,8 @@ python3 -B -S benchmarks/analytics/test_receipt.py
 ```
 
 To run fresh trials use the [workspace toolchain](../../../workspace/README.md),
-the [local study prerequisites](local.md), a checkout containing commit
-`45aaf3d`, the original shards under `.build/real/hits/` and an empty
+the [local study prerequisites](local.md), a checkout containing commits
+`45aaf3d` and `1def099`, the original shards under `.build/real/hits/` and an empty
 work directory. Staging requires the local Linux ARM64 VM. Keep runs
 serial. The scripts refuse to replace an existing trial log.
 
@@ -297,8 +355,11 @@ bash engine/sql/analytics/build.sh
   "$python" -B "$lab/qa_text_study.py" "$work/original" "$work/strings-original.json.gz" "${text[@]}" --repeat
   "$python" -B "$lab/qa_text_study.py" "$work/original" "$work/strings-mirror.json.gz" "${text[@]}" --repeat --mirror
   "$python" -B "$lab/qa_text_study.py" "$work/original" "$work/strings-followup.json.gz" "${text[@]}" --repeat --mirror --reps 24 --queries q38 q37 q6 q15
-  "$python" -B "$lab/qa_key_study.py" "$work/labels" "$work/strings-keys.json.gz" --repeat
-  "$python" -B "$lab/qa_key_study.py" "$work/tpch" "$work/strings-sf1.json.gz" --repeat
+  "$python" -B "$lab/qa_key_study.py" "$work/labels" "$work/strings-keys.json.gz" --readers text --repeat
+  "$python" -B "$lab/qa_key_study.py" "$work/tpch" "$work/strings-sf1.json.gz" --readers text --repeat
+  "$python" -B "$lab/qa_key_study.py" "$work/tpch" "$work/strings-membership-first.json.gz" --readers membership --repeat --reps 8 --seed 345296
+  "$python" -B "$lab/qa_key_study.py" "$work/tpch" "$work/strings-membership.json.gz" --readers membership --repeat --reps 8
+  "$python" -B "$lab/qa_membership_work.py" "$work/tpch"
   python3 -B -S "$lab/qa_text_report.py" "$work"
 )
 ```

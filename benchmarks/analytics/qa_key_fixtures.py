@@ -33,6 +33,14 @@ QUERIES = [
     "select k, v, n, k, count(*) from t group by 1, 2, 3, 4 order by 1, 2, 3, 4",
     "select k, count(*) from t where starts_with(k,'aaa') or v is null group by 1",
     "select k, v from t",
+    "select k, count(*) from t where k in ('','A','aaaaaaa','aaaaaaaa','aaaaaaaaa','一二三','A') group by 1",
+    "select v, count(*) from t where k in ('AAAA','aaaaaaaab','aaaaaaaa','一二三',null) group by 1",
+    (
+        "select k, count(*) from t where k in "
+        "('','ab','abc','bbbb','ccccc','dddddd','eeeeeee','ffffffff','ggggggggg',"
+        "'📚📚','x','AAAA','zzzzzzzzz','一二三','A','aaaaaaaa') group by 1"
+    ),
+    "select k, count(*) from t where k not in ('aaaaaaa','一二三',null) or k is null group by 1",
 ]
 
 

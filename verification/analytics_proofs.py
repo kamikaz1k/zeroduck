@@ -21,6 +21,19 @@ MASK = (1 << 32) - 1
 
 
 def checks():
+    # Unsigned length minus four selects exactly 4..8 bytes. If selected,
+    # the two reads start at offsets 0 and d <= 4. They touch every byte
+    # and the second ends exactly at the logical end of the string.
+    n, offset = param("size"), result("offset")
+    yield fragment(
+        "qa-exec", "string-in-tail", 3904, 3905,
+        [("size", "x1")], {"offset": "x4"}, [],
+        [eq(offset, sub(n, 4)),
+         eq(choose(le(offset, 4), 1, 0), choose(lt(n, 4), 0, choose(le(n, 8), 1, 0))),
+         any_of(lt(4, offset), eq(add(offset, 4), n))],
+        [Case({"size": t}, {"offset": (t - 4) & U64})
+         for t in (0, 1, 3, 4, 5, 7, 8, 9, U64)],
+    )
     # Physical dictionary codes live inside a frame. A pointer only picks
     # a memo slot. The following address and epoch comparisons remain
     # dynamic checks. Likewise the intern hash is not an equality witness.

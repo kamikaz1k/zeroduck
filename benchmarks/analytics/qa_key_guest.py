@@ -99,7 +99,7 @@ def main(root, folder):
             else:
                 raise AssertionError("untrusted dictionary reference accepted")
         assert not list(Path(work).iterdir())
-    assert count == 16
+    assert count == 24
     print(
         count,
         "key comparisons, reordered dictionaries, 32,771 groups, spill and marker rejection",

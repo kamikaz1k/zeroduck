@@ -5666,7 +5666,11 @@ function drawStrings(study){
  $('qaTextCount').textContent=num(study.timed)+' timed results checked · Same files · 512 MiB total'
  const pos=study.positions||[]
  $('qaTextCaution').hidden=pos.length!==3
- if(pos.length===3)$('qaTextCaution').textContent='Launch order matters. On the original ClickBench files, the first command after a pause took '+fmt(pos[0],2)+'× its immediate repeat. The second took '+fmt(pos[1],2)+'× and the third '+fmt(pos[2],2)+'×. All three engines took turns in each position.'
+ if(pos.length===3){
+  const host=study.host
+  const caution=host?' The Mac reported elevated memory pressure before '+num(host.elevated)+' of '+num(host.starts)+' batches across these studies. Treat small changes cautiously.':''
+  $('qaTextCaution').textContent='Launch order matters. On the original ClickBench files, the first command after a pause took '+fmt(pos[0],2)+'× its immediate repeat. The second took '+fmt(pos[1],2)+'× and the third '+fmt(pos[2],2)+'×. Each program took turns in each position.'+caution
+ }
  if(picker.dataset.keys!==ids.join()){
   picker.replaceChildren()
   for(const [id,title] of Object.entries(study.panels)){
@@ -5683,14 +5687,22 @@ function drawStrings(study){
   for(const mode of ['next','mirror','followup'])metric.querySelector('[value="'+mode+'"]').disabled=!c[mode]
   if(!c[metric.value])metric.value='ms'
   const values=c[metric.value],peak=Math.max(...values)
-  const labels=['Previous','ZeroDuck','DuckDB']
-  $('qaTextBars').innerHTML=values.map((v,i)=>'<div class="qaMeter"><span>'+labels[i]+'</span><i><em style="width:'+100*v/peak+'%;'+(i?'':'background:var(--muted)')+'"></em></i><b>'+fmt(v,1)+' ms</b></div>').join('')
-  const change=(values[1]/values[0]-1)*100
+  const paired=values.length===4,latest=values.length-2
+  metric.querySelector('[value="ms"]').textContent=paired?'Paired runs':'First pass'
+  const labels=paired?['Baseline','Previous','ZeroDuck','DuckDB']:['Previous','ZeroDuck','DuckDB']
+  $('qaTextBars').innerHTML=values.map((v,i)=>'<div class="qaMeter"><span>'+labels[i]+'</span><i><em style="width:'+100*v/peak+'%;'+(i<latest?'background:var(--muted)':'')+'"></em></i><b>'+fmt(v,1)+' ms</b></div>').join('')
+  const change=(values[latest]/values[latest-1]-1)*100
   $('qaTextGain').textContent=Math.abs(change)<0.5?'Within 0.5% of previous':fmt(Math.abs(change),1)+'% '+(change<0?'less':'more')+' time than previous'
   $('qaTextFinding').textContent=metric.value==='next'&&c.next_note?c.next_note:c.note
   const rounds=metric.value==='followup'?24:c.rounds
   const slower=c[metric.value+'_slower']
-  $('qaTextScope').textContent=study.panels[c.panel]+' · '+rounds+' rounds · '+(metric.value==='cpu'?'first-pass CPU':'elapsed time')+' · lower is faster.'
+  const unit=metric.value==='cpu'?(paired?'CPU time':'first-pass CPU'):'elapsed time'
+  $('qaTextScope').textContent=study.panels[c.panel]+' · '+rounds+' rounds · '+unit+' · lower is faster.'
+  if(paired){
+   const comparison=metric.value==='ms'?'ZeroDuck took longer than Previous in '+c.slower+' of '+rounds+' rounds. ':''
+   $('qaTextMethod').textContent='Baseline predates string IDs. Previous uses IDs to group labels. ZeroDuck also checks lengths for IN. Each round averaged two runs in opposite orders. Bars show medians. '+comparison+'DuckDB 2.0.1. Local files, no network.'
+   return
+  }
   $('qaTextMethod').textContent=(Number.isInteger(slower)?'After a first pass, each round averaged two runs in opposite orders. Bars show the medians. ZeroDuck took longer than its previous build in '+slower+' of '+rounds+' rounds. ':metric.value==='next'?'Fresh processes run again straight away in the same order. ':'Medians include startup, parsing, planning and output. ')+study.method
  }
  picker.onchange=metric.onchange=()=>{

@@ -26,7 +26,11 @@ pool and the default command-line reader.
    before an ID can cross a process boundary. Compare every group against
    DuckDB after reversing dictionaries and forcing spill in both stages.
    Verify saturation, collision and representation changes independently.
-4. Keep the reply cap open. A future smaller wire format needs a bounded
+4. Recheck the short text `IN` regression against three executor versions
+   and DuckDB. Include a different set of literal lengths and an unaffected
+   join. Reverse launch order and inspect the instructions per comparison
+   independently of host timing. See the [two runs](../results/analytics/strings.md#checking-text-membership).
+5. Keep the reply cap open. A future smaller wire format needs a bounded
    receiver dictionary and a measured reduction in actual reply bytes.
    Measure high-cardinality and PLAIN cases alongside the favorable ones.
 

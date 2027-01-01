@@ -111,3 +111,17 @@ bf0006eb 5df3ff17 1f2003d5 1f2003d5
 ; @3888 Projected and single-key records stay inline through the merge.
 643640f9 64eeffb5 640e40f9 9f0400f1
 00eeff54 67ffff17 1f2003d5 1f2003d5
+; @3896 String IN needs equality only. Compare the length once per
+; candidate and leave numeric IN on the original typed comparator.
+5f0d00f1 6175fe54 c14540b8 1f2003d5
+; @3900 The next address is a checked offset in the binder's literal pool.
+820dc1a8 3f0003eb 81010054 6202028b
+; @3904 For n=4..8 the first and last four bytes cover both strings exactly.
+; A shorter length wraps the unsigned subtract and uses the ordinary loop.
+241000d1 9f1000f1 68010054 c30140b9
+450040b9 c66964b8 446864b8 7f00056b
+c000447a 806efe54 ad0500f1 21feff54
+; @3916 Keep the SQL NULL marker on a miss. Any other equal length
+; uses the full comparator with x1=x3=x4. It preserves the left length.
+74f9ff17 e0030eaa e40301aa d1ffff97
+1f0800f1 806dfe54 f8ffff17 1f2003d5

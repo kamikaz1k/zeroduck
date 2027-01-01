@@ -104,6 +104,9 @@ def check_keys(code):
         (3770, "cbz", 900), (3772, "b.hi", 900), (3837, "b.hi", 517), (3846, "tbz", 3642),
         (642, "b", 3872), (3873, "b.lo", 3880), (3880, "cbz", 649), (3885, "b", 650),
         (3889, "cbnz", 3748), (3892, "b.eq", 3748), (3893, "b", 3740),
+        (732, "b.eq", 3896), (3897, "b.ne", 740), (3902, "b.ne", 3914),
+        (3906, "b.hi", 3917), (3913, "b.eq", 701), (3915, "b.ne", 3900),
+        (3916, "b", 2240), (3919, "bl", 3872), (3921, "b.eq", 701), (3922, "b", 3914),
     ):
         assert code[pc].mnemonic == kind and code[pc].operands[-1].imm == 4 * dest, pc
 
@@ -111,7 +114,7 @@ def check_keys(code):
 for name, size, syscalls in [
     ("bind", 8736, [7, 14, 22, 42, 46, 52]),
     ("route", 752, [7, 14, 99, 122]),
-    ("exec", 15760, [8, 18, 26, 50, 105, 1278, 1310, 2394]),
+    ("exec", 15872, [8, 18, 26, 50, 105, 1278, 1310, 2394]),
 ]:
     src = (subprocess.check_output(["bash", "engine/sql/analytics/executor-source.sh"], text=True)
            if name == "exec" else Path(f"engine/sql/analytics/{name}.hex").read_text())

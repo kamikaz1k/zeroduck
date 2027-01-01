@@ -1,4 +1,4 @@
-"""Private timing worker. Both ZeroDuck versions retain their exact image pins."""
+"""Private timing worker. Each ZeroDuck version retains its exact image pins."""
 
 import json
 import subprocess
@@ -25,7 +25,8 @@ def main():
             )
     readers = {
         p.name: digest((p / "qa-exec").read_bytes())
-        for p in (Path("base"), Path("keys"))
+        for p in (Path("base"), Path("keys"), Path("equal"))
+        if p.is_dir()
     }
     readers["duckdb"] = digest(Path("duckdb").read_bytes())
     print(

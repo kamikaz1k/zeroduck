@@ -2,10 +2,29 @@
   "zero": "0.17.0",
   "images": {
     "qa-bind": "sha256:f45ba27aebe451f1901fa0b3b1553e2125baea4ebf38fb611e48ebc9d6e61fa4",
-    "qa-exec": "sha256:31fc84fb82d15a4de505fcf1c50951ceb0825cbf6308921df919bebf8761c5dd",
+    "qa-exec": "sha256:1952125f3050a5ab94c0a4261457a21082945badaf327b4d458b75dded0934bd",
     "qa-route": "sha256:256362ec89c90215d3d89bd2724a32468a7e7207598b46a295ec8d2db6a80fcd"
   },
   "local": [
+    {
+      "image": "qa-exec",
+      "name": "string-in-tail",
+      "offset": 15792,
+      "bytes": 4,
+      "verdict": "PROVED",
+      "cases": 9,
+      "solver": "Z3 version 5.1.0 - 64 bit",
+      "secondary": "0.11.1",
+      "profile": "smt-only",
+      "conditions": 2,
+      "code_sha256": "sha256:088b7f427305abc129c79305137348317b5923257e7434fcf016fbad52b79501",
+      "spec_sha256": "sha256:4758b1bf9a000d0cf71b6b6b61290c88df005956e55629f56888b4fe42eba4f1",
+      "hints_sha256": "sha256:6eb0127549a35da9103eb050c438e926113afa239703c38d953e1ee1ec57aa9e",
+      "vc_set_sha256": "sha256:2e6429a7d8e8111f05f2a2e0d6ba120bacfee691ed8fe0fb8f18859d288e0d2d",
+      "solved_query_set_sha256": "sha256:b228edd92d18391858657416a9766e03a76976b80e54edeed5b711cce6a3b0db",
+      "second_solver_agreed": 2,
+      "second_solver_ineligible": 0
+    },
     {
       "image": "qa-exec",
       "name": "string-memo-slot",

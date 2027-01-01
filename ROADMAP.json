@@ -563,6 +563,13 @@
   "changes": [
     {
       "date": "2027-01-01",
+      "label": "A03",
+      "title": "Skip text literals that cannot match",
+      "why": "The first dictionary build spent more instructions checking short lists. Compare lengths first. At SF1 the change improved Q12 in 13 of 16 paired rounds. The confirmation took 475 ms vs 490 ms previously and 194 ms in DuckDB. The unfiltered join showed no consistent change.",
+      "items": ["A03"]
+    },
+    {
+      "date": "2027-01-01",
       "label": "A03 · A06",
       "title": "Read Zstandard pages and reuse repeated text when counting groups",
       "why": "A file's ID can mean a different value in another file. Keep IDs private and recheck full labels. On 1,048,576 synthetic rows, repeated labels took 41 ms of worker time vs 59 ms previously. Full commands took 113 ms vs DuckDB's 48 ms. Intermediate bytes stayed constant. Streaming replies beyond 4 MiB remains open.",

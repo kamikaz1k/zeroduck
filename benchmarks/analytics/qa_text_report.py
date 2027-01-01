@@ -1,4 +1,4 @@
-"""Replay the three-way text and grouping trials offline from anonymized receipts."""
+"""Replay text, grouping and membership trials offline from anonymized receipts."""
 
 import argparse
 from collections import defaultdict
@@ -31,13 +31,22 @@ TYPED = {
     "keys": "31fc84fb82d15a4de505fcf1c50951ceb0825cbf6308921df919bebf8761c5dd",
     "duckdb": CLI,
 }
+MEMBERSHIP = {
+    "base": TYPED["base"],
+    "keys": TYPED["keys"],
+    "equal": "1952125f3050a5ab94c0a4261457a21082945badaf327b4d458b75dded0934bd",
+    "duckdb": CLI,
+}
+IN_SEEDS = {"membership-first": 345296, "membership": 415393}
 PROGRAMS = {
     "base": IMAGE,
     "keys": "a7046ee33d77d87d4c587594dfc6117bc70ede77b4e8423b69404fc6dabb2539",
+    "equal": "df5934ffa8b0da41a55c39e9d50bca125960b4cd72e8d0ec3de7c33ddb7a2190",
 }
 TYPED_DATA = {
     "keys": "68f42467ff61a2cb2a2080b89a72f6ae4c5018ba37af417b7b4a1c801c73b19b",
     "sf1": FIXTURE,
+    **dict.fromkeys(IN_SEEDS, FIXTURE),
 }
 # Identity of the physical files, then the SQL and all permitted ranked answers.
 SOURCES = {
@@ -66,7 +75,7 @@ SCANS = {
 
 def bindings(panel, g):
     typed = panel in TYPED_DATA
-    readers = TYPED if typed else DIRECT
+    readers = MEMBERSHIP if panel in IN_SEEDS else TYPED if typed else DIRECT
     check(
         g["limits"] == LIMITS
         and g["readers"] == readers
@@ -78,6 +87,8 @@ def bindings(panel, g):
             digest(encode(g["fixture"])) == TYPED_DATA[panel],
             "changed analytical fixture",
         )
+        if panel in IN_SEEDS:
+            return readers, ["q12", "alternate", "all"], IN_SEEDS[panel]
         return readers, sorted(g["fixture"]["oracle"]), 19067
     split = "original" if panel in ("original", "mirror", "followup") else "heldout"
     n, data, answers = SOURCES[split]
@@ -181,10 +192,12 @@ def audit(panel, evidence):
     """Independently reconstruct every order, including untimed warm-ups."""
     g, samples = evidence["setup"], evidence["samples"]
     readers, queries, seed = bindings(panel, g)
+    typed = panel in TYPED_DATA
+    membership = panel in IN_SEEDS
     repeat = panel != "direct"
     mirror = panel in ("mirror", "followup")
     passes = 1 + repeat + mirror
-    reps = {"followup": 24, "direct": 12}.get(panel, 6)
+    reps = 8 if membership else {"followup": 24, "direct": 12}.get(panel, 6)
     check(
         g["seed"] == seed
         and g["reps"] == reps
@@ -201,21 +214,24 @@ def audit(panel, evidence):
     stream = iter(samples)
     for rep in range(reps + 1):
         rng.shuffle(queries)
-        shift = rep % 3
+        shift = rep % len(readers)
         order = shuffled[shift:] + shuffled[:shift]
-        if rep % 6 >= 3:
+        if rep // len(readers) % 2:
             order.reverse()
         for item in queries:
-            codec, key = (None, item) if readers is TYPED else item
+            codec, key = (None, item) if typed else item
             for run in range(passes):
                 s = next(stream)
-                expected = order[::-1] if run == 2 else order
+                if not run:
+                    host = s["host"]
+                expected = order[::-1] if run == 2 or (membership and run) else order
                 check(
                     s["round"] == rep
                     and s.get("run", 0) == run
                     and s.get("codec") == codec
                     and s["key"] == key
-                    and permits(s["host"])
+                    and s["host"] == host
+                    and permits(host)
                     and [r["engine"] for r in s["trials"]] == expected,
                     "unpaired trial or host pressure",
                 )
@@ -223,10 +239,8 @@ def audit(panel, evidence):
                 for r in s["trials"]:
                     integer(r["wall_ns"], 1)
                     integer(r["cpu_us"], 1)
-                    integer(
-                        r["peak_so_far" if readers is TYPED else "peak"], 1, 512 * MIB
-                    )
-                    if readers is TYPED:
+                    integer(r["peak_so_far" if typed else "peak"], 1, 512 * MIB)
+                    if typed:
                         typed_answer(r, key, g, panel)
                         if r["stats"] is not None:
                             stats = r["stats"]
@@ -266,7 +280,9 @@ def audit(panel, evidence):
                         results[codec, key][run, r["engine"]].append(r)
                 if pair:
                     check(
-                        len(pair) == 2 and pair[0] == pair[1], "changed ZeroDuck work"
+                        len(pair) == len(readers) - 1
+                        and all(item == pair[0] for item in pair),
+                        "changed ZeroDuck work",
                     )
     return results
 
@@ -306,12 +322,23 @@ PANELS = {
     "zstd": "2M ClickBench rows · Zstandard",
     "snappy": "2M ClickBench rows · Snappy",
     "original": "3M ClickBench rows · original Snappy",
-    "keys": "1M synthetic rows · indexed SQL",
-    "sf1": "TPC-H SF1 · indexed SQL",
+    "keys": "1M synthetic rows · before the IN change",
+    "membership": "TPC-H SF1 · IN confirmation",
+    "membership-first": "TPC-H SF1 · first IN comparison",
+    "sf1": "TPC-H SF1 · before the IN change",
     "repeat-zstd": "2M rows · Zstandard rerun",
     "repeat-snappy": "2M rows · Snappy rerun",
 }
-STUDIES = ("direct", "original", "keys", "sf1", "repeat", "mirror", "followup")
+STUDIES = (
+    "direct",
+    "original",
+    "keys",
+    "sf1",
+    "repeat",
+    "mirror",
+    "followup",
+    *IN_SEEDS,
+)
 
 
 def note(panel, codec, key, values, run=0):
@@ -347,30 +374,35 @@ def timing(values, engines, field, divisor, run=0):
     ]
 
 
-def mirrored(values):
-    # The initial post-pause pass is recorded separately. For each warm
-    # pair take the mean of forward and reversed execution, then the
-    # median across complete rotations. No outlier filtering.
+def paired(values, engines, first, field, divisor):
+    # Mean of forward and reversed execution, then median across
+    # complete rotations. The last ZeroDuck build and its predecessor
+    # are always the two columns before DuckDB. No outlier filtering.
     pairs = [
         [
-            (a["wall_ns"] + b["wall_ns"]) / 2e6
-            for a, b in zip(values[1, e], values[2, e], strict=True)
+            (a[field] + b[field]) / (2 * divisor)
+            for a, b in zip(values[first, e], values[first + 1, e], strict=True)
         ]
-        for e in DIRECT
+        for e in engines
     ]
-    slower = sum(a < b for a, b in zip(*pairs[:2], strict=True))
+    slower = sum(a < b for a, b in zip(*pairs[-3:-1], strict=True))
     return [round(median(group), 3) for group in pairs], slower
 
 
 def dashboard(folder=RESULTS, studies=STUDIES):
     cases = {}
     timed = 0
+    warmups = 0
+    starts = []
     positions = []
     for name in studies:
         receipt = read(folder / f"strings-{name}.json.gz")
         rows = audit(name, receipt)
+        samples = receipt["samples"]
+        # One host check gates all consecutive passes for one workload.
+        starts.extend(s["host"] for s in samples if not s.get("run"))
+        warmups += sum(len(s["trials"]) for s in samples if not s["round"])
         if name == "original":
-            samples = receipt["samples"]
             # Compare each process with its own immediate repeat. There
             # are 60 observations per position, 20 for each engine.
             for index in range(3):
@@ -387,7 +419,24 @@ def dashboard(folder=RESULTS, studies=STUDIES):
             timed += sum(map(len, values.values()))
             if name in ("mirror", "followup"):
                 c = cases["original-" + key]
-                c[name], c[name + "_slower"] = mirrored(values)
+                c[name], c[name + "_slower"] = paired(values, DIRECT, 1, "wall_ns", 1e6)
+                continue
+            if name in IN_SEEDS:
+                times, slower = paired(values, MEMBERSHIP, 0, "wall_ns", 1e6)
+                cpu, _ = paired(values, MEMBERSHIP, 0, "cpu_us", 1e3)
+                cases[name + "-" + key] = {
+                    "title": LABELS[key],
+                    "panel": name,
+                    "rounds": reps,
+                    "ms": times,
+                    "cpu": cpu,
+                    "slower": slower,
+                    "note": (
+                        "No IN filter runs here. This checks the cost of an unchanged join."
+                        if key == "all"
+                        else "When a shipping method has the wrong length, it cannot match. The new IN path can skip that comparison."
+                    ),
+                }
                 continue
             panel = (
                 codec
@@ -414,6 +463,12 @@ def dashboard(folder=RESULTS, studies=STUDIES):
         "default": "zstd-q21",
         "positions": positions,
         "timed": timed,
+        "warmups": warmups,
+        "host": {
+            "starts": len(starts),
+            "elevated": sum(s["pressure"] == 2 for s in starts),
+            "recent_swap": sum(s["swap_bytes"] > 0 for s in starts),
+        },
         "panels": {
             k: v
             for k, v in PANELS.items()
@@ -430,3 +485,4 @@ if __name__ == "__main__":
     for name, case in report["cases"].items():
         print(name, *case["ms"])
     print(report["timed"], "timed CLI answers verified")
+    print(report["warmups"], "warm-ups verified", report["host"])

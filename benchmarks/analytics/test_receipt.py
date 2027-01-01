@@ -99,9 +99,17 @@ class ReceiptTest(unittest.TestCase):
         self.assertEqual(
             report, json.loads(DASHBOARD.read_bytes())["analytics"]["strings"]
         )
-        self.assertEqual(report["timed"], 3204)
+        self.assertEqual(report["timed"], 3588)
+        self.assertEqual(report["warmups"], 432)
+        self.assertEqual(report["host"]["starts"], 658)
         self.assertEqual(report["positions"], [1.764, 1.077, 1.012])
-        self.assertEqual(len(report["cases"]), 50)
+        self.assertEqual(len(report["cases"]), 56)
+        for run in ("membership-first", "membership"):
+            for key in ("q12", "alternate", "all"):
+                item = report["cases"][run + "-" + key]
+                self.assertEqual(item["rounds"], 8)
+                self.assertEqual((len(item["ms"]), len(item["cpu"])), (4, 4))
+                self.assertNotIn("next", item)
         self.assertEqual(report["cases"]["zstd-q21"]["rounds"], 12)
         self.assertNotIn("next", report["cases"]["snappy-q21"])
         self.assertIn("next", report["cases"]["original-q37"])
@@ -123,7 +131,7 @@ class ReceiptTest(unittest.TestCase):
             cells = [n.strip().replace(",", "") for n in line.split("|")[2:-1]]
             if (
                 line.startswith("| ")
-                and len(cells) in (3, 6)
+                and len(cells) in (3, 4, 6)
                 and cells[0][:1].isdigit()
             ):
                 rows.append(cells)
@@ -132,7 +140,9 @@ class ReceiptTest(unittest.TestCase):
             panel = case["panel"]
             if panel in ("snappy", "repeat-snappy"):
                 continue
-            if panel in ("zstd", "repeat-zstd"):
+            if panel in ("membership-first", "membership"):
+                expected.append(case["ms"])
+            elif panel in ("zstd", "repeat-zstd"):
                 metric = "ms" if panel == "zstd" else "next"
                 companion = report["cases"][name.replace("zstd", "snappy")]
                 expected.append(companion[metric] + case[metric])
@@ -146,6 +156,15 @@ class ReceiptTest(unittest.TestCase):
 
     def test_reject_string_changes(self):
         for panel, changes in {
+            "membership": {
+                "different host check": lambda d, s, r: s["host"].update(
+                    disk_gib=s["host"]["disk_gib"] + 1
+                ),
+                "wrong sequence": lambda d, s, r: s["trials"].reverse(),
+                "missing reference": lambda d, s, r: s["trials"].pop(),
+                "reused trial": lambda d, s, r: d["setup"].update(seed=345296),
+                "unverified image": lambda d, s, r: r["stats"].update(image="f" * 64),
+            },
             "followup": {
                 "short follow-up": lambda d, s, r: d["setup"].update(reps=6),
             },
@@ -153,6 +172,7 @@ class ReceiptTest(unittest.TestCase):
                 "same order twice": lambda d, s, r: s["trials"].reverse(),
             },
             "direct": {
+                "excess swap": lambda d, s, r: s["host"].update(swap_bytes=33 << 20),
                 "missing round": lambda d, s, r: d["samples"].pop(),
                 "extra CPU": lambda d, s, r: d["setup"]["limits"].update(
                     affinity=[0, 1]
@@ -192,11 +212,12 @@ class ReceiptTest(unittest.TestCase):
                             s.get("run") == 2
                             if panel in ("mirror", "followup")
                             else s.get("run") == 1
-                            if panel == "keys"
+                            if panel in ("keys", "membership")
                             else s["key"] == "q13"
                         )
                     )
-                    r = next(r for r in s["trials"] if r["engine"] in ("keys", "text"))
+                    engines = ("equal",) if panel == "membership" else ("keys", "text")
+                    r = next(r for r in s["trials"] if r["engine"] in engines)
                     change(d, s, r)
                     with self.assertRaises(ValueError):
                         audit_strings(panel, d)

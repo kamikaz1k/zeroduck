@@ -333,7 +333,7 @@ def audit(images=False):
         "exchange": (4, 1),
         "relations": (10, 1),
         "disk-merge": (10, 1),
-        "analytics": (23, 1),
+        "analytics": (24, 1),
         "writer": (13, 1),
         "selector": (10, 1),
         "wide": (14, 1),

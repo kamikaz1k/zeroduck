@@ -75,6 +75,26 @@ class Reader:
         assert pc == (error or stop), (start, pc, stop, error)
         return m.reg_read(REG[0])
 
+    def string_in(self, value, terms, null=False):
+        # Both the left side and final literal end at guard pages.
+        m = self.cpu
+        where, desc = HEAP + 1024, HEAP + 2048
+        lhs = LEFT - len(value) - 4
+        m.mem_write(lhs, pack("<I", len(value)) + value)
+        right = HEAP + 16384 - sum(map(len, terms))
+        for i, literal in enumerate(terms):
+            if literal:
+                m.mem_write(right, literal)
+            m.mem_write(desc + i * 16, pack("<QQ", right - HEAP, len(literal)))
+            right += len(literal)
+        self.put(where + 56, int(null))
+        saved = {7: where, 10: 3, 11: 17, 15: code(0), 16: 3, 17: 7, 21: 19}
+        got = self.run(731, {**saved, 12: desc, 13: len(terms), 14: lhs})
+        want = 1 if value in terms else 8 if null else 0
+        assert got == want, (value, terms, null, got, want)
+        for k, v in saved.items():
+            assert m.reg_read(REG[k]) == v, k
+
     def key(self, label, *, end=LEFT, mask=2, error=0):
         # Deliberately end the payload at an unmapped page. Using RIGHT with
         # the same length aliases a direct-mapped memo slot, but not its tag.
@@ -210,10 +230,44 @@ def check_probe_wrap():
     print("Collision across the last hash slot and full-width labels")
 
 
+def check_membership():
+    reader = Reader()
+    cases = 0
+
+    def trial(value, terms, null=False):
+        nonlocal cases
+        reader.string_in(value, terms, null)
+        cases += 1
+
+    rng = random.Random(7131)
+    for n in (*range(65), 127, 128, 255, 256, 511, 1024):
+        value = rng.randbytes(n)
+        for null in (False, True):
+            trial(value, [value], null)
+            trial(value, [value + b"\0"], null)
+            trial(value, [b"_", value, value], null)
+            if n:
+                trial(value, [value[:-1]], null)
+                for i in sorted(
+                    {0, n // 2, n - 1} | (set(range(n)) if n < 10 else set())
+                ):
+                    other = value[:i] + bytes([value[i] ^ 128]) + value[i + 1 :]
+                    trial(value, [other], null)
+                    trial(value, [other, value[:1], value], null)
+    # Exercise every position up to the 16-item binder limit. Change lengths
+    # across the fast and general comparison paths within the same list.
+    for size in (15, 16):
+        literals = [bytes([i]) * i for i in range(size)]
+        for value in (*literals, b"missing"):
+            trial(value, literals, null=size == 15)
+    print(cases, "guarded string IN comparisons")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
     check_strings()
+    check_membership()
     check_interning()
     check_policy()
     check_probe_wrap()

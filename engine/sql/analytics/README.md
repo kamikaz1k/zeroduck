@@ -208,8 +208,8 @@ and returned both expected shipping groups.
    rational comparisons precede decimal formatting. HAVING and the bounded
    ranking heap see complete groups, including groups split across runs.
 
-The three [literal programs](build.sh) together occupy **25,248 ELF bytes**
-(8,736 for binding, 752 for routing and 15,760 for execution). The number
+The three [literal programs](build.sh) together occupy **25,360 ELF bytes**
+(8,736 for binding, 752 for routing and 15,872 for execution). The number
 excludes Python, the launcher, publication tools, TLS and container layers.
 Python manages object identities, page streams, range grants, flow control,
 scratch files and the test harness. SQL parsing, predicate evaluation,
@@ -225,6 +225,14 @@ frames may use raw, RLE or compressed blocks with Huffman literals and FSE
 sequences. Frames with checksums, external dictionary IDs or skippable
 headers are outside this subset. A Parquet dictionary of column values is
 independent of a Zstandard dictionary.
+
+String `IN` uses length and exact byte equality. A mismatch in length
+rules out a literal before reading its contents. For matching lengths
+of 4…8, the first and last four bytes cover the whole string, even
+when they overlap. Other matching lengths use the general comparison.
+After exhausting the list, a NULL alternative still makes a miss unknown.
+The [four-way comparison](../../../benchmarks/results/analytics/strings.md#checking-text-membership)
+includes a join that never calls this filter.
 
 For example, file A can call `North district` value 3 while file B calls it
 value 8. Each worker resolves these references before counting. The
@@ -246,7 +254,7 @@ fixed through page changes and spill, including a switch to PLAIN pages.
   repeated components of compound keys. This preserves exact ordering
   and the worker protocol. The 4 MiB reply limit still applies.
 
-The [three-way measurements](../../../benchmarks/results/analytics/strings.md)
+The [measurements](../../../benchmarks/results/analytics/strings.md)
 separate direct SQL from the indexed analytical command.
 
 ## Limits and failure behavior

@@ -19,8 +19,8 @@ The readers execute the original hand-authored instructions.
 ## Analytical SQL on pinned columns
 
 The [ZQA1 checks](analytics_proofs.py) pack all three native images again
-and match their deployed hashes. Z3 and Bitwuzla agreed on 46 conditions
-in 23 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
+and match their deployed hashes. Z3 and Bitwuzla agreed on 48 conditions
+in 24 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
 also covers a negative test. Keeping just the first posting loses a group
 when two keys contribute disjoint masks.
 
@@ -51,7 +51,12 @@ the stated input bounds. The dispatch branch, the overlapping copy itself,
 dictionary lifetime and merge depend on guarded execution and comparisons
 with independent results.
 
-The 164 bytes checked across 23 fragments and 151 concrete examples
+Another fragment checks the unsigned subtraction used by text `IN`.
+Only lengths 4…8 produce an offset at most four, and the second four-byte
+read then ends at the string boundary. The [guarded comparisons](../tests/sql/analytics_keys.py)
+exercise the dispatch, both loads, misses, repeated literals and NULLs.
+
+The 168 bytes checked across 24 fragments and 160 concrete examples
 leave the parser, date conversion, decimal rounding, complete expressions,
 aggregates, ordering and distributed execution open.
 The [SQL fixture and fault tests](../benchmarks/analytics/qualify.sh)
