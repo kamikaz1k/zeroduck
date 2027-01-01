@@ -14,13 +14,13 @@
 <meta property="og:image:alt" content="For feature 42 the index selects groups A2 and B1 and skips ten others across three Parquet files.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23191322'/%3E%3Cpath d='M1 1h2v2H1zM5 3h2v2H5zM3 5h2v2H3z' fill='%23f4a9b8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css?4">
+<link rel="stylesheet" href="site.css?5">
 <link rel="stylesheet" href="secondary-index.css?1">
 <script src="secondary-index.js?1" defer></script>
 </head>
 <body>
 <main>
-<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html" aria-current="page">Index</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html" aria-current="page">Index</a><a href="streaming.html">Streaming</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <h1>The secondary index</h1>
 <p class="lede">ZeroDuck’s experimental index maps each value to the parts of a Parquet file that might contain it. Each box below is one block of rows, called a <b>row group</b>.</p>
 
@@ -102,6 +102,13 @@
 <div class="notes">
 <p><b>98.2% fewer data bytes for this lookup.</b> We chose a feature at the 10th percentile by group count. In the same dataset, 57.8% of features appeared in at least nine out of ten groups. Those queries still read nearly everything.</p>
 <p><b>How long until the index catches up?</b> In a separate Iceberg experiment, rewriting and committing 3.60 GB took 526.5 seconds. The writer prepared the index during that work. Two warm reader VMs saw the new selection 2.0 seconds after commit and finished their SQL checks by 3.2 seconds. Both VMs shared one Mac.</p>
+</div>
+<h2 id="streaming">What if every file matters?</h2>
+<div class="notes">
+<p>In a local TPC-H experiment, the index narrowed a lookup for part 15 to <b>38 of 1,024 files</b>. To find the ten most frequent parts, we need counts from the whole table.</p>
+<p>A Parquet <b>row group</b> is a block of rows in one file. A SQL <b>GROUP BY</b> brings together rows with the same value across files. One part ID can have rows in thousands of blocks.</p>
+<p>ZeroDuck’s separate <code>--files-from</code> reader takes local paths in small blocks. When its table of counts fills up, it saves partial counts to temporary files. It combines all counts for each part before picking the winners. The remote adapter and this reader run separately today.</p>
+<p><a href="streaming.html">Trace the winning part through 49 files</a> in another layout of the same data. It appeared 57 times and never made any file’s top ten.</p>
 </div>
 <h2>What works today</h2>
 <div class="notes">

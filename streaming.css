@@ -1,0 +1,116 @@
+:root{--panel:#211a2c;--button:#231b2f;--mono:"SF Mono",Menlo,Consolas,monospace}
+[hidden]{display:none!important}
+main{max-width:1160px}
+h1,h2,h3{line-height:1.21;letter-spacing:-.025em;text-wrap:balance}
+h1{margin:0 0 12px;font-size:clamp(30px,3.6vw,45px)}
+h2{font-size:clamp(22px,2.5vw,28px);margin:42px 0 12px}
+h3{font-size:26px;margin:5px 0 10px}
+b{color:var(--ink)}
+p{margin:0}
+.lede{max-width:78ch;margin:0 0 14px}
+.notes{max-width:80ch}
+.small,small,figcaption{font-size:15px;line-height:1.45;color:var(--dim)}
+pre,code,.kicker,.tally{font:14px/1.55 var(--mono);font-variant-numeric:tabular-nums}
+code{overflow-wrap:anywhere}
+.query{display:block;color:var(--amber)}
+pre{background:var(--panel);color:var(--amber);white-space:pre-wrap;overflow-wrap:anywhere;padding:16px 18px;border-radius:9px;margin:12px 0 16px}
+#strategy{margin-top:27px}
+button,select{font:inherit;cursor:pointer;color:var(--ink);background:var(--button);border:1px solid #4d3e60;min-height:44px;border-radius:8px;padding:8px 15px}
+button:hover,select:hover{border-color:var(--ink)}
+.controls,.toolbar,.legend,.lead,.rankhead{display:flex;align-items:center;gap:10px}
+.controls{margin:12px 0 21px}
+.controls button{font-weight:600;font-variant-numeric:tabular-nums}
+.controls [aria-pressed=true]{background:var(--pink);color:var(--bg);border-color:var(--pink)}
+.shortcut .controls [aria-pressed=true]{background:var(--amber);border-color:var(--amber)}
+.spread{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(360px,1fr);gap:clamp(22px,4vw,56px);align-items:start}
+.toolbar{margin:0 0 14px;font-size:16px}
+select{padding:5px 8px;max-width:100%;font-variant-numeric:tabular-nums}
+.tally{margin-left:auto;color:var(--pink);font-weight:650}
+.shortcut .tally,.shortcut .kicker,.shortcut #accuracy,.shortcut .lead:first-child{color:var(--amber)}
+#tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#tiles button{min-height:42px;padding:0;border-radius:5px;font:600 16px/1 var(--mono)}
+.kept,.legend span:first-child::before{background:var(--pink);border-color:var(--pink);color:var(--bg)}
+.dropped,.legend span:nth-child(2)::before{background:repeating-linear-gradient(-45deg,#302334,#302334 5px,#412d39 5px,#412d39 10px);border-color:#855d51;color:var(--amber)}
+.dropped{text-decoration:line-through;text-decoration-thickness:1.5px}
+.absent,.legend span:last-child::before{background:#2b2238;color:#ad9ebf;border-color:#463854}
+#tiles button[aria-pressed=true]{box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--ink)}
+#tiles button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.legend{margin:14px 0 9px;gap:18px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span::before{content:"";width:12px;height:12px;border-radius:3px;border-width:1px;border-style:solid}
+#detail{color:var(--ink);font-variant-numeric:tabular-nums;min-height:2.9em}
+.finding{background:var(--panel);border-radius:12px;padding:clamp(18px,2.4vw,29px)}
+.kicker{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--pink);font-weight:650}
+#why{color:var(--dim);min-height:4.65em}
+#rank{margin:20px 0 16px}
+.rankhead,.lead{justify-content:space-between;border-bottom:1px solid var(--line)}
+.rankhead{padding:0 0 8px;font-size:15px;color:var(--dim)}
+.lead{font:16px/1.45 var(--mono);padding:9px 0}
+.lead:first-child,#accuracy{color:var(--pink)}
+#accuracy{font-weight:650;margin-top:16px}
+.hint{max-width:91ch;margin-top:6px}
+.steps{margin-top:17px}
+.steps li{display:grid;grid-template-columns:38px 184px 1fr;align-items:baseline;gap:16px;padding:16px 8px}
+.steps span{font:15px/1.4 var(--mono);color:var(--amber)}
+.steps p{max-width:77ch;color:var(--dim)}
+.budget{align-items:center}
+.meter{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px 10px;margin:0 0 20px}
+.meter b{font:600 16px/1.5 var(--mono)}
+.meter i{grid-column:1/-1;border-radius:3px;height:13px;background:#3a2f4a;overflow:hidden}
+.meter i::before{content:"";display:block;width:calc(100% * var(--ratio));background:var(--fill,var(--pink));height:100%;border-radius:3px}
+.bytes{--fill:var(--amber)}
+.ms{--fill:#c6b1e0}
+.budget h3{font-size:21px}
+#runs{display:grid;gap:3px;margin:14px 0 16px}
+#runs span{color:var(--dim);font-size:15px}
+#runs code{color:var(--amber);font-size:16px}
+#runs code+span{margin-top:8px}
+figure{max-width:940px;margin:0 0 18px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{color:var(--dim);text-align:left;margin-bottom:13px}
+td,th{padding:12px 8px;border-block:1px solid var(--line);text-align:right;font-weight:550}
+th:first-child{padding-left:0;text-align:left}
+td:last-child,th:last-child{padding-right:0}
+td{color:var(--pink);white-space:nowrap;font-family:var(--mono);font-size:16px}
+td:last-child{color:var(--amber)}
+th small{display:block;font-weight:400}
+figcaption{margin-top:11px;max-width:85ch}
+section,h2{scroll-margin-top:18px}
+@media(max-width:845px){
+  .spread{grid-template-columns:1fr;gap:16px}
+  .trace,.finding,.budget>div{max-width:630px;width:100%}
+  #why,#detail{min-height:0}
+  .hint{margin-top:13px}
+}
+@media(max-width:680px){
+  body{font-size:16px}
+  h2{margin-top:32px}
+  .steps li{grid-template-columns:28px 1fr;gap:3px 8px;padding:12px 0}
+  .steps p{grid-column:2}
+  .controls{margin-bottom:15px;gap:7px}
+  .controls button{padding:7px 8px;flex:auto;font-size:15px}
+  .toolbar{font-size:15px;gap:6px;margin-bottom:10px}
+  .tally{font-size:13px}
+  #tiles{gap:6px}
+  #tiles button{min-height:39px}
+  .legend{font-size:13px;gap:13px}
+  .legend span{gap:5px}
+  .small,figcaption,small{font-size:14px}
+  #runs code{font-size:14px}
+  .meter b{font-size:14px}
+  pre{padding:13px}
+  pre code{font-size:12px}
+  table,td{font-size:14px}
+  th small{font-size:12px}
+  td,th{padding-inline:5px}
+}
+@media(max-width:370px){
+  .toolbar label{font-size:13px}
+  select{font-size:14px;padding-inline:3px}
+  .legend{gap:9px;font-size:12px}
+  .controls button{font-size:14px}
+  .tally,.kicker{font-size:12px}
+  .rankhead{font-size:13px}
+  td,th{padding-inline:3px;font-size:13px}
+  #tiles button{min-height:36px}
+}

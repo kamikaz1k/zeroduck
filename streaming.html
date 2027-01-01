@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Streaming Parquet and spilling GROUP BY to disk · ZeroDuck</title>
+<meta name="description" content="Trace the most frequent part across 49 Parquet files. See why early ranking loses it and how much disk ZeroDuck needs at three memory settings.">
+<meta name="theme-color" content="#191322">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The winner that missed every top ten">
+<meta property="og:description" content="The same 6 million rows, counted two ways. Follow one part through 49 files and change how many counts fit in memory.">
+<meta property="og:url" content="https://kamikaz1k.github.io/zeroduck/streaming.html">
+<meta property="og:image" content="https://kamikaz1k.github.io/zeroduck/stream-map.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Part 49,981 won with 57 rows across 32 of 49 files. No file had more than four of those rows. Each file’s top ten required at least five.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23191322'/%3E%3Cpath d='M1 1h2v2H1zM5 3h2v2H5zM3 5h2v2H3z' fill='%23f4a9b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css?5">
+<link rel="stylesheet" href="streaming.css?1">
+<script src="streaming.js?1" defer></script>
+</head>
+<body>
+<main>
+<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="streaming.html" aria-current="page">Streaming</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<header>
+<h1>Counting more groups than fit in memory</h1>
+<p class="lede">Part <b>49,981</b> appeared more often than any other part in 6 million order lines. It never made the top ten in a single file. How can ZeroDuck find it without keeping every count in memory?</p>
+<code class="query">SELECT l_partkey, count(*) FROM t GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 10</code>
+</header>
+
+<section id="replay" aria-labelledby="strategy" hidden>
+  <h2 id="strategy">When should we pick the winners?</h2>
+  <p class="notes">Each tile is one Parquet file. Its number is the row count for the selected part. Try keeping just the ten most frequent parts in each file.</p>
+  <div class="controls" role="group" aria-label="Which counts should survive?">
+    <button type="button" data-local="false" aria-pressed="true">Add all counts first</button>
+    <button type="button" data-local="true" aria-pressed="false">Top 10 per file</button>
+  </div>
+  <div class="spread">
+    <div class="trace">
+      <div class="toolbar">
+        <label for="part">Trace part</label>
+        <select id="part"></select>
+        <span class="tally" id="tally"></span>
+      </div>
+      <div id="tiles" aria-label="49 files in scan order. Select a file to inspect its count." role="group"></div>
+      <div class="legend"><span>Count kept</span><span>Dropped</span><span>No rows</span></div>
+      <p class="small" id="detail" aria-live="polite" aria-atomic="true"></p>
+    </div>
+    <div class="finding" aria-live="polite" aria-atomic="true">
+      <div class="kicker" id="method"></div>
+      <h3 id="outcome"></h3>
+      <p id="why"></p>
+      <div id="rank">
+        <div class="rankhead"><b>First three results</b><span>Rows counted</span></div>
+        <div id="leaders"></div>
+      </div>
+      <p id="accuracy"></p>
+    </div>
+  </div>
+  <p class="small hint">Select a tile to inspect tenth place in that file. Ties favor the smaller part ID. Counts come from all 6,001,215 rows in the 49-file TPC-H SF1 LINEITEM sample.</p>
+</section>
+<noscript><p>Part 49,981 had 57 rows in 32 files and at most four rows per file. Every file’s tenth-place part had five or more rows. Keeping only the top ten per file loses all 57 rows and produces ten wrong winners.</p></noscript>
+
+<section id="spill" aria-labelledby="disk">
+  <h2 id="disk">What goes on disk?</h2>
+  <p class="notes">Each distinct part ID needs one count. When the next new part would overflow the in-memory table, ZeroDuck saves <b>pairs of part ID and count</b> to a temporary file. This is called spilling. A batch can span several files or end in the middle of one.</p>
+  <ol class="steps">
+    <li><span>01</span><b>Stream the paths</b><p>Read up to 64 KiB of names at a time. Parse SQL once and scan each listed file in turn. Repeated paths count again.</p></li>
+    <li><span>02</span><b>Merge by part ID</b><p>Write each batch in ID order. Read up to eight sorted batches at once and add matching counts. Repeat until each part has one total. Only the temporary pairs need another pass.</p></li>
+    <li><span>03</span><b>Rank the totals</b><p>Now each part has all its rows. If ten parts in a batch beat it, it cannot win a place in the global top ten. Keep the ten best final totals per batch and merge the shortlists.</p></li>
+  </ol>
+  <div id="trial" hidden>
+    <h2 id="cost">What changes when fewer counts fit in memory?</h2>
+    <p class="notes" id="budget">Choose how many of the 200,000 part IDs ZeroDuck can hold at once. Each setting shows measurements from seven runs of the same query.</p>
+    <div id="capacity" class="controls" role="group" aria-labelledby="budget">
+      <button type="button" data-keys="4096" aria-pressed="false">4,096</button>
+      <button type="button" data-keys="32768" aria-pressed="false">32,768</button>
+      <button type="button" data-keys="131072" aria-pressed="true">131,072</button>
+    </div>
+    <div class="spread budget" aria-live="polite" aria-atomic="true">
+      <div>
+        <div id="bars"></div>
+        <p class="small">Each bar uses the largest observed value for that metric. Memory is the process’s peak resident size. Scratch is the largest combined length of its two temporary files.</p>
+      </div>
+      <div class="finding">
+        <div class="kicker" id="passes"></div>
+        <h3>Sorted batches remaining</h3>
+        <div id="runs"></div>
+        <p class="small" id="same"></p>
+      </div>
+    </div>
+  </div>
+  <noscript><p>At 131,072 keys the query used 8.2 MiB of peak resident memory, 68.7 MiB of scratch and took 449 ms. At 4,096 keys it used 2.4 MiB of resident memory, 175 MiB of scratch and took 800 ms.</p></noscript>
+</section>
+<section id="results" aria-labelledby="bench">
+  <h2 id="bench">How did it compare with DuckDB?</h2>
+  <figure>
+    <table>
+      <caption>Median elapsed time, including startup, SQL and CSV output</caption>
+      <thead><tr><th scope="col">Local query</th><th scope="col">ZeroDuck</th><th scope="col">DuckDB</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">65,537 tiny files, all 196,612 counts<small>Identical file list · 3 runs</small></th><td>542 ms</td><td>7.08 s</td></tr>
+        <tr><th scope="row">49 files, top 10 of 200,000 parts<small>Identical file list · 7 runs</small></th><td>411 ms</td><td>205 ms</td></tr>
+        <tr><th scope="row">49 files, top 10 of 200,000 parts<small>DuckDB glob · 64 MiB · 7 runs</small></th><td>449 ms</td><td>223 ms</td></tr>
+        <tr><th scope="row">Same query with DuckDB spilling<small>DuckDB glob · 16 MiB · 7 runs</small></th><td>449 ms</td><td>462 ms</td></tr>
+      </tbody>
+    </table>
+    <figcaption>One pinned Linux ARM64 core, warm local files and fresh processes. DuckDB 2.0.1 read a supplied list into a SQL variable or expanded a file pattern. ZeroDuck streamed the supplied list. The last two rows share one set of ZeroDuck timings, shown in the chart above. Neither engine used a secondary index.</figcaption>
+  </figure>
+  <div class="notes">
+    <p><b>File size changes the comparison.</b> The tiny files had just 64 rows each. Opening 65,537 of them magnified the cost of handling files. On the 49 larger files DuckDB led when its counts fit in memory. Its memory setting and ZeroDuck’s key limit control different resources.</p>
+    <p><b>More groups can use less disk.</b> Ranking 1.5 million orders took 45.8 MiB of scratch. The rows for one order tend to be together. Parts recur across batches, so the 200,000-part ranking needed 68.7 MiB. We compared every order count with DuckDB, even after reversing the file list.</p>
+    <p><b>What about a million files?</b> A separate test listed the <em>same</em> 64-row file a million times. ZeroDuck counted 64 million rows in 4.19 seconds. DuckDB’s list query ran out of memory under a 3 GiB process address limit. That test measures list handling. The largest test with different files used 65,537.</p>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="example">
+  <h2 id="example">Try it on the bundled files</h2>
+  <p class="notes">After <a href="https://github.com/kamikaz1k/zeroduck#try-sql-in-a-minute">setup</a>, this example counts 97,561 groups across two Parquet files with space for 8,192 non-NULL keys. The separate NULL group wins with 2,440 rows.</p>
+  <pre><code>./zeroduck --files-from examples/orders.paths \
+  --groups-in-memory 8192 --stats \
+  -q 'SELECT customer_id, count(*) n FROM t
+      GROUP BY 1 ORDER BY n DESC, 1 LIMIT 5'</code></pre>
+  <div class="notes">
+    <p>The 60,208-byte streaming reader runs one query at a time on a trusted, fixed list of local files. It supports scalar aggregates and <code>COUNT(*)</code> by one signed integer key. Joins and DISTINCT keep their existing in-memory limits in the regular reader.</p>
+    <p><b>Check the exit status.</b> With 131,072 keys in memory, the part ranking stopped at a scratch limit of 68 MiB and succeeded at 69 MiB. The operating system releases both temporary files when the reader exits. A failed CSV write can leave an incomplete result in a pipe. Use the result only on success.</p>
+    <p>For a selective lookup, the <a href="secondary-index.html">secondary index</a> helps skip irrelevant data. That remote experiment is separate. This reader relies on the caller to supply every file in the snapshot. These local measurements leave remote discovery and petabyte-scale execution open.</p>
+  </div>
+</section>
+
+<h2>Evidence</h2>
+<ul class="refs">
+  <li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/stream/README.md">All 32 configurations</a> with the SQL, timings and methods</li>
+  <li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/results/tpch/EXECUTION.md">The lost winners</a> and the earlier file and group limits</li>
+  <li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/engine/sql/stream/README.md">Reader and file list format</a>, including scratch limits, duplicate paths and retries</li>
+  <li><a href="https://github.com/kamikaz1k/zeroduck/blob/master/verification/README.md#streaming-query-execution">Correctness checks</a> including simulated failures and 12 local instruction proofs. A proof of the whole reader remains open.</li>
+</ul>
+</main>
+</body>
+</html>
