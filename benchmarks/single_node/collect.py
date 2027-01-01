@@ -120,6 +120,9 @@ def run(args):
     cpu = args.cpus
     require(not probe or cpu == 1, "use one CPU for startup")
     source = additional() if args.mode == "extra" else cases(WORK)
+    if probe:
+        # The five-row launch check can run before any large download.
+        source = itertools.islice(source, 1)
     selected = [c for c in source if (c["suite"] == "probe") == probe
                 and (not args.only or c["key"] in args.only)]
     require(selected and (not args.only or set(args.only) == {x["key"] for x in selected}), "missing cases")

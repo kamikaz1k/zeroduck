@@ -6,7 +6,7 @@ from pathlib import Path
 
 from audit import OUTPUT, pack
 from cases import EN, digest, require
-from report import LABELS, matrix, ms, summary
+from report import LABELS, matrix, summary
 
 CLOUD = OUTPUT.parent / "hosted"
 RAW = CLOUD / "recordings"
