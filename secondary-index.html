@@ -20,7 +20,7 @@
 </head>
 <body>
 <main>
-<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html" aria-current="page">Index</a><a href="streaming.html">Streaming</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html" aria-current="page">Index</a><a href="streaming.html">Streaming</a><a href="serverless.html">Serverless</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <h1>The secondary index</h1>
 <p class="lede">ZeroDuck’s experimental index maps each value to the parts of a Parquet file that might contain it. Each box below is one block of rows, called a <b>row group</b>.</p>
 
@@ -107,7 +107,7 @@
 <div class="notes">
 <p>In a local TPC-H experiment, the index narrowed a lookup for part 15 to <b>38 of 1,024 files</b>. To find the ten most frequent parts, we need counts from the whole table.</p>
 <p>A Parquet <b>row group</b> is a block of rows in one file. A SQL <b>GROUP BY</b> brings together rows with the same value across files. One part ID can have rows in thousands of blocks.</p>
-<p>ZeroDuck’s separate <code>--files-from</code> reader takes local paths in small blocks. When its table of counts fills up, it saves partial counts to temporary files. It combines all counts for each part before picking the winners. The remote adapter and this reader run separately today.</p>
+<p>ZeroDuck’s separate <code>--files-from</code> reader takes local paths in small blocks. When its table of counts fills up, it saves partial counts to temporary files. It combines all counts for each part before picking the winners. For remote data, the <a href="https://github.com/kamikaz1k/zeroduck#stream-a-pinned-r2-snapshot">R2 adapter</a> can stream indexed file selections into this aggregation path.</p>
 <p><a href="streaming.html">Trace the winning part through 49 files</a> in another layout of the same data. It appeared 57 times and never made any file’s top ten.</p>
 </div>
 <h2>What works today</h2>

@@ -17,7 +17,7 @@
 </head>
 <body>
 <main>
-<nav aria-label="Site"><a href="./" aria-current="page">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="streaming.html">Streaming</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<nav aria-label="Site"><a href="./" aria-current="page">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="streaming.html">Streaming</a><a href="serverless.html">Serverless</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <h1>How ZeroDuck works</h1>
 <p class="lede">Follow one SQL question through a 57,008-byte program. The data is a public log of 8 million website page views, and the question is which ad systems show up most often.</p>
 <video id="v" controls playsinline preload="metadata" poster="poster.jpg?2" src="how-zeroduck-works.mp4?3">Your browser can’t play this video. <a href="how-zeroduck-works.mp4?3">Download it</a>.</video>
@@ -40,6 +40,7 @@
 <p class="notes"><a href="explore.html">Explore the binary</a> to replay a query and inspect each instruction.</p>
 <p class="notes"><a href="secondary-index.html">Explore the secondary index</a> and see which parts of a remote table ZeroDuck can skip as files arrive and get rewritten.</p>
 <p class="notes"><a href="streaming.html">Follow a grouped count across 49 files.</a> The winning part never made a single file’s top ten. Try the shortcut that loses it, then change how much fits in memory and watch the disk work change.</p>
+<p class="notes"><a href="serverless.html">See ZeroDuck run serverless</a>: why bandwidth decides everything at petabyte scale, and what 60 KB workers do about it.</p>
 <h2>About the recording</h2>
 <p class="notes">The lights come from real runs over <a href="https://github.com/ClickHouse/ClickBench">ClickBench</a> data, recorded in an emulator and slowed down. They show the order of the work, not its speed. The main query reads 8 files. The four maps at 2:19 all use the first file, so they compare like with like. The speed test after them is a separate benchmark on 100 million rows. The video shows the 57,008-byte build. The current default adds joins and is 74,204 bytes.</p>
 <h2>References</h2>

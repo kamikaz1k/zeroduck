@@ -1,0 +1,62 @@
+[hidden]{display:none!important}
+h1{line-height:1.2}
+.notes b,.lede b{color:var(--ink)}
+code{font:14px/1.6 "SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.small,figcaption,caption{color:var(--dim);font-size:15px;margin:12px 0 0;max-width:80ch}
+button{font:inherit;color:var(--ink);background:#231b2f;border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:42px;cursor:pointer}
+button:hover{border-color:#8b779e}
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin:18px 0}
+.controls>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls span{color:var(--dim);font-size:15px;margin-right:4px}
+.controls [aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--bg);font-weight:650}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.lane{--c:var(--pink);background:#211a2c;border:1px solid var(--line);border-radius:10px;padding:20px}
+.lane.duck{--c:var(--amber)}
+.lane h3{margin:0;font-size:18px}
+.clock{white-space:nowrap;font-size:clamp(36px,6vw,60px);line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.done .clock{color:var(--c)}
+.pool{display:grid;gap:8px;height:216px;margin-top:14px;grid-template-columns:repeat(var(--cols),1fr)}
+.worker{border:1px solid #4f3f64;border-radius:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:center;justify-content:center;padding:6px;min-width:0}
+.worker i{width:clamp(12px,1.7vw,20px);aspect-ratio:1;border-radius:4px;background:#3a2f4a}
+.worker i.on{background:var(--c)}
+#verdict{font-size:20px;margin:20px 0 0;min-height:62px}
+#verdict b{color:var(--pink)}
+.steps{counter-reset:s}
+.steps li{display:grid;grid-template-columns:52px 190px 1fr;gap:4px 16px;padding:14px 10px;align-items:baseline}
+.steps li::before{counter-increment:s;content:counter(s);color:var(--amber)}
+.steps p{margin:0;color:var(--dim)}
+.steps small{color:var(--dim);font-size:14px}
+.steps small code{color:var(--amber)}
+.steps p a{display:inline;padding:0;color:var(--pink);text-decoration:underline}
+.steps p a:hover{background:none}
+.first{padding-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+caption{text-align:left;margin:0;padding:0 0 10px}
+th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--dim);font-size:15px}
+th:first-child{text-align:left}
+tbody th{color:var(--ink);font-size:inherit}
+td strong{color:var(--pink)}
+figure{margin:20px 0}
+@media(max-width:680px){
+.clock{font-size:min(8vw,44px)}.race{gap:10px}.lane{padding:12px}.pool{height:170px;gap:5px}.worker{padding:3px;gap:4px;border-radius:6px}
+.steps li{grid-template-columns:28px 1fr}.steps div{grid-column:2}.knobs>div{gap:6px}.knobs span{width:100%}.knobs button{padding:8px 11px}.limits thead{display:none}.limits tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:10px 0}.limits th,.limits td{border:0;padding:2px 0}.limits td:last-child{grid-column:1/-1}
+th,td{padding:9px 5px;font-size:14px}th:first-child{padding-left:0}
+}
+h3#chapters{font-size:18px;margin:24px 0 8px}
+.knobs{display:grid;gap:12px;margin:18px 0}
+.knobs>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.knobs span{color:var(--dim);font-size:15px;width:72px}
+.knobs [aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:var(--bg);font-weight:650}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;background:#3a2f4a;margin:12px 0}
+.bar i{display:block;transition:width .35s}
+#wait{background:var(--amber)}#move{background:var(--pink);flex:1}
+.key{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;font-size:15px;color:var(--dim)}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;background:var(--pink)}
+.key .wait::before{background:var(--amber)}
+#lesson{margin:12px 0 0;min-height:54px}
+.limits th,.limits td{text-align:left;white-space:normal;vertical-align:top}
+.limits td:last-child{color:var(--dim)}
+@media(max-width:680px){.knobs span{width:100%}#lesson{min-height:80px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}

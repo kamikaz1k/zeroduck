@@ -22,7 +22,7 @@
 </head>
 <body>
 <main>
-<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="streaming.html" aria-current="page">Streaming</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="streaming.html" aria-current="page">Streaming</a><a href="serverless.html">Serverless</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <header>
 <h1>Counting more groups than fit in memory</h1>
 <p class="lede">Part <b>49,981</b> appeared more often than any other part in 6 million order lines. It never made the top ten in a single file. How can ZeroDuck find it without keeping every count in memory?</p>
@@ -94,7 +94,7 @@
   <noscript><p>At 131,072 keys the query used 8.2 MiB of peak resident memory, 68.7 MiB of scratch and took 449 ms. At 4,096 keys it used 2.4 MiB of resident memory, 175 MiB of scratch and took 800 ms.</p></noscript>
 </section>
 <section id="results" aria-labelledby="bench">
-  <h2 id="bench">How did it compare with DuckDB?</h2>
+  <h2 id="bench">How did the file list affect execution?</h2>
   <figure>
     <table>
       <caption>Median elapsed time, including startup, SQL and CSV output</caption>
@@ -106,7 +106,7 @@
         <tr><th scope="row">Same query with DuckDB spilling<small>DuckDB glob · 16 MiB · 7 runs</small></th><td>449 ms</td><td>462 ms</td></tr>
       </tbody>
     </table>
-    <figcaption>One pinned Linux ARM64 core, warm local files and fresh processes. DuckDB 2.0.1 read a supplied list into a SQL variable or expanded a file pattern. ZeroDuck streamed the supplied list. The last two rows share one set of ZeroDuck timings, shown in the chart above. Neither engine used a secondary index.</figcaption>
+    <figcaption>Historical run on one pinned Linux ARM64 core with warm local files and fresh processes. Iceblood was unmeasured in these streaming tests. DuckDB 2.0.1 read a supplied list into a SQL variable or expanded a file pattern. ZeroDuck streamed the supplied list. The last two rows share one set of ZeroDuck timings, shown in the chart above. Neither engine used a secondary index.</figcaption>
   </figure>
   <div class="notes">
     <p><b>File size changes the comparison.</b> The tiny files had just 64 rows each. Opening 65,537 of them magnified the cost of handling files. On the 49 larger files DuckDB led when its counts fit in memory. Its memory setting and ZeroDuck’s key limit control different resources.</p>
@@ -125,7 +125,7 @@
   <div class="notes">
     <p>The 60,208-byte streaming reader runs one query at a time on a trusted, fixed list of local files. It supports scalar aggregates and <code>COUNT(*)</code> by one signed integer key. Joins and DISTINCT keep their existing in-memory limits in the regular reader.</p>
     <p><b>Check the exit status.</b> With 131,072 keys in memory, the part ranking stopped at a scratch limit of 68 MiB and succeeded at 69 MiB. The operating system releases both temporary files when the reader exits. A failed CSV write can leave an incomplete result in a pipe. Use the result only on success.</p>
-    <p>For a selective lookup, the <a href="secondary-index.html">secondary index</a> helps skip irrelevant data. That remote experiment is separate. This reader relies on the caller to supply every file in the snapshot. These local measurements leave remote discovery and petabyte-scale execution open.</p>
+    <p>For a selective lookup, the <a href="secondary-index.html">secondary index</a> helps skip irrelevant data. The <a href="https://github.com/kamikaz1k/zeroduck#stream-a-pinned-r2-snapshot">remote adapter</a> can feed a pinned selection to the reader. This experiment timed local files only.</p>
   </div>
 </section>
 
