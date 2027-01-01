@@ -7,11 +7,14 @@ import math
 from pathlib import Path
 from statistics import median
 
-from audit import EN, LANES, NAMES, OUTPUT, pack, verify
+from audit import EN, LANES, NAMES, OUTPUT, PROFILES, check_inventory, pack, verify
 from cases import digest, require
 
 RAW = OUTPUT/"recordings"
 HISTORY = OUTPUT/"history.json"
+# The first release predates the four-CPU timer. Only these exact archived
+# bytes may use that previous collector. Recheck bindings, answers and tools.
+PRE_CLOUD = "6e7807872f4934974b4033581d5560dd3daa66cca246c75b94b9c97a40402f6f"
 LABELS = {"single":"18 single-table queries", "join":"18 aggregate joins",
           "extra":"14 additional scans", "probe":"Tiny query"}
 ROUTES = {
@@ -43,9 +46,10 @@ def summary(bundle, latest=False):
     cold = {}
     lanes = {}
     for stem,samples in grouped.items():
-        mode,cpus,n,_ = LANES[stem]
+        original = "open4" if stem.startswith("request") else stem
+        mode,cpus,n,_ = PROFILES[bundle["schema"]][original]
         seen += sum(map(len,samples.values()))
-        engines = receipts[stem][0]["engines"]
+        engines = receipts[original][0]["engines"]
         if mode == "startup":
             for (_,b,e),rs in samples.items():
                 cold.setdefault(b,{})[e] = dict(open=percentiles(rs,"open_ns"), wall=percentiles(rs,"wall_ns"),
@@ -76,6 +80,7 @@ def summary(bundle, latest=False):
             totals[suite] = out
         lanes[stem] = dict(cpus=cpus, rounds=n, engines=engines, totals=totals, queries=queries)
     return dict(id=stamp, start=start, end=end, checked=seen, policy=inv["policy"], images=inv["images"],
+                **({"host":bundle["host"]} if "host" in bundle else {}),
                 scriptBytes=sum(v["bytes"] for v in inv["support"].values()), probe=inv["cases"]["startup"]["bytes"],
                 files=len(inv["files"]), bytes=sum(x["bytes"] for x in inv["files"].values()),
                 startup=cold, starts=LANES["start72"][2], lanes=lanes)
@@ -170,7 +175,11 @@ def replay():
     history = []
     for p in records:
         content = p.read_bytes()
-        row = summary(json.loads(gzip.decompress(content)), latest=p==records[-1])
+        bundle = json.loads(gzip.decompress(content))
+        legacy = digest(content)==PRE_CLOUD
+        if legacy:
+            check_inventory(bundle["inventory"], True)
+        row = summary(bundle, latest=p==records[-1] and not legacy)
         require(row["id"]+".json.gz" == p.name, "timestamp mismatch")
         row.update(receipt=digest(content))
         history.append(row)

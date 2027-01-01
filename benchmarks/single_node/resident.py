@@ -121,23 +121,23 @@ def main(opts):
         for rep, order in enumerate(schedule(EN, opts.rounds, SEED+i)):
             for seat, e in enumerate(order):
                 with connection(c, e, cpu) as p:
-                    # A new session per engine and round. Run this exact
-                    # query once to establish its data and metadata cache.
-                    for seq in (1,2):
+                    # Never pool requests at different depths of cache reuse.
+                    for seq in range(1, opts.requests + 1):
                         elapsed, body = query(p, c, e, n, seq)
+                        order = {"request":seq} if opts.requests == 4 else {}
                         if e == "ice":
                             fingerprint = digest(body)
                             if fingerprint not in seen:
                                 event("ipc", body=base64.b64encode(body).decode(), fingerprint=fingerprint)
                                 seen.add(fingerprint)
                             event("arrow", key=key, engine=e, repeat=rep, seat=seat, mode="resident",
-                                  warmup=seq==1, fingerprint=fingerprint, wall_ns=elapsed)
+                                  warmup=seq==1, fingerprint=fingerprint, wall_ns=elapsed, **order)
                         else:
                             sha, rows = validate(c, body, e)
                             require(rows == n, "row count")
-                            if seq == 2:
+                            if seq == 2 or opts.requests == 4:
                                 event("sample", key=key, engine=e, repeat=rep, seat=seat, mode="resident",
-                                      wall_ns=elapsed, sha=sha, rows=rows)
+                                      wall_ns=elapsed, sha=sha, rows=rows, **order)
         print(key, "OK", file=sys.stderr, flush=True)
     require(env == read_env(), "session images changed")
     event("end", end=int(time.time()))
@@ -146,6 +146,7 @@ def main(opts):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--rounds", type=int, default=6)
-    p.add_argument("--cpus", type=int, choices=(1,8), default=8)
+    p.add_argument("--cpus", type=int, choices=(1,4,8), default=8)
+    p.add_argument("--requests", type=int, choices=(2,4), default=2)
     p.add_argument("--only", nargs="+")
     main(p.parse_args())

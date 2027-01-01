@@ -3,9 +3,10 @@ from collections import Counter, defaultdict
 import itertools
 import json
 import math
+from pathlib import Path
 import re
 
-from cases import BASE, EN, additional, digest, file_hash, require
+from cases import BASE, EN, additional, cases, digest, file_hash, require
 from decode import checked_rows
 
 ROOT = BASE.parent
@@ -25,14 +26,21 @@ LANES = {
     "entry8": ("entry", 8, 8, BOTH),
     "extra8": ("extra", 8, 6, ("extra",)),
 }
+HOSTED = {name.replace("8","4"): (mode,min(4,cpu),n,suites)
+          for name,(mode,cpu,n,suites) in LANES.items()}
+PROFILES = {1: LANES, 2: HOSTED}
 SQL_FILES = ("sql/cases.tsv", "results/sql/archive.tsv", "sql/joins/cases.tsv",
              "sql/joins/answers.txt", "sql/other.tsv")
 SOURCES = ("cases.py","collect.py","entrypoint.py","inventory.py","measure.c","resident.py")
 
 
-def source_ids():
-    return {**{name:file_hash(BASE/name) for name in SQL_FILES},
-            **{name:file_hash(BASE/"single_node"/name) for name in SOURCES}}
+def source_ids(schema=1):
+    ids = {**{name:file_hash(BASE/name) for name in SQL_FILES},
+           **{name:file_hash(BASE/"single_node"/name) for name in SOURCES}}
+    if schema == 2:
+        for name in ("setup.sh","inputs.sh","measure.sh","requirements.txt"):
+            ids["hosted/"+name] = file_hash(BASE/"hosted"/name)
+    return ids
 
 
 def sha(s):
@@ -62,10 +70,10 @@ def known_files():
     return refs
 
 
-def check_inventory(inv, latest):
+def check_inventory(inv, latest, cores=8):
     policy = inv["policy"]
     require(policy["os"] == "Linux" and policy["arch"] == "aarch64"
-            and policy["memory"] == 5 * 2**30 and policy["cpu_max"] == ["800000","100000"],
+            and policy["memory"] == 5 * 2**30 and policy["cpu_max"] == [str(cores*100000),"100000"],
             "wrong machine budget")
     require(set(inv["images"]) == set(EN), "missing engine")
     for e,r in inv["images"].items():
@@ -92,14 +100,18 @@ def check_inventory(inv, latest):
         paths = c["inputs"]
         require(paths and len(set(paths)) == len(paths) and
                 c["bytes"] == sum(files[p]["bytes"] for p in paths), f"file list {k}")
-    for line in (BASE/"results/sql/archive.tsv").read_text().splitlines():
-        name,sql,paths = line.split("\t")
+    manifest = [Path("/tmp",p) if p.startswith("holdout/") else Path(p) for p in refs]
+    suite = [*cases(Path("fixtures"), manifest), *additional()]
+    require([c["key"] for c in suite] == list(inv["cases"]), "changed query order")
+    for original in suite:
+        name = original["key"]
         c = inv["cases"][name]
-        require(c["sql"] == digest(sql.encode()) and
-                c["inputs"] == [p.removeprefix("/store/parquet/").removeprefix("/tmp/")
-                                for p in paths.split()], f"changed SQL {name}")
-    for c in additional():
-        require(inv["cases"][c["key"]]["sql"] == digest(c["sql"].encode()), "extra SQL")
+        paths = [*original["paths"]]
+        if "dimension" in original:
+            paths.append(original["dimension"])
+        require(c["sql"] == digest(original["sql"].encode()), f"changed SQL {name}")
+        require(c["inputs"] == [p.removeprefix("/store/parquet/").removeprefix("/tmp/")
+                                for p in paths], f"changed ordered inputs {name}")
 
 
 def check_cache(r, inv):
@@ -131,10 +143,11 @@ def check_order(trials, engines, entry):
             require(len(set(orders[start:start+n])) == n, "incomplete order rotation")
 
 
-def check_lane(stem, raw, inv):
-    mode,cpu,reps,suites = LANES[stem]
+def check_lane(stem, raw, inv, profile=LANES):
+    mode,cpu,reps,suites = profile[stem]
     engines = list(EN) + (["launcher"] if mode in ("startup","entry") else [])
-    rows = list(checked_rows(raw)) if mode=="resident" else raw
+    four = mode=="resident" and profile is HOSTED
+    rows = list(checked_rows(raw, 4 if four else 2)) if mode=="resident" else raw
     head,tail = rows[0],rows[-1]
     require(head["event"] == "begin" and tail["event"] == "end" and
             head["start"] <= tail["end"], "partial measurement")
@@ -143,15 +156,19 @@ def check_lane(stem, raw, inv):
     keys = [k for k,c in inv["cases"].items() if c["suite"] in suites]
     require(len(keys) == head["count"], "case count")
     bands = ("fresh","cold") if mode=="startup" else ("resident",) if mode=="resident" else ("fresh",)
+    if four:
+        bands = (1,2,3,4)
     actual = {}
     grouped = defaultdict(list)
     current = None
+    pending = []
     positions = {}
     for r in rows[1:-1]:
         k = r["key"]
         c = inv["cases"][k]
         require(r["sha"] == c["answer"] and r["rows"] > 0, f"{k} wrong result")
         if r["event"] == "checked":
+            require(not pending, "interrupted session")
             require(k not in actual and r["suite"] == c["suite"], "duplicate or wrong preflight")
             current = k
             actual[k] = r["rows"]
@@ -159,6 +176,12 @@ def check_lane(stem, raw, inv):
             continue
         require(r["event"] == "sample" and k == current and r["rows"] == actual[k], "unverified sample")
         b,i,j,e = r["mode"],r["repeat"],r["seat"],r["engine"]
+        if four:
+            require(b == "resident", "invalid session mode")
+            b = r["request"]
+            if not pending:
+                pending = [(e,i,j,t) for t in bands]
+            require(pending.pop(0)==(e,i,j,b), "broken request sequence")
         require(b in bands and e in engines and 0 <= i < reps and 0 <= j < len(engines)
                 and j not in positions[k][b][i], "duplicate or invalid sample")
         positions[k][b][i][j] = e
@@ -171,7 +194,7 @@ def check_lane(stem, raw, inv):
             else:
                 require(r["open_ns"] == 0 and not r["resident"], "unexpected page probe")
         grouped[k,b,e].append(r)
-    require(list(actual) == keys, "wrong cases or order")
+    require(not pending and list(actual) == keys, "wrong cases or order")
     for k in keys:
         for b in bands:
             trials = positions[k][b]
@@ -181,23 +204,46 @@ def check_lane(stem, raw, inv):
     return grouped
 
 
-def pack(directory):
-    return dict(schema=1, sources=source_ids(), inventory=json.loads((directory/"inventory.json").read_bytes()),
-                trials={stem:list(map(json.loads,(directory/(stem+".jsonl")).read_bytes().splitlines()))
-                        for stem in LANES})
+def pack(directory, schema=1):
+    result = dict(schema=schema, sources=source_ids(schema),
+                  inventory=json.loads((directory/"inventory.json").read_bytes()),
+                  trials={stem:list(map(json.loads,(directory/(stem+".jsonl")).read_bytes().splitlines()))
+                          for stem in PROFILES[schema]})
+    if schema==2:
+        result["host"] = json.loads((directory/"host.json").read_bytes())
+    return result
+
+
+def check_host(host):
+    require(set(host)=={"run","attempt","commit","model","image","label","allowed","swap","runner"}
+            and host["label"]=="ubuntu-24.04-arm" and host["runner"]=="github-hosted"
+            and host["allowed"]==list(range(4)) and host["swap"]==0, "unexpected runner or limits")
+    require(all(type(host[k]) is int and host[k]>0 for k in ("run","attempt"))
+            and re.fullmatch("[0-9a-f]{40}",host["commit"])
+            and re.fullmatch(r"[\w .()+/@-]{1,120}",host["model"])
+            and re.fullmatch(r"[0-9.]+",host["image"]), "invalid VM metadata")
 
 
 def verify(bundle, latest=False):
-    require(bundle["schema"] == 1 and set(bundle["trials"]) == set(LANES), "incomplete recording")
+    schema = bundle["schema"]
+    require(schema in PROFILES and set(bundle["trials"]) == set(PROFILES[schema]), "incomplete recording")
+    if schema==2:
+        check_host(bundle["host"])
     if latest:
-        require(bundle["sources"] == source_ids(), "benchmark inputs changed since measurement")
+        require(bundle["sources"] == source_ids(schema), "benchmark inputs changed since measurement")
     inv = bundle["inventory"]
-    check_inventory(inv, latest)
+    check_inventory(inv, latest, 4 if schema==2 else 8)
     intervals = []
     out = {}
-    for stem in LANES:
+    for stem in PROFILES[schema]:
         raw = bundle["trials"][stem]
-        out[stem] = check_lane(stem,raw,inv)
+        grouped = check_lane(stem,raw,inv,PROFILES[schema])
+        if stem=="open4":
+            for request in range(1,5):
+                name = stem if request==2 else f"request{request}"
+                out[name] = {k:v for k,v in grouped.items() if k[1]==request}
+        else:
+            out[stem] = grouped
         intervals.append((raw[0]["start"],raw[-1]["end"]))
     intervals.sort()
     require(all(a[1] <= b[0] for a,b in zip(intervals,intervals[1:])), "overlapping benchmarks")

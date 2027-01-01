@@ -40,7 +40,12 @@ int main(int argc, char **argv) {
     /* NCPUS OBSERVED_PATH|- CSV_FILE STDERR_FILE COMMAND ... */
     if (argc < 6) return 120;
     const int n = atoi(argv[1]);
-    if (n != 1 && n != 8) return 120;
+    if (n != 1 && n != 4 && n != 8) return 120;
+    cpu_set_t allowed;
+    if (sched_getaffinity(0, sizeof allowed, &allowed)) fail("getaffinity");
+    int available = CPU_COUNT(&allowed);
+    if (available < n || available < 2) return 120;
+    for (int i = 0; i < available; i++) if (!CPU_ISSET(i, &allowed)) return 120;
     const int probe = argv[2][0] != '-';
     int watch = -1;
     if (probe) {
@@ -52,7 +57,7 @@ int main(int argc, char **argv) {
     if (!out || !err) fail("result");
     /* A single observer on the last CPU, otherwise idle while the CLI runs.
      * Pin the child before exec. Include fork, redirection and affinity. */
-    pin(7, 1);
+    pin(available - 1, 1);
     const int64_t start = tick();
     pid_t pid = fork();
     if (pid < 0) fail("fork");

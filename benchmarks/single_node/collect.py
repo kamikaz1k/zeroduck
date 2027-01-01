@@ -19,6 +19,9 @@ PROBES = (*EN, "launcher")
 KEYS = "wall_ns open_ns cpu_us maxrss_kib minor major inblocks outblocks exit".split()
 SEED = 348795
 CAP = Path("/sys/fs/cgroup")
+if not (CAP / "memory.max").exists():
+    # On a native Linux host our transient service has its own cgroup.
+    CAP = CAP / Path("/proc/self/cgroup").read_text().strip().split("0::/")[-1]
 WORK = Path(os.environ["W"]).resolve()
 ENV = dict(PATH="/usr/bin:/bin", HOME=str(WORK / "home"), LC_ALL="C", TMPDIR=str(WORK / "tmp"),
            OPENBLAS_NUM_THREADS="1", TZ="UTC")
@@ -145,7 +148,7 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=["startup", "queries", "extra"])
-    p.add_argument("--cpus", type=int, choices=(1,8), default=8)
+    p.add_argument("--cpus", type=int, choices=(1,4,8), default=8)
     p.add_argument("--rounds", type=int, required=True)
     p.add_argument("--only", nargs="+")
     run(p.parse_args())

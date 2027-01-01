@@ -37,16 +37,16 @@ def main(args):
     selected = [bound(c) for c in cases(WORK) if c["suite"] != "probe" and
                 (not args.only or c["key"] in args.only)]
     require(selected and (not args.only or set(args.only) == {x["key"] for x in selected}), "missing cases")
-    event("begin", policy=env, start=int(time.time()), cpus=8, engines=PROBES, mode="entry",
+    event("begin", policy=env, start=int(time.time()), cpus=args.cpus, engines=PROBES, mode="entry",
           count=len(selected), rounds=args.rounds)
     for i, c in enumerate(selected):
-        checks = [sample(c, e, 8, "fresh") for e in PROBES]
+        checks = [sample(c, e, args.cpus, "fresh") for e in PROBES]
         require(len({(r["sha"],r["rows"]) for r in checks}) == 1, "preflight mismatch")
         event("checked", key=c["key"], sha=c["sha"], suite=c["suite"], rows=checks[0]["rows"])
         for rep, order in enumerate(balanced(args.rounds, SEED+i)):
             for seat, e in enumerate(order):
                 event("sample", key=c["key"], engine=e, repeat=rep, seat=seat, mode="fresh",
-                      **sample(c, e, 8, "fresh"))
+                      **sample(c, e, args.cpus, "fresh"))
         print(c["key"], "OK", file=sys.stderr, flush=True)
     require(env == read_env(), "images changed")
     event("end", end=int(time.time()))
@@ -55,5 +55,6 @@ def main(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--rounds", type=int, default=8)
+    p.add_argument("--cpus", type=int, choices=(4,8), default=8)
     p.add_argument("--only", nargs="+")
     main(p.parse_args())

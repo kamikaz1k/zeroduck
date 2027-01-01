@@ -1,0 +1,33 @@
+name: Compare ZeroDuck, DuckDB and Iceblood
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify hardware, executables and cold-start observability
+        run: bash benchmarks/hosted/setup.sh
+      - name: Reproduce the pinned Parquet inputs
+        run: bash benchmarks/hosted/inputs.sh
+      - name: Run all engines in one four-CPU, 5 GiB cgroup
+        run: bash benchmarks/hosted/measure.sh
+      - name: Replay every answer before reporting
+        run: |
+          PYTHONPATH=$PWD/.build/py python3 -B benchmarks/single_node/cloud.py \
+            --package .build/hosted --out .build/export | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: arm64-results
+          path: |
+            .build/export/*.json.gz
+            .build/hosted/*.json
+            .build/hosted/*.jsonl
+          if-no-files-found: warn
+          retention-days: 14

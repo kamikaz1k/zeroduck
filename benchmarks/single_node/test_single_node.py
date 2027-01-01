@@ -43,6 +43,23 @@ class Recording(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"release pin"):
             check_inventory(inv,True)
 
+    def test_sql_and_ordered_inputs_match_original_bindings(self):
+        for name in ("startup","join-clickbench","check-os","taxi"):
+            inv = deepcopy(self.inv)
+            inv["cases"][name]["sql"] = "0"*64
+            with self.assertRaisesRegex(ValueError,"changed SQL "+name):
+                check_inventory(inv,True)
+        for name in ("check-os","join-taxi-multi","taxi"):
+            inv = deepcopy(self.inv)
+            case = inv["cases"][name]
+            if name == "join-taxi-multi":
+                case["inputs"][-1] = "fixtures/joins/zones.parquet"
+                case["bytes"] = sum(inv["files"][p]["bytes"] for p in case["inputs"])
+            else:
+                case["inputs"].reverse()
+            with self.assertRaisesRegex(ValueError,"changed ordered inputs "+name):
+                check_inventory(inv,True)
+
     def test_each_input_and_launch_page_cold_or_resident(self):
         for mode,engine,key in (("cold","duck","code"),("fresh","ice","data"),
                                 ("cold","launcher","table"),("cold","zero","data")):

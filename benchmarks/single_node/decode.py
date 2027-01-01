@@ -9,7 +9,7 @@ from pathlib import Path
 from cases import digest, require, validate
 
 
-def checked_rows(rows):
+def checked_rows(rows, requests=2):
     import pyarrow as pa
 
     ipc = {}
@@ -41,12 +41,19 @@ def checked_rows(rows):
             require(r["key"] == c["key"] and r["engine"] == "ice", "wrong IPC case")
             sha, n = validate(c, ipc[r["fingerprint"]], "pipe")
             require(c["rows"] == n and k not in seen, "extra result")
-            if r.pop("warmup"):
-                require(k not in warmed, "duplicate warmup")
-                warmed.add(k)
-                continue
-            require(k in warmed, "missing warmup")
-            seen.add(k)
+            if requests == 4:
+                require(r.pop("warmup") == (r["request"] == 1), "wrong IPC request")
+                if r["request"] == 1:
+                    warmed.add(k)
+                if r["request"] == 4:
+                    seen.add(k)
+            else:
+                if r.pop("warmup"):
+                    require(k not in warmed, "duplicate warmup")
+                    warmed.add(k)
+                    continue
+                require(k in warmed, "missing warmup")
+                seen.add(k)
             r.update(event="sample", rows=n, sha=sha)
         yield r
     require(seen == warmed and seen, "incomplete IPC trial")

@@ -31,7 +31,7 @@ def relation(names):
     return "read_parquet([" + ",".join("'" + n + "'" for n in names) + "])"
 
 
-def cases(work):
+def cases(work, manifest=None):
     small = str(work / "orders.parquet")
     short = "SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;"
     yield dict(key="startup", suite="probe", paths=[small], sql=short.replace("FROM t", "FROM "+relation([small])),
@@ -48,7 +48,12 @@ def cases(work):
             "taxi": (Path("taxi"), "*.parquet", 12), "hits": (Path("hits"), "*.parquet", 100),
             "lineitem": (Path("/tmp/holdout/balanced"), "*.parquet", 12)
         }.get(kind, (joins, kind + "-*.parquet", 10 if kind in ("sf1","sf10") else 8))
-        paths = sorted(str(p) for p in base.glob(mask))
+        if manifest is None:
+            paths = sorted(str(p) for p in base.glob(mask))
+        else:
+            # Offline replay uses only the pinned file lists, never the
+            # untrusted order, dimensions or SQL in a measurement.
+            paths = sorted(str(p) for p in manifest if p.parent == base and p.match(mask))
         require(len(paths) == n, f"missing join files {kind}")
         dimension = str(joins / (dim + ".parquet"))
         # The native join takes two pre-bound argv relations. Reference
