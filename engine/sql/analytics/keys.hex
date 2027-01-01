@@ -8,7 +8,7 @@
 ; A decoded Parquet dictionary ID already resolves to one unique, stable
 ; address within this frame. Cache (address, frame, local id) in the last
 ; 512 KiB. PLAIN pointers may evict an entry but never alias another one.
-84020491 cb000014 043c42d3 06dfa0d2
+44124091 cb000014 043c42d3 06dfa0d2
 6602068b c614048b 873e40f9 c41440a9
 1f0004eb e1000054 ff0005eb a1000054
 c10840f9 040880d2 e40600a9 0cf5ff17
@@ -89,7 +89,7 @@ ff0009eb 00014cfa c19ffe54 63000191
 ; @3836 Record reusable dictionaries small enough for the 16K-entry memo.
 bf1040f1 0861fe54 825a40f9 230080d2
 6320d89a 420003aa 825a00f9 02f3ff17
-; @3844 Reserve four bytes in unused field 0 for key positions 1..4.
+; @3844 Use x18+16 KiB for 256 one-based key representation modes.
 ; Decide once, on the first long string. 1 = inline, 2 = local IDs.
 ; Never switch on a later frame, a PLAIN fallback, or a spill. A different
 ; policy could split a single SQL group across two representations.

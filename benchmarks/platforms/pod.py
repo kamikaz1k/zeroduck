@@ -109,6 +109,18 @@ class Worker(BaseHTTPRequestHandler):
             return self.answer(503)
         if ticket and ticket in self.server.finished:
             return self.answer(409)
+        if isinstance(event, dict) and event.get("rpc") == "ZQW2":
+            # One synchronous close-delimited reply. Only a complete
+            # end receipt can commit the coordinator's provisional merge.
+            self.close_connection = True
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-zeroduck-batches")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            context.batch_write = self.wfile.write
+            handler(event, context)
+            return
         result = handler(event, context)
         if isinstance(event, dict) and event.get("rpc") == "ZQW1":
             # A different worker may have failed while we were preparing

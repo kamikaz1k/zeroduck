@@ -24,6 +24,12 @@ CHANNEL_TESTS = {"remote-protocol", "remote-physical", "ice-publication", "repla
 CHECKS = [
     Check("facts", "audit", "Reader defaults, proof controls, capability page", f"{STD} workspace/facts.py"),
     Check(
+        "analytics-capacity",
+        "audit",
+        "Verify the three-engine boundary matrix, fallback resources and review register",
+        f"{STD} benchmarks/analytics/test_capacity.py -v",
+    ),
+    Check(
         "analytics-report",
         "audit",
         "Recompute analytical benchmark pairs, resource profiles and dashboard values",
@@ -210,6 +216,13 @@ CHECKS = [
         f"{PY} workspace/environment.py",
     ),
     Check("layout", "build", "Build positional and SQL readers, check memory maps", "bash tests/layout.sh"),
+    Check(
+        "single-node",
+        "build",
+        "Check startup page residency, SQL answers and three-engine single-node timings",
+        f"{PY} benchmarks/single_node/test_single_node.py -v",
+        ("tools",),
+    ),
     Check(
         "analytics-layout",
         "build",

@@ -1,0 +1,29 @@
+; @4232 The binder places whole arrays either inline or after the
+; fixed header. The driver inserts the budget just after the header.
+; Descriptors start at +576 KiB. Constants start at +832 KiB.
+621640f9 5f0440f1 485ffe54 620100b4
+61424291 5f4000f1 42e47ad3 69000054
+88efff97 05000014 e00301aa 61021091
+20f3ff97 1f2003d5 627a40b9 5f0840f1
+; @4248 Read full literal slots, including those from nested CASE.
+885dfe54 620100b4 61424391 5f0001f1
+42ec7cd3 69000054 7aefff97 05000014
+e00301aa 61022091 12f3ff97 1f2003d5
+cc000014 1f2003d5 1f2003d5 1f2003d5
+; @4264 Presence-only fields 5..8 become physical 12..15, separate
+; from fixed-width decimals. A COUNT never sees a pointer or float.
+bc010014 28dcfe54 391f0091 ebf6ff17
+; @4268 Advance over DOUBLE, FLOAT and BINARY. Reject BOOLEAN here.
+3f3300f1 63defe54 3f3b00f1 a013fe54
+830080d2 68370054 3f3300f1 61010054
+030180d2 09000014 1f2003d5 1f2003d5
+; @4280 BINARY lengths do not include their prefix.
+5f1000f1 6312fe54 034440b8 421000d1
+1f2003d5 1f2003d5 5f0003eb a311fe54
+0000038b 010080d2 c0035fd6 1f2003d5
+; @4292 PLAIN BOOLEAN packs the non-null entries into ceil(n/8) bytes.
+; The common comparison with the exact page end checks this advance.
+3f3b00f1 61010054 c110feb5 c21d0091
+000c428b 8c5640f9 010080d2 818700f8
+8c0500f1 c1ffff54 9df1ff17 1f2003d5
+e130feb4 79f1ff17 1f2003d5 1f2003d5

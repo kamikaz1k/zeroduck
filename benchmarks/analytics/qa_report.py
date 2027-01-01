@@ -34,7 +34,8 @@ ENGINES = ("zero", "duckdb")
 ORIGINAL_IMAGE = "6b05c89bb6a319819368cae62420901ee439143eb2d6b09e4ddebe11d0520792"
 # SF1 distributed study at 1826513. A newer local reader cannot attest to these runs.
 LINEITEM_IMAGE = "244363b414522cf7bb2bcd589e03825c0bfaa4cd43cae9a8ef42dadb1215a159"
-LIMITS = Budget(scratch_mib=200)
+# The archived measurements used single-message partials.
+LIMITS = Budget(scratch_mib=200, partial_mib=4, output_mib=8)
 PHYSICAL = {
     "sales": (
         8,

@@ -19,12 +19,29 @@ The readers execute the original hand-authored instructions.
 ## Analytical SQL on pinned columns
 
 The [ZQA1 checks](analytics_proofs.py) pack all three native images again
-and match their deployed hashes. Z3 and Bitwuzla agreed on 48 conditions
-in 24 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
+and match their deployed hashes. Z3 and Bitwuzla agreed on 68 conditions
+in 34 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
 also covers a negative test. Keeping just the first posting loses a group
 when two keys contribute disjoint masks.
 
-The properties cover two mask unions, one UTF-8 hash step each in the
+The wide-schema check covers one bit insertion for a slot in 1 through
+63. It preserves all prior selections and leaves the reserved bit unchanged.
+It assumes a valid slot. Tokenization and field lookup have separate tests.
+The header calculation includes the relation slot through 512 active fields.
+The frame alignment check ensures the decoded vectors start beyond the
+last input byte. The vector-end fragment proves that allocating one column
+advances the cursor by nine bytes per row before the independent native
+arena check. Neither fragment proves the publisher or range verifier.
+Another check proves the rounded byte count for a Boolean
+page given its number of non-null rows. These rely on validated dimensions.
+
+The external merge checks cover progress on a successful short read or
+write, the final shorter input range, and rounding a disk allocation
+without consuming bytes reserved for sorted runs. A separate check extracts
+the join slice start and frame dimensions. They do not establish the
+operating system's I/O behavior, exact-once delivery or sorted output.
+
+The other properties cover two mask unions, one UTF-8 hash step each in the
 writer and binder, adding two defined counts under a representability
 premise, carry across two 64-bit words and advancing a short disk read.
 The carry property covers addition modulo 2^128. The signed overflow
@@ -56,7 +73,7 @@ Only lengths 4…8 produce an offset at most four, and the second four-byte
 read then ends at the string boundary. The [guarded comparisons](../tests/sql/analytics_keys.py)
 exercise the dispatch, both loads, misses, repeated literals and NULLs.
 
-The 168 bytes checked across 24 fragments and 160 concrete examples
+The 312 bytes checked across 34 fragments and 212 concrete examples
 leave the parser, date conversion, decimal rounding, complete expressions,
 aggregates, ordering and distributed execution open.
 The [SQL fixture and fault tests](../benchmarks/analytics/qualify.sh)

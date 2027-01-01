@@ -1,0 +1,39 @@
+; @4644 Field arrays start at x18 + 128 KiB. A narrow plan keeps
+; the old encoding. Expand its mask once, outside the scan loop.
+690240f9 3f0108f1 c82bfe54 a92bfeb4
+3ffd00f1 68020054 40824091 61020291
+020880d2 87f1ff97 40864091 610a4091
+210001d1 020880d2 82f1ff97 408a4091
+610a40f9 22004092 02000039 21fc41d3
+00040091 81ffffb5 06000014 1f2003d5
+; @4668 Read the complete extension on wide plans.
+41824091 020086d2 daedff97 1f2003d5
+603240f9 ffedff17 1f2003d5 1f2003d5
+; @4676 Split by ordinal. The build side retains selected fields
+; above the split. The compact list excludes the join key itself.
+408a4091 418e4091 429e4091 630240f9
+64be5fb9 250080d2 06686538 bf0009eb
+88000054 26682538 1f682538 05000014
+86000034 bf0004eb 40000054 45240078
+a5040091 bf0003eb 89feff54 5f000079
+260080d2 14f7ff17 1f2003d5 1f2003d5
+; @4700 The probe phase and its vector pointers are disjoint
+; from both the build-side payload list and decoder buffers.
+408a4091 418e4091 020082d2 55f1ff97
+22f7ff17 1f2003d5 1f2003d5 1f2003d5
+; @4708 Resolve validity-only fixed physical fields.
+3f2700f1 81c8ff54 59864091 396b7838
+393f0091 2df5ff17 1f2003d5 1f2003d5
+; @4716 A length-prefixed binary field is tag 15. Fixed widths
+; are above 15 and always use the same checked skip as DOUBLE.
+3f3f00f1 60c9ff54 233f00d1 4ffeff17
+; @4720 Only an indivisible row can extend its input past +29 MiB.
+; A one-row stream can use the existing +20..+93 MiB allocation.
+; Decoded bytes still start at max(+29, align16(end)) below, and
+; reserve @432 checks every advance before any data is written.
+5f0400f1 61b4fd54 0092a0d2 3f0000eb
+08b4fd54 eaedff17 1f2003d5 1f2003d5
+; @4728 Decoded data starts above the aligned end of the input.
+; The ordinary check at 432 still stops at +93 MiB.
+7702178b c03e0091 00ec7c92 ff0200eb
+f722809a 4aefff17 1f2003d5 1f2003d5

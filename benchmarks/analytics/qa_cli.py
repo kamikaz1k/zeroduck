@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from qa_driver import Budget, run
+from qa_native import FinalOutput
 from r2_pages import Local, check, encode, read_ticket
 
 
@@ -18,7 +19,7 @@ def parser():
         "--lookup-pin", type=Path, help="second local ZQA1 pin for an inner join"
     )
     p.add_argument(
-        "--lookup-mib", type=int, help="build payload cap, 1 to 64 MiB (default 64)"
+        "--lookup-mib", type=int, help="require one build of 1–64 MiB (default splits at 64 MiB)"
     )
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument(
@@ -69,31 +70,32 @@ def main(args):
         check(args.objects.is_dir(), "missing local object directory")
         store = Local(args.objects)
         channels = None
-    options = {"no_index": args.no_index, "folder": args.scratch_dir}
-    if args.lookup_pin:
-        from qa_join import join
+    with FinalOutput(args.scratch_dir) as result:
+        options = {"no_index": args.no_index, "folder": args.scratch_dir, "result": result}
+        if args.lookup_pin:
+            from qa_join import join
 
-        data, stats = join(
-            args.native_dir,
-            store,
-            pin,
-            read_ticket(args.lookup_pin),
-            args.sql,
-            budget,
-            lookup_mib=64 if args.lookup_mib is None else args.lookup_mib,
-            **options,
-        )
-    else:
-        data, stats = run(
-            args.native_dir,
-            store,
-            pin,
-            args.sql,
-            budget,
-            channels=channels,
-            **options,
-        )
-    sys.stdout.buffer.write(data)
+            _, stats = join(
+                args.native_dir,
+                store,
+                pin,
+                read_ticket(args.lookup_pin),
+                args.sql,
+                budget,
+                lookup_mib=args.lookup_mib,
+                **options,
+            )
+        else:
+            _, stats = run(
+                args.native_dir,
+                store,
+                pin,
+                args.sql,
+                budget,
+                channels=channels,
+                **options,
+            )
+        result.write_to(sys.stdout.buffer)
     if args.stats:
         sys.stderr.buffer.write(encode(stats) + b"\n")
 

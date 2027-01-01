@@ -61,7 +61,7 @@ def assemble(out, *, controls=False, coordinator=False, exchange=False, analytic
         verify(source)
         for filename in IMAGES:
             shutil.copyfile(source / filename, out / filename)
-        names += ["analytics/qa_" + n + ".py" for n in ("wire", "native", "index", "worker")]
+        names += ["analytics/qa_" + n + ".py" for n in ("wire", "native", "index", "worker", "batches", "layout")]
         if coordinator:
             names += ["analytics/qa_driver.py", "analytics/qa_cli.py", "analytics/qa_join.py"]
         if controls:

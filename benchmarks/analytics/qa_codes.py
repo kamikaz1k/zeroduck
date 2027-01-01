@@ -14,13 +14,20 @@ from qa_native import Stream, bind, verify
 GUEST = "/inputs/scatter-runtime/cpython-3.13.16-linux-aarch64-gnu/bin/python3.13"
 
 
+def parts(block):
+    if isinstance(block, (bytes, bytearray, memoryview)):
+        return (block,)
+    return block
+
+
 def native_codes(root, header, sql, block):
     deadline = monotonic() + 60
     plan = bind(root, header, sql, deadline)
     with Stream(
         root, plan, 3, capacity=2, scratch=0, output=4 << 20, folder=None, deadline=deadline
     ) as job:
-        job.send(block)
+        for piece in parts(block):
+            job.send(piece)
         return job.finish()
 
 
@@ -50,10 +57,12 @@ def producer(root):
 
         def send(header, sql, frame):
             text = sql.encode()
-            job.stdin.write(struct.pack("<II", len(text), len(frame)))
+            payload = parts(frame)
+            job.stdin.write(struct.pack("<II", len(text), sum(map(len, payload))))
             job.stdin.write(header)
             job.stdin.write(text)
-            job.stdin.write(frame)
+            for piece in payload:
+                job.stdin.write(piece)
             job.stdin.flush()
             length = job.stdout.read(4)
             if len(length) != 4:
@@ -80,11 +89,20 @@ def serve(root, stamp):
     if verify(root) != stamp:
         raise ValueError("rebuild the guest images")
     stream, out = sys.stdin.buffer, sys.stdout.buffer
+
+    def chunks(n):
+        while n:
+            piece = stream.read(min(n, 1 << 20))
+            if not piece:
+                raise ValueError("truncated publication input")
+            n -= len(piece)
+            yield piece
+
     while size := stream.read(8):
         k, n = struct.unpack("<II", size)
-        if k > 16384 or n > (9 << 20) + 16:
+        if k > 16384 or not 16 <= n <= (73 << 20) + 16:
             raise ValueError("invalid publication input")
-        reply = native_codes(root, stream.read(4096), stream.read(k).decode(), stream.read(n))
+        reply = native_codes(root, stream.read(4096), stream.read(k).decode(), chunks(n))
         out.write(struct.pack("<I", len(reply)))
         out.write(reply)
         out.flush()

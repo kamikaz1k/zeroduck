@@ -1,9 +1,10 @@
 # Analytical SQL across a pinned worker pool
 
-S20 needs two independent hosts. The local setup has one. Continue with
-A01, A03, A05 and A06 on the same Linux workers, with Kubernetes and Iceberg
-integration deferred. This opt-in path is separate from the fixed-shape
-pool and the default command-line reader.
+[V06 capacity register](CAPACITY.md) · [Current roadmap](../../ROADMAP.json) · [Answer receipts](../results/analytics/boundaries/current.json)
+
+S20 still needs two physical hosts. The capacity work here uses a local
+Linux ARM64 guest and separate local protocol tests. These milestones
+apply to the indexed SQL path unless another reader is named.
 
 | Milestone | Tested here | Remaining boundary |
 | --- | --- | --- |
@@ -11,8 +12,26 @@ pool and the default command-line reader.
 | A02 | DATE, scaled arithmetic, explicit casts, NULL logic and searched CASE passed Q1 and Q6. | 18 digits for scalar decimals, no timestamps or arbitrary functions. |
 | A03 | Local and dedicated workers use the same exact and fallback masks, handle collisions and recheck every row. Index publication and local scans support a subset of V1 Zstandard, Snappy and uncompressed pages. | The network result is from a local HTTPS mirror. Verify direct R2 and the no-pruning control with a scoped key. |
 | A05 | One reservation covers the admitted slots. Test concurrent spill, exhaustion, corrupt input, stale replies, failed workers and cleanup. | A failed task aborts this query. Already issued GETs may finish. Memory needs deployment enforcement. |
-| A06 | Four group keys, eight measures, NULL state, weighted averages, post-merge HAVING and bounded ranking with spill. Reuse local IDs for repeated names. Verify mismatched dictionaries across files, spills and independent mergers. | The wire still carries the original names and a worker's complete response must fit 4 MiB. |
-| A09 | Local integer equijoin with two pins, duplicate-preserving matches and nullable payloads. | The build side must fit in memory. The analytical worker protocol still accepts one pin. |
+| A06 | Bounded record streams, delayed commit, backpressure and interruption tests. | Lanes have separate grants. Very uneven concurrent replies can still hit one grant first. |
+| A09 | Split a local build on pre-probe overflow. Keep every duplicate. | Extra passes reread the probe. Distributed joining across ZQA1 pins remains open. |
+| A10, A14, A16 | Local spill for large rankings, long labels, run merging and final delivery. | One unrepresentable row or insufficient scratch still stops a query. |
+| A15, A18 | Paged catalog discovery, active fields and extended plan arrays. | See [hard stops and value semantics](CAPACITY.md). |
+| S06, S07 | Split physical files, reconstruct page lists, convert large groups, window postings and scan on scratch exhaustion. Stream checked ranges for a single row. | A selected row must fit the shared 73 MiB frame and vector area. Skewed conversion batches and footer memory still need separate admission. Earlier ZDR1 pins keep their existing limits. |
+
+## V06 capacity and fallback audit
+
+The [register](CAPACITY.md) links 75 reader limits to their code, evidence
+and roadmap items. Its [624 local queries](../results/analytics/boundaries/current.json)
+include every original A06 case. All 58 original answers now match
+across indexed ZeroDuck, DuckDB and Iceblood. On the expanded set the
+counts are 603, 608 and 579. Scoring counts completed answers only.
+
+The next opportunities are A18 (11 statement or plan capacity refusals),
+A15 (four active field or schema refusals) and S06 (one oversized frame,
+plus unmeasured writer pressure). These counts are upper bounds on how
+many existing cases each change could recover. Separately, five queries
+need new SQL semantics. Keep the legacy reader controls separate and
+retain explicit caller budgets when adding a fallback.
 
 ## A03 and A06 text work
 
@@ -83,13 +102,14 @@ from this three-query set.
 
 ## What to try next
 
-1. A06 needs bounded batches of partial groups across the worker
-   connection. Exercise failure before the last batch, backpressure and
-   rollback. Compare every group when spilling, retaining Q1 as a
-   regression case. A 4 MiB response divided into 64 KiB batches
-   requires 64 batches before any framing overhead.
-2. A09 still needs a partitioned join when the smaller projected table
-   exceeds 64 MiB. Measure skew and spilled bytes separately from group
+1. V06 and S06 now have a verified range stream for a single large row.
+   The frame and decoded vectors share 73 MiB. Explore a segmented
+   operator for filtered values larger than that arena and isolate the
+   trusted writer's conversion memory. A15 and A18 need a plan
+   representation for wider active projections and larger predicates.
+   Preserve request caps and reject unsupported types before scanning.
+2. A09 has a local replay path above 64 MiB. Compare a partitioned join
+   against that replay. Measure skew and spilled bytes separately from group
    spill, and preserve duplicates across partitions. On a remote reader,
    count every repeated download and pin both input versions for retries.
    Compare the cost of copying the smaller side to each worker with

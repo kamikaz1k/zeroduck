@@ -1,0 +1,191 @@
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "iceblood": "iceblood 0.5.0-dev0 (unknown commit)",
+  "iceblood_sha": "e7c60fbfb45d914b15383d001fe1c102a015ba1fca02ba842428958d2922ddbb",
+  "image": "44e9d2b4b38d6168b8f7b2a09a669ab533f773002972605c691287d0ee975440",
+  "host": "Darwin",
+  "other_images": {
+    "zeroduck-text": "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107",
+    "zeroduck-stream": "c89e1968a6212250c6bc318fa65f87fb22bdaeffcf0b0c1dc909fd59b4c33f33"
+  },
+  "source": "dd14898a01c0dc84ba33531bef0aca1b11b13469ec2c3b7d66abfccc49e0157e",
+  "policy": {
+    "workers": 1,
+    "zeroduck_mib": 512,
+    "duckdb_mib": 512,
+    "iceblood_mb": 512,
+    "iceblood_scratch": "no CLI quota",
+    "timing": false
+  },
+  "cases": [
+    {
+      "name": "cell-wide-text",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "f5672f090929e1f0ff5f882f17ab358c3365c7f60646e33f128886b517becda0",
+      "bytes": 13981297,
+      "duckdb": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "partial_frames": 1,
+        "peak_frame": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 35,
+        "data_gets": 1,
+        "output_bytes": 2,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 652,
+        "index_gets": 2,
+        "read_layout": {
+          "objects": 1,
+          "rewritten_groups": 1,
+          "rewritten_rows": 1,
+          "source_groups": 1,
+          "stored_bytes": 13981945,
+          "wide_rows": 1
+        },
+        "forced_groups": 0,
+        "hit_groups": 0,
+        "key_count": 0
+      },
+      "sql_sha": "c0a3027b9b7ff6fc979400967f0b8b45b9d931862f27660ae627cd9a466db47c",
+      "sql_bytes": 21
+    },
+    {
+      "name": "cell-wide-text",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT COUNT(s) FROM t",
+      "file_sha": "f5672f090929e1f0ff5f882f17ab358c3365c7f60646e33f128886b517becda0",
+      "bytes": 13981297,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "error": "selected column exceeds the analytical scan budget",
+        "stage": "read"
+      },
+      "sql_sha": "eb83ffe2ab14391bae7d96e2ae61e76ea03dccbb9931c81eba4e9a4197d3f78d",
+      "sql_bytes": 22
+    },
+    {
+      "name": "cell-wide-text",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT COUNT(*) FROM t WHERE starts_with(s, 'a')",
+      "file_sha": "f5672f090929e1f0ff5f882f17ab358c3365c7f60646e33f128886b517becda0",
+      "bytes": 13981297,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "error": "selected column exceeds the analytical scan budget",
+        "stage": "read"
+      },
+      "sql_sha": "a03c3c75ad8fd46a33b9710b642793f53b2555df9e547e7c2b1a837b043e13d1",
+      "sql_bytes": 48
+    },
+    {
+      "name": "cell-wide-pair",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT COUNT(*) FROM t WHERE starts_with(s, 'a')",
+      "file_sha": "2863f742d7831d3769de6c57cb161b47e48d8dafd075f116fbd5f95d67aa6381",
+      "bytes": 13981411,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "partial_frames": 1,
+        "peak_frame": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 6990868,
+        "data_gets": 1,
+        "output_bytes": 2,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 711,
+        "index_gets": 2,
+        "read_layout": {
+          "objects": 1,
+          "rewritten_groups": 1,
+          "rewritten_rows": 1,
+          "source_groups": 1,
+          "stored_bytes": 13982063,
+          "wide_rows": 1
+        },
+        "forced_groups": 0,
+        "hit_groups": 0,
+        "key_count": 0
+      },
+      "sql_sha": "a03c3c75ad8fd46a33b9710b642793f53b2555df9e547e7c2b1a837b043e13d1",
+      "sql_bytes": 48
+    },
+    {
+      "name": "cell-wide-pair",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT COUNT(*) FROM t WHERE starts_with(s, 'a') AND starts_with(tail, 'x')",
+      "file_sha": "2863f742d7831d3769de6c57cb161b47e48d8dafd075f116fbd5f95d67aa6381",
+      "bytes": 13981411,
+      "duckdb": {
+        "rows": 1,
+        "sha": "aa6885079e7ed8ca6ff962f5c1f6d44f5dd0ba9e476e9158ae65d99a02203c3b"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "aa6885079e7ed8ca6ff962f5c1f6d44f5dd0ba9e476e9158ae65d99a02203c3b"
+      },
+      "zeroduck": {
+        "error": "selected columns exceed the 12 MiB scan reservation",
+        "stage": "read"
+      },
+      "sql_sha": "70844c2a3fdfa8943cf6226dbee49c18a12bfd43f7f7ac41768fd15306b75953",
+      "sql_bytes": 75
+    }
+  ]
+}

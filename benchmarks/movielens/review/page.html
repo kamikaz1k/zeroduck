@@ -7,7 +7,8 @@
 <meta name="revision" content="__ROADMAP_REVISION__">
 <title>ZeroDuck · Gaps &amp; next steps</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2309604a' d='M7 1h6v2h1v5h-3v4H9v2H3v-2H1V6h2v2h4z'/%3E%3Cpath fill='%23e69a48' d='M13 5h3v2h-3z'/%3E%3Cpath fill='white' d='M10 3h2v2h-2z'/%3E%3C/svg%3E">
-<style>/* review.css */</style>
+<style>/* review.css */
+/* node.css */</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -35,6 +36,8 @@
     </a>
     <nav aria-label="Project">
       <a href="#work" id="nav-work" aria-current="page">Roadmap</a>
+      <a href="#node" id="nav-node">Single node</a>
+      <a href="#limits" id="nav-limits">Capacity</a>
       <a href="#coverage" id="nav-coverage">SQL coverage</a>
       <a href="#checks" id="nav-checks">Checks</a>
       <a href="#changes" id="nav-changes">Decision log</a>
@@ -92,6 +95,8 @@
       <aside id="inspector" aria-label="Task details"></aside>
     </div>
   </div>
+  <div id="panel-node" hidden></div>
+  <div id="panel-limits" hidden></div>
   <div id="panel-coverage" hidden></div>
   <div id="panel-checks" hidden></div>
   <div id="panel-changes" hidden></div>
@@ -109,5 +114,6 @@
 <noscript>Enable JavaScript to explore the project worklist.</noscript>
 <script type="application/json" id="data">__ROADMAP_DATA__</script>
 <script>/* review.js */</script>
+<script>/* node.js */</script>
 </body>
 </html>

@@ -17,7 +17,7 @@ made any file’s top ten. [Follow those 57 rows through the reader](https://kam
 
 | Use case | Reader | What we checked |
 |---|---|---|
-| Local SQL and the prompt | Default · 74,204 bytes | [Zstandard and text measurements](benchmarks/results/analytics/strings.md) and [18 primary reads and 18 joins on the previous build](benchmarks/results/sql-compact/README.md) |
+| Local SQL and the prompt | Default · 74,204 bytes | [Single-node speed, size and cold starts](benchmarks/results/single_node/README.md) and [Zstandard and text measurements](benchmarks/results/analytics/strings.md) |
 | Long file lists or too many groups for memory | [`--files-from`](#stream-a-file-list) · 60,208 bytes | All 196,612 counts across 65,537 different files. All 1.5 million order counts in a separate SF1 test. |
 | Skip remote data for an integer lookup | [Experimental secondary index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) | 98.2% fewer Parquet bytes for [one selective R2 query](benchmarks/results/census/README.md#when-the-index-is-late). Common values can still touch most files. |
 | Stream a pinned index into a remote aggregate | [`--r2-pin` research adapter](#stream-a-pinned-r2-snapshot) | 97.2% fewer bytes including the index for one grouped read on R2. The query driver held at 33.4 MiB in a separate [petabyte file-count model](benchmarks/results/remote_stream/README.md). |
@@ -39,7 +39,41 @@ Snappy took 225, 226 and 475 ms respectively. The [one-CPU study](benchmarks/res
 includes controls where the new build was slower, original files and
 separate results for the indexed SQL path.
 
-The broader historical comparison below used the `shared` build.
+### Single-node comparison
+
+The [matched runs](benchmarks/results/single_node/README.md) use the
+default local reader and two release CLIs on the same ARM64 Linux guest.
+Cold startup ends at the first observed open of a five-row Parquet file.
+Before each of 72 fresh launches, Linux reported zero file pages resident
+for the executable and input. The host, libraries and VM may be warm.
+
+| Metric | ZeroDuck | DuckDB 2.0.1 | Iceblood 0.5.0 |
+|---|---:|---:|---:|
+| Executable bytes | 74,204 | 75,508,568 | 32,242,944 |
+| Cold startup, median / p95 | 0.281 / 0.449 ms | 45.344 / 60.418 ms | 14.466 / 18.319 ms |
+| Cold query through exit, median | 0.741 ms | 50.813 ms | 20.290 ms |
+| 18 single-table queries, open sessions | 2.773 s | 6.689 s | 3.985 s |
+| 18 aggregate joins, open sessions | 0.661 s | 1.812 s | 1.084 s |
+
+The two suites sum six-run per-query medians on eight CPUs after one
+warm-up per connection. The ZeroDuck prompt still starts a reader for
+each statement. DuckDB uses CSV and Iceblood uses Arrow IPC. This is a
+selected SQL subset on local files. DuckDB and Iceblood do more than the
+small native reader.
+
+**The shell changes the ranking.** The `./zeroduck` command took 4.016 ms
+to first open in the cold test. In a separate run with fresh processes
+and absolute paths, the 18 single-table queries took 4.67 s through the
+shell, 2.82 s for the native reader, 7.82 s for DuckDB and 3.76 s for
+Iceblood. The launcher resolves every path before execution. On one
+100-file grouped count it took 120.5 ms versus 3.0 ms for the native
+reader, 103.6 ms for DuckDB and 15.0 ms for Iceblood.
+The [measurement guide](benchmarks/single_node/README.md)
+covers path handling, file cache controls and separate one-CPU runs.
+
+### Historical comparison
+
+The comparison below used the earlier `shared` build.
 
 | Direct Parquet reads | ZeroDuck | DuckDB 2.0.1 | Summed speedup | Geometric mean | At least 2× |
 |---|---:|---:|---:|---:|---:|
@@ -775,7 +809,7 @@ python3 benchmarks/census/progress.py --check
 ## Analytical SQL on an indexed table
 
 The experimental `--analytics` reader can select several indexed keys,
-check additional filters and compute up to eight measures per group.
+check additional filters and compute up to 256 outputs including group keys.
 It supports DATE, fixed-point DECIMAL, casts, nested Boolean conditions
 and conditional totals with CASE. The original **TPC-H Q1 and Q6**
 matched on all 6,001,215 SF1 line items. On the same four-worker HTTPS
@@ -802,9 +836,10 @@ priority took 386 ms for ZeroDuck and 399 ms for DuckDB.
 For two local snapshots, add `--lookup-pin orders-v1.json`. The reader
 matches one integer key and can group or filter on columns from either
 table. Repeated keys produce every matching pair. NULL keys do not match.
-The lookup has a configurable 1–64 MiB row limit plus 4 MiB for the
-bucket heads. If it fills up, the query fails without returning partial
-counts. [Try a local join](engine/sql/analytics/README.md#local-inner-join).
+The default build uses 64 MiB of row space and 4 MiB for bucket heads.
+On overflow, split the build and repeat the probe under the same total
+read budget. An explicit `--lookup-mib` requires the rows to fit in one
+pass. [Try a local join](engine/sql/analytics/README.md#local-inner-join).
 
 The [one-CPU study](benchmarks/results/analytics/local.md) verified
 **3 of 22 complete TPC-H statements at SF1**. Q12 joined 1.5 million
@@ -839,11 +874,23 @@ and makes no object-store writes. Publishing a new immutable index
 is a separate operation that copies the source files and writes pages.
 
 See the [example with your own files and supported SQL](engine/sql/analytics/README.md),
-[comparison with DuckDB](benchmarks/results/analytics/README.md)
+[archived trials](benchmarks/results/analytics/README.md)
 and [proof scope](verification/README.md#analytical-sql-on-pinned-columns).
-This reader has its own ZQA1 pin and a 4 MiB partial-result limit per
-task. The four-worker comparisons used a read-only HTTPS mirror on one physical host.
-Live R2, joins on this worker pool and a larger-than-memory lookup remain open.
+This reader has its own ZQA1 pin. Large worker replies now stream in
+complete batches up to 64 KiB. The CLI can stage CSV beyond 8 MiB on
+local disk. Explicit limits and the shared scratch budget still apply.
+The four-worker comparisons used a read-only HTTPS mirror on one host.
+Live R2 and joins on this worker pool remain open.
+
+See the [capacity register](benchmarks/analytics/CAPACITY.md) for the
+local DuckDB and Iceblood checks. It separates automatic fallbacks,
+explicit refusals and missing features by reader. For example, the
+indexed path passed a single 512 MB file, 1,025 row groups per file
+and 20,480 pages in a chunk in separate tests. Larger single rows now
+stream through verified ranges of at most 8 MiB. A single selected row
+must still fit the [73 MiB input and vector area](engine/sql/analytics/README.md#limits-and-failure-behavior).
+New pins support counts and null tests on the outer LIST and STRUCT
+values. The timings below predate this audit.
 
 Four readers and one coordinator per engine each had one CPU and
 256 MiB. On eight statements, the medians added up to **1.56 s for

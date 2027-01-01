@@ -8,6 +8,8 @@ const states = ["verified", "partial", "open"];
 const labels = {verified:"Verified", partial:"Partial", open:"Missing"};
 const pages = {
   work: ["Gaps & next steps", data.headline],
+  node: ["Single-node performance", "Compare ZeroDuck, DuckDB and Iceblood on the same local Parquet files, from a cold launch to repeated queries."],
+  limits: ["Capacity audit", "See which queries survive larger inputs and where the indexed SQL reader still stops."],
   coverage: ["SQL coverage", "Which read queries can ZeroDuck answer today? Compare each execution path with the DuckDB baseline."],
   checks: ["Tests & proof limits", "Review the last recorded run, the readers it checked and the assumptions that still matter."],
   changes: ["Decision log", "What changed, why it mattered and which tasks it affects. Newest decisions first."]
@@ -458,6 +460,7 @@ function detailHTML(x){
     </div>
     <h2 id="detailTitle" tabindex="-1">${esc(x.title)}</h2>
     <p>${esc(x.today)}</p>
+    ${["A06","S06","A14","A15","A16","A18","V06"].includes(x.id)?'<a class="jump" href="#limits">Inspect three-engine boundary tests '+icon("next")+'</a>':""}
     ${x.id==="S20"?capacityReport("burst","p95","Follow a worker through a live resize"):""}
     ${x.id==="S17"?capacityReport("small","tx","Compare the bytes sent for different task sizes"):""}
     ${x.id==="S12"?capacityReport("retry","gets","See which requests a lost reader repeats"):""}
@@ -637,6 +640,211 @@ window.addEventListener("storage",e=>{
     if(!$("panel-work").hidden)renderList();
   }
 });
+
+function showLimits(){
+  const b=data.boundaries, fmt=n=>n.toLocaleString("en-US"), depth=b.groups.find(x=>x.key==="depth");
+  const engines=[["ZeroDuck","zero"],["DuckDB","duck"],["Iceblood","ice"]];
+  const entryPoints=[["File arguments","cli"],["File list","file_list"],["Indexed SQL","zero"],...engines.slice(1)];
+  const entryTotal=rows=>Object.fromEntries(["total",...entryPoints.map(x=>x[1])].map(k=>[k,rows.reduce((v,x)=>v+x[k],0)]));
+  const all=entryTotal(b.readers), common=entryTotal(b.readers.filter(row=>!row.unsupported));
+  const guardOptions=[...new Set(b.register.map(g=>g.reader))];
+  const options=(rows)=>rows.map(x=>`<option>${esc(x)}</option>`).join("");
+  $("panel-limits").innerHTML=`
+    <div class="limitTitle"><h2>Which queries finished correctly?</h2>
+      <label class="limitSlice">Show <select id="limitSlice">
+        <option value="all">All ${b.total} queries</option>
+        <option value="other">Exclude nesting tests</option>
+        <option value="depth">Only nesting tests</option></select></label></div>
+    <div id="limitScores" class="limitScores" aria-live="polite"></div>
+    <p class="limitNote" id="scoreContext"></p>
+    <details class="limitMethod"><summary>What was tested and how the budgets differ</summary>
+      <p>We checked row counts and complete values on the same local Parquet inputs, including duplicate rows and NULLs. ${b.ordered} queries also checked order. A refusal is a miss. All accepted answers matched. These checks measure correctness, with no speed ranking.</p>
+      <p>ZeroDuck used one Linux ARM64 CPU and reserved two 256 MiB slots for the reader and coordinator. On macOS ARM64, DuckDB 2.0.1 used one thread and 512 MiB, and Iceblood 0.5.0-dev0 used one worker with its memory flag set to 512. The Iceblood binary is pinned by hash. These settings do not ensure equal process memory.</p>
+      <p>ZeroDuck and DuckDB allowed 160 MiB of local scratch, or 3,074 MiB for two forced multi-pass cases. Iceblood has no matching CLI disk ceiling. DuckDB supplied reference answers for ${b.reruns} depth refusals with the depth setting raised to 16,384. Those reruns stay outside the score.</p>
+    </details>
+    <div class="capacityLinks"><button data-section="guards">Explore ${b.register.length} limits</button>
+      <button data-section="entryPoints">Compare readers</button><button data-section="matrix">See ${b.groups.length} test families</button></div>
+    <section class="limitDemo">
+      <div><div class="kicker">A06 · Worker replies</div><h2>Why one more group broke a query</h2>
+      <p>Each distinct ID needs 96 bytes for its key and count in this example. Even a query returning one winner has to combine counts across workers first.</p>
+      <a href="#A06" class="jump">See the fix ${icon("next")}</a></div>
+      <div><label for="limitRows">Groups in one task <output id="limitCount" for="limitRows"></output></label>
+      <input type="range" min="1" max="87000" value="43691" step="1" id="limitRows">
+      <div class="limitChoices"><button type="button" data-n="43690">43,690</button><button type="button" data-n="43691">+1 group</button><button type="button" data-n="80000">80,000</button></div>
+      <div class="limitTrack"><span id="limitFill"></span></div>
+      <div id="limitOld"></div><div id="limitNow"></div>
+      <small>Illustration · One batch holds up to 682 complete records.</small></div>
+    </section>
+    <details class="limitMethod spillExample"><summary>How can 559 KiB of input need 1.5 GiB of local disk?</summary>
+      <div class="limitDemo">
+        <div><div class="kicker">A16 · Measured on 8,388,609 rows</div>
+        <h2>Three keys over budget</h2><p>The rows cycle through 131 keys. When the group table fills, the worker writes sorted counts to temporary disk, then starts again. With room for all keys it finishes in memory.</p>
+        <a href="#A16" class="jump">Review local spill ${icon("next")}</a></div>
+        <div><div class="kicker">Choose the in-memory group budget</div>
+        <div class="capacityLinks">${b.passes.map((x,i)=>`<button data-run="${i}">${x.group_slots} slots</button>`).join("")}</div>
+        <div id="spillMeasure" aria-live="polite"></div>
+        <small>Worker file size only. All three engines agreed on every row. No object-store writes.</small></div>
+      </div>
+    </details>
+    <details class="limitMethod frameExample"><summary>Why can a single extra byte stop a two-column query?</summary>
+      <div class="limitDemo">
+        <div><div class="kicker">S06 · One row with two large strings</div>
+        <h2>Which fields do we need?</h2>
+        <p>The worker reads at most 8 MiB at a time. The frame and the columns it decodes still share 73 MiB. The decoder rounds the frame up to a multiple of 16 bytes, then needs nine bytes per field.</p>
+        <a href="#S06" class="jump">Inspect input limits ${icon("next")}</a></div>
+        <div><div class="kicker">Choose a filter</div>
+        <div class="capacityLinks"><button data-frame="0">One field</button><button data-frame="1">Both fields</button><button data-frame="2">Both + 1 byte</button></div>
+        <div id="frameMeasure" aria-live="polite"></div>
+        <small>Local files. DuckDB and Iceblood answered all three. The one-field query uses the larger file. Range totals exclude the index.</small></div>
+      </div>
+    </details>
+    <section id="guards" class="limitBlock" tabindex="-1">
+      <div class="limitTitle"><h2>What happens at the limit?</h2><span class="kicker" id="guardCount" aria-live="polite"></span></div>
+      <div class="guardTools">
+        <input id="guardQuery" type="search" placeholder="Search limits, readers or task IDs" aria-label="Search limits" maxlength="90">
+        <select id="guardType" aria-label="Action or evidence">
+          <option value="all">All actions</option><option value="recover">Automatic fallbacks</option>
+          <option value="Stop">Hard stops</option><option value="Budget">Budget stops</option>
+          <option value="Feature">Missing features</option><option value="Review">Needs a test</option>
+          <option value="Guard">ZeroDuck tests only</option><option value="matrix">Matched queries</option></select>
+        <select id="guardReader" aria-label="Reader"><option value="">All readers</option>${options(guardOptions)}</select>
+      </div>
+      <p class="guardHelp">Open a row for the behavior, remaining work and source. A matched query covers a particular test point. Internal guard tests cover ZeroDuck alone. Unmeasured limits come from code review.</p>
+      <div id="guardRows"></div><button id="guardMore" class="limitMore" type="button"></button>
+    </section>
+    <section class="limitBlock" id="entryPoints" tabindex="-1">
+      <h2>Which ZeroDuck reader did you use?</h2>
+      <p class="limitNote">These ${all.total} checks are part of the totals above. Of these, ${common.total} share a query shape across all readers. The older programs use fixed arenas on one CPU. A memory cap equivalent to the indexed reader was unavailable.</p>
+      <div class="entryGrid entryLabels"><span>Matching answers</span>${entryPoints.map(([label])=>`<span>${label}</span>`).join("")}</div>
+      ${[...b.readers,{name:"All "+all.total+" cases",...all}].map(row=>`
+        <div class="entryGrid"><b>${esc(row.name)}</b>
+        ${entryPoints.map(([label,k])=>`<span class="${row[k]<row.total?"refused":""}"><small>${label}</small>${row.unsupported&&k==="file_list"?"Unsupported":row[k]+" / "+row.total}</span>`).join("")}</div>`).join("")}
+      <p class="limitNote">Both older readers declined 33 sums, 17 IN items and an 8,192-token statement. File arguments also stopped above 131,072 integer groups, 1 MiB per text key, 131,072 distinct build keys and 1,048,576 grouped join rows. All five paths handled 1,025 row groups, including the last key.</p>
+      <p class="limitNote">On the ${common.total} common cases, file arguments returned ${common.cli} answers and file lists returned ${common.file_list}. File lists cannot group by text or multiple keys, and have no dimension input for the six joins. All ${all.total-common.total} unsupported cases stay in the totals.</p>
+      <h3 id="fileCounts" tabindex="-1">What if there are 65,536 files in the list?</h3>
+      <p class="limitNote">Three additional checks repeat two physical files. Only the last two entries match, so counting both must give 7 + 7 = 14. This tests file occurrences, including duplicates. It gives no timing or distinct-file scalability estimate.</p>
+      <div class="entryGrid entryLabels"><span>File entries</span>${entryPoints.map(([label])=>`<span>${label}</span>`).join("")}</div>
+      ${b.files.map(row=>`<div class="entryGrid"><b>${fmt(row.n)}</b>
+        ${entryPoints.map(([label,k])=>`<span class="${row[k]?"":"refused"}"><small>${label}</small>${row[k]?"14":"Declined"}</span>`).join("")}</div>`).join("")}
+      <p class="limitNote">At 65,536 entries use <code>--files-from</code> if it supports the query, or use indexed SQL. At that size indexed SQL fetched ${fmt(b.files[2].index_bytes)} index bytes and ${b.files[2].data_bytes} data bytes locally. The operating system can reject long argument lists earlier.</p>
+      ${b.paths?`<h3 id="pathSizes" tabindex="-1">When is it the operating system?</h3>
+      <p class="limitNote">A plain file open and the two ZeroDuck file readers in Linux accepted paths up to ${fmt(b.paths.filter(x=>x.linux).at(-1).size)} bytes. On macOS a plain open, DuckDB and Iceblood succeeded through ${fmt(b.paths.filter(x=>x.mac).at(-1).size)} bytes. All declined one more byte on their own system. We varied only the repeated separators in the same path and checked the final sum. Indexed SQL reads a pin, so it has no input path in this test. The six platform checks stay outside the score.</p>`:""}
+    </section>
+    <section id="matrix" class="limitResults limitBlock" tabindex="-1"><div class="limitTitle"><h2>Matched local checks</h2>
+      <label><input type="checkbox" id="onlyMiss"> Only gaps</label></div>
+      <div class="limitRow limitLabels"><span>Tested boundary</span><span>ZeroDuck</span><span>DuckDB</span><span>Iceblood</span></div>
+      <div id="limitResults"></div>
+    </section>
+    <div class="chips">${["A05","A06","A09","A10","A14","A15","A16","A18","S06","V06"].map(chip).join("")}</div>`;
+  function update(){
+    const n=Number($("limitRows").value), bytes=n*96, excess=bytes-4194304;
+    $("limitCount").textContent=fmt(n);
+    $("limitFill").style.width=(bytes/(87000*96)*100)+"%";
+    $("limitFill").classList.toggle("over",excess>0);
+    $("limitOld").textContent=excess>0 ? "Old reply exceeded 4 MiB by "+fmt(excess)+" bytes" : "Old reply fit with "+fmt(-excess)+" bytes to spare";
+    $("limitNow").textContent="Now sent in "+fmt(Math.ceil(n/682))+" bounded "+(n<=682?"batch":"batches");
+  }
+  function scores(){
+    const mode=$("limitSlice").value;
+    const value=k=>mode==="all"?b[k]:mode==="depth"?depth[k]:b[k]-depth[k];
+    $("limitScores").innerHTML=engines.map(([name,key])=>`
+      <div><b>${name}</b><strong>${value(key)} <small>/ ${value("total")}</small></strong>
+      <meter value="${value(key)}" max="${value("total")}" aria-label="${name} matching answers"></meter></div>`).join("");
+    $("scoreContext").innerHTML=mode==="depth"?
+      "All DuckDB and Iceblood refusals were in this family. The same depth can pass with parentheses and fail inside CASE. The totals depend on which shapes we test.":
+      `<b>ZeroDuck declined ${value("total")-value("zero")-b.feature} queries at a capacity limit and ${b.feature} for unsupported SQL operations.</b> Every returned answer matched. ${mode==="all"?"All "+depth.total+" nesting tests are included. ":""}On the original ${b.base} checks, matches rose from ${b.prior} to ${b.repeat}.`;
+    rows();
+  }
+  function rows(){
+    const scope=$("limitSlice").value;
+    const filtered=b.groups.filter(x=>(scope==="all"||(scope==="depth")===(x.key==="depth")) &&
+      (!$("onlyMiss").checked || [x.zero,x.duck,x.ice].some(n=>n<x.total)));
+    $("limitResults").innerHTML=filtered.map(x=>`<div class="limitRow" id="family-${x.key}" tabindex="-1">
+      <div><a href="#${esc(x.id)}">${esc(x.name)} ${code(x.id)}</a>
+      <small>${esc(x.detail)}</small>
+      ${engines.map(([name])=>{
+        const stopped=x.rejections[name.toLowerCase()];
+        if(!stopped)return "";
+        const labels=Object.entries(stopped).map(([label,n])=>esc(label)+(n>1?" × "+n:"")).join(", ");
+        return x.key==="depth"?`<details><summary>${name} · ${Object.values(stopped).reduce((a,n)=>a+n,0)} refused</summary><small>${labels}</small></details>`:
+          `<small class="refused">${name} stopped on ${labels}</small>`;
+      }).join("")}</div>
+      ${[x.zero,x.duck,x.ice].map((n,i)=>`<span class="${n===x.total?"":"refused"}"><small>${engines[i][0]}</small>${n} / ${x.total}</span>`).join("")}
+    </div>`).join("") || '<p class="limitNote">Every recorded case matched.</p>';
+  }
+  function spill(index){
+    const x=b.passes[index];
+    document.querySelectorAll("[data-run]").forEach(el=>el.setAttribute("aria-pressed",String(+el.dataset.run===index)));
+    $("spillMeasure").innerHTML=`<div class="spillSlots" aria-hidden="true">${Array.from({length:Math.max(x.group_slots,x.rows)},(_,i)=>`<i class="${i>=x.group_slots?"miss":i>=x.rows?"free":""}"></i>`).join("")}</div>
+      <p>${x.rows} keys · <b>${x.worker_spill?(x.worker_spill/(1<<30)).toFixed(1)+" GiB":"0 bytes"}</b> on local disk<br>${fmt(x.data_bytes)} input bytes</p>`;
+  }
+  function showFrame(i){
+    if(!b.frames){$("panel-limits").querySelector(".frameExample").hidden=true;return}
+    panel.querySelectorAll("[data-frame]").forEach(el=>el.setAttribute("aria-pressed", String(+el.dataset.frame===i)));
+    const test=b.frames[i], room=73*1048576-test.need;
+    $("frameMeasure").innerHTML=`
+      <div class="limitTrack"><span class="${room<0?"over":""}" style="width:${Math.min(100,test.need*100/(73*1048576))}%"></span></div>
+      <p><b>${room<0?"Refused · "+fmt(-room)+" bytes over budget":"Matched · "+fmt(room)+" bytes free"}</b><br>
+      ${fmt(test.input)} bytes in the frame<br>${fmt(test.need)} bytes including vectors<br>
+      ${test.reads===null?"Stopped before data reads":fmt(test.size)+" bytes in "+test.reads+" reads"}</p>`;
+  }
+  function jumpTo(id){
+    const node=$(id);
+    node.focus({preventScroll:true});
+    node.scrollIntoView({block:"start"});
+  }
+  let expanded=false;
+  function guards(){
+    const query=$("guardQuery").value.toLowerCase().trim().split(/\s+/), view=$("guardType").value,
+      reader=$("guardReader").value, auto=["Stream","Spill","Rewrite","Replay","Scan"];
+    const chosen=b.register.filter(g=>{
+      const include=view==="all"||g.action===view||g.coverage===view||(view==="recover"&&auto.includes(g.action))||
+        (view==="matrix"&&!["Guard","Review"].includes(g.coverage));
+      const text=Object.values(g).join(" ").toLowerCase();
+      return include&&(!reader||reader===g.reader)&&query.every(word=>text.includes(word));
+    });
+    $("guardCount").textContent=chosen.length+" / "+b.register.length+" limits";
+    $("guardRows").innerHTML=chosen.slice(0,expanded?chosen.length:7).map(g=>{
+      const measured=!["Review","Guard"].includes(g.coverage);
+      const state=g.coverage==="paths"?"OS control":measured?"Matched queries":g.coverage==="Guard"?"ZeroDuck only":"Unmeasured";
+      return `<details class="guard"><summary>
+        <span class="guardKind ${auto.includes(g.action)?"auto":""}">${esc(g.action)}</span>
+        <span><small>${esc(g.reader)} · ${esc(g.id)}</small><b>${esc(g.boundary)}</b></span>
+        <span class="guardState">${state}</span>${icon("next")}</summary>
+        <div><p>${esc(g.detail)}</p>
+        <p class="guardSource">${esc(g.source)}</p>
+        <div class="capacityLinks"><a href="#${g.id}">Review ${g.id}</a>
+        ${g.coverage==="files"?'<button data-point="fileCounts">File count comparison ↗</button>':
+          g.coverage==="paths"?'<button data-point="pathSizes">File path comparison ↗</button>':
+          measured?g.coverage.split(",").map(k=>`<button data-family="${k}">${esc(b.groups.find(x=>x.key===k).name)} ↗</button>`).join(""):""}</div>
+        </div></details>`;
+    }).join("")||'<p class="limitNote">No matches. Try a different reader or clear the search.</p>';
+    $("guardMore").hidden=chosen.length<=7;
+    $("guardMore").textContent=expanded?"Show fewer limits":"Show all "+chosen.length+" limits";
+    $("guardRows").querySelectorAll("[data-point]").forEach(el=>el.onclick=()=>jumpTo(el.dataset.point));
+    $("guardRows").querySelectorAll("[data-family]").forEach(el=>el.onclick=()=>{
+      $("onlyMiss").checked=false;
+      $("limitSlice").value="all";
+      scores();
+      jumpTo("family-"+el.dataset.family);
+    });
+  }
+  $("onlyMiss").onchange=rows;
+  $("limitSlice").onchange=scores;
+  $("limitRows").oninput=update;
+  $("guardMore").onclick=()=>{expanded=!expanded;guards();if(!expanded)jumpTo("guards")};
+  for(const id of ["guardQuery","guardType","guardReader"])$(id).oninput=()=>{expanded=false;guards()};
+  const panel=$("panel-limits");
+  panel.querySelectorAll("[data-n]").forEach(el=>el.onclick=()=>{$("limitRows").value=el.dataset.n;update()});
+  panel.querySelectorAll("[data-section]").forEach(el=>el.onclick=()=>jumpTo(el.dataset.section));
+  panel.querySelectorAll("[data-run]").forEach(el=>el.onclick=()=>spill(+el.dataset.run));
+  panel.querySelectorAll("[data-frame]").forEach(el=>el.onclick=()=>showFrame(+el.dataset.frame));
+  showFrame(1);
+  update();
+  scores();
+  guards();
+  spill(0);
+}
 
 function showCoverage(){
   const tp=data.tpch, verified=new Set(tp.verified);
@@ -887,6 +1095,7 @@ $("rankedTasks").innerHTML=data.priorities.map((r,i)=>{
 $("report").href=data.report;
 $("research").href=data.report+"#updates";
 $("foot").textContent=(data.live?"":"Offline copy · ")+"Counts refer to tracked items. Verified results apply only to the tests described.";
+showLimits();
 showCoverage();
 showChecks();
 showChanges();

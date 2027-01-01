@@ -1,0 +1,23 @@
+; More than 256 runs. Only after EOF, reuse the 64 MiB of dead
+; scan vectors at +29 MiB. Up to 64 MiB needs no second disk write.
+; Read at most 32768 records and at most 16 MiB into the empty group
+; slots. Larger spills use the external pass in consolidate.hex.
+; @4176 x23 run count. The ordinary path only adds this test.
+ff0204f1 e9aafe54 843640f9 0180a0d2
+9f0001eb 1f2003d5 063aa0d2 6602068b
+; @4184 remaining, destination, run count, input file offset.
+e41b18a9 ff7f19a9 802a40f9 e2c340f9
+4108c09a 020090d2 46010014 2130829a
+813200f9 227c009b 0104a0d2 6102018b
+; @4196 pread64. Never sort a short or truncated record.
+e3cf40f9 800a40f9 680880d2 010000d4
+1f0000f1 6d63fe54 2100008b 6300008b
+420000eb 01ffff54 e3cf00f9 45f4ff97
+; @4208 Gather in key order. x23 is the size returned by sort.
+f86758a9 fa0319aa 9b2a40f9 a18640f8
+e00319aa e2031baa 3ef3ff97 39031b8b
+18031bcb f70600f1 21ffff54 75824091
+; @4220 A zero-length file tail retires this memory-only cursor.
+f7cb40f9 2f010014 da6600a9 df7e01a9
+f7060091 f7cb00f9 f86718a9 f8faffb5
+29f5ff17 1f2003d5 1f2003d5 1f2003d5

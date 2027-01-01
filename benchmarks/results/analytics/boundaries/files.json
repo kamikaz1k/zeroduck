@@ -1,0 +1,204 @@
+{
+  "source": "d1575523d1efd514e78e2c34903c731184cb69ad2fbfbce3ca8185b89210956f",
+  "recipe": "b6e2f54bec1b2d4eeb8cb4859fb1493c54d48cc3de497e308bd5f46363040943",
+  "sql": "SELECT SUM(id) FROM t WHERE id=7",
+  "base_files": {
+    "a.parquet": "83c60c2c20f46fea678ed940bb58413437ccf04e451a16b472d24bbf3313b87e",
+    "b.parquet": "6d734b9ad69950ecb62c0d311e4b9a48feb5f140e4ce4bb1fc4b4d747a1e4d7f"
+  },
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "host": "Darwin",
+  "iceblood_sha": "e7c60fbfb45d914b15383d001fe1c102a015ba1fca02ba842428958d2922ddbb",
+  "image": "7fc77e9ac5a5287279f3ca9084e9d96f970cfa798e5e058d50b742ff37569732",
+  "other_images": {
+    "zeroduck-text": "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107",
+    "zeroduck-stream": "c89e1968a6212250c6bc318fa65f87fb22bdaeffcf0b0c1dc909fd59b4c33f33"
+  },
+  "policy": {
+    "workers": 1,
+    "zeroduck_mib": 512,
+    "duckdb_mib": 512,
+    "iceblood_mb": 512,
+    "iceblood_scratch": "no CLI quota",
+    "timing": false
+  },
+  "cases": [
+    {
+      "n": 65534,
+      "duckdb": {
+        "sum": 14
+      },
+      "iceblood": {
+        "sum": 14
+      },
+      "input": "8bc93a3bd1d2eeb09e7d7d3a8ee47956f34b7466d610c77c0f23762a273b9c5f",
+      "zeroduck": {
+        "sum": 14,
+        "groups": 2,
+        "index_gets": 6,
+        "data_gets": 2,
+        "index_bytes": 19378,
+        "data_bytes": 58
+      },
+      "cli": {
+        "sum": 14
+      },
+      "file_list": {
+        "sum": 14
+      }
+    },
+    {
+      "n": 65535,
+      "duckdb": {
+        "sum": 14
+      },
+      "iceblood": {
+        "sum": 14
+      },
+      "input": "855ba008b8857e180a69ef30b06dffc40fe78251d9431a96a28601c3e4953297",
+      "zeroduck": {
+        "sum": 14,
+        "groups": 2,
+        "index_gets": 6,
+        "data_gets": 2,
+        "index_bytes": 19376,
+        "data_bytes": 58
+      },
+      "cli": {
+        "sum": 14
+      },
+      "file_list": {
+        "sum": 14
+      }
+    },
+    {
+      "n": 65536,
+      "duckdb": {
+        "sum": 14
+      },
+      "iceblood": {
+        "sum": 14
+      },
+      "input": "49b54f5fefc33f6a7f6ae9874199d67571ebb8b7c3b36411e3532385a8aea06c",
+      "zeroduck": {
+        "sum": 14,
+        "groups": 2,
+        "index_gets": 6,
+        "data_gets": 2,
+        "index_bytes": 19385,
+        "data_bytes": 58
+      },
+      "cli": {
+        "error": "reader declined (status 2)"
+      },
+      "file_list": {
+        "sum": 14
+      }
+    }
+  ],
+  "paths": [
+    {
+      "size": 1023,
+      "host_open": true,
+      "duckdb": {
+        "sum": 14
+      },
+      "iceblood": {
+        "sum": 14
+      },
+      "linux_open": true,
+      "cli": {
+        "sum": 14
+      },
+      "file_list": {
+        "sum": 14
+      }
+    },
+    {
+      "size": 1024,
+      "host_open": false,
+      "duckdb": {
+        "error": "no files found"
+      },
+      "iceblood": {
+        "error": "file name too long"
+      },
+      "linux_open": true,
+      "cli": {
+        "sum": 14
+      },
+      "file_list": {
+        "sum": 14
+      }
+    },
+    {
+      "size": 1025,
+      "host_open": false,
+      "duckdb": {
+        "error": "no files found"
+      },
+      "iceblood": {
+        "error": "file name too long"
+      },
+      "linux_open": true,
+      "cli": {
+        "sum": 14
+      },
+      "file_list": {
+        "sum": 14
+      }
+    },
+    {
+      "size": 4094,
+      "host_open": false,
+      "duckdb": {
+        "error": "no files found"
+      },
+      "iceblood": {
+        "error": "file name too long"
+      },
+      "linux_open": true,
+      "cli": {
+        "sum": 14
+      },
+      "file_list": {
+        "sum": 14
+      }
+    },
+    {
+      "size": 4095,
+      "host_open": false,
+      "duckdb": {
+        "error": "no files found"
+      },
+      "iceblood": {
+        "error": "file name too long"
+      },
+      "linux_open": true,
+      "cli": {
+        "sum": 14
+      },
+      "file_list": {
+        "sum": 14
+      }
+    },
+    {
+      "size": 4096,
+      "host_open": false,
+      "duckdb": {
+        "error": "no files found"
+      },
+      "iceblood": {
+        "error": "file name too long"
+      },
+      "linux_open": false,
+      "cli": {
+        "error": "reader declined (status 2)"
+      },
+      "file_list": {
+        "error": "reader declined (status 2)"
+      }
+    }
+  ]
+}

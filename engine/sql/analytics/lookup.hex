@@ -1,0 +1,13 @@
+; @4308 Optional [first, stop) in the high halves of the frame
+; header. Decode the entire physical group before selecting build rows.
+; All other modes require a normal header, including join probes.
+810a44a9 ff0b1aa9 43fc60d3 c30100b4
+856a40f9 bf0400f1 4155fe54 24fc60d3
+e103012a e203022a 9f0003eb a254fe54
+7f0002eb 6854fe54 e40f1aa9 810a04a9
+75efff17 24fc60d3 c453feb5 72efff17
+; @4328 Only acknowledge after every build insert has succeeded.
+; The buffer is empty until the probe. Echo the eight-byte tag via
+; the checked write loop without charging it to partial records.
+3f4428f1 6112ff54 1f0400f1 2112ff54
+81020191 020180d2 42efff97 91f8ff17

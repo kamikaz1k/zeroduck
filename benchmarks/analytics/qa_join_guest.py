@@ -16,7 +16,7 @@ from qa_index_guest import Meter, fail
 from qa_join import join
 from qa_native import Stream, bind
 from qa_oracle import compare, parse
-from qa_wire import END, PROBE, config, frame, join_header, routing, schema
+from qa_wire import CONFIRM_BUILD, END, PROBE, config, frame, join_header, routing, schema
 
 ON = " from lineitem join orders on l_orderkey=o_orderkey"
 COUNT = "select count(*)" + ON
@@ -48,17 +48,24 @@ def protocol(root):
         deadline,
     )
     assert routing(last) == ([1, 62], [])
-    assert struct.unpack_from("<QII", last, 8112) == (258, 1, 62)
+    assert struct.unpack_from("<QII", last, 8112) == (1026, 1, 62)
     wide[1].append(["key60", "int64"])
-    fail(lambda: join_header(table, wide, 1), "at most 62")
+    extra = bind(root, join_header(table, wide, 1),
+                 "select count(*) from p,d where key60=pk", deadline)
+    assert routing(extra) == ([1, 63], [])
+    fail(lambda: join_header(table, ["d", [[f"k{i}", "int64"] for i in range(511)]], 1),
+         "at most 512")
     for fmt, end in [
-        (lambda n: "select count(*)" + tail + " where v='" + "x" * n + "'", 5039),
-        (lambda n: "select sum(" + "+".join(["1"] * n) + ")" + tail, 158),
+        (lambda n: "select sum(" + "+".join(["1"] * n) + ")" + tail, 2048),
     ]:
         full = parse_sql(fmt(end))
         assert full[8112:8128] == plan[8112:8128]
         over = fmt(end + 1)
-        fail(lambda text=over: parse_sql(text), "unsupported")
+        fail(lambda text=over: parse_sql(text), "64 KiB of scalar")
+    for length in (5039, 5040, 32768):
+        expanded = parse_sql("select count(*)" + tail + " where v='" + "x" * length + "'")
+        assert expanded[8112:8128] == plan[8112:8128]
+        assert (len(expanded) > 8192) == (length > 5039)
 
     def plain(i, n, raw):
         size = len(raw)
@@ -98,7 +105,7 @@ def protocol(root):
     good = build + PROBE + probe + END
     for packet, limit, rc in (
         (good, 4 * 12, 0),
-        (good, 4 * 12 - 1, 3),
+        (good, 4 * 12 - 1, 5),
         (good, 0, 2),
         (good, (64 << 20) + 1, 2),
         (PROBE + END, 1, 0),
@@ -128,6 +135,19 @@ def protocol(root):
     assert run(plan, build + PROBE + END, 48) == 0
     assert run(plan, PROBE + probe + END, 48) == 0
 
+    def window(raw, a, b):
+        size, rows = struct.unpack_from("<QQ", raw)
+        return struct.pack("<QQ", size | (a << 32), rows | (b << 32)) + raw[16:]
+
+    for a, b in ((0, 2), (2, 4), (1, 3)):
+        assert run(plan, window(build, a, b) + PROBE + probe + END, 24) == 2
+    for a, b in ((2, 2), (3, 2), (0, 5), (1, 0)):
+        run(plan, window(build, a, b) + PROBE + END, 48, 2)
+    run(plan, build + PROBE + window(probe, 1, 2) + END, 48, 2)
+    run(single, window(column(63, 1, 2), 0, 1) + END, 0, 2)
+    run(plan, build + PROBE + CONFIRM_BUILD + END, 48, 2)
+    run(single, CONFIRM_BUILD + END, 0, 2)
+
     # Cross the eight-byte copy boundary in both directions, then overwrite
     # the input vectors. A saved text must survive the next frame intact.
     def payload(text):
@@ -145,7 +165,7 @@ def protocol(root):
         pair = payload(text) + payload("x") + PROBE + column(1, -9, -9) + END
         need = 2 * (12 + 1 + 4) + len(text.encode()) + 1
         assert run(match, pair, need) == 2
-        run(match, pair, need - 1, 3)
+        run(match, pair, need - 1, 5)
 
 
 def reject(root, home, line, orders, budget):
@@ -251,6 +271,7 @@ def main(root, folder):
     line, orders = cases["lineitem"], cases["orders"]
     budget = Budget(workers=1, memory_mib=512, scratch_mib=16)
     protocol(root)
+    windows(root, folder, budget)
     reject(root, home, line, orders, budget)
     cli(root, folder)
     matches = pruned = 0
@@ -306,6 +327,31 @@ def main(root, folder):
     print(
         f"{matches} local join answers against DuckDB, {pruned} read fewer bytes with postings"
     )
+
+
+def windows(root, folder, budget):
+    tickets = json.loads((folder / "pins.json").read_bytes())
+    sql = "select id,count(label) from sales join d on id=fk group by 1 order by 1"
+    lake = Meter(folder / "objects")
+
+    def query(probe="some_empty", allocations=budget, **options):
+        return join(root, lake, tickets[probe], tickets["oversize"], sql, allocations, **options)
+
+    data, stats = query()
+    assert data == b"1,65536\n2,16384\n", data
+    assert stats["lookup_retries"] == 1 and stats["lookup_passes"] == 2
+    assert stats["data_gets"] == len(lake.reads) == 5
+    assert stats["probe"]["data_gets"] == 2 and stats["build"]["data_gets"] == 3
+    assert stats["data_bytes"] == sum(b - a for _, a, b in lake.reads)
+    assert stats["build"]["rows"] == 65537
+    lake.reads.clear()
+    fail(lambda: query(lookup_mib=64), "lookup payload")
+    assert len(lake.reads) == 1
+    lake.reads.clear()
+    fail(lambda: query(allocations=replace(budget, data_gets=4)), "read budget")
+    assert len(lake.reads) == 4
+    assert query("empty")[0] == b""
+    print("A09 confirmed build windows, no probe on failed build, shared retry budget")
 
 
 if __name__ == "__main__":

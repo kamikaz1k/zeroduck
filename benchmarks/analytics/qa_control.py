@@ -56,6 +56,7 @@ class CLI(Stream):
 def partial(root, work, settings, groups, deadline, cancelled):
     case = named(settings["control"], settings["sql"])
     _, ref, footer, counts, selected = settings["task"]
+    check(isinstance(footer, str), "historical control requires an unsliced footer")
     projected = Groups(base64.b64decode(footer), counts).choose([j for j, _ in selected])
     path = work / "input.parquet"
     staged = 0

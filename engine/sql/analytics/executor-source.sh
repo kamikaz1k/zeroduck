@@ -48,3 +48,10 @@ END {
     copy_words(4259,4332)
 }'
 cat keys.hex
+cat long.hex
+cat runs.hex
+cat predicates.hex
+cat lookup.hex
+cat overflow.hex
+cat consolidate.hex
+cat fields.hex

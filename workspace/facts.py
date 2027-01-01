@@ -45,6 +45,7 @@ INPUTS = {
         "experiments/*.hex",
     ),
     "transport": (
+        "benchmarks/single_node",
         "benchmarks/analytics",
         "benchmarks/census",
         "benchmarks/remote_stream",
@@ -59,6 +60,7 @@ INPUTS = {
     "references": tuple(
         "benchmarks/results/" + name
         for name in (
+            "single_node",
             "analytics",
             "census",
             "remote_stream",
@@ -333,7 +335,7 @@ def audit(images=False):
         "exchange": (4, 1),
         "relations": (10, 1),
         "disk-merge": (10, 1),
-        "analytics": (24, 1),
+        "analytics": (34, 1),
         "writer": (13, 1),
         "selector": (10, 1),
         "wide": (14, 1),

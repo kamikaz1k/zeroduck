@@ -30,7 +30,7 @@ CLOSED = Path(".build/census/stage-large1/closed")
 HERE = Path(__file__).resolve().parent
 RUN = "c36a46bc3ac12691"
 WARM = {"initial": 4, "cold": False}
-DEFAULT = Budget(scratch_mib=200)
+DEFAULT = Budget(scratch_mib=200, partial_mib=4, output_mib=8)
 WORK = Path(".build/analytics")
 
 

@@ -227,7 +227,7 @@ def handler(event, context):
         )
         if ms <= 0:
             raise TimeoutError("no time remaining")
-        if event.get("rpc") == "ZQW1":
+        if event.get("rpc") in ("ZQW1", "ZQW2"):
             from qa_worker import respond
 
             disconnected = getattr(context, "disconnected", lambda: False)
@@ -236,6 +236,7 @@ def handler(event, context):
                 monotonic() + ms / 1000, HERE,
                 os.environ.get("ZD_CONTROLS") == "1",
                 lambda: context.get_remaining_time_in_millis() <= grace_ms or disconnected(),
+                write=getattr(context, "batch_write", None),
             )
         return run(
             event,

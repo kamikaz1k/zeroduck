@@ -1,0 +1,323 @@
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "iceblood": "iceblood 0.5.0-dev0 (unknown commit)",
+  "iceblood_sha": "e7c60fbfb45d914b15383d001fe1c102a015ba1fca02ba842428958d2922ddbb",
+  "image": "7fc77e9ac5a5287279f3ca9084e9d96f970cfa798e5e058d50b742ff37569732",
+  "host": "Darwin",
+  "other_images": {
+    "zeroduck-text": "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107",
+    "zeroduck-stream": "c89e1968a6212250c6bc318fa65f87fb22bdaeffcf0b0c1dc909fd59b4c33f33"
+  },
+  "source": "6af0e26a31f36b17df93432d3f2226b38cabfb96c5532a4e67d1c0974fc556cf",
+  "policy": {
+    "workers": 1,
+    "zeroduck_mib": 512,
+    "duckdb_mib": 512,
+    "iceblood_mb": 512,
+    "iceblood_scratch": "no CLI quota",
+    "timing": false
+  },
+  "cases": [
+    {
+      "name": "postings-wide-12582911",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(id) FROM t WHERE s='missing'",
+      "file_sha": "5610eb033524e86f16de834a8152098278e8b4ed6233a88c49b712aff8119949",
+      "bytes": 12583156,
+      "duckdb": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e",
+        "tasks": 0,
+        "groups": 0,
+        "partial_bytes": 0,
+        "partial_frames": 0,
+        "peak_frame": 0,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 0,
+        "data_gets": 0,
+        "output_bytes": 1,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 448,
+        "index_gets": 1,
+        "read_layout": {
+          "objects": 1,
+          "range_hashes": 2,
+          "source_groups": 1,
+          "stored_bytes": 12583156,
+          "wide_rows": 1
+        },
+        "forced_groups": 0,
+        "hit_groups": 0,
+        "key_count": 1
+      },
+      "sql_sha": "83148db1d457f846e01d37bfdb69048386e5ebbf631cbb759b07d693462c90a0",
+      "sql_bytes": 39
+    },
+    {
+      "name": "postings-wide-12582911",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(id) FROM t WHERE starts_with(s, 'y')",
+      "file_sha": "5610eb033524e86f16de834a8152098278e8b4ed6233a88c49b712aff8119949",
+      "bytes": 12583156,
+      "duckdb": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "partial_frames": 1,
+        "peak_frame": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 12582944,
+        "data_gets": 3,
+        "output_bytes": 2,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 976,
+        "index_gets": 2,
+        "read_layout": {
+          "objects": 1,
+          "range_hashes": 2,
+          "source_groups": 1,
+          "stored_bytes": 12583156,
+          "wide_rows": 1
+        },
+        "forced_groups": 0,
+        "hit_groups": 0,
+        "key_count": 0
+      },
+      "sql_sha": "689261ee917cb00b3ed64fce9c3fdd4d9b9b361cc21386561f3266fe98a97ec2",
+      "sql_bytes": 47
+    },
+    {
+      "name": "postings-wide-12582912",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(id) FROM t WHERE s='missing'",
+      "file_sha": "d6a599b2f200ee21673da07b21323acbe6f84cd4bb88f931f727b7e1499b346d",
+      "bytes": 12583157,
+      "duckdb": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e",
+        "tasks": 0,
+        "groups": 0,
+        "partial_bytes": 0,
+        "partial_frames": 0,
+        "peak_frame": 0,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 0,
+        "data_gets": 0,
+        "output_bytes": 1,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 449,
+        "index_gets": 1,
+        "read_layout": {
+          "objects": 1,
+          "range_hashes": 2,
+          "source_groups": 1,
+          "stored_bytes": 12583157,
+          "wide_rows": 1
+        },
+        "forced_groups": 0,
+        "hit_groups": 0,
+        "key_count": 1
+      },
+      "sql_sha": "83148db1d457f846e01d37bfdb69048386e5ebbf631cbb759b07d693462c90a0",
+      "sql_bytes": 39
+    },
+    {
+      "name": "postings-wide-12582912",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(id) FROM t WHERE starts_with(s, 'y')",
+      "file_sha": "d6a599b2f200ee21673da07b21323acbe6f84cd4bb88f931f727b7e1499b346d",
+      "bytes": 12583157,
+      "duckdb": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "partial_frames": 1,
+        "peak_frame": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 12582945,
+        "data_gets": 3,
+        "output_bytes": 2,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 976,
+        "index_gets": 2,
+        "read_layout": {
+          "objects": 1,
+          "range_hashes": 2,
+          "source_groups": 1,
+          "stored_bytes": 12583157,
+          "wide_rows": 1
+        },
+        "forced_groups": 0,
+        "hit_groups": 0,
+        "key_count": 0
+      },
+      "sql_sha": "689261ee917cb00b3ed64fce9c3fdd4d9b9b361cc21386561f3266fe98a97ec2",
+      "sql_bytes": 47
+    },
+    {
+      "name": "postings-wide-12582913",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(id) FROM t WHERE s='missing'",
+      "file_sha": "ac5f0b8c390c963d93e3e199edecb9f9cb2666b544cade064b97053dc0628d0a",
+      "bytes": 12583158,
+      "duckdb": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "0b99263f4bec935e7fb92342d0093bd0cd780cb3f12d3f6ce42c1d448e810e0e",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 0,
+        "partial_frames": 0,
+        "peak_frame": 0,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 12582946,
+        "data_gets": 3,
+        "output_bytes": 1,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 980,
+        "index_gets": 3,
+        "read_layout": {
+          "objects": 1,
+          "range_hashes": 2,
+          "source_groups": 1,
+          "stored_bytes": 12583158,
+          "wide_rows": 1
+        },
+        "forced_groups": 1,
+        "hit_groups": 0,
+        "key_count": 1
+      },
+      "sql_sha": "83148db1d457f846e01d37bfdb69048386e5ebbf631cbb759b07d693462c90a0",
+      "sql_bytes": 39
+    },
+    {
+      "name": "postings-wide-12582913",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(id) FROM t WHERE starts_with(s, 'y')",
+      "file_sha": "ac5f0b8c390c963d93e3e199edecb9f9cb2666b544cade064b97053dc0628d0a",
+      "bytes": 12583158,
+      "duckdb": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "9e0edf6af4d1e362ce1cf70e48f6060b923fa75e778e72b6051a3e65c1fc89d9",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "partial_frames": 1,
+        "peak_frame": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 12582946,
+        "data_gets": 3,
+        "output_bytes": 2,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 966,
+        "index_gets": 2,
+        "read_layout": {
+          "objects": 1,
+          "range_hashes": 2,
+          "source_groups": 1,
+          "stored_bytes": 12583158,
+          "wide_rows": 1
+        },
+        "forced_groups": 0,
+        "hit_groups": 0,
+        "key_count": 0
+      },
+      "sql_sha": "689261ee917cb00b3ed64fce9c3fdd4d9b9b361cc21386561f3266fe98a97ec2",
+      "sql_bytes": 47
+    }
+  ]
+}

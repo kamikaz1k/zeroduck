@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from cases import U64, Case
 from images import digest, require, write
 from index_creation import fragment, run
-from specs import add, any_of, band, bor, choose, eq, le, lt, mul, op, param, result, shr, sub
+from specs import add, any_of, band, bor, choose, eq, le, lt, mul, op, param, result, shl, shr, sub
 from toolchain import ROOT, ZERO_VERSION, proof_env, zero
 
 sys.path.insert(0, str(ROOT / "benchmarks/analytics"))
@@ -21,6 +21,72 @@ MASK = (1 << 32) - 1
 
 
 def checks():
+    # Wire and decoded data share a fixed extent. The decoder begins
+    # beyond both the default watermark and the final aligned input byte.
+    end, mark = param("end"), param("mark")
+    start = result("start")
+    yield fragment(
+        "qa-exec", "frame-alignment", 4729, 4733,
+        [("end", "x22"), ("mark", "x23")], {"start": "x23"},
+        [le(end, sub(U64, 15)), eq(band(mark, 15), 0)],
+        [le(end, start), le(mark, start), eq(band(start, 15), 0),
+         le(start, choose(le(end, mark), mark, add(end, 15)))],
+        [Case(dict(end=i, mark=j), dict(start=max(j, (i + 15) & ~15)))
+         for j in (29 << 20, U64 - 15) for i in (0, j - 1, j, U64 - 15)],
+    )
+    # A column receives one eight-byte value and one validity byte per
+    # row. Its input starts after the frame. These instructions compute
+    # the end pointer before the independent check against +93 MiB.
+    cursor, rows = param("cursor"), param("rows")
+    stop, valid, values = result("stop"), result("valid"), result("values")
+    yield fragment(
+        "qa-exec", "column-vector-end", 478, 481,
+        [("cursor", "x23"), ("rows", "x27")],
+        {"values": "x28", "valid": "x29", "stop": "x23"},
+        [le(rows, 1 << 20), le(cursor, U64 - (9 << 20))],
+        [eq(values, cursor), eq(valid, add(cursor, mul(8, rows))),
+         eq(stop, add(cursor, mul(9, rows))), le(values, valid), le(valid, stop)],
+        [Case(dict(cursor=p, rows=n), dict(values=p, valid=p + n * 8, stop=p + n * 9))
+         for p in ((93 << 20) - 9, (93 << 20) - 8, U64 - (9 << 20))
+         for n in (1, 1 << 20)],
+    )
+    # A PLAIN Parquet Boolean page has ceil(non-null values / 8) bytes.
+    rows, base = param("present"), param("base")
+    stop = result("stop")
+    n = sub(stop, base)
+    yield fragment(
+        "qa-exec", "boolean-bytes", 4295, 4297,
+        [("present", "x14"), ("base", "x0")], {"stop": "x0"},
+        [le(rows, 1 << 20), le(base, U64 - 131072)],
+        [le(base, stop), le(n, 131072), le(rows, mul(n, 8)), le(mul(n, 8), add(rows, 7))],
+        [Case(dict(present=i, base=16), dict(stop=16+(i+7)//8))
+         for i in (0, 1, 7, 8, 9, 1048575, 1048576)],
+    )
+    # The padded header leaves one extra slot for a second relation.
+    count, base, tail = param("fields"), param("arena"), param("tail")
+    extra = mul(choose(lt(count, 62), 0, sub(count, 62)), 64)
+    yield fragment(
+        "qa-bind", "schema-extent", 2294, 2299,
+        [("fields", "x11"), ("arena", "x19"), ("tail", "x2")], {"sql": "x10", "more": "x2"},
+        [le(1, count), le(count, 512), le(base, U64 - (128 << 10)), le(tail, 49152)],
+        [eq(result("sql"), add(add(base, 12288), extra)), eq(result("more"), add(tail, extra)),
+         le(add(result("more"), 28 << 10), 128 << 10)],
+        [Case(dict(fields=i, arena=16, tail=49152), dict(sql=12304+k, more=49152+k))
+         for i in (1, 61, 62, 63, 64, 511, 512) for k in [max(0, i-62)*64]],
+    )
+    # The discovery pass reuses the ordinary lexer. For a matched slot in
+    # 1..63, retain all previous selections and set exactly the requested bit.
+    slot, old = param("slot"), param("old")
+    selected = result("selected")
+    yield fragment(
+        "qa-bind", "wide-field-mask", 2161, 2164,
+        [("slot", "x14"), ("old", "x17")], {"selected": "x17"},
+        [le(1, slot), le(slot, 63)],
+        [eq(selected, bor(old, shl(1, slot))), eq(band(selected, old), old),
+         eq(band(selected, 1), band(old, 1))],
+        [Case({"slot": i, "old": v}, {"selected": v | (1 << i)})
+         for i, v in [(1, 0), (31, 2), (32, 6), (62, 0), (63, 2), (63, U64)]],
+    )
     # Unsigned length minus four selects exactly 4..8 bytes. If selected,
     # the two reads start at offsets 0 and d <= 4. They touch every byte
     # and the second ends exactly at the logical end of the string.
@@ -257,33 +323,70 @@ def checks():
     )
 
     pos, offset, n, read = map(param, ("pos", "offset", "remaining", "read"))
+    for name, start in (("spill-progress", 1313), ("spill-reload", 4202), ("spill-rewrite", 4549)):
+        yield fragment(
+            "qa-exec",
+            name, start, start + 3,
+            [("pos", "x1"), ("offset", "x3"), ("remaining", "x2"), ("read", "x0")],
+            {"dest": "x1", "file": "x3", "left": "x2"},
+            [le(1, read), le(read, n), le(n, 16 << 20), le(pos, sub(U64, n)), le(offset, 1 << 40)],
+            [
+                eq(result("dest"), add(pos, read)),
+                eq(result("file"), add(offset, read)),
+                eq(result("left"), sub(n, read)),
+                lt(result("left"), n),
+                eq(add(result("dest"), result("left")), add(pos, n)),
+                eq(add(result("file"), result("left")), add(offset, n)),
+            ],
+            [
+                Case(
+                    {"pos": i, "offset": j, "remaining": k, "read": l},
+                    {"dest": i + l, "file": j + l, "left": k - l},
+                )
+                for i, j, k, l in (
+                    (0, 0, 1, 1),
+                    (8200, 1 << 40, 16 << 20, 7),
+                    (U64 - 65536, 17, 65536, 65536),
+                )
+            ],
+        )
+
+
+    # Each block receives an intersected byte range. The final block
+    # need not be a full block, but it must always make progress.
+    size, before, span = map(param, ("size", "before", "span"))
+    after = result("after")
     yield fragment(
-        "qa-exec",
-        "spill-progress",
-        1313,
-        1316,
-        [("pos", "x1"), ("offset", "x3"), ("remaining", "x2"), ("read", "x0")],
-        {"dest": "x1", "file": "x3", "left": "x2"},
-        [le(1, read), le(read, n), le(n, 65536), le(pos, sub(U64, n)), le(offset, 1 << 40)],
-        [
-            eq(result("dest"), add(pos, read)),
-            eq(result("file"), add(offset, read)),
-            eq(result("left"), sub(n, read)),
-            lt(result("left"), n),
-            eq(add(result("dest"), result("left")), add(pos, n)),
-            eq(add(result("file"), result("left")), add(offset, n)),
-        ],
-        [
-            Case(
-                {"pos": i, "offset": j, "remaining": k, "read": l},
-                {"dest": i + l, "file": j + l, "left": k - l},
-            )
-            for i, j, k, l in (
-                (0, 0, 1, 1),
-                (8200, 1 << 40, 65536, 7),
-                (U64 - 65536, 17, 65536, 65536),
-            )
-        ],
+        "qa-exec", "merge-cursor", 4581, 4584,
+        [("size", "x1"), ("before", "x4"), ("span", "x0")], {"after": "x4"},
+        [lt(before, size), le(size, 1 << 40), le(1, span), le(span, 1 << 40)],
+        [lt(before, after), le(after, size),
+         eq(after, choose(lt(add(before, span), size), add(before, span), size))],
+        [Case(dict(size=n, before=i, span=k), dict(after=min(n, i + k)))
+         for n, i, k in ((32, 0, 32), (96, 0, 64), (96, 64, 64), (1 << 40, (1 << 40)-1, 1 << 40))],
+    )
+    # Maximum worker frame, rows per group and build slice are independent.
+    a, b = param("header"), param("row_word")
+    yield fragment(
+        "qa-exec", "lookup-window", 4315, 4318,
+        [("header", "x1"), ("row_word", "x2")], {"first": "x4", "bytes": "x1", "rows": "x2"},
+        [], [eq(result("first"), shr(a, 32)), eq(result("bytes"), band(a, MASK)),
+             eq(result("rows"), band(b, MASK))],
+        [Case(dict(header=(i << 32) + k, row_word=(n << 32) + n), dict(first=i, bytes=k, rows=n))
+         for i, k, n in ((0, 1, 1), (1, 9 << 20, 3), (1048575, 7, 1 << 20), (MASK, MASK, MASK))],
+    )
+    # Rounding an allocation cannot take bytes reserved for sorted runs.
+    needed, free, runs = map(param, ("needed", "free", "runs"))
+    taken, balance = result("taken"), result("balance")
+    yield fragment(
+        "qa-exec", "scratch-rounding", 4373, 4380,
+        [("needed", "x2"), ("free", "x4"), ("runs", "x5")], {"taken": "x2", "balance": "x4"},
+        [le(1, needed), le(needed, free), le(free, 1 << 40), le(runs, 1 << 40)],
+        [le(needed, taken), le(taken, free), le(taken, add(needed, 65535)),
+         le(runs, balance), eq(add(balance, taken), add(free, runs))],
+        [Case(dict(needed=n, free=k, runs=r), dict(taken=t, balance=k+r-t))
+         for n, k, r in ((1, 65536, 0), (1, 33, 1), (65537, 90000, 42), (64 << 20, 1 << 40, 1))
+         for t in [min(k, (n+65535) & ~65535)]],
     )
 
 

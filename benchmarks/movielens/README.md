@@ -14,6 +14,21 @@ phone. The data never goes through that proxy.
 
 ## Review gaps and next steps
 
+Open [Single node](http://127.0.0.1:8798/movielens/plan#node) to compare
+ZeroDuck, DuckDB and Iceblood on the same Linux guest. Switch between
+startup and the first answer, compare executable sizes and drill into
+individual queries. The [recordings and tables](../results/single_node/README.md)
+include both an existing session and a new process per statement.
+
+Open [Capacity](http://127.0.0.1:8798/movielens/plan#limits) for the
+[boundary audit](../analytics/CAPACITY.md). Filter by reader, automatic
+fallback, hard stop or evidence. Exclude nesting tests to see how the
+shape of the test set affects all three engines. Three interactive
+examples show how group count changes worker replies and local spill,
+and how projecting a second large field can exhaust a worker's memory.
+Compare the three ZeroDuck entry points, DuckDB and Iceblood on the
+same queries. File counts and OS path controls stay outside the score.
+
 Start with [the network comparison](http://127.0.0.1:8798/movielens/#computeReads).
 Change the link and query to compare one, two and four workers under
 matched limits. The GET price is a projection. The direct workers use

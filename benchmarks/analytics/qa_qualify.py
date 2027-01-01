@@ -51,6 +51,23 @@ def main(root, folder):
     compare(parse(live.stdout, case["types"]), case)
     invalid = invoke("select nonexistent from sales")
     assert invalid.returncode == 2 and not invalid.stdout and b"invalid" in invalid.stderr
+    for limit, statement in (
+        (b"256 projected", "select " + ",".join(["count(*)"] * 257) + " from sales"),
+        (b"4096 predicate", "select count(*) from sales where " + " and ".join(["account=1"] * 4097)),
+        (b"8192 literal", "select count(*) from sales where account in (" + ",".join(["1"] * 8193) + ")"),
+        (b"1024 nested", "select " + "(" * 1025 + "account" + ")" * 1025 + " from sales"),
+        (b"64 KiB", "select " + "+".join(["account"] * 2049) + " from sales"),
+    ):
+        rejected = invoke(statement)
+        assert rejected.returncode == 2 and not rejected.stdout and limit in rejected.stderr, rejected.stderr
+    args[args.index("--pin") + 1] = folder / "answer.json"
+    live = invoke("select s from sales")
+    assert live.returncode == 0 and len(live.stdout) == (8 << 20) + 1, live.stderr
+    assert json.loads(live.stderr)["output_spill"] == 1
+    for flag, limit in (("--output-mib", "8"), ("--scratch-mib", "0"), ("--partial-mib", "4")):
+        failed = subprocess.run([*args[:-1], flag, limit, "-q", "select s from sales"],
+                                capture_output=True, timeout=20, check=False)
+        assert failed.returncode == 2 and not failed.stdout and b"capacity" in failed.stderr, failed.stderr
     print("CLI result, stats and no output on failure confirmed")
 
 

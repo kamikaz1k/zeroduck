@@ -39,7 +39,7 @@ def main(root, folder):
                 stride = struct.unpack_from("<Q", plan, 96)[0]
                 keys = struct.unpack_from("<Q", plan, 24)[0]
                 # Four keys produce more than 256 runs at capacity 8.
-                # Exercise both sides of the guard. No partial answer may leak.
+                # Exercise both sides of the run consolidation threshold.
                 trials = (
                     [(32768, False), (8192, True)]
                     if large
@@ -74,17 +74,10 @@ def main(root, folder):
                                 if large:
                                     assert scan.spill
                             merge.partial(result)
-                        if keys == 4 and cap == 8:
-                            try:
-                                merge.finish()
-                            except ValueError as exc:
-                                assert (
-                                    "capacity exceeded" in str(exc) and not merge.data
-                                ), exc
-                                continue
-                            raise AssertionError("accepted more than 256 spill runs")
                         actual = parse(merge.finish(), case["types"])
                         compare(actual, case)
+                        if keys == 4 and cap == 8:
+                            assert merge.spill > 256 * 8 * stride
                         if large:
                             assert merge.spill and len(actual) == 32771
                         count += 1
@@ -98,8 +91,30 @@ def main(root, folder):
                 assert "rejected" in str(exc), exc
             else:
                 raise AssertionError("untrusted dictionary reference accepted")
+        def tag(number, length):
+            return struct.pack("<QQ", number, length) + bytes(80)
+
+        # A sender can never pass its own memory addresses to the merger.
+        # A following worker must not complete the previous one's label.
+        plan = bind(root, schema("t", [("s", "string")], 1),
+                    "select s,count(*) from t group by 1", monotonic() + 5)
+        for parts in [
+            [tag(59, 81)], [tag(59, 0)], [tag(58, 57)], [tag(58, 2**64 - 1)],
+            [tag(59, 57)], [tag(59, 57), tag(60, 0), tag(58, 57)],
+            [tag(59, 57), tag(58, 56)], [tag(59, 57), tag(58, 58)],
+            [tag(59, 58), tag(58, 57)], [tag(59, 57), tag(1, 0)],
+        ]:
+            with stream(2, 32) as merge:
+                try:
+                    for part in parts:
+                        merge.partial(part)
+                    merge.finish()
+                except ValueError as exc:
+                    assert "rejected" in str(exc) and not merge.data, exc
+                else:
+                    raise AssertionError("invalid long label sequence accepted")
         assert not list(Path(work).iterdir())
-    assert count == 24
+    assert count == 25
     print(
         count,
         "key comparisons, reordered dictionaries, 32,771 groups, spill and marker rejection",

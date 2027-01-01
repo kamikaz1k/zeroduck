@@ -18,6 +18,9 @@ STATE = HEAP + 8192
 PENDING = STATE + 0x500
 GROUP = HEAP + 2 * MIB
 LABELS = HEAP + 109 * MIB
+ARENA = 113 * MIB
+PLAN = HEAP + 0x7080000
+STACK = 0x200000
 LEFT, RIGHT = 0x101000, 0x111000  # end of each readable page
 REG = [getattr(arm, f"UC_ARM64_REG_X{i}") for i in range(31)]
 
@@ -40,14 +43,21 @@ class Reader:
         path = ROOT / ".build/vm-input/analytics"
         verify(path)
         m = self.cpu = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
-        m.mem_map(IMAGE, 16384, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
-        m.mem_write(IMAGE, (path / "qa-exec").read_bytes())
+        image = (path / "qa-exec").read_bytes()
+        m.mem_map(IMAGE, (len(image) + 4095) & ~4095, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
+        m.mem_write(IMAGE, image)
         for address, size in (
             (LEFT - 4096, 4096),
             (RIGHT - 4096, 4096),
             (HEAP, 16384),
             (GROUP, 4096),
+            (STACK, 4096),
             (LABELS, 3 * MIB),
+            (HEAP + 112 * MIB, 512 * 1024),
+            (PLAN, 4096),
+            (PLAN + (16 << 10), 4096),
+            (HEAP + ARENA, 16384),
+            (HEAP + 29 * MIB, 4096),
         ):
             m.mem_map(address, size, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
         for end in (900, 901):
@@ -57,8 +67,11 @@ class Reader:
                 begin=code(end),
                 end=code(end),
             )
+        m.reg_write(REG[18], PLAN)
+        m.reg_write(arm.UC_ARM64_REG_SP, STACK)
         self.put(HEAP + 0x100, 1)  # first projected column
         self.put(STATE + 0x78, 1)
+        self.put(STATE + 48, ARENA)
 
     def put(self, p, n):
         self.cpu.mem_write(p, pack("<Q", n))
@@ -70,7 +83,11 @@ class Reader:
         m = self.cpu
         for i, v in {19: HEAP, 20: STATE, 30: code(stop), **values}.items():
             m.reg_write(REG[i], v)
-        m.emu_start(code(start), code(stop), count=60000)
+        try:
+            m.emu_start(code(start), code(stop), count=60000)
+        except uc.UcError as exc:
+            pc = (m.reg_read(arm.UC_ARM64_REG_PC) - code(0)) // 4
+            raise AssertionError(f"entry {start} faulted at instruction {pc}") from exc
         pc = (m.reg_read(arm.UC_ARM64_REG_PC) - code(0)) // 4
         assert pc == (error or stop), (start, pc, stop, error)
         return m.reg_read(REG[0])
@@ -132,8 +149,19 @@ def check_strings():
     for n in range(57):
         label = rng.randbytes(n)
         assert m.key(label, mask=0) == record(label)
-    m.key(b"x" * 57, error=901)
-    print(checks, "guarded lexical comparisons, lengths 0..56, length 57 rejected")
+    # The first extended label must be interned independently of the
+    # dictionary memo. The byte after the payload is unmapped.
+    pos = ARENA
+    for n in (57, 58, 255, 256, 4092):
+        value = rng.randbytes(n)
+        key = m.key(value, mask=0)
+        assert key == pack("<QQ48x", 58, pos + 8)
+        assert m.get(HEAP + pos + 8) == n
+        assert m.cpu.mem_read(HEAP + pos + 16, n) == value
+        assert m.key(value, end=RIGHT) == key
+        pos += 16 + n
+        assert m.get(STATE + 48) == pos
+    print(checks, "guarded lexical comparisons, inline and extended labels up to the guard page")
 
 
 def check_interning():
@@ -169,6 +197,22 @@ def check_interning():
         receiver.cpu.mem_write(GROUP, record(left) + record(right))
         receiver.run(1192, {0: GROUP})
         assert receiver.cpu.mem_read(GROUP, 128) == token(i) + token(j)
+    # Continuations carry bytes in order. The row itself may carry only
+    # the length, never the sender's private offset or trailing bytes.
+    for kind, length, stage, error in ((3, 57, 57, 0), (3, 57, 56, 900),
+                                       (3, 57, 58, 900), (1, 57, 57, 900),
+                                       (3, 56, 56, 900), (3, 1 << 63, 57, 900)):
+        destination = Reader()
+        destination.put(HEAP + 24, 1)
+        destination.put(PLAN + 48, kind)
+        destination.put(STATE + 56, stage)
+        destination.cpu.mem_write(HEAP + 29 * MIB, b"x" * stage)
+        destination.cpu.mem_write(GROUP, pack("<QQ", 58, length) + b"!" * 48)
+        destination.run(1192, {0: GROUP, 21: GROUP}, error=error)
+        if not error:
+            assert destination.cpu.mem_read(GROUP, 64) == pack("<QQ48x", 58, ARENA + 8)
+            assert destination.cpu.mem_read(HEAP + ARENA + 16, 57) == b"x" * 57
+            assert destination.get(STATE + 56) == destination.get(STACK + 0x170) == 0
     # Check the last available ID and repeated inline fallback. Full
     # dictionary and hash collision behavior are exercised in the guest.
     full = Reader()

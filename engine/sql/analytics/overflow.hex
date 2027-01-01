@@ -1,0 +1,70 @@
+; @4336 Three independent local files share a single reservation.
+; [fd, base, used bytes, allocated bytes] at sp+432, +488 and +520.
+831a40f9 e37f1ba9 3e000014 03e2a0d2
+61feff17 1f2003d5 1f2003d5 1f2003d5
+; @4344 Allocate x2 bytes in the state pointed at by x11. Return an
+; arena-relative offset in x7. No file grows until a reservation fits.
+e00b1da9 e6f300f9 640140a9 9f0c00f1
+830d0054 600100b5 810e40f9 210d00b4
+620080d2 230080d2 050080d2 c81b80d2
+010000d4 600cf8b7 600500f9 1f2003d5
+; @4360 Extend at most to (scratch - bytes in sorted runs). The
+; 64 KiB quantum is clipped to the exact remaining budget.
+672541a9 e2ef40f9 e30307aa 630002ab
+820b0054 7f0009eb 49030054 840e40f9
+853640f9 840005cb 620009cb 5f0004eb
+880a0054 e1ff9fd2 4200018b 42bc7092
+5f0004eb 4230849a 840002cb 8400058b
+840e00f9 2901028b 630900f9 e30302aa
+; @4384 fallocate on this private temporary file. Never touch a
+; mapped byte unless the file was extended successfully.
+620d40f9 690d00f9 600140f9 010080d2
+e80580d2 010000d4 400800b5 630940f9
+; @4392 An offset is relative to x19 even when mmap placed the file
+; below x19. It stays private to the process, including sorted runs.
+630900f9 610540f9 e700018b e70013cb
+e00b5da9 e6f340f9 c0035fd6 1f2003d5
+; @4400 Preserve optional rank descriptors before initializing text.
+833a40b9 843e40b9 e3f700f9 fffb00f9
+ffff00f9 ff0301f9 e40701f9 ff0b01f9
+ff0f01f9 ff1301f9 b9ffff17 1f2003d5
+; @4412 Long labels include 16 bytes of metadata. Leave the memory
+; watermark at the endpoint after switching to the backing file.
+fe1701f9 ebc30691 42400091 b9ffff97
+424000d1 fe1741f9 0820a1d2 47feff17
+; @4420 Heap base for both offering a row and final heapsort.
+f50b41f9 550000b5 75024191 c0035fd6
+; @4424 The first 32,768 pointers use [256 KiB,512 KiB). Relocate
+; once as needed. Only reserve subsequent pointers as the heap grows.
+010090d2 df0201eb 43020054 020180d2
+41000054 42004191 eb230891 a9ffff97
+e10b41f9 5f2000f1 20010054 020090d2
+a38640f8 238400f8 420400f1 a1ffff54
+1f2003d5 1f2003d5 e10b41f9 f50301aa
+; @4444 Row payloads use [18 MiB,20 MiB), then separate backing.
+822a40f9 c3060091 637c029b 7f0048f1
+88000054 1824a0d2 54f5ff17 1f2003d5
+eba30791 93ffff97 f800138b 52f5ff17
+; @4456 Distinguish label exhaustion from ranking exhaustion.
+e1c30691 7f0101eb c0beff54 c00080d2
+a5eeff17 1f2003d5 1f2003d5 1f2003d5
+; @4464 Read the aligned scalar program. Small programs use only
+; bytes 3072..8111 in the fixed packet, below the join descriptor.
+627e40b9 c20100b4 5f4040f1 2842fe54
+5f0c40f2 e141fe54 60c24391 037682d2
+5f0003eb 88000054 61023091 39f2ff97
+03000014 e10300aa 9aeeff97 09000014
+; @4480 Return to plan validation. @4481 checks for one truth value.
+c0eeff17 814a4091 21040091 3f0201eb
+0140fe54 31f25f38 3f0a00f1 31f7ff17
+; @4488 x18 is the first byte after the long-label hash heads,
+; at +112.5 MiB. Zstandard saves this register on its private stack.
+12e1a0d2 7202128b 628e41a9 420003ab
+023ffe54 5f0004f1 c83efe54 a23efeb4
+; @4496 Read complete descriptors for wide plans, copy short ones.
+5f3000f1 42e47ad3 c8000054 e00312aa
+61020491 1ff2ff97 04000014 1f2003d5
+e10312aa 7feeff97 8a000014 a5eeff17
+; @4508 Check every group slot fits in [2 MiB,18 MiB).
+237c009b 0420a0d2 7f0004eb a83cfe54
+810240f9 aeeeff17 1f2003d5 1f2003d5

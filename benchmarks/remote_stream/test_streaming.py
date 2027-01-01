@@ -22,22 +22,29 @@ from model import CASES, flags_at, generate, inventory
 from publish import masks, verify_source
 from query import SHARED, Options, Slots, run
 from r2_pages import (
+    DATA_CAP,
+    DEPTH,
+    FAN,
+    GROUP_CAP,
     MIB,
     RAW,
+    SPAN,
     Blob,
     Directory,
     Local,
     build_tree,
+    decode_files,
     decode_page,
     digest,
     encode,
+    file_record,
     posting_leaves,
     read_ticket,
     signed_mask,
     store_page,
 )
 from r2_stream_store import IndexOnly, Remote
-from runtime import Planner, Reader, Result, merged
+from runtime import Planner, Reader, Result, merged, sql_text
 
 
 def has(key):
@@ -46,6 +53,43 @@ def has(key):
 
 
 class Transport(unittest.TestCase):
+    def test_original_file_envelope(self):
+        # Actual ZDR1 descriptor encoder/decoder, no payload downloads.
+        self.assertEqual((DATA_CAP, GROUP_CAP), (98000000, 8 << 20))
+
+        def record(*, size=DATA_CAP, groups=1, footer=9, width=1, rows=1):
+            ref = Blob("a" * 64, size, '"' + "b" * 32 + '"')
+            tail = bytes(footer - 8) + pack("<I", footer - 8) + b"PAR1"
+            ranges = b"".join(SPAN.pack(4+i*width, 4+(i+1)*width, rows, bytes(32))
+                              for i in range(groups))
+            decoded, = decode_files(file_record(ref, tail, ranges), 1)
+            self.assertEqual(decoded[:2], (ref, tail))
+            self.assertEqual(len(decoded[2]), groups)
+
+        for field, limit in (("size", DATA_CAP), ("width", GROUP_CAP), ("groups", 64),
+                             ("footer", 65535), ("rows", 1 << 24)):
+            with self.subTest(field=field):
+                record(**{field: limit - 1})
+                record(**{field: limit})
+                with self.assertRaises(ValueError):
+                    record(**{field: limit + 1})
+
+    def test_reader_options(self):
+        opts = Options()
+        self.assertEqual((opts.frame, opts.cache_pages, opts.reads, opts.index_gets,
+                          opts.data_mib, opts.index_mib, opts.result_mib),
+                         (8, 8, 65536, 16384, 8192, 256, 256))
+        for name, ceiling in (("frame", 64), ("cache_pages", 32), ("index_window", 16),
+                              ("workers", 16), ("groups", 131072)):
+            for n in (ceiling - 1, ceiling):
+                self.assertEqual(getattr(Options(**{name: n}), name), n)
+            with self.assertRaises(ValueError):
+                Options(**{name: ceiling + 1})
+        for n in (8191, 8192):
+            self.assertEqual(len(sql_text("x" * n)), n)
+        with self.assertRaisesRegex(ValueError, "SQL frame"):
+            sql_text("x" * 8193)
+
     def test_broad_plan_cannot_download_data(self):
         remote = IndexOnly(self.r.w)
         with patch("r2_stream_store.HTTPConnection") as conn:
@@ -353,6 +397,27 @@ class Pages(Fixture):
         bad["identity"]["sequence"] += 1
         with self.assertRaisesRegex(ValueError, "unrelated"):
             Directory(self.store, bad)
+
+    def test_directory_page_and_tree_boundaries(self):
+        self.assertEqual((RAW, FAN, DEPTH), (256 << 10, 128, 10))
+        for length in (RAW - 1, RAW):
+            obj = Blob(*store_page(self.store, bytes(length)))
+            raw = self.store.span(obj, 0, obj.size, "index")
+            self.assertEqual(decode_page(raw, obj), bytes(length))
+        with self.assertRaisesRegex(ValueError, "oversized decoded"):
+            store_page(self.store, bytes(RAW + 1))
+        for fan in (FAN - 1, FAN):
+            self.assertIsNone(build_tree(self.store, "file", [], fan=fan))
+        with self.assertRaisesRegex(ValueError, "integer"):
+            build_tree(self.store, "file", [], fan=FAN + 1)
+        # With binary branching a complete height-ten directory needs
+        # 1,024 tiny leaves. Test the actual builder and overflow path.
+        def tree(n):
+            return build_tree(self.store, "file", ((i, i, 1, b"leaf") for i in range(n)), fan=2)
+        for n in (1023, 1024):
+            self.assertEqual(tree(n)[:4], [0, n-1, n, DEPTH])
+        with self.assertRaisesRegex(ValueError, "tree too deep"):
+            tree(1025)
 
     def test_size_order_and_cache(self):
         d = self.directory(cache=1)

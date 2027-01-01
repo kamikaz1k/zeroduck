@@ -3,8 +3,10 @@
 import os
 import sqlite3
 import unittest
+import zlib
 from collections import Counter
 from contextlib import ExitStack, closing
+from io import BytesIO
 from pathlib import Path
 from secrets import token_hex
 from tempfile import TemporaryDirectory
@@ -18,11 +20,12 @@ from cases import Case
 from ice_catalog import OneTable, replace
 from ice_guest import guest
 from ice_store import connect
-from ice_writer import Writer, export, history
+from ice_writer import Writer, connect as writer_db, export, history
 from pyiceberg.manifest import ManifestContent
 from query import Options, run
 from r2_pages import Directory, digest, read_ticket
-from stream_ice import descriptors
+from stream_ice import avro, descriptors
+from writer_limits import AVRO_BLOCK, DEFAULT_DISK, MAX_PARENTS, MAX_RECORDS
 from writer_data import Lake
 from writer_fixture import SCHEMA, TABLE, catalog, path_for, physical
 
@@ -42,6 +45,69 @@ def rows(*args, groups=None, dictionary=True):
         store_schema=False,
     )
     return f.getvalue().to_pybytes()
+
+
+class WriterBounds(unittest.TestCase):
+    def test_physical_ancestry_boundary(self):
+        self.assertEqual(MAX_PARENTS, 4096)
+        nodes = [SimpleNamespace(snapshot_id=i, sequence_number=i, parent_snapshot_id=i-1)
+                 for i in range(MAX_PARENTS + 2)]
+        table = SimpleNamespace(snapshot_by_id=nodes.__getitem__)
+        for n in (MAX_PARENTS - 1, MAX_PARENTS):
+            self.assertEqual(list(history(table, 0, nodes[n])), nodes[1:n + 1])
+        with self.assertRaisesRegex(ValueError, "history gap"):
+            history(table, 0, nodes[-1])
+
+    def test_main_and_temp_storage_limits(self):
+        self.assertEqual(DEFAULT_DISK, 8192)
+        with TemporaryDirectory() as folder, closing(writer_db(Path(folder) / "state")) as db:
+            # Query the actual SQLite limits without allocating 16 GiB.
+            for name in ("main", "temp"):
+                size = db.execute(f"PRAGMA {name}.page_size").fetchone()[0]
+                pages = db.execute(f"PRAGMA {name}.max_page_count").fetchone()[0]
+                self.assertEqual(size * pages, DEFAULT_DISK << 20)
+        with TemporaryDirectory() as folder, closing(writer_db(Path(folder) / "state", 1)) as db:
+            db.execute("CREATE TABLE payload (body BLOB)")
+            db.execute("INSERT INTO payload VALUES (zeroblob(16))")
+            with self.assertRaisesRegex(sqlite3.OperationalError, "full"):
+                db.execute("INSERT INTO payload VALUES (zeroblob(1048576))")
+            self.assertEqual(db.execute("SELECT length(body) FROM payload").fetchall(), [(16,)])
+
+    def test_avro_blocks(self):
+        # Isolate the block framing and decompression from Iceberg schemas.
+        # Use genuine positive Avro longs, sync markers and raw DEFLATE.
+        self.assertEqual((MAX_RECORDS, AVRO_BLOCK), (65536, 16 << 20))
+
+        def number(value):
+            value *= 2
+            buf = bytearray()
+            while value >= 128:
+                buf.append(128 | (value & 127))
+                value >>= 7
+            return buf + bytes([value])
+
+        def read(count, length):
+            packed = zlib.compress(bytes(length), 1, wbits=-15)
+            marker = bytes(range(16))
+            block = number(count) + number(len(packed)) + packed + marker
+            source = type("Input", (), {"__len__": lambda _: len(block), "open": lambda _: BytesIO(block)})()
+            table = SimpleNamespace(io=SimpleNamespace(new_input=lambda _: source))
+            header = SimpleNamespace(magic=b"Obj\x01", meta={"avro.codec": "deflate"},
+                                     get_schema=lambda: None, sync=marker)
+            record = SimpleNamespace(read=lambda obj: len(obj.read(length // count)))
+            with (patch("stream_ice.AvroFile") as reader,
+                  patch("stream_ice.resolve_reader", return_value=record)):
+                reader.return_value._read_header.return_value = header
+                return sum(avro(table, "local", Counter()))
+
+        for n in (MAX_RECORDS - 1, MAX_RECORDS):
+            self.assertEqual(read(n, n), n)
+        with self.assertRaisesRegex(ValueError, "integer"):
+            read(MAX_RECORDS + 1, MAX_RECORDS + 1)
+        for n in (AVRO_BLOCK - 1, AVRO_BLOCK):
+            self.assertEqual(read(1, n), n)
+        with self.assertRaisesRegex(ValueError, "block overflow"):
+            read(1, AVRO_BLOCK + 1)
 
 
 class Publication(unittest.TestCase):

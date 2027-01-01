@@ -42,10 +42,39 @@ class ReviewTests(unittest.TestCase):
         self.assertIn('href="/movielens/plan"', report)
         self.assertTrue(any(self.plan["focus"] in change["items"] for change in self.plan["changes"]))
 
+    def test_single_node_measurements(self):
+        page = roadmap.render()[0].decode()
+        runs = json.loads((RESULTS / "single_node/history.json").read_bytes())
+        self.assertEqual(read_data(page)["singleNode"], runs)
+        self.assertIn('href="#node"', page)
+        self.assertIn('id="panel-node"', page)
+        self.assertIn('Cold startup', page)
+        self.assertIn('Existing session', page)
+        self.assertIn('Show command times', page)
+        self.assertNotIn('/* node.js */', page)
+        self.assertNotIn('/* node.css */', page)
+
     def test_duplicate_task(self):
         self.items["S01"]["id"] = "S02"
         with self.assertRaisesRegex(ValueError, "duplicate"):
             roadmap.validate(self.plan)
+
+    def test_boundaries(self):
+        report = runpy.run_path(str(ROOT / "benchmarks/analytics/qa_capacity_report.py"))
+        self.assertEqual(report["evidence"](), self.plan["boundaries"])
+        for group in self.plan["boundaries"]["groups"]:
+            self.assertIn(group["id"], self.items)
+        page = roadmap.render()[0].decode()
+        self.assertIn('href="#limits"', page)
+        self.assertIn('id="guardQuery"', page)
+        self.assertIn('id="limitSlice"', page)
+        self.assertIn('id="entryPoints"', page)
+        self.assertIn("b.register", page)
+        self.plan["boundaries"]["register"][0]["coverage"] = "missing"
+        with self.assertRaisesRegex(ValueError, "invalid capacity register"):
+            roadmap.validate(self.plan)
+        self.assertIn('id="limitRows"', page)
+        self.assertIn("Iceblood", page)
 
     def test_cycle(self):
         self.items["S01"]["needs"] = ["S02"]
@@ -466,9 +495,12 @@ class ReviewTests(unittest.TestCase):
             self.assertFalse(data["live"])
             self.assertEqual(data["report"], "review%20page-benchmarks.html")
             self.assertIn('href="review%20page.html"', report.read_text())
+            self.assertIn('href="review%20page.html#node"', report.read_text())
+            self.assertIn('href="review%20page.html#limits"', report.read_text())
             self.assertIn('id="frozen"', report.read_text())
             live.export(report)
             self.assertNotIn('href="/movielens/plan"', report.read_text())
+            self.assertNotIn('href="/movielens/plan#', report.read_text())
 
 
 if __name__ == "__main__":

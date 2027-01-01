@@ -13,7 +13,7 @@ from threading import Event, Lock
 from time import monotonic
 
 from qa_driver import Budget, Cancellation, run
-from qa_index import Catalog, Selector
+from qa_index import Catalog, Selector, spans
 from qa_native import Stream, bind
 from qa_oracle import compare, parse
 from qa_wire import schema
@@ -32,7 +32,7 @@ class Meter(Local):
         if kind == "data":
             with self.lock:
                 self.reads.append((obj, lo, hi))
-            if self.fault:
+            if self.fault is True or self.fault == len(self.reads):
                 return result[:-1] + bytes([result[-1] ^ 1])
         return result
 
@@ -119,6 +119,111 @@ def cancellation(root, header):
         assert not list(Path(work).iterdir())
 
 
+def boundaries(root, home, bundle):
+    def read(name, sql, **options):
+        return run(root, Meter(home), bundle[name], sql, Budget(workers=1, **options))
+
+    data, info = read("checked_frame", "select sum(signal) from sales")
+    assert data == f"{sum(i % 19 for i in range(128))}\n".encode()
+    assert info["read_layout"]["rewritten_groups"] == 1
+    data, info = read("empty", "select count(*),sum(id) from sales")
+    assert data == b"0,\n" and info["tasks"] == info["data_gets"] == 0
+    assert read("some_empty", "select sum(id) from sales where id=2")[0] == b"2\n"
+    data, info = read("windowed", "select count(*) from sales where s='Aa'")
+    assert data == b"128\n" and info["hit_groups"] == 64 and not info["forced_groups"]
+    data, info = read("windowed", "select count(*) from sales where s='missing'")
+    assert data == b"0\n" and info["data_gets"] == 0
+    data, info = read("exhausted", "select sum(id),count(*) from sales where id in (1,-1,131072)")
+    assert data == b"131073,4\n" and info["forced_groups"] == info["groups"] == 2
+    assert not info["pruned"] and info["index_fallback"] == "publisher scratch exhausted"
+    sql = "select sum(c5) from sales where c2047=2048"
+    data, info = read("paged", sql)
+    assert data == b"6\n" and info["columns"] == [6, 2048]
+    fail(lambda: read("paged", sql, index_gets=info["index_gets"]-1), "Index transfer")
+    catalog = Catalog(Meter(home), bundle["paged"])
+    fail(lambda: catalog.validate_pages({"count": 2048, "pages": []}), "incomplete column")
+    pages = catalog.definition[1]["pages"]
+    pages[0], pages[1] = pages[1], pages[0]
+    fail(lambda: catalog.project(root, sql, monotonic() + 5), "wrong physical schema pages")
+    sql = f'select sum("z{58:04999}") from sales where id=2'
+    data, info = read("long_names", sql)
+    assert data == b"59\n" and info["columns"] == [59, 60]
+    catalog = Catalog(Meter(home), bundle["long_names"])
+    descriptor = catalog.definition[1]
+    assert 1 <= descriptor["step"] < 60
+    fail(lambda: catalog.validate_pages(dict(descriptor, step=1)), "incomplete column")
+    sql = "select sum(tail) from sales where id=3"
+    assert read("nested", sql)[0] == b"9\n"
+    lake = Meter(home)
+    data, info = run(root, lake, bundle["nested"], "select count(opaque) from sales")
+    assert data == b"2\n" and info["data_gets"] == 1 and info["data_bytes"] <= 100
+    assert read("nested", "select sum(id) from sales where opaque is null")[0] == b"2\n"
+    assert read("nested", "select sum(id) from sales where opaque is not null")[0] == b"4\n"
+    fail(lambda: run(root, Meter(home, fault=1), bundle["nested"], "select count(opaque) from sales"),
+         "presence checksum")
+    catalog = Catalog(lake, bundle["nested"])
+    obj, tail, groups = catalog.file(0)
+    part = groups[0][1][0]
+    task = [0, obj.ref(), tail, [3], [[0, [part]]]]
+    assert len(spans(task, [1], catalog.definition[1])) == 1
+    fail(lambda: spans(task, [2], catalog.definition[1]), "presence not allowed")
+    task[4][0][1][0] = part[:6]
+    fail(lambda: spans(task, [1], catalog.definition[1]), "missing presence")
+    task[4][0][1][0] = [*part[:6], obj.ref()]
+    fail(lambda: spans(task, [1], catalog.definition[1]), "invalid presence")
+    lake = Meter(home)
+    fail(lambda: run(root, lake, bundle["nested"], "select opaque from sales"), "unsupported")
+    assert not lake.reads
+    sql = "select sum(id),count(s) from sales"
+    lake = Meter(home)
+    data, info = run(root, lake, bundle["large_cell"], sql, Budget(workers=1))
+    assert data == b"3,1\n" and info["data_gets"] == 2
+    assert lake.reads[0][2] == lake.reads[1][1] and max(hi-lo for _,lo,hi in lake.reads) == 8 << 20
+    fail(lambda: read("large_cell", sql, data_gets=1), "GET budget")
+    fail(lambda: run(root, Meter(home, fault=2), bundle["large_cell"], sql), "checksum")
+    sql = "select count(*) from sales where contains(s,'xyz')"
+    data, info = read("large_text", sql)
+    assert data == b"1\n" and info["data_gets"] == info["read_layout"]["range_hashes"] == 3
+    fail(lambda: read("large_text", sql, data_gets=2), "GET budget")
+    for fault in (1, 2, 3):
+        lake = Meter(home, fault=fault)
+        fail(lambda: run(root, lake, bundle["large_text"], sql), "range checksum")
+        assert len(lake.reads) == fault
+    catalog = Catalog(Meter(home), bundle["large_text"])
+    obj, tail, groups = catalog.file(0)
+    part = groups[0][1][1]
+    task = [0, obj.ref(), tail, [1], [[0, [part]]]]
+    assert len(spans(task, [2], catalog.definition[1])) == 3
+    part[2].pop()
+    fail(lambda: spans(task, [2], catalog.definition[1]), "range digest count")
+    part[2] = part[2][0]
+    fail(lambda: spans(task, [2], catalog.definition[1]), "missing range hashes")
+    sql = "select s,count(*) from sales group by 1 order by 1 desc limit 1"
+    data, info = read("backed", sql, groups=32, scratch_mib=4)
+    assert data == b'"511' + b"t" * (65536 - 3) + b'",2\n'
+    for prefix in ("worker_", "merge_"):
+        labels, total = info[prefix+"label_spill"], info[prefix+"spill"]
+        assert 1 << 20 < labels < total <= 2 << 20, info
+    fail(lambda: read("backed", sql, groups=1024, scratch_mib=0), "long-key")
+    fail(lambda: read("backed", sql, groups=32, scratch_mib=2), "capacity")
+    sql = "select id from sales order by 1 desc limit "
+    for n in (32768, 32769, 90000):
+        data, info = read("streamed", sql + str(n), scratch_mib=16)
+        assert data == b"".join(f"{43690-i//2}\n".encode() for i in range(min(n, 87382)))
+        assert bool(info["rank_spill"]) == (n > 32768)
+        assert info["rank_spill"] == info["merge_spill"] <= 8 << 20
+    fail(lambda: read("streamed", sql + "32769", scratch_mib=0), "ranking storage")
+    cols = ", ".join(f"id + {i} AS a{i}" for i in range(255))
+    group = ", ".join(f"a{i}" for i in range(255))
+    sql = f"SELECT {cols}, COUNT(*) FROM sales WHERE id < 1027 GROUP BY {group} ORDER BY 1 DESC LIMIT 1"
+    data, info = read("streamed", sql, groups=2)
+    assert data == (",".join(str(1026 + i) for i in range(255)) + ",2\n").encode()
+    assert info["group_slots"] == 2 and min(info["worker_spill"], info["merge_spill"]) > 16 << 20
+    data, info = read("streamed", sql, groups=32768)
+    assert info["group_slots"] == 1024 and info["merge_spill"] > 0
+    print("Empty pins, physical schema page integrity and shared long-label scratch checked")
+
+
 def main(root, folder):
     primary = json.loads((folder / "pin.json").read_bytes())
     fixture = json.loads((folder / "tests.json").read_bytes())
@@ -126,6 +231,7 @@ def main(root, folder):
     budget = Budget(groups=32, workers=3)
     count = 0
     home = folder / "objects"
+    boundaries(root, home, bundle)
 
     def query(pin, case, full=False, **cost):
         nonlocal count
@@ -176,6 +282,14 @@ def main(root, folder):
     fail(lambda: Directory(lake, primary), "wrong ticket")
     catalog_checks(lake, primary)
     assert not lake.reads
+    for name, value, expected in (("segments", 128, b"128\n"), ("mixed", 32, b"32\n")):
+        pin = bundle[name]
+        data, info = run(root, Meter(home), pin, f"select sum(id) from sales where id={value}")
+        assert data == expected and info["files"] == 1 and info["forced_groups"]
+        assert info["read_layout"]["objects"] > 1, info
+        fail(lambda pin=pin: run(root, Meter(home, fault=True), pin, "select sum(id) from sales"), "checksum")
+    data, info = run(root, Meter(home), bundle["mixed"], "select count(loc),sum(id) from sales")
+    assert data == b"22,528\n" and info["read_layout"]["rewritten_groups"] == 1
     fail(lambda: run(root, Meter(home, fault=True), primary, case["sql"]), "checksum")
     large = bundle["refill"]
     for i, case in enumerate(bundle["refill_cases"]):
@@ -190,10 +304,12 @@ def main(root, folder):
             if i == 0:
                 assert stats["partial_bytes"] > stats["tasks"] * 1048576
     cases = bundle["refill_cases"]
+    tiny = query(large, cases[0], groups=2)
+    assert tiny["worker_spill"] and tiny["merge_spill"] > 256 * 2 * 224
     for limit in (
         {"groups": 128, "scratch_mib": 0},
         {"groups": 32768, "partial_mib": 1},
-        {"groups": 2},
+        {"groups": 2, "scratch_mib": 1},
     ):
         with tempfile.TemporaryDirectory() as work:
             try:

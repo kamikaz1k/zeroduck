@@ -58,8 +58,10 @@ def export(path, plan=None):
     html=(BASE/'index.html').read_text()
     if plan is None:
         html=re.sub(r'<a class="reviewLink"[^>]*>[^<]*</a>', '', html)
+        html=re.sub(r'<a href="/movielens/plan#[a-z]+">([^<]*)</a>', r'\1', html)
     else:
         html=html.replace('href="/movielens/plan"', 'href="'+quote(plan.name)+'"')
+        html=html.replace('href="/movielens/plan#', 'href="'+quote(plan.name)+'#')
     payload=serialize(snapshot()).replace('<','\\u003c')
     assert html.count('<script>')==1
     data='<script type="application/json" id="frozen">'+payload+'</script>'

@@ -12,6 +12,7 @@ ROOT = BASE.parents[1]
 SOURCE = ROOT / "ROADMAP.json"
 TEMPLATE = BASE / "review"
 RECORD = ROOT / "workspace/record.json"
+SINGLE_NODE = ROOT / "benchmarks/results/single_node/history.json"
 
 
 def evidence():
@@ -83,6 +84,32 @@ def validate(plan):
     for key in items:
         visit(key, set())
     focus = items[plan["focus"]]
+    limits = plan["boundaries"]
+    check(limits["prior"] <= limits["repeat"] <= limits["base"] <= limits["total"],
+          "invalid capacity repeat")
+    groups = limits["groups"]
+    check(groups and all(row["id"] in items for row in groups), "invalid capacity task")
+    check(limits["feature"] + limits["capacity"] == limits["total"] - limits["zero"]
+          and 0 < limits["ordered"] <= limits["total"], "invalid capacity breakdown")
+    families = {group["key"] for group in groups}
+    check(len(families) == len(groups) and "depth" in families, "invalid capacity families")
+    check(limits["register"] and all(
+        row["id"] in items and row["reader"] and row["boundary"] and row["detail"]
+        and (row["coverage"] in {"Guard", "Review", "files", "paths"} or set(row["coverage"].split(",")) <= families)
+        for row in limits["register"]), "invalid capacity register")
+    check(limits["readers"] and all(
+        row["key"] in families and all(0 <= row[k] <= row["total"]
+                                       for k in ("zero", "duck", "ice", "cli", "file_list"))
+        for row in limits["readers"]), "invalid reader comparison")
+    check([r["n"] for r in limits["files"]] == [65534, 65535, 65536] and all(
+        all(isinstance(row[k], bool) for k in ("zero", "duck", "ice", "cli", "file_list"))
+        for row in limits["files"]), "invalid file-count comparison")
+    check([r["size"] for r in limits["paths"]] == [1023, 1024, 1025, 4094, 4095, 4096]
+          and all(r["linux"] == (r["size"] < 4096) and r["mac"] == (r["size"] < 1024)
+                  for r in limits["paths"]), "invalid path comparison")
+    for field in ("total", "zero", "duck", "ice"):
+        check(all(0 <= row[field] <= row["total"] for row in groups)
+              and sum(row[field] for row in groups) == limits[field], "invalid capacity counts")
     check(focus["state"] != "verified", "choose the next open item")
     check(
         all(
@@ -144,10 +171,12 @@ def render(report="/movielens/", *, live=True):
     plan = json.loads(SOURCE.read_text())
     validate(plan)
     document = (TEMPLATE / "page.html").read_text()
-    for name in ("review.css", "review.js"):
+    for name in ("review.css", "review.js", "node.css", "node.js"):
         document = document.replace(f"/* {name} */", (TEMPLATE / name).read_text())
     payload = json.dumps(
-        dict(plan, report=report, live=live, evidence=evidence()), ensure_ascii=False, separators=(",", ":")
+        dict(plan, report=report, live=live, evidence=evidence(),
+             singleNode=json.loads(SINGLE_NODE.read_text()) if SINGLE_NODE.exists() else []),
+        ensure_ascii=False, separators=(",", ":")
     )
     document = document.replace("__ROADMAP_DATA__", payload.replace("<", r"\u003c"))
     revision = hashlib.sha256(document.encode()).hexdigest()[:20]

@@ -1,0 +1,1342 @@
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "iceblood": "iceblood 0.5.0-dev0 (unknown commit)",
+  "iceblood_sha": "e7c60fbfb45d914b15383d001fe1c102a015ba1fca02ba842428958d2922ddbb",
+  "image": "df5934ffa8b0da41a55c39e9d50bca125960b4cd72e8d0ec3de7c33ddb7a2190",
+  "host": "Darwin",
+  "cases": [
+    {
+      "name": "rank-43689-1",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1",
+      "file_sha": "eede1d12d5e7a38e29ef879b99391d81497491934c659c736bc0f5fade949787",
+      "bytes": 175005,
+      "duckdb": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 4194144,
+        "worker_spill": 4194144,
+        "merge_spill": 4194144,
+        "data_bytes": 174853,
+        "data_gets": 1,
+        "output_bytes": 4
+      }
+    },
+    {
+      "name": "rank-43689-1",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "eede1d12d5e7a38e29ef879b99391d81497491934c659c736bc0f5fade949787",
+      "bytes": 175005,
+      "duckdb": {
+        "rows": 43689,
+        "sha": "d822fbb6ee230365172851ad39ac231d07ae16c3e5a97b9cfec287fddef5f4d6"
+      },
+      "iceblood": {
+        "rows": 43689,
+        "sha": "d822fbb6ee230365172851ad39ac231d07ae16c3e5a97b9cfec287fddef5f4d6"
+      },
+      "zeroduck": {
+        "rows": 43689,
+        "sha": "d822fbb6ee230365172851ad39ac231d07ae16c3e5a97b9cfec287fddef5f4d6",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 4194144,
+        "worker_spill": 4194144,
+        "merge_spill": 4194144,
+        "data_bytes": 174853,
+        "data_gets": 1,
+        "output_bytes": 338402
+      }
+    },
+    {
+      "name": "rank-43690-1",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1",
+      "file_sha": "bc6d22dbf3fd8ab077e2273a53e0a1012108b62b7a6e3d3003e3302f6d705299",
+      "bytes": 175009,
+      "duckdb": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 4194240,
+        "worker_spill": 4194240,
+        "merge_spill": 4194240,
+        "data_bytes": 174857,
+        "data_gets": 1,
+        "output_bytes": 4
+      }
+    },
+    {
+      "name": "rank-43690-1",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "bc6d22dbf3fd8ab077e2273a53e0a1012108b62b7a6e3d3003e3302f6d705299",
+      "bytes": 175009,
+      "duckdb": {
+        "rows": 43690,
+        "sha": "b81b9dd1dd8e5e7034f50e569863969308f04e8c0d326c21ffab0ab6f0742ba6"
+      },
+      "iceblood": {
+        "rows": 43690,
+        "sha": "b81b9dd1dd8e5e7034f50e569863969308f04e8c0d326c21ffab0ab6f0742ba6"
+      },
+      "zeroduck": {
+        "rows": 43690,
+        "sha": "b81b9dd1dd8e5e7034f50e569863969308f04e8c0d326c21ffab0ab6f0742ba6",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 4194240,
+        "worker_spill": 4194240,
+        "merge_spill": 4194240,
+        "data_bytes": 174857,
+        "data_gets": 1,
+        "output_bytes": 338410
+      }
+    },
+    {
+      "name": "rank-43691-1",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1",
+      "file_sha": "e914ec4dd363eacd543161ea81fe560c6a8d157a9026255fa91af15850037aa4",
+      "bytes": 175013,
+      "duckdb": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "zeroduck": {
+        "error": "SQL capacity exceeded (vectors, lookup, key width, spill runs, scratch or output)",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "rank-43691-1",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "e914ec4dd363eacd543161ea81fe560c6a8d157a9026255fa91af15850037aa4",
+      "bytes": 175013,
+      "duckdb": {
+        "rows": 43691,
+        "sha": "0402d3e3f3bb3234a0d99a915848c059dce12a8773911cb4bdf14682624bedc3"
+      },
+      "iceblood": {
+        "rows": 43691,
+        "sha": "0402d3e3f3bb3234a0d99a915848c059dce12a8773911cb4bdf14682624bedc3"
+      },
+      "zeroduck": {
+        "error": "SQL capacity exceeded (vectors, lookup, key width, spill runs, scratch or output)",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "rank-43691-16",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1",
+      "file_sha": "8319a2dbb2c8fb57e02d030c436a3d1f2c7885f45006f35b6b4a5b7b3a3d6c54",
+      "bytes": 176445,
+      "duckdb": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "zeroduck": {
+        "error": "SQL capacity exceeded (vectors, lookup, key width, spill runs, scratch or output)",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "rank-43691-16",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "8319a2dbb2c8fb57e02d030c436a3d1f2c7885f45006f35b6b4a5b7b3a3d6c54",
+      "bytes": 176445,
+      "duckdb": {
+        "rows": 43691,
+        "sha": "0402d3e3f3bb3234a0d99a915848c059dce12a8773911cb4bdf14682624bedc3"
+      },
+      "iceblood": {
+        "rows": 43691,
+        "sha": "0402d3e3f3bb3234a0d99a915848c059dce12a8773911cb4bdf14682624bedc3"
+      },
+      "zeroduck": {
+        "error": "SQL capacity exceeded (vectors, lookup, key width, spill runs, scratch or output)",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "rank-43691-17",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1",
+      "file_sha": "cd695f4f961ddbef491a9ff7e7f8387977a11eb1da346be1e0f440446157a198",
+      "bytes": 176545,
+      "duckdb": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "eac62e36b54deca4cfd5c37225b1c4a67de15dfcccc1e9472295ca5fbe61f836",
+        "tasks": 2,
+        "groups": 17,
+        "partial_bytes": 4194336,
+        "worker_spill": 3949056,
+        "merge_spill": 4194336,
+        "data_bytes": 175291,
+        "data_gets": 17,
+        "output_bytes": 4
+      }
+    },
+    {
+      "name": "rank-43691-17",
+      "sql": "SELECT id, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "cd695f4f961ddbef491a9ff7e7f8387977a11eb1da346be1e0f440446157a198",
+      "bytes": 176545,
+      "duckdb": {
+        "rows": 43691,
+        "sha": "0402d3e3f3bb3234a0d99a915848c059dce12a8773911cb4bdf14682624bedc3"
+      },
+      "iceblood": {
+        "rows": 43691,
+        "sha": "0402d3e3f3bb3234a0d99a915848c059dce12a8773911cb4bdf14682624bedc3"
+      },
+      "zeroduck": {
+        "rows": 43691,
+        "sha": "0402d3e3f3bb3234a0d99a915848c059dce12a8773911cb4bdf14682624bedc3",
+        "tasks": 2,
+        "groups": 17,
+        "partial_bytes": 4194336,
+        "worker_spill": 3949056,
+        "merge_spill": 4194336,
+        "data_bytes": 175291,
+        "data_gets": 17,
+        "output_bytes": 338418
+      }
+    },
+    {
+      "name": "reply-65535",
+      "sql": "SELECT id FROM t",
+      "file_sha": "362e1b3dc3745764e294cd989cf1e0a36ceab91810cd389a841e9e628b608497",
+      "bytes": 262422,
+      "duckdb": {
+        "rows": 65535,
+        "sha": "d98c84b7b4296e21df6effa8fcd883b3ea03fb471e581137b8320af1dc176fa9"
+      },
+      "iceblood": {
+        "rows": 65535,
+        "sha": "d98c84b7b4296e21df6effa8fcd883b3ea03fb471e581137b8320af1dc176fa9"
+      },
+      "zeroduck": {
+        "rows": 65535,
+        "sha": "d98c84b7b4296e21df6effa8fcd883b3ea03fb471e581137b8320af1dc176fa9",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 4194240,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 262270,
+        "data_gets": 1,
+        "output_bytes": 382100
+      }
+    },
+    {
+      "name": "reply-65536",
+      "sql": "SELECT id FROM t",
+      "file_sha": "d8f123c31cb77a5c1a61e8d13efde0b7b9b6c1752296e05fd23cef0677646956",
+      "bytes": 262426,
+      "duckdb": {
+        "rows": 65536,
+        "sha": "96349faea0f839307269123fd63878a60b171ba12ea99a9e441465bccd13d05b"
+      },
+      "iceblood": {
+        "rows": 65536,
+        "sha": "96349faea0f839307269123fd63878a60b171ba12ea99a9e441465bccd13d05b"
+      },
+      "zeroduck": {
+        "rows": 65536,
+        "sha": "96349faea0f839307269123fd63878a60b171ba12ea99a9e441465bccd13d05b",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 4194304,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 262274,
+        "data_gets": 1,
+        "output_bytes": 382106
+      }
+    },
+    {
+      "name": "reply-65537",
+      "sql": "SELECT id FROM t",
+      "file_sha": "ed1047663d965029d8897af183b605462bbc5852961e90dad16ac16685c09903",
+      "bytes": 262430,
+      "duckdb": {
+        "rows": 65537,
+        "sha": "2c61eab7fdef7e660a7998b4231af873a65972b4581cbc7a337fc0d0d2a4767f"
+      },
+      "iceblood": {
+        "rows": 65537,
+        "sha": "2c61eab7fdef7e660a7998b4231af873a65972b4581cbc7a337fc0d0d2a4767f"
+      },
+      "zeroduck": {
+        "error": "SQL capacity exceeded (vectors, lookup, key width, spill runs, scratch or output)",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "groups-15",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "37bb57af2a7b564631d527c4e9df11b3b0e1f89b56533c01b626f3dea688fa33",
+      "bytes": 1352,
+      "duckdb": {
+        "rows": 1,
+        "sha": "728909d1486b72cb3b8c709fa184b47abfc1fda8de3d39072bc08bc2fae7c11c"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "728909d1486b72cb3b8c709fa184b47abfc1fda8de3d39072bc08bc2fae7c11c"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "728909d1486b72cb3b8c709fa184b47abfc1fda8de3d39072bc08bc2fae7c11c",
+        "tasks": 1,
+        "groups": 15,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 435,
+        "data_gets": 15,
+        "output_bytes": 4
+      }
+    },
+    {
+      "name": "groups-15",
+      "sql": "SELECT SUM(id) FROM t WHERE id = 14",
+      "file_sha": "37bb57af2a7b564631d527c4e9df11b3b0e1f89b56533c01b626f3dea688fa33",
+      "bytes": 1352,
+      "duckdb": {
+        "rows": 1,
+        "sha": "4d2f104772b587ea7e49ba3a19af0debbbc40613a63f0f1552b2ebec4005618a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "4d2f104772b587ea7e49ba3a19af0debbbc40613a63f0f1552b2ebec4005618a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "4d2f104772b587ea7e49ba3a19af0debbbc40613a63f0f1552b2ebec4005618a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 29,
+        "data_gets": 1,
+        "output_bytes": 3
+      }
+    },
+    {
+      "name": "groups-16",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "a0263c3f7bd89f32355641331d72c78cbde5cf0628c3d014c0147bd9ed92fa38",
+      "bytes": 1437,
+      "duckdb": {
+        "rows": 1,
+        "sha": "b957e072676b9d94ae7b1237af1695780fc1aabd2ff05bb288f6965cf0cbec1f"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "b957e072676b9d94ae7b1237af1695780fc1aabd2ff05bb288f6965cf0cbec1f"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "b957e072676b9d94ae7b1237af1695780fc1aabd2ff05bb288f6965cf0cbec1f",
+        "tasks": 1,
+        "groups": 16,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 464,
+        "data_gets": 16,
+        "output_bytes": 4
+      }
+    },
+    {
+      "name": "groups-16",
+      "sql": "SELECT SUM(id) FROM t WHERE id = 15",
+      "file_sha": "a0263c3f7bd89f32355641331d72c78cbde5cf0628c3d014c0147bd9ed92fa38",
+      "bytes": 1437,
+      "duckdb": {
+        "rows": 1,
+        "sha": "bec4973a8beb0ebe00b88a88001d2052582e89a58f96908db40ec675edef8d2b"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "bec4973a8beb0ebe00b88a88001d2052582e89a58f96908db40ec675edef8d2b"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "bec4973a8beb0ebe00b88a88001d2052582e89a58f96908db40ec675edef8d2b",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 29,
+        "data_gets": 1,
+        "output_bytes": 3
+      }
+    },
+    {
+      "name": "groups-17",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "fa093365a4ca5824532a6754dc22e23c57dd2f5ea2815bdbb02b0d7fcab2a4bd",
+      "bytes": 1522,
+      "duckdb": {
+        "rows": 1,
+        "sha": "120df4831ea57a76ce8d180a69380807928a12220e9273b2f9211c8dbb6ea7b4"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "120df4831ea57a76ce8d180a69380807928a12220e9273b2f9211c8dbb6ea7b4"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "120df4831ea57a76ce8d180a69380807928a12220e9273b2f9211c8dbb6ea7b4",
+        "tasks": 2,
+        "groups": 17,
+        "partial_bytes": 64,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 493,
+        "data_gets": 17,
+        "output_bytes": 4
+      }
+    },
+    {
+      "name": "groups-17",
+      "sql": "SELECT SUM(id) FROM t WHERE id = 16",
+      "file_sha": "fa093365a4ca5824532a6754dc22e23c57dd2f5ea2815bdbb02b0d7fcab2a4bd",
+      "bytes": 1522,
+      "duckdb": {
+        "rows": 1,
+        "sha": "ad2aaf38ad8c175e61b1f8fae01a3ba6b74b09c90e8d58b5c4ac0c7624d780ab"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "ad2aaf38ad8c175e61b1f8fae01a3ba6b74b09c90e8d58b5c4ac0c7624d780ab"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "ad2aaf38ad8c175e61b1f8fae01a3ba6b74b09c90e8d58b5c4ac0c7624d780ab",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 29,
+        "data_gets": 1,
+        "output_bytes": 3
+      }
+    },
+    {
+      "name": "groups-63",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "05d919d878afee8ff55b05dff7ce58d9c3a2c5d422ec2ec1441f79a1bed0cb14",
+      "bytes": 5432,
+      "duckdb": {
+        "rows": 1,
+        "sha": "51470cf0cfb63b15926bed602aa02f25de24a1186543290639f1b5daa9995944"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "51470cf0cfb63b15926bed602aa02f25de24a1186543290639f1b5daa9995944"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "51470cf0cfb63b15926bed602aa02f25de24a1186543290639f1b5daa9995944",
+        "tasks": 4,
+        "groups": 63,
+        "partial_bytes": 128,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 1827,
+        "data_gets": 63,
+        "output_bytes": 5
+      }
+    },
+    {
+      "name": "groups-63",
+      "sql": "SELECT SUM(id) FROM t WHERE id = 62",
+      "file_sha": "05d919d878afee8ff55b05dff7ce58d9c3a2c5d422ec2ec1441f79a1bed0cb14",
+      "bytes": 5432,
+      "duckdb": {
+        "rows": 1,
+        "sha": "a7396d167c23cdccfaff304651d53d95ce250159ae62e990dc1b9d693a0c95e0"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "a7396d167c23cdccfaff304651d53d95ce250159ae62e990dc1b9d693a0c95e0"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "a7396d167c23cdccfaff304651d53d95ce250159ae62e990dc1b9d693a0c95e0",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 29,
+        "data_gets": 1,
+        "output_bytes": 3
+      }
+    },
+    {
+      "name": "groups-64",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "ac4af313b2807f90f28fd38a4b0e8f9910e018da9c3514b9d1bd2d2521b35bc2",
+      "bytes": 5518,
+      "duckdb": {
+        "rows": 1,
+        "sha": "962f6c3ecebb0d53783d074331083327a888f60ea59cfe45d4bd3c88a7aa4d4b"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "962f6c3ecebb0d53783d074331083327a888f60ea59cfe45d4bd3c88a7aa4d4b"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "962f6c3ecebb0d53783d074331083327a888f60ea59cfe45d4bd3c88a7aa4d4b",
+        "tasks": 4,
+        "groups": 64,
+        "partial_bytes": 128,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 1856,
+        "data_gets": 64,
+        "output_bytes": 5
+      }
+    },
+    {
+      "name": "groups-64",
+      "sql": "SELECT SUM(id) FROM t WHERE id = 63",
+      "file_sha": "ac4af313b2807f90f28fd38a4b0e8f9910e018da9c3514b9d1bd2d2521b35bc2",
+      "bytes": 5518,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e0cb94254debaf31310d0ec1b6706f400e0df36f9beebce206e58d7631fbb8f4"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e0cb94254debaf31310d0ec1b6706f400e0df36f9beebce206e58d7631fbb8f4"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "e0cb94254debaf31310d0ec1b6706f400e0df36f9beebce206e58d7631fbb8f4",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 29,
+        "data_gets": 1,
+        "output_bytes": 3
+      }
+    },
+    {
+      "name": "groups-65",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "a7902ba08517f14bd0bb2de6c9edcfe89b667cbceef64bc847d9ed3d0cbca4f9",
+      "bytes": 5603,
+      "duckdb": {
+        "rows": 1,
+        "sha": "73d1cb91889954c3bb36a0f69294ac8469a6fa9972b3c73681a65ed3b933f113"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "73d1cb91889954c3bb36a0f69294ac8469a6fa9972b3c73681a65ed3b933f113"
+      },
+      "zeroduck": {
+        "error": "physical schema",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "groups-65",
+      "sql": "SELECT SUM(id) FROM t WHERE id = 64",
+      "file_sha": "a7902ba08517f14bd0bb2de6c9edcfe89b667cbceef64bc847d9ed3d0cbca4f9",
+      "bytes": 5603,
+      "duckdb": {
+        "rows": 1,
+        "sha": "f99ab6dee7a5a21a2a52c6da5b4b6cbdf3144eb53b0b562c5616cea4460edf30"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "f99ab6dee7a5a21a2a52c6da5b4b6cbdf3144eb53b0b562c5616cea4460edf30"
+      },
+      "zeroduck": {
+        "error": "physical schema",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "groups-129",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "27162f8faba02b7c8ece6a303d873b513d72644b9d32adcc8987fc81ff16c4be",
+      "bytes": 11044,
+      "duckdb": {
+        "rows": 1,
+        "sha": "0aca575249d6ac2040376e94497c5ce99113214cfb54684f70d61b073a2272df"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "0aca575249d6ac2040376e94497c5ce99113214cfb54684f70d61b073a2272df"
+      },
+      "zeroduck": {
+        "error": "physical schema",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "groups-129",
+      "sql": "SELECT SUM(id) FROM t WHERE id = 128",
+      "file_sha": "27162f8faba02b7c8ece6a303d873b513d72644b9d32adcc8987fc81ff16c4be",
+      "bytes": 11044,
+      "duckdb": {
+        "rows": 1,
+        "sha": "4d1b1577a9d6b30ae01ae1b2c859a32e14a66a101f905d6b91098139e1fb8240"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "4d1b1577a9d6b30ae01ae1b2c859a32e14a66a101f905d6b91098139e1fb8240"
+      },
+      "zeroduck": {
+        "error": "physical schema",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "pages-16383",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "00e32c1b1671d33e67141fd0cb68f0d3068523fd176cc1bbaf5fd57c5f3bb726",
+      "bytes": 475261,
+      "duckdb": {
+        "rows": 1,
+        "sha": "ba4145d7027077a2c74e971b4328d23e892f76a0db560e058a3d9d2704bae2e3"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "ba4145d7027077a2c74e971b4328d23e892f76a0db560e058a3d9d2704bae2e3"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "ba4145d7027077a2c74e971b4328d23e892f76a0db560e058a3d9d2704bae2e3",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 475107,
+        "data_gets": 1,
+        "output_bytes": 10
+      }
+    },
+    {
+      "name": "pages-16384",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "742790b9bc58c02c47e2de93b12250592e1b6bdbeedb0eef3d707b89a7672aa4",
+      "bytes": 475290,
+      "duckdb": {
+        "rows": 1,
+        "sha": "d27ce9bcdb7615ceb2425f712c8ab1412e5e0883cd4804ad58e01a5aebbdc9eb"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "d27ce9bcdb7615ceb2425f712c8ab1412e5e0883cd4804ad58e01a5aebbdc9eb"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "d27ce9bcdb7615ceb2425f712c8ab1412e5e0883cd4804ad58e01a5aebbdc9eb",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 475136,
+        "data_gets": 1,
+        "output_bytes": 10
+      }
+    },
+    {
+      "name": "pages-16385",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "7cfcd47e122de495ad05f7acb1bbb90e946dfded2f7eb84cae79c5f588d6fda9",
+      "bytes": 475319,
+      "duckdb": {
+        "rows": 1,
+        "sha": "22fd5f678b305f3b0250eba3e81d22412df0b7b4328c60bba7c79b3025bbe8a3"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "22fd5f678b305f3b0250eba3e81d22412df0b7b4328c60bba7c79b3025bbe8a3"
+      },
+      "zeroduck": {
+        "error": "page count",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "pages-20480",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "8ca39cabadb1c315780d14a56fd6c2a946315ded89e7733dcc4b4066764043db",
+      "bytes": 594074,
+      "duckdb": {
+        "rows": 1,
+        "sha": "f71de3b758b0d29bb6e65202ecda37c1ad9cf8e892eb3e1e1b69fd3fbbe52fc5"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "f71de3b758b0d29bb6e65202ecda37c1ad9cf8e892eb3e1e1b69fd3fbbe52fc5"
+      },
+      "zeroduck": {
+        "error": "analytical file descriptor exceeds 256 KiB",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "text-55",
+      "sql": "SELECT COUNT(*) FROM t WHERE starts_with(s, 'a')",
+      "file_sha": "8cb3adb42e6adc9ccb692cde1da4353fce8853d7b42f9a5e7ac69607aa406685",
+      "bytes": 388,
+      "duckdb": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 145,
+        "data_gets": 1,
+        "output_bytes": 2
+      }
+    },
+    {
+      "name": "text-55",
+      "sql": "SELECT s, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "8cb3adb42e6adc9ccb692cde1da4353fce8853d7b42f9a5e7ac69607aa406685",
+      "bytes": 388,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e7407001399eb2780437dc4c572824250fac002803aac25aa56010250f9b5f66"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e7407001399eb2780437dc4c572824250fac002803aac25aa56010250f9b5f66"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "e7407001399eb2780437dc4c572824250fac002803aac25aa56010250f9b5f66",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 96,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 145,
+        "data_gets": 1,
+        "output_bytes": 60
+      }
+    },
+    {
+      "name": "text-56",
+      "sql": "SELECT COUNT(*) FROM t WHERE starts_with(s, 'a')",
+      "file_sha": "2d0d738b0f60ce93bfcf67b7df039dda071f99e4e1491c900c6cb78320f51a56",
+      "bytes": 390,
+      "duckdb": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 147,
+        "data_gets": 1,
+        "output_bytes": 2
+      }
+    },
+    {
+      "name": "text-56",
+      "sql": "SELECT s, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "2d0d738b0f60ce93bfcf67b7df039dda071f99e4e1491c900c6cb78320f51a56",
+      "bytes": 390,
+      "duckdb": {
+        "rows": 1,
+        "sha": "a0c173874b0e1388ba5dca8c752e56e8039c52122976ebd3ee0234aa335783e6"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "a0c173874b0e1388ba5dca8c752e56e8039c52122976ebd3ee0234aa335783e6"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "a0c173874b0e1388ba5dca8c752e56e8039c52122976ebd3ee0234aa335783e6",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 96,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 147,
+        "data_gets": 1,
+        "output_bytes": 61
+      }
+    },
+    {
+      "name": "text-57",
+      "sql": "SELECT COUNT(*) FROM t WHERE starts_with(s, 'a')",
+      "file_sha": "76829aedc083243905ee4aa54fa391e9bd41da390dcb03fd4129f4c94316106b",
+      "bytes": 392,
+      "duckdb": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 149,
+        "data_gets": 1,
+        "output_bytes": 2
+      }
+    },
+    {
+      "name": "text-57",
+      "sql": "SELECT s, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "76829aedc083243905ee4aa54fa391e9bd41da390dcb03fd4129f4c94316106b",
+      "bytes": 392,
+      "duckdb": {
+        "rows": 1,
+        "sha": "374e1eee9a28d850b9d1be89fc53c2c530b469b3cbffba646799107d28f1dc7c"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "374e1eee9a28d850b9d1be89fc53c2c530b469b3cbffba646799107d28f1dc7c"
+      },
+      "zeroduck": {
+        "error": "SQL capacity exceeded (vectors, lookup, key width, spill runs, scratch or output)",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "text-256",
+      "sql": "SELECT COUNT(*) FROM t WHERE starts_with(s, 'a')",
+      "file_sha": "6aaafdfab04d32171d56400cfd60c6ce82e4604023a788efc5c425f442dac948",
+      "bytes": 790,
+      "duckdb": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 547,
+        "data_gets": 1,
+        "output_bytes": 2
+      }
+    },
+    {
+      "name": "text-256",
+      "sql": "SELECT s, COUNT(*) FROM t GROUP BY 1 ORDER BY 1",
+      "file_sha": "6aaafdfab04d32171d56400cfd60c6ce82e4604023a788efc5c425f442dac948",
+      "bytes": 790,
+      "duckdb": {
+        "rows": 1,
+        "sha": "0a3ab1070a5f245c978f7be241f66485c2ed5e08a8e0bd0680f1585bd2411d7b"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "0a3ab1070a5f245c978f7be241f66485c2ed5e08a8e0bd0680f1585bd2411d7b"
+      },
+      "zeroduck": {
+        "error": "SQL capacity exceeded (vectors, lookup, key width, spill runs, scratch or output)",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "fields-62",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "cfd8baf742b41d1a65390848542f937b90c29598a8d925436632a37fa70dd0ed",
+      "bytes": 5706,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 33,
+        "data_gets": 1,
+        "output_bytes": 2
+      }
+    },
+    {
+      "name": "fields-62",
+      "sql": "SELECT SUM(c61) FROM t",
+      "file_sha": "cfd8baf742b41d1a65390848542f937b90c29598a8d925436632a37fa70dd0ed",
+      "bytes": 5706,
+      "duckdb": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 33,
+        "data_gets": 1,
+        "output_bytes": 2
+      }
+    },
+    {
+      "name": "fields-63",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "23b6b30de704b037ded3bfdfb986da97668cb98b4dd937c02fb8ddaf21690dd0",
+      "bytes": 5797,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 33,
+        "data_gets": 1,
+        "output_bytes": 2
+      }
+    },
+    {
+      "name": "fields-63",
+      "sql": "SELECT SUM(c62) FROM t",
+      "file_sha": "23b6b30de704b037ded3bfdfb986da97668cb98b4dd937c02fb8ddaf21690dd0",
+      "bytes": 5797,
+      "duckdb": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 33,
+        "data_gets": 1,
+        "output_bytes": 2
+      }
+    },
+    {
+      "name": "fields-64",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "860afda300d088a86cb4408eef79341c0a1d8214f6adf8fd373116be0ae630b9",
+      "bytes": 5889,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "error": "invalid pinned table or index",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "fields-64",
+      "sql": "SELECT SUM(c63) FROM t",
+      "file_sha": "860afda300d088a86cb4408eef79341c0a1d8214f6adf8fd373116be0ae630b9",
+      "bytes": 5889,
+      "duckdb": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "zeroduck": {
+        "error": "invalid pinned table or index",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "fields-100",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "15f4147c488e341ce349a4e11f2275b6fc9dcd8980621ed249d26a61a258a6a1",
+      "bytes": 9165,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "error": "invalid pinned table or index",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "fields-100",
+      "sql": "SELECT SUM(c99) FROM t",
+      "file_sha": "15f4147c488e341ce349a4e11f2275b6fc9dcd8980621ed249d26a61a258a6a1",
+      "bytes": 9165,
+      "duckdb": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "72cb573c0f06ed22eef9d55a3a5e5b118322555ae843675245337139e103506a"
+      },
+      "zeroduck": {
+        "error": "invalid pinned table or index",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "double",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "7258c00ca93db03d9207cf8c18269809a20e8bc87f71377138f0dc3e1bb45a84",
+      "bytes": 265,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "error": "unsupported Parquet type",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "bool",
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "d37d42b5f30aeceb06617ee8f9bc190a8597945eeaf5066f9e18b047e54ce70c",
+      "bytes": 256,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e28610836ab702cd35495751839961e9fae54fec4ee18dc4b314862c18c3d104"
+      },
+      "zeroduck": {
+        "error": "unsupported Parquet type",
+        "stage": "publish"
+      }
+    },
+    {
+      "name": "in-15",
+      "sql": "SELECT SUM(id) FROM t WHERE id IN (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)",
+      "file_sha": "3652b3f25545901159ec460c45706eb2b2c350f3a912f97c64e861d930b349c0",
+      "bytes": 247,
+      "duckdb": {
+        "rows": 1,
+        "sha": "728909d1486b72cb3b8c709fa184b47abfc1fda8de3d39072bc08bc2fae7c11c"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "728909d1486b72cb3b8c709fa184b47abfc1fda8de3d39072bc08bc2fae7c11c"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "728909d1486b72cb3b8c709fa184b47abfc1fda8de3d39072bc08bc2fae7c11c",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 107,
+        "data_gets": 1,
+        "output_bytes": 4
+      }
+    },
+    {
+      "name": "in-16",
+      "sql": "SELECT SUM(id) FROM t WHERE id IN (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)",
+      "file_sha": "3652b3f25545901159ec460c45706eb2b2c350f3a912f97c64e861d930b349c0",
+      "bytes": 247,
+      "duckdb": {
+        "rows": 1,
+        "sha": "b957e072676b9d94ae7b1237af1695780fc1aabd2ff05bb288f6965cf0cbec1f"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "b957e072676b9d94ae7b1237af1695780fc1aabd2ff05bb288f6965cf0cbec1f"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "b957e072676b9d94ae7b1237af1695780fc1aabd2ff05bb288f6965cf0cbec1f",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 107,
+        "data_gets": 1,
+        "output_bytes": 4
+      }
+    },
+    {
+      "name": "in-17",
+      "sql": "SELECT SUM(id) FROM t WHERE id IN (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)",
+      "file_sha": "3652b3f25545901159ec460c45706eb2b2c350f3a912f97c64e861d930b349c0",
+      "bytes": 247,
+      "duckdb": {
+        "rows": 1,
+        "sha": "120df4831ea57a76ce8d180a69380807928a12220e9273b2f9211c8dbb6ea7b4"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "120df4831ea57a76ce8d180a69380807928a12220e9273b2f9211c8dbb6ea7b4"
+      },
+      "zeroduck": {
+        "error": "invalid or unsupported analytical SQL for the pinned schema",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "keys-3",
+      "sql": "SELECT id, c1, c2, COUNT(*) FROM t GROUP BY id, c1, c2",
+      "file_sha": "538d442e7648e770bce7c7701848aa0393e21b55ef76b07c6c4b0490d1efbeeb",
+      "bytes": 372,
+      "duckdb": {
+        "rows": 1,
+        "sha": "2fa4eecbea226bd92ac74614af133813fe1d152110c08def76bbb2604da9ce9a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "2fa4eecbea226bd92ac74614af133813fe1d152110c08def76bbb2604da9ce9a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "2fa4eecbea226bd92ac74614af133813fe1d152110c08def76bbb2604da9ce9a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 224,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 123,
+        "data_gets": 1,
+        "output_bytes": 8
+      }
+    },
+    {
+      "name": "keys-4",
+      "sql": "SELECT id, c1, c2, c3, COUNT(*) FROM t GROUP BY id, c1, c2, c3",
+      "file_sha": "a356ed882f7ba58b9649a957b11da46708be2bb5f9181e511504aec20e8d2fbd",
+      "bytes": 469,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e95c1e3a989bfc7e053679bf354eb3ca7e049eb711802f72a8048ef22cd4eb4a"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e95c1e3a989bfc7e053679bf354eb3ca7e049eb711802f72a8048ef22cd4eb4a"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "e95c1e3a989bfc7e053679bf354eb3ca7e049eb711802f72a8048ef22cd4eb4a",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 288,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 164,
+        "data_gets": 1,
+        "output_bytes": 10
+      }
+    },
+    {
+      "name": "keys-5",
+      "sql": "SELECT id, c1, c2, c3, c4, COUNT(*) FROM t GROUP BY id, c1, c2, c3, c4",
+      "file_sha": "a1b3fb389a190c99b111c507cc83432581fa4130be7b29ed6ec8784b17e8fdb5",
+      "bytes": 566,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e25e29e171b36e2b7101e6a80fdcade258e4629b0702f2a806527de3bcc999b0"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e25e29e171b36e2b7101e6a80fdcade258e4629b0702f2a806527de3bcc999b0"
+      },
+      "zeroduck": {
+        "error": "invalid or unsupported analytical SQL for the pinned schema",
+        "stage": "read"
+      }
+    },
+    {
+      "name": "measures-7",
+      "sql": "SELECT SUM(id + 0), SUM(id + 1), SUM(id + 2), SUM(id + 3), SUM(id + 4), SUM(id + 5), SUM(id + 6) FROM t",
+      "file_sha": "f01ee558e38f9edf72cc5c8348fba476a43a01f7a30b6f87215a798c536d8afd",
+      "bytes": 169,
+      "duckdb": {
+        "rows": 1,
+        "sha": "3910d34feef32df585b64ba6837efc743005916e93a193ca183a1c9c14ded9ac"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "3910d34feef32df585b64ba6837efc743005916e93a193ca183a1c9c14ded9ac"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "3910d34feef32df585b64ba6837efc743005916e93a193ca183a1c9c14ded9ac",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 224,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 33,
+        "data_gets": 1,
+        "output_bytes": 16
+      }
+    },
+    {
+      "name": "measures-8",
+      "sql": "SELECT SUM(id + 0), SUM(id + 1), SUM(id + 2), SUM(id + 3), SUM(id + 4), SUM(id + 5), SUM(id + 6), SUM(id + 7) FROM t",
+      "file_sha": "f01ee558e38f9edf72cc5c8348fba476a43a01f7a30b6f87215a798c536d8afd",
+      "bytes": 169,
+      "duckdb": {
+        "rows": 1,
+        "sha": "87b71bd7f63d9854cb405c6cfb1e6782bbde7bc94ced20f6adc30e262f6cf1b1"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "87b71bd7f63d9854cb405c6cfb1e6782bbde7bc94ced20f6adc30e262f6cf1b1"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "87b71bd7f63d9854cb405c6cfb1e6782bbde7bc94ced20f6adc30e262f6cf1b1",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 256,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 33,
+        "data_gets": 1,
+        "output_bytes": 19
+      }
+    },
+    {
+      "name": "measures-9",
+      "sql": "SELECT SUM(id + 0), SUM(id + 1), SUM(id + 2), SUM(id + 3), SUM(id + 4), SUM(id + 5), SUM(id + 6), SUM(id + 7), SUM(id + 8) FROM t",
+      "file_sha": "f01ee558e38f9edf72cc5c8348fba476a43a01f7a30b6f87215a798c536d8afd",
+      "bytes": 169,
+      "duckdb": {
+        "rows": 1,
+        "sha": "e357aa53dfad6c5dd711ee358a4cfcb0652ab39bad94aa20d6fa7a732392c0b8"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "e357aa53dfad6c5dd711ee358a4cfcb0652ab39bad94aa20d6fa7a732392c0b8"
+      },
+      "zeroduck": {
+        "error": "invalid or unsupported analytical SQL for the pinned schema",
+        "stage": "read"
+      }
+    }
+  ]
+}

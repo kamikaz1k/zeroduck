@@ -6,11 +6,17 @@
 adds a separate schema-bound path. One plan drives local reads and a fixed
 pool of dedicated readers. See the [matched measurements and limitations](../benchmarks/results/analytics/README.md).
 The [two-pin inner join](../engine/sql/analytics/README.md#local-inner-join) runs locally.
-Use `analytics-layout` for native images, `analytics` for 24 instruction
+Use `analytics-layout` for native images, `analytics` for 25 instruction
 fragments, `analytics-keys` for guarded key operations, `analytics-guest`
 for V1 codecs, key saturation, typed results, index and endpoint errors
 and `analytics-report` for the paired runs and dashboard. This path
 still needs live R2 validation. S20 needs two independent machines.
+
+**Single-node tracking.** The [current comparison](../benchmarks/results/single_node/README.md)
+includes the Linux ARM64 default SQL image, DuckDB and Iceblood. Use
+`single-node` to replay the saved evidence without the large data files.
+The [run instructions](../benchmarks/single_node/README.md) cover new
+recordings, cold page checks, first answers and the shell control.
 
 **Single-node text work.** The [reader comparison](../benchmarks/results/analytics/strings.md)
 keeps the three-million-row original ClickBench sample apart from the
@@ -146,8 +152,16 @@ The [memory map](../engine/MEMORY.md) and [layout checks](../tests/layout.sh) co
 
 ## Budgets and scale
 
+Start with the [capacity register](../benchmarks/analytics/CAPACITY.md)
+when a query fails at a particular data size. `analytics-capacity` checks
+the three-engine receipts, response hashes, resource bounds and the
+list of explicit refusals. The new matrix is local. It does not measure
+remote query latency or production memory enforcement.
+
 | Stage | Default or format limit | Authority |
 |---|---|---|
+| ZQA1 indexed SQL | 512 active fields, 256 outputs, 4,096 predicate slots, 8,192 literal slots. By default up to four workers, 256 MiB and 32 descriptors per slot including the coordinator, 160 MiB total scratch, 512 MiB exchange. Large replies use 64 KiB batches. | [Reader](../engine/sql/analytics/README.md#limits-and-failure-behavior) · [Admission](../benchmarks/analytics/qa_driver.py) |
+| ZQA1 physical inputs | Publisher splits files at 98 MB, masks at 64 groups and verified conversions at scan limits. Ordinary tasks have up to 16 groups and 12 MiB selected. Single rows can stream in ranges of up to 8 MiB within a shared 73 MiB input and vector arena. | [Publisher](../benchmarks/analytics/qa_publish.py) · [Read grants](../benchmarks/analytics/qa_index.py) |
 | Dedicated SQL peers with `--peer-disk-mib` | 192–3,072 MiB per process on a private local disk. Up to 511.75 MiB per retained generation per reducer across both sides. Up to 512 MiB client output, 64 MiB by default. No durable checkpoints or object writes. | [Configuration](../engine/sql/exchange/README.md#using-a-private-disk-for-a-large-number-of-keys) · [Metered comparison](../benchmarks/results/platforms/spill.md) |
 | Dedicated reducer pool by default | 256 tasks per stage by default (1,024 maximum per stage), 32 MiB of retained pieces per reader, 24 MiB per reducer reply, a separate 24 MiB per reducer input spool for S18, 64 MiB final input and 512 MiB of exchange reservations. The measured Linux containers each had one CPU, 256 MiB RAM and a 48 MiB SQL spill limit. | [Limits](../benchmarks/platforms/route_wire.py) · [two-input accounting](../benchmarks/platforms/relation_driver.py) |
 | Streaming publisher | Up to 4,096 parent steps, 16 MiB per decoded Avro block and 65,536 records per block. Each SQLite database defaults to 8 GiB. Check 28 GiB of free disk during publication. Catalog metadata still resides in memory. | [Limits](../benchmarks/remote_stream/writer_limits.py) · [manifest reader](../benchmarks/remote_stream/stream_ice.py) · [checkpoint](../benchmarks/remote_stream/ice_writer.py) |
@@ -185,7 +199,7 @@ against other processes. See the [runbook](../benchmarks/scatter/README.md#disk-
 | R2 delivery and replay | [Read-only and earlier checkpoint timings](../benchmarks/results/elastic/README.md) · [recovery model](../verification/scatter/README.md#recovery-model) · [negative controls](../benchmarks/elastic/test_audit.py) | One Mac. Direct replies, optional attached disk, manual restart and a retained pin. Local checkpoints cap payloads at 1 GiB per job and leave 1 GiB free on their volume. The 200-state model assumes atomic conditional writes. The relay and storage implementation have no whole-system proof. |
 | Local delivery | [S13 protocol checks](../verification/scatter/README.md) · [86 completed trials](../benchmarks/results/scatter/README.md) · [26 isolated invocations](../benchmarks/results/scatter/isolation.json) | TLA+ explored 604 states at three tasks, two live slots and two attempts. Five retries in 185 generated comparisons at 1–16 readers. One direct control interrupted. No cloud, durable recovery or general distributed SQL claim. |
 | Code layout and identity | `build` packs readers, checks [negative layouts](../tests/sql/layout.sh), verifies digests and matches instruction slices. | ELF describes the Linux executable. A valid memory map alone says nothing about SQL results. |
-| Local instruction properties | `proofs` runs the [thirteen contract sets](suites.py) and the abstract models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and earlier SQL operators add fourteen local properties with two negative controls. The analytical path adds 48 conditions across 24 fragments and one deliberate mask error. |
+| Local instruction properties | `proofs` runs the [thirteen contract sets](suites.py) and the abstract models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and earlier SQL operators add fourteen local properties with two negative controls. The analytical path adds 68 conditions across 34 fragments and one deliberate mask error. |
 | Whole-reader verification | [Reader investigation](../verification/reader/README.md) · [later decoder experiment](../verification/reader/PAIRWISE.md) | **Open.** The original SQL control, `shared` and `text` hit `elf-inline-data` at byte 976 with ZeroLang 0.17.0. Reproducing that diagnostic passes a regression check. It proves no end-to-end SQL claim. |
 | Storage protocol | [Invariants](../INDEX-PROTOCOL.md) · [TLA+ retirement pilot](../verification/retirement/README.md) · [system validation plan](../INDEX-VALIDATION.md) | Nine finite TLC configurations and 16 replay cases. Two real design hazards involve reuse after confirmation and a delayed delete retry. Remote cleanup stays disabled. Models do not establish implementation correctness. |
 | Query answers and failures | `guest` runs DuckDB differential tests, explicit refusals, spill and protocol checks against local Parquet, index tests and cleanup replays. | Remote protocol tests use local storage. [Archived live R2 trials](../benchmarks/results/remote_stream/measurements.json) are checked separately. |

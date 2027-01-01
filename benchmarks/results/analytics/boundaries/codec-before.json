@@ -1,0 +1,89 @@
+{
+  "duckdb": "2.0.1",
+  "pyarrow": "26.0.1",
+  "iceblood": "iceblood 0.5.0-dev0 (unknown commit)",
+  "iceblood_sha": "e7c60fbfb45d914b15383d001fe1c102a015ba1fca02ba842428958d2922ddbb",
+  "image": "44e9d2b4b38d6168b8f7b2a09a669ab533f773002972605c691287d0ee975440",
+  "host": "Darwin",
+  "other_images": {
+    "zeroduck-text": "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107",
+    "zeroduck-stream": "c89e1968a6212250c6bc318fa65f87fb22bdaeffcf0b0c1dc909fd59b4c33f33"
+  },
+  "source": "2257e015962ee577637f0956b8ccda7d18f017848082f5b503eb291eb77cadcb",
+  "policy": {
+    "workers": 1,
+    "zeroduck_mib": 512,
+    "duckdb_mib": 512,
+    "iceblood_mb": 512,
+    "iceblood_scratch": "no CLI quota",
+    "timing": false
+  },
+  "cases": [
+    {
+      "name": "writer-checked",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(id) FROM t",
+      "file_sha": "eed2a7345b34ba7bd600ccfacc76bcd23ff2da6d5c7d092421f681b969fc0c28",
+      "bytes": 539,
+      "duckdb": {
+        "rows": 1,
+        "sha": "bf5490527d7786565bc4a85c86cfdcc2743da24ace46028d5b830f214fa0702f"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "bf5490527d7786565bc4a85c86cfdcc2743da24ace46028d5b830f214fa0702f"
+      },
+      "zeroduck": {
+        "rows": 1,
+        "sha": "bf5490527d7786565bc4a85c86cfdcc2743da24ace46028d5b830f214fa0702f",
+        "tasks": 1,
+        "groups": 1,
+        "partial_bytes": 32,
+        "partial_frames": 1,
+        "peak_frame": 32,
+        "worker_spill": 0,
+        "merge_spill": 0,
+        "data_bytes": 239,
+        "data_gets": 1,
+        "output_bytes": 5,
+        "output_spill": 0,
+        "worker_label_spill": 0,
+        "merge_label_spill": 0,
+        "index_fallback": null,
+        "rank_spill": 0,
+        "group_slots": 4096,
+        "index_bytes": 824,
+        "index_gets": 2,
+        "read_layout": {},
+        "forced_groups": 0,
+        "hit_groups": 0,
+        "key_count": 0
+      },
+      "sql_sha": "c0a3027b9b7ff6fc979400967f0b8b45b9d931862f27660ae627cd9a466db47c",
+      "sql_bytes": 21
+    },
+    {
+      "name": "writer-checked",
+      "ordered": false,
+      "scratch_mib": 160,
+      "sql": "SELECT SUM(signal) FROM t",
+      "file_sha": "eed2a7345b34ba7bd600ccfacc76bcd23ff2da6d5c7d092421f681b969fc0c28",
+      "bytes": 539,
+      "duckdb": {
+        "rows": 1,
+        "sha": "d417e910ec2254569f7ebb4129d771084ff3187e818c46bc7a6bb16b39f14ac6"
+      },
+      "iceblood": {
+        "rows": 1,
+        "sha": "d417e910ec2254569f7ebb4129d771084ff3187e818c46bc7a6bb16b39f14ac6"
+      },
+      "zeroduck": {
+        "error": "native SQL rejected a frame or expression (2)",
+        "stage": "read"
+      },
+      "sql_sha": "8608a8c5ce259e01d17a7d755b89f3893d2b0f15d0eb1dd392c0add0bbaac610",
+      "sql_bytes": 25
+    }
+  ]
+}

@@ -8,6 +8,41 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+1 January 2027 · **A04 and V04 · Single-node baseline.**
+The [matched history](benchmarks/results/single_node/README.md) tracks
+Linux executable sizes, cold startup, first answers, one and eight CPUs,
+open sessions and the shell command. Add a point with the
+[reproduction procedure](benchmarks/single_node/README.md).
+The 18 primary queries in open sessions took 2.77 s for ZeroDuck, 3.98 s
+for Iceblood and 6.69 s for DuckDB by summed medians. ZeroDuck led 14
+and Iceblood four. ZeroDuck led all 18 open-session joins. The profiles
+are for the direct reader on physical local inputs. V04 remains open
+for representative independent workloads.
+
+The public shell command resolves each input path with separate programs.
+On a 100-file grouped count the measured gap to native was 117.5 ms, an
+upper bound on savings from simplifying the launcher. Iceblood took
+15.0 ms and DuckDB 103.6 ms on that control. Keep the launcher control
+in every new recording and check relative paths, symlinks and diagnostics
+before changing path handling.
+
+1 January 2027 · **V06, A06 and the capacity audit.**
+The [register](benchmarks/analytics/CAPACITY.md) links 75 boundaries to
+readers, fallbacks, evidence and remaining work. On 624 local checks
+indexed ZeroDuck returned 603 matching answers, DuckDB 608 and Iceblood
+579. Excluding 96 nesting cases gives 511, 528 and 528 out of 528.
+No completed answer differed. The original 58 rose from 36 to 58 for
+ZeroDuck. Added bounded worker replies, additional merge passes, result
+staging, long keys, pre-probe join replay and verified Parquet rewriting
+and segmentation. Earlier read paths retain independent limits.
+
+With three more keys than slots, one 559 KiB input needed 1.5 GiB of
+worker scratch on local disk. At 256 slots the worker spilled nothing.
+No object-store requests were made. Follow A18, A15 and S06 for the 16
+capacity refusals. Five other refusals need new SQL semantics. The
+[dashboard](benchmarks/movielens/README.md#review-gaps-and-next-steps)
+keeps guard tests and unmeasured limits separate from matched queries.
+
 1 January 2027 · **A03, short string membership.**
 The first release with local IDs increased the weighted cost of comparing
 an SF1 shipping mode against two literals from 57 to 65 instructions.

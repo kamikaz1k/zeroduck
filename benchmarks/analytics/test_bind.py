@@ -4,7 +4,7 @@ import struct
 import subprocess
 import sys
 
-from qa_wire import routing, schema, statement
+from qa_wire import routing, schema, statement, validate_size
 
 FIELDS = [
     ("region", "string"),
@@ -24,14 +24,16 @@ SALES = """SELECT region, product_category, SUM(revenue), AVG(quantity)
 def suite(invoke):
     cases = 0
 
-    def bind(sql, header=SCHEMA, ok=True):
+    def bind(sql, header=SCHEMA, ok=True, *, reason=2):
         nonlocal cases
         rc, plan = invoke(statement(header, sql))
-        assert rc == (0 if ok else 2) and len(plan) == (8192 if ok else 0), (
+        assert rc == (0 if ok else reason) and (ok or not plan), (
             sql[:200],
             rc,
             len(plan),
         )
+        if ok:
+            validate_size(plan)
         cases += 1
         return plan
 
@@ -39,13 +41,17 @@ def suite(invoke):
         return struct.unpack_from(f"<{n}q", plan, offset)
 
     plan = bind(SALES)
-    assert words(plan, 0, 16) == (6, 1, 30, 2, 2, 2, 68, 2, 10000, 3, 1, 20, 192, 0, 2, 3)
+    assert words(bind("select revenue from sales order by 1 limit 4097"), 88, 1) == (4097,)
+    assert words(bind("select revenue from sales order by 1"), 88, 1) == (-1,)
+    assert words(bind("select revenue,count(*) from sales group by 1 order by 1 limit 5000"),
+                 72, 3) == (0, 0, 5000)
+    assert words(plan, 0, 16) == (6, 1, 30, 2, 2, 2, 68, 2, 10000, 3, 1, 20, 192, 0, 2, (16 << 32) + 3)
     assert routing(plan) == ([1, 2, 3, 4], [2710, 2718])
     assert words(plan, 384) == (3, 0, 0, 0, 22, 128, 1, 0)
     assert words(plan, 448) == (4, 0, 0, 0, 25, 160, 2, 0)
     assert words(plan, 1024) == (1, 17, 2, 0, 0, 0, 0, 0)
     assert words(plan, 1088) == (3, 68, 1, 2, 0, 0, 0, 0)
-    assert words(plan, 2048, 6) == (3072, 2, 3075, 2, 100, 0)
+    assert words(plan, 2048, 6) == (983040, 2, 983043, 2, 100, 0)
     assert plan[3072:3078] == b"US\x00UK\x00"
     assert plan == bind(SALES.replace("region, product_category HAVING", "1,2 HAVING") + ";")
     assert routing(bind("SELECT count(*) FROM sales")) == ([], [])
@@ -81,6 +87,32 @@ def suite(invoke):
     assert routing(plan) == ([4, 5], [-3, 0, 77])
     wide = schema("t", [(f"f{i}", "int32") for i in range(63)], 63)
     assert routing(bind("SELECT f0, f62 FROM t where f62 = -3", wide)) == ([1, 63], [-3])
+    wide = schema("t", [(f"f{i}", "int32") for i in range(512)], 512)
+    plan = bind("SELECT f0, f62, f63, f255 FROM t WHERE f511 = -3", wide)
+    assert routing(plan) == ([1, 63, 64, 256, 512], [-3])
+    for pos, value in ((0, 1), (63, 0), (64, 2), (513, 1)):
+        damaged = bytearray(plan)
+        damaged[-4096 + pos] = value
+        try:
+            routing(damaged)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid wide projection")
+    name = "long_" * 40
+    long_header = schema("t", [(name, "int32"), ("b", "string")], 1)
+    sql = f'SELECT "{name}" FROM t'
+    assert routing(bind(sql, long_header)) == ([1], [])
+    bind(f'SELECT b AS "{name}" FROM t', long_header, False)
+    for offset in (0, 4095, len(long_header), 0xffffffff):
+        bad = bytearray(statement(long_header, sql))
+        struct.pack_into("<I", bad, 76, offset)
+        assert invoke(bad) == (2, b"")
+        cases += 1
+    bad = bytearray(statement(long_header, sql))
+    bad[len(long_header) - 1] = 1
+    assert invoke(bad) == (2, b"")
+    cases += 1
     fields = [
         ("k", "date32[day]"),
         ("a", "decimal128(18, 2):int64"),
@@ -117,6 +149,14 @@ def suite(invoke):
     )
     bind(prefix + "(" * 16 + "b=1" + ")" * 16, calendar)
     bind("select " + "(" * 24 + "a" + ")" * 24 + " from v", calendar)
+    for levels in (32, 33, 64, 1024):
+        bind(prefix + "(" * levels + "b=1" + ")" * levels, calendar)
+        bind(prefix + "not " * levels + "b=1", calendar)
+        bind("select " + "(" * levels + "a" + ")" * levels + " from v", calendar)
+    for length in (5039, 5040, 5120, 65535 - len("select count(*) from sales where region = ''")):
+        expanded = bind("select count(*) from sales where region = '" + "A" * length + "'")
+        assert (len(expanded) > 8192) == (length > 5039)
+    bind("select " + "+".join(["a"] * 2048) + " from v", calendar)
     for bad in [
         "k=date '0000-01-01'",
         "k=date '1900-02-29'",
@@ -133,10 +173,16 @@ def suite(invoke):
         "a=.",
         "a=.0.0",
         "a=.1234567890123456789",
-        "(" * 17 + "b=1" + ")" * 17,
-        "not " * 17 + "b=1",
     ]:
         bind(prefix + bad, calendar, ok=False)
+    for too_deep in ("(" * 1025 + "b=1" + ")" * 1025, "not " * 1025 + "b=1"):
+        bind(prefix + too_deep, calendar, ok=False, reason=6)
+    bind("select " + "(" * 1025 + "a" + ")" * 1025 + " from v", calendar, ok=False, reason=6)
+    bind("select " + "+".join(["a"] * 2049) + " from v", calendar, ok=False, reason=7)
+    condition = " AND ".join(["b=1"] * 1024)
+    bind(f"select case when {condition} then 1 else 0 end from v", calendar, ok=False, reason=7)
+    bind(prefix + " and ".join(["b=1"] * 4097), calendar, ok=False, reason=4)
+    bind(prefix + "b in (" + ",".join(["1"] * 8193) + ")", calendar, ok=False, reason=5)
     for expr in [
         "sum(k)",
         "avg(k)",
@@ -148,13 +194,51 @@ def suite(invoke):
         "case when k is null then s else a end",
         "case when k is null then 1",
         "a*1.23456789012345678",
-        "(" * 25 + "a" + ")" * 25,
-        "+".join(["a"] * 200),
     ]:
         bind("select " + expr + " from v", calendar, ok=False)
     for cmp, code in zip(["<", "=", "<=", ">", "<>", ">=", "!="], [65, 66, 67, 68, 69, 70, 69]):
         plan = bind("SELECT revenue FROM sales WHERE revenue " + cmp + " +3")
         assert words(plan, 1032, 1) == (code,)
+    for n in (16, 17, 63, 64):
+        values = ",".join(f"'k{i}'" for i in range(n))
+        plan = bind(f"select count(*) from sales where region in ({values})")
+        assert len(routing(plan)[1]) == (16 if n == 16 else 0)
+        assert words(plan, 1040, 1) == (n,)
+    for keys, measures in [(8, 0), (7, 2), (5, 6), (4, 8), (1, 11), (0, 12),
+                           (7, 3), (9, 0), (0, 13), (256, 0), (255, 1), (128, 128), (0, 256)]:
+        columns = ",".join(["region"] * keys + ["count(*)"] * measures)
+        by = ",".join(map(str, range(1, keys + 1)))
+        sql = f"select {columns} from sales" + (f" group by {by}" if keys and measures else "")
+        assert words(bind(sql), 96, 1) == (keys * 64 + measures * 32,)
+    for leaves, literals in [(16, 64), (17, 64), (16, 65), (17, 65), (512, 2048)]:
+        clause = " and ".join(["account=1"] * (leaves - 1))
+        options = ",".join(["1"] * (literals - leaves + 1))
+        plan = bind(f"select count(*) from sales where {clause} and account in ({options})")
+        expect = 8192 + (leaves * 64 if leaves > 16 else 0) + (literals * 16 if literals > 64 else 0)
+        assert len(plan) == expect
+        for damaged in (plan[:-1], plan + b"x"):
+            try:
+                routing(damaged)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("invalid plan accepted")
+    for kind in ("double", "float", "bool", "binary", "valid:fixed16:fixed_size_binary[16]"):
+        header = schema("t", [("k", "int32"), ("v", kind)], 1)
+        good = bind("select count(v) from t where v is not null", header)
+        assert routing(good) == ([2], [])
+        assert words(good, 1032, 1) == (16,)
+        missing = bind("select count(*) from t where v is null", header)
+        assert words(missing, 1032, 1) == (14,)
+        for sql in (
+            "select v from t", "select v,count(*) from t group by v",
+            "select min(v) from t", "select sum(v) from t", "select avg(v) from t",
+            "select count(v+1) from t", "select count(k+v) from t",
+            "select count(cast(v as int)) from t", "select count(*) from t where v=0",
+            "select count(*) from t where k=v", "select count(*) from t where v=v",
+            "select count(*) from t where v not in (1,2)", "select count(*) from t where starts_with(v,'a')",
+        ):
+            bind(sql, header, ok=False, reason=2 if "starts_with" in sql else 8)
     for bad in [
         "select sum(region) from sales",
         "select region from sales where revenue=18446744073709551616",
@@ -172,7 +256,7 @@ def suite(invoke):
         "select revenue, sum(revenue) from sales group by 1 having min(revenue)>1",
         "select revenue from sales order by 1 limit 0",
         "select revenue from sales order by 0 limit 10",
-        "select revenue from sales order by 1 limit 4097",
+        "select revenue from sales order by 1 limit 9223372036854775808",
         "select revenue from sales limit 1.5",
         "select avg(*) from sales",
         "select from sales",
@@ -181,14 +265,20 @@ def suite(invoke):
         "select region as r, extra as r from sales",
         "select count(*) from sales where account in ()",
         "select count(*) from sales where region = '",
-        "select count(*) from sales where region = '" + "A" * 5120 + "'",
-        "select count(*) from sales where " + " and ".join(["account=1"] * 17),
-        "select region from sales where account in (" + ",".join(["1"] * 17) + ")",
-        "select " + ",".join(["region"] * 5) + " from sales",
-        "select " + ",".join(["count(*)"] * 9) + " from sales",
+        "select count(*) from sales where " + " and ".join(["account=1"] * 17) + " and",
+        "select region from sales where account in (" + ",".join(["1"] * 65) + ",)",
     ]:
         bind(bad, ok=False)
-    for raw in (bytes(4096), bytes(20479), bytes(20481), statement(SCHEMA, SALES)[:-1] + b"x"):
+    for bad in [
+        "select " + ",".join(["region"] * 257) + " from sales",
+        "select " + ",".join(["count(*)"] * 257) + " from sales",
+        "select " + ",".join(["region"] * 7 + ["count(*)"] * 250) + " from sales group by 1,2,3,4,5,6,7",
+    ]:
+        bind(bad, ok=False, reason=3)
+    longer = statement(SCHEMA, SALES.ljust(16384))
+    invalid = longer[:4] + struct.pack("<I", 49153) + longer[8:]
+    for raw in (bytes(4096), bytes(20479), bytes(20481), statement(SCHEMA, SALES)[:-1] + b"x",
+                longer[:-1], longer + b"x", invalid):
         assert invoke(raw) == (2, b"")
         cases += 1
     print(f"native binder passed {cases} plan and rejection checks")

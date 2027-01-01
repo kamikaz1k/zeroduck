@@ -1,5 +1,11 @@
 # Indexed analytical SQL on four workers
 
+The [capacity audit](../../analytics/CAPACITY.md) compares the indexed
+reader, DuckDB and Iceblood on the same local files. See the [original
+58 cases](boundaries/before.json) and [expanded results](boundaries/current.json).
+All 58 now match. The network and timing numbers below describe earlier
+builds with explicit 4 MiB partial and 8 MiB output limits.
+
 31 December 2026 · [SQL and limits](../../../engine/sql/analytics/README.md) ·
 [Plan](../../analytics/PLAN.md) · [Trials](paired.json.gz) ·
 [Offline audit](../../analytics/qa_report.py) · [Instruction checks](proofs.json)
@@ -150,15 +156,17 @@ archived version again. Cross-format pins, mismatched schemas, missing
 coverage, bad inventory bounds and exhausted page allowances must fail
 before any data read.
 
-A 12 MiB message budget let a two-reader query run one task at a time.
-At 8 MiB the first request and maximum reply could not be reserved.
-The query stopped before contacting any worker. Fault cases rejected
+In this earlier build a 12 MiB message budget let a two-reader query
+run one task at a time. At 8 MiB the fixed reply reservation stopped
+the query before it contacted any worker. The [A06 protocol](../../analytics/CAPACITY.md)
+now streams native responses when the old envelope will not fit.
+The earlier fault cases rejected
 incorrect plans, stale responses, wrong GET or byte counts and a lost
 peer. A late reply to a closed connection originally produced a broken
 pipe at the endpoint. The handler now recognizes this cancellation.
 
 The [instruction proofs](../../../verification/README.md#analytical-sql-on-pinned-columns)
-cover 168 bytes across 24 fragments in the expanded reader. Whole-reader
+cover 312 bytes across 34 fragments in the expanded reader. Whole-reader
 correctness remains open. The release packages were also checked in isolation without the
 benchmark controls or a DuckDB binary.
 

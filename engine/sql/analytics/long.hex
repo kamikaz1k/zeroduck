@@ -1,0 +1,98 @@
+; Extended text keys. Tag 58 is internal, with a stable arena offset
+; during execution and a checked byte length on the wire. Tag 59 carries
+; a continuation. Offsets are private to this process, even across spill.
+; @3924 x20+48 is the next free byte. x20+56 is the staged byte count.
+9c010014 837e03a9 ffbb00f9 f1f9ff17
+; @3928 Store the exact key once. x23 points to a cleared 64-byte slot.
+0c000094 410780d2 e10200a9 f8f3ff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; @3936 Long key allocation failed or exhausted the shared scratch grant.
+800080d2 b0f0ff17 1f2003d5 1f2003d5
+; @3940 Intern x0 payload, x2 length >56. Hash selects a chain only.
+e10300aa e30302aa e40380d2 050080d2
+26144038 a518049b 630400f1 a1ffff54
+; @3948 The 65,536 chain heads occupy 512 KiB above the original arena.
+a53c4092 06e0a0d2 6602068b c60c058b
+c70040f9 670200b4 6802078b 098540f8
+; @3956 Compare the exact length and all bytes, including embedded zeros.
+3f0102eb 61010054 090080d2 0a696938
+0b686938 5f010b6b c1000054 29050091
+3f0102eb 43ffff54 e00307aa c0035fd6
+; @3968 Link at offset -8 from the stored length.
+07015ff8 f0ffff17 1f2003d5 1f2003d5
+; @3972 Allocate 16 + length, bounded by the end of the 144 MiB arena.
+871a40f9 e8400091 0801028b 0920a1d2
+1f0109eb 68360054 881a00f9 c90040f9
+6a02078b 490981a8 e7200091 c70000f9
+; @3984 Exact copy. The return offset addresses the length.
+0b144038 4b150038 420400f1 a1ffff54
+e00307aa c0035fd6 1f2003d5 1f2003d5
+; @3992 Serialize x1 record, x2 stride. Keep the old path for inline
+; records, even when sorting runs. Never modify a saved group in place.
+03e2a0d2 841a40f9 7f0004eb a01bfe54
+fe9300f9 49364091 e00309aa 15f4ff97
+; @4000 Two separate 16 KiB scratch rows at x18 +52 and +68 KiB.
+6a0e40f9 8e2a40f9 cd4100d1 4f464091
+0a0400b4 240140f9 9fe800f1 21030054
+; @4008 Replace the private offset by its byte count on the wire.
+2b0540f9 6b020b8b 6c8540f8 2c0500f9
+; @4012 Each continuation is a whole stride with a 16-byte header.
+e3030faa e4030eaa 7f7c81a8 844000f1
+c1ffff54 640780d2 9f010deb 85918d9a
+e41500a9 8c0105cb e4410091 62154038
+; @4024 Zero padding keeps adjacent key bytes off the wire.
+82140038 a50400f1 a1ffff54 e1030faa
+e2030eaa bbf0ff97 ccfdffb5 1f2003d5
+; @4032 Move to the next label. Send the ordinary row last.
+29010191 4a0500f1 61fcff54 1f2003d5
+41364091 e2030eaa fe9340f9 b1f0ff17
+; @4040 A scalar aggregate may have any first word. Only keyed
+; records can start with a continuation or a task delimiter.
+e00315aa 610e40f9 2194feb4 020040f9
+5fec00f1 e0000054 5ff000f1 8193fe54
+1c000014 1f2003d5 1f2003d5 1f2003d5
+; @4052 Append at most stride-16 bytes into the merge-only vector area.
+030440f9 e375feb4 842a40f9 844000d1
+7f0004eb 6875fe54 851e40f9 a600038b
+0780a0d2 df0007eb c874fe54 861e00f9
+; @4064 x19+29..93 MiB is disjoint from merge frames and run blocks.
+083aa0d2 6802088b 0801058b a9420091
+2a154038 0a150038 630400f1 a1ffff54
+8af4ff17 1f2003d5 1f2003d5 1f2003d5
+; @4076 A task boundary cannot split a long key.
+821e40f9 e272feb5 84f4ff17 1f2003d5
+; @4080 Incoming tag 58 may occur only in a text field. The length
+; must fit the unconsumed suffix. No worker-provided address is used.
+7fe800f1 61040054 440015cb 45c20091
+a46864f8 9f0c00f1 c1030054 e10b14a9
+feab00f9 420440f9 5fe000f1 29030054
+; @4092 sp+368 consumed, x20+56 staged. Consume labels in field order.
+e3bb40f9 841e40f9 840003cb 5f0004eb
+88020054 6500028b e5bb00f9 003aa0d2
+6002008b 0000038b 5effff97 e10b54a9
+; @4104 Install a fresh local offset and canonical zero padding.
+feab40f9 400400f9 5f7c01a9 5f7c02a9
+5f7c03a9 97feff17 1f2003d5 1f2003d5
+; @4112 Match all continuations to this record or reject everything.
+e3bb40f9 841e40f9 7f0004eb 60000054
+70f3ff17 1f2003d5 ffbb00f9 9f1e00f9
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; @4124 No orphaned continuations at EOF.
+821e40f9 e2feffb5 86f3ff17 1f2003d5
+; @4128 Sorting and ranking. 57 is one less than the indirect tag.
+; Inline text ends at 56. Preserve the original bytewise comparator.
+3fe400f1 a1000054 000040f9 6002008b
+018440f8 1f2003d5 7fe400f1 a1000054
+420040f9 6202028b 438440f8 1f2003d5
+54f2ff17 1f2003d5 1f2003d5 1f2003d5
+; @4144 CSV. Drain before a long name, then escape through a bounded
+; 1025-byte slice. The existing line formatter writes the closing quote.
+5fe800f1 60000054 00200091 14f7ff17
+ee031eaa 0a0440f9 6a020a8b 4b8540f8
+; @4152 Flush at either the end of the string or 1024 escaped bytes.
+41564091 220101cb 3ef0ff97 49564091
+0b0200b4 2c011091 430480d2 44154038
+24150038 9f8800f1 41000054 24150038
+6b0500f1 60feff54 3f010ceb 03ffff54
+f0ffff17 1f2003d5 1f2003d5 1f2003d5
+fe030eaa 430480d2 02f7ff17 1f2003d5

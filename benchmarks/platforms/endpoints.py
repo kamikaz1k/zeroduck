@@ -199,9 +199,9 @@ class Endpoint:
         with self.exclusive(end):
             return self._send(payload, end)
 
-    def analytical(self, payload, end, cancel):
+    def analytical(self, payload, end, cancel, *, receive=None):
         check(self.path == "/task", "analytical SQL requires a dedicated worker")
-        return self._send(payload, end, cancel=cancel)
+        return self._send(payload, end, cancel=cancel, receive=receive)
 
     def tracked(self, payload, end, ticket):
         check(self.path == "/task", "tracked attempts require a synchronous worker")
@@ -221,12 +221,13 @@ class Endpoint:
         )
         return json.loads(raw)["done"], len(request_body) + len(raw)
 
-    def _send(self, payload, end, *, ticket=None, status=False, cancel=None):
+    def _send(self, payload, end, *, ticket=None, status=False, cancel=None, receive=None):
         check(0 < len(payload) <= MAX_REQUEST, "task message budget")
         conn = self.conn(self.netloc, timeout=time_left(end), **self.tls)
         cap = 128 if status else MAX_RESPONSE
         headers = self.headers if ticket is None else {**self.headers, "X-ZeroDuck-Ticket": ticket}
         registered = None
+        response = None
         try:
             if cancel is not None:
                 check(not cancel.is_set(), "analytical request cancelled")
@@ -244,6 +245,16 @@ class Endpoint:
                 "worker request refused",
             )
             n = response.getheader("Content-Length")
+            if receive is not None:
+                check(
+                    response.getheader("Content-Type") == "application/x-zeroduck-batches"
+                    and n is None and not response.getheader("Transfer-Encoding")
+                    and response.will_close,
+                    "analytical stream type",
+                )
+                result = receive(response)
+                time_left(end)
+                return result
             if n is not None:
                 integer(int(n), 1, cap)
             raw = response.read(cap + 1)
@@ -256,6 +267,10 @@ class Endpoint:
         except (OSError, http.client.HTTPException) as exc:
             raise LostWorker("worker delivery lost") from exc
         finally:
+            # http.client detaches a close-delimited response from conn.
+            # Closing conn alone can strand a producer on a rejected frame.
+            if response is not None:
+                response.close()
             if registered is not None:
                 cancel.detach(registered)
             conn.close()
