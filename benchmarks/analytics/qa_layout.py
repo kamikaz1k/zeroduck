@@ -13,6 +13,9 @@ import pyarrow.parquet as pq
 from qa_wire import schema
 from r2_pages import GROUP_CAP, check, digest, integer
 
+# Private page ABI, independent of the Parquet CompressionCodec enum.
+CODECS = {"UNCOMPRESSED": 0, "SNAPPY": 1, "ZSTD": 2}
+
 
 class Header:
     """The compact Thrift subset used by a Parquet PageHeader."""
@@ -66,10 +69,8 @@ class Header:
 
 
 def chunk(raw, col, optional):
-    check(
-        not col.file_path and col.compression in ("UNCOMPRESSED", "SNAPPY"),
-        "column codec or path",
-    )
+    codec = CODECS.get(col.compression)
+    check(not col.file_path and codec is not None, "column codec or path")
     start = col.dictionary_page_offset if col.has_dictionary_page else col.data_page_offset
     end = start + col.total_compressed_size
     check(4 <= start < end < len(raw), "column extent")
@@ -81,7 +82,7 @@ def chunk(raw, col, optional):
         fields = page.fields()
         size = integer(fields[3], 0, end - page.pos)
         plain = integer(fields[2], 0, 64 << 20)
-        check(col.compression == "SNAPPY" or size == plain, "uncompressed page")
+        check(codec != 0 or size == plain, "uncompressed page")
         if fields[1] == 2:
             check(not pages and fields[7][2] in (0, 2), "invalid dictionary")
             kind = 1
@@ -102,7 +103,7 @@ def chunk(raw, col, optional):
         end,
         digest(raw[start:end]),
         int(optional),
-        int(col.compression == "SNAPPY"),
+        codec,
         pages,
     ]
 

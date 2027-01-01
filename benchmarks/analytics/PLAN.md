@@ -9,10 +9,26 @@ pool and the default command-line reader.
 | --- | --- | --- |
 | A01 | One ZeroLang binder and execution plan for a pinned schema, computed columns, filters and aggregates. | The scan has a fixed operator order. DISTINCT uses the earlier reader. |
 | A02 | DATE, scaled arithmetic, explicit casts, NULL logic and searched CASE passed Q1 and Q6. | 18 digits for scalar decimals, no timestamps or arbitrary functions. |
-| A03 | Local and dedicated workers use the same exact and fallback masks, handle collisions and recheck every row. | The network result is from a local HTTPS mirror. Verify direct R2 and the no-pruning control with a scoped key. |
+| A03 | Local and dedicated workers use the same exact and fallback masks, handle collisions and recheck every row. Index publication and local scans support a subset of V1 Zstandard, Snappy and uncompressed pages. | The network result is from a local HTTPS mirror. Verify direct R2 and the no-pruning control with a scoped key. |
 | A05 | One reservation covers the admitted slots. Test concurrent spill, exhaustion, corrupt input, stale replies, failed workers and cleanup. | A failed task aborts this query. Already issued GETs may finish. Memory needs deployment enforcement. |
-| A06 | Four group keys, eight measures, NULL state, weighted averages, post-merge HAVING and bounded ranking with spill. Q1 passed both normal and forced-spill tests. | A worker's complete response still needs to fit 4 MiB. |
+| A06 | Four group keys, eight measures, NULL state, weighted averages, post-merge HAVING and bounded ranking with spill. Reuse local IDs for repeated names. Verify mismatched dictionaries across files, spills and independent mergers. | The wire still carries the original names and a worker's complete response must fit 4 MiB. |
 | A09 | Local integer equijoin with two pins, duplicate-preserving matches and nullable payloads. | The build side must fit in memory. The analytical worker protocol still accepts one pin. |
+
+## A03 and A06 text work
+
+1. Keep compression a property of each Parquet chunk. Use the same
+   native decoder for publication and execution. Check real PyArrow and
+   DuckDB pages, mixed layouts, all-NULL data and malformed frames.
+2. Compare identical ClickBench pages across two codecs, then compare
+   untouched source files. Keep numeric and distinct-count controls in the
+   [same experiment](../results/analytics/strings.md).
+3. Carry compact references through grouping. Reconstruct each label
+   before an ID can cross a process boundary. Compare every group against
+   DuckDB after reversing dictionaries and forcing spill in both stages.
+   Verify saturation, collision and representation changes independently.
+4. Keep the reply cap open. A future smaller wire format needs a bounded
+   receiver dictionary and a measured reduction in actual reply bytes.
+   Measure high-cardinality and PLAIN cases alongside the favorable ones.
 
 ## Acceptance checks
 

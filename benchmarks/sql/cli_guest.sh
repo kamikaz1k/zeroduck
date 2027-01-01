@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 cp -R "$1/." "$tmp/"
 mkdir -p "$tmp/.build"
 export ZERODUCK_SQL_READER=${3:-default}
-image="$tmp/.build/${4:-zeroduck-shared}"
+image="$tmp/.build/${4:-zeroduck-text}"
 cp "$tmp/reader" "$image"
 chmod +x "$image" "$tmp/table" "$tmp/zeroduck"
 echo "reader $(sha256sum < "$image")"

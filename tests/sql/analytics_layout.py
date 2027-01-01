@@ -22,12 +22,99 @@ def body(src):
     return bytes.fromhex(" ".join(line.split(";", 1)[0] for line in src.splitlines()))
 
 
+# Reader instruction numbers, exclusive end, executor instruction number.
+DECODER = ((3176, 3762, 2588), (3766, 4010, 3178), (4623, 4635, 3422),
+           (4068, 4196, 3434), (4259, 4332, 3562))
+INLINE = set(range(3516, 3528)) | set(range(3712, 3746))
+RELOCATE = {i: at + i - lo for lo, hi, at in DECODER for i in range(lo, hi)}
+
+
+def check_decoder(words, code):
+    """Every constant, register and control transfer comes from the direct reader."""
+    original = body(subprocess.check_output(["bash", "engine/sql/join/source.sh", "--text"], text=True))[176:]
+    locations = {**RELOCATE, 73: 16}  # bad input goes to exit(2)
+    assert len(set(RELOCATE.values())) == len(RELOCATE) == 1043
+    for src, dst in RELOCATE.items():
+        a, b = original[4 * src:4 * src + 4], words[4 * dst:4 * dst + 4]
+        if src in INLINE:
+            assert a == b and dst not in code
+            continue
+        (before,) = arm.disasm(a, src * 4)
+        after = code[dst]
+        if before.group(CS_GRP_CALL) or before.group(CS_GRP_JUMP) or before.mnemonic == "adr":
+            assert before.mnemonic == after.mnemonic
+            assert before.op_str.rsplit("#", 1)[0] == after.op_str.rsplit("#", 1)[0]
+            target = before.operands[-1].imm
+            assert target % 4 == 0 and after.operands[-1].imm == 4 * locations[target // 4], (src, dst, before, after)
+        else:
+            assert a == b
+        if before.mnemonic not in ("b", "ret"):
+            assert RELOCATE[src + 1] == dst + 1 and dst + 1 in code
+    # Decoder inputs must pass the width, input extent and heap bounds checks.
+    assert code[501].op_str == "x4, #2" and code[502].mnemonic == "b.hi"
+    assert code[508].operands[0].imm == 440 * 4
+    assert code[513].operands[0].imm == 432 * 4
+    assert code[515].mnemonic == "bl" and code[515].operands[0].imm == 3174 * 4
+    assert code[3174].op_str == "x4, #1" and code[3175].mnemonic == "b.ne"
+    assert code[3175].operands[0].imm == 2588 * 4
+    assert code[3176].mnemonic == "b" and code[3176].operands[0].imm == 170 * 4
+
+
+def check_keys(code):
+    """Pin the arena layout, slot widths and nonlocal representation changes."""
+    mib = 1 << 20
+    codes = code[593].operands[1].imm
+    labels = code[3692].operands[1].imm
+    buckets = code[3690].operands[1].imm
+    memo = code[3643].operands[1].imm
+    assert code[596].operands[1].imm == codes == 105 * mib
+    assert codes + mib * 4 == labels == code[3759].operands[1].imm
+    cap = code[3713].operands[1]
+    limit = cap.imm << cap.shift.value
+    slots = code[3696].operands[2].imm + 1
+    assert 32768 == limit == slots // 2
+    assert labels + limit * 64 == buckets
+    assert buckets + slots * 4 <= memo
+    assert code[3642].op_str == "x4, x0, #2, #0xe"
+    assert code[3645].op_str == "x6, x6, x4, lsl #5"
+    assert memo + (1 << 14) * 32 == code[2].operands[1].imm
+    assert code[3697].op_str == "w1, [x10, x3, lsl #2]"
+    assert code[3717].op_str == "w1, [x10, x3, lsl #2]"
+    for pc in (3699, 3718, 3773):
+        assert code[pc].mnemonic == "add" and code[pc].operands[2].shift.value == 6
+    # Dictionary ID comes from a checked physical code. One generation per
+    # complete frame. Cache hit requires the full address and the generation.
+    assert code[609].op_str == "x2, x16"
+    assert code[629].op_str == "x0, x0, #1"
+    assert all(code[pc].operands[1].mem.disp == 120 for pc in (628, 630, 3646))
+    assert code[3648].op_str == "x0, x4" and code[3650].op_str == "x7, x5"
+    assert code[1197].op_str == "x3, #0x39" and code[3767].op_str == "x9, #0x40"
+    # Field indices start at 1. The first four modes fit inside the slot for
+    # field 0 and never overlap the 63 valid vector pairs or pending group.
+    assert code[3640].op_str == "x4, x20, #0x100"
+    assert code[3844].op_str == code[3856].op_str == "w5, [x4, x24]"
+    assert 0x100 + 4 < 0x110 and 0x100 + 64 * 16 == 0x500
+    for pc, kind, dest in (
+        (444, "cbz", 333), (455, "b", 3672), (536, "b", 3677), (610, "b.hs", 332),
+        (631, "b", 444), (843, "b", 3635), (983, "b", 3792), (1000, "b", 3820),
+        (1007, "b.ne", 1012), (1010, "b.lo", 1001), (1011, "b", 1016),
+        (1198, "b.hi", 900), (1199, "b", 3736), (1205, "bl", 3752), (1399, "bl", 3752),
+        (3649, "b.ne", 3656), (3651, "b.ne", 3656), (3714, "b.hs", 3733),
+        (3678, "b.hi", 517), (3679, "b", 3836),
+        (3770, "cbz", 900), (3772, "b.hi", 900), (3837, "b.hi", 517), (3846, "tbz", 3642),
+        (642, "b", 3872), (3873, "b.lo", 3880), (3880, "cbz", 649), (3885, "b", 650),
+        (3889, "cbnz", 3748), (3892, "b.eq", 3748), (3893, "b", 3740),
+    ):
+        assert code[pc].mnemonic == kind and code[pc].operands[-1].imm == 4 * dest, pc
+
+
 for name, size, syscalls in [
     ("bind", 8736, [7, 14, 22, 42, 46, 52]),
     ("route", 752, [7, 14, 99, 122]),
-    ("exec", 10528, [8, 18, 26, 50, 105, 1278, 1310, 2394]),
+    ("exec", 15760, [8, 18, 26, 50, 105, 1278, 1310, 2394]),
 ]:
-    src = Path(f"engine/sql/analytics/{name}.hex").read_text()
+    src = (subprocess.check_output(["bash", "engine/sql/analytics/executor-source.sh"], text=True)
+           if name == "exec" else Path(f"engine/sql/analytics/{name}.hex").read_text())
     raw = (base / f"qa-{name}").read_bytes()
     assert body(src) == raw and len(raw) == size
     n = -44
@@ -41,7 +128,10 @@ for name, size, syscalls in [
     assert unpack_from("<II6Q", raw, 120) == (0x6474E551, 6, 0, 0, 0, 0, 0, 16)
     words = raw[176:]
     code = {}
+    excluded = {RELOCATE[d] for d in INLINE} if name == "exec" else set()
     for i in range(n):
+        if i in excluded:
+            continue
         if name == "bind" and (
             64 <= i < 168 or 996 <= i < 1008 or 1080 <= i < 1088 or 1588 <= i < 1604
             or 2132 <= i < 2140
@@ -61,6 +151,11 @@ for name, size, syscalls in [
             ), (pc, ins)
     assert [pc for pc, ins in code.items() if ins.mnemonic == "svc"] == syscalls
     if name == "exec":
+        check_decoder(words, code)
+        check_keys(code)
+        assert code[1964].op_str == "x14, #0x20" and code[1965].mnemonic == "b.ne"
+        assert code[1966].mnemonic == "b" and code[1966].operands[0].imm == 385 * 4
+        assert code[400].mnemonic == "cbz" and code[400].operands[-1].imm == 403 * 4
         snappy = subprocess.check_output(["bash", "engine/index/snappy-source.sh"], text=True)
         assert words[156 * 4 : 309 * 4] == body(snappy)[176 + 156 * 4 :]
         assert code[2].operands[1].imm == 112 << 20

@@ -276,8 +276,13 @@ def main(root, folder):
     for i, case in enumerate(cases["cases"]):
         try:
             stats = trial(case)
-            if i < 20:
+            if i < 21:
                 trial(case, reverse=True)
+            if case["sql"].startswith("select o_orderpriority,l_shipmode,count(*)"):
+                assert any(row[0] and len(row[0].encode()) > 8 for row in case["rows"])
+                for reverse in (False, True):
+                    narrow = trial(case, slots=8, reverse=reverse)
+                    assert narrow["worker_spill"] and narrow["merge_spill"]
             if stats["pruned"]:
                 bypass = trial(case, full=True)
                 assert stats["data_bytes"] <= bypass["data_bytes"]

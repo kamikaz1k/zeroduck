@@ -5,9 +5,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import qa_codec_guest
 import qa_guest
 import qa_index_guest
 import qa_join_guest
+import qa_key_guest
 import qa_protocol_guest
 import qa_values_guest
 from qa_oracle import compare, parse
@@ -17,6 +19,8 @@ def main(root, folder):
     if not __debug__:
         raise RuntimeError("qualification requires assertions")
     qa_guest.main(root, folder)
+    qa_codec_guest.main(root, folder)
+    qa_key_guest.main(root, folder)
     qa_index_guest.main(root, folder)
     qa_protocol_guest.main(root, folder)
     qa_values_guest.main(root, folder)

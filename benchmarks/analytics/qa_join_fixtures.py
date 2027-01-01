@@ -15,7 +15,7 @@ from r2_pages import encode
 
 KEYS = [None, -(2**63), 2**63 - 1, 1, 2, 0, -1, 2**20 + 1, 2**32, -(2**32), 42, -19, 1]
 MODES = ["MAIL", "SHIP", "TRUCK", "Aa", "BB", "", None]
-PRIORITIES = ["1-URGENT", "2-HIGH", "5-LOW", None, "", 'a,"β"\n', "雪"]
+PRIORITIES = ["1-URGENT", "2-HIGH", "5-LOW", None, "", 'a,"β"\nquoted label', "雪"]
 ON = " from lineitem inner join orders on l_orderkey = o_orderkey"
 COMMA = " from orders,lineitem where o_orderkey=l_orderkey"
 
@@ -92,7 +92,7 @@ def tables(folder):
                 path,
                 row_group_size=5,
                 use_dictionary=bool(part % 2),
-                compression="snappy" if part != 1 else "none",
+                compression=("snappy", "none", "zstd")[part],
                 store_schema=False,
             )
             paths[table].append(path)
@@ -128,6 +128,7 @@ def statements():
     yield "select count(*) from orders join lineitem on o_orderkey=l_small"
     yield "select count(*) from orders,lineitem where l_orderkey=o_small"
     yield "select count(*) from orders join lineitem on o_small=l_small"
+    yield "select o_orderpriority,l_shipmode,count(*)" + ON + " group by 1,2 order by 1,2"
     for mode in MODES[:-1]:
         yield "select count(*),sum(qty)" + ON + f" where l_shipmode='{mode}'"
         yield (

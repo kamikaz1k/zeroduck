@@ -6,10 +6,18 @@
 adds a separate schema-bound path. One plan drives local reads and a fixed
 pool of dedicated readers. See the [matched measurements and limitations](../benchmarks/results/analytics/README.md).
 The [two-pin inner join](../engine/sql/analytics/README.md#local-inner-join) runs locally.
-Use `analytics-layout` for native images, `analytics` for 14 instruction
-fragments, `analytics-guest` for typed results, index and endpoint errors
+Use `analytics-layout` for native images, `analytics` for 23 instruction
+fragments, `analytics-keys` for guarded key operations, `analytics-guest`
+for V1 codecs, key saturation, typed results, index and endpoint errors
 and `analytics-report` for the paired runs and dashboard. This path
 still needs live R2 validation. S20 needs two independent machines.
+
+**Single-node text work.** The [reader comparison](../benchmarks/results/analytics/strings.md)
+keeps the three-million-row original ClickBench sample apart from the
+two-million-row codec experiment. `text-copy` and `text-offsets` exercise the
+changed instructions directly. Use `text-plans`, `text-capabilities`,
+`text-sql-fuzz`, `text-join-fuzz` and `text-join-codec` for the SQL interface.
+The offline `analytics-report` checks the raw timings and comparison controls.
 
 **Earlier pool work.** [S19](../benchmarks/results/platforms/reducers.md)
 uses the same four workers for reading and merging. The
@@ -82,7 +90,8 @@ boundary. These examples are starting points.
 | Change | Checks to combine |
 |---|---|
 | Plan or dashboard | `roadmap` and the report checks for each displayed measurement |
-| Schema-bound analytical SQL | `analytics-layout analytics analytics-guest analytics-report pool-protocol scatter-report scatter-controls` |
+| Schema-bound analytical SQL | `analytics-layout analytics-keys analytics analytics-guest analytics-report pool-protocol scatter-report scatter-controls` |
+| Direct SQL text and compression | `text-copy text-offsets text-plans text-capabilities text-sql-fuzz text-join-fuzz text-join-codec analytics-report` |
 | Worker selection, admission or limits | `pool-protocol pool-sharing pool-budget` |
 | Live reader changes, projected batch sizes or reader replay | `capacity-protocol capacity-model capacity-report rounds-protocol peer-guest` |
 | Worker evidence or traffic accounting | `pool-report pool-budget-report pool-controls` |
@@ -127,11 +136,11 @@ with the same evidence requirements. Omit the flag to collect all failures.
 | `--r2-pin --readers N` | [Isolated workers](../benchmarks/elastic/README.md) · [Coordinator](../benchmarks/elastic/query_job.py) · [GET-only binding](../benchmarks/elastic/read.mjs) | Same aggregate subset. Local pipes carry assignments and counts. Workers can retry. Rerun after coordinator loss. |
 | `--checkpoint-dir NEW_DIR` or `--resume-job DIR` | [Local storage](../benchmarks/elastic/attached.py) · [Checkpoint protocol](../benchmarks/elastic/journal.py) | Same read-only requests, optional process restart using one trusted disk. The separate legacy `--r2-checkpoints` experiment persists jobs and replies in R2. Both require retained inputs and explicit cleanup. |
 | Worker-pool `--checkpoint-dir NEW_DIR --restart-limit N` | [Supervisor](../benchmarks/platforms/supervise.py) · [User guide](../benchmarks/platforms/README.md#recovery-on-the-same-disk) | Optional native Linux ARM64 child restart after SIGKILL, one to three replacements. Charges both index and data across attempts. Manual worker-pool reopen uses `--resume DIR`. |
-| `./zeroduck` and `-q` | [Launcher](../zeroduck) → [reader selection](../table) → [SQL](../engine/sql/README.md) | Default `shared` reader, 74,204 bytes. Filtered aggregates, exact distinct, ranking and restricted integer inner joins. See [28 capability rows](../engine/sql/CAPABILITIES.md). |
+| `./zeroduck` and `-q` | [Launcher](../zeroduck) → [reader selection](../table) → [SQL](../engine/sql/README.md) | Default `text` reader, 74,204 bytes. Filtered aggregates, exact distinct, ranking and restricted integer inner joins. See [28 capability rows](../engine/sql/CAPABILITIES.md). |
 | `--files-from` | [Counted list and spill](../engine/sql/stream/README.md), 60,208 bytes | One file at a time. Scalar integer aggregates or one signed key and grouped `COUNT(*)`. Merge counts before ranking. |
 | `--r2-pin` | [Range planner and reader](../engine/sql/remote/README.md), 62,192 and 60,288 bytes | One immutable prepared snapshot. ZeroLang binds SQL, selects ranges, decodes, aggregates and spills. [Python transport](../benchmarks/remote_stream/query.py) walks the trees, downloads, checks integrity and hands off files. One reader owns the aggregate. |
 | Index creation | [Packed code](../engine/index/README.md) · [Iceberg adapter](../benchmarks/census/STUDY.md) · [Page publication](../benchmarks/remote_stream/README.md#what-a-reader-receives) | Build key → candidate row-group mappings. Publish immutable coverage for a pinned version. Unknown coverage requires a scan or a refusal. Recheck the SQL predicate. |
-| Historical controls | [Sizes](../benchmarks/results/sizes/README.md) · [joins](../benchmarks/results/sql-compact/README.md) | The 57,008-byte single-table image is a separate control. `ZERODUCK_SQL_READER` also selects `buffered`, `decoder` or `baseline`. The default is `shared`. Compare hashes even when lengths agree. |
+| Historical controls | [Sizes](../benchmarks/results/sizes/README.md) · [joins](../benchmarks/results/sql-compact/README.md) | The 57,008-byte single-table image is a separate control. `ZERODUCK_SQL_READER` also selects `shared`, `buffered`, `decoder` or `baseline`. The default is `text`. Compare hashes even when lengths agree. |
 
 The [memory map](../engine/MEMORY.md) and [layout checks](../tests/layout.sh) cover static regions and selected branches. Use trusted Parquet inputs. An assertion about a particular layout, query or benchmark applies only to that build and workload.
 
@@ -176,8 +185,8 @@ against other processes. See the [runbook](../benchmarks/scatter/README.md#disk-
 | R2 delivery and replay | [Read-only and earlier checkpoint timings](../benchmarks/results/elastic/README.md) · [recovery model](../verification/scatter/README.md#recovery-model) · [negative controls](../benchmarks/elastic/test_audit.py) | One Mac. Direct replies, optional attached disk, manual restart and a retained pin. Local checkpoints cap payloads at 1 GiB per job and leave 1 GiB free on their volume. The 200-state model assumes atomic conditional writes. The relay and storage implementation have no whole-system proof. |
 | Local delivery | [S13 protocol checks](../verification/scatter/README.md) · [86 completed trials](../benchmarks/results/scatter/README.md) · [26 isolated invocations](../benchmarks/results/scatter/isolation.json) | TLA+ explored 604 states at three tasks, two live slots and two attempts. Five retries in 185 generated comparisons at 1–16 readers. One direct control interrupted. No cloud, durable recovery or general distributed SQL claim. |
 | Code layout and identity | `build` packs readers, checks [negative layouts](../tests/sql/layout.sh), verifies digests and matches instruction slices. | ELF describes the Linux executable. A valid memory map alone says nothing about SQL results. |
-| Local instruction properties | `proofs` runs the [thirteen contract sets](suites.py) and the abstract models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and earlier SQL operators add fourteen local properties with two negative controls. The new analytical path adds 28 conditions across 14 fragments and one deliberate mask error. |
-| Whole-reader verification | [Reader investigation](../verification/reader/README.md) · [later decoder experiment](../verification/reader/PAIRWISE.md) | **Open.** Both the original SQL control and shared reader hit `elf-inline-data` at byte 976 with ZeroLang 0.17.0. Reproducing that diagnostic passes a regression check. It proves no end-to-end SQL claim. |
+| Local instruction properties | `proofs` runs the [thirteen contract sets](suites.py) and the abstract models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and earlier SQL operators add fourteen local properties with two negative controls. The analytical path adds 46 conditions across 23 fragments and one deliberate mask error. |
+| Whole-reader verification | [Reader investigation](../verification/reader/README.md) · [later decoder experiment](../verification/reader/PAIRWISE.md) | **Open.** The original SQL control, `shared` and `text` hit `elf-inline-data` at byte 976 with ZeroLang 0.17.0. Reproducing that diagnostic passes a regression check. It proves no end-to-end SQL claim. |
 | Storage protocol | [Invariants](../INDEX-PROTOCOL.md) · [TLA+ retirement pilot](../verification/retirement/README.md) · [system validation plan](../INDEX-VALIDATION.md) | Nine finite TLC configurations and 16 replay cases. Two real design hazards involve reuse after confirmation and a delayed delete retry. Remote cleanup stays disabled. Models do not establish implementation correctness. |
 | Query answers and failures | `guest` runs DuckDB differential tests, explicit refusals, spill and protocol checks against local Parquet, index tests and cleanup replays. | Remote protocol tests use local storage. [Archived live R2 trials](../benchmarks/results/remote_stream/measurements.json) are checked separately. |
 | Performance | [SQL results](../benchmarks/results/sql-compact/README.md) · [Indexed R2 results](../benchmarks/results/elastic/README.md) · [spill results](../benchmarks/results/stream/README.md) | Compare both engines with the same index. For routine R2 tests, reuse the archived scan or estimate Parquet requests and bytes with `--plan-only --scan`. Reserve a real scan for a specific anomaly. Record the dataset, engine version, cache, threads, run count, reference answer, latency, traffic, peak memory and index lag. |

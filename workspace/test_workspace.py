@@ -148,7 +148,9 @@ class Claims(unittest.TestCase):
             ),
             "guest": {"duckdb": "v2.0.1 test", "path": "private-machine"},
         }
-        visible = json.dumps(facts.public_summary(report))
+        summary = facts.public_summary(report)
+        self.assertEqual(summary["defaultReader"], claims["limits"]["default"])
+        visible = json.dumps(summary)
         self.assertEqual(json.loads(visible)["peer"], {
             "counterexample": 9, "witness": 1, "distinct": 10576
         })

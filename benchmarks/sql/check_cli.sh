@@ -14,7 +14,8 @@ cp engine/sql/{reader,frontend}.hex "$client/engine/sql/"
 cp -R engine/sql/join "$client/engine/sql/"
 cp engine/join-by.hex "$client/engine/"
 case ${ZERODUCK_SQL_READER:-default} in
-  default|shared) image=zeroduck-shared ;;
+  default|text) image=zeroduck-text ;;
+  shared) image=zeroduck-shared ;;
   buffered) image=zeroduck-joins ;;
   decoder) image=zeroduck-decoder ;;
   baseline) image=join-bounded ;;

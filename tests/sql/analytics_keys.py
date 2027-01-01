@@ -1,0 +1,219 @@
+"""Exercise the exact packed routines with dictionary, cache and page guards."""
+
+import random
+import sys
+from pathlib import Path
+from struct import pack, unpack
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / ".tools/proof-python"), str(ROOT / "benchmarks/analytics")]
+
+import unicorn as uc
+from qa_native import verify
+from unicorn import arm64_const as arm
+
+MIB = 1 << 20
+IMAGE, HEAP = 0x400000, 0x100000000
+STATE = HEAP + 8192
+PENDING = STATE + 0x500
+GROUP = HEAP + 2 * MIB
+LABELS = HEAP + 109 * MIB
+LEFT, RIGHT = 0x101000, 0x111000  # end of each readable page
+REG = [getattr(arm, f"UC_ARM64_REG_X{i}") for i in range(31)]
+
+
+def code(n):
+    return IMAGE + 176 + n * 4
+
+
+def record(label):
+    assert len(label) <= 56
+    return pack("<Q56s", len(label) + 1, label)
+
+
+def token(n):
+    return pack("<QQ48x", 64, n)
+
+
+class Reader:
+    def __init__(self):
+        path = ROOT / ".build/vm-input/analytics"
+        verify(path)
+        m = self.cpu = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
+        m.mem_map(IMAGE, 16384, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
+        m.mem_write(IMAGE, (path / "qa-exec").read_bytes())
+        for address, size in (
+            (LEFT - 4096, 4096),
+            (RIGHT - 4096, 4096),
+            (HEAP, 16384),
+            (GROUP, 4096),
+            (LABELS, 3 * MIB),
+        ):
+            m.mem_map(address, size, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
+        for end in (900, 901):
+            m.hook_add(
+                uc.UC_HOOK_CODE,
+                lambda m, *_: m.emu_stop(),
+                begin=code(end),
+                end=code(end),
+            )
+        self.put(HEAP + 0x100, 1)  # first projected column
+        self.put(STATE + 0x78, 1)
+
+    def put(self, p, n):
+        self.cpu.mem_write(p, pack("<Q", n))
+
+    def get(self, p):
+        return unpack("<Q", self.cpu.mem_read(p, 8))[0]
+
+    def run(self, start, values, stop=0, error=0):
+        m = self.cpu
+        for i, v in {19: HEAP, 20: STATE, 30: code(stop), **values}.items():
+            m.reg_write(REG[i], v)
+        m.emu_start(code(start), code(stop), count=60000)
+        pc = (m.reg_read(arm.UC_ARM64_REG_PC) - code(0)) // 4
+        assert pc == (error or stop), (start, pc, stop, error)
+        return m.reg_read(REG[0])
+
+    def key(self, label, *, end=LEFT, mask=2, error=0):
+        # Deliberately end the payload at an unmapped page. Using RIGHT with
+        # the same length aliases a direct-mapped memo slot, but not its tag.
+        p = end - len(label) - 4
+        self.cpu.mem_write(p, pack("<I", len(label)) + label)
+        self.cpu.mem_write(PENDING, bytes(64) + b"!" * 8)
+        self.put(STATE + 0xB0, mask)
+        self.run(837, {0: p, 22: HEAP + 0x100, 23: PENDING, 24: 1}, 851, error)
+        assert self.cpu.mem_read(PENDING + 64, 8) == b"!" * 8
+        return bytes(self.cpu.mem_read(PENDING, 64))
+
+
+def check_strings():
+    m = Reader()
+    rng = random.Random(1136)
+    checks = 0
+    for n in (*range(57), 63, 64, 255, 1024):
+        a = rng.randbytes(n)
+        cases = [a, a[:-1], a + b"\0"]
+        for j in {0, 1, 7, 8, 15, 16, n // 2, n - 1}:
+            if 0 <= j < n:
+                # An opposite difference in the last byte must not win.
+                cases.append(
+                    a[:j] + bytes([a[j] ^ 128]) + bytes(255 - x for x in a[j + 1 :])
+                )
+        for b in cases:
+            x, y = LEFT - len(a), RIGHT - len(b)
+            if a:
+                m.cpu.mem_write(x, a)
+            if b:
+                m.cpu.mem_write(y, b)
+            actual = m.run(640, {0: x, 1: len(a), 2: y, 3: len(b)})
+            assert actual == (1 if a < b else 4 if a > b else 2)
+            checks += 1
+    for n in range(57):
+        label = rng.randbytes(n)
+        assert m.key(label, mask=0) == record(label)
+    m.key(b"x" * 57, error=901)
+    print(checks, "guarded lexical comparisons, lengths 0..56, length 57 rejected")
+
+
+def check_interning():
+    m = Reader()
+    a, b, c = b"long-value-A", b"long-value-B", b"long-value-C"
+    assert m.key(a) == m.key(a) == token(1)
+    assert m.key(b, end=RIGHT) == token(2)
+    assert m.key(a) == token(1)
+    m.put(STATE + 0x78, 2)
+    assert m.key(c, mask=0) == token(3)  # same address, fresh frame, PLAIN
+    assert m.get(STATE + 0x88) == 3
+    for i, value in enumerate((a, b, c)):
+        assert m.cpu.mem_read(LABELS + i * 64, 64) == record(value)
+    plain = Reader()
+    assert plain.key(a, mask=0) == record(a)
+    assert plain.key(a) == record(a)  # no switch to a second representation
+    assert plain.get(STATE + 0x88) == 0
+
+    # A new merge context must independently assign b before a. It must
+    # emit the sender-independent bytes for either order of the IDs.
+    m.put(HEAP + 24, 2)
+    m.put(STATE + 80, 128)
+    m.put(STATE + 96, 1)
+    m.cpu.mem_write(GROUP, token(1) + token(2))
+    m.run(3752, {})
+    assert m.cpu.mem_read(GROUP, 128) == record(a) + record(b)
+    for bad in (0, 4, 1 << 63):
+        m.cpu.mem_write(GROUP, token(bad) + token(2))
+        m.run(3752, {}, error=900)
+    receiver = Reader()
+    receiver.put(HEAP + 24, 2)
+    for left, right, i, j in ((b, a, 1, 2), (a, b, 2, 1)):
+        receiver.cpu.mem_write(GROUP, record(left) + record(right))
+        receiver.run(1192, {0: GROUP})
+        assert receiver.cpu.mem_read(GROUP, 128) == token(i) + token(j)
+    # Check the last available ID and repeated inline fallback. Full
+    # dictionary and hash collision behavior are exercised in the guest.
+    full = Reader()
+    full.put(STATE + 0x88, 32767)
+    assert full.key(a) == token(32768)
+    assert full.cpu.mem_read(LABELS + (2 << 20) - 64, 64) == record(a)
+    assert full.key(b, end=RIGHT) == record(b)
+    assert full.key(a) == token(32768)
+    assert full.get(STATE + 0x88) == 32768
+    print(
+        "Pointer collisions, frame reuse, fixed policy, local IDs, malformed and saturated IDs checked"
+    )
+
+
+def check_policy():
+    m = Reader()
+    mask = STATE + 0xB0
+    m.run(3672, {}, 456)
+    assert m.get(mask) == 0
+    # Both sides of the reuse estimate, and the last join and single-table fields.
+    for rows, entries, col, enabled in (
+        (3, 1, 1, False),
+        (4, 1, 1, True),
+        (65535, 16384, 62, False),
+        (65536, 16384, 62, True),
+        (65536, 16384, 63, True),
+        (1048576, 16385, 2, False),
+        (11, 3, 3, False),
+        (12, 3, 3, True),
+    ):
+        before = m.get(mask)
+        m.run(3677, {2: rows, 5: entries, 24: col}, 517)
+        assert m.get(mask) == (before | (int(enabled) << col))
+    m.put(HEAP + 0x100, 63)
+    assert m.key(b"last field", mask=1 << 63) == token(1)
+    m.run(3672, {}, 456)
+    assert m.get(mask) == 0
+    # Projection, unlike grouping, must always send the label bytes.
+    m = Reader()
+    m.put(HEAP + 104, 1)
+    assert m.key(b"unaligned payload") == record(b"unaligned payload")
+    assert m.get(STATE + 0x88) == 0
+    print("Dictionary-entry and reuse boundaries, last column, frame reset, projection")
+
+
+def check_probe_wrap():
+    # Force collision with the last hash slot to check wraparound, including
+    # the last byte of a 56-byte value. Start after hashing the input.
+    m = Reader()
+    labels = [b"x" * 55 + b"a", b"x" * 55 + b"b"]
+    table = HEAP + 111 * MIB
+    for index in (0, 1, 1, 0):
+        m.cpu.mem_write(PENDING, record(labels[index]))
+        m.run(3696, {0: PENDING, 3: 65535, 10: table, 11: LABELS - 64})
+        assert m.cpu.mem_read(PENDING, 64) == token(index + 1)
+    assert m.get(STATE + 0x88) == 2
+    assert m.cpu.mem_read(table + 4 * 65535, 4) == pack("<I", 1)
+    assert m.cpu.mem_read(table, 4) == pack("<I", 2)
+    print("Collision across the last hash slot and full-width labels")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Enable assertions")
+    check_strings()
+    check_interning()
+    check_policy()
+    check_probe_wrap()

@@ -56,23 +56,27 @@ def limits():
     return guard
 
 
-def trial(fixture, name, engine, limit):
+def trial(fixture, name, engine, limit, *, native=None):
     case = fixture["oracle"][name]
     sql = case["sql"]
     tables = ["lineitem"] if name in ("q1", "q6") else ["lineitem", "orders"]
-    if engine == "zero":
+    grouped = list(fixture["tables"]) == ["t"]
+    if grouped:
+        tables = ["t"]
+    if engine == "zero" or native:
+        folder = Path(native or ".")
         args = [
             sys.executable,
             "-B",
             "-S",
-            "qa_cli.py",
+            str(folder / "qa_cli.py"),
             "--stats",
             "--native-dir",
-            ".",
+            str(folder),
             "--objects",
             "objects",
             "--pin",
-            "lineitem.json",
+            tables[0] + ".json",
             "--workers",
             "1",
             "--memory-mib",
@@ -86,6 +90,8 @@ def trial(fixture, name, engine, limit):
         ]
         if len(tables) == 2:
             args += ["--lookup-pin", "orders.json", "--lookup-mib", str(limit)]
+        if grouped:
+            args += ["--groups", "32768"]
     else:
         check(engine == "duckdb" and limit == 64, "unexpected reference case")
         ddl = (
@@ -128,7 +134,7 @@ def trial(fixture, name, engine, limit):
         job.returncode == 0,
         f"{name} {engine} failed {job.returncode} {job.stderr[:340]}",
     )
-    result = (parse if engine == "zero" else duck)(job.stdout, case["types"])
+    result = (duck if engine == "duckdb" else parse)(job.stdout, case["types"])
     compare(result, case)
     return {
         "engine": engine,
@@ -136,7 +142,7 @@ def trial(fixture, name, engine, limit):
         "answer": result,
         "wall_ns": elapsed,
         "cpu_us": usec,
-        "stats": json.loads(job.stderr) if engine == "zero" else None,
+        "stats": None if engine == "duckdb" else json.loads(job.stderr),
         "statement": digest(sql.encode()),
         "output": digest(job.stdout),
         "limits": guard,

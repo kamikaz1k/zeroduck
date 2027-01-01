@@ -169,8 +169,12 @@ def lookup_sizes(folder, fixture):
     return {"distribution": distribution, "bytes": used}
 
 
-@contextmanager
 def laboratory(folder):
+    return isolated(payload(folder), "qa_join_once.py")
+
+
+@contextmanager
+def isolated(inputs, driver):
     """One anonymous study volume. Only the setup process can write it."""
     from bundle import BASE
 
@@ -211,7 +215,7 @@ def laboratory(folder):
         "import tarfile,sys; "
         "tarfile.open(fileobj=sys.stdin.buffer,mode='r|').extractall('/bench',filter='data')"
     )
-    inputs = payload(folder)
+    check(driver in inputs, "missing benchmark driver")
     subprocess.run(
         ["docker", "volume", "create", "--label", tag, volume],
         check=True,
@@ -226,7 +230,7 @@ def laboratory(folder):
                 for name, p in inputs.items():
                     info = tarfile.TarInfo(name)
                     info.mode = (
-                        0o555 if name.startswith("qa-") or name == "duckdb" else 0o444
+                        0o555 if Path(name).name.startswith("qa-") or name == "duckdb" else 0o444
                     )
                     info.size = p.stat().st_size
                     with p.open("rb") as f:
@@ -241,7 +245,7 @@ def laboratory(folder):
             BASE,
             "-B",
             "-S",
-            "qa_join_once.py",
+            driver,
         ]
         with subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE

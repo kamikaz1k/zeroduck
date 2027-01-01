@@ -241,7 +241,7 @@ def spans(task, ids):
             integer(hi, lo + 1, end)
             hexword(sha)
             integer(optional, 0, 1)
-            integer(codec, 0, 1)
+            integer(codec, 0, 2)  # Raw, Snappy or Zstandard. Reject before issuing a range.
             check(1 <= len(pages) <= 16384, "page count")
             n = plain = amount = 0
             for header, coded, decoded, entries, kind in pages:

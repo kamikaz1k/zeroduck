@@ -217,6 +217,10 @@ CHECKS = [
         "bash engine/sql/analytics/build.sh",
     ),
     Check(
+        "analytics-keys", "build", "Guarded comparisons, memo collisions and independent worker labels",
+        f"{PY} tests/sql/analytics_keys.py", ("tools", "analytics-layout"),
+    ),
+    Check(
         "mirror-generation",
         "build",
         "Regenerate the 4,097-file fixture in memory and check all file spans and posting boundaries",
@@ -253,6 +257,18 @@ CHECKS = [
         ("tools", "layout"),
     ),
     Check(
+        "text-copy", "build", "Bounded Zstandard copies and four unsafe mutations",
+        f"{PY} tests/sql/text_copy.py", ("tools", "layout"),
+    ),
+    Check(
+        "text-offsets", "build", "Hybrid dictionary IDs, PLAIN queues and numeric gather exits",
+        f"{PY} tests/sql/text_offsets.py", ("tools", "layout"),
+    ),
+    Check(
+        "text-plans", "build", "Check plans in the packed text image",
+        f"{PY} tests/sql/check_plans.py --reader .build/zeroduck-text", ("tools", "layout"),
+    ),
+    Check(
         "stream-io",
         "build",
         "Emulate short, interrupted and failed local I/O",
@@ -286,7 +302,7 @@ for stage in ("plans", "range", "attributes", "worker"):
 PROOFS = [
     (
         "analytics",
-        "Posting masks, text hash, count, carry, refill, NULL logic and decimal arithmetic",
+        "Posting masks, Zstandard match bounds, dictionary slots, text tags, aggregates and NULL logic",
         "verification/analytics_proofs.py --save",
         "analytics/proofs.json",
     ),
@@ -515,6 +531,34 @@ CHECKS += [
         "guest",
         "Shared Parquet decoder and joins",
         f"{PY} tests/sql/check_join_codec.py --apple --reader .build/zeroduck-shared",
+        VM,
+    ),
+    Check(
+        "text-capabilities",
+        "guest",
+        "Check all SQL examples and expected refusals on the text build",
+        f"{PY} tests/sql/check_capabilities.py --apple --reader text",
+        VM,
+    ),
+    Check(
+        "text-sql-fuzz",
+        "guest",
+        "Run the same SQL differential cases on the text build",
+        f"{PY} tests/sql/check_queries.py --apple --reader .build/zeroduck-text --seed 918284",
+        VM,
+    ),
+    Check(
+        "text-join-fuzz",
+        "guest",
+        "Run the same join differential cases on the text build",
+        f"{PY} tests/sql/check_joins.py --apple --reader .build/zeroduck-text --seed 93811",
+        VM,
+    ),
+    Check(
+        "text-join-codec",
+        "guest",
+        "Exercise both shared Zstandard entries on the text build",
+        f"{PY} tests/sql/check_join_codec.py --apple --reader .build/zeroduck-text",
         VM,
     ),
     Check(

@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from cases import U64, Case
 from images import digest, require, write
 from index_creation import fragment, run
-from specs import add, band, bor, choose, eq, le, lt, mul, op, param, result, shr, sub
+from specs import add, any_of, band, bor, choose, eq, le, lt, mul, op, param, result, shr, sub
 from toolchain import ROOT, ZERO_VERSION, proof_env, zero
 
 sys.path.insert(0, str(ROOT / "benchmarks/analytics"))
@@ -21,6 +21,83 @@ MASK = (1 << 32) - 1
 
 
 def checks():
+    # Physical dictionary codes live inside a frame. A pointer only picks
+    # a memo slot. The following address and epoch comparisons remain
+    # dynamic checks. Likewise the intern hash is not an equality witness.
+    ptr, slot = param("pointer"), result("slot")
+    yield fragment(
+        "qa-exec", "string-memo-slot", 3642, 3643,
+        [("pointer", "x0")], {"slot": "x4"}, [],
+        [eq(slot, band(shr(ptr, 2), 16383)), le(add(mul(slot, 32), 24), 512 << 10)],
+        [Case({"pointer": p}, {"slot": (p >> 2) & 16383})
+         for p in (0, 3, 4, 65535, 65536, (1 << 33) + 1, U64)],
+    )
+    h = param("hash")
+    yield fragment(
+        "qa-exec", "string-intern-slot", 3696, 3697,
+        [("hash", "x3")], {"slot": "x3"}, [],
+        [eq(slot, band(h, 65535)), le(add(mul(slot, 4), 4), 256 << 10)],
+        [Case({"hash": p}, {"slot": p & 65535}) for p in (0, 1, 65535, 65536, U64)],
+    )
+    # The base is biased backwards by one record to reserve code zero.
+    # Each assumption on the ID is local, not a proof of the allocator.
+    base, idx, addr = param("base"), param("id"), result("address")
+    for stage, pc, reg, source, dest in (
+        ("match", 3699, "x11", "x1", "x12"),
+        ("insert", 3718, "x11", "x1", "x12"),
+        ("emit", 3773, "x5", "x9", "x9"),
+    ):
+        yield fragment(
+            "qa-exec", "string-label-" + stage, pc, pc + 1,
+            [("base", reg), ("id", source)], {"address": dest},
+            [le(base, U64 - (2 << 20) - 64), le(1, idx), le(idx, 32768)],
+            [eq(addr, add(base, mul(idx, 64))), le(add(base, 64), addr),
+             le(add(addr, 64), add(base, (2 << 20) + 64))],
+            [Case({"base": b, "id": i}, {"address": b + (i << 6)})
+             for b, i in ((0, 1), (109 << 20, 32767), (U64 - (2 << 20) - 64, 32768))],
+        )
+    # The fallback covers exactly length+1 in 10..57, inclusive. Subtraction
+    # underflow for NULL and inline values must not select a long string.
+    tag, delta = param("tag"), result("delta")
+    yield fragment(
+        "qa-exec", "string-inline-tag", 3802, 3803,
+        [("tag", "x5")], {"delta": "x7"}, [],
+        [eq(delta, sub(tag, 10)),
+         eq(choose(lt(delta, 48), 1, 0), choose(lt(tag, 10), 0, choose(le(tag, 57), 1, 0)))],
+        [Case({"tag": t}, {"delta": (t - 10) & U64})
+         for t in (0, 1, 9, 10, 57, 58, 64, U64)],
+    )
+    # Keep three unconditional arithmetic proofs separate so the solver
+    # never has to expand a chain of 64-bit additions and subtractions.
+    # The two vector inequalities are conditional on dispatch. They do
+    # not prove the following CCMP, vector load, store or copy loop.
+    cur, dist, size, limit = map(param, ("cursor", "distance", "size", "limit"))
+    src, stop, room = map(result, ("source", "stop", "room"))
+    yield fragment(
+        "qa-exec", "zstd-match-source", 3575, 3576,
+        [("cursor", "x21"), ("distance", "x13")], {"source": "x2"},
+        [le(1, dist), le(dist, cur)],
+        [eq(src, sub(cur, dist)), lt(src, cur), any_of(lt(dist, 16), le(add(src, 16), cur))],
+        [Case(dict(cursor=c, distance=d), dict(source=c-d))
+         for c, d in ((1,1), (15,15), (16,16), (31,17), (U64,16), (U64,U64))],
+    )
+    yield fragment(
+        "qa-exec", "zstd-match-end", 3576, 3577,
+        [("cursor", "x21"), ("size", "x14")], {"stop": "x3"},
+        [le(cur, MAX), le(3, size), le(size, 64 << 20)],
+        [eq(stop, add(cur, size)), lt(cur, stop)],
+        [Case(dict(cursor=c, size=n), dict(stop=c+n))
+         for c, n in ((0,3), (16,3), (31,17), (MAX,64 << 20))],
+    )
+    end = param("end")
+    yield fragment(
+        "qa-exec", "zstd-match-room", 3577, 3578,
+        [("end", "x3"), ("limit", "x22")], {"room": "x4"},
+        [le(end, limit)],
+        [eq(room, sub(limit, end)), any_of(lt(room, 15), le(add(end, 15), limit))],
+        [Case(dict(end=e, limit=e+r), dict(room=r))
+         for e, r in ((0,0), (0,15), (17,14), (U64-15,15), (U64-1,1), (U64,0))],
+    )
     # Check the two deployed instruction ranges independently. The 20-bit
     # address only selects a chain. Equality still uses the full key.
     key, slot = param("key"), result("slot")
@@ -202,6 +279,10 @@ def verify(tmp):
     images = {}
     for name, expected in IMAGES.items():
         source = ROOT / "engine/sql/analytics" / (name.removeprefix("qa-") + ".hex")
+        if name == "qa-exec":
+            combined = tmp / "exec.hex"
+            combined.write_bytes(subprocess.check_output(["bash", source.with_name("executor-source.sh")]))
+            source = combined
         target = tmp / name
         subprocess.run(
             [z, "pack", "--file", source, "--out", target],

@@ -86,7 +86,7 @@ def run(images, out):
     folder = Path(mkdtemp(prefix="proof-profile-",dir=ROOT/".build"))
     compact = None
     if images.is_file():
-        compact = Kernel(images).name
+        compact = Kernel(images).source
         assert compact
         source = folder/"reader.hex"
         source.write_bytes(subprocess.check_output(["bash",ROOT/"engine/sql/join/source.sh","--"+compact]))

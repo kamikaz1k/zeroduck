@@ -17,7 +17,7 @@ made any file’s top ten. [Follow those 57 rows through the reader](https://kam
 
 | Use case | Reader | What we checked |
 |---|---|---|
-| Local SQL and the prompt | Default · 74,204 bytes | [18 primary reads and 18 joins](benchmarks/results/sql-compact/README.md) compared with DuckDB |
+| Local SQL and the prompt | Default · 74,204 bytes | [Zstandard and text measurements](benchmarks/results/analytics/strings.md) and [18 primary reads and 18 joins on the previous build](benchmarks/results/sql-compact/README.md) |
 | Long file lists or too many groups for memory | [`--files-from`](#stream-a-file-list) · 60,208 bytes | All 196,612 counts across 65,537 different files. All 1.5 million order counts in a separate SF1 test. |
 | Skip remote data for an integer lookup | [Experimental secondary index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) | 98.2% fewer Parquet bytes for [one selective R2 query](benchmarks/results/census/README.md#when-the-index-is-late). Common values can still touch most files. |
 | Stream a pinned index into a remote aggregate | [`--r2-pin` research adapter](#stream-a-pinned-r2-snapshot) | 97.2% fewer bytes including the index for one grouped read on R2. The query driver held at 33.4 MiB in a separate [petabyte file-count model](benchmarks/results/remote_stream/README.md). |
@@ -31,6 +31,15 @@ decoding, metadata and formatting routines saved **8,372 bytes (10.1%)**
 from the buffered build. The reader keeps the same query support,
 worker scheduling and batched CSV output. [Try a join](#join-two-parquet-tables)
 or [compare the builds](#which-reader-to-use).
+
+The `text` reader is now the default. On two million ClickBench rows
+with the same pages before compression, a Zstandard URL filter took
+**347 ms** vs 408 ms in the previous reader and 384 ms in DuckDB.
+Snappy took 225, 226 and 475 ms respectively. The [one-CPU study](benchmarks/results/analytics/strings.md)
+includes controls where the new build was slower, original files and
+separate results for the indexed SQL path.
+
+The broader historical comparison below used the `shared` build.
 
 | Direct Parquet reads | ZeroDuck | DuckDB 2.0.1 | Summed speedup | Geometric mean | At least 2× |
 |---|---:|---:|---:|---:|---:|
@@ -774,6 +783,16 @@ mirror, Q1 took 880 vs 1,056 ms and Q6 took 820 vs 978 ms using the
 DuckDB CLI control. See the [matched trials and limits](benchmarks/results/analytics/lineitem.md).
 Q1 and Q6 each read one table.
 
+Index publication and query workers now read a [subset of V1 Zstandard
+Parquet](engine/sql/analytics/README.md#compression-and-text-keys) alongside
+Snappy and uncompressed files. The writer sets the codec. Reading an
+object range fetches the stored bytes. For repeated text, each worker
+can use small local IDs while counting, then send the name once per
+group. The merger matches the actual names even if two files use opposite
+dictionary orders. The [one-CPU text study](benchmarks/results/analytics/strings.md)
+includes 32,771-group correctness checks, timing controls for less
+repetitive text and the full cost of launching the analytical command.
+
 For two local snapshots, add `--lookup-pin orders-v1.json`. The reader
 matches one integer key and can group or filter on columns from either
 table. Repeated keys produce every matching pair. NULL keys do not match.
@@ -841,10 +860,10 @@ Use `--r2-pin` for the separate single-reader remote experiment.
 the [separate serial reader](engine/sql/stream/README.md) regardless of
 `ZERODUCK_SQL_READER`. It accepts one statement over `t`.
 
-**Use `./zeroduck` for the prompt or ordinary SQL.** It builds the shared reader automatically.
-Prefix a command with `ZERODUCK_SQL_READER=buffered` to run the previous
-reader. The earlier bounded version is still `baseline`, and `decoder`
-shares just the five duplicate Zstandard regions. These [four builds](engine/sql/README.md#implementation-and-checks)
+**Use `./zeroduck` for the prompt or ordinary SQL.** It builds the text reader automatically.
+Prefix a command with `ZERODUCK_SQL_READER=shared` to run the previous
+reader. The earlier versions include `buffered`, `baseline` and `decoder`,
+which shares just the five duplicate Zstandard regions. These [five builds](engine/sql/README.md#implementation-and-checks)
 have independent caches and accept the same SQL, local files and GitHub aliases.
 
 ```sh
@@ -1649,12 +1668,12 @@ For the SQL join reader, run these from the project root. The first
 command packs and checks every join build. The next two compare the
 default with DuckDB on generated Parquet files. The last two audit the
 [earlier join study](benchmarks/results/sql-joins/README.md) and
-[default reader results](benchmarks/results/sql-compact/README.md) offline.
+[shared reader results](benchmarks/results/sql-compact/README.md) offline.
 
 ```sh
 bash tests/sql/layout.sh --stages
-.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-shared
-.venv/bin/python tests/sql/check_joins.py
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-text
 .venv/bin/python benchmarks/sql/joins/study.py
 .venv/bin/python benchmarks/sql/joins/compact.py
 ```

@@ -57,5 +57,7 @@ elif [[ $# -gt 0 ]]; then
     --pin "$guest/table.json" --stats -q "${2:-$statement}"
 else
   .venv/bin/python -B benchmarks/analytics/qa_test_pins.py "$stage" "$native"
+  .venv/bin/python -B benchmarks/analytics/qa_codec_fixtures.py "$stage" "$native"
+  .venv/bin/python -B benchmarks/analytics/qa_key_fixtures.py "$stage"
   "${driver[@]}" "$scripts/qa_qualify.py" "$images" "$guest"
 fi

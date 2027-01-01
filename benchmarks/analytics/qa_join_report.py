@@ -52,7 +52,7 @@ READS = {
 }
 
 
-def audit_read(stats, name, fixture, capacity=64):
+def audit_read(stats, name, fixture, capacity=64, *, image=IMAGE):
     joined = name not in ("q1", "q6")
     posted = name in ("q12", "alternate")
     fields, calls, amount = READS[name]
@@ -104,7 +104,7 @@ def audit_read(stats, name, fixture, capacity=64):
             "incorrect file coverage",
         )
     check(
-        stats["image"] == IMAGE
+        stats["image"] == image
         and stats["pruned"] == posted
         and stats["key_count"] == {"q12": 2, "alternate": 3}.get(name, 0)
         and stats["worker_spill"] == stats["merge_spill"] == 0

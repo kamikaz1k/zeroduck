@@ -19,6 +19,7 @@ PILOT = ROOT / "verification/retirement"
 IMAGES = {
     "frontend": "zeroduck-sql",
     "shared": "zeroduck-shared",
+    "text": "zeroduck-text",
     "stream": "zeroduck-stream",
     "remote": "vm-input/remote/reader",
     "planner": "vm-input/remote/plan",
@@ -139,7 +140,7 @@ def configuration():
     pool = Pool()
     cli = (ROOT / "zeroduck").read_text()
     table = (ROOT / "table").read_text()
-    require('default|shared) bin="$root/.build/zeroduck-shared"' in table, "SQL default changed")
+    require('default|text) bin="$root/.build/zeroduck-text"' in table, "SQL default changed")
     require(f'"${{groups:-{opts.groups}}}"' in cli and '"${groups:-131072}"' in cli, "key limits changed")
     require(f"\nscratch_mib={opts.scratch_mib}\n" in cli, "scratch default changed")
     require(
@@ -179,7 +180,7 @@ def configuration():
              isolated.scratch_mib, isolated.result_mib, isolated.data_mib, isolated.index_window, LOG_LIMIT >> 20)
             == (2, 2, 3, 8, 512, 48, 64, 4096, 1, 32), "review isolated worker limits")
     return {
-        "default": "shared",
+        "default": "text",
         "local_keys": 131072,
         "remote_keys": opts.groups,
         "scratch_mib": opts.scratch_mib,
@@ -308,6 +309,8 @@ def proof_set(key, d, images, expected):
             )
             if key == "frontend":
                 require(images["shared"][off : off + n] == code, label + " changed in shared reader")
+            if key in ("frontend", "joins", "buffer"):
+                require(images["text"][off : off + n] == code, label + " changed in text reader")
     return {"slices": len(rows), "conditions": conditions, "ineligible": excluded, "refuted": len(controls)}
 
 
@@ -330,7 +333,7 @@ def audit(images=False):
         "exchange": (4, 1),
         "relations": (10, 1),
         "disk-merge": (10, 1),
-        "analytics": (14, 1),
+        "analytics": (23, 1),
         "writer": (13, 1),
         "selector": (10, 1),
         "wide": (14, 1),
@@ -570,6 +573,8 @@ def public_summary(report):
         k: numbers(f["proofs"][k], ["slices", "conditions", "ineligible", "refuted"]) for k, *_ in PROOFS
     }
     binaries = {}
+    default = f["limits"]["default"]
+    require(default in ("text", "shared"), "unknown default SQL reader")
     for name in IMAGES:
         image = f["binaries"][name]
         require(re.fullmatch("[a-f0-9]{64}", image["sha256"]), "bad image hash")
@@ -586,6 +591,7 @@ def public_summary(report):
         "limits": limits,
         "tools": tools,
         "proofs": proof,
+        "defaultReader": default,
         "binaries": binaries,
         "io": numbers(f["io"], ["stream", "remote"]),
         "retirement": numbers(f["retirement"], ["counterexample", "witness", "completed", "replays"]),

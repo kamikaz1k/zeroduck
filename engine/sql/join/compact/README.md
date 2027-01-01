@@ -13,6 +13,24 @@ to the join. Moving that check would change which error handler runs.
 | `--buffered` | Original layout | 82,576 B |
 | `--decoder` | [decoder.hex](decoder.hex) shares five Zstandard regions | 78,404 B |
 | `--shared` | [common.hex](common.hex) and [shared.hex](shared.hex) also share metadata readers, formatting, Snappy dispatch and literal tables | 74,204 B |
+| `--text` | Shared plus the [Zstandard copy](zstd.hex) and [text offsets](offsets.hex) | 74,204 B |
+
+Text changes 147 words in the single-table code, including 91 slots that
+previously held alignment padding. Both callers use the same Zstandard
+loop. A distance of at least 16 and at least 15 spare output bytes allow
+the last vector to extend past the match. The cursor is restored to the
+exact match end. Remaining matches use a bounded eight-byte or scalar
+copy. The [guard tests](../../../../tests/sql/text_copy.py) include
+overlapping history and mutations of the eligibility checks.
+
+On eligible two-field text grouping pages, the reader translates
+dictionary pointers into four-byte offsets as it gathers values. A zero
+marks a rejected row. A PLAIN page can use the same representation
+after interning its strings. This avoids a separate pass over eight-byte
+pointers. The [page tests](../../../../tests/sql/text_offsets.py) also
+exercise numeric, nullable and mixed-page exits. The [layout audit](../../../../tests/sql/text_layout.py)
+compares the entire image against Shared and checks all changed transfers.
+See the [measurements](../../../../benchmarks/results/analytics/strings.md).
 
 Each file lists **original** word positions. The first word of `h` is at
 file byte 0, `r` at 176, `s` at 48,816, `j` at 57,008 and `k` at 61,104.

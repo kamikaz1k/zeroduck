@@ -1,6 +1,6 @@
 # From SQL text to checked Parquet answers
 
-See the [current results](../results/sql-compact/README.md) and
+See the [text and Zstandard results](../results/analytics/strings.md) and
 [SQL reference](../../engine/sql/README.md). Everything here is test
 equipment. ZeroDuck executes SQL entirely inside the packed Linux ARM64
 image. The scripts do not tokenize SQL, select physical operations for
@@ -11,8 +11,11 @@ single-table reader. The [join study](../results/sql-joins/README.md)
 measured the bounded reader. Its exact image is still available with
 `ZERODUCK_SQL_READER=baseline`. The [buffered study](../results/sql-promotion/README.md)
 uses `ZERODUCK_SQL_READER=buffered`. The [shared reader](../results/sql-compact/README.md)
-is the default. It has fresh two-engine measurements for both single-table
+is the earlier default. It has two-engine measurements for both single-table
 panels and the 18 joins, plus matched trials with the buffered reader.
+The current `text` build has a [separate comparison](../results/analytics/strings.md)
+on original files and matched pages compressed with Snappy or Zstandard.
+Pin `ZERODUCK_SQL_READER=shared` to replay the previous CLI checks.
 
 ## Check the saved experiment offline
 
@@ -36,6 +39,10 @@ bash tests/sql/layout.sh
 .venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-shared
 .venv/bin/python tests/sql/check_joins.py
 .venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-shared
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_capabilities.py --reader text
 .venv/bin/python tests/check_repl.py
 ```
 

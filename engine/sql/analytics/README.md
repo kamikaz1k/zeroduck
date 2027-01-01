@@ -208,19 +208,52 @@ and returned both expected shipping groups.
    rational comparisons precede decimal formatting. HAVING and the bounded
    ranking heap see complete groups, including groups split across runs.
 
-The three [literal programs](build.sh) together occupy **20,016 ELF bytes**
-(8,736 for binding, 752 for routing and 10,528 for execution). The number
+The three [literal programs](build.sh) together occupy **25,248 ELF bytes**
+(8,736 for binding, 752 for routing and 15,760 for execution). The number
 excludes Python, the launcher, publication tools, TLS and container layers.
 Python manages object identities, page streams, range grants, flow control,
 scratch files and the test harness. SQL parsing, predicate evaluation,
 Parquet value decoding, join execution, arithmetic, grouping, ranking and CSV production
 are hand-authored ZeroLang machine code. DuckDB is a test control.
 
+## Compression and text keys
+
+The writer sets compression in each Parquet column chunk. A range read
+fetches those stored bytes. Both index publication and query workers decode
+V1 pages with the [same native code](executor-source.sh). Ordinary Zstandard
+frames may use raw, RLE or compressed blocks with Huffman literals and FSE
+sequences. Frames with checksums, external dictionary IDs or skippable
+headers are outside this subset. A Parquet dictionary of column values is
+independent of a Zstandard dictionary.
+
+For example, file A can call `North district` value 3 while file B calls it
+value 8. Each worker resolves these references before counting. The
+[grouping code](keys.hex) compares tags and payloads directly for NULL,
+integers and strings of at most eight bytes. On the first longer string per
+grouping field it can opt into a local table when the dictionary has at most
+16,384 entries and at least four rows per entry on average. This is a reuse
+estimate. It needs no sampling or per-query configuration. The choice stays
+fixed through page changes and spill, including a switch to PLAIN pages.
+
+* Equal length and all bytes must match before two labels share an ID.
+  The frame number and value address bound memoized lookups to one frame.
+  Local IDs occupy a private tag rejected by the wire validator.
+* The existing 112 MiB arena holds 32,768 labels in MiB 109–111, then a
+  65,536-slot lookup table and a 512 KiB memo in the last MiB. After the
+  table fills, existing IDs stay valid and new labels keep their bytes.
+* Workers restore text before sorting spill runs or sending results. The
+  merger groups single labels directly and can assign its own IDs to
+  repeated components of compound keys. This preserves exact ordering
+  and the worker protocol. The 4 MiB reply limit still applies.
+
+The [three-way measurements](../../../benchmarks/results/analytics/strings.md)
+separate direct SQL from the indexed analytical command.
+
 ## Limits and failure behavior
 
 | Resource | Default or boundary |
 | --- | --- |
-| Parquet input | Up to 98,000,000 bytes, 64 row groups and a 65,535-byte footer per file. Up to 1,048,576 rows and 8 MiB of encoded columns per row group. Flat V1 PLAIN and dictionary pages with RLE levels and Snappy or no compression. |
+| Parquet input | Up to 98,000,000 bytes, 64 row groups and a 65,535-byte footer per file. Up to 1,048,576 rows and 8 MiB of encoded columns per row group. Flat V1 PLAIN and dictionary pages with RLE levels. Uncompressed, Snappy and a [subset of Zstandard](#compression-and-text-keys). |
 | Working set | Bounded, checked decoding arena. A valid compressed row group can still exceed decoded-vector space. A single file's inventory descriptor has to fit one 256 KiB page. Text in a projected or grouped key has a 56-byte limit. |
 | Compute | Up to four readers plus one coordinator. The scheduler reserves 256 MiB and 32 file handles per slot. `--memory-mib` and `--descriptors` reduce admission. A local process needs at least two slots. These reservations rely on deployment limits for enforcement. |
 | Temporary disk | `--scratch-mib 160` shared across active slots. Up to 48 MiB per reader and 64 MiB for the final merge. `--scratch-mib 0` disables spill. `--groups` is a power of two from 2 to 32,768, default 4,096. At most 256 sorted runs per native invocation. |

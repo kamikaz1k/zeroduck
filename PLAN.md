@@ -8,6 +8,34 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+1 January 2027 · **A03 and A06, Zstandard and repeated strings.**
+[Indexed SQL](engine/sql/analytics/README.md#compression-and-text-keys)
+can publish and read V1 Zstandard pages. A worker can map repeated labels
+to local numbers, then recover their names before spilling or replying.
+The merger compares the names and can make an independent dictionary.
+The tests include swapped file dictionaries, mixed PLAIN pages, forced
+spills, 32,771 groups and a private tag rejected at the wire boundary.
+The four MiB limit per worker result remains. Streaming those results
+is the next A06 boundary.
+
+In [seven single-CPU studies](benchmarks/results/analytics/strings.md),
+3,204 timed answers matched. The 74,204-byte `text` reader keeps the
+earlier `shared` build available. On two million matched ClickBench
+rows, Zstandard URL search took 347 ms vs 408 ms before and 384 ms in
+DuckDB. On three million original rows, Q15 took 40.4 vs 49.4 and
+85.5 ms in the 24-round comparison. Q6 was 0.5 ms slower. The apparent
+Q38 slowdown did not persist. Keep paired launch orders in short VM
+experiments. All 18 primary queries on the original layouts also passed
+the independent CLI and prompt checks.
+
+The separate indexed command still trails DuckDB on the synthetic
+grouping cases and SF1 Q1, Q6 and Q12. With 1,024 repeated labels, worker
+time dropped from 59.4 to 40.5 ms, while reply size stayed at 393,216
+bytes across four files. Ordinary PLAIN labels initially got slower
+when interned indiscriminately. Keep them inline when the first long
+label lacks a reusable dictionary. All timing inputs were local. These
+measurements cannot establish remote speedups or a full ClickBench score.
+
 31 December · **A09, A12 and the first two-table TPC-H statement.**
 The [local reader](engine/sql/analytics/README.md#local-inner-join)
 joined two separate pins on an integer equality and reproduced the

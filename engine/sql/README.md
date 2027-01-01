@@ -227,17 +227,26 @@ single-table scan, including the Zstandard decoder. It keeps the
 [buffered path](join/buffered.hex) that shares row groups for up to
 16 fact files, reuses Snappy decoding and batches complete CSV rows.
 
+The text build uses the same SQL frontend and join code. It changes
+the Zstandard match copy and the path from text dictionary entries to
+grouping records. See the [single-CPU comparison](../../benchmarks/results/analytics/strings.md)
+for both codecs and the [instruction checks](../../tests/sql/text_layout.py)
+for the changed reader words.
+
 Set `ZERODUCK_SQL_READER` on either a one-shot query or the prompt to
 compare builds. Each selection has its own cache in `.build`.
 
 | Selection | Source flag for `bash engine/sql/join/source.sh` | Executable | Bytes |
 |---|---|---|---:|
-| `shared` (default) | `--shared` | `zeroduck-shared` | 74,204 |
+| `text` (default) | `--text` | `zeroduck-text` | 74,204 |
+| `shared` | `--shared` | `zeroduck-shared` | 74,204 |
 | `decoder` | `--decoder` | `zeroduck-decoder` | 78,404 |
 | `buffered` | `--buffered` | `zeroduck-joins` | 82,576 |
 | `baseline` | `--bounded` | `join-bounded` | 82,576 |
 
-The script selects directly authored hex words. Bash supplies paths, line
+For historical benchmark reproduction, calling the composition script
+without a flag still selects `--shared`. The CLI always passes an explicit
+flag. The script selects directly authored hex words. Bash supplies paths, line
 framing and argv transport. Only the executable handles SQL tokens,
 schema binding, physical plan selection, page scans and result formatting.
 The first footer supplies the fact schema. For joins, the reader also
@@ -252,16 +261,16 @@ results for [the shared and buffered readers](../../benchmarks/results/sql-compa
 
 ```sh
 bash tests/sql/layout.sh
-.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-shared
-.venv/bin/python tests/sql/check_joins.py
-.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-shared
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-text
 .venv/bin/python tests/check_repl.py
 # With the optional verification tools installed
-.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-shared
-.venv/bin/python tests/sql/check_join_plans.py
-.venv/bin/python tests/sql/check_join_range.py
-.venv/bin/python tests/sql/check_join_attributes.py
-.venv/bin/python tests/sql/check_join_worker.py
+.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_join_plans.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_join_range.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_join_attributes.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_join_worker.py --reader .build/zeroduck-text
 .venv/bin/python verification/sql.py
-.venv/bin/python verification/joins.py --with-emulation
+.venv/bin/python verification/joins.py --text --with-emulation
 ```

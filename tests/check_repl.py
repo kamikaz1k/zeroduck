@@ -22,8 +22,9 @@ READERS = {
     "buffered": ("zeroduck-joins", "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6"),
     "decoder": ("zeroduck-decoder", "6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b"),
     "shared": ("zeroduck-shared", "16aedd848f3efb77f071e56a34ada2ffb1bb60ad0cce89edafd17b5c09897a63"),
+    "text": ("zeroduck-text", "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107"),
 }
-DEFAULT = "shared"
+DEFAULT = "text"
 
 
 def run(*args, stdin="", expected=0):
@@ -78,7 +79,7 @@ def demo_package(shards, expected):
         env["ZERODUCK_SQL_READER"] = "bad"
         p = subprocess.run([root/"zeroduck", "-q", SAMPLE], cwd=root, capture_output=True, env=env, text=True)
         assert p.returncode == 2 and not p.stdout and "ZERODUCK_SQL_READER" in p.stderr
-    print("The standalone demo rebuilt all four readers and joined three pinned blobs offline.")
+    print(f"The standalone demo rebuilt all {len(READERS)} readers and joined three pinned blobs offline.")
 
 
 def main():
@@ -90,7 +91,7 @@ def main():
                                  (ROOT / "engine/table.hex").read_text().splitlines()))
     assert sha256(base).hexdigest() == V47
     sql = (ROOT/".build"/READERS[DEFAULT][0]).read_bytes()
-    source = subprocess.check_output(["bash", ROOT/"engine/sql/join/source.sh"], text=True)
+    source = subprocess.check_output(["bash", ROOT/"engine/sql/join/source.sh", "--"+DEFAULT], text=True)
     assert sql == bytes.fromhex(" ".join(line.partition(";")[0] for line in source.splitlines()))
     assert run("-q", SAMPLE, SOURCE, SOURCE).stdout == "6,200\n"
     assert not run("--sql", expected=2).stdout

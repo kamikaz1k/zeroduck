@@ -1,0 +1,18 @@
+; Same addresses as v47. Applies to both single-table and join calls.
+; r3470..r3485 already require enough literals and decoded output, a
+; positive history distance, and distance <= produced bytes.
+;
+; x2 is the match source. x3 is the exact end. x4 is unused output
+; after the match. Reserve a full 15 bytes for the final vector tail.
+a3020e8b c40203cb bf4100f1 80284ffa e3000054 ; r 4273 4274 4275 4276 4277
+; Distance >= 16 ensures every source vector has already been written.
+; Restore the logical end before taking the next sequence. Any temporary
+; bytes must be overwritten before the frame passes its exact-size check.
+4004c13c a006813c ce4100f1 a8ffff54 f50303aa e8fcff17 ; r 4278 4279 4280 4281 4282 4283
+; Otherwise copy strictly within this match. Close overlap or a short
+; tail uses the original byte loop at 3487.
+bf2100f1 439cff54 df2100f1 039cff54 ; r 4284 4285 4286 4287
+; Copy 8 bytes at a time while more than 8 remain. The final load/store
+; ends exactly at the logical match end, including for an overlapping copy.
+418440f8 a18600f8 ce2100d1 df2100f1 88ffff54 ; r 4288 4289 4290 4291 4292
+42000e8b 41805ff8 b5020e8b a1821ff8 dafcff17 1f2003d5 ; r 4293 4294 4295 4296 4297 4298

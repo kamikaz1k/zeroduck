@@ -691,8 +691,8 @@ function showChecks(){
   const fmt=n=>n.toLocaleString("en-US"), l=r.limits, t=r.tools, w=r.proofs.writer, pilot=r.retirement;
   const groupNames={audit:"Saved results & documentation",build:"Build, layout & I/O",proofs:"Local proofs & models",guest:"DuckDB & guest tests"};
   const proofNames={frontend:"Original SQL front end",joins:"Shared reader joins",buffer:"Buffer and scheduler",stream:"File list and spill",remote:"R2 planner and reader",scatter:"Worker and gatherer",exchange:"Key owners and offsets",relations:"Join and distinct arithmetic","disk-merge":"Disk merge offsets and counts",writer:"Index creation",selector:"Earlier index selector",wide:"64-bit index study"};
-  const imageNames={shared:"Default SQL + joins",stream:"File list + spill",remote:"Remote reader",planner:"Range planner",partial:"Batch worker",gather:"Final merge",route:"Key routing + ordered merge",ordered:"Ordered counts",relations:"Distributed SQL operators",external:"Merge sorted counts on disk",frontend:"Original SQL control"};
-  proofNames.analytics="Analytical lookup, grouping and spill";
+  const imageNames={text:"Text SQL + joins",shared:"Shared SQL + joins",stream:"File list + spill",remote:"Remote reader",planner:"Range planner",partial:"Batch worker",gather:"Final merge",route:"Key routing + ordered merge",ordered:"Ordered counts",relations:"Distributed SQL operators",external:"Merge sorted counts on disk",frontend:"Original SQL control"};
+  proofNames.analytics="Analytical lookup, Zstandard bounds, text groups and spill";
   Object.assign(imageNames,{"qa-bind":"Schema and SQL binder","qa-route":"Posting union","qa-exec":"Analytical scan and merge"});
   const definition=(key,text)=>`<div><dt>${esc(key)}</dt><dd>${esc(text)}</dd></div>`;
   const channels=r.tests.reduce((sum,row)=>sum+(row.apple_channels||0),0);
@@ -754,7 +754,7 @@ function showChecks(){
         <div class="chips">${chip("S01")}${chip("S02")}${chip("S18")}${chip("S19")}</div>
       </section>
       <section><h2>Reader builds</h2><p>The file size and first 12 digits of each SHA-256 identify the build used for these checks.</p>
-        <dl>${Object.entries(imageNames).filter(([k])=>r.binaries[k]).map(([k,name])=>definition(name,fmt(r.binaries[k].bytes)+" B · "+r.binaries[k].sha)).join("")}</dl>
+        <dl>${Object.entries(imageNames).filter(([k])=>r.binaries[k]).map(([k,name])=>definition(name+(k===r.defaultReader?" · default":""),fmt(r.binaries[k].bytes)+" B · "+r.binaries[k].sha)).join("")}</dl>
         <details class="suite"><summary>Tool versions<span>Host</span></summary><dl>
           ${Object.entries({packer:"Packer",prover:"Prover",z3:"Z3",bitwuzla:"Bitwuzla",unicorn:"Unicorn",python:"Python",duckdb:"DuckDB"}).map(([k,name])=>definition(name,t[k])).join("")}
         </dl></details>

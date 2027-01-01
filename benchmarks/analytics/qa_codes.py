@@ -55,7 +55,10 @@ def producer(root):
             job.stdin.write(text)
             job.stdin.write(frame)
             job.stdin.flush()
-            (n,) = struct.unpack("<I", job.stdout.read(4))
+            length = job.stdout.read(4)
+            if len(length) != 4:
+                raise ValueError("native posting producer stopped before replying")
+            (n,) = struct.unpack("<I", length)
             if n > 4 << 20:
                 raise ValueError("invalid routing code length")
             data = job.stdout.read(n)

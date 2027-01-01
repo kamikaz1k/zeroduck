@@ -1309,12 +1309,12 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
 </div></header>
 <main>
 <section id="sqlLab" hidden aria-labelledby="qaTitle">
- <div class="row"><div class="label">Analytical SQL &nbsp; / &nbsp; A02 · A06 · A09 · A12</div><small id="qaState"></small></div>
+ <div class="row"><div class="label">Analytical SQL &nbsp; / &nbsp; A02 · A03 · A06 · A09 · A12</div><small id="qaState"></small></div>
  <h2 id="qaTitle">How do shipments find their orders?</h2>
  <div class="qaBody">
   <div class="qaIllustration">
    <label for="qaTour" class="label">Illustration &nbsp; / &nbsp; Follow a query</label>
-   <select id="qaTour"><option value="join">Q12 · Shipping priority</option><option value="prices">Q6 · A discount on a shipment</option><option value="groups">Sales · When to apply HAVING</option></select>
+   <select id="qaTour"><option value="codes">Strings · Two different dictionaries</option><option value="join">Q12 · Shipping priority</option><option value="prices">Q6 · A discount on a shipment</option><option value="groups">Sales · When to apply HAVING</option></select>
    <div class="qaStrip" id="qaTiles"></div>
    <input id="qaStep" type="range" aria-label="Step through the query" min="0" max="4" step="1" value="0">
    <p id="qaExplain" class="qaText" aria-live="polite"></p>
@@ -1322,6 +1322,32 @@ h1{font-size:clamp(31px,4.3vw,51px);line-height:1.08;margin-bottom:0}
   <div><strong id="qaNow"></strong><p id="qaWhy"></p><small id="qaNext"></small></div>
  </div>
  <div id="qaChart" hidden>
+  <div id="qaTextBench" hidden>
+   <h3>String performance and single-CPU checks</h3>
+   <div id="qaTextCount" class="label"></div>
+   <div class="qaCompare">
+    <div>
+     <div class="qaControls">
+      <label><span class="label">Workload</span><select id="qaTextCase"></select></label>
+      <label><span class="label">Timing</span><select id="qaTextMetric">
+       <option value="ms">First pass</option><option value="cpu">CPU time</option>
+       <option value="next">Second pass</option>
+       <option value="mirror">Reversed order check</option>
+       <option value="followup">24-round follow-up</option>
+      </select></label>
+     </div>
+     <div id="qaTextBars" aria-live="polite"></div>
+     <small id="qaTextScope"></small>
+    </div>
+    <div class="qaFacts">
+     <div id="qaTextGain" class="label"></div>
+     <p id="qaTextFinding"></p>
+     <small id="qaTextMethod"></small>
+    </div>
+   </div>
+   <p id="qaTextCaution" class="qaText"></p>
+   <h3>Earlier studies</h3>
+  </div>
   <div class="label" id="qaSetup">Local measurements</div>
   <p id="qaStudy"></p>
   <p id="qaSummary"></p>
@@ -5628,6 +5654,56 @@ function drawLocal(c,m,key,bytes,work,example){
  $('qaProfile').textContent='Each engine had one CPU and 512 MiB total on the same Linux VM. There is no per-query memory measurement. Both started fresh for every statement after one warm-up. ZeroDuck includes the Python driver. DuckDB includes defining views on the files.'
  $('qaMethod').textContent=m.timed+' timed answers matched on the original Parquet files. Q1, Q6 and Q12 also matched DuckDB’s SF1 references. The two variations do not count toward TPC-H coverage. These are engineering measurements. Only Q1 and Q6 have also run through the four-worker pool.'
 }
+function drawStrings(study){
+ const wrap=$('qaTextBench')
+ wrap.hidden=!study
+ if(!study)return
+ const picker=$('qaTextCase'),metric=$('qaTextMetric')
+ const cases=study.cases,ids=Object.keys(cases).sort((a,b)=>cases[a].title.localeCompare(cases[b].title,'en',{numeric:true}))
+ const query=new URLSearchParams(location.search)
+ const last=picker.value||query.get('strings')
+ if(!picker.options.length&&[...metric.options].some(o=>o.value===query.get('timing')))metric.value=query.get('timing')
+ $('qaTextCount').textContent=num(study.timed)+' timed results checked · Same files · 512 MiB total'
+ const pos=study.positions||[]
+ $('qaTextCaution').hidden=pos.length!==3
+ if(pos.length===3)$('qaTextCaution').textContent='Launch order matters. On the original ClickBench files, the first command after a pause took '+fmt(pos[0],2)+'× its immediate repeat. The second took '+fmt(pos[1],2)+'× and the third '+fmt(pos[2],2)+'×. All three engines took turns in each position.'
+ if(picker.dataset.keys!==ids.join()){
+  picker.replaceChildren()
+  for(const [id,title] of Object.entries(study.panels)){
+   const group=document.createElement('optgroup')
+   group.label=title
+   for(const k of ids)if(cases[k].panel===id)group.append(new Option(cases[k].title,k))
+   picker.append(group)
+  }
+  picker.dataset.keys=ids.join()
+ }
+ picker.value=Object.hasOwn(cases,last)?last:study.default
+ function show(){
+  const c=cases[picker.value]
+  for(const mode of ['next','mirror','followup'])metric.querySelector('[value="'+mode+'"]').disabled=!c[mode]
+  if(!c[metric.value])metric.value='ms'
+  const values=c[metric.value],peak=Math.max(...values)
+  const labels=['Previous','ZeroDuck','DuckDB']
+  $('qaTextBars').innerHTML=values.map((v,i)=>'<div class="qaMeter"><span>'+labels[i]+'</span><i><em style="width:'+100*v/peak+'%;'+(i?'':'background:var(--muted)')+'"></em></i><b>'+fmt(v,1)+' ms</b></div>').join('')
+  const change=(values[1]/values[0]-1)*100
+  $('qaTextGain').textContent=Math.abs(change)<0.5?'Within 0.5% of previous':fmt(Math.abs(change),1)+'% '+(change<0?'less':'more')+' time than previous'
+  $('qaTextFinding').textContent=metric.value==='next'&&c.next_note?c.next_note:c.note
+  const rounds=metric.value==='followup'?24:c.rounds
+  const slower=c[metric.value+'_slower']
+  $('qaTextScope').textContent=study.panels[c.panel]+' · '+rounds+' rounds · '+(metric.value==='cpu'?'first-pass CPU':'elapsed time')+' · lower is faster.'
+  $('qaTextMethod').textContent=(Number.isInteger(slower)?'After a first pass, each round averaged two runs in opposite orders. Bars show the medians. ZeroDuck took longer than its previous build in '+slower+' of '+rounds+' rounds. ':metric.value==='next'?'Fresh processes run again straight away in the same order. ':'Medians include startup, parsing, planning and output. ')+study.method
+ }
+ picker.onchange=metric.onchange=()=>{
+  show()
+  if(location.protocol.startsWith('http')){
+   const url=new URL(location.href)
+   url.searchParams.set('strings',picker.value)
+   url.searchParams.set('timing',metric.value)
+   history.replaceState(history.state,'',url)
+  }
+ }
+ show()
+}
 function drawAnalytics(s){
  const a=s.analytics
  $('sqlLab').hidden=$('qaLink').hidden=!a
@@ -5635,11 +5711,18 @@ function drawAnalytics(s){
  for(const [id,key] of [['qaState','status'],['qaNow','now'],['qaWhy','why'],['qaNext','next']])$(id).textContent=a[key]
  const slider=$('qaStep')
  const tour=$('qaTour')
+ if(!slider.moved)tour.value=a.feature==='codes'?'codes':'join'
  if(!slider.moved)slider.value=a.phase===4?0:a.phase
  function draw(){
-  const prices=tour.value==='prices',join=tour.value==='join'
-  $('qaTitle').textContent=join?'How do shipments find their orders?':prices?'How do we keep a price exact?':'When does a group qualify?'
-  const steps=join?[
+  const prices=tour.value==='prices',join=tour.value==='join',codes=tour.value==='codes'
+  $('qaTitle').textContent=codes?'Can two files disagree about ID 1?':join?'How do shipments find their orders?':prices?'How do we keep a price exact?':'When does a group qualify?'
+  const steps=codes?[
+   [['File A · 0','File A · 1'],['Blue jacket','White shoe'],[0,1],'A dictionary lists each product once. File A uses small numbers in its rows. Six rows contain ID 1, so it sold six white shoes.'],
+   [['File B · 0','File B · 1'],['White shoe','Blue jacket'],[1,2],'File B lists the same products in reverse. Here, four rows contain ID 0 for white shoes. The code only has meaning inside its own dictionary.'],
+   [['A · 1','B · 1'],['6 shoes','5 jackets'],[1,2],'Adding counts for ID 1 would give 11, mixing shoes and jackets. Each worker checks the full product name before assigning a reusable local ID.'],
+   [['Worker A','Worker B'],['6 white shoes','4 white shoes'],[1,1],'Each worker groups rows using its own IDs. When it sends a partial count, it includes the product name once per group. The local ID stays with its owner.'],
+   [['6 + 4','Total'],['White shoes','10'],[0,1],'The merger matches names, even if a file uses plain text. For a single key, its group table assigns the final ID. For compound keys it can reuse names across many groups.']
+  ]:join?[
    [['42','51','42'],['Mail','Ship','Mail'],[1,1,1],'The shipping file has order numbers, dates and delivery methods. Only the orders file has priority. In this example, all three shipments meet the date rules.'],
    [['42','51','62'],['Urgent','Low','High'],[1,1,0],'Read the order number and priority into a temporary lookup table once. It lives in memory for this query. The permanent Parquet index helps choose which row groups to read.'],
    [['42','51','42'],['Urgent','Low','Urgent'],[1,1,1],'Look up each shipment by its full order number. Order 42 appears on two shipment rows, so both contribute to the result. An unknown or missing order number contributes nothing.'],
@@ -5666,6 +5749,7 @@ function drawAnalytics(s){
  slider.oninput=()=>{slider.moved=true;draw()}
  tour.onchange=()=>{slider.moved=true;slider.value=0;draw()}
  draw()
+ drawStrings(a.strings)
  $('qaChart').hidden=!a.study
  if(!a.study)return
  const cases={...a.local?.cases,...a.lineitem?.cases,...a.study.cases}

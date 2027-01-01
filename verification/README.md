@@ -19,8 +19,8 @@ The readers execute the original hand-authored instructions.
 ## Analytical SQL on pinned columns
 
 The [ZQA1 checks](analytics_proofs.py) pack all three native images again
-and match their deployed hashes. Z3 and Bitwuzla agreed on 28 conditions
-in 14 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
+and match their deployed hashes. Z3 and Bitwuzla agreed on 46 conditions
+in 23 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
 also covers a negative test. Keeping just the first posting loses a group
 when two keys contribute disjoint masks.
 
@@ -44,7 +44,14 @@ base plus 68 MiB cannot wrap. Full key comparison, traversal, preservation
 of duplicates, allocation checks and the handoff between inputs still
 depend on the [join tests](../benchmarks/analytics/qa_join_guest.py).
 
-The 128 bytes checked across 14 fragments and 106 concrete examples
+Nine fragments check the source, end and spare space arithmetic used by
+the vector copy, the label, hash and memo slot offsets, and the tag
+separating long inline keys from process-local IDs. These contracts assume
+the stated input bounds. The dispatch branch, the overlapping copy itself,
+dictionary lifetime and merge depend on guarded execution and comparisons
+with independent results.
+
+The 164 bytes checked across 23 fragments and 151 concrete examples
 leave the parser, date conversion, decimal rounding, complete expressions,
 aggregates, ordering and distributed execution open.
 The [SQL fixture and fault tests](../benchmarks/analytics/qualify.sh)
@@ -309,6 +316,16 @@ guarded short literal in the shared Snappy decoder. Each compact build has
 **27 join-related claims** and seven earlier frontend claims. This
 does not prove the entire decoder, output loop, worker protocol or ELF.
 
+On 1 January the `text` image reproduced both sets of results. After
+substituting the new image hash and reader name, both reports matched
+the archived `shared` reports exactly. The first buffer run returned
+`UNKNOWN` when Bitwuzla timed out on the append fragment. A complete
+rerun with the same inputs and timeout passed all eight conditions.
+The workspace also checks that the original proven slices still match
+the new image byte for byte. The new text and Zstandard loops have
+separate layout, emulator and differential tests. These local join
+proofs do not establish their correctness.
+
 The earlier [isolation check](../benchmarks/sql/joins/check_isolation.sh) replaces
 every instruction changed between the bounded and buffered builds with an error exit.
 Both fresh runs first require that a self-join fails on this diagnostic
@@ -376,7 +393,7 @@ byte 976. Use trusted Parquet files.
 
 ```sh
 bash tests/sql/layout.sh
-for layout in shared decoder; do
+for layout in text shared decoder; do
   reader=".build/zeroduck-$layout"
   for check in plans range attributes worker; do
     .venv/bin/python "tests/sql/check_join_$check.py" --reader "$reader"

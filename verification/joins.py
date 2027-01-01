@@ -403,7 +403,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--with-emulation", action="store_true")
     variants = parser.add_mutually_exclusive_group()
-    for flag in ("hash", "dense", "reduce", "attribute", "bounded", "buffered", "shared", "decoder"):
+    for flag in ("hash", "dense", "reduce", "attribute", "bounded", "buffered", "shared", "decoder", "text"):
         variants.add_argument("--"+flag, action="store_const", const=flag, dest="build",
                               help="Check this isolated stage of the join reader")
     parser.set_defaults(build="shared")
@@ -412,10 +412,12 @@ def main():
     folder = Path(mkdtemp(prefix="proof-joins-", dir=ROOT/".build"))
     print(folder, flush=True)
     name = "fixed" if args.build == "hash" else args.build
-    compact = name in ("shared","decoder")
+    compact = name in ("shared","decoder","text")
     filename = "zeroduck-"+name if compact else "join-"+name
     image = ROOT/".build"/("zeroduck-joins" if name=="buffered" else filename)
     layout = "compact_layout" if compact else "join_layout"
+    if name == "text":
+        layout = "text_layout"
     subprocess.run([ROOT/".venv/bin/python", f"tests/sql/{layout}.py", image], cwd=ROOT, check=True)
     kernel = Kernel(image)
     raw = image.read_bytes()

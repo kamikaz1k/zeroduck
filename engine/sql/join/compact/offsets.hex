@@ -1,0 +1,59 @@
+; One canonical 32-bit record offset per selected key. Never export a
+; file-local code. The group arena owns and compares the labels. Zero is
+; the rejected-row marker. This overlay leaves code and data addresses fixed.
+;
+; r11934 has already checked primary column and the second grouping table.
+; A nonzero record base in x4 may use the offset path. Require BYTE_ARRAY,
+; no missing rows, width 1..16 except the dedicated 9-bit decoder, the
+; first pass and a group table. Any failed check takes the old gather.
+843afab5 ; r 11939
+e5c343f9 bf3000f1 81ca0554 ; r 119 120 121
+e53b40f9 bf0018eb 21ca0554 ; r 122 123 124
+3f4100f1 e8c90554 0e010014 ; r 125 126 127
+3f2500f1 e0a70554 e53342f9 a5a705b5 ; r 397 398 399 400
+e53f40f9 65a705b4 84400091 820c084e f30304cb 42ffff17 ; r 401 402 403 404 405 406
+; x19 is normally a column role 0 or 1. Only the selected decoder sets
+; it to -(base+16). v2 holds the positive bias. Destination is relative
+; to the original row group, including preceding pages.
+fe3f40f9 0c60a0d2 cc030c8b e41b40f9 ; r 216 217 218 219
+e52341f9 840005cb 8c09048b 1c020014 ; r 220 221 222 223
+; Preserve the physical ID bounds checks at 805, 826 and 4470..4474.
+; Signed 32-bit dictionary loads stay sign-extended in the 8-byte output.
+; Keep the normal 64-bit loads in line. Scalar tail, then RLE.
+8092ff54 447964f8 f3afffb6 71fcff17 1f2003d5 ; r 1447 1448 1449 1450 1451
+e091ff54 507970f8 b3b1ffb6 24fcff17 1f2003d5 ; r 1454 1455 1456 1457 1458
+4479a4b8 ec000014 5079b0b8 ff000014 ; r 571 572 573 574
+; Carry means the pointer is above the bias. Otherwise it was rejected.
+840013ab 84209f9a 844500b8 0b010014 ; r 539 540 541 542
+; One subtraction per run, eight rows per iteration, then a 0..7 tail.
+100213ab 10229f9a ad010fcb 000e044e ef2100f1 ; r 469 470 471 472 473
+63020054 800181ac ef2100f1 c2ffff54 0f000014 ; r 474 475 476 477 478
+ef2100b1 a0210054 904500b8 ef0500f1 c1ffff54 09010014 ; r 493 494 495 496 497 498
+; Four gathered pointers. Unsigned saturating subtract maps zero to zero.
+; All live offsets fit in 32 bits, so unzip only the low lanes. No consumer
+; observes the sticky SIMD saturation flag. The numeric exits still store
+; four whole x registers with one 32-byte cursor advance.
+e0000054 d300f8b6 b2eeff17 ; r 4476 4481 4482
+4179a1b8 4279a2b8 4379a3b8 4479a4b8 ; r 4483 4484 4485 4486
+831101a9 810982a8 ; r 4487 4488
+2000679e 6100679e 401c184e 811c184e ; r 52 53 54 55
+002ce26e 212ce26e 0018814e 8005813c 4d110014 ; r 56 57 58 59 60
+; Rejoin only after r834..835 has checked the exact page end. Restore
+; the primary role and bypass the redundant pointer narrowing pass.
+66140014 ; r 836
+93e4fab6 130080d2 ef0b0014 ; r 6058 6059 6060
+;
+; PLAIN fallback. Reuse the stream-direct experiment's checked queue with
+; its destinations in a second 256-byte span. This path requires the
+; all-defined primary byte pair and the nonempty filter. x17 bit 0 enables
+; the four-byte store, including a zero for each rejected empty value.
+e52743f9 a50802b4 310080d2 f00743f9 10420091 ; r 5915 5916 5917 5918 5919
+e33f40f9 0560a0d2 6300058b e51b40f9 ; r 5920 5921 5922 5923
+e22341f9 a50002cb 6308058b 18100014 ; r 5924 5925 5926 5927
+837900f9 63100091 03120014 ; r 5928 5929 5930
+71000036 7f4400b8 1f100014 110080d2 e1fdff17 ; r 5931 5932 5933 5934 5935
+91d10136 827940f9 e50110cb 450000b9 70100014 ; r 6342 6343 6344 6345 6346
+11ba0137 af0e0014 ; r 6347 6348
+650000b5 e2efff17 7bf1ff17 ; r 10016 10057 10059
+f8edff17 91bf0537 85010ecb bf0004f1 a3c3ff54 ; r 10531 10540 10541 10542 10543
+20f3fd54 8befff17 ; r 10546 10560

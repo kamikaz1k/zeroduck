@@ -73,7 +73,7 @@ while (( $# )); do
     echo "See benchmarks/remote_stream/README.md for setup, the feature_id equality filter and transfer limits."
     echo "Without files, t is the bundled five-row examples/orders.parquet."
     echo "Bind one optional dimension d with --dimension. Fact files still form t."
-    echo "ZERODUCK_SQL_READER accepts shared (default), decoder, buffered or baseline."
+    echo "ZERODUCK_SQL_READER accepts text (default), shared, decoder, buffered or baseline."
     echo "Remote examples   github:orders  github:orders-a  github:orders-b  github:sample"
     prompt_help
     exit 0 ;;

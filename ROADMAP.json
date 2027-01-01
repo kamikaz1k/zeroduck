@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-31",
+  "reviewed": "2027-01-01",
   "focus": "A06",
   "headline": "Let a worker return a large grouped result in small batches without losing or double-counting rows.",
   "priorities": [
@@ -353,7 +353,7 @@
         },
         {
           "id": "A03", "state": "partial", "title": "Extend remote filters and schemas",
-          "today": "The new ZQA1 reader can union indexed keys, apply up to 16 predicates and recheck every row. It handles mixed encodings and always reads groups with uncertain coverage. The local HTTPS tests include bypassing the index. Live R2 on the new path is untested. The earlier R2 reader still requires one equality.",
+          "today": "ZQA1 can union indexed keys, apply up to 16 predicates and recheck every row. The publisher and worker read a tested subset of V1 Zstandard, Snappy and uncompressed pages. Mixed encodings work. Uncertain groups are read. The local HTTPS tests include bypassing the index. Live R2 on this path is untested.",
           "tasks": [
             "Bind columns by the pinned schema. Support multiple predicates, string comparisons, IN, contains and prefix filters.",
             "Use only safe conditions for pruning and recheck the whole SQL predicate on each candidate."
@@ -388,7 +388,7 @@
         },
         {
           "id": "A06", "state": "partial", "title": "Spill grouped measures and multiple keys",
-          "today": "Up to four nullable keys and eight measures can spill on workers and at the merger. The complete SF1 Q1 matched and Q1 on both smaller layouts passed forced spill in both stages. Each task must still fit a 4 MiB partial reply.",
+          "today": "Up to four nullable keys and eight measures can spill on workers and at the merger. Repeated long labels can use compact local IDs. Workers send label bytes once per group. Separate ID spaces, 32,771 labels and forced spills matched the reference. Each task must still fit a 4 MiB partial reply.",
           "tasks": [
             "Merge typed keys, NULL state and multiple aggregate values across runs.",
             "Apply HAVING and ranking only after every group is complete.",
@@ -561,6 +561,13 @@
     ]
   },
   "changes": [
+    {
+      "date": "2027-01-01",
+      "label": "A03 · A06",
+      "title": "Read Zstandard pages and reuse repeated text when counting groups",
+      "why": "A file's ID can mean a different value in another file. Keep IDs private and recheck full labels. On 1,048,576 synthetic rows, repeated labels took 41 ms of worker time vs 59 ms previously. Full commands took 113 ms vs DuckDB's 48 ms. Intermediate bytes stayed constant. Streaming replies beyond 4 MiB remains open.",
+      "items": ["A03", "A06"]
+    },
     {
       "date": "2026-12-31",
       "label": "A09 · A12",

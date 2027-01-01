@@ -6,9 +6,14 @@ cd "$(dirname "$0")"
 export LC_ALL=C
 buffered=0
 case ${1:-} in
+  --text)
+    bash source.sh --buffered | awk -f compact/copy.awk - compact/common.hex compact/shared.hex compact/zstd.hex compact/offsets.hex
+    exit ;;
   --decoder)
     bash source.sh --buffered | awk -f compact/copy.awk - compact/decoder.hex
     exit ;;
+  # Keep the unflagged historical composition pinned for archived audits.
+  # The SQL launcher selects its current reader with an explicit flag.
   ""|--shared)
     bash source.sh --buffered | awk -f compact/copy.awk - compact/common.hex compact/shared.hex
     exit ;;

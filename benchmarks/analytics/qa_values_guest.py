@@ -16,7 +16,7 @@ from qa_wire import END, config, frame, routing, schema, statement
 
 
 def padding(root):
-    """DuckDB can end a dictionary page with a partial block of 256 IDs."""
+    """DuckDB can pad IDs and definition levels to a terminal block of 256."""
     header = schema("t", [("k", "int64")], 1)
     plan = subprocess.check_output(
         [root / "qa-bind"], input=statement(header, "select k from t"), timeout=3
@@ -53,6 +53,26 @@ def padding(root):
                 -8,
                 91,
                 -8,
+            ]
+        else:
+            assert job.returncode == 2 and not job.stdout
+
+    # A padded bit in a definition stream must never create an extra value.
+    # Only three rows exist, and exactly two are present.
+    valid = bytes([65, 5]) + bytes(30) + b"\xff"
+    for levels in [valid, valid[:-1], valid + b"x", bytes([67, 5]) + bytes(32)]:
+        raw = struct.pack("<I", len(levels)) + levels + dictionary
+        length = len(raw)
+        part = [0, length, "", 1, 0, [[0, length, length, 3, 0]]]
+        job = subprocess.run(
+            [root / "qa-exec"],
+            input=plan + config(1) + frame(3, [(1, part, raw)]) + END,
+            capture_output=True, check=False, timeout=5,
+        )
+        if levels == valid:
+            assert job.returncode == 0 and len(job.stdout) == 3 * 64
+            assert [struct.unpack_from("<qq", job.stdout, i * 64) for i in range(3)] == [
+                (1, 91), (0, 0), (1, -8)
             ]
         else:
             assert job.returncode == 2 and not job.stdout
@@ -188,6 +208,6 @@ def main(root, folder):
                 raise AssertionError("accepted invalid operation: " + sql)
     assert both_spilled == 2 and failures == 12
     print(
-        f"A02 passed {comparisons} comparisons, {failures} matched errors and four dictionary "
+        f"A02 passed {comparisons} comparisons, {failures} matched errors and eight hybrid "
         f"padding checks. Q1 spilled at both stages on both layouts."
     )

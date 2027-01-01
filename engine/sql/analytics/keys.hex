@@ -1,0 +1,113 @@
+; Grouped text only. The first two words are a complete key for signed
+; numbers, NULL, empty text, and up to eight bytes of UTF-8. For longer
+; keys with a reusable dictionary, intern the exact length and contents.
+; The merger assigns its own IDs, independent of the worker's strategy.
+; @3635 x0 payload, x2 length <=56, x3 cleared slot+8
+5f2000f1 68000054 e21b00b5 1df5ff17 060080d2
+; @3640 Look up the representation for this key (3844).
+; A decoded Parquet dictionary ID already resolves to one unique, stable
+; address within this frame. Cache (address, frame, local id) in the last
+; 512 KiB. PLAIN pointers may evict an entry but never alias another one.
+84020491 cb000014 043c42d3 06dfa0d2
+6602068b c614048b 873e40f9 c41440a9
+1f0004eb e1000054 ff0005eb a1000054
+c10840f9 040880d2 e40600a9 0cf5ff17
+; @3656 First occurrence. Copy exact words and overlap the last word.
+; The first iteration is safe for all lengths 9..56.
+f00300aa 018440f8 618400f8 422000d1
+5f2000f1 88ffff54 0000028b 6300028b
+01805ff8 61801ff8 26a0feb4 e00317aa
+0c000094 c19ffeb4 d01c00a9 04000014
+; @3672 Clear the physical dictionary mask at each frame start.
+9f5a00f9 380080d2 6ef3ff17
+; @3675 Commit only a successfully interned ID to the memo.
+c10800f9 f7f4ff17
+; @3677 Only consider IDs when at least four rows share each dictionary
+; entry on average. x2 is the group row count, x5 the physical entry count.
+bf0842eb e874fe54 9d000014
+; @3680 Intern one cleared 64-byte slot x0. Keep x6, x7, x16 and x19+
+; intact. At most 32768 owned labels in [109,111) MiB. The 65536-entry
+; u32 probe table starts at 111 MiB and is always at most half full.
+020080d2 030080d2 046862f8 630004ca
+6328c393 6318038b 42200091 5f0001f1
+41ffff54 636043ca 0adea0d2 6a020a8b
+0bdaa0d2 6b020b8b 6b0101d1 1f2003d5
+; @3696 Compare every byte, including the tag. Hash collisions continue.
+633c4092 417963b8 c1010034 6c19018b
+020080d2 046862f8 856962f8 9f0005eb
+a1000054 42200091 5f0001f1 41ffff54
+14000014 63040091 f2ffff17 1f2003d5
+; @3712 Existing IDs remain valid through spill. After saturation a new
+; label keeps its inline bytes and uses the full-width grouping path.
+844640f9 9f2040f1 62020054 81040091
+814600f9 417923b8 6c19018b 020c40a9
+820d00a9 020c41a9 820d01a9 020c42a9
+820d02a9 020c43a9 820d03a9 1f2003d5
+; @3728 Local tag 64 is above all legal wire tags 0..57. Clear the tail
+; so full-key comparisons are identical on cache hits and misses.
+020880d2 020400a9 1f7c01a9 1f7c02a9
+1f7c03a9 c0035fd6 1f2003d5 1f2003d5
+; @3736 Merge. Single-key partials contain a label just once per worker.
+; The group table already assigns IDs to those labels. For compound keys
+; a label may represent many different groups, so intern each component.
+7f2400f1 69010054 96000014 1f2003d5
+e60301aa e7031eaa e00302aa c1ffff97
+fe0307aa e10306aa e20300aa 1f2003d5
+42000191 0bf6ff17 1f2003d5 1f2003d5
+; @3752 Resolve group codes once before sorting or emitting partials.
+; The dictionary outlives every spill in this query. The pending candidate
+; is outside the group array and must retain its ID for a retry.
+814640f9 610400b4 823240f9 220400b4
+630e40f9 e30300b4 842a40f9 05daa0d2
+6502058b a50001d1 0604a0d2 6602068b
+; @3764 Visit every key in each occupied group.
+e70306aa e80303aa e90040f9 3f0101f1
+c1010054 e90440f9 4999feb4 3f0101eb
+0899fe54 a918098b 2a2d40a9 ea2c00a9
+2a2d41a9 ea2c01a9 2a2d42a9 ea2c02a9
+2a2d43a9 ea2c03a9 e7000191 080500f1
+c1fdff54 c600048b 420400f1 21fdff54
+; @3788
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; @3792 Hash two exact words per key. Rotate across fields and multiply
+; by an odd 64-bit constant before folding high bits into the slot number.
+040080d2 2b0080d2 c2a1feb4 a8828fd2
+48e9aff2 2837cff2 e8c6f3f2 1f2003d5
+; @3800 A 10..57 tag marks a long inline label, including after saturation.
+; For those tuples restart with the full-width hash and comparison.
+0c00038b 851940a9 a72800d1 ffc000f1
+43010054 a444c4ca c42cc4ca 847c089b
+63000191 7f0002eb c3feff54 848044ca
+fcf4ff17 1f2003d5 0b0080d2 030080d2
+040080d2 eff4ff17 1f2003d5 1f2003d5
+; @3820 A hash hit is only a candidate. Compare every token, including
+; its length or NULL tag. The full-width fallback compares all 64 bytes.
+030080d2 8b9ffeb4 42a1feb4 1f2003d5
+0500038b 4601038b a72040a9 c93040a9
+ff0009eb 00014cfa c19ffe54 63000191
+7f0002eb e3feff54 fef4ff17 1f2003d5
+; @3836 Record reusable dictionaries small enough for the 16K-entry memo.
+bf1040f1 0861fe54 825a40f9 230080d2
+6320d89a 420003aa 825a00f9 02f3ff17
+; @3844 Reserve four bytes in unused field 0 for key positions 1..4.
+; Decide once, on the first long string. 1 = inline, 2 = local IDs.
+; Never switch on a later frame, a PLAIN fallback, or a spill. A different
+; policy could split a single SQL group across two representations.
+85687838 65000034 85e60736 41ffff17
+c10240f9 855a40f9 a524c19a a5004092
+613640f9 3f0000f1 a5009f9a a5040091
+85683838 f5ffff17 1f2003d5 1f2003d5
+; @3860 For lengths 4..8 copy both ends. Shorter strings use the byte loop.
+5f1000f1 e386fe54 040040b9 640000b9
+0000028b 6300028b 04c05fb8 64c01fb8
+37f4ff17 1f2003d5 1f2003d5 1f2003d5
+; @3872 Lexicographic compare. Check the shared prefix length before each
+; pair of unaligned loads. Reverse only the first unequal word so the
+; unsigned integer order agrees with byte order on little-endian ARM64.
+9f2000f1 e3000054 058440f8 468440f8
+bf0006eb a1000054 842000d1 f9ffff17
+246cfeb4 5af3ff17 a50cc0da c60cc0da
+bf0006eb 5df3ff17 1f2003d5 1f2003d5
+; @3888 Projected and single-key records stay inline through the merge.
+643640f9 64eeffb5 640e40f9 9f0400f1
+00eeff54 67ffff17 1f2003d5 1f2003d5

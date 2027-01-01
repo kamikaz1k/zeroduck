@@ -182,6 +182,13 @@ def main(root, folder):
     for case in cases:
         request("clean", case)
         request("clean", case, full=True)
+    # Exercise the endpoint framing as well as the local scan. Keep the
+    # origin fake so these checks require no credentials or external reads.
+    codecs = json.loads((folder / "codecs.json").read_bytes())
+    bundle["codecs"] = codecs["pin"]
+    for case in codecs["cases"]:
+        request("codecs", case)
+        request("codecs", case, full=True)
     for variant in ("forced", "unknown"):
         for index in (0, 2, 5):
             request(variant, cases[index])

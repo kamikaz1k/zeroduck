@@ -2,6 +2,7 @@
 
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -198,11 +199,17 @@ def run_check(item, out, results):
             if rows != [json.loads(line) for line in expected.read_text().splitlines()]:
                 return dict(result, state="failed", reason="cleanup replay differs")
             result["cases"] = len(rows)
-        if item.key in ("sql-fuzz", "join-fuzz", "join-codec"):
+        differential = item.key.removeprefix("text-")
+        if differential in ("sql-fuzz", "join-fuzz", "join-codec"):
             data = json.loads(log.read_text())
-            ref = {"sql-fuzz": "sql-918284", "join-fuzz": "join-93811", "join-codec": "codec"}[item.key]
+            ref = {"sql-fuzz": "sql-918284", "join-fuzz": "join-93811", "join-codec": "codec"}[differential]
             result["reference"] = "sql-compact/checks/shared-" + ref + ".json"
-            if data != json.loads((ROOT / "benchmarks/results" / result["reference"]).read_text()):
+            expected = json.loads((ROOT / "benchmarks/results" / result["reference"]).read_text())
+            if item.key.startswith("text-"):
+                # Require exactly the same coverage and answers. The text
+                # binary has its own pinned hash in the layout audit.
+                expected["reader_sha256"] = hashlib.sha256((ROOT / ".build/zeroduck-text").read_bytes()).hexdigest()
+            if data != expected:
                 return dict(result, state="failed", reason="SQL differential result differs")
             result["examples"] = {k: v for k, v in data.items() if type(v) is int}
         if item.receipt:

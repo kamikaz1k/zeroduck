@@ -21,6 +21,8 @@ from qa_report import (
     sf1,
     summarize,
 )
+from qa_text_report import audit as audit_strings
+from qa_text_report import dashboard as string_report
 
 
 class ReceiptTest(unittest.TestCase):
@@ -91,6 +93,113 @@ class ReceiptTest(unittest.TestCase):
                     )
                 ),
             )
+
+    def test_strings(self):
+        report = string_report()
+        self.assertEqual(
+            report, json.loads(DASHBOARD.read_bytes())["analytics"]["strings"]
+        )
+        self.assertEqual(report["timed"], 3204)
+        self.assertEqual(report["positions"], [1.764, 1.077, 1.012])
+        self.assertEqual(len(report["cases"]), 50)
+        self.assertEqual(report["cases"]["zstd-q21"]["rounds"], 12)
+        self.assertNotIn("next", report["cases"]["snappy-q21"])
+        self.assertIn("next", report["cases"]["original-q37"])
+        self.assertIn("mirror", report["cases"]["original-q6"])
+        self.assertEqual(report["cases"]["original-q38"]["mirror_slower"], 6)
+        group = report["cases"]["keys-repeated"]
+        self.assertIn("First-pass worker time went from 59.4 to 40.5 ms", group["note"])
+        self.assertIn(
+            "Second-pass worker time went from 59.1 to 40.1 ms", group["next_note"]
+        )
+        self.assertEqual(
+            {k for k, c in report["cases"].items() if "followup" in c},
+            {"original-q38", "original-q37", "original-q6", "original-q15"},
+        )
+        # Keep all human-readable elapsed-time rows in sync. Check the
+        # tables as multisets, including the controls that moved backwards.
+        rows = []
+        for line in (RESULTS / "strings.md").read_text().splitlines():
+            cells = [n.strip().replace(",", "") for n in line.split("|")[2:-1]]
+            if (
+                line.startswith("| ")
+                and len(cells) in (3, 6)
+                and cells[0][:1].isdigit()
+            ):
+                rows.append(cells)
+        expected = []
+        for name, case in report["cases"].items():
+            panel = case["panel"]
+            if panel in ("snappy", "repeat-snappy"):
+                continue
+            if panel in ("zstd", "repeat-zstd"):
+                metric = "ms" if panel == "zstd" else "next"
+                companion = report["cases"][name.replace("zstd", "snappy")]
+                expected.append(companion[metric] + case[metric])
+            else:
+                expected.append(case["ms"] + case["next"])
+                if panel == "original":
+                    expected.append(case["mirror"])
+                    if "followup" in case:
+                        expected.append(case["followup"])
+        self.assertCountEqual(rows, [[f"{v:.1f}" for v in row] for row in expected])
+
+    def test_reject_string_changes(self):
+        for panel, changes in {
+            "followup": {
+                "short follow-up": lambda d, s, r: d["setup"].update(reps=6),
+            },
+            "mirror": {
+                "same order twice": lambda d, s, r: s["trials"].reverse(),
+            },
+            "direct": {
+                "missing round": lambda d, s, r: d["samples"].pop(),
+                "extra CPU": lambda d, s, r: d["setup"]["limits"].update(
+                    affinity=[0, 1]
+                ),
+                "changed binary": lambda d, s, r: d["setup"]["readers"].update(
+                    text="a" * 64
+                ),
+                "different SQL": lambda d, s, r: d["setup"]["answers"]["q13"].update(
+                    sql=""
+                ),
+                "different page": lambda d, s, r: d["setup"]["files"][
+                    "snappy-19.parquet"
+                ].update(pages=""),
+                "wrong key": lambda d, s, r: r["answer"][0].__setitem__(1, "a" * 64),
+                "wrong rank": lambda d, s, r: r["answer"][0].__setitem__(0, -1),
+                "changed order": lambda d, s, r: s["trials"].reverse(),
+            },
+            "keys": {
+                "wrong merge": lambda d, s, r: r["answer"].update(exact="0" * 64),
+                "over cap": lambda d, s, r: r.update(peak_so_far=513 << 20),
+                "shorter scan": lambda d, s, r: r["stats"].update(groups=15),
+                "smaller output": lambda d, s, r: r["stats"].update(partial_bytes=1),
+                "changed worker": lambda d, s, r: r["stats"].update(assignment="other"),
+                "host pressure": lambda d, s, r: s["host"].update(swap_bytes=1 << 30),
+                "first pass twice": lambda d, s, r: s.update(run=0),
+            },
+        }.items():
+            receipt = read(RESULTS / f"strings-{panel}.json.gz")
+            for label, change in changes.items():
+                with self.subTest(panel=panel, label=label):
+                    d = deepcopy(receipt)
+                    s = next(
+                        s
+                        for s in d["samples"]
+                        if s["round"]
+                        and (
+                            s.get("run") == 2
+                            if panel in ("mirror", "followup")
+                            else s.get("run") == 1
+                            if panel == "keys"
+                            else s["key"] == "q13"
+                        )
+                    )
+                    r = next(r for r in s["trials"] if r["engine"] in ("keys", "text"))
+                    change(d, s, r)
+                    with self.assertRaises(ValueError):
+                        audit_strings(panel, d)
 
     def test_reject_local_changes(self):
         evidence = read(RESULTS / "local.json.gz")

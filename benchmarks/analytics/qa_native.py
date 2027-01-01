@@ -213,7 +213,7 @@ class Stream:
 # Pins identify immutable, directly authored Linux AArch64 image bytes.
 IMAGES = {
     "qa-bind": "f45ba27aebe451f1901fa0b3b1553e2125baea4ebf38fb611e48ebc9d6e61fa4",
-    "qa-exec": "90ae11dfb743e8267381ccd104bf90a4aa300c774a9467224f8246369bea5906",
+    "qa-exec": "31fc84fb82d15a4de505fcf1c50951ceb0825cbf6308921df919bebf8761c5dd",
     "qa-route": "256362ec89c90215d3d89bd2724a32468a7e7207598b46a295ec8d2db6a80fcd",
 }
 

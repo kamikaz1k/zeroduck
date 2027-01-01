@@ -4,6 +4,8 @@
 [Plan](../../analytics/PLAN.md) · [Trials](paired.json.gz) ·
 [Offline audit](../../analytics/qa_report.py) · [Instruction checks](proofs.json)
 
+The [January text study](strings.md) compares the latest and previous
+readers with DuckDB for Zstandard, Snappy, grouping and local SF1 controls.
 The [four-worker LINEITEM study](lineitem.md) covers Q1 and Q6 at SF1.
 The [local single-CPU study](local.md) repeats both queries and adds
 Q12 on two tables. The following sales and CELLxGENE timings belong to
@@ -154,7 +156,7 @@ peer. A late reply to a closed connection originally produced a broken
 pipe at the endpoint. The handler now recognizes this cancellation.
 
 The [instruction proofs](../../../verification/README.md#analytical-sql-on-pinned-columns)
-cover 128 bytes across 14 fragments in the expanded reader. Whole-reader correctness remains
+cover 164 bytes across 23 fragments in the expanded reader. Whole-reader correctness remains
 open. The release packages were also checked in isolation without the
 benchmark controls or a DuckDB binary.
 
