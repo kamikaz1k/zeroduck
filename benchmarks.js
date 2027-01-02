@@ -45,7 +45,7 @@
     const params = new URLSearchParams();
     for(const [k,v] of Object.entries({run:el("run").value,suite,mode:el("mode").value,metric:el("metric").value,
             probe:el("probe").value,size:el("size").value,alt,q:el("control-query").value,
-            test:el("check-run").value,sort:el("sort").value,trend:el("trend").value})) params.set(k,v);
+            test:el("check-run").value,sort:el("sort").value,trend:el("trend").value,repeat:el("repeat-suite").value})) params.set(k,v);
     if (/^https?:$/.test(location.protocol)) history.replaceState(null,"","?"+params+location.hash);
   }
   function setModes(value) {
@@ -188,6 +188,24 @@
     const matched=run.cases.filter(c=>c.wall).length;
     html("control-note",`Independent run · ${esc(run.host.model)} · four CPUs · 5 GiB · 12 fresh launches per engine · native CSV, including startup. ${matched} of ${run.cases.length} cases matched the independent answers. ${link(job(run.host),"Workflow run")} · ${link(repo+"/tree/master/benchmarks/results/holdout","Full results")}`);
   }
+  function repetition(){
+    const r=current();
+    el("repeat-suite").disabled=el("repeat-detail").hidden=!r.host;
+    if(!r.host){
+      text("repeat-note","The Apple guest recorded only request two. Select a GitHub recording at the top to compare all four requests.");
+      text("repeat-grid","");
+      return;
+    }
+    const selected=el("repeat-suite").value;
+    const suites=selected==="both"?["single","join"]:[selected];
+    const rows=["request1","open4","request3","request4"].map((m,i)=>{
+      const lane=r.lanes[m];
+      const totals=engines.map(e=>suites.reduce((sum,s)=>sum+lane.totals[s][e].wall,0)/1000);
+      return `<tr><th scope="row">Request ${i+1}</th>${cells(engines,totals,3)}</tr>`;
+    });
+    text("repeat-note",`${policy(r)} · ${r.lanes.open4.rounds} rounds · Sum of query medians in seconds. The fastest time on each request is highlighted.`);
+    html("repeat-grid",table(engines,"Same session · s",rows.join("")));
+  }
   function trend() {
     const selected=el("trend").value;
     const ids=selected==="public"?["launcher","duck","ice"]:engines;
@@ -215,6 +233,7 @@
     text("spec",`${r.host?r.host.model+" · ":""}${capacity(r)} CPUs · 5 GiB · ${fmt(r.files)} files · ${fmt(r.bytes/2**30,2)} GiB on disk`);
     setModes(value);
     milestones();
+    repetition();
     mainChart();
     text("budget",`${policy(r)}, Linux ${r.policy.kernel}. Engines run one at a time under the same CPU affinity and 5 GiB memory limit. DuckDB gets a 3 GiB setting, Iceblood gets --memory 3072 and ZeroDuck uses fixed buffers.`);
     text("versions",`ZeroDuck text ${r.images.zero.sha.slice(0,8)} · DuckDB ${r.policy.versions.duck} · ${r.policy.versions.ice}. ${fmt(r.checked)} checked timings including the five-row probe.`);
@@ -226,7 +245,7 @@
       link(repo+"/blob/master/benchmarks/results/sql/archive.tsv","Original scan SQL")].join(""));
   }
   opts("run",list.map(r=>[r.id,(r.host?"GitHub":"Apple VM")+" · "+stamp(r.start).slice(0,16)]),want.get("run"));
-  for(const id of ["metric","sort","probe","size","trend"]) {
+  for(const id of ["metric","sort","probe","size","trend","repeat-suite"]) {
     if([...el(id).options].some(o=>o.value===want.get(id))) el(id).value=want.get(id);
   }
   suite=pick("suite",want.get("suite")||suite);
@@ -267,7 +286,7 @@
     sync();
   });
   const actions={run:()=>display(el("mode").value),mode:mainChart,sort:mainChart,metric:mainChart,
-    probe:milestones,size:milestones,trend,"control-query":controls,"check-run":controls};
+    probe:milestones,size:milestones,trend,"repeat-suite":repetition,"control-query":controls,"check-run":controls};
   for(const [id,apply] of Object.entries(actions))el(id).addEventListener("change",()=>{apply();sync()});
   el("fallback").hidden=true;
   el("study").hidden=false;

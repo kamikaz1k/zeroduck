@@ -15,8 +15,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23191322'/%3E%3Cpath d='M1 1h2v2H1zM5 3h2v2H5zM3 5h2v2H3z' fill='%23f4a9b8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="site.css?6">
 <link rel="stylesheet" href="benchmarks.css?1">
-<script src="benchmark-data.js?1" defer></script>
-<script src="benchmarks.js?1" defer></script>
+<script src="benchmark-data.js?2" defer></script>
+<script src="benchmarks.js?2" defer></script>
 </head>
 <body>
 <main>
@@ -32,7 +32,7 @@
     <div class="small" id="spec"></div>
   </div>
 </header>
-<p id="fallback">The interactive charts need JavaScript. Read the <a href="https://github.com/kamikaz1k/zeroduck/tree/master/benchmarks/results/holdout">cloud controls</a> or the <a href="https://github.com/kamikaz1k/zeroduck/tree/master/benchmarks/results/single_node">Apple guest results</a> as tables.</p>
+<p id="fallback">The interactive charts need JavaScript. Read the <a href="https://github.com/kamikaz1k/zeroduck/tree/master/benchmarks/results/hosted">GitHub ARM64 results</a>, <a href="https://github.com/kamikaz1k/zeroduck/tree/master/benchmarks/results/holdout">cloud controls</a> or the <a href="https://github.com/kamikaz1k/zeroduck/tree/master/benchmarks/results/single_node">Apple guest results</a> as tables.</p>
 <div id="study" hidden>
   <section id="queries" aria-labelledby="time-title">
     <div class="choose">
@@ -79,6 +79,17 @@
     </section>
   </div>
 
+  <section id="reuse" class="chapter" aria-labelledby="reuse-title">
+    <div class="section-title">
+      <div><div class="eyebrow">Repeated reads</div><h2 id="reuse-title">Who gains when a query runs again?</h2></div>
+      <label>Workload<select id="repeat-suite">
+        <option value="both">36 queries</option><option value="single">18 scans</option><option value="join">18 joins</option>
+      </select></label>
+    </div>
+    <p class="small" id="repeat-note"></p>
+    <div id="repeat-grid" aria-live="polite"></div>
+    <p class="small" id="repeat-detail">We repeat the same SQL four times per connection. Iceblood can keep pages after a second use. DuckDB also stays open. ZeroDuck starts a reader on each request. The first request may include initialization. These timings alone cannot isolate the effect of caching. <a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/single_node/ICEBLOOD.md">Read the analysis ↗</a></p>
+  </section>
   <section id="breakdown" class="chapter" aria-labelledby="break-title">
     <div class="section-title">
       <div><div class="eyebrow">Query by query</div><h2 id="break-title">Which queries change the result?</h2></div>
