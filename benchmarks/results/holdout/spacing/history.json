@@ -1,0 +1,259 @@
+[
+  {
+    "host": {
+      "run": 53221400027,
+      "attempt": 1,
+      "commit": "23a5d16cc936687e08d9efdb989fa7e43ff5ecab",
+      "image": "20261213.212.1",
+      "runner": "github-hosted",
+      "label": "ubuntu-24.04-arm",
+      "allowed": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "swap": 0,
+      "model": "Neoverse-N2"
+    },
+    "start": 1798848879,
+    "cases": [
+      {
+        "key": "dense-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 8.8818,
+          "duck": 58.618012,
+          "ice": 14.554992
+        }
+      },
+      {
+        "key": "dense-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 11.132948,
+          "duck": 61.046008,
+          "ice": 15.709716
+        }
+      },
+      {
+        "key": "span131072-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 11.526036,
+          "duck": 51.726368,
+          "ice": 15.261272
+        }
+      },
+      {
+        "key": "span131072-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 12.39622,
+          "duck": 55.04576,
+          "ice": 16.452708
+        }
+      },
+      {
+        "key": "span131073-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 46.513112,
+          "duck": 51.56702,
+          "ice": 15.22354
+        }
+      },
+      {
+        "key": "span131073-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 47.900644,
+          "duck": 54.8261,
+          "ice": 16.419996
+        }
+      },
+      {
+        "key": "sparse-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 197.959488,
+          "duck": 59.307548,
+          "ice": 21.24406
+        }
+      },
+      {
+        "key": "sparse-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 201.170952,
+          "duck": 63.24316,
+          "ice": 22.55468
+        }
+      },
+      {
+        "key": "stride3-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 46.929588,
+          "duck": 52.149912,
+          "ice": 15.3408
+        }
+      },
+      {
+        "key": "stride3-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 47.699896,
+          "duck": 55.21062,
+          "ice": 16.620832
+        }
+      },
+      {
+        "key": "stride257-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 49.421556,
+          "duck": 59.818676,
+          "ice": 19.671888
+        }
+      },
+      {
+        "key": "stride257-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 52.179904,
+          "duck": 62.983948,
+          "ice": 20.653648
+        }
+      },
+      {
+        "key": "stride65535-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 207.463164,
+          "duck": 61.66766,
+          "ice": 22.747328
+        }
+      },
+      {
+        "key": "stride65535-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 200.5754,
+          "duck": 64.124572,
+          "ice": 22.67602
+        }
+      },
+      {
+        "key": "sorted-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 50.742168,
+          "duck": 60.237312,
+          "ice": 22.033276
+        }
+      },
+      {
+        "key": "sorted-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 54.356232,
+          "duck": 63.22612,
+          "ice": 22.937812
+        }
+      },
+      {
+        "key": "random-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 49.310796,
+          "duck": 60.752208,
+          "ice": 21.76338
+        }
+      },
+      {
+        "key": "random-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 52.465104,
+          "duck": 63.425084,
+          "ice": 22.992336
+        }
+      }
+    ],
+    "timings": 648,
+    "receipt": "2761c9245c738fe208e9d7bc6c25d696186b96059412ed1f2cfd13ca59429655"
+  }
+]

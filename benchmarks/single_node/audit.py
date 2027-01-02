@@ -146,6 +146,8 @@ def check_order(trials, engines, entry):
 def check_lane(stem, raw, inv, profile=LANES):
     mode,cpu,reps,suites = profile[stem]
     engines = list(EN) + (["launcher"] if mode in ("startup","entry") else [])
+    require(len(raw)>=3 and raw[0].get("event")=="begin" and raw[-1].get("event")=="end",
+            "partial measurement")
     four = mode=="resident" and profile is HOSTED
     rows = list(checked_rows(raw, 4 if four else 2)) if mode=="resident" else raw
     head,tail = rows[0],rows[-1]
@@ -185,7 +187,7 @@ def check_lane(stem, raw, inv, profile=LANES):
         require(b in bands and e in engines and 0 <= i < reps and 0 <= j < len(engines)
                 and j not in positions[k][b][i], "duplicate or invalid sample")
         positions[k][b][i][j] = e
-        require(r["wall_ns"] > 0, "invalid time")
+        require(type(r["wall_ns"]) is int and r["wall_ns"] > 0, "invalid time")
         if mode != "resident":
             require(r["exit"] == 0 and r["maxrss_kib"] > 0 and r["cpu_us"] > 0, "failed execution")
             if mode == "startup":

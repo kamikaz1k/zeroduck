@@ -13,6 +13,7 @@ SOURCE = ROOT / "ROADMAP.json"
 TEMPLATE = BASE / "review"
 RECORD = ROOT / "workspace/record.json"
 SINGLE_NODE = ROOT / "benchmarks/results/single_node/history.json"
+HOSTED = ROOT / "benchmarks/results/hosted/history.json"
 
 
 def evidence():
@@ -175,6 +176,7 @@ def render(report="/movielens/", *, live=True):
         document = document.replace(f"/* {name} */", (TEMPLATE / name).read_text())
     payload = json.dumps(
         dict(plan, report=report, live=live, evidence=evidence(),
+             cloudNode=json.loads(HOSTED.read_text()) if HOSTED.exists() else [],
              singleNode=json.loads(SINGLE_NODE.read_text()) if SINGLE_NODE.exists() else []),
         ensure_ascii=False, separators=(",", ":")
     )

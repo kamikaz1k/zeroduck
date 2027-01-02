@@ -62,6 +62,11 @@ the expected SQL fingerprints, ordered inputs and answer hashes from the
 case definitions matched **all 51 original entries**. Keep those mutations
 as rejection tests. No recorded answer was invalidated.
 
+**Follow-up.** The [new audit](audit.py) and [rejection tests](test_single_node.py)
+now enforce those bindings. The [frozen controls and second VM](../results/holdout/README.md)
+confirmed the join sensitivity. The most severe loss occurred with specific
+regular key patterns. Random sparse keys incurred a smaller penalty.
+
 ## Controls before broader claims
 
 - **Binding control passed.** I ran the recorded ZeroDuck binary through

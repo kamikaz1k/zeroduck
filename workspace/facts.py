@@ -46,6 +46,9 @@ INPUTS = {
     ),
     "transport": (
         "benchmarks/single_node",
+        "benchmarks/hosted",
+        ".github/workflows/benchmarks.yml",
+        ".github/workflows/controls.yml",
         "benchmarks/analytics",
         "benchmarks/census",
         "benchmarks/remote_stream",
@@ -61,6 +64,8 @@ INPUTS = {
         "benchmarks/results/" + name
         for name in (
             "single_node",
+            "holdout",
+            "hosted",
             "analytics",
             "census",
             "remote_stream",

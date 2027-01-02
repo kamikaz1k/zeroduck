@@ -3,10 +3,14 @@ from collections import Counter
 from copy import deepcopy
 import gzip
 import json
+import subprocess
+import sys
 import unittest
 
-from audit import EN, check_inventory, check_lane, expected
-from cases import answer, digest, validate
+import controls
+import pages
+from audit import EN, HOSTED, check_host, check_inventory, check_lane, expected
+from cases import BASE, answer, digest, validate
 from report import RAW, outputs, replay
 
 
@@ -119,6 +123,60 @@ class Recording(unittest.TestCase):
         data = json.dumps(self.record)
         for s in ("/Users/","/tmp/zd-node-", ".ts.net", "https://"):
             self.assertEqual(data.find(s), -1, f"private identifier {s}")
+
+    def test_iceblood_requires_raw_ipc(self):
+        rows=self.lane("open8")
+        trial=next(r for r in rows if r["event"]=="arrow" and not r["warmup"])
+        trial.update(event="sample")
+        with self.assertRaisesRegex(ValueError,"raw Arrow"):
+            check_lane("open8",rows,self.inv)
+
+
+class Controls(unittest.TestCase):
+    def test_holdout_and_spacing(self):
+        for folder,lock,n in (("",controls.LOCK,30),("spacing",controls.SPACING,18)):
+            with self.subTest(folder=folder):
+                base=controls.TARGET/folder
+                published=json.loads((base/"history.json").read_bytes())
+                self.assertEqual(controls.replay(lock),published)
+                self.assertEqual(published[0]["timings"],n*12*3)
+                self.assertEqual(len(published[0]["cases"]),n)
+                original=json.loads(gzip.decompress(sorted((base/"recordings").glob("*.gz"))[0].read_bytes()))
+                for failure in ("changed","wrong","partial","budget","metadata"):
+                    mutated=deepcopy(original)
+                    case=mutated["cases"][0]
+                    if failure=="changed": case["sql"]="0"*64
+                    if failure=="wrong": case["trials"][0]["ice"]["sha"]="0"*64
+                    if failure=="partial": case["trials"].pop()
+                    if failure=="budget": mutated["policy"]["cpu_max"]=["800000","100000"]
+                    if failure=="metadata": mutated["host"]["allowed"]=[0]
+                    with self.assertRaises(ValueError):
+                        controls.verify(mutated,lock)
+
+    def test_keep_unmatched_cases_out_of_timing(self):
+        path=sorted((controls.TARGET/"recordings").glob("*.gz"))[0]
+        raw=json.loads(gzip.decompress(path.read_bytes()))
+        case=raw["cases"][0]
+        case["preflight"]["zero"]=dict(state="unsupported",reason="unsupported query")
+        with self.assertRaisesRegex(ValueError,"invalid timing"):
+            controls.verify(raw)
+        case["trials"]=[]
+        result=controls.verify(raw)
+        self.assertEqual(result["timings"],29*3*12)
+        self.assertNotIn("wall",result["cases"][0])
+        self.assertEqual(result["cases"][0]["failures"]["zero"]["state"],"unsupported")
+
+    def test_pages_and_bucket_model(self):
+        subprocess.run([sys.executable,"-B",str(BASE/"hosted/buckets.py")],check=True)
+        self.assertEqual(len(pages.query_details()),50)
+        export=pages.export()
+        self.assertIn("window.ZeroBench = ",export)
+        self.assertNotIn("</script",export.lower())
+        self.assertNotIn("http://",export)
+        self.assertIn("sparse-16/scalar",export)
+        self.assertIn("random-16/group",export)
+        for label in ('"/Users/',".ts.net","/tmp/zd-node-"):
+            self.assertNotIn(label,export)
 
 
 if __name__ == "__main__":

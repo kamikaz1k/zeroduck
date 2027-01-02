@@ -1,6 +1,9 @@
 # Single-node benchmark
 
-[Latest results and previous runs](../results/single_node/README.md) ·
+[Interactive three-engine comparison](https://kamikaz1k.github.io/zeroduck/benchmarks.html) ·
+[Hosted Linux runbook](../hosted/README.md) ·
+[New datasets and sparse joins](../results/holdout/README.md) ·
+[Apple guest results and previous runs](../results/single_node/README.md) ·
 [Open the local report](http://127.0.0.1:8798/movielens/plan#node) ·
 [Earlier ZeroDuck sizes](../results/sizes/README.md)
 
@@ -11,6 +14,18 @@ It measures the same Parquet inputs with the same machine budget. Call
 paths, supported SQL and output protocols differ. There is no object storage
 traffic during the queries. No remote index, Python analytics adapter,
 streaming reader or distributed runtime is included in the native image.
+
+The [Iceblood review](ICEBLOOD.md) ranks optimization opportunities.
+The [adversarial review](GENERALIZATION.md) examines how much the results
+depend on workload selection and input layouts. It caught a gap in the
+archive verifier. Replay now reconstructs the SQL digest and every ordered
+file list including the join dimension for all 51 entries. All archived
+entries passed. Swapped dimensions, bogus SQL and reordered paths fail
+the new [mutation tests](test_single_node.py).
+
+The method below describes the eight-CPU Apple guest. The manual cloud
+run uses four CPUs and checks four consecutive requests in each session.
+Its results form a separate series. Both use native Linux ARM64.
 
 ## What the clocks measure
 

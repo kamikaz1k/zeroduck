@@ -17,6 +17,8 @@ def checked_rows(rows, requests=2):
     seen = set()
     for r in rows:
         kind = r["event"]
+        if kind=="sample":
+            require(r["engine"] in ("zero","duck"), "missing raw Arrow evidence")
         if kind == "checked":
             c = r
         elif kind == "ipc":

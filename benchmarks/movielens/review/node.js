@@ -2,7 +2,9 @@
 
 // The static and local review pages both read the same verified recordings.
 (function singleNodeReview(){
-  const root=$("panel-node"), history=data.singleNode || [];
+  const root=$("panel-node"), history=[...(data.singleNode||[]),...(data.cloudNode||[])].sort((a,b)=>a.start-b.start);
+  const cores=r=>r.host?4:8;
+  const platform=r=>r.host?"GitHub · "+r.host.model:"Apple VM";
   if(!history.length) {
     root.innerHTML='<p>Measurements are running. Complete, answer-checked recordings will appear here.</p>';
     return;
@@ -18,15 +20,19 @@
   const imageOptions={bytes:"As run",stripped:"Symbols stripped",load:"ELF load segments",executable:"Executable segments",gzip:"gzip -9"};
   const modes={open8:"Existing session · 8 CPUs",all8:"New process · 8 CPUs",all1:"New process · 1 CPU",
                entry8:"Shell vs native · 8 CPUs",extra8:"Additional scans · 8 CPUs"};
+  const hostedModes={open4:"Session · request 2",request1:"Session · request 1",request3:"Session · request 3",
+    request4:"Session · request 4",all4:"New process · 4 CPUs",all1:"New process · 1 CPU",
+    entry4:"Shell vs native · 4 CPUs",extra4:"Additional scans · 4 CPUs"};
   const suites={single:"Single table",join:"Aggregate joins",extra:"Additional scans",probe:"Five-row query"};
   const metrics={wall:"Elapsed time",cpu:"CPU time",rss:"Max RSS"};
   const idx=history.length-1;
-  const stamp=r=>dateLabel(r.id.slice(0,10))+" · "+r.id.slice(11,13)+":"+r.id.slice(13,15)+" UTC";
+  const stamp=r=>dateLabel(r.id.slice(0,10))+" · "+r.id.slice(11,13)+":"+r.id.slice(13,15)+" UTC · "+platform(r);
   const control=(id,label,items)=>`<label class="snSelect"><span>${label}</span><select id="${id}">${options(items)}</select></label>`;
   const title=(n,label)=>`<div class="snTitle"><span class="kicker">${n}</span><h2>${label}</h2></div>`;
   root.innerHTML=`
     <div class="snContext"><p id="snEnvironment"></p>
       ${control("snRun","Recording",history.map(stamp))}</div>
+    <p class="snSmall"><a href="https://kamikaz1k.github.io/zeroduck/benchmarks.html">Public benchmark explorer</a> · <a href="https://kamikaz1k.github.io/zeroduck/benchmarks.html#controls">New data and sparse joins</a>. Each machine has its own baseline.</p>
     <div class="snPair">
       <section class="snCard">
         ${title("01","Startup latency")}
@@ -55,7 +61,7 @@
       <div id="snLog"></div>
     </section>
     <details class="snMethod"><summary>What the comparison covers</summary>
-      <p>One Linux ARM64 guest on Apple Silicon. Engines take turns under the same CPU affinity and 5 GiB guest memory limit. DuckDB gets a 3 GiB setting and Iceblood uses <code>--memory 3072</code>. ZeroDuck uses its own fixed buffers. Actual resident memory differs.</p>
+      <p>One ARM64 Linux host per recording. GitHub uses four CPUs and the Apple guest uses eight. Engines take turns under the same CPU affinity and 5 GiB guest memory limit. DuckDB gets a 3 GiB setting and Iceblood uses <code>--memory 3072</code>. ZeroDuck uses its own fixed buffers. Actual resident memory differs.</p>
       <p>Each timed answer must match the saved result, including every returned group. The same local Parquet inputs are used throughout. The reader accepts a subset of SQL and pre-bound file lists. The other CLIs have broader feature sets and resolve file lists in SQL.</p>
       <p>Startup includes launching the process, CLI settings and any work before the first observed Parquet open. The first answer includes shutdown. Cold applies to the executable, input and relevant launcher scripts in Linux. System libraries, VM and host storage may be warm.</p>
       <p>The native image handles direct local SQL. Separate streaming and indexed readers, their Python hosts and remote object storage are outside these numbers. No object storage requests were needed.</p>
@@ -108,7 +114,7 @@
     const suite=$("snSuite"), metric=$("snMetric");
     for(const opt of suite.options) opt.hidden=opt.disabled=!Object.hasOwn(lane.totals,opt.value);
     if(!lane.totals[suite.value])suite.value=lane.totals.single?"single":"extra";
-    const session=mode==="open8";
+    const session=mode.startsWith("open")||mode.startsWith("request");
     if(session)metric.value="wall";
     metric.disabled=session;
     const m=metric.value, rss=m==="rss";
@@ -117,7 +123,7 @@
     const divisor=rss?1024:n===1?1:1000;
     const unit=rss?" MiB":n===1?" ms":" s";
     const row=values(lane.engines,e=>counts[e][m]/divisor);
-    const more=session?"After one warm-up per connection, the ZeroDuck prompt runs a fresh native reader. DuckDB returns CSV and Iceblood uses Arrow IPC.":mode==="entry8"?"All engines get absolute paths. ./zeroduck also checks and resolves every file in the shell before starting the same native reader.":"Fresh process per statement. Includes CLI setup, SQL, CSV output and exit. File caches were left alone after verification.";
+    const more=session?`Request ${mode.startsWith("open")?2:mode.slice(-1)} on the same connection. ZeroDuck launches a native reader each time. DuckDB returns CSV and Iceblood uses Arrow IPC. Request one includes initialization still pending at submission.`:mode.startsWith("entry")?"All engines get absolute paths. ./zeroduck also checks and resolves every file in the shell before starting the same native reader.":"Fresh process per statement. Includes CLI setup, SQL, CSV output and exit. File caches were left alone after verification.";
     const text=rss?"Largest per-query median of the Linux process high-water mark. This can undercount memory across workers.":m==="cpu"?"User plus system CPU time summed over the per-query medians, including waited-for children.":n===1?"Time to receive one answer in an already opened session.":"Sum of per-query medians. Wins count the fastest median on each query.";
     $("snResults").innerHTML=bars(label,row,e=>counts[e].wins+" / "+n,unit,x=>x.toFixed(rss?1:3),m==="wall"&&n>1?"Wins":"")+
       `<p class="snSmall"><b>${n} ${n===1?"query":"queries"} · ${lane.rounds} repetitions each</b> · ${text} ${more}</p>`;
@@ -125,23 +131,26 @@
   }
   function update(){
     const r=current(),v=r.policy.versions;
-    const issued=r.lanes.entry8.totals.single;
+    const previous=$("snMode").value.replace(/^(open|all|entry|extra)[48]$/,"$1"+cores(r));
+    $("snMode").innerHTML=options(r.host?hostedModes:modes);
+    $("snMode").value=Object.hasOwn(r.lanes,previous)?previous:"open"+cores(r);
+    const issued=r.lanes["entry"+cores(r)].totals.single;
     const seconds=e=>(issued[e].wall/1000).toFixed(2)+" s";
-    $("snOutcome").innerHTML=`<b>The launcher matters.</b> In a separate eight-CPU run of the 18 single-table queries, <code>./zeroduck</code> took ${seconds("launcher")}. The native reader took ${seconds("zero")}, Iceblood ${seconds("ice")} and DuckDB ${seconds("duck")}. The shell checks paths one file at a time.`;
+    $("snOutcome").innerHTML=`<b>The launcher matters.</b> In a separate ${cores(r)}-CPU run of the 18 single-table queries, <code>./zeroduck</code> took ${seconds("launcher")}. The native reader took ${seconds("zero")}, Iceblood ${seconds("ice")} and DuckDB ${seconds("duck")}. The shell checks paths one file at a time.`;
     $("snEnvironment").innerHTML=`<b>${fmt(r.checked)} timed answers verified</b> · ${r.files} files · ${(r.bytes/2**30).toFixed(2)} GiB
-      <br>Linux ARM64 · ZeroDuck ${esc(r.images.zero.sha.slice(0,8))} · DuckDB ${esc(v.duck.split(" ")[0])} · Iceblood ${esc(v.ice.split(" ")[1])}`;
+      <br>${esc(platform(r))} · Linux ARM64 · ${cores(r)} CPUs · ZeroDuck ${esc(r.images.zero.sha.slice(0,8))} · DuckDB ${esc(v.duck.split(" ")[0])} · Iceblood ${esc(v.ice.split(" ")[1])}`;
     cold();size();queries();
   }
   $("snLog").innerHTML=`<div class="snScroll" tabindex="0" role="region" aria-label="Baseline history"><table>
     <thead><tr><th>Recorded</th><th>Engine</th><th>Bytes</th><th>Cold start</th><th>18 scans</th><th>18 joins</th></tr></thead>
     <tbody>${history.slice().reverse().map(r=>Object.keys(r.images).map(e=>
-       `<tr><th scope="row">${stamp(r)}</th><td>${names[e]}</td><td>${fmt(r.images[e].bytes)}</td>
+       `<tr><th scope="row">${esc(stamp(r))}</th><td>${names[e]}</td><td>${fmt(r.images[e].bytes)}</td>
        <td>${r.startup.cold[e].open[0].toFixed(3)} ms</td>
-       ${["single","join"].map(k=>`<td>${(r.lanes.open8.totals[k][e].wall/1000).toFixed(3)} s</td>`).join("")}</tr>`).join("")).join("")}</tbody>
-    </table></div><p class="snSmall">Native binaries, median cold start and summed medians for existing sessions on eight CPUs.</p>`;
+       ${["single","join"].map(k=>`<td>${(r.lanes["open"+cores(r)].totals[k][e].wall/1000).toFixed(3)} s</td>`).join("")}</tr>`).join("")).join("")}</tbody>
+    </table></div><p class="snSmall">Native binaries, median cold start and summed medians for request two. GitHub uses four CPUs and the Apple VM uses eight. Compare runs on the same hardware.</p>`;
   $("snRun").onchange=update;
   $("snCompare").onclick=()=>{
-    $("snMode").value="entry8";
+    $("snMode").value="entry"+cores(current());
     $("snSuite").value="single";
     $("snMetric").value="wall";
     queries();

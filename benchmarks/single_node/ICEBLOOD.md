@@ -33,6 +33,14 @@ direction of the text gaps change between runs.
 
 ## Ranked experiments
 
+The subsequent [out-of-sample runs](../results/holdout/README.md) add a
+separate priority for workloads with sparse joins. With random keys the
+scalar join took 49.31 ms in ZeroDuck, 60.75 ms in DuckDB and 21.76 ms in
+Iceblood. Some regular strides were another four times slower in ZeroDuck.
+On the new meter data Iceblood led the plain integer DISTINCT cases on
+both codecs and ZeroDuck led both dictionary cases. Reproduce both
+encodings before generalizing a change to integer DISTINCT.
+
 1. **Avoid per-file subprocesses on Linux.** In the separate eight-CPU
    absolute-path run, 18 scans took 4.666 s through `./zeroduck`, 2.816 s
    directly, 7.820 s in DuckDB and 3.757 s in Iceblood. The twelve
