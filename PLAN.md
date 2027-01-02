@@ -8,6 +8,51 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+2 January 2027 UTC · **A08, A09 and A16 · Make the general path executable.**
+The [79,216-byte direct reader](engine/sql/adaptive/README.md) spills
+one-key integer counts, retries large dimension builds in disjoint
+windows and spills complete join groups. Zero scratch and zero additional
+scans are separate caller policies. The ordinary in-memory path still
+avoids temporary files. Both radix pointer arrays now include a possible
+NULL at exactly 131,072 non-NULL groups. The old overlap could crash
+the reader. The [bounds and merge proofs](benchmarks/results/adaptive/proof.json)
+and [window model](benchmarks/results/adaptive/model.json) cover local
+obligations only. Whole-reader verification remains blocked at byte 976.
+
+All 335 cases matched independent expected answers on the default and
+forced-general paths, DuckDB and Iceblood. In the [four-CPU comparison](benchmarks/results/adaptive/README.md)
+the sum of the 36 original query medians moved from 5.61 to 5.41 s.
+DuckDB took 16.19 s and Iceblood 7.77 s. The 131,073-key join completed
+in 14.92 ms against 37.24 and 9.04 ms. A separate test with 131,073
+non-NULL output groups plus NULL cost 93.86 ms against 42.47 and 5.91 ms.
+Keep the original and [repeat measurements](benchmarks/results/adaptive/timings.md)
+separate. Timings in this VM vary substantially by run.
+The only case flagged on both elapsed and CPU time in both cycles was
+`join-miss-groups`. A separate 96-round run with duplicate copies of
+each build measured +0.18% elapsed and +0.04% CPU. Keep the original
+and follow-up observations together.
+
+Open work includes grouped DISTINCT, text and compound-key state,
+independent sort orders and reducing repeated fact scans with a
+partitioned join. These paths require their own correctness and capacity
+checks. A larger hash table alone would just move the failure.
+
+2 January 2027 UTC · **A04 and V04 · Separate lookup from aggregation.**
+The [new local SQL reader](benchmarks/results/sparse/README.md) reuses
+the selected dimension table for widely spaced keys. Workers can reduce
+directly to one scalar or the returned groups. Unequal weights and
+grouped duplicates keep exact per-key reduction. Mixing the upper bits
+also reduces clustering for regular strides. The default is now
+`sparse` (74,672 bytes). Select `text` to rerun the previous reader.
+
+Across 14 wide-key controls the sum of query medians fell from 943.54
+to 118.21 ms. DuckDB took 579.44 ms and Iceblood 193.40 ms under the same
+four-CPU, 5 GiB budget. The 18 original joins moved from 1,070.63 to
+1,063.03 ms versus 3,265.74 and 1,505.85 ms respectively. The
+[transformation suite](tests/sql/join_transforms.py) adds 180 equivalent
+SQL cases and four boundary checks. The 131,072-key cap, generalization
+to unseen workloads and the whole-reader proof remain open.
+
 2 January 2027 UTC · **A04 and V04 · Native cloud baseline and workload review.**
 The [public comparison](https://kamikaz1k.github.io/zeroduck/benchmarks.html)
 separates the Apple guest from [GitHub ARM64](benchmarks/results/hosted/README.md).

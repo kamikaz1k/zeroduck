@@ -1,0 +1,21 @@
+; Select once per scan. The hot ordinary build uses the old hash loop.
+f7070014 ; 17709 ffeb01f9 k4423
+f1ef41f9 ; 16550 f10742f9 k1989
+; Keep the ordinary edge at k1991. k5064 already has the plan address
+; in x17. Only the retry build must visit the out-of-line window code.
+918cf8b7 ; 18281 f11b42f9 k5064
+01810054 ; 18396 21fdff54 k5198
+e2690154 ; 16573 e263ff54 k2019
+a29f0054 ; 18144 829ffe54 k4913
+; Publish a complete batch before running the existing union.
+530b0014 ; 16649 56c2ffb4 k2101
+1a060014 ; 17994 d1f8ff17 k4752
+053f01b5 ; 17004 e595ffb5 k2566
+f5090014 ; 17007 acfcff17 k2569
+62080014 ; 17430 9dffff17 k3083
+62140154 ; 17401 62fcfe54 k3054
+41770154 ; 16738 01fdff54 k2191
+; Keep a single copy of the run protocol.
+37020014 ; 19093 9f0c40f2 a425
+27020014 ; 19117 00400091 a449
+f8010014 ; 19172 d80200b4 a504

@@ -16,7 +16,7 @@ out=$(mktemp -d .build/single-node/run.XXXXXXXX)
 echo "Recording to $out"
 chmod 755 "$stage"
 mkdir "$stage/.build" "$stage/engine" "$stage/joins"
-cp .build/zeroduck-text "$stage/.build/"
+cp .build/zeroduck-adaptive "$stage/.build/"
 cp zeroduck table examples/orders.parquet "$stage/"
 cp engine/repl.sh "$stage/engine/"
 tar -xzf "$archive" -C "$stage" iceblood LICENSE THIRD_PARTY_NOTICES.md

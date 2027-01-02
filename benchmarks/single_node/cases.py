@@ -72,10 +72,20 @@ def additional():
                    sql=sql.replace(" FROM t", " FROM " + relation(files)))
 
 
+def reader(work):
+    # The original holdout is pinned to Text. The regular comparison
+    # stages the current image for the native, launcher and session lanes.
+    for variant in ("adaptive", "sparse"):
+        current = work / (".build/zeroduck-" + variant)
+        if current.is_file():
+            return current
+    return work / ".build/zeroduck-text"
+
+
 def command(work, case, engine, cpus):
     sql, paths = case["sql"], case["paths"]
     if engine == "zero":
-        return [str(work / ".build/zeroduck-text"), "--sql",
+        return [str(reader(work)), "--sql",
                 case["template"] if case["suite"] == "join" else sql, "", case.get("dimension", ""), *paths]
     if engine == "launcher":
         return [str(work / "zeroduck"), "-q", case.get("template", sql),

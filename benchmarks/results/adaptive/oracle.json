@@ -1,0 +1,568 @@
+{
+  "files": {
+    "stride-1-0.parquet": {
+      "sha": "48707ee970e434672e9b60c87985255a6fc7c8918f14f9604d8439a8f21ef4ee",
+      "bytes": 173497
+    },
+    "stride-4294967296-0.parquet": {
+      "sha": "4c33e097daed3d050f236497d57cb59ab469bf427b6ecb9b790426dfde005249",
+      "bytes": 173533
+    },
+    "rank-131071-null-0.parquet": {
+      "sha": "51a6d0831aee439cf33c663327d8af394cf75e430e3f6266a31d062d7d4990ed",
+      "bytes": 302012
+    },
+    "rank-131071-null-1.parquet": {
+      "sha": "01d05a0c9dea7aa403d1bdfc7c3da26ce94cc05730914f308a91bbbaefc0a79f",
+      "bytes": 302003
+    },
+    "rank-131071-null-2.parquet": {
+      "sha": "0ac7779c36dc5cff6e821e44013657209c0a41ed69855955c6f65fe85bf57063",
+      "bytes": 302106
+    },
+    "rank-131071-null-3.parquet": {
+      "sha": "948a884993893804b83ff93d569a1cd97318b70b2252fa6daa1c6d79a46c2476",
+      "bytes": 302040
+    },
+    "rank-131072-0.parquet": {
+      "sha": "991eca73003cac2ee02e720eeda2b4c466230211d19ba3bc11c16833e7972a1e",
+      "bytes": 302097
+    },
+    "rank-131072-1.parquet": {
+      "sha": "945033af9f1dcb2a80a3caaf1371f8fb62b3d85fb484d449b922ef2f2b79e44a",
+      "bytes": 302068
+    },
+    "rank-131072-2.parquet": {
+      "sha": "63cf4231812f318bcca53b909db4f2d1f847a1d441eaa149b68f439850f8b573",
+      "bytes": 302101
+    },
+    "rank-131072-3.parquet": {
+      "sha": "604672995984322ffc3882939b3ed5920f1ab81332fd8f9efbea57063961c928",
+      "bytes": 302050
+    },
+    "merge-0.parquet": {
+      "sha": "7fa2694f26d741ba1821a6971d1e286eb27a7dd1fea322b32d6cd206bf1f2a8b",
+      "bytes": 65687
+    },
+    "merge-1.parquet": {
+      "sha": "8377050d9557a3d7d941d1b1b8b88729941328ae4bcc7d92b06d145bcc447769",
+      "bytes": 65707
+    },
+    "merge-2.parquet": {
+      "sha": "6353d9cc1387b39a1c53128db0960f42afaf3b8bc3c3f8ad32abbe068baf105e",
+      "bytes": 65704
+    },
+    "merge-3.parquet": {
+      "sha": "a7fc9eb9ae8bb6ec5f3539ebbe5b31cab73066dc3a2f31a82b0d30e7234fdca0",
+      "bytes": 65721
+    },
+    "merge-4.parquet": {
+      "sha": "f56a770d17161dae893c7ca8ea6fe9cf3e6d26b097938e09da984640a4e44e96",
+      "bytes": 65712
+    },
+    "merge-5.parquet": {
+      "sha": "eca6db4bd020ac8569b9bef039e5850d2b0acdfdc25731515d7916ddd166f0b1",
+      "bytes": 65718
+    },
+    "merge-6.parquet": {
+      "sha": "31e362430a07b0882507559b20811f35db29ad498ea19efb3f95f0867437b46b",
+      "bytes": 65805
+    },
+    "merge-7.parquet": {
+      "sha": "a7064795251e85ca1682a2043720af424a1d406810f3b98772760508f31f3fa7",
+      "bytes": 65727
+    },
+    "worker-0.parquet": {
+      "sha": "519b55f50c9c84575689f2737c9bba17b8207b1968ebf2a174cd6b9332dcdd4a",
+      "bytes": 526322
+    },
+    "restart-0.parquet": {
+      "sha": "29d0304a1dbc53055a3bafddfaef8752150d33743922a6362cfe689171449e84",
+      "bytes": 526339
+    },
+    "restart-1.parquet": {
+      "sha": "381c3593b418009975427069bbfd4df0d7be0a4c837ad3663c8dc47132079074",
+      "bytes": 493
+    },
+    "restart-2.parquet": {
+      "sha": "5841affae70d4f9e52f5b966201d2e6af33dc5221c53f21d6f620c138d6f9d45",
+      "bytes": 515
+    },
+    "signed-mix-0.parquet": {
+      "sha": "3d84264023fcd337e03cec42dac52dcfe7672f7f26f877d2b54b7972103a741b",
+      "bytes": 265971
+    },
+    "locality-64-1-0.parquet": {
+      "sha": "0c1bb55434ef00efccae4cf5aeeaa6c76dfb42c0422fb2c2f52addcd5634ac45",
+      "bytes": 111135
+    },
+    "locality-64-1-1.parquet": {
+      "sha": "e384e3908d87704dde6aa04011d6cf4f71cf9d160b196bbd57305624d5cb74d5",
+      "bytes": 111399
+    },
+    "locality-64-1-2.parquet": {
+      "sha": "c663afb947dcc62da90bf02b496098334050774279befcce44b245454efd6302",
+      "bytes": 111207
+    },
+    "locality-64-1-3.parquet": {
+      "sha": "c55469c0304f06696ab3faaa70fd4bad746d9d208903fc8f5134fb0927a4743f",
+      "bytes": 110911
+    },
+    "locality-64-1-4.parquet": {
+      "sha": "046dac4f67a1be60d7b4b810e84c5568f7c89c374ca387714d276460dfd4251e",
+      "bytes": 110927
+    },
+    "locality-64-1-5.parquet": {
+      "sha": "8a26973b448ffeae3686488e635072192312bf299ed0f680ad94f058001548fc",
+      "bytes": 110927
+    },
+    "locality-64-1-6.parquet": {
+      "sha": "5045c10419d1e31a3160893d0e2f9d1073cdc2f9a2c8a21c2547b7453d0d8774",
+      "bytes": 110431
+    },
+    "locality-64-1-7.parquet": {
+      "sha": "afebe7f76f4282de99463f67a71af9754abdcd1a128c8cca2570e4c08505e02b",
+      "bytes": 111103
+    },
+    "locality-8192-1-0.parquet": {
+      "sha": "5e17681c82523f78adbb12a07f5dd64c8dfbc7f333ab1a711aefe29665f338d4",
+      "bytes": 1050223
+    },
+    "locality-8192-1-1.parquet": {
+      "sha": "84767d342f27c1b8ec5513e0ff690af0f2f618caec3a6e65bf778e38d8755a0a",
+      "bytes": 1050303
+    },
+    "locality-8192-1-2.parquet": {
+      "sha": "1a45c4c2f5cc6a8de7b3f38c2645d5731fc6a82c14016a95cac588183392b009",
+      "bytes": 1050295
+    },
+    "locality-8192-1-3.parquet": {
+      "sha": "b4241129eb7b39e3278177da269fc8c826a1971ab1a67282e9c9ec6d83c9ae32",
+      "bytes": 1050487
+    },
+    "locality-8192-1-4.parquet": {
+      "sha": "f212cd0ede10c7565d746293a1c48767aa21392eca59e4c03b7bbc6f432e98f9",
+      "bytes": 1049287
+    },
+    "locality-8192-1-5.parquet": {
+      "sha": "ab102a581140cf41310877ef2028b7854ef579d886e61f779a7e2556e887bac5",
+      "bytes": 1049335
+    },
+    "locality-8192-1-6.parquet": {
+      "sha": "76e05e43deeb51c362b04430002ce61d91e12dea9ea293bc42a233f867062ead",
+      "bytes": 1050063
+    },
+    "locality-8192-1-7.parquet": {
+      "sha": "ef6c7d9570069dd0af4c9485a72d6c37bc045cee9758293ec58bfd26d7131d51",
+      "bytes": 1050127
+    },
+    "locality-65536-1-0.parquet": {
+      "sha": "3b14e54d95dbc0462e6cd6ae47476404086f717591a2c24f8727248a29561272",
+      "bytes": 1148683
+    },
+    "locality-65536-1-1.parquet": {
+      "sha": "299a3feb5187a29b8aec961900618c87c0554bacc60c677941966894cedaf7a2",
+      "bytes": 1148603
+    },
+    "locality-65536-1-2.parquet": {
+      "sha": "a3e8a2816abc9bdf83fee6e5206df115cb0c934ee15aadf39390ffe4ec6e9cf5",
+      "bytes": 1148719
+    },
+    "locality-65536-1-3.parquet": {
+      "sha": "711782cb2b30ec3f5821bee8bfe301bfaeaab921aa65462f95fb5ad26c87d1bd",
+      "bytes": 1147879
+    },
+    "locality-65536-1-4.parquet": {
+      "sha": "58bf9d81e84dd034f05f6b2446750edf9b67f3dea4c9ee5a4a68c390313c2986",
+      "bytes": 1148355
+    },
+    "locality-65536-1-5.parquet": {
+      "sha": "afe6924413ecb0b0e912733a4168c17e852d570da278ffe0da5918b0fc7cff6c",
+      "bytes": 1148771
+    },
+    "locality-65536-1-6.parquet": {
+      "sha": "c471d77d224ca915b32474e0c8ec3705537fe176f51e030e6654453dff7f9951",
+      "bytes": 1148707
+    },
+    "locality-65536-1-7.parquet": {
+      "sha": "d7eeeb9e54691a39af34c5b1d24ce3189230e0fa5b1281844f0ee8c0a9bda28b",
+      "bytes": 1148567
+    },
+    "locality-256-1-0.parquet": {
+      "sha": "028341ef90c01b0b4861f04dfaf048d892dbefba95ce2257107450cf3985e36b",
+      "bytes": 22022
+    },
+    "locality-256-1-1.parquet": {
+      "sha": "8f6076f4a52897bded355a2e149b5863a04a676d694cfb153b0226e3a90f62b6",
+      "bytes": 22022
+    },
+    "locality-256-1-2.parquet": {
+      "sha": "7d4ea2fab12bb7ce45e63c1af00369d41b9fc969dc759ef13d8eeae2a77e099b",
+      "bytes": 22022
+    },
+    "locality-256-1-3.parquet": {
+      "sha": "bd15f11d74e5cede3f0a97bbda53bfa662da072e159dd6ae460f3996f93428ce",
+      "bytes": 22022
+    },
+    "locality-256-1-4.parquet": {
+      "sha": "f4c1eb2c9ac3cd89f52dcb1211b3d0f7a111b2033c9b1c4d32121113abca57c5",
+      "bytes": 22022
+    },
+    "locality-256-1-5.parquet": {
+      "sha": "4405dbe3f72a608a4396051a5a0e12da5be7caf4344a157ed1a38347723681b6",
+      "bytes": 22022
+    },
+    "locality-256-1-6.parquet": {
+      "sha": "da6bd44e290fddb6a805fc3b55ab21613815dc22d16203cc2fd1a8fbfd982fbe",
+      "bytes": 22022
+    },
+    "locality-256-1-7.parquet": {
+      "sha": "fe1aa29004d605a2519469e5a01961f6d1e269c8980aab795203225951e5c640",
+      "bytes": 21990
+    },
+    "locality-257-1-0.parquet": {
+      "sha": "24aa3f97e669714bd7ad6ccdeb2009c67bb47578bb8296fd52753d1345fafa4e",
+      "bytes": 26369
+    },
+    "locality-257-1-1.parquet": {
+      "sha": "992df9c683afb165a2ffff7a5a7eae037cb5589dce2a4ec9ba940f8fffe19de7",
+      "bytes": 26341
+    },
+    "locality-257-1-2.parquet": {
+      "sha": "9a7021078d684ef4ac6bb467a17dbe9202bf6dc4273cbdcea84f022e3d547e9d",
+      "bytes": 26355
+    },
+    "locality-257-1-3.parquet": {
+      "sha": "bc1bc04111a7ae1fe2b3dc64ae7a4c198bc7ef3b37e5cccd9f2c4c8806e14c93",
+      "bytes": 26344
+    },
+    "locality-257-1-4.parquet": {
+      "sha": "3e94ad66d759e4556bf6b19830df84171ce73daf0d1f6d78d57f80e0f7a699ba",
+      "bytes": 26364
+    },
+    "locality-257-1-5.parquet": {
+      "sha": "01a6d4e1af5a0b00b4d440ac8313053abb6a846188ec1b568d054f0cf5dfb96b",
+      "bytes": 26369
+    },
+    "locality-257-1-6.parquet": {
+      "sha": "aab32cae24d54487cad3106d08beb71fe839372fbe2bd962e2f2b32d7461f9d7",
+      "bytes": 26369
+    },
+    "locality-257-1-7.parquet": {
+      "sha": "af1e2b873d2cc17a3618b9f2e05a381edabba6c12e0ecbcdd253bd231d395a0b",
+      "bytes": 26364
+    },
+    "locality-4096-2147483648-0.parquet": {
+      "sha": "2cb6f97dca393dfd9d25dacd5af9d5c04102dfa7514d6a168b70a4ffc6f3740f",
+      "bytes": 38088
+    },
+    "locality-4096-2147483648-1.parquet": {
+      "sha": "f75e31a853db210eeb8a4137b37429c58831ac173c5c29e91805c6659a2dbafc",
+      "bytes": 37843
+    },
+    "locality-4096-2147483648-2.parquet": {
+      "sha": "88fd35eac3f1973381c96ce09c8920a3d2baf5a4a1ebfe3631285f937b675070",
+      "bytes": 37749
+    },
+    "locality-4096-2147483648-3.parquet": {
+      "sha": "ba2cf0cef6d45e4898ae800c8cae251d1ed873237210dbe7ed5a0e490e8d4702",
+      "bytes": 38008
+    },
+    "locality-4096-2147483648-4.parquet": {
+      "sha": "96aa5f94fa37120a4329ae46ee07d9af21097d0f5b985d521dfad95238ba8008",
+      "bytes": 38010
+    },
+    "locality-4096-2147483648-5.parquet": {
+      "sha": "6332997aace21e8dd0c43db54bebd410e640f54486062ddc3a0e7b9b7910ef86",
+      "bytes": 38138
+    },
+    "locality-4096-2147483648-6.parquet": {
+      "sha": "c92b042eb6e3e4511bfda4e2bce417ae42728a0665d9c51d072bf144f910fa55",
+      "bytes": 37949
+    },
+    "locality-4096-2147483648-7.parquet": {
+      "sha": "c84fafd235a17621a2ebb1906ceddf6e078a73cc98b3b2bb60399c66b1a7812d",
+      "bytes": 38068
+    },
+    "build-cap-f0.parquet": {
+      "sha": "af4b701446a322498fb4b4c80778a0853036cd627de4b2846685bdf8b9f7a728",
+      "bytes": 568618
+    },
+    "build-cap-d.parquet": {
+      "sha": "e226cddf8a7555a0a86d85c316707bf9d2094550d38b22d7cad518c50cf4aea2",
+      "bytes": 578957
+    },
+    "build-next-f0.parquet": {
+      "sha": "c505c55f8fac5619a168ce93ce99c8a33e358f2164f5f27a4907e14773b6e29a",
+      "bytes": 284231
+    },
+    "build-next-f1.parquet": {
+      "sha": "bd2b0fbcee80823c75deb22a5487ffb46aa0993dbe67851f2843998b2c6a7f6e",
+      "bytes": 187003
+    },
+    "build-next-d.parquet": {
+      "sha": "829c9dcd94aedca8f6eb5bd1553fadb43e5926622eb395a0c9057841332d5184",
+      "bytes": 579319
+    },
+    "output-next-f0.parquet": {
+      "sha": "75e216b49581aa3e32118439145a7d7a66353f486cc0c5080e5f4c4bd0c7f48e",
+      "bytes": 739
+    },
+    "output-next-d.parquet": {
+      "sha": "48838cefd000d490ebf48d0fa64f245fa2619adb314d1e1c185d88287cb06f0d",
+      "bytes": 576741
+    },
+    "records-next-f0.parquet": {
+      "sha": "3390c8cab54e2c8450c7d6764c7711f05faf37b15286c9aa680d2a140f4bdf41",
+      "bytes": 732
+    },
+    "records-next-d.parquet": {
+      "sha": "c8300534eb324401659f748f2b8e16c2717092ab607c984d34e0acfc927760f6",
+      "bytes": 19972
+    },
+    "many-labels-f0.parquet": {
+      "sha": "5a3a413ec4a384952357195c45cbf175198082780c010a26c02b70951d926f46",
+      "bytes": 732
+    },
+    "many-labels-d.parquet": {
+      "sha": "edd47136f65b57b298ff1692feea942d4937edceaf4d897d17e51d7ea6d0af6e",
+      "bytes": 101999
+    }
+  },
+  "cases": {
+    "stride-1/10": {
+      "sha": "aa7d4791c5faeeeaa8015cc354e3d949a8a44c22211ea09edb00a5fdb6faa24c",
+      "rows": 10,
+      "sql": "49a1a5fc2a598c86fa915bbb32d4447a3c368e6b32e248b8a0e19fa2650ed63d",
+      "inputs": [
+        "stride-1-0.parquet"
+      ],
+      "groups": 4096
+    },
+    "stride-4294967296/10": {
+      "sha": "e8c449a3c2be00bcacd8e7d47c99510e346248801b92026fc0868bdb496f3bc6",
+      "rows": 10,
+      "sql": "2c9f965d754df2d52d088f46f1a4d9fbea7d195e537e3f8301e170337304328c",
+      "inputs": [
+        "stride-4294967296-0.parquet"
+      ],
+      "groups": 4096
+    },
+    "rank-131071-null/10": {
+      "sha": "317bbfab7b0ffb4bdc8999f10aaefa22408d95c79ff93c3a9acbcdaf81ab1590",
+      "rows": 10,
+      "sql": "8a2c8ff8b279163f8ae8c855285659058df6d60f01b0eab64eb46de20a7abbe0",
+      "inputs": [
+        "rank-131071-null-0.parquet",
+        "rank-131071-null-1.parquet",
+        "rank-131071-null-2.parquet",
+        "rank-131071-null-3.parquet"
+      ],
+      "groups": 131071
+    },
+    "rank-131072/all": {
+      "sha": "79d9daa22a7635b98bb8ca736ee1406ede43b38cece4783d771370882fe0e5a9",
+      "rows": 131072,
+      "sql": "0c0843ecf992d6b87a5eb6cc15e71c5fdf3e7334c2cef477436893b604fba7e0",
+      "inputs": [
+        "rank-131072-0.parquet",
+        "rank-131072-1.parquet",
+        "rank-131072-2.parquet",
+        "rank-131072-3.parquet"
+      ],
+      "groups": 131072
+    },
+    "merge/17": {
+      "sha": "cffcb283c352d97bc61d5642313f3943c0e11e5e176f3c19fbdcd6dae4504900",
+      "rows": 17,
+      "sql": "8b3280731fb46468305077c46dbbf24945cd4de625bedafccfd29cc147f55f8d",
+      "inputs": [
+        "merge-0.parquet",
+        "merge-1.parquet",
+        "merge-2.parquet",
+        "merge-3.parquet",
+        "merge-4.parquet",
+        "merge-5.parquet",
+        "merge-6.parquet",
+        "merge-7.parquet"
+      ],
+      "groups": 131283
+    },
+    "worker/10": {
+      "sha": "145edde53e376fd1cec8cf2e2558f1ff0dd423aadd5b33bf3a5ac91b6d08b044",
+      "rows": 10,
+      "sql": "5e62e00e41332be4dbcadb5d810bfcf98eaa71762ae1403f4fcc4a8c7a5e173c",
+      "inputs": [
+        "worker-0.parquet"
+      ],
+      "groups": 131077
+    },
+    "restart/all": {
+      "sha": "371c1ca3938c368d989c350a755dee30d14b6fdc0a4692e774f5dc24c9013f90",
+      "rows": 131084,
+      "sql": "fea305a048fa5b058b8f53641f374c81d8292ce1ed7a0e4fefa1c8fbf6a897e6",
+      "inputs": [
+        "restart-0.parquet",
+        "restart-1.parquet",
+        "restart-2.parquet"
+      ],
+      "groups": 131083
+    },
+    "signed-mix/10": {
+      "sha": "af344d80ceb228823bb62969add19b790e8c8cac7f9728f5f2554e79801b02b3",
+      "rows": 10,
+      "sql": "5c252480b7846775b05abe3487e80ce9c1daf12b741ddd9977cbbfcb90d39863",
+      "inputs": [
+        "signed-mix-0.parquet"
+      ],
+      "groups": 66048
+    },
+    "locality-64-1": {
+      "sha": "52c5dd30d0a0af9af109ce11d44d2daa73236013d68c1404737b68eec3893481",
+      "rows": 10,
+      "sql": "8f6d561ed6f81cd94d2b63a7a66332e40c7380c4bf0b63b229589474e4ccba33",
+      "inputs": [
+        "locality-64-1-0.parquet",
+        "locality-64-1-1.parquet",
+        "locality-64-1-2.parquet",
+        "locality-64-1-3.parquet",
+        "locality-64-1-4.parquet",
+        "locality-64-1-5.parquet",
+        "locality-64-1-6.parquet",
+        "locality-64-1-7.parquet"
+      ],
+      "groups": 64
+    },
+    "locality-8192-1": {
+      "sha": "d1712f6adbf38531972dd288287053d5e5e0d0245ae2594f2c85c5ee78a7504f",
+      "rows": 10,
+      "sql": "02f7c605be5cf01036219d84e559201a0a69e1a9484b1f191aacbb1daf01acf7",
+      "inputs": [
+        "locality-8192-1-0.parquet",
+        "locality-8192-1-1.parquet",
+        "locality-8192-1-2.parquet",
+        "locality-8192-1-3.parquet",
+        "locality-8192-1-4.parquet",
+        "locality-8192-1-5.parquet",
+        "locality-8192-1-6.parquet",
+        "locality-8192-1-7.parquet"
+      ],
+      "groups": 8192
+    },
+    "locality-65536-1": {
+      "sha": "8430a614a4e95c1866c7d705613a0f59504dcd28898221726324e705bd311b2d",
+      "rows": 10,
+      "sql": "ccc3db4a9f9772039c78dc5c2fb209f4aad037ff010d0f493d06f9e5769eaaf8",
+      "inputs": [
+        "locality-65536-1-0.parquet",
+        "locality-65536-1-1.parquet",
+        "locality-65536-1-2.parquet",
+        "locality-65536-1-3.parquet",
+        "locality-65536-1-4.parquet",
+        "locality-65536-1-5.parquet",
+        "locality-65536-1-6.parquet",
+        "locality-65536-1-7.parquet"
+      ],
+      "groups": 65536
+    },
+    "locality-256-1": {
+      "sha": "b3af6b7dc749a27cf1864842ab9ecbdfa10defb5676d715ba342047e6c75e46f",
+      "rows": 10,
+      "sql": "884c57c25bcbd5a199a2f2fbdeadb6af20b1473a03c2aafaca28a583c0bde298",
+      "inputs": [
+        "locality-256-1-0.parquet",
+        "locality-256-1-1.parquet",
+        "locality-256-1-2.parquet",
+        "locality-256-1-3.parquet",
+        "locality-256-1-4.parquet",
+        "locality-256-1-5.parquet",
+        "locality-256-1-6.parquet",
+        "locality-256-1-7.parquet"
+      ],
+      "groups": 256
+    },
+    "locality-257-1": {
+      "sha": "178a362efd4012c343e3f41b16ce1028e67f0e2f103a85abb159010aa60b0bcb",
+      "rows": 10,
+      "sql": "95a3eb096f5f62a40ac944967e4a0094d192f51cc30bd3e2bcd5ffb892d7e3d2",
+      "inputs": [
+        "locality-257-1-0.parquet",
+        "locality-257-1-1.parquet",
+        "locality-257-1-2.parquet",
+        "locality-257-1-3.parquet",
+        "locality-257-1-4.parquet",
+        "locality-257-1-5.parquet",
+        "locality-257-1-6.parquet",
+        "locality-257-1-7.parquet"
+      ],
+      "groups": 257
+    },
+    "locality-4096-2147483648": {
+      "sha": "147600de3c0b54fe3d2dde673219e2bd5b11aadf1492f5eb2a52b5d99fb5cbcc",
+      "rows": 10,
+      "sql": "cc2221f1ada44ea9695c7a619bb776cbc23554f912dd340ce92986da88b62097",
+      "inputs": [
+        "locality-4096-2147483648-0.parquet",
+        "locality-4096-2147483648-1.parquet",
+        "locality-4096-2147483648-2.parquet",
+        "locality-4096-2147483648-3.parquet",
+        "locality-4096-2147483648-4.parquet",
+        "locality-4096-2147483648-5.parquet",
+        "locality-4096-2147483648-6.parquet",
+        "locality-4096-2147483648-7.parquet"
+      ],
+      "groups": 4096
+    },
+    "build-cap/groups": {
+      "sha": "f007b97c28f30a35487b872369d458e33829f8732fc894ea1863c9ec759500f2",
+      "rows": 23,
+      "sql": "56c82257876c5a4fc7aa757046256d0882c773e3234303c0cfc6b0ae94805e72",
+      "inputs": [
+        "build-cap-f0.parquet",
+        "build-cap-d.parquet"
+      ],
+      "groups": 23
+    },
+    "build-next/groups": {
+      "sha": "35dbffb1239bfba99464e3080e58653aaa30807236a18949a807b842e6846d22",
+      "rows": 23,
+      "sql": "c2fc20acd2f6673e9124c03cfc15c3a66f7c95f06e116374a635c546451ab0fb",
+      "inputs": [
+        "build-next-f0.parquet",
+        "build-next-f1.parquet",
+        "build-next-d.parquet"
+      ],
+      "groups": 23
+    },
+    "output-next/groups-3": {
+      "sha": "1078b29e181860f14e19e0c67400d6eaf4c7c50e853d445e22b8fe2ca1a574f5",
+      "rows": 3,
+      "sql": "05593e8a28ea02101120045e7db1d9742861fbacc60b4e1fb7e0219ca432927e",
+      "inputs": [
+        "output-next-f0.parquet",
+        "output-next-d.parquet"
+      ],
+      "groups": 131073
+    },
+    "records-next/groups": {
+      "sha": "5f1dfd7b79a6f4d8cae31396300252c5941feb63c7ff5c4c61de981c626fd6c1",
+      "rows": 2,
+      "sql": "76940646e8ac640e592f90eb9fc9062221bcfc87934e3ebe6b1171a8708586a6",
+      "inputs": [
+        "records-next-f0.parquet",
+        "records-next-d.parquet"
+      ],
+      "groups": 1
+    },
+    "many-labels/groups": {
+      "sha": "9b0ab5ea03720f21eac3293754dfd48e8335353ef0662ffb4124c761c8e39bf8",
+      "rows": 9,
+      "sql": "af5e54e9fe6423e20b330c7334955bd00d0d213d751c620087e33db5a5a410d8",
+      "inputs": [
+        "many-labels-f0.parquet",
+        "many-labels-d.parquet"
+      ],
+      "groups": 9
+    }
+  }
+}

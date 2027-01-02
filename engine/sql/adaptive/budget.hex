@@ -1,0 +1,14 @@
+; b372. Allow a comma only AFTER a decimal digit.
+7fb10071 017cff54 c0035fd6 1f2003d5
+; b376. Empty argv[3] and bare scratch quota both leave replay uncapped.
+01008092 ab000034 4a050091 d5fbff97
+6b7aff35 e1030daa 612603f9 74e2ff17
+; b384. A worker-capacity retry is necessarily the last scan.
+e20744f9 422443f9 a279ffb4 21040091
+f0fbff17 1f2003d5
+; b390. Charge each attempted build window before fork, including
+; a wide trial that has to be retried. Only the parent owns this count.
+e15342f9 222443f9 e278ffb4 420400d1
+222403f9 93034491 d6feff17 1f2003d5
+; b398. Load the fact plan once per scan, before probing keys.
+f11b42f9 cfffff17

@@ -111,6 +111,18 @@ class OfflineChannels(unittest.TestCase):
 
 
 class Claims(unittest.TestCase):
+    def test_cli_archive_stages_the_public_reader(self):
+        # The archive guest receives just one prepacked ELF and has no packer.
+        table = (facts.ROOT / "table").read_text()
+        cli = (facts.ROOT / "benchmarks/sql/check_cli.sh").read_text()
+        guest = (facts.ROOT / "benchmarks/sql/cli_guest.sh").read_text()
+        public = dict(re.findall(r'([a-z|]+)\) bin="\$root/\.build/([\w-]+)"; sql_build=', table))
+        staged = dict(re.findall(r'([a-z|]+)\) image=([\w-]+) ;;', cli))
+        self.assertEqual(public, staged)
+        default = facts.IMAGES[facts.configuration()["default"]]
+        self.assertEqual([v for k,v in public.items() if "default" in k.split("|")], [default])
+        self.assertIn("${4:-" + default + "}", guest)
+
     def test_handbook_links(self):
         folder = facts.ROOT / "workspace"
         targets = re.findall(r"\]\(([^)]+)\)", (folder / "README.md").read_text())
@@ -231,6 +243,7 @@ class Runner(unittest.TestCase):
     def test_recipes(self):
         self.assertEqual(check.select("full"), CHECKS)
         self.assertEqual([s.key for s in check.select("joins")], ["tools", "layout", "joins"])
+        self.assertEqual([s.key for s in check.select("join-transforms")], ["layout", "vm", "join-transforms"])
         self.assertTrue(all(s.group == "audit" and ".venv" not in s.command for s in check.select("audit")))
         self.assertTrue(all("--r2" not in s.command and "--write" not in s.command for s in CHECKS))
 

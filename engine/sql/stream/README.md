@@ -5,7 +5,9 @@
 The opt-in reader handles one statement over a **caller-pinned sequence of
 local Parquet files**. It keeps one live path, one scan and one aggregate
 state. It can return more groups than fit in its in-memory table. The
-ordinary SQL, REPL, positional, index and join paths keep their limits.
+[ordinary SQL reader and REPL](../adaptive/README.md) now share the run
+writer and merge routines for selected grouped counts and aggregate
+joins. Their input, budget and replay contracts are separate.
 
 For a prepared R2 snapshot use [the separate remote input protocol](../../../benchmarks/remote_stream/README.md).
 It shares these aggregation and spill routines. It replaces the counted

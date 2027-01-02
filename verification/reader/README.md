@@ -8,7 +8,9 @@ files. In this historical study “release” means the
 The [shared and text SQL readers](../../engine/sql/README.md#implementation-and-checks)
 are distinct 74,204-byte ELFs. The [shared receipt](../../benchmarks/results/sql-compact/checks/shared-proof.json)
 and the [text rerun](../README.md#sql-inner-joins) both report the same
-ELF refusal at byte 976. The separate-layout experiments
+ELF refusal at byte 976. The [74,672-byte sparse reader](../../benchmarks/results/sql-compact/checks/sparse-proof.json)
+and the [79,216-byte adaptive reader](../../benchmarks/results/adaptive/proof.json)
+reach that same refusal. The separate-layout experiments
 and pairwise decoding results below apply to the earlier image only.
 
 **Update for [ZeroLang PR #847](https://github.com/vercel-labs/zerolang/pull/847).**

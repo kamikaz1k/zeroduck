@@ -319,7 +319,37 @@ their own digests. Their overlapping proof ranges are counted once here.
 
 ## SQL inner joins
 
-The [join harness](joins.py) binds **24 local proofs** to 80 instruction
+The default [adaptive SQL reader](../benchmarks/results/adaptive/proof.json)
+has **32 local proofs**. Both solvers agreed on 75 conditions. The
+additional five cover radix buffer bounds, cursor advance, wide merge
+records, sums and extrema. Three wrong specifications are refuted.
+The [independent window model](adaptive_model.py) checks a prefix of
+qualifying dimension rows. A successful attempt appends exactly its
+window. Failure leaves the prefix unchanged. Its 11 obligations also
+cover the pair-count sum bound and skipping a uniform radix digit.
+[Four negative controls](../benchmarks/results/adaptive/model.json)
+admit counterexamples. The model assumes stable input order, correct
+selection, a well-formed histogram and valid aggregate bounds. It does
+not establish that native code implements the model in all states.
+The whole ELF check still fails at byte 976.
+
+```sh
+.venv/bin/python -B workspace/check.py adaptive model-adaptive adaptive-paths adaptive-boundaries
+```
+
+The earlier [sparse SQL reader](../benchmarks/results/sql-compact/checks/sparse-proof.json)
+has **27 local join proofs**. It repeats the original 24 below, adds
+wraparound for the generic and defined-page probes and checks the
+four-byte group-reference index for an aligned, biased build offset.
+Both probes assume a cursor inside the 4 MiB table. These checks do
+not establish the caller invariants or prove whole-query equivalence.
+[Worker traces](../tests/sql/check_join_worker.py) and the
+[transformation suite](../tests/sql/join_transforms.py) exercise those
+boundaries. The standalone ELF verifier still stops at byte 976.
+The workspace checks the three earlier buffer slices separately by byte
+identity. Run `.venv/bin/python -B workspace/check.py sparse images`.
+
+The original [join harness](joins.py) binds **24 local proofs** to 80 instruction
 positions in each [join layout](../engine/MEMORY.md#sql-join-extension).
 Z3 and Bitwuzla agreed on 59 conditions, including satisfiable premises.
 The [shared reader results](../benchmarks/results/sql-compact/checks/shared-proof.json) also cover

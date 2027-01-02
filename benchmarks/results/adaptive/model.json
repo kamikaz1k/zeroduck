@@ -1,0 +1,110 @@
+{
+  "scope": "Abstract window induction, aggregate width and radix pass. Assumes stable inputs, correct filtering, counting and histogram construction. No I/O or whole-reader proof.",
+  "conditions": [
+    {
+      "name": "empty-prefix",
+      "expected": "unsat",
+      "formula": "a1c8d4e4eaeab0b7bbc4b7cdc6d6d79b06d24ef95902dbede71a195db88c3d17",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "skip-take-window",
+      "expected": "unsat",
+      "formula": "e02cc98f08bbbcd5ee211eded5fb48a05ea201f9fabfd2ea9892b9b8bcf3977d",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "no-double-count",
+      "expected": "unsat",
+      "formula": "3bd112f3e2889a0ae4ee0b75a103932d8953b8a16988f10a31c41f3eb07bc57e",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "prefix-preserved",
+      "expected": "unsat",
+      "formula": "748e5f514222cd8a379bbd3eaa2b038aba5a0bd6e939e9998b9ffe4ce2e681bc",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "no-commit-on-failure",
+      "expected": "unsat",
+      "formula": "709c9530e7a9aa7a712b3f307d0a84a56f5245488626df31cc7868534afedbca",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "lookahead",
+      "expected": "unsat",
+      "formula": "15311212925d99164598abf210e6b3196d193f84aef63f79e39e36d38c841782",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "next-window-advances",
+      "expected": "unsat",
+      "formula": "46d9d454cdf1ec72c8d3c3e98b0aee65ac8b03ba96da812d1e87c54abc93b7ad",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "final-pair",
+      "expected": "unsat",
+      "formula": "76810db1c2786897de1e6a5fe30f2de18d4b223a405473265e7ac4089e41452e",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "sum-bound",
+      "expected": "unsat",
+      "formula": "962075f2eaa4db0119b2bc7449b70269c6562a08bffb66c0f5d72242fe58c9ed",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "exact-signed-128",
+      "expected": "unsat",
+      "formula": "4ac22b56e7c92ad43af1f4843de9093f908ca3ef8c7cda8b8b38c697399b5e0d",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "uniform-pass",
+      "expected": "unsat",
+      "formula": "e332c0570058457f6f461025d011602055cf380278acce1de5c55542909b47e7",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-inclusive-end",
+      "expected": "sat",
+      "formula": "7f0d68d9e0d5fb0ef0f3148dce710e97a3c0621807f72ab799bb16925e63b66c",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-consume-failure",
+      "expected": "sat",
+      "formula": "a3c3344e29f8fab0f452b15eb18b1ef9885152eebf4340ee75e1f9d8b49d8262",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-unchecked-count",
+      "expected": "sat",
+      "formula": "a98f7978e9aa606ee3d16c9c874bc8d4bd699cf995814010a5d077752fc1db9d",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "broken-near-uniform",
+      "expected": "sat",
+      "formula": "61ca93b72f05d3e5c3c18c627e4372c88715064b1cc91188f7a9503e69a1f6bc",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+; Sparse join edits to the Text image. Columns are the literal word,
+; its packed word number, the expected previous bytes and original site.
+; Extend the RX segment with probe.hex. No SQL parser or single-table edit.
+b0230100 ; 24 dc210100 h24
+b0230100 ; 26 dc210100 h26
+;
+; Select (5*key + mix(key >> 17)) modulo 2^18. Five is odd,
+; so distinct keys in one 2^17 block have distinct starts.
+; The first block needs no multiply since mix(0) = 0.
+; Check the range before hashing a generic fact key. The build enters
+; k1992 with x17 zero. A fact re-enters from k5066 with x17 = context,
+; x3 = shared table or zero. Mask the bucket once for both routes.
+21444092 ; 15351 f10742f9 k119
+319301b5 ; 15352 316e01b5 k120
+a40801b4 ; 16549 e1031faa k1988
+f10742f9 ; 16550 e40400b4 k1989
+31d800b5 ; 16552 e1030faa k1991
+e1fd51d3 ; 16553 210801ca k1992
+a10201b5 ; 16554 212041ca k1993
+e1090f8b ; 16555 21444092 k1994
+; Private-slot probe for single-comparison defined keys.
+e1fd51d3 ; 17937 e1030faa k4693
+a15600b5 ; 17938 210801ca k4694
+e1090f8b ; 17939 212041ca k4695
+; Reuse the original invertible shift-XOR at k3027, k4964 and
+; k5224. If the entire result fits in the table (including small
+; signed labels), use it directly. Otherwise mix the original label.
+43fc52d3 ; 17375 422042ca k3028
+e39d00b5 ; 17376 42444092 k3029
+43fc52d3 ; 18184 422042ca k4965
+a33900b5 ; 18185 42444092 k4966
+a6fc52d3 ; 18420 a52045ca k5225
+061d00b5 ; 18421 a5444092 k5226
+;
+; Clear both span and first. With span zero, first zero indicates the
+; per-key fallback and a nonzero first is the immutable dimension base.
+7f7d12a9 ; 18236 7f9100f9 k5017
+c227ffb4 ; 18283 e20000b4 k5066
+d12400b4 ; 18294 31d2ffb4 k5078
+; Keep the existing compact attribute conversion. A wide grouped key
+; replaces its unique multiplicity in place, indexed by build slot.
+93000014 ; 18404 f10310aa k5206
+0109c1a8 ; 18410 d0026091 k5212
+7112f8b7 ; 18411 0109c1a8 k5216
+21fbff54 ; 18449 41fbff54 k5256
+; Both the full signed domain (wrapped zero) and a span above 131072
+; arrive here after the same uniqueness / uniform-weight checks.
+500400b4 ; 18526 f0ecffb4 k5340
+08040054 ; 18528 a8ecff54 k5342

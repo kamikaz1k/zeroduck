@@ -6,6 +6,10 @@ ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT/"engine/sql/join/compact"
 KERNEL = 61104
 TEXT = "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107"
+SPARSE = "8460d4c30c236026f0ac73054a0a710a4114b0c060e8211e0fd17a782e05433a"
+SPARSE_SIZE = 74672
+ADAPTIVE = "fdac4e0234db9c62eb8eb0dc9c1b48379294d3432042ce4ed621029b25fe3a64"
+ADAPTIVE_SIZE = 79216
 BUFFERED = "b6b6f4f7a2abbc151942f8616f14164e37f998ee26e4cf3eb56487b6093ef9e6"
 COMPACT = {
     78404: ("decoder", "6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b"),
@@ -33,7 +37,18 @@ class Kernel:
     """Addressing of retained words. A missing source site must fail loudly."""
     def __init__(self, image):
         length = image.stat().st_size
-        if length in COMPACT:
+        if length in (SPARSE_SIZE, ADAPTIVE_SIZE):
+            assert sha256(image.read_bytes()).hexdigest() == (SPARSE if length==SPARSE_SIZE else ADAPTIVE)
+            self.name = "shared"
+            self.source = "sparse" if length==SPARSE_SIZE else "adaptive"
+            self.index = positions(self.name)
+            tail = len(self.index)
+            # Preserve historical sites. The common probe is followed
+            # by the optional aggregate and join fallback tails.
+            self.words = 5368 + (length-KERNEL)//4-tail
+            self.index.update({i: tail+i-5368 for i in range(5368, self.words)})
+            assert KERNEL + len(self.index)*4 == length
+        elif length in COMPACT:
             self.name, expected = COMPACT[length]
             digest = sha256(image.read_bytes()).hexdigest()
             assert digest == expected or (self.name == "shared" and digest == TEXT)
@@ -52,3 +67,7 @@ class Kernel:
 
     def offset(self, site):
         return KERNEL + 4*(self.index[site] if self.index is not None else site)
+
+    @property
+    def sparse(self):
+        return self.source in ("sparse", "adaptive")

@@ -6,6 +6,7 @@ from struct import pack
 
 from check_join_range import CTX, DIM, HASH, HI, KEYS, LIST, LO, MASK, REFS
 from kernel_offsets import Kernel
+from sparse_layout import LABEL_CLASH, bucket
 from machine import BASE, PlanMachine, REGISTER, ROOT, STACK, words
 
 ATTRIBUTES = DIM + (20 << 20)
@@ -58,6 +59,8 @@ def test(image):
             if label is not None:
                 x = (label ^ (label<<2)) & MASK
                 slot = (x ^ (x>>8)) & 262143
+                if kernel.sparse:
+                    slot = bucket(label, label=True)
                 for j in range(n):
                     dirty.add(INTERN+16*((slot+j) & 262143) & ~4095)
         m.mem_write(ATTRIBUTES+16*(n+1), b"\xa5"*16)
@@ -102,7 +105,7 @@ def test(image):
 
     cases = [labels for n in range(1,5) for labels in product((None,0,-2),repeat=n)]
     # Four values start at the very last slot and force wraparound.
-    clash = [208899+i*(1<<26) for i in range(4)]
+    clash = LABEL_CLASH[:4] if kernel.sparse else [208899+i*(1<<26) for i in range(4)]
     cases.append([*clash, 0, None, LO, *reversed(clash), HI, 0, None])
     builds = 0
     for labels in cases:

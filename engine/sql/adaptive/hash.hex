@@ -1,0 +1,18 @@
+; Keep the signed 18-bit domain injective. Consecutive positive and
+; negative IDs start at opposite ends of the array. Wider keys need
+; a full multiply. Every probe compares the original value.
+e1050fca ; 2035 e1030faa r1991
+e2fd51d3 ; 2036 210801ca r1992
+623108b5 ; 2037 212041ca r1993
+e1050fca ; 4737 e1030faa r4693
+e2fd51d3 ; 4738 210801ca r4694
+22e006b5 ; 4739 212041ca r4695
+e1050fca ; 9165 e1030faa r9121
+e2fd51d3 ; 9166 210801ca r9122
+22b704b5 ; 9167 212041ca r9123
+e1050fca ; 12073 e1090fca r12029
+e2fd51d3 ; 12074 212041ca r12030
+224c03b5 ; 12075 21444092 r12031
+220401ca ; 3071 220801ca r3027
+23fc51d3 ; 3072 422042ca r3028
+e3b107b5 ; 3073 42444092 r3029

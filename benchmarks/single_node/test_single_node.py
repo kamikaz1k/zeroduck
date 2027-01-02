@@ -7,9 +7,11 @@ import subprocess
 import sys
 import unittest
 
+import adaptive_report
 import cloud
 import controls
 import pages
+import sparse_report
 from audit import EN, HOSTED, check_host, check_inventory, check_lane, expected
 from cases import BASE, answer, digest, validate
 from report import RAW, outputs, replay
@@ -39,6 +41,10 @@ class Recording(unittest.TestCase):
         self.assertEqual(len(history),len({r["id"] for r in history}))
 
     def test_reference_data_and_images_are_required(self):
+        inv = deepcopy(self.inv)
+        inv["support"]["table"]["sha"] = "0"*64
+        with self.assertRaisesRegex(ValueError,"launcher drift"):
+            check_inventory(inv,True)
         inv = deepcopy(self.inv)
         inv["files"]["hits/0.parquet"]["sha"] = "0"*64
         with self.assertRaisesRegex(ValueError,"input mismatch"):
@@ -165,6 +171,126 @@ class Hosted(unittest.TestCase):
 
 
 class Controls(unittest.TestCase):
+    def test_adaptive_recordings(self):
+        for path, body in adaptive_report.outputs().items():
+            self.assertEqual(path.read_text(), body, path.name)
+        data = json.loads((adaptive_report.DIR/"summary.json").read_bytes())
+        self.assertEqual([g["queries"] for g in data["totals"].values()], [18, 18, 36])
+        # This checks the saved, balanced runs. A new reproducible
+        # slowdown warrants review even if a faster query hides it in the sum.
+        self.assertEqual({k:v for k,v in data["review"].items() if v},
+                         {"archive":["join-miss-groups"]}, "Review slowdowns in timings.md")
+        for name in data["review"]["archive"]:
+            follow = data["confirmation"][name]
+            self.assertEqual(follow["rounds"], 96)
+            for clock in ("wall","cpu"):
+                self.assertLessEqual(follow[clock]["paired_pct"], 4.0, (name,clock))
+        plan = json.loads((BASE.parent/"ROADMAP.json").read_bytes())
+        self.assertEqual(plan["strategyCheck"], adaptive_report.dashboard(data))
+        # Never leave a prototype total or a stale comparison in the
+        # headline table after replacing the recorded build.
+        readme = (BASE.parent/"README.md").read_text()
+        for label,key in (("18 single-table queries", "single"), ("18 aggregate joins", "join"),
+                          ("Group 4,096 IDs spaced by 2³²", "stride-4294967296/10"),
+                          ("Join 131,073 distinct build keys", "build-next/groups"),
+                          ("Join 131,073 distinct output labels plus NULL, LIMIT 3", "output-next/groups-3")):
+            row = plan["strategyCheck"][key]
+            times = [f"{row[e]:,.2f}" if e in row else "Refused"
+                     for e in ("baseline","adaptive","duck","ice")]
+            self.assertIn("| " + " | ".join([label,*times]) + " |", readme)
+        for lane in ("groups", "joins", "spacing"):
+            for key, row in data["lanes"][lane].items():
+                self.assertTrue({"adaptive", "general", "duck", "ice"}.issubset(row["ms"]))
+                self.assertEqual("baseline" in row["ms"], key not in adaptive_report.REFUSED)
+                self.assertEqual("shared" in row["ms"], lane != "groups")
+
+    def test_adaptive_incomplete_or_reordered(self):
+        ref = adaptive_report.reference()
+        original = adaptive_report.read("joins")
+        n = 1 + original[-1]["end"]
+        for fault in ("budget", "reader", "order", "refused", "answer", "sql", "rows",
+                      "time", "reference", "missing", "extra", "tail"):
+            with self.subTest(fault=fault):
+                raw = deepcopy(original)
+                if fault == "budget": raw[0]["start"]["cpus"] = 8
+                if fault == "reader": raw[0]["engines"]["general"] = raw[0]["engines"]["adaptive"]
+                if fault == "order": raw[n]["values"] = dict(reversed(list(raw[n]["values"].items())))
+                if fault == "refused": raw[2]["engines"]["baseline"] = "match"
+                if fault == "answer": raw[1]["sha"] = "f"*64
+                if fault == "sql": raw[2]["sql"] = raw[1]["sql"]
+                if fault == "rows": raw[n]["values"]["shared"]["rows"] += 1
+                if fault == "time": raw[n]["values"]["adaptive"]["ns"] = 0
+                if fault == "reference": del raw[n]["values"]["ice"]
+                if fault == "missing": raw.pop(-2)
+                if fault == "extra": raw.insert(-1,raw[-2])
+                if fault == "tail": raw.pop()
+                with self.assertRaises(ValueError):
+                    adaptive_report.verify("joins",raw,ref)
+        launch = adaptive_report.read("startup")
+        next(r for r in launch if r.get("mode") == "cold")["resident"]["code"][1] = 1
+        with self.assertRaisesRegex(ValueError, "cache state"):
+            adaptive_report.startup(launch)
+        copy = adaptive_report.read("twins")
+        copy[0]["engines"]["adaptive2"] = copy[0]["engines"]["baseline2"]
+        with self.assertRaisesRegex(ValueError, "executable"):
+            adaptive_report.verify("twins",copy,ref)
+        copy = adaptive_report.read("twins")
+        copy[-2]["values"]["adaptive2"]["sha"] = "0"*64
+        with self.assertRaisesRegex(ValueError, "answer drift"):
+            adaptive_report.verify("twins",copy,ref)
+        copy = adaptive_report.read("confirm")
+        copy[0]["engines"]["adaptive2"] = adaptive_report.PROTOTYPE
+        with self.assertRaisesRegex(ValueError, "executable"):
+            adaptive_report.verify("confirm",copy,ref)
+        cases = adaptive_report.read("role")
+        cases[1]["trials"][-1]["candidate"]["rows"] += 1
+        with self.assertRaisesRegex(ValueError, "invalid measurement"):
+            adaptive_report.role_experiment(cases)
+        cases = adaptive_report.read("spacing")
+        cases[-2]["values"]["general"]["sha"] = "f"*64
+        with self.assertRaisesRegex(ValueError, "answer drift"):
+            adaptive_report.verify("spacing", cases, ref)
+
+    def test_adaptive_regression_review(self):
+        def trial(ns,us):
+            return {"baseline":dict(ns=1000000,us=1000),"adaptive":dict(ns=ns,us=us)}
+        slower = [trial(1100000,1100)] * 8
+        same = [trial(1000000,1000)] * 8
+        cases = {"both":slower*2, "wall_only":[trial(1500000,1000)] * 16,
+                 "one_cycle":slower+same, "refused":[{"adaptive":dict(ns=1,us=1)}] * 16}
+        self.assertEqual(adaptive_report.compare_cycles(cases), ["both"])
+
+    def test_sparse_reports_and_dashboard(self):
+        for path, body in sparse_report.outputs().items():
+            self.assertEqual(path.read_text(), body, path.name)
+        studies = json.loads((sparse_report.DIR/"summary.json").read_bytes())
+        self.assertEqual({k:len(v) for k,v in studies.items()},
+                         dict(first=40, repeat=8, confirm=40, pooled=40))
+        plan = json.loads((BASE.parent/"ROADMAP.json").read_bytes())
+        sets = dict(wide=["wide"], fast=["bounded","translated"], archive=["archive"])
+        for name, groups in sets.items():
+            totals = sparse_report.totals(studies["pooled"], *groups)
+            self.assertEqual(plan["joinCheck"][name], {k:round(v,2) for k,v in totals.items()})
+        subprocess.run([sys.executable,"-B",str(BASE/"hosted/buckets.py"),"--sparse"],check=True)
+
+    def test_sparse_comparison_refuses_drift(self):
+        body = gzip.decompress((sparse_report.DIR/"first.jsonl.gz").read_bytes())
+        original = list(map(json.loads, body.splitlines()))
+        for fault in ("cpus", "binary", "check", "answer", "rows", "rounds", "order", "incomplete"):
+            with self.subTest(fault=fault):
+                raw = deepcopy(original)
+                trials = raw[1]["trials"]
+                if fault == "cpus": raw[0]["cpus"] += 1
+                if fault == "binary": raw[0]["engines"]["new"] = raw[0]["engines"]["zero"]
+                if fault == "check": raw[1]["checks"]["duck"] = "bad preflight"
+                if fault == "answer": trials[0]["ice"]["sha"] = "bad result"
+                if fault == "rows": trials[0]["new"]["rows"] += 1
+                if fault == "rounds": trials.pop()
+                if fault == "order": trials[0] = dict(reversed(list(trials[0].items())))
+                if fault == "incomplete": raw.pop(1)
+                with self.assertRaises(ValueError):
+                    sparse_report.verify(raw, False)
+
     def test_holdout_and_spacing(self):
         for folder,lock,n in (("",controls.LOCK,30),("spacing",controls.SPACING,18)):
             with self.subTest(folder=folder):

@@ -2,6 +2,31 @@
   "reviewed": "2027-01-02",
   "focus": "A18",
   "headline": "Let larger SQL queries run within the same memory budget without losing rows.",
+  "strategyCheck": {
+    "single": {"baseline": 4546.388, "adaptive": 4348.945, "duck": 12953.09, "ice": 6277.991},
+    "join": {"baseline": 1062.25, "adaptive": 1064.498, "duck": 3235.869, "ice": 1489.749},
+    "all": {"baseline": 5608.638, "adaptive": 5413.443, "duck": 16188.959, "ice": 7767.74},
+    "compact": {"baseline": 49.74, "adaptive": 50.019, "general": 217.604, "shared": 60.41, "duck": 330.974, "ice": 93.873},
+    "wide": {"baseline": 116.916, "adaptive": 116.923, "general": 394.437, "shared": 116.643, "duck": 570.653, "ice": 196.387},
+    "adgroups": {"baseline": 4.8325, "adaptive": 4.7985, "general": 29.3487, "duck": 134.8121, "ice": 14.1969},
+    "stride-4294967296/10": {"baseline": 115.7178, "adaptive": 15.8019, "general": 16.0986, "duck": 30.6712, "ice": 4.6022},
+    "merge/17": {"adaptive": 50.8029, "general": 52.8103, "duck": 35.5718, "ice": 9.085},
+    "worker/10": {"adaptive": 37.9765, "general": 38.0563, "duck": 38.534, "ice": 8.8449},
+    "join-supplier10": {"baseline": 174.598, "adaptive": 175.6688, "general": 398.2393, "shared": 215.3124, "duck": 514.2081, "ice": 227.926},
+    "join-nation10": {"baseline": 185.2071, "adaptive": 186.6597, "general": 399.4761, "shared": 210.9982, "duck": 609.9323, "ice": 341.4336},
+    "join-taxi-groups": {"baseline": 57.3826, "adaptive": 57.5235, "general": 57.3445, "shared": 57.2845, "duck": 139.8383, "ice": 75.9372},
+    "build-cap/groups": {"baseline": 6.2538, "adaptive": 6.2024, "general": 18.3631, "shared": 6.2762, "duck": 35.817, "ice": 8.5169},
+    "build-next/groups": {"adaptive": 14.9224, "general": 28.492, "shared": 15.4221, "duck": 37.2362, "ice": 9.0356},
+    "output-next/groups-3": {"adaptive": 93.8626, "general": 92.5572, "shared": 93.088, "duck": 42.47, "ice": 5.9095},
+    "records-next/groups": {"adaptive": 35.3695, "general": 35.258, "shared": 36.2162, "duck": 34.8977, "ice": 8.169},
+    "open": {"zero": 0.2837, "duck": 43.9785, "ice": 13.763, "launcher": 4.3172},
+    "wall": {"zero": 0.7535, "duck": 49.4004, "ice": 19.5766, "launcher": 4.8487}
+  },
+  "joinCheck": {
+    "wide": {"zero": 943.54, "new": 118.21, "duck": 579.44, "ice": 193.40},
+    "fast": {"zero": 52.22, "new": 51.17, "duck": 340.05, "ice": 94.63},
+    "archive": {"zero": 1070.63, "new": 1063.03, "duck": 3265.74, "ice": 1505.85}
+  },
   "priorities": [
     {
       "id": "A18",
@@ -309,7 +334,7 @@
         },
         {
           "id": "V04", "state": "open", "title": "Compare representative reads in parallel",
-          "today": "The first independent workload exposed slower joins on sparse keys. ZeroDuck led 14 of 16 power scans and 4 of 14 join cases. Iceblood led the rest. All three engines, including DuckDB, matched the independent answers. A production workload remains untested.",
+          "today": "The first independent workload exposed slow joins on widely spaced keys. The revised reader passed 180 transformed queries and cut the sum of medians on 14 wide-key controls from 944 to 118 ms. DuckDB took 579 ms and Iceblood 193 ms in the same four-CPU guest. Unseen production data and larger dimension tables remain open.",
           "tasks": [
             "Sample permitted reads against a separately pinned reference without serving the experimental answer.",
             "Record discrepancies, refusals, recovery time and network cost over a workload cycle."
@@ -364,7 +389,7 @@
         },
         {
           "id": "A04", "state": "verified", "title": "Run the 18 selected local queries",
-          "today": "The default reader executes all 18 selected statements. The Single node tab compares startup, shell overhead and existing sessions. An eight-CPU repeat of the 18 statements took 2.77 s for ZeroDuck, 3.98 s for Iceblood and 6.69 s for DuckDB by summed medians.",
+          "today": "The default reader executes all 18 selected statements. The Single node tab separates the new join checks from previous startup, shell and session recordings. An eight-CPU repeat of the 18 statements took 2.77 s for the previous ZeroDuck reader, 3.98 s for Iceblood and 6.69 s for DuckDB by summed medians.",
           "tasks": [
             "Check the original local workload through the SQL prompt and command line.",
             "Exercise the table alias and explicit ordered paths."
@@ -410,12 +435,12 @@
         },
         {
           "id": "A08", "state": "verified", "title": "Spill one-key grouped counts",
-          "today": "The streaming reader writes sorted counts to disk and merges them with bounded buffers. It can rank the final groups after the merge.",
+          "today": "Direct SQL and the prompt now share sorted spills with the file-list reader. One integer key with COUNT(*) can exceed 131,072 live keys. NULL uses a separate slot. A worker overflow retries once in serial. A full merge table flushes without re-reading the files.",
           "tasks": [
             "Compare all 1.5 million SF1 order groups with DuckDB.",
             "Exercise smaller memory limits, reversed input, disk limits and cancellation."
           ],
-          "pass": "Every group count matched. Small queries avoid scratch writes. The spill path supports one integer key and COUNT(*).",
+          "pass": "All 59 direct SQL grouping cases matched independent answers with automatic and forced general probes, DuckDB and Iceblood. Small queries avoid scratch writes. Text, compound keys and grouped DISTINCT have separate limits.",
           "source": "spill"
         }
       ]
@@ -439,7 +464,7 @@
         },
         {
           "id": "A16", "state": "partial", "title": "Bound spill runs and final answer delivery",
-          "today": "The local worker and merger can use their shares of the whole scratch budget. Both held 72 MiB in a 160 MiB query. A forced 8,388,609-row case needed 1.5 GiB of local worker storage at 128 resident groups and zero at 256. Both matched DuckDB and Iceblood. The CLI verifies answers before delivery, spilling bytes above 8 MiB.",
+          "today": "Direct SQL now bounds the combined lengths of two local scratch files and supports a separate replay limit. Its output can exceed memory for integer grouped counts and grouped joins. The separate indexed worker and merger each held 72 MiB in a 160 MiB query. Indexed SQL verifies answers before delivery, spilling bytes above 8 MiB.",
           "tasks": ["Check run counts, file lengths, row widths and scratch denials in the offline suite.", "Track worker, merger, label, ranking and result scratch separately. Review endpoint operator limits independently."],
           "pass": "The final output limit is an explicit caller policy. Full results survive many runs and cleanup leaves no scratch after cancellation.",
           "needs": ["A06"], "source": "analytics"
@@ -465,7 +490,7 @@
       "items": [
         {
           "id": "A09", "state": "partial", "title": "Join tables larger than memory",
-          "today": "The two-pin local join splits build rows and rescans the probe within the original read limits. All eight cases matched DuckDB and Iceblood through 128 MiB plus one byte, with duplicates and nulls. The worker confirms a complete build before opening the probe. Explicit lookup caps still reject overflow. A remote SQL join and a spillable hash join remain open.",
+          "today": "Direct SQL processes larger integer dimensions in disjoint windows and merges oversized output groups on local disk. Both ZeroDuck paths, DuckDB and Iceblood matched 92 join cases and 184 transformations and boundary cases. Replaying facts requires stable inputs and can be costly. The separate two-pin reader passed its eight cases through 128 MiB plus one byte. Remote SQL joins and a partitioned hash join remain open.",
           "tasks": [
             "Read two bounded inputs and spill partitions that do not fit in memory. Preserve duplicate matches even for skewed keys.",
             "Apply safe single-table filters before lookup. On Q12 this could reduce 6,001,215 probes to 30,988. Measure elapsed time separately and check unmatched rows, errors, NULLs and the unfiltered control.",
@@ -1808,11 +1833,11 @@
       {
         "id": "A16",
         "reader": "File arguments",
-        "boundary": "131,072 distinct non-null integer groups",
-        "action": "Stop",
-        "detail": "No automatic disk fallback. The same complete query succeeds through the file-list reader. Do not publish output from a failed process.",
+        "boundary": "131,072 resident non-null integer groups",
+        "action": "Spill",
+        "detail": "One integer key with COUNT(*) spills locally. A full worker needs one serial replay. NULL has a separate slot. Other group shapes retain their own caps. The January 1 card score predates this change.",
         "coverage": "card",
-        "source": "README.md"
+        "source": "engine/sql/adaptive/README.md"
       },
       {
         "id": "A08",
@@ -1916,11 +1941,11 @@
       {
         "id": "A09",
         "reader": "File arguments",
-        "boundary": "131,072 non-null dimension keys and up to 1,048,576 selected build rows on the duplicate path",
-        "action": "Stop",
-        "detail": "The argument join has a separate hash table. Both limits reproduced one row above the cutoff. ZQA1 build replay does not change it.",
+        "boundary": "131,072 distinct dimension keys or 1,048,576 grouped build records per attempt",
+        "action": "Replay",
+        "detail": "A supported inner aggregate join retries disjoint windows against immutable files. More than 131,072 output keys can spill to local disk. Replay and scratch budgets can stop the query. The January 1 dimension score predates this change.",
         "coverage": "dimension",
-        "source": "README.md"
+        "source": "engine/sql/adaptive/README.md"
       },
       {
         "id": "A09",
@@ -2182,6 +2207,20 @@
     ]
   },
   "changes": [
+    {
+      "date": "2027-01-02",
+      "label": "A08 · A09 · A16",
+      "title": "Keep direct queries correct when a group or join table fills",
+      "why": "The previous reader crashed on a full integer table plus NULL and refused joins above the build limit. One-key counts can now spill, and joins can retry in windows before applying LIMIT. All 335 independent cases matched both other engines. The 36 original medians sum to 5.41 s, previously 5.61 s, against 16.19 s for DuckDB and 7.77 s for Iceblood. Individual queries vary. The single-node panel includes where spilling loses.",
+      "items": ["A08", "A09", "A16"]
+    },
+    {
+      "date": "2027-01-02",
+      "label": "A04 · V04",
+      "title": "Keep joins fast when IDs are far apart",
+      "why": "Workers can share the lookup table and keep only the totals the query needs. The 18 original joins moved from 1,071 to 1,063 ms by summed medians. DuckDB took 3,266 ms and Iceblood 1,506 ms. All three agreed on the transformed answers. The sparse build still rejected a dimension with 131,073 distinct keys.",
+      "items": ["A04", "V04"]
+    },
     {
       "date": "2027-01-02",
       "label": "A04 · V04",

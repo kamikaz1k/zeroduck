@@ -8,14 +8,14 @@ from statistics import median
 import subprocess
 import time
 
-from audit import IMAGES, OUTPUT, check_host
+from audit import IMAGES, OUTPUT, TEXT, check_host
 from cases import BASE, EN, digest, file_hash, relation, require
 from report import ms
 
 LOCK = BASE/"hosted/catalog.json"
 TARGET = OUTPUT.parent/"holdout"
 SPACING = BASE/"hosted/spacing.json"
-PIN = "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107"
+PIN = TEXT
 TRIALS = 12
 
 

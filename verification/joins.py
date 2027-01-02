@@ -59,7 +59,7 @@ def output_count(old=False):
                     [le(total, 131073), eq(limit, 131072 if old else U64)])
 
 
-def probe(wrap=True, *, attribute=False):
+def probe(wrap=True, *, attribute=False, sparse=None):
     # A 16-byte build slot, at most 262,144 slots, base+4 MiB representable.
     first, cursor, after = param("first"), param("cursor"), result("after")
     offset = sub(cursor, first)
@@ -67,9 +67,22 @@ def probe(wrap=True, *, attribute=False):
     if wrap:
         expected = choose(eq(offset, BUILD-16), first, expected)
     name, start, base, slot = ("attribute_probe", 5232, "x15", "x5") if attribute else ("probe", 4864, "x17", "x2")
+    if sparse:
+        name, start = sparse+"_probe", {"generic":5400, "defined":5435}[sparse]
+        base, slot = "x3", "x1"
     return fragment(name, start, start+4, [("first", base), ("cursor", slot)], {"after": slot},
                     [eq(after, expected), lt(sub(after, first), BUILD), eq(band(sub(after, first), 15), 0)],
                     [le(first, U64-BUILD), lt(offset, BUILD), eq(band(offset, 15), 0)])
+
+
+def sparse_index():
+    # After uniqueness is checked, a record's low word is a biased
+    # build-slot offset. Its validity bit must not affect the store.
+    off = band(param("record"), 0xffffffff)
+    index = result("index")
+    return fragment("sparse_index", 5375, 5376, [("record","x1")], {"index":"x3"},
+                    [eq(mul(index,4),sub(off,1)), lt(add(mul(index,4),11),BUILD)],
+                    [eq(band(off,15),1), lt(off,BUILD)])
 
 
 def mirror(inverse):
@@ -235,6 +248,44 @@ def bounded_map():
                    [le(a,key),lt(sub(key,a),131072)])
 
 
+def adaptive_slices():
+    """Direct SQL only. One radix setup and the cold join reduction."""
+    # The key list may include the NULL pointer during the second sort.
+    # The largest referenced byte must be below aggregate base + 20 MiB.
+    base, shadow, bins = param("primary"), result("shadow"), result("bins")
+    extent = 8*131073
+    yield replace(fragment("radix_buffers",2109,2113,[("primary","x19")],
+                           {"shadow":"x21","bins":"x23"},
+                           [le(add(base,extent),shadow), le(add(shadow,extent),bins),
+                            le(add(bins,2048),add(base,3<<20))],
+                           [le(base,U64-(3<<20))]), image="reader")
+    tail = 6221
+    # x25 advances by the number consumed, only after a complete batch.
+    n, width, after = param("ordinal"),param("width"),result("after")
+    yield fragment("advance",tail+176,tail+177,[("ordinal","x25"),("width","x1")],
+                   {"after":"x25"},[eq(after,add(n,width)),lt(n,after)],
+                   [le(1,width),le(width,1<<20),le(n,sub(U64,width))])
+    size, rows = param("bytes"),result("records")
+    yield fragment("merged_records",tail+200,tail+201,[("bytes","x20")],{"records":"x20"},
+                   [eq(shl(rows,6),size),lt(rows,1<<57)],
+                   [eq(band(size,63),0),le(size,I64_MAX)])
+    # Row overflow is rejected by the preceding guard. Defined counts
+    # are bounded by row counts. The low half of the sum can still wrap.
+    left,right,lo,hi,a,b = map(param,("left","right","lo","hi","a","b"))
+    low = add(lo,a)
+    high = add(add(hi,b),choose(lt(low,lo),1,0))
+    yield fragment("merge_sum",tail+306,tail+309,
+                   [("left","x3"),("right","x9"),("lo","x4"),("hi","x5"),("a","x10"),("b","x11")],
+                   {"defined":"x3","low":"x4","high":"x5"},
+                   [eq(result("defined"),add(left,right)),le(left,result("defined")),
+                    eq(result("low"),low),eq(result("high"),high)],[le(left,sub(U64,right))])
+    yield fragment("merge_extrema",tail+309,tail+313,
+                   [("lo","x6"),("hi","x7"),("a","x12"),("b","x13")],
+                   {"minimum":"x6","maximum":"x7"},
+                   [eq(result("minimum"),choose(lt(signed_key(a),signed_key(lo)),a,lo)),
+                    eq(result("maximum"),choose(lt(signed_key(hi),signed_key(b)),b,hi))])
+
+
 def examples(name):
     if name == "argv":
         for n in (1, 2, 3, 8, 9, 255, 256, 65534, 65535):
@@ -247,6 +298,25 @@ def examples(name):
     elif name == "output_count":
         for total in (0, 1, 131071, 131072, 131073):
             yield Case(dict(total=total, limit=U64), dict(out=total))
+    elif name == "radix_buffers":
+        for addr in (0,17<<20,1<<40,U64-(3<<20)):
+            yield Case(dict(primary=addr),dict(shadow=addr+0x110000,bins=addr+0x220000))
+    elif name == "advance":
+        for step in (1,7,131072,1<<20):
+            for n in (0,7,131072,U64-step):
+                yield Case(dict(ordinal=n,width=step),dict(after=n+step))
+    elif name == "merged_records":
+        for n in (0,1,1024,131072,131073,I64_MAX>>6):
+            yield Case(dict(bytes=n*64),dict(records=n))
+    elif name == "merge_sum":
+        for left,right in [(0,0),(1,2),(U64-1,1)]:
+            for lo,hi,a,b in product((0,1,U64),repeat=4):
+                x = (hi<<64)+lo+(b<<64)+a
+                yield Case(dict(left=left,right=right,lo=lo,hi=hi,a=a,b=b),
+                           dict(defined=left+right,low=x&U64,high=(x>>64)&U64))
+    elif name == "merge_extrema":
+        for x,y,a,b in product((I64_MIN,-1,0,I64_MAX),repeat=4):
+            yield Case(dict(lo=x,hi=y,a=a,b=b),dict(minimum=min(x,a),maximum=max(y,b)))
     elif name in ("span", "map_index"):
         for a in (I64_MIN, I64_MIN+1, -131071, -3, 0, 1, I64_MAX-131071, I64_MAX):
             for b in sorted({a, min(I64_MAX,a+1), min(I64_MAX,a+131070),
@@ -272,7 +342,10 @@ def examples(name):
                 else:
                     for base in (0, 0x40000000, U64-WORKER):
                         yield Case(dict(base=base,record=record),dict(slot=base+64*g))
-    elif name in ("to_worker", "to_build", "probe", "attribute_probe"):
+    elif name == "sparse_index":
+        for i, high in product((0,1,131071,131072,262142,262143), (0,1,0xffffffff)):
+            yield Case(dict(record=(high<<32)+i*16+1),dict(index=i*4))
+    elif name in ("to_worker", "to_build", "probe", "attribute_probe", "generic_probe", "defined_probe"):
         for i, base in product((0, 1, 2, 131072, 262142, 262143), (0, 0x40000000, U64-WORKER)):
             if name.endswith("probe"):
                 yield Case(dict(first=base, cursor=base+16*i), dict(after=base+16*((i+1) % 262144)))
@@ -359,6 +432,8 @@ def prove(z, folder, source, raw, env, o, *, reject=False, emulate=False, kernel
     sub = folder / (o.name+("-wrong" if reject else ""))
     stage(sub, o)
     start = (PLAN if o.image == "plan" else KERNEL) + 4*o.start
+    if o.image == "reader":
+        start = 176+4*o.start
     if kernel and kernel.name and o.image == "kernel":
         # Specifications keep their published source PCs. Bind each
         # contiguous fragment to its actual offset in this packed image.
@@ -403,7 +478,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--with-emulation", action="store_true")
     variants = parser.add_mutually_exclusive_group()
-    for flag in ("hash", "dense", "reduce", "attribute", "bounded", "buffered", "shared", "decoder", "text"):
+    for flag in ("hash", "dense", "reduce", "attribute", "bounded", "buffered", "shared", "decoder", "text", "sparse", "adaptive"):
         variants.add_argument("--"+flag, action="store_const", const=flag, dest="build",
                               help="Check this isolated stage of the join reader")
     parser.set_defaults(build="shared")
@@ -412,12 +487,12 @@ def main():
     folder = Path(mkdtemp(prefix="proof-joins-", dir=ROOT/".build"))
     print(folder, flush=True)
     name = "fixed" if args.build == "hash" else args.build
-    compact = name in ("shared","decoder","text")
+    compact = name in ("shared","decoder","text","sparse","adaptive")
     filename = "zeroduck-"+name if compact else "join-"+name
     image = ROOT/".build"/("zeroduck-joins" if name=="buffered" else filename)
     layout = "compact_layout" if compact else "join_layout"
-    if name == "text":
-        layout = "text_layout"
+    if name in ("text", "sparse", "adaptive"):
+        layout = name+"_layout"
     subprocess.run([ROOT/".venv/bin/python", f"tests/sql/{layout}.py", image], cwd=ROOT, check=True)
     kernel = Kernel(image)
     raw = image.read_bytes()
@@ -435,6 +510,10 @@ def main():
         todo += (probe(attribute=True), *attribute_refs())
     if kernel.words >= 5368:
         todo += tuple(bounded_map())
+    if kernel.sparse:
+        todo += (probe(sparse="generic"), probe(sparse="defined"), sparse_index())
+    if name == "adaptive":
+        todo += tuple(adaptive_slices())
     results = [prove(z, folder, source, raw, env, o, emulate=args.with_emulation, kernel=kernel) for o in todo]
     controls = [prove(z, folder, source, raw, env, o, reject=True, kernel=kernel)
                 for o in (probe(False), carry(False), output_count(True))]

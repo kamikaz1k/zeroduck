@@ -1,0 +1,47 @@
+; a68. Status 64 only means worker capacity. Reap the entire set.
+; Any other error (including an earlier spawn failure) wins.
+e918f834 3f114071 8118f854 9a18f8b5
+5a0080d2 c2c0ff17
+; a74. No output is visible yet. Retry that bound query at most
+; once, after discarding all shared worker state. Skip only the '+'.
+5f0b00f1 81fcff54 e00744f9 001043f9
+20fcffb4 010040f9 22004039 5fac0071
+a1fbff54 0d040014 010000f9 e00313aa
+0102a2d2 e81a80d2 010000d4 e0030091
+e1032091 1f7c81a8 1f0001eb c3ffff54
+3f000091 59baff17
+; a96. Preserve the normal finalizer unless we started a run.
+e1d741f9 e192f9b5 e10744f9 211443f9
+8192f9b4 db010014
+; a102. Both normal ranking and the run writer call the same stable
+; radix function. The fixed SQL continuation only runs for the former.
+1cbfff97 21edff17
+; a104. Parent union and local probes have different table registers.
+3f0a00f1 bb029e9a 55000014 1f2003d5
+; a108. x28 is always the bound plan here, never a worker stack slot.
+; Allocate a control page and buffered I/O regions once, on overflow.
+811343f9 41f8ffb4 801743f9 200200b5
+000080d2 0102a0d2 620080d2 430480d2
+04008092 050080d2 c81b80d2 010000d4
+e0f6ffb7 801703f9 4100a0d2 010c00f9
+811b43f9 011000f9 41020010 011400f9
+fc0300aa 41000014
+; a130. Only the final histogram increment can reach the total.
+; Then this entire pass is the identity. No scatter, no buffer swap.
+9f0014eb 20e5f754 e00317aa 10bfff17
+; a134. Every flush clears occupancy and resumes at the SAME key.
+31d0f7b4 3f0600f1 204bfb54 f2e1ff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 2f746d70 00000000
+; a146. Multiplicative hash multiplier. No execution enters this word.
+157c4a7f b979379e
+; a148. A compact negative key has no high bits LEFT in x ^ (x << 1).
+; Complement 18 bits so that a range around zero has no long cluster.
+; All other keys use the full input in the corresponding wide probe.
+22fc52d3 627500b5 214440d2 74beff17
+22fc52d3 627500b5 214440d2 fec8ff17
+22fc52d3 627500b5 214440d2 46daff17
+22fc52d3 627500b5 214440d2 9de5ff17
+43fc52d3 637500b5 424440d2 6fc2ff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

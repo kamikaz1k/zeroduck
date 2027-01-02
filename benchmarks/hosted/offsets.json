@@ -1,0 +1,246 @@
+{
+  "layouts": {
+    "negative-16": {
+      "facts": [
+        {
+          "file": "negative-16-00.parquet",
+          "sha": "a51a24260c511d12d7f62a93be1bd463deaf58c6d3bd41048806d723c6dfceef",
+          "bytes": 65657,
+          "rows": 4096
+        },
+        {
+          "file": "negative-16-01.parquet",
+          "sha": "b12bd08474615cb89ee57ca9d9b65bee873d55ea663669f4c0d07e96ceed9fbd",
+          "bytes": 195523,
+          "rows": 12288
+        },
+        {
+          "file": "negative-16-02.parquet",
+          "sha": "e5cbbb0cdcf8b211fe1f71eebff503c02b76490b3a388264700aa0a92b527346",
+          "bytes": 325513,
+          "rows": 20480
+        },
+        {
+          "file": "negative-16-03.parquet",
+          "sha": "c2f80c8df73e2f4ed5a97e374245ec050d186be5469234c1aa54435ceef9e6cb",
+          "bytes": 455368,
+          "rows": 28672
+        },
+        {
+          "file": "negative-16-04.parquet",
+          "sha": "ca84c4559498a5024f1bb4669b490db055d13dcc37a1e7ff9cfe5521110bf9f7",
+          "bytes": 585596,
+          "rows": 36864
+        },
+        {
+          "file": "negative-16-05.parquet",
+          "sha": "8af7aa19eeecd5f4ebe0761c3783f835e1f8a8ab21c9f84ff92439b869171660",
+          "bytes": 715454,
+          "rows": 45056
+        },
+        {
+          "file": "negative-16-06.parquet",
+          "sha": "bec25ff99906c1f517e35f18e5d25de1998f301690adce60b40a9d57ce596126",
+          "bytes": 845445,
+          "rows": 53248
+        },
+        {
+          "file": "negative-16-07.parquet",
+          "sha": "9cf00c36f381148a3d67fdb1051bae12ba9d61d4b2999547f29ce7e9899ffffe",
+          "bytes": 975298,
+          "rows": 61440
+        },
+        {
+          "file": "negative-16-08.parquet",
+          "sha": "92963f20139b833b3cf703e634b94aaec59c5b589dd19b616656b4d5b652cc22",
+          "bytes": 1105529,
+          "rows": 69632
+        },
+        {
+          "file": "negative-16-09.parquet",
+          "sha": "2e0ed9c27217e3637a2769ab9a14e35724f62fdec29b10e18dc4bea32dcfd9e7",
+          "bytes": 1235370,
+          "rows": 77824
+        },
+        {
+          "file": "negative-16-10.parquet",
+          "sha": "97299695ce548287baa6b59f5b6c865454f17d47a35e714ca8460d5217bf6f06",
+          "bytes": 1365380,
+          "rows": 86016
+        },
+        {
+          "file": "negative-16-11.parquet",
+          "sha": "5393c0c64bb43506193eaad0443d75365c8ce883dc1a8d5a4f427b4fe2512f2a",
+          "bytes": 1495218,
+          "rows": 94208
+        },
+        {
+          "file": "negative-16-12.parquet",
+          "sha": "73645ba83b3aee36ef2cea75f53a58c91e511b6865a64a0783efb45a90f53ebe",
+          "bytes": 1625436,
+          "rows": 102400
+        },
+        {
+          "file": "negative-16-13.parquet",
+          "sha": "0be1dd6e83906dfd1e386f7df74dfc1fcf8aa28ab1e2a45b1b3ecc7283df89a3",
+          "bytes": 1755307,
+          "rows": 110592
+        },
+        {
+          "file": "negative-16-14.parquet",
+          "sha": "8bdc364972734968c40ec5bdc1a37d70b11a7d201ac38f680ae39e5f6516e4f7",
+          "bytes": 1885300,
+          "rows": 118784
+        },
+        {
+          "file": "negative-16-15.parquet",
+          "sha": "4dc3adcd4a53f9ada650d83215be3937cbede4e7287680a70616150c125b1e76",
+          "bytes": 2015164,
+          "rows": 126976
+        }
+      ],
+      "dimension": {
+        "file": "negative-16-dim.parquet",
+        "sha": "1a560516d859cf43add428db3f79751bdc61a607d7b72bbd1fc55df91c6d0ba1",
+        "bytes": 788082,
+        "rows": 65538
+      }
+    },
+    "positive-16": {
+      "facts": [
+        {
+          "file": "positive-16-00.parquet",
+          "sha": "4dd0c0084e98f87c51004b869708e7de8d00ea5ee7d2497b0d6edbb91ed3903d",
+          "bytes": 65657,
+          "rows": 4096
+        },
+        {
+          "file": "positive-16-01.parquet",
+          "sha": "608afab538c906a13eea80c538960c082ad1d871c659827bc926247c4954ccc7",
+          "bytes": 195523,
+          "rows": 12288
+        },
+        {
+          "file": "positive-16-02.parquet",
+          "sha": "c2836e1f12abe8ea83441da80ed797f9c803a98a1f596785e1f25c05d0ca2d49",
+          "bytes": 325513,
+          "rows": 20480
+        },
+        {
+          "file": "positive-16-03.parquet",
+          "sha": "4c7c5d5e3b421fd2b63fcf5590e957e156c3e107da3a8cc257f2d07c6373dbd6",
+          "bytes": 455368,
+          "rows": 28672
+        },
+        {
+          "file": "positive-16-04.parquet",
+          "sha": "27395967cae103f4e16e03065338cc5360b08d34220c528a16216b870c27de2a",
+          "bytes": 585596,
+          "rows": 36864
+        },
+        {
+          "file": "positive-16-05.parquet",
+          "sha": "620620d16d53e854af5c121822a1b3e4bda5aa0fc249426a74bfa9c06be62251",
+          "bytes": 715454,
+          "rows": 45056
+        },
+        {
+          "file": "positive-16-06.parquet",
+          "sha": "9da74b1b1b4b16e987423bff0f4538fdd1a76f40772fff75ae05689d6c048307",
+          "bytes": 845445,
+          "rows": 53248
+        },
+        {
+          "file": "positive-16-07.parquet",
+          "sha": "f3f77ed2d01a0af3c58fd6f80b7210550a1f05de79093c3a7d4b876194fd4ef8",
+          "bytes": 975298,
+          "rows": 61440
+        },
+        {
+          "file": "positive-16-08.parquet",
+          "sha": "645b458a80ed0f8179abfee3a1a0f5f8cec4191249457d66827de0b514dbc160",
+          "bytes": 1105529,
+          "rows": 69632
+        },
+        {
+          "file": "positive-16-09.parquet",
+          "sha": "12588978f40f0847096f8cc654c918fdd7a63adcdcfa1140d7056cc5ff5d83ea",
+          "bytes": 1235370,
+          "rows": 77824
+        },
+        {
+          "file": "positive-16-10.parquet",
+          "sha": "20b3cdac2df24a4f80864b84922a39f4323b8daf1d1ff64f5acee308ac75b1fa",
+          "bytes": 1365380,
+          "rows": 86016
+        },
+        {
+          "file": "positive-16-11.parquet",
+          "sha": "608af777c94029832312d179b92a8bc446f45fee941206e88eda89f48bfbe8e5",
+          "bytes": 1495218,
+          "rows": 94208
+        },
+        {
+          "file": "positive-16-12.parquet",
+          "sha": "6b158b3d39b84dc9b02adcf2759314ef76b19a655dcc8799d4775c42dbee7141",
+          "bytes": 1625436,
+          "rows": 102400
+        },
+        {
+          "file": "positive-16-13.parquet",
+          "sha": "902d04e12791bc0b9facab45bd54c4a5ed5994676927885b41ce858964e51b77",
+          "bytes": 1755307,
+          "rows": 110592
+        },
+        {
+          "file": "positive-16-14.parquet",
+          "sha": "ac044b8c6c8a415210ce05c18bcb095b7d19b76e14a2648281ef65fe6094b835",
+          "bytes": 1885300,
+          "rows": 118784
+        },
+        {
+          "file": "positive-16-15.parquet",
+          "sha": "092edcde7e292617a7729647c39b8d4c8466aebb120a389d0894a411f7733d9e",
+          "bytes": 2015164,
+          "rows": 126976
+        }
+      ],
+      "dimension": {
+        "file": "positive-16-dim.parquet",
+        "sha": "e51fd651c2ffbf5051da7b420ffb65380be79c443fdb94d6cb17cbd3a3a858fc",
+        "bytes": 788082,
+        "rows": 65538
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "scalar",
+      "layout": "negative-16",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "b1d4979f221ae76353a6df07bac1846daa70410c874c6b356bb0d07bdd13fe88",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "negative-16",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "c0eb6b71282366d24fa820f4e6db3bfca1854b77a8ebd07e76fda6430c0564f4",
+      "rows": 24
+    },
+    {
+      "name": "scalar",
+      "layout": "positive-16",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "b1d4979f221ae76353a6df07bac1846daa70410c874c6b356bb0d07bdd13fe88",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "positive-16",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "c0eb6b71282366d24fa820f4e6db3bfca1854b77a8ebd07e76fda6430c0564f4",
+      "rows": 24
+    }
+  ]
+}

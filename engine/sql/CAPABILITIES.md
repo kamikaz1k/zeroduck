@@ -83,6 +83,13 @@ Those counts measure this test set only. They do not estimate SQL coverage.
 
 ## What the syntax table leaves out
 
+- The [default direct reader](adaptive/README.md) can finish one-key
+  integer `COUNT(*)` groups and integer aggregate joins that outgrow
+  its in-memory tables. It uses local scratch and may reread the inputs.
+  Grouped distinct counts, strings and compound keys retain separate
+  limits. [All 335 boundary and transformation cases](../../benchmarks/results/adaptive/README.md)
+  matched the independent answers on the automatic and forced-general
+  paths, DuckDB 2.0.1 and Iceblood 0.5.0.
 - The prompt and `./zeroduck -q` accept the same SELECT statements.
   All 72 [launch checks](../../benchmarks/results/sql-compact/checks/shared-cli.log) passed across both entry points,
   with `FROM t` and explicit ordered paths for all 18 queries.

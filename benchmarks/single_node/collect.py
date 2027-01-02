@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-from cases import EN, additional, cases, command, file_hash, require, validate
+from cases import EN, additional, cases, command, file_hash, reader, require, validate
 
 PROBES = (*EN, "launcher")
 KEYS = "wall_ns open_ns cpu_us maxrss_kib minor major inblocks outblocks exit".split()
@@ -57,7 +57,7 @@ def set_pages(path, cold):
 
 
 def binaries(work):
-    return dict(zero=work / ".build/zeroduck-text", duck=work / "duckdb", ice=work / "iceblood")
+    return dict(zero=reader(work), duck=work / "duckdb", ice=work / "iceblood")
 
 
 def read_env():

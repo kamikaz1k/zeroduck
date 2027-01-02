@@ -719,7 +719,8 @@ function showLimits(){
       ${[...b.readers,{name:"All "+all.total+" cases",...all}].map(row=>`
         <div class="entryGrid"><b>${esc(row.name)}</b>
         ${entryPoints.map(([label,k])=>`<span class="${row[k]<row.total?"refused":""}"><small>${label}</small>${row.unsupported&&k==="file_list"?"Unsupported":row[k]+" / "+row.total}</span>`).join("")}</div>`).join("")}
-      <p class="limitNote">Both older readers declined 33 sums, 17 IN items and an 8,192-token statement. File arguments also stopped above 131,072 integer groups, 1 MiB per text key, 131,072 distinct build keys and 1,048,576 grouped join rows. All five paths handled 1,025 row groups, including the last key.</p>
+      <p class="limitNote">These are the 1 January builds. Both older readers declined 33 sums, 17 IN items and an 8,192-token statement. File arguments also stopped above 131,072 integer groups, 1 MiB per text key, 131,072 distinct build keys and 1,048,576 grouped join rows. All five paths handled 1,025 row groups, including the last key.</p>
+      <p class="limitNote">The current file-argument reader can spill integer grouped counts and replay large aggregate joins. The single-node tab measures these separately. Text key and SQL limits still apply.</p>
       <p class="limitNote">On the ${common.total} common cases, file arguments returned ${common.cli} answers and file lists returned ${common.file_list}. File lists cannot group by text or multiple keys, and have no dimension input for the six joins. All ${all.total-common.total} unsupported cases stay in the totals.</p>
       <h3 id="fileCounts" tabindex="-1">What if there are 65,536 files in the list?</h3>
       <p class="limitNote">Three additional checks repeat two physical files. Only the last two entries match, so counting both must give 7 + 7 = 14. This tests file occurrences, including duplicates. It gives no timing or distinct-file scalability estimate.</p>
@@ -900,6 +901,10 @@ function showChecks(){
   const groupNames={audit:"Saved results & documentation",build:"Build, layout & I/O",proofs:"Local proofs & models",guest:"DuckDB & guest tests"};
   const proofNames={frontend:"Original SQL front end",joins:"Shared reader joins",buffer:"Buffer and scheduler",stream:"File list and spill",remote:"R2 planner and reader",scatter:"Worker and gatherer",exchange:"Key owners and offsets",relations:"Join and distinct arithmetic","disk-merge":"Disk merge offsets and counts",writer:"Index creation",selector:"Earlier index selector",wide:"64-bit index study"};
   const imageNames={text:"Text SQL + joins",shared:"Shared SQL + joins",stream:"File list + spill",remote:"Remote reader",planner:"Range planner",partial:"Batch worker",gather:"Final merge",route:"Key routing + ordered merge",ordered:"Ordered counts",relations:"Distributed SQL operators",external:"Merge sorted counts on disk",frontend:"Original SQL control"};
+  proofNames.sparse="Sparse join lookups and group offsets";
+  imageNames.sparse="SQL + sparse joins";
+  proofNames.adaptive="Local SQL, sort buffers and join batch reduction";
+  imageNames.adaptive="SQL + bounded grouping and joins";
   proofNames.analytics="Analytical lookup, Zstandard bounds, text groups and spill";
   Object.assign(imageNames,{"qa-bind":"Schema and SQL binder","qa-route":"Posting union","qa-exec":"Analytical scan and merge"});
   const definition=(key,text)=>`<div><dt>${esc(key)}</dt><dd>${esc(text)}</dd></div>`;
@@ -952,6 +957,7 @@ function showChecks(){
           ${l.peer_disk_max_mib?definition("Optional local disk",fmt(l.peer_disk_min_mib)+" to "+fmt(l.peer_disk_max_mib)+" MiB per process. "+fmt(l.peer_block_bytes/1024)+" KiB blocks. Backpressure every "+l.peer_writeback_mib+" MiB. No object writes or recovery log."):""}
           ${definition("Reader batch",l.frame_files+" files by default, "+l.frame_max+" max")}
           ${definition("In-memory keys",fmt(l.local_keys)+" local, "+fmt(l.remote_keys)+" remote")}
+          ${r.defaultReader==="adaptive"?definition("Local SQL overflow","Integer grouped counts spill to local scratch. Oversized aggregate joins retry in batches. Only the final merge applies LIMIT."):""}
           ${definition("Scratch per reader",l.scratch_mib+" MiB, plus the same for the final merge")}
           ${l.scatter_readers?definition("Local workers",l.scatter_readers+" readers, "+l.batch_files+" files per task and "+l.attempts+" attempts by default")+definition("Local result traffic",l.partial_mib+" MiB per reply and "+l.exchange_mib+" MiB total accepted"):""}
           ${l.r2_workers?definition("R2 worker defaults",l.r2_workers+" VMs, "+l.r2_batch_files+" files per task and "+l.r2_attempts+" attempts")+definition("R2 worker storage",l.r2_scratch_mib+" MiB per spill area and "+l.r2_partial_mib+" MiB per decoded partial")+definition("R2 worker job",fmt(l.r2_data_mib)+" MiB of data and "+l.r2_result_mib+" MiB of CSV. No remote writes by default."):""}

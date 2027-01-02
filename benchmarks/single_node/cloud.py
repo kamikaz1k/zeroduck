@@ -4,7 +4,7 @@ import gzip
 import json
 from pathlib import Path
 
-from audit import OUTPUT, pack
+from audit import OUTPUT, check_inventory, pack
 from cases import EN, digest, require
 from report import LABELS, matrix, summary
 
@@ -14,6 +14,8 @@ ROUTES = {"entry4":"Public command control", "all4":"New process", "all1":"New p
           "request1":"Session #1", "open4":"Session #2", "request3":"Session #3",
           "request4":"Session #4", "extra4":"Additional scans"}
 REPO = "https://github.com/kamikaz1k/zeroduck"
+# Only this byte-identical historical recording used the Text launcher.
+PRE_SPARSE = "7607883b8f9e8ea3598e81025779037e10390f49c12da40c439c040cbdeccc03"
 
 
 def describe(row):
@@ -74,7 +76,11 @@ def replay():
     records = sorted(RAW.glob("*.json.gz"))
     require(records, "no hosted recordings")
     for p in records:
-        row = decode(p.read_bytes(), latest=p==records[-1])
+        content = p.read_bytes()
+        legacy = digest(content)==PRE_SPARSE
+        if legacy:
+            check_inventory(json.loads(gzip.decompress(content))["inventory"], True, 4)
+        row = decode(content, latest=p==records[-1] and not legacy)
         require(row["id"]+".json.gz" == p.name, "timestamp mismatch")
         history.append(row)
     return history

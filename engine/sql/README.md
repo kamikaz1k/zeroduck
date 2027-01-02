@@ -122,10 +122,12 @@ rows count as many times as they occur.
   integer values with signed semantics. Physical storage width alone
   cannot distinguish unsigned values, dates or scaled decimals, and
   the reader does not implement general logical type conversion.
-  One build file may supply at most 131,072 distinct non-NULL keys after
-  filtering. Grouping also caps selected non-NULL-key dimension rows at
-  1,048,576 and distinct non-NULL output groups at 131,072. No spilling,
-  outer joins, chains, composite keys, string keys or non-equality joins.
+  One build attempt holds 131,072 distinct non-NULL keys after filtering
+  and up to 1,048,576 selected grouped build rows. The default reader
+  retries larger builds in disjoint windows and can spill more than
+  131,072 distinct non-NULL output groups. Keep both relations immutable
+  until the process exits. No outer joins, chains, composite keys, string
+  keys or non-equality joins.
   Supply both relations on the command line. Explicit `read_parquet`
   file lists are available only on the single-table path.
 
@@ -141,14 +143,21 @@ It then chooses a probe method using the selected keys.
   grouped queries map keys to compact group numbers. Many keys may map
   to the same attribute, including the separate NULL group. Every
   present key gets a nonzero reference.
-* Otherwise each worker keeps counts, a signed 128-bit sum and extrema
+* For a wider span, including both signed endpoints, the reader searches
+  the shared dimension table. With equal multiplicities a scalar query
+  still needs just one accumulator per worker. For grouped queries with
+  unique keys, each entry points directly to its output group. Values
+  far apart no longer force per-key aggregation.
+* For unequal multiplicities or a grouped query with duplicate keys,
+  each worker keeps counts, a signed 128-bit sum and extrema
   per matched key. Scalar reduction uses the exact multiplicity of each
   key. Grouped reduction visits the stored dimension rows so one key
   can contribute to several groups.
 
-All three paths avoid materializing the joined rows.
-[Tests and measurements](../../benchmarks/results/sql-compact/README.md)
-cover the limits and the cost of larger tables.
+All paths avoid materializing the joined rows. See the [memory
+layout](../MEMORY.md#choosing-a-probe-after-dimension-filtering),
+[key transformations and timings](../../benchmarks/results/sparse/README.md)
+and [earlier tests](../../benchmarks/results/sql-compact/README.md).
 
 ## Single-table predicates
 
@@ -199,9 +208,9 @@ preserves its on-disk spelling. String literals keep their case.
   semicolon is allowed. Comments and multi-statement scripts are unsupported.
 - The [physical reader limits](../../README.md#exact-countdistinct) on
   key tables, byte arenas and individual page layouts still apply.
-  The argument-based reader has no spill. Unsupported data or an exhausted table can fail a
-  syntactically valid query. Reject partial output if the process exits
-  with a failure.
+  The [default argument reader](adaptive/README.md) can spill one-key
+  integer counts and complete join groups. Other shapes can still fail
+  when a table fills. Reject partial output on any failure.
 - General row projection, arbitrary arithmetic, casts and expressions,
   `HAVING`, general joins, subqueries, CTEs, set operations and window
   functions are tracked in the [roadmap](../../PLAN.md).
@@ -227,18 +236,32 @@ single-table scan, including the Zstandard decoder. It keeps the
 [buffered path](join/buffered.hex) that shares row groups for up to
 16 fact files, reuses Snappy decoding and batches complete CSV rows.
 
-The text build uses the same SQL frontend and join code. It changes
+The text build uses the shared SQL frontend and join code. It changes
 the Zstandard match copy and the path from text dictionary entries to
 grouping records. See the [single-CPU comparison](../../benchmarks/results/analytics/strings.md)
 for both codecs and the [instruction checks](../../tests/sql/text_layout.py)
 for the changed reader words.
+
+The sparse build keeps the text scan and frontend intact. It changes
+join lookup and aggregation in the [packed kernel](join/compact/README.md).
+The SQL grammar, worker count and key-count limits are unchanged.
+
+The [adaptive reader](adaptive/README.md) keeps that SQL grammar and
+adds a bounded fallback for a single integer grouping key with `COUNT(*)`
+and for inner aggregate joins. A fitting input does not require scratch.
+Supply `--scratch-mib M` or `--max-replays N` with one direct query to
+limit local file lengths or additional scan attempts. The prompt uses
+256 MiB of scratch and unrestricted replays. Other group shapes keep
+their existing capacities.
 
 Set `ZERODUCK_SQL_READER` on either a one-shot query or the prompt to
 compare builds. Each selection has its own cache in `.build`.
 
 | Selection | Source flag for `bash engine/sql/join/source.sh` | Executable | Bytes |
 |---|---|---|---:|
-| `text` (default) | `--text` | `zeroduck-text` | 74,204 |
+| `adaptive` (default) | `--adaptive` | `zeroduck-adaptive` | 79,216 |
+| `sparse` | `--sparse` | `zeroduck-sparse` | 74,672 |
+| `text` | `--text` | `zeroduck-text` | 74,204 |
 | `shared` | `--shared` | `zeroduck-shared` | 74,204 |
 | `decoder` | `--decoder` | `zeroduck-decoder` | 78,404 |
 | `buffered` | `--buffered` | `zeroduck-joins` | 82,576 |
@@ -261,16 +284,18 @@ results for [the shared and buffered readers](../../benchmarks/results/sql-compa
 
 ```sh
 bash tests/sql/layout.sh
-.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-text
-.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-text
-.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-adaptive
 .venv/bin/python tests/check_repl.py
 # With the optional verification tools installed
-.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-text
-.venv/bin/python tests/sql/check_join_plans.py --reader .build/zeroduck-text
-.venv/bin/python tests/sql/check_join_range.py --reader .build/zeroduck-text
-.venv/bin/python tests/sql/check_join_attributes.py --reader .build/zeroduck-text
-.venv/bin/python tests/sql/check_join_worker.py --reader .build/zeroduck-text
+.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_join_plans.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_join_range.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_join_attributes.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_join_worker.py --reader .build/zeroduck-adaptive
 .venv/bin/python verification/sql.py
-.venv/bin/python verification/joins.py --text --with-emulation
+.venv/bin/python verification/joins.py --adaptive --with-emulation
+.venv/bin/python tests/sql/check_adaptive.py
+.venv/bin/python -B workspace/check.py adaptive-boundaries adaptive-report
 ```

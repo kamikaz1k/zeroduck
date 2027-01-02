@@ -12,6 +12,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from check_queries import ROOT, execute
+from kernel_offsets import ADAPTIVE
 
 LOW, HIGH = -(1 << 63), (1 << 63) - 1
 MEASURES = ("count(*), sum(f.amount), count(f.amount), min(f.amount), max(f.amount), "
@@ -265,7 +266,14 @@ def statements(seed):
         yield "dim", ["fact"], sql
 
 
-def rejected():
+def beyond_capacity():
+    yield "keys131073", ["fact"], "SELECT count(*)" + JOIN
+    yield "split", ["split0", "split1"], "SELECT b.attr,count(*)" + JOIN + GROUP
+    yield "split", ["split1", "split0"], "SELECT b.attr,count(*)" + JOIN + GROUP + " LIMIT 0"
+    yield "rows1048577", ["split0"], "SELECT b.attr,count(*)" + JOIN + GROUP
+
+
+def rejected(adaptive=False):
     one = "SELECT count(*)" + JOIN
     for kind in ("LEFT", "RIGHT", "FULL OUTER", "SEMI", "ANTI", "NATURAL", "CROSS", "ASOF", "POSITIONAL"):
         yield "dim", ["fact"], one.replace("JOIN", kind + " JOIN")
@@ -297,11 +305,10 @@ def rejected():
         "SELECT count(*) FROM read_parquet('other') f JOIN d b ON f.fk=b.dk",
     ]:
         yield "dim", ["fact"], sql
-    for dim in ("-", "words", "ambig", "keys131073", "missing"):
+    for dim in ("-", "words", "ambig", "missing"):
         yield dim, ["fact"], one
-    yield "split", ["split0", "split1"], "SELECT b.attr,count(*)" + JOIN + GROUP
-    yield "split", ["split1", "split0"], "SELECT b.attr,count(*)" + JOIN + GROUP + " LIMIT 0"
-    yield "rows1048577", ["split0"], "SELECT b.attr,count(*)" + JOIN + GROUP
+    if not adaptive:
+        yield from beyond_capacity()
     yield "dim", ["fact", "bad"], one
     yield "dim", ["fact", "missing"], one
     yield "shared", ["only"], "SELECT sum(fk) FROM t JOIN d ON t.fk=d.fk"
@@ -318,6 +325,9 @@ def run(root, args):
     shutil.copyfile(Path(__file__).with_name("join_worker.sh"), root / "worker.sh")
     fixtures(root, args.seed)
     cases = list(statements(args.seed))
+    adaptive = sha256(args.reader.read_bytes()).hexdigest() == ADAPTIVE
+    if adaptive:
+        cases.extend(beyond_capacity())
     expected = []
     with duckdb.connect(config={"threads": 1}) as db:
         for dim, files, sql in cases:
@@ -336,7 +346,7 @@ def run(root, args):
     for key in ("", "b.attr, "):
         cases.append(("repeat", ["negative"], "SELECT " + key + MEASURES + JOIN + (GROUP if key else "")))
         expected.append((("5," if key else "") + f"{n},{LOW*n},{n},{LOW},{LOW},{LOW*n}/{n},{LOW*n}/{n}\n").encode())
-    invalid = list(rejected())
+    invalid = list(rejected(adaptive))
     cases.extend(invalid)
     expected.extend([None] * len(invalid))
     (root / "cases.tsv").write_text("".join(f"{dim}\t{','.join(files)}\t{sql}\n" for dim, files, sql in cases))

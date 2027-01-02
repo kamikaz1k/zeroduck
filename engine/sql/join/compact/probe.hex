@@ -1,0 +1,54 @@
+; Appended to the Text ELF. Labels pN are absolute packed word numbers.
+; p18551. Bounded attribute map. k5212 is now the common loop header.
+ f10310aa d0026091 6cffff17
+; p18554. Two aligned 64-bit multipliers. No control enters the literals.
+ b9e5e41c 6d4758bf eb113113 bb49d094
+; p18558. A biased 16-byte build offset divided by four gives the index
+; for a 4-byte store to slot+8. The upper word was zero (weight one).
+ 237c0253 72ffff17
+; p18560. Publish the sparse marker only after build and filtering.
+; With a scalar output retain the common multiplicity in the context.
+; Every occupied build slot must return exactly 1 to the measure pass.
+ 7f5912a9 612540f9 410100b5 6f5913a9
+ ff0500f1 20c3fe54 210080d2 a28d5ff8
+ 410400f9 8c0500f1 a1ffff54 13f6ff17
+; p18572. Unique grouped build. Use slot+8 as the reference map.
+ ff0500f1 e169fe54 11008092 d0220091 55ffff17
+; p18577. General predicate and nullable key route. x3 holds the
+; read-only table base. A zero base keeps the per-key worker hash.
+; x1 already contains the bucket. Preserve x4 and the validity cursor.
+ 23dcffb4 6110018b 310840a9 02c5ffb4
+ 3f020feb 40f2ff54 21400091 210003cb
+ 21544092 6100018b f8ffff17
+; p18588. Start a well-defined single-comparison page. Keep the existing
+; nullable path. One pair of constant loads per page, no per-key writes.
+ 63adffb4 e9fa0637 91fbff58 aefbff58
+; p18592. Apply the signed fact predicate, then probe shared key slots.
+ 0f8440f8 ff0110eb e2a79f9a 42c4829a
+ 4425c29a 64020036 e1fd51d3 a10700b5
+ e1090f8b 21444092 6110018b 221040a9
+ 040100b4 5f000feb 81010054 c203048b
+ 4f7040f8 ef050091 4f7000f8 e7040091
+; p18612. Emit one reference per logical row. Zero means no match.
+ a44500b8 6b0500f1 41fdff54 18f8ff17
+ 040080d2 fbffff17
+; p18618. Check the next 16-byte slot, wrapping inside 4 MiB.
+ 21400091 210003cb 21544092 6100018b edffff17
+; p18623 and p18631. Mix the 47-bit block, add 5*key and return
+; to the original 18-bit mask. Build and private-slot lookup.
+ 62f7ff58 217c029b 218041ca 42f7ff58
+ 217c029b e1b9418b 21080f8b 31f3ff17
+ 62f6ff58 217c029b 218041ca 42f6ff58
+ 217c029b e1b9418b 21080f8b 46fdff17
+; p18639 and p18646. Final and worker attribute hashes.
+ 63f5ff58 227c039b 428042ca 43f5ff58
+ 427c039b 42fc6ed3 0cfbff17
+ 83f4ff58 227c039b 428042ca 63f4ff58
+ 427c039b 42fc6ed3 2efeff17
+; p18653. Attribute interning.
+ a6f3ff58 457c069b a58045ca 86f3ff58
+ a57c069b a5fc6ed3 13ffff17
+; p18660. Defined page. Both constants are already in registers.
+ 217c119b 218041ca 217c0e9b e1b9418b 21080f8b c0ffff17
+; p18666. A rejected predicate still emits exactly one zero.
+ e1031faa e2f7ff17

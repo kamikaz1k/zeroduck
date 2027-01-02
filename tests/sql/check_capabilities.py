@@ -16,7 +16,7 @@ from check_queries import ROOT, execute
 sys.path.insert(0,str(ROOT/"benchmarks"))
 from sql.capabilities import DEMO, REPORT, PAGE, ROWS, checked, examples, markdown
 from sql.report import RELEASE, V47, BUFFERED, DECODER, SHARED
-from kernel_offsets import TEXT
+from kernel_offsets import ADAPTIVE, SPARSE, TEXT
 
 
 def read_rows(payload,ranked):
@@ -28,7 +28,8 @@ def read_rows(payload,ranked):
 
 
 def compare(root,apple,reader="shared"):
-    expected_digest = {"joins":BUFFERED, "shared":SHARED, "decoder":DECODER, "text":TEXT}[reader]
+    expected_digest = {"joins":BUFFERED, "shared":SHARED, "decoder":DECODER, "text":TEXT,
+                       "sparse":SPARSE, "adaptive":ADAPTIVE}[reader]
     queries=list(examples())
     root.chmod(0o755)
     (root/"orders").mkdir()
@@ -79,7 +80,7 @@ if __name__=="__main__":
         raise SystemExit("Enable assertions")
     ap=ArgumentParser(description=__doc__)
     ap.add_argument("--apple",action="store_true")
-    ap.add_argument("--reader",choices=("joins","shared","decoder","text"),default="shared")
+    ap.add_argument("--reader",choices=("joins","shared","decoder","text","sparse","adaptive"),default="shared")
     ap.add_argument("--out",type=Path,help="Write an independent comparison after the checks pass")
     ap.add_argument("--save",action="store_true",help="Write the checked answers to the project")
     args=ap.parse_args()

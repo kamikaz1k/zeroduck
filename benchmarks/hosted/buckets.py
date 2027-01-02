@@ -22,13 +22,13 @@ def bucket(key):
     return (x ^ (x >> 8)) & MASK
 
 
-def model(keys,counts):
+def model(keys,counts,index=bucket):
     require(len(set(keys))==len(keys),"control map changes equality")
     table=bytearray(MASK+1)
     starts=Counter()
     total=worst=0
     for i,key in enumerate(keys):
-        slot = first = bucket(key)
+        slot = first = index(key)
         while table[slot]:
             slot=(slot+1)&MASK
         if i<K:
@@ -41,7 +41,7 @@ def model(keys,counts):
                 mean_steps=round(total/sum(counts.values()),3),max_steps=worst)
 
 
-def build():
+def build(index=bucket, image=PIN):
     # The synthetic fixture draws on logical keys, including misses but
     # omitting the NULLs. One *hypothetical full-table search* per fact.
     facts=np.random.default_rng(78421).integers(0,K+3001,size=N)
@@ -56,8 +56,8 @@ def build():
             continue
         keys=(mixed if kind=="random" else sorted(mixed) if kind=="sorted"
               else [remap(i,kind) for i in range(K+3001)])
-        result[name]=model(keys,counts)
-    return dict(image=PIN,keys=K,buckets=MASK+1,non_null_fact_rows=sum(counts.values()),layouts=result)
+        result[name]=model(keys,counts,index)
+    return dict(image=image,keys=K,buckets=MASK+1,non_null_fact_rows=sum(counts.values()),layouts=result)
 
 
 def confirm(image):
@@ -76,12 +76,21 @@ def confirm(image):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--image",type=Path,help="Optional local packed ELF for instruction checks")
+    p.add_argument("--sparse",action="store_true",help="Model the shared sparse lookup in the new reader")
     p.add_argument("--write",action="store_true")
     a=p.parse_args()
-    if a.image:
-        confirm(a.image)
-    out=build()
+    if a.sparse:
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"tests/sql"))
+        from sparse_layout import SPARSE, bucket as sparse_bucket, verify
+        if a.image:
+            verify(a.image)
+        out=build(sparse_bucket,SPARSE)
+        OUT=TARGET.parent/"sparse/buckets.json"
+    else:
+        if a.image:
+            confirm(a.image)
+        out=build()
     if a.write:
         OUT.write_text(json.dumps(out,indent=2)+"\n")
     require(json.loads(OUT.read_text())==out, "stale bucket model")
-    print("Verified",len(out["layouts"]),"fallback layouts")
+    print("Verified",len(out["layouts"]),"wide join layouts",out["image"][:12])

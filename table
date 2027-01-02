@@ -3,11 +3,18 @@
 set -eu
 args=()
 dimension=
+budget=
+if [[ ${1:-} == --direct-limits ]]; then
+  [[ ${2:-} =~ ^[0-9]+(,[0-9]+)?$ ]] || exit 2
+  budget=$2
+  shift 2
+fi
 if [[ ${1:-} == --dimension ]]; then
   [[ -n ${2:-} && ( ${3:-} == --sql || ${3:-} == --repl ) ]] || exit 2
   dimension=$2
   shift 2
 fi
+[[ -z $budget || ${1:-} == --sql ]] || exit 2
 if [[ ${1:-} == --also ]]; then
   (( $# >= 2 )) || exit 2
   args+=("$1" "$2")
@@ -33,7 +40,7 @@ if [[ ${1:-} == --repl ]]; then
 elif [[ ${1:-} == --sql ]]; then
   (( ${#args[@]} == 0 && $# >= 3 )) || exit 2
   sql_mode=1
-  set -- "$1" "$2" "" "" "${@:3}"
+  set -- "$1" "$2" "$budget" "" "${@:3}"
 fi
 if (( !repl && $# < 5 )); then
   echo 'Usage: ./table [--also MEASURE2] [--by KEY] [--and|--or COL OP VALUE]... FILTER OP VALUE MEASURE [MODE] FILE...' >&2
@@ -52,13 +59,16 @@ if (( sql_mode )); then
   sql_src="$root/engine/sql"
   source_hex="$sql_src/reader.hex"
   case ${ZERODUCK_SQL_READER:-default} in
-    default|text) bin="$root/.build/zeroduck-text"; sql_build=--text ;;
+    default|adaptive) bin="$root/.build/zeroduck-adaptive"; sql_build=--adaptive ;;
+    sparse) bin="$root/.build/zeroduck-sparse"; sql_build=--sparse ;;
+    text) bin="$root/.build/zeroduck-text"; sql_build=--text ;;
     shared) bin="$root/.build/zeroduck-shared"; sql_build=--shared ;;
     buffered) bin="$root/.build/zeroduck-joins"; sql_build=--buffered ;;
     decoder) bin="$root/.build/zeroduck-decoder"; sql_build=--decoder ;;
     baseline) bin="$root/.build/join-bounded"; sql_build=--bounded ;;
-    *) echo 'ZERODUCK_SQL_READER must be default, text, shared, decoder, buffered or baseline' >&2; exit 2 ;;
+    *) echo 'ZERODUCK_SQL_READER must be default, adaptive, sparse, text, shared, decoder, buffered or baseline' >&2; exit 2 ;;
   esac
+  [[ -z $budget || $sql_build == --adaptive ]] || { echo 'Direct limits require the adaptive SQL reader.' >&2; exit 2; }
 fi
 pack=0
 if [[ ! -x $bin || "$source_hex" -nt $bin ]]; then pack=1; fi
@@ -66,7 +76,12 @@ if (( sql_mode )); then
   for part in "$sql_src"/join/*.hex "$sql_src"/join/source.sh "$sql_src"/frontend.hex "$root/engine/join-by.hex"; do
     if [[ $part -nt $bin ]]; then pack=1; fi
   done
-  if [[ $sql_build == --shared || $sql_build == --text || $sql_build == --decoder ]]; then
+  if [[ $sql_build == --adaptive ]]; then
+    for part in "$sql_src"/adaptive/{source.sh,*.hex} "$sql_src"/stream/{manifest,groups,scratch,merge,finish,output}.hex; do
+      if [[ $part -nt $bin ]]; then pack=1; fi
+    done
+  fi
+  if [[ $sql_build == --adaptive || $sql_build == --shared || $sql_build == --text || $sql_build == --sparse || $sql_build == --decoder ]]; then
     for part in "$sql_src"/join/compact/*.hex "$sql_src"/join/compact/copy.awk; do
       if [[ $part -nt $bin ]]; then pack=1; fi
     done
@@ -131,6 +146,11 @@ if [[ $native == 'Linux aarch64' ]]; then
   exec "$bin" "${args[@]}"
 fi
 command=(/table)
+if [[ ${sql_build:-} == --adaptive && ${budget%%,*} != 0 ]]; then
+  # As in file-list mode, keep all inputs read-only. The anonymous
+  # volume disappears with --rm. The reader opens files only on spill.
+  mounts+=(--mount type=volume,destination=/tmp)
+fi
 if (( repl )); then
   mounts+=(-i -v "$root/engine/repl.sh:/repl.sh:ro")
   if [[ -t 0 && -t 1 && -t 2 ]]; then mounts+=(-t); fi

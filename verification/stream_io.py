@@ -75,12 +75,18 @@ def run(
     first_run_change=None,
     short=False,
     trace=False,
+    direct_wait=None,
 ):
     cpu = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
     cpu.mem_map(IMAGE, rounded(len(image)), uc.UC_PROT_READ | uc.UC_PROT_EXEC)
     cpu.mem_write(IMAGE, image)
     cpu.mem_map(SP - (2 << 20), (2 << 20) + 65536, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
     args = ["reader", "--sql", sql, str(groups), str(budget), "scratch", "1"]
+    if direct_wait is not None:
+        # Supply just a child status. The direct reader must discard
+        # the worker state, rebind no files and execute its own serial
+        # fallback. The guest suite covers the actual fork and publish.
+        args = ["reader", "--sql", sql, str(budget), "", "a"]
     pos = SP + 4096
     values = [len(args)]
     for arg in args:
@@ -88,7 +94,7 @@ def run(
         cpu.mem_write(pos, raw)
         values.append(pos)
         pos += len(raw)
-    cpu.mem_write(SP, pack("<8Q", *values))
+    cpu.mem_write(SP, pack(f"<{len(values)}Q", *values))
     cpu.reg_write(arm.UC_ARM64_REG_SP, SP)
     calls = Counter()
     current = 0
@@ -137,6 +143,7 @@ def run(
             46: "truncate",
             93: "exit",
             215: "unmap",
+            220: "clone",
             222: "map",
             233: "advise",
             223: "hint",
@@ -163,7 +170,8 @@ def run(
                     return
                 opened[fd] = files[path]
             else:
-                require((path, c, d) == (b"scratch", 0x484002, 0o600), "unsafe temporary flags")
+                folder = b"scratch" if direct_wait is None else b"/tmp"
+                require((path, c, d) == (folder, 0x484002, 0o600), "unsafe temporary flags")
                 scratch[fd] = bytearray()
             respond(fd)
         elif key == "close":
@@ -222,8 +230,17 @@ def run(
         elif key in ("answer", "stats"):
             output[a].extend(cpu.mem_read(b, c))
             respond(c)
+        elif key == "clone":
+            require(direct_wait is not None and a==17 and b==0 and calls[key]<=8, "unexpected clone")
+            respond(416+calls[key])
         elif key == "wait":
-            respond(-errno.ECHILD)
+            if direct_wait is not None and calls["wait"]<=calls["clone"]:
+                states = direct_wait if isinstance(direct_wait,tuple) else (direct_wait,)
+                at = calls["wait"]-1
+                cpu.mem_write(b,pack("<I",states[at] if at<len(states) else 0))
+                respond(417+at)
+            else:
+                respond(-errno.ECHILD)
         elif key == "stat":
             respond(-errno.ENOSYS)
         else:

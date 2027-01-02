@@ -14,6 +14,31 @@ to the join. Moving that check would change which error handler runs.
 | `--decoder` | [decoder.hex](decoder.hex) shares five Zstandard regions | 78,404 B |
 | `--shared` | [common.hex](common.hex) and [shared.hex](shared.hex) also share metadata readers, formatting, Snappy dispatch and literal tables | 74,204 B |
 | `--text` | Shared plus the [Zstandard copy](zstd.hex) and [text offsets](offsets.hex) | 74,204 B |
+| `--sparse` | Text plus [join changes](sparse.hex) and [shared probes](probe.hex) | 74,672 B |
+
+The [default adaptive CLI](../../adaptive/README.md) builds on `--sparse`.
+The first 61,104 bytes of the sparse build match Text
+apart from the two ELF lengths. The source script checks the old word
+before selecting a replacement. The [layout test](../../../../tests/sql/sparse_layout.py)
+independently checks the allowed edits, jump destinations, two aligned
+constants and every literal load. It treats the 117 appended words as
+k5368–5484, including four data words at k5371–5374.
+
+For join key `k` interpreted as unsigned 64 bits, take the block number
+`k >> 17`. Multiply by A, XOR the product with its logical right shift by
+32, multiply by B and retain the top 18 bits. Both products wrap at
+64 bits. Call this result `mix(block)`. The initial bucket is
+`(5*k + mix(block)) mod 262144`. Within one block the added term is
+constant. Five has an inverse modulo the power of two, so different keys
+in that block start in different slots. When the block is zero the
+mix is zero and both multiplies can be skipped. Each block can collide
+with other blocks. Equality always checks the original key.
+
+Group labels reuse the existing invertible `x = k XOR (k << 2)`. Use
+`x` directly only if the entire 64-bit result fits in 18 bits. Otherwise
+use `mix(k)`. All six [hash sites](../../../../tests/sql/check_sparse.py)
+are compared with the corresponding models. Direct interval lookups
+bypass hashing even for nullable keys and compound filters.
 
 Text changes 147 words in the single-table code, including 91 slots that
 previously held alignment padding. Both callers use the same Zstandard

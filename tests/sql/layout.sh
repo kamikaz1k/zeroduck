@@ -19,6 +19,8 @@ function pack_join_reader() {
     bash engine/sql/join/source.sh "$@" >"$tmp/query.hex"
     .tools/zero pack --file "$tmp/query.hex" --out "$tmp/reader" --executable
     case "$name" in
+      zeroduck-adaptive) .venv/bin/python tests/sql/adaptive_layout.py "$tmp/reader" ;;
+      zeroduck-sparse) .venv/bin/python tests/sql/sparse_layout.py "$tmp/reader" ;;
       zeroduck-text) .venv/bin/python tests/sql/text_layout.py "$tmp/reader" ;;
       zeroduck-shared|zeroduck-decoder) .venv/bin/python tests/sql/compact_layout.py "$tmp/reader" ;;
       *) .venv/bin/python tests/sql/join_layout.py "$tmp/reader" ;;
@@ -32,6 +34,8 @@ pack_join_reader zeroduck-joins --buffered
 [[ $(shasum -a 256 < .build/join-bounded | cut -d' ' -f1) == 8cd67b20ac38fdcf9e8f57ccb9611c93e155dc25eee928ce92425f2808a38921 ]]
 pack_join_reader zeroduck-shared
 pack_join_reader zeroduck-text --text
+pack_join_reader zeroduck-sparse --sparse
+pack_join_reader zeroduck-adaptive --adaptive
 pack_join_reader zeroduck-decoder --decoder
 if [[ ${1:-} == --stages ]]; then
     pack_join_reader join-fixed --hash

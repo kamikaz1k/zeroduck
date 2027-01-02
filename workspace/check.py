@@ -159,6 +159,7 @@ def run_check(item, out, results):
             "remote-physical",
             "roadmap",
             "workspace",
+            "sql-conformance",
             "report-controls",
             "scatter-controls",
             "elastic-controls",
@@ -185,6 +186,34 @@ def run_check(item, out, results):
                     return dict(result, state="failed", reason="local worker coverage changed")
                 result["examples"] = metrics
             result["cases"] = sum(runs)
+        if item.key == "adaptive-boundaries":
+            result["reference"] = "adaptive/check.jsonl"
+            data = [json.loads(line) for line in log.read_text().splitlines() if line.startswith("{")]
+            reference = ROOT / "benchmarks/results" / result["reference"]
+            expected = [json.loads(line) for line in reference.read_text().splitlines()]
+            if data and data[0].get("references") == ["duck"]:
+                # Offline guests can lack the release archive. Do not credit an
+                # Iceblood comparison unless the guest actually ran it.
+                expected[0]["references"] = ["duck"]
+                for suite in expected[1:-1]:
+                    del suite["answers"]["ice"]
+            if data != expected:
+                return dict(result, state="failed", reason="incomplete adaptive SQL coverage")
+            counts = {r["suite"]: r["answers"]["adaptive"]["matched"] for r in data[1:-1]}
+            queries = sum(counts.values())
+            guards = sum(data[-1]["guards"].values())
+            result["cases"] = queries + guards
+            result["examples"] = dict(counts, guards=guards,
+                                      iceblood_cases=queries if "ice" in data[0]["references"] else 0)
+        if item.key == "join-transforms":
+            begin, end = [json.loads(line) for line in log.read_text().splitlines() if line.startswith("{")]
+            engines = set(begin["engines"])
+            if (begin["event"] != "begin" or begin["mode"] != "check"
+                    or engines - {"ice"} != {"zero", "new", "duck"}
+                    or end != {"event": "end", "failed": 0, "passed": {"transforms": 180, "limit": 4}}):
+                return dict(result, state="failed", reason="incomplete join transformation checks")
+            result["cases"] = sum(end["passed"].values())
+            result["examples"] = dict(end["passed"], iceblood_cases=result["cases"] if "ice" in engines else 0)
         if env.get("ZD_TEST_CHANNELS") == "1":
             counts = [tuple(map(int, line.split())) for line in meter.read_text().splitlines()]
             if not counts or any(
@@ -199,16 +228,20 @@ def run_check(item, out, results):
             if rows != [json.loads(line) for line in expected.read_text().splitlines()]:
                 return dict(result, state="failed", reason="cleanup replay differs")
             result["cases"] = len(rows)
-        differential = item.key.removeprefix("text-")
+        differential = item.key.removeprefix("text-").removeprefix("sparse-").removeprefix("adaptive-")
         if differential in ("sql-fuzz", "join-fuzz", "join-codec"):
             data = json.loads(log.read_text())
             ref = {"sql-fuzz": "sql-918284", "join-fuzz": "join-93811", "join-codec": "codec"}[differential]
             result["reference"] = "sql-compact/checks/shared-" + ref + ".json"
             expected = json.loads((ROOT / "benchmarks/results" / result["reference"]).read_text())
-            if item.key.startswith("text-"):
-                # Require exactly the same coverage and answers. The text
-                # binary has its own pinned hash in the layout audit.
-                expected["reader_sha256"] = hashlib.sha256((ROOT / ".build/zeroduck-text").read_bytes()).hexdigest()
+            if item.key.startswith(("text-", "sparse-", "adaptive-")):
+                # Require the same coverage and answers. Each reader
+                # has its own pinned hash in the layout audit.
+                image = ROOT / ".build" / ("zeroduck-" + item.key.split("-")[0])
+                expected["reader_sha256"] = hashlib.sha256(image.read_bytes()).hexdigest()
+            if item.key == "adaptive-join-fuzz":
+                # Four former capacity rejections are ordinary queries here.
+                expected.update(duckdb_queries=405, joins=404, expected_rejections=83)
             if data != expected:
                 return dict(result, state="failed", reason="SQL differential result differs")
             result["examples"] = {k: v for k, v in data.items() if type(v) is int}

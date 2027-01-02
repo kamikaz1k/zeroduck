@@ -1,0 +1,27 @@
+; b144. A partition never enters SQL projection or LIMIT. Publish
+; all grouped slots to the ordinary worker record, including NULL.
+f657feb4 ea1b42f9 4a1d43f9 6a95feb4
+4a014491 eb0316aa b5f7ff17 1f2003d5
+; b152. One scalar is a single aggregate in the reserved NULL slot.
+; Preserve full count, defined count, signed 128-bit sum and extrema.
+ea1b42f9 4a1d43f9 aa56feb4 4a014491
+4b1d40f9 6c210091 4c1d00f9 2c0080d2
+4c0100f9 6c014891 6c0100f9 9f1d00a9
+ed2b41f9 892101a9 ee2f41f9 8d3902a9
+ef3341f9 8f1900f9 09f6ff17 1f2003d5
+; b172. Parent is the only consumer. x27 = 0 identifies this private
+; union. A normal worker array ends at a nonzero mapped address.
+7be7feb5 800340f9 c00000b4 810f40f9
+390301ab c293ff54 afffff17 1f2003d5
+; b180. No early LIMIT. Use the original SQL presentation, once.
+f75342f9 f71b02f9 01008092 e13f01f9
+fc3701f9 ffff00f9 e12640f9 a10000b5
+ff3f00f9 0120a0d2 b502018b c0f4ff17
+f53f00f9 f60315aa 804740f9 608ffeb4
+14000094 7f000094 f2fdff97 944b40f9
+94fe46d3 0120a0d2 d602018b c10640f9
+3f0000f1 9406949a 130080d2 85000014
+; b208. Overflow in the window union. The just-copied slot is
+; unlisted. Remove occupancy, flush, and re-insert that same partial.
+1be8fdb5 5f0400f9 06000094 37f7ff17
+1f2003d5 1f2003d5 1f2003d5 1f2003d5

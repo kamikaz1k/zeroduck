@@ -12,9 +12,12 @@ cp table zeroduck "$client/"
 cp engine/repl.sh "$client/engine/"
 cp engine/sql/{reader,frontend}.hex "$client/engine/sql/"
 cp -R engine/sql/join "$client/engine/sql/"
+cp -R engine/sql/adaptive engine/sql/stream "$client/engine/sql/"
 cp engine/join-by.hex "$client/engine/"
 case ${ZERODUCK_SQL_READER:-default} in
-  default|text) image=zeroduck-text ;;
+  default|adaptive) image=zeroduck-adaptive ;;
+  sparse) image=zeroduck-sparse ;;
+  text) image=zeroduck-text ;;
   shared) image=zeroduck-shared ;;
   buffered) image=zeroduck-joins ;;
   decoder) image=zeroduck-decoder ;;

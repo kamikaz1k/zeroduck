@@ -1,0 +1,17 @@
+; Test only. Exercise every transition after seven distinct keys.
+7f1c00f1 ; 2062 7f8040f1 r2018
+7f1c00f1 ; 9185 7f8040f1 r9141
+9f1c00f1 ; 3097 9f8040f1 r3053
+e10080d2 ; 18790 4100a0d2 a122
+; Also bound join windows and all three distinct-set guards at seven.
+7f1c00f1 ; 16572 7f8040f1 k2018
+9f1c00f1 ; 17400 9f8040f1 k3053
+9f1c00f1 ; 18206 9f8040f1 k4987
+df1d00f1 ; 19428 df8140f1 b24
+bf1d00f1 ; 19447 bf8140f1 b43
+e10080d2 ; 19456 4100a0d2 b52
+3f1c00f1 ; 19735 3f8040f1 b331
+e10080d2 ; 19737 4100a0d2 b333
+020480d2 ; 19422 0202a0d2 b18
+; Preserve a distinct record budget so duplicates can still fit.
+bf8000f1 ; 18143 bf0044f1 k4912

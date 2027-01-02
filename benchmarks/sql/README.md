@@ -13,9 +13,16 @@ measured the bounded reader. Its exact image is still available with
 uses `ZERODUCK_SQL_READER=buffered`. The [shared reader](../results/sql-compact/README.md)
 is the earlier default. It has two-engine measurements for both single-table
 panels and the 18 joins, plus matched trials with the buffered reader.
-The current `text` build has a [separate comparison](../results/analytics/strings.md)
+The `text` build has a [separate comparison](../results/analytics/strings.md)
 on original files and matched pages compressed with Snappy or Zstandard.
-Pin `ZERODUCK_SQL_READER=shared` to replay the previous CLI checks.
+The earlier `sparse` reader uses the same single-table code and changes
+[how workers probe and aggregate joins](../results/sparse/README.md).
+The default [adaptive reader](../../engine/sql/adaptive/README.md)
+adds external grouped counts and bounded join attempts. Reproduce the
+[comparison with DuckDB and Iceblood](../results/adaptive/README.md)
+separately from the historical runs below.
+Set `ZERODUCK_SQL_READER=text` or `ZERODUCK_SQL_READER=shared` to replay
+the CLI checks on either older build.
 
 ## Check the saved experiment offline
 
@@ -43,6 +50,7 @@ bash tests/sql/layout.sh
 .venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-text
 .venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-text
 .venv/bin/python tests/sql/check_capabilities.py --reader text
+.venv/bin/python -B workspace/check.py sparse-hash sparse join-transforms single-node
 .venv/bin/python tests/check_repl.py
 ```
 

@@ -100,6 +100,35 @@ These layout checks, the [local proofs](../verification/README.md#sql-frontend-a
 and the [worker traces](../tests/sql/check_plans.py) cover different
 properties. They do not make arbitrary files safe.
 
+### Direct aggregate fallback
+
+The [adaptive reader](sql/adaptive/README.md) appends 736 words at
+byte 74,672 for grouping and 400 at 77,616 for joins. The
+[layout audit](../tests/sql/adaptive_layout.py) checks the 79,216-byte
+image, transfers across the old code boundary, literal pools, system
+calls, spill frames and disjoint buffers. This map applies to direct SQL
+and the prompt. Offsets in the following streaming section describe a
+different executable.
+
+| Region | Use |
+|---|---|
+| Plan [0x618, 0x650) | Ranking flag, grouped mode address, scratch controller, byte quota, join retry controller, window width and remaining attempts |
+| Local table [0, 16 MiB) | 262,144 slots of 64 bytes. Occupancy is limited to 131,072 non-NULL keys |
+| Single-table sort relative to the local base | Pointer arrays begin at 17 MiB and 17 MiB + 0x110000. Each can hold 131,073 pointers. Bins at 17 MiB + 0x220000 need 2,048 bytes below 20 MiB |
+| Join sort relative to the local base | Two 1 MiB arrays at 17 and 18 MiB. Eight passes sort only the non-NULL keys. After the final swap, a NULL pointer at index 131,072 can use the first word of the retired second array. Bins start at 19 MiB |
+| Join scanner [SP + 984, SP + 992) | Set before scanning. Zero selects the build, a positive plan address selects facts and a negated window address selects a retry build |
+| Private spill control, 1 MiB | Allocated on first flush. Eight buffered inputs, one output and pending merge state. A run uses 16-byte key/count records or 64-byte aggregate records. NULL stays separate |
+| Build scratch [4 MiB, 8 MiB) | Before probing, the duplicate path can count distinct attributes in 262,144 temporary 16-byte slots |
+| Join retry, 12 MiB shared | One writer at a time. Space for a 64-byte header, 131,073 pointers and as many 64-byte records after a reserved first MiB |
+| Join retry, 24 MiB private | Parent union and sorting space. Workers keep their ordinary mappings. Read a published batch only after a clean wait |
+
+The failed worker path discards its partial state before serial replay.
+The parent can consume an oversized union in successive runs without
+reopening inputs. The 240-byte grouped spill frame saves the suspended
+probe. Join children start with private state and publish to the same
+bounded area. Since the parent waits before admitting another child,
+memory does not grow with the number of windows. Total reads can grow.
+
 ### Streaming SQL
 
 The [separate one-shot reader](sql/stream/README.md) appends 800 words
@@ -389,9 +418,12 @@ For any other span `s`, the [range code](sql/join/dense.hex) uses unsigned
 `key - min < s` so either sign and intervals crossing zero need just one
 bounds comparison. A complete scalar interval needs no lookup table.
 The five 64-bit fields beginning at SQL context byte 288 hold the length,
-first key, scalar weight, optional map address and group count. A zero
-length selects the hash probe. For a simple dimension comparison the
-[hash path](sql/join/reduce.hex) also filters the fact key when it has no
+first key, scalar weight, optional map address and group count. With
+length zero, a zero first field selects the private per-key hash. A
+nonzero first field holds the shared build address for the sparse probe.
+The reader clears both fields before classifying the selected dimension.
+For a simple dimension comparison the
+[private hash path](sql/join/reduce.hex) also filters the fact key when it has no
 predicate of its own. An inner equality requires both values to match.
 
 For incomplete intervals the [span check](sql/join/bounded.hex) at
@@ -402,6 +434,28 @@ biased references below. Both probes reject out-of-range offsets before
 loading and skip a zero reference before updating a worker slot. Even
 the final four-byte load ends within the reserved 512 KiB. The parent
 finishes this map before starting workers. Each process runs one query.
+
+The [sparse probe](sql/join/compact/probe.hex) uses the same 4 MiB table
+for larger spans, including the wrapped zero at the signed endpoints.
+The parent changes the 8-byte payload of occupied slots **only after**
+establishing equal positive multiplicities. For scalar queries it saves
+the common weight at context +304 and normalizes each slot to 1.
+For grouped queries the number of selected records must also equal
+the distinct non-NULL key count. Otherwise the original table stays
+intact for per-key reduction. On the unique path the weight in each
+slot is 1, so the upper 32 bits are zero. The parent replaces the low
+word with the group reference. Record offset `16*i + 1` becomes index
+`4*i` after a 32-bit shift right by two. This drops the validity bit
+in the high word. The store at `base + 8 + 4*index` ends at byte
+`16*i + 11`, inside the original build slot. The parent finishes
+before k1324 reuses the occupied list. No new mapping is needed.
+
+With a zero span the map field at +312 distinguishes a compact result
+from the old per-key worker path. It holds the build base for a scalar
+or the build base plus eight for groups. Generic and defined-page probes
+compare full keys, wrap at 4 MiB and read the inherited mappings without
+writing to them. A miss emits a zero reference. Wide and bounded hits
+use the same private group slots and the same checked reducer.
 
 With a common weight the scalar probe writes only 0 or 1 as the reference
 for each logical row. At words 5136–5170 the measure pass intersects
@@ -416,7 +470,7 @@ workspace and all intervals exclude their upper bound.
 
 | Region | Use |
 |---|---|
-| 0–4 MiB | Original 262,144 key slots of 16 bytes each |
+| 0–4 MiB | 262,144 slots of 16 bytes. Key and multiplicity, or key and reference on the wide compact path. |
 | 4–8 MiB | 262,144 slots for interning arbitrary signed attributes. NULL has a separate reference. |
 | 8–8.5 MiB | Up to 131,072 four-byte references indexed by `key - min` |
 | 17–18 MiB | Original list of occupied key pointers |

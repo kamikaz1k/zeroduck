@@ -15,8 +15,8 @@ IMAGE = ROOT / ".build/zeroduck-sql"
 
 class Worker(PlanMachine):
     """Observe one fork child. No emulation of scheduling, parent merge or output."""
-    def __init__(self, query, path, *, zero_stack=False, fail_stack=False):
-        super().__init__(query, path, executable=IMAGE)
+    def __init__(self, query, path, *, zero_stack=False, fail_stack=False, executable=None):
+        super().__init__(query, path, executable=executable or IMAGE)
         if zero_stack:
             self.m.mem_write(STACK-0x100000, bytes(0x100000))
         self.fail_stack = fail_stack

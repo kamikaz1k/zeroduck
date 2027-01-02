@@ -6,6 +6,33 @@ cd "$(dirname "$0")"
 export LC_ALL=C
 buffered=0
 case ${1:-} in
+  --adaptive)
+    (( $# == 1 ))
+    exec bash ../adaptive/source.sh ;;
+  --sparse)
+    # Apply literal word replacements to the pinned Text image. Verify
+    # each old word before selecting the new one. The tail is raw ZeroLang.
+    bash source.sh --text | awk '
+      NR==FNR {
+        if (!NF || $1==";") next
+        if (NF!=5 || $2!=";" || $3!~/^[0-9]+$/ || $3 in before ||
+            length($1)!=8 || length($4)!=8 || $1 $4 ~ /[^0-9a-f]/) exit 2
+        before[$3]=$4; after[$3]=$1; next
+      }
+      {
+        for(i=1;i<=NF;i++) {
+          if(n in before) {
+            if ($i!=before[n]) exit 2
+            $i=after[n]; delete before[n]
+          }
+          printf "%s%s",$i,(n%4==3?"\n":" ")
+          n++
+        }
+      }
+      END {print "";if(n!=18551 || length(before))exit 2}
+    ' compact/sparse.hex -
+    cat compact/probe.hex
+    exit ;;
   --text)
     bash source.sh --buffered | awk -f compact/copy.awk - compact/common.hex compact/shared.hex compact/zstd.hex compact/offsets.hex
     exit ;;

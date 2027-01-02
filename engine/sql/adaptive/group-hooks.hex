@@ -1,0 +1,40 @@
+; Literal edits to the original SQL image and the existing stream tail.
+70350100 ; 24 b0230100 filesz
+70350100 ; 26 b0230100 memsz
+; The separate NULL pointer can be the 131073rd element of EITHER
+; radix array. Give both 1 MiB + 64 KiB, still below the 20 MiB boundary.
+3502a0d2 ; 2153 1502a0d2 r2109
+5704a0d2 ; 2155 1704a0d2 r2111
+; Binder, quota and wait. No per-row capacity check added.
+3c190014 ; 12222 f30300aa s18
+87140014 ; 13424 8efdff97 s1220
+92130014 ; 13658 b7e20291 s1454
+e4120014 ; 13838 378500f8 s1634
+e21e0854 ; 2063 c2cdff54 r2019
+c2a40454 ; 9186 42fdff54 r9142
+029e0754 ; 3098 22bcff54 r3054
+3b3f0014 ; 2549 49000034 r2505
+bae707b5 ; 2553 5a0000b5 r2509
+ec400014 ; 2144 840d0014 r2100
+; The two original callers now use the same BL/RET as sorted runs.
+85310014 ; 6093 a1f0ff17 r6049
+e2120014 ; 13936 fed1ff17 s1732
+c0035fd6 ; 2203 d92d0014 r2159
+; Use the live pointer pair when chaining sorts. Skipping a uniform
+; byte can return the sorted list in either buffer.
+ee400014 ; 2176 e00317aa r2132
+03000014 ; 19266 7efeff97 w598
+180080d2 ; 19269 1f2003d5 w601
+28bdff97 ; 19270 1f2003d5 w602
+fcffff17 ; 19271 1f2003d5 w603
+; Use the selected aggregate base and lazy control pointer. Internal
+; stream displacements (including the error continuation at a47) hold.
+6b820035 ; 18733 8bfeff35 w65
+aaffff17 ; 18858 fb031eaa w190
+abffff17 ; 18861 9c034891 w193
+a8beff17 ; 18886 e8cfff17 w218
+fb56f9b4 ; 19245 fb7efbb4 w577
+9c1743f9 ; 19248 9c034891 w580
+29bdff17 ; 19347 69ceff17 w679
+7bbaff97 ; 19361 bbcbff97 w693
+82bbff97 ; 19366 c2ccff97 w698

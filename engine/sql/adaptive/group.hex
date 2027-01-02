@@ -1,0 +1,23 @@
+; a0 = packed word 18668. Only the one-key integer COUNT(*) binder
+; can opt in to spilling. A string, measure or DISTINCT needs other state.
+b7e20291 602e40f9 1f3000f1 808dfd54
+771203f9 6aecff17
+; a6. Keep the address of the final mode word (includes any LIMIT).
+601243f9 400000b4 691203f9 378500f8
+19edff17
+; a11. Explicit ranking survives even without a tie key.
+780e03f9 06e9ff97 78ebff17
+; a14. argv[3] is scratch MiB, optionally followed by ',' and a replay
+; budget. Empty = 256 MiB and unrestricted retries. Zero forbids spill.
+f30300aa ea1340f9 4b014039 0d2080d2
+8b000034 1d000094 a0fd6bd3 400300b5
+adad6cd3 6d1a03f9 40040014 1f2003d5
+; a26,28,30. Capacity is reached on a NEW key only. The fact that the
+; parent already copied 64 bytes is special. Undo its occupancy first.
+110080d2 06000014 310080d2 04000014
+5f0400f9 510080d2 05000014 e1d741f9
+610000b4 000880d2 66b7ff17
+; a37. Save the remaining input registers. x1 and x3 are probe scratch.
+e417bfa9 e4cb41f9 89000014
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 cde6ff17

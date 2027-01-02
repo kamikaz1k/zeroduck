@@ -1,0 +1,7 @@
+; b352. Generic, defined, histogram, distinct and union probes.
+; Take the upper 18 bits of the wrapped 64-bit product.
+418aff58 e17d019b 21fc6ed3 c8baff17
+c189ff58 e17d019b 21fc6ed3 52c5ff17
+4189ff58 e17d019b 21fc6ed3 9ad6ff17
+c188ff58 e17d019b 21fc6ed3 f1e1ff17
+4288ff58 227c029b 42fc6ed3 c3beff17

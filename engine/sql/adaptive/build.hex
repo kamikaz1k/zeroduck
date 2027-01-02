@@ -1,0 +1,55 @@
+; b0 = packed word 19404. Padding before the b1 retry entry.
+; Only selected, defined build keys spend a row.
+; x2 = window control. Skip, take, and remember ONE lookahead. Skip
+; emits a zero measure reference just like a rejected key predicate.
+1f2003d5 e20311cb 110080d2 430440f9
+830000b4 630400d1 430400f9 e9faff17
+430840f9 830000b4 630400d1 430800f9
+03000014 420000f9 e2faff17 cef4ff17
+1f2003d5
+; b17. A full attribute log allows larger windows for heavy duplication.
+e15342f9 0202a0d2 222003f9 2c000014
+1f2003d5 1f2003d5 1f2003d5
+; b24. Multiple selected dimension rows share a key. Above G records
+; only, preflight the attribute set in the unused interning region.
+; Duplicates still use the existing per-key reducer. NULL is separate.
+df8140f1 097cff54 cf025091 0d0080d2
+e7400091 e108c1a8 21fc60d3 010200b4
+43b2ff58 437c039b 63fc6ed3 e411038b
+851840a9 c60000b4 5f0005eb 00010054
+63040091 63444092 f9ffff17 bf8140f1
+82020054 ad050091 823400a9 ce0500f1
+a1fdff54 c8fbff17
+; b50. The bounded width is at most the physical record capacity.
+e12243f9 410000b5 4100a0d2 810f00f9
+ffc301f9 20000014
+; b56. Capacity before publication only. Never retry I/O failures.
+000880d2 71b4ff17 1f2003d5 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; b64. All three admission checks run in the dimension frame BEFORE
+; probing or printing. Reject recursive fallback or a fact-side error.
+; One shared 12 MiB publication area and one private 24 MiB union.
+e10742f9 c1a1ffb5 f75342f9 e11e43f9
+81feffb5 000080d2 0118a0d2 620080d2
+230480d2 04008092 050080d2 c81b80d2
+010000d4 40a0ffb7 fc0300aa fc1e03f9
+e11a43f9 811300f9 c1abff10 811700f9
+9c1b00f9 190080d2 dcffff17 000080d2
+0130a0d2 620080d2 430480d2 04008092
+050080d2 c81b80d2 010000d4 009effb7
+; b96. The parent never changes the original query vector. Each child
+; starts with a fresh frame. Only a clean exit admits its partial.
+f50300aa 25010014 61424091 611e00f9
+7f0200f9 9f6700a9 810f40f9 810b00f9
+200280d2 010080d2 020080d2 030080d2
+040080d2 881b80d2 010000d4 009cffb7
+c00200b4 fa0300aa e0031aaa e1830e91
+020080d2 030080d2 882080d2 010000d4
+1f1000b1 20ffff54 1f001aeb 819aff54
+e9a343b9 69190035 600240f9 009affb4
+1b0080d2 1622a0d2 b602168b 83f7ff17
+1f2003d5 1f2003d5
+; b134. Re-enter the original build with a cleared private frame.
+ff431191 e1030091 a20880d2 3f7cbfa9
+420400f1 c1ffff54 06faff17 1f2003d5
+1f2003d5 1f2003d5

@@ -7,13 +7,26 @@
 [Open the local report](http://127.0.0.1:8798/movielens/plan#node) ·
 [Earlier ZeroDuck sizes](../results/sizes/README.md)
 
-This is a local comparison of the default `zeroduck-text` ARM64 reader,
+This is a local comparison of the default `zeroduck-adaptive` ARM64 reader,
 [DuckDB 2.0.1](https://github.com/duckdb/duckdb/releases/tag/v2.0.1) and
 [Iceblood 0.5.0](https://github.com/nicosuave/iceblood/releases/tag/v0.5.0).
 It measures the same Parquet inputs with the same machine budget. Call
 paths, supported SQL and output protocols differ. There is no object storage
 traffic during the queries. No remote index, Python analytics adapter,
 streaming reader or distributed runtime is included in the native image.
+
+The [adaptive comparison](../results/adaptive/README.md) records 36
+archive queries, grouped counts and join controls on four CPUs. It also
+separates cold launch from first answer on one CPU. The test readers force
+ordinary probes, shared lookup or tiny capacities. Check the saved runs
+with `python3 -B -S benchmarks/single_node/adaptive_report.py`.
+
+The earlier [sparse join comparison](../results/sparse/README.md) replays the
+original 18 joins and exercises 22 controls on four CPUs with the
+sparse and text builds. `bash benchmarks/single_node/sparse.sh check`
+also checks the public command, prompt, transformed IDs and key capacity.
+The historical Apple and hosted recordings used `zeroduck-text`. The
+preregistered controls retain that image for exact replay.
 
 The [Iceblood review](ICEBLOOD.md) ranks optimization opportunities.
 The [adversarial review](GENERALIZATION.md) examines how much the results
@@ -142,7 +155,7 @@ For new measurements use the existing [Apple guest](../vm/README.md),
 with its original local files, [holdout inputs](../vm/holdout.sh),
 pinned DuckDB CLI, `/scripts` and `/inputs` mounts and the project
 [guest Python runtime](../scatter/README.md). Build the current
-`.build/zeroduck-text` and prepare the [join inputs](../sql/joins/fixtures.py)
+`.build/zeroduck-adaptive` with `bash tests/sql/layout.sh` and prepare the [join inputs](../sql/joins/fixtures.py)
 including the scale and TPC-H files. The first invocation downloads the
 pinned Iceblood release archive if absent. The archive and release
 executables are checksum checked. No CLI is redistributed here.

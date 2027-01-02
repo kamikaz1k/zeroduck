@@ -1,0 +1,52 @@
+; b216. Save the complete union cursor. Sort the listed pointers
+; with the common radix function and clear ONLY their occupancy.
+f353bfa9 f55bbfa9 f763bfa9 f96bbfa9
+fb7bbfa9 fb0315aa f4eb41f9 060080d2
+14fdff97 804740f9 400000b5 3dfdff97
+6cfdff97 628640f8 0e000094 61825ff8
+3f0400f9 940600f1 61ffff54 85fdff97
+fb7bc1a8 f96bc1a8 f763c1a8 f55bc1a8
+f353c1a8 ffc301f9 c0035fd6 1f2003d5
+; b244. Append a 64-byte record at x2. The offset table and the
+; input records are disjoint from the common 64 KiB output block.
+81834091 21001a8b 400440ad 420c41ad
+200400ad 220c01ad 5a030191 5f4340f1
+80acff54 c0035fd6 1f2003d5 1f2003d5
+; b256, b264. The aligned record size is 64 in a join, 16 for counts.
+851b40f9 650000b4 9f1440f2 c7fdff17
+9f0c40f2 c5fdff17 1f2003d5 1f2003d5
+851b40f9 650000b4 00000191 d7fdff17
+00400091 d5fdff17 1f2003d5 1f2003d5
+; b272. Share run validation, block readers and the signed minimum
+; search. A join never asks for rank order. The pending row resides
+; at +0x400. x21 is its count, zero until the first head.
+821b40f9 620000b5 98c3ffb4 06feff17
+91031091 780500b4 d50000b4 9f0216eb
+00020054 e20311aa daffff97 1f2003d5
+020340f9 91031091 400440ad 420c41ad
+200600ad 220e01ad f40316aa f50317aa
+18000014 1f2003d5 1f2003d5 1f2003d5
+; b296. Equal keys. Count addition bounds defined count. A checked
+; uint64 row count bounds the exact sum of signed 64-bit measures
+; in signed 128 bits. Empty extrema are the regular neutral values.
+020340f9 b50217ab a284ff54 350600f9
+231241a9 251a42a9 271a40f9 492841a9
+4b3042a9 4d1840f9 6300098b 84000aab
+a5000b9a df000ceb c6b08c9a ff000deb
+e7c08d9a 231201a9 251a02a9 271a00f9
+e90318aa a3fdff97 c7fdff17 1f2003d5
+; b320. Finish the last pending row and seal the run.
+f581ffb4 e20311aa b2ffff97 eefdff17
+f67bbfa9 b3fdff97 f67bc1a8 c0035fd6
+; b328. A wide trial might see more groups in a later window.
+; Shrink exactly once, replay the uncommitted interval from its start.
+3f114071 c180ff54 810f40f9 3f8040f1
+6980ff54 4100a0d2 810f00f9 12ffff17
+; b336. Only advance the last run AFTER projection consumed its
+; current row. x19 is zero for a file cursor. NULL is always last.
+d385feb5 89030491 8efdff97 1f2003d5
+958340f9 bf0200f1 d502959a 28f4ff17
+; b344. Precompute the role at SP+984 before any scan. Zero = build,
+; positive = fact plan, negative = negated user-space window address.
+ffeb01f9 f10742f9 910600b5 f15342f9
+311e43f9 f10311cb f1ef01f9 03f8ff17

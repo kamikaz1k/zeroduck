@@ -5,11 +5,9 @@ from hashlib import sha256
 import io
 import json
 from pathlib import Path
-import platform
 import random
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -17,7 +15,8 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-ROOT = Path(__file__).resolve().parents[2]
+from conformance import ROOT, execute
+
 sys.path.insert(0, str(ROOT))
 from publication.replay import answers, sql_queries
 
@@ -217,20 +216,6 @@ def invalid():
         grouped+" GROUP BY k ORDER BY n DESC LIMIT 10; DROP TABLE t",
         "SELECT " + ",".join(["SUM(k)"]*33) + " FROM t",
     ]
-
-
-def execute(root, apple):
-    if apple:
-        rel = "/inputs/" + root.name
-        cmd = ["benchmarks/vm/guests.sh", "apple", "bash", rel+"/worker.sh", rel]
-    elif platform.system() == "Linux" and platform.machine() == "aarch64":
-        cmd = ["bash", str(root / "worker.sh"), str(root)]
-    else:
-        cmd = ["docker", "run", "--rm", "--network", "none", "--read-only",
-               "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user", "65534:65534",
-               "--tmpfs", "/tmp:rw,exec,size=8m", "--platform", "linux/arm64",
-               "-v", f"{root}:/case:ro", "rust:1.90-slim-bookworm", "bash", "/case/worker.sh", "/case"]
-    return subprocess.run(cmd, check=True, cwd=ROOT, stdout=subprocess.PIPE, timeout=420).stdout.splitlines()
 
 
 def run(root, options):

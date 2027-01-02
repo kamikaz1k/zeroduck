@@ -1,0 +1,7 @@
+; Test only. Disable histogram updates, small dictionary predicate
+; masks, the defined-page hit and direct attribute aggregation.
+; All qualifying keys go through full probes. The binder is unchanged.
+7af5ff17 ; 4742 230840a9 r4698
+01000014 ; 9075 02000014 r9031
+11000014 ; 9206 3f2100f1 r9162
+84000014 ; 18241 0d22a0d2 k5022

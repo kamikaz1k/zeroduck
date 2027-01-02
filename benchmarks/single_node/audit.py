@@ -16,6 +16,14 @@ IMAGES = {
     "duck":"d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627",
     "ice":"da7b198951eeff262fa027b39280d5ef0a50ca22ca75789640141595cd6619b2",
 }
+TEXT = "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107"
+SPARSE = "8460d4c30c236026f0ac73054a0a710a4114b0c060e8211e0fd17a782e05433a"
+ADAPTIVE = "fdac4e0234db9c62eb8eb0dc9c1b48379294d3432042ce4ed621029b25fe3a64"
+TEXT_SCRIPTS = {
+    "zeroduck": (11924,"a88cbfd787e04219bc276d935987c871e819f82cccd47d308dce91791be70047"),
+    "table": (4861,"93546c62fee670388b8606a8f6b1b4d1f0a5b6dbbf4cedce2ab3d52389c829fc"),
+    "engine/repl.sh": (2415,"01bc50e5166dd4d3b0c4be3bcef3fa007b5276808b3a6b47cb2a177789ac8d49"),
+}
 BOTH = ("single", "join")
 # Raw file stem, recording mode, CPUs, repetitions, case suites.
 LANES = {
@@ -86,8 +94,9 @@ def check_inventory(inv, latest, cores=8):
     require(set(inv["support"]) == {"zeroduck","table","engine/repl.sh"}, "launcher components")
     if latest:
         for path, info in inv["support"].items():
-            require(file_hash(ROOT/path) == info["sha"] and (ROOT/path).stat().st_size == info["bytes"],
-                    f"launcher drift {path}")
+            expected_script = (TEXT_SCRIPTS[path] if policy["stamp"]["zero"]==TEXT else
+                               ((ROOT/path).stat().st_size, file_hash(ROOT/path)))
+            require((info["bytes"], info["sha"])==expected_script, f"launcher drift {path}")
     files = inv["files"]
     refs = known_files()
     for p,r in files.items():
@@ -233,6 +242,7 @@ def verify(bundle, latest=False):
         check_host(bundle["host"])
     if latest:
         require(bundle["sources"] == source_ids(schema), "benchmark inputs changed since measurement")
+        require(bundle["inventory"]["policy"]["stamp"]["zero"] == ADAPTIVE, "current reader pin")
     inv = bundle["inventory"]
     check_inventory(inv, latest, 4 if schema==2 else 8)
     intervals = []

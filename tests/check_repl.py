@@ -23,8 +23,10 @@ READERS = {
     "decoder": ("zeroduck-decoder", "6ec822a8dc02c9e0d25372bb0cd9adddc7843d1c9f8d92327cfef570bce9af1b"),
     "shared": ("zeroduck-shared", "16aedd848f3efb77f071e56a34ada2ffb1bb60ad0cce89edafd17b5c09897a63"),
     "text": ("zeroduck-text", "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107"),
+    "sparse": ("zeroduck-sparse", "8460d4c30c236026f0ac73054a0a710a4114b0c060e8211e0fd17a782e05433a"),
+    "adaptive": ("zeroduck-adaptive", "fdac4e0234db9c62eb8eb0dc9c1b48379294d3432042ce4ed621029b25fe3a64"),
 }
-DEFAULT = "text"
+DEFAULT = "adaptive"
 
 
 def run(*args, stdin="", expected=0):
@@ -94,6 +96,10 @@ def main():
     source = subprocess.check_output(["bash", ROOT/"engine/sql/join/source.sh", "--"+DEFAULT], text=True)
     assert sql == bytes.fromhex(" ".join(line.partition(";")[0] for line in source.splitlines()))
     assert run("-q", SAMPLE, SOURCE, SOURCE).stdout == "6,200\n"
+    assert run("-q", SAMPLE, "--scratch-mib", "0", "--max-replays", "0", SOURCE).stdout == "3,100\n"
+    for wrong in [("--scratch-mib", "-1"), ("--max-replays", ""), ("--scratch-mib","2,3"),
+                  ("--max-replays","1","--max-replays","2"), ("--groups-in-memory","5")]:
+        assert not run("-q", SAMPLE, *wrong, expected=2).stdout
     assert not run("--sql", expected=2).stdout
     assert not run("--sql", "", expected=2).stdout
     assert not run("--sql", SAMPLE, "github:unknown-fixture", expected=2).stdout

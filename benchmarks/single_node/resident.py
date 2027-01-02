@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 
-from cases import EN, cases, digest, duck_args, ice_args, require, validate
+from cases import EN, cases, digest, duck_args, ice_args, reader, require, validate
 from collect import ENV, SEED, WORK, event, read_env, schedule
 
 U64 = struct.Struct("<Q")
@@ -47,7 +47,7 @@ def connection(c, engine, cpus):
     else:
         # These are the real REPL loop and native query image. File paths
         # were already resolved, as they are for both other connections.
-        args = ["/bin/bash", str(WORK/"engine/repl.sh"), str(WORK/".build/zeroduck-text"),
+        args = ["/bin/bash", str(WORK/"engine/repl.sh"), str(reader(WORK)),
                 c.get("dimension",""), *c["paths"]]
     with open(WORK/"stderr","wb") as err:
         p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err, env=ENV,

@@ -1,0 +1,3 @@
+; Test only. Keep the grouped / scalar reductions and force shared
+; lookup even when a direct-offset lookup would have been possible.
+2e010014 ; 18258 10020ecb k5040

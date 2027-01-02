@@ -24,6 +24,10 @@ CHANNEL_TESTS = {"remote-protocol", "remote-physical", "ice-publication", "repla
 CHECKS = [
     Check("facts", "audit", "Reader defaults, proof controls, capability page", f"{STD} workspace/facts.py"),
     Check(
+        "sql-conformance", "audit", "Select the SQL test runtime from the ELF target and host architecture",
+        f"{STD} tests/sql/test_conformance.py -v",
+    ),
+    Check(
         "analytics-capacity",
         "audit",
         "Verify the three-engine boundary matrix, fallback resources and review register",
@@ -217,6 +221,11 @@ CHECKS = [
     ),
     Check("layout", "build", "Build positional and SQL readers, check memory maps", "bash tests/layout.sh"),
     Check(
+        "adaptive-report", "audit",
+        "Verify matched answers, trial order, capacity boundaries and strategy timings",
+        f"{STD} benchmarks/single_node/adaptive_report.py",
+    ),
+    Check(
         "single-node",
         "build",
         "Check startup page residency, SQL answers and three-engine single-node timings",
@@ -309,6 +318,30 @@ for stage in ("plans", "range", "attributes", "worker"):
             ("tools", "layout"),
         )
     )
+    CHECKS.append(
+        Check(
+            "sparse-join-" + stage,
+            "build",
+            "Sparse join " + stage + " emulation",
+            f"{PY} tests/sql/check_join_{stage}.py --reader .build/zeroduck-sparse",
+            ("tools", "layout"),
+        )
+    )
+
+CHECKS.append(Check("sparse-hash", "build", "Check six hash sites, distribution and wrapped group references",
+                    f"{PY} tests/sql/check_sparse.py", ("tools", "layout")))
+for stage in ("plans", "range", "attributes", "worker"):
+    CHECKS.append(Check("adaptive-join-" + stage, "build", "Adaptive join " + stage + " emulation",
+                        f"{PY} tests/sql/check_join_{stage}.py --reader .build/zeroduck-adaptive",
+                        ("tools", "layout")))
+CHECKS.extend((
+    Check("adaptive-plans","build","Verify SQL binding, page eligibility and scheduling",
+          f"{PY} tests/sql/check_plans.py --reader .build/zeroduck-adaptive",("tools","layout")),
+    Check("adaptive-hash","build","Recheck inherited join probes and wrapped references",
+          f"{PY} tests/sql/check_sparse.py --reader .build/zeroduck-adaptive",("tools","layout")),
+    Check("adaptive-paths","build","Trace strategy choices, sort parity, replay, overflow and window partitioning",
+          f"{PY} tests/sql/check_adaptive.py",("tools","layout")),
+))
 
 # Run both SMT solvers on the archived contracts, including refutations.
 # Missing proofs and verifier refusals must remain visible in the evidence.
@@ -330,6 +363,18 @@ PROOFS = [
         "Shared join kernels",
         "verification/joins.py --shared --with-emulation --out",
         "sql-compact/checks/shared-proof.json",
+    ),
+    (
+        "sparse",
+        "Join kernels including both sparse probes and the group reference store index",
+        "verification/joins.py --sparse --with-emulation --out",
+        "sql-compact/checks/sparse-proof.json",
+    ),
+    (
+        "adaptive",
+        "Direct SQL radix buffers, join strategies, window advancement and aggregate merging",
+        "verification/joins.py --adaptive --with-emulation --out",
+        "adaptive/proof.json",
     ),
     (
         "buffer",
@@ -393,8 +438,12 @@ PROOFS = [
     ),
 ]
 for key, what, script, receipt in PROOFS:
-    needs = ("tools", "layout") if key in ("frontend", "joins", "buffer") else SOLVERS
+    needs = ("tools", "layout") if key in ("frontend", "joins", "sparse", "adaptive", "buffer") else SOLVERS
     CHECKS.append(Check(key, "proofs", what, f"{PY} {script} {{out}}/{key}.json", needs, receipt))
+
+CHECKS.append(Check("model-adaptive", "proofs", "Check commit and retry, matching pairs, sorting and sum range",
+                    f"{PY} verification/adaptive_model.py --save {{out}}/model-adaptive.json",
+                    SOLVERS, "adaptive/model.json"))
 
 for model in ("publication", "catalog", "lineage", "manifests", "membership", "regions"):
     CHECKS.append(
@@ -573,6 +622,46 @@ CHECKS += [
         "Exercise both shared Zstandard entries on the text build",
         f"{PY} tests/sql/check_join_codec.py --apple --reader .build/zeroduck-text",
         VM,
+    ),
+    Check(
+        "sparse-capabilities", "guest", "SQL examples and expected refusals on the sparse reader",
+        f"{PY} tests/sql/check_capabilities.py --apple --reader sparse", VM,
+    ),
+    Check(
+        "sparse-sql-fuzz", "guest", "Replay single-table SQL differential cases on the sparse reader",
+        f"{PY} tests/sql/check_queries.py --apple --reader .build/zeroduck-sparse --seed 918284", VM,
+    ),
+    Check(
+        "sparse-join-fuzz", "guest", "Replay join differential cases on the sparse reader",
+        f"{PY} tests/sql/check_joins.py --apple --reader .build/zeroduck-sparse --seed 93811", VM,
+    ),
+    Check(
+        "sparse-join-codec", "guest", "Check both shared Zstandard entries on the sparse reader",
+        f"{PY} tests/sql/check_join_codec.py --apple --reader .build/zeroduck-sparse", VM,
+    ),
+    Check(
+        "adaptive-capabilities", "guest", "SQL examples and expected refusals on the adaptive reader",
+        f"{PY} tests/sql/check_capabilities.py --apple --reader adaptive", VM,
+    ),
+    Check(
+        "adaptive-sql-fuzz", "guest", "Single-table SQL differential replay on the adaptive reader",
+        f"{PY} tests/sql/check_queries.py --apple --reader .build/zeroduck-adaptive --seed 918284", VM,
+    ),
+    Check(
+        "adaptive-join-fuzz", "guest", "Join SQL replay including previously rejected build and output limits",
+        f"{PY} tests/sql/check_joins.py --apple --reader .build/zeroduck-adaptive --seed 93811", VM,
+    ),
+    Check(
+        "adaptive-join-codec", "guest", "Both Zstandard entries on the adaptive reader",
+        f"{PY} tests/sql/check_join_codec.py --apple --reader .build/zeroduck-adaptive", VM,
+    ),
+    Check(
+        "adaptive-boundaries", "guest", "Compare automatic, forced and spilled strategies with the exact oracle",
+        "bash benchmarks/single_node/adaptive.sh check", VM,
+    ),
+    Check(
+        "join-transforms", "guest", "180 data transformations and four dimension boundary cases against an independent oracle",
+        "bash benchmarks/single_node/sparse.sh check", VM,
     ),
     Check(
         "stream-cli",

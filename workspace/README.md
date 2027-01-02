@@ -12,6 +12,21 @@ for V1 codecs, key saturation, typed results, index and endpoint errors
 and `analytics-report` for the paired runs and dashboard. This path
 still needs live R2 validation. S20 needs two independent machines.
 
+**A08, A09 and A16.** The [direct SQL reader](../engine/sql/adaptive/README.md)
+can spill an integer grouped count and process aggregate joins in
+windows. `adaptive-paths` traces strategy selection and failure cases.
+`adaptive` and `model-adaptive` check instruction slices and an abstract
+window model. `adaptive-boundaries` runs the [native tests](../tests/sql/adaptive_guest.py)
+against independent answers, DuckDB and, when available offline, Iceblood.
+`adaptive-report` rechecks [saved performance](../benchmarks/results/adaptive/README.md)
+on all three engines. Query scratch uses only the guest's local disk.
+
+**A04 and V04.** The [earlier local join reader](../benchmarks/results/sparse/README.md)
+shares sparse lookups and reduces by result group when safe. `join-transforms`
+runs both local readers and DuckDB on 180 equivalent queries plus four key
+limits. It also runs Iceblood when the pinned archive is present. `single-node`
+replays the four-CPU timings, models the hash probes and checks the dashboard.
+
 **Single-node tracking.** The [benchmark explorer](https://kamikaz1k.github.io/zeroduck/benchmarks.html)
 tracks ZeroDuck, DuckDB and Iceblood separately on [GitHub ARM64](../benchmarks/results/hosted/README.md)
 and [Apple Silicon](../benchmarks/results/single_node/README.md). Follow the
@@ -98,7 +113,10 @@ boundary. These examples are starting points.
 | Change | Checks to combine |
 |---|---|
 | Plan or dashboard | `roadmap` and the report checks for each displayed measurement |
+| [SQL test dispatch](../tests/sql/CONFORMANCE.md) | `sql-conformance` checks Linux ARM64 and x86-64 selection with synthetic headers. Actual reader tests and proofs still cover the ARM64 builds. |
 | Schema-bound analytical SQL | `analytics-layout analytics-keys analytics analytics-guest analytics-report pool-protocol scatter-report scatter-controls` |
+| Direct counts and joins | `adaptive-plans adaptive-hash adaptive-paths adaptive model-adaptive adaptive-capabilities adaptive-sql-fuzz adaptive-join-fuzz adaptive-join-codec adaptive-boundaries adaptive-report` |
+| Historical SQL joins | `sparse-hash sparse sparse-join-plans sparse-join-range sparse-join-attributes sparse-join-worker sparse-capabilities sparse-sql-fuzz sparse-join-fuzz sparse-join-codec join-transforms single-node` |
 | Direct SQL text and compression | `text-copy text-offsets text-plans text-capabilities text-sql-fuzz text-join-fuzz text-join-codec analytics-report` |
 | Worker selection, admission or limits | `pool-protocol pool-sharing pool-budget` |
 | Live reader changes, projected batch sizes or reader replay | `capacity-protocol capacity-model capacity-report rounds-protocol peer-guest` |
@@ -144,11 +162,11 @@ with the same evidence requirements. Omit the flag to collect all failures.
 | `--r2-pin --readers N` | [Isolated workers](../benchmarks/elastic/README.md) · [Coordinator](../benchmarks/elastic/query_job.py) · [GET-only binding](../benchmarks/elastic/read.mjs) | Same aggregate subset. Local pipes carry assignments and counts. Workers can retry. Rerun after coordinator loss. |
 | `--checkpoint-dir NEW_DIR` or `--resume-job DIR` | [Local storage](../benchmarks/elastic/attached.py) · [Checkpoint protocol](../benchmarks/elastic/journal.py) | Same read-only requests, optional process restart using one trusted disk. The separate legacy `--r2-checkpoints` experiment persists jobs and replies in R2. Both require retained inputs and explicit cleanup. |
 | Worker-pool `--checkpoint-dir NEW_DIR --restart-limit N` | [Supervisor](../benchmarks/platforms/supervise.py) · [User guide](../benchmarks/platforms/README.md#recovery-on-the-same-disk) | Optional native Linux ARM64 child restart after SIGKILL, one to three replacements. Charges both index and data across attempts. Manual worker-pool reopen uses `--resume DIR`. |
-| `./zeroduck` and `-q` | [Launcher](../zeroduck) → [reader selection](../table) → [SQL](../engine/sql/README.md) | Default `text` reader, 74,204 bytes. Filtered aggregates, exact distinct, ranking and restricted integer inner joins. See [28 capability rows](../engine/sql/CAPABILITIES.md). |
+| `./zeroduck` and `-q` | [Launcher](../zeroduck) → [reader selection](../table) → [SQL](../engine/sql/README.md) | Default `adaptive` reader, 79,216 bytes. Filtered aggregates, exact distinct, ranking and restricted integer inner joins. See [28 capability rows](../engine/sql/CAPABILITIES.md). |
 | `--files-from` | [Counted list and spill](../engine/sql/stream/README.md), 60,208 bytes | One file at a time. Scalar integer aggregates or one signed key and grouped `COUNT(*)`. Merge counts before ranking. |
 | `--r2-pin` | [Range planner and reader](../engine/sql/remote/README.md), 62,192 and 60,288 bytes | One immutable prepared snapshot. ZeroLang binds SQL, selects ranges, decodes, aggregates and spills. [Python transport](../benchmarks/remote_stream/query.py) walks the trees, downloads, checks integrity and hands off files. One reader owns the aggregate. |
 | Index creation | [Packed code](../engine/index/README.md) · [Iceberg adapter](../benchmarks/census/STUDY.md) · [Page publication](../benchmarks/remote_stream/README.md#what-a-reader-receives) | Build key → candidate row-group mappings. Publish immutable coverage for a pinned version. Unknown coverage requires a scan or a refusal. Recheck the SQL predicate. |
-| Historical controls | [Sizes](../benchmarks/results/sizes/README.md) · [joins](../benchmarks/results/sql-compact/README.md) | The 57,008-byte single-table image is a separate control. `ZERODUCK_SQL_READER` also selects `shared`, `buffered`, `decoder` or `baseline`. The default is `text`. Compare hashes even when lengths agree. |
+| Historical controls | [Sizes](../benchmarks/results/sizes/README.md) · [joins](../benchmarks/results/sql-compact/README.md) | The 57,008-byte single-table image is a separate control. `ZERODUCK_SQL_READER` also selects `sparse`, `text`, `shared`, `buffered`, `decoder` or `baseline`. The default is `adaptive`. Compare hashes even when lengths agree. |
 
 The [memory map](../engine/MEMORY.md) and [layout checks](../tests/layout.sh) cover static regions and selected branches. Use trusted Parquet inputs. An assertion about a particular layout, query or benchmark applies only to that build and workload.
 
@@ -174,7 +192,8 @@ remote query latency or production memory enforcement.
 | Earlier Iceberg compatibility capture | 4,096 files per capture. The smaller of the 65,536-file directory budget and 4,096-file fetch budget wins. | [Budget](../benchmarks/census/ice_limits.py) · [inventory](../benchmarks/census/ice_parts.py) |
 | Remote physical layout | At most 64 row groups per file, 65,535 footer bytes, 8 MiB per group range and 98,000,000 bytes per projected file. | [Page format](../benchmarks/remote_stream/r2_pages.py) |
 | Reader working set | 8 files per frame by default, up to 64. Two projected file slots, six download workers and eight cached pages of up to 256 KiB. | [Options and queue](../benchmarks/remote_stream/query.py) · [wire protocol](../benchmarks/remote_stream/runtime.py) |
-| Grouping | `--groups-in-memory` defaults to 131,072 local or 8,192 remote non-NULL keys. `--scratch-mib` defaults to 256. Zero forbids spill. | [Spill contract](../engine/sql/stream/README.md#limits-and-reporting) |
+| Direct SQL | Up to 131,072 live non-NULL keys. `--scratch-mib` defaults to 256. `--max-replays` defaults to unrestricted. Set either to zero to prohibit that operation. | [Direct SQL budgets](../engine/sql/adaptive/README.md) |
+| Streaming groups | `--groups-in-memory` defaults to 131,072 local or 8,192 remote non-NULL keys. `--scratch-mib` defaults to 256. Zero forbids spill. | [Spill contract](../engine/sql/stream/README.md#limits-and-reporting) |
 | Cumulative remote query | `--reads` 65,536 and `--data-mib` 8,192. `--index-gets` 16,384 and `--index-mib` 256. `--result-mib` 256. Reaching either bound can prevent completion. | [CLI](../zeroduck) · [remote adapter](../benchmarks/remote_stream/cli.py) |
 
 A key budget does not cap process RSS. Time, transfer volume, output and temporary storage can grow. A refused query has no answer. A successful empty query does.
@@ -352,6 +371,16 @@ on each replay. As an independent diagnostic, we also ran the same
 with the same solvers. All 14 emitted formulas matched byte for byte.
 The successful receipts differed only in timing. The release check
 continues to require the pinned binary. No automatic retries.
+
+On 2 January a fresh run timed out in Bitwuzla on the non-vacuity
+checks for `product-scale` (`26b275fd5c3d`) and `to_build`
+(`ecfee04ad690`). Z3 returned SAT for both. For `to_build` the Mac
+showed an idle Z3 child, an exited child and all 88 samples in
+`scr_children_wait` inside `kevent`. Six isolated replays of each
+fragment produced matching code, spec, hints and condition-set digests.
+Both solvers agreed on every condition. The first condition took
+11–30 ms and 12–15 ms respectively. The failed run remains in local
+history. A full clean pass is still required to replace the record.
 
 ## Where to update things
 

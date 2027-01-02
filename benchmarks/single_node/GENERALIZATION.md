@@ -1,5 +1,19 @@
 # How far do the single-node results travel?
 
+**Follow-up on 2 January 2027.** The [sparse join reader](../results/sparse/README.md)
+addresses the key-spacing penalty found below. The new regression suite
+changes keys, aliases, schema order, shard counts and encodings while
+checking complete answers. The observations below describe the previous
+`text` reader. The need for new independent data remains.
+
+The [direct reader study](../results/adaptive/README.md) repeats those
+controls after enabling local spill and join replay. Forcing different
+paths on identical inputs measures how much ZeroDuck gains from its
+shortcuts, including dictionary histograms, assigning result groups
+during the build and using direct offsets.
+It also records where the general and fast paths cost the same and where
+overflow makes ZeroDuck slower than DuckDB and Iceblood.
+
 **The recorded gains hold for these specific queries. Generalization remains open.**
 I found no evidence that the tested plans require ClickBench field names.
 The bigger risks are the workloads chosen, physical layouts and which command
