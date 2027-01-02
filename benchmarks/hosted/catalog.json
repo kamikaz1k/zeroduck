@@ -1,0 +1,1167 @@
+{
+  "uci": "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff",
+  "layouts": {
+    "snappy-plain": {
+      "facts": [
+        {
+          "file": "snappy-plain-0.parquet",
+          "sha": "e872fb133d784befef962440c6cc3e4375a2b49ae046d6fc404382302a6b6157",
+          "bytes": 1899272,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-plain-1.parquet",
+          "sha": "2416d1003332d430250dcdd551cd35dfc105276b292b93b17d08480e0f66c8f4",
+          "bytes": 1861545,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-plain-2.parquet",
+          "sha": "61a4b63c2e28c74b4e52ffb8dbd1bed43fbfa708fc0370be1a1efa55363c9139",
+          "bytes": 1912712,
+          "rows": 259408
+        },
+        {
+          "file": "snappy-plain-3.parquet",
+          "sha": "4bcab0c3fd5cb5dff6b89806641b5c365759b73062a13426d905e2daa3126f93",
+          "bytes": 1866341,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-plain-4.parquet",
+          "sha": "b0907f561140fb3e876670c383c2ac8f71a525a390c4932d4af6aa9cb31cd957",
+          "bytes": 1906880,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-plain-5.parquet",
+          "sha": "b9c07c0adfc149d235165d35f0772f74256ae22d7b8a631a160acec5da03bb69",
+          "bytes": 1868047,
+          "rows": 259408
+        },
+        {
+          "file": "snappy-plain-6.parquet",
+          "sha": "8a232512e7d79fac1bed260a6fe68d502f4b26dd50ce2e76f5bf106020c037bf",
+          "bytes": 1907011,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-plain-7.parquet",
+          "sha": "1c46427c0ae64b0d7f9f5ec424b323c83804b3ac00d05ba6b73bd0bad5364933",
+          "bytes": 1854168,
+          "rows": 259408
+        }
+      ]
+    },
+    "snappy-dict": {
+      "facts": [
+        {
+          "file": "snappy-dict-0.parquet",
+          "sha": "f1b4d1740a22e855e079657701ba7750657be697698892e428e17322bda4d8dc",
+          "bytes": 2079515,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-dict-1.parquet",
+          "sha": "bd8becbedb68bc413ac4dec5ae3562afec4c47cc46ba05778914ac732672b070",
+          "bytes": 2064459,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-dict-2.parquet",
+          "sha": "484bb36f2dc9473df4e18f8873099704b463a93d16334707f598ff3813df796c",
+          "bytes": 2091066,
+          "rows": 259408
+        },
+        {
+          "file": "snappy-dict-3.parquet",
+          "sha": "cc3439286980e268533acb4a1571a3b70e036116c25c6e6ff11c95aafa3a0d82",
+          "bytes": 2049518,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-dict-4.parquet",
+          "sha": "0ecf155cc33e00e78b4360efed0cebd5e5f33828d275ac6dff797c26ba008341",
+          "bytes": 2081904,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-dict-5.parquet",
+          "sha": "59c2089827ae7dbe730999b7d733a8871ae74d7be3c78abc3946894734f6b578",
+          "bytes": 2048929,
+          "rows": 259408
+        },
+        {
+          "file": "snappy-dict-6.parquet",
+          "sha": "130b0784b74d2f0ada38828af7f67007c3c0b9ef14c6cdd048d382a1ed04e389",
+          "bytes": 2075092,
+          "rows": 259407
+        },
+        {
+          "file": "snappy-dict-7.parquet",
+          "sha": "aa4153225afca64bfc038102c7b8e4c8ba9e2b6e4edf89ccd16f0b31c442c0f2",
+          "bytes": 2029973,
+          "rows": 259408
+        }
+      ]
+    },
+    "zstd-plain": {
+      "facts": [
+        {
+          "file": "zstd-plain-0.parquet",
+          "sha": "ad0294b9383f9b971d9bd685a03e518456ddfca25ba510e0e7d6f27074a9d3b1",
+          "bytes": 586346,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-plain-1.parquet",
+          "sha": "d1bc3c09fc799b2b9f34f9048ee6b29758bbd4dc61cfaeda15ac2204b755345e",
+          "bytes": 561005,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-plain-2.parquet",
+          "sha": "1b6dad6285b44219ea156fa3141b8e0841f0fa61962b1d6a94f30f262f763530",
+          "bytes": 581949,
+          "rows": 259408
+        },
+        {
+          "file": "zstd-plain-3.parquet",
+          "sha": "003cfb6132c908254be85a5b6f3c64b74a7dff4ecbd4fc5b304df8b0f21b71a5",
+          "bytes": 558389,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-plain-4.parquet",
+          "sha": "b5456c76648ca287b31343a5c2df1aa41006d135ffeba4f60983368078266d42",
+          "bytes": 587253,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-plain-5.parquet",
+          "sha": "b9aac458ade52bf3afc5992bc5e37ca852400aa842461f7bc47e0c041aba85d4",
+          "bytes": 546046,
+          "rows": 259408
+        },
+        {
+          "file": "zstd-plain-6.parquet",
+          "sha": "20b32c797351d5ebec37e55d4e6938366a5d33ffb7eda44b14c32a46cfbbc30c",
+          "bytes": 560957,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-plain-7.parquet",
+          "sha": "e4759fdebca6c560e5f5e9e9575266dc4fc845d98ac8531643c94ff0dff29048",
+          "bytes": 530505,
+          "rows": 259408
+        }
+      ]
+    },
+    "zstd-dict": {
+      "facts": [
+        {
+          "file": "zstd-dict-0.parquet",
+          "sha": "c36fae5ea0636c8ae4c3d522aca56ae2d16679239d18e3b50dc6e56a8d19b646",
+          "bytes": 1084937,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-dict-1.parquet",
+          "sha": "a6866a127502c12b1e331d6e51ea466ea9628c9e52914a167a561a4440e7fc2f",
+          "bytes": 1047960,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-dict-2.parquet",
+          "sha": "cedc41542f5137763e27f658a721506e19d4325cc93cf561f3f17e1781118678",
+          "bytes": 1079524,
+          "rows": 259408
+        },
+        {
+          "file": "zstd-dict-3.parquet",
+          "sha": "ceafc759e23d41f0edea49a55fe309eea853a26cc70749773a73639a984e8392",
+          "bytes": 1047437,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-dict-4.parquet",
+          "sha": "c1549cf035e2abf9367e4898fa7bba3aea9076d1a4ec1de20428155e1ea7bfb7",
+          "bytes": 1090265,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-dict-5.parquet",
+          "sha": "c34af656945b54ff9b80702d2d8372eb6a711ea9978c5300b22c46f29f1c75e8",
+          "bytes": 1045248,
+          "rows": 259408
+        },
+        {
+          "file": "zstd-dict-6.parquet",
+          "sha": "3c51d9e0d57155a8ceb0adaeddca8cd57431494addeb45aabd8b66603e4b6a78",
+          "bytes": 1059708,
+          "rows": 259407
+        },
+        {
+          "file": "zstd-dict-7.parquet",
+          "sha": "6001e24624744458bc2d991a9abf50ce55d7841b12d85056a23ab2c62fac49ea",
+          "bytes": 1017988,
+          "rows": 259408
+        }
+      ]
+    },
+    "dense-16": {
+      "facts": [
+        {
+          "file": "dense-16-00.parquet",
+          "sha": "32a15e7edd72738f5615958249fde31372d9e40a9951d6f7be30428d00dd544c",
+          "bytes": 65657,
+          "rows": 4096
+        },
+        {
+          "file": "dense-16-01.parquet",
+          "sha": "bdc0123761d73f75c2d5ed97044cdd2774c99c438006c61000af3f7fd7a0c1e7",
+          "bytes": 195523,
+          "rows": 12288
+        },
+        {
+          "file": "dense-16-02.parquet",
+          "sha": "3dd88342abd2afab5b26c75d06c365b2a393615daba9a559884d2ece880a304b",
+          "bytes": 325513,
+          "rows": 20480
+        },
+        {
+          "file": "dense-16-03.parquet",
+          "sha": "6109a4d9c39ee0dd3139ce016f1354a745ab4f9978dd128b8cbf12aee37836eb",
+          "bytes": 455368,
+          "rows": 28672
+        },
+        {
+          "file": "dense-16-04.parquet",
+          "sha": "387faaf5738e11cd45d280ff1a0a4175126341210abebfb58548c3767ee1d300",
+          "bytes": 585596,
+          "rows": 36864
+        },
+        {
+          "file": "dense-16-05.parquet",
+          "sha": "2c8324b628e444dbabea539094215315a9787f11dd6085cc160365ef3161970f",
+          "bytes": 715454,
+          "rows": 45056
+        },
+        {
+          "file": "dense-16-06.parquet",
+          "sha": "01a9b58ff7b5989e1acff8639a617c1fd4fc68e71caf180192538771de5741d2",
+          "bytes": 845445,
+          "rows": 53248
+        },
+        {
+          "file": "dense-16-07.parquet",
+          "sha": "a47d69203e3824373e90e495a95b27f84583a7c6ebb42b5ae58e249735fe1299",
+          "bytes": 975298,
+          "rows": 61440
+        },
+        {
+          "file": "dense-16-08.parquet",
+          "sha": "088ad2316e534fc51891faef9710d264bee098c6c69f0c38ff4d3134df2554d5",
+          "bytes": 1105529,
+          "rows": 69632
+        },
+        {
+          "file": "dense-16-09.parquet",
+          "sha": "d0020a2692b501b06cba03ba030b24ce8562e699a8629e5d3cae434487888555",
+          "bytes": 1235370,
+          "rows": 77824
+        },
+        {
+          "file": "dense-16-10.parquet",
+          "sha": "6c91d50c25d5c09e8a9d70c4ecd7e5840f7c685f1229e1cd00343fe7c64ebcaf",
+          "bytes": 1365380,
+          "rows": 86016
+        },
+        {
+          "file": "dense-16-11.parquet",
+          "sha": "66333d3a2d0e5f1e0684049ba6021c9994d9c866ecad787b5aac1092884a80df",
+          "bytes": 1495218,
+          "rows": 94208
+        },
+        {
+          "file": "dense-16-12.parquet",
+          "sha": "6bdb1e2191dd838ae37e5532d0db01e52ad08d389b02f0500faffaa518b09716",
+          "bytes": 1625436,
+          "rows": 102400
+        },
+        {
+          "file": "dense-16-13.parquet",
+          "sha": "daad599008a6da0aea8452ac3a5213a50704cd6ddf63eaa1c2faa9974efe0c6e",
+          "bytes": 1755307,
+          "rows": 110592
+        },
+        {
+          "file": "dense-16-14.parquet",
+          "sha": "093b8ea1a1f412295e4548055d3180e46acd797445ef391fe2cc36b179be0ab7",
+          "bytes": 1885300,
+          "rows": 118784
+        },
+        {
+          "file": "dense-16-15.parquet",
+          "sha": "8ff06f1c7d18d6d28943cbf012d9bf361bca949833797155415f56c009c8d19e",
+          "bytes": 2015164,
+          "rows": 126976
+        }
+      ],
+      "dimension": {
+        "file": "dense-16-dim.parquet",
+        "sha": "6a570f90772e417c2e87d8d42b0e767df144c73255b301d73d8a29b73e1a9599",
+        "bytes": 788082,
+        "rows": 65538
+      }
+    },
+    "span131072-16": {
+      "facts": [
+        {
+          "file": "span131072-16-00.parquet",
+          "sha": "269225cef5de6c36539a06f6b7fd9eab0e7f38dadbafa259b7b95a9542812072",
+          "bytes": 65657,
+          "rows": 4096
+        },
+        {
+          "file": "span131072-16-01.parquet",
+          "sha": "a594f05e251e1b9803c51cc589dd193e5a0d3ae9c66ea1c9f808cdcc8d9a5267",
+          "bytes": 195523,
+          "rows": 12288
+        },
+        {
+          "file": "span131072-16-02.parquet",
+          "sha": "cdd5bc26b56effd054c6804dbd64825cae477cfb05c956930ff8624f57d827ff",
+          "bytes": 325513,
+          "rows": 20480
+        },
+        {
+          "file": "span131072-16-03.parquet",
+          "sha": "d02c9f976f71984bb2d03b03737f53c82c65de7cf40b56492b8a5714657cba9d",
+          "bytes": 455368,
+          "rows": 28672
+        },
+        {
+          "file": "span131072-16-04.parquet",
+          "sha": "c30f7134d5e2fd7a816a2773b61c1893614567aedc6c594c00f369e7f55881c2",
+          "bytes": 585596,
+          "rows": 36864
+        },
+        {
+          "file": "span131072-16-05.parquet",
+          "sha": "49e9ecff76b14735450d14c42e38a99d6fae2c5c07b454d0b3459266f8f27b12",
+          "bytes": 715454,
+          "rows": 45056
+        },
+        {
+          "file": "span131072-16-06.parquet",
+          "sha": "44fb14d4fc43a9a8531b2e097569459af754206253f5ce5ae878eca00b22a300",
+          "bytes": 845445,
+          "rows": 53248
+        },
+        {
+          "file": "span131072-16-07.parquet",
+          "sha": "cd98c6c50e68a591234f42bfbb917d9d5c70f67adc2b66523039fafa272256dc",
+          "bytes": 975298,
+          "rows": 61440
+        },
+        {
+          "file": "span131072-16-08.parquet",
+          "sha": "e26188b33b4caf175b8d08c299fb63c0afc97fe16bc34848e8a0d9ab472c01cb",
+          "bytes": 1105529,
+          "rows": 69632
+        },
+        {
+          "file": "span131072-16-09.parquet",
+          "sha": "fd449394284985906b77f9b25bd262944b10481e0160409c29f47670297a61aa",
+          "bytes": 1235370,
+          "rows": 77824
+        },
+        {
+          "file": "span131072-16-10.parquet",
+          "sha": "89ba2dab6f6e6a30e0e781e77e41478378b833cb720872431b0a3db966413c35",
+          "bytes": 1365380,
+          "rows": 86016
+        },
+        {
+          "file": "span131072-16-11.parquet",
+          "sha": "c238cd9ecce857b1a85227febcb0b3511ef652736fbfa860e9396b32e93e91b2",
+          "bytes": 1495218,
+          "rows": 94208
+        },
+        {
+          "file": "span131072-16-12.parquet",
+          "sha": "3361a4219cda3cb662c62eddd17ce318ac50b3f567d07cfaf6bca1422b2723ba",
+          "bytes": 1625436,
+          "rows": 102400
+        },
+        {
+          "file": "span131072-16-13.parquet",
+          "sha": "082720c2c97642c51dd72403911738522bef0e75ce6cf4f166446109d8652026",
+          "bytes": 1755307,
+          "rows": 110592
+        },
+        {
+          "file": "span131072-16-14.parquet",
+          "sha": "14ed066e435199390ae10e473b2a9af4a412c2deedd490d6c8332705c507c8e2",
+          "bytes": 1885300,
+          "rows": 118784
+        },
+        {
+          "file": "span131072-16-15.parquet",
+          "sha": "94d95c786166051a72cd5ed8c9a5cf56e2458c5831f09c58d3df9e6eb1afdd27",
+          "bytes": 2015164,
+          "rows": 126976
+        }
+      ],
+      "dimension": {
+        "file": "span131072-16-dim.parquet",
+        "sha": "23d34ca571a4f9c50aacd0237e0a68011fc098f5868932507cbdbb4de12ce204",
+        "bytes": 788082,
+        "rows": 65538
+      }
+    },
+    "span131073-16": {
+      "facts": [
+        {
+          "file": "span131073-16-00.parquet",
+          "sha": "269225cef5de6c36539a06f6b7fd9eab0e7f38dadbafa259b7b95a9542812072",
+          "bytes": 65657,
+          "rows": 4096
+        },
+        {
+          "file": "span131073-16-01.parquet",
+          "sha": "a594f05e251e1b9803c51cc589dd193e5a0d3ae9c66ea1c9f808cdcc8d9a5267",
+          "bytes": 195523,
+          "rows": 12288
+        },
+        {
+          "file": "span131073-16-02.parquet",
+          "sha": "cdd5bc26b56effd054c6804dbd64825cae477cfb05c956930ff8624f57d827ff",
+          "bytes": 325513,
+          "rows": 20480
+        },
+        {
+          "file": "span131073-16-03.parquet",
+          "sha": "d02c9f976f71984bb2d03b03737f53c82c65de7cf40b56492b8a5714657cba9d",
+          "bytes": 455368,
+          "rows": 28672
+        },
+        {
+          "file": "span131073-16-04.parquet",
+          "sha": "c30f7134d5e2fd7a816a2773b61c1893614567aedc6c594c00f369e7f55881c2",
+          "bytes": 585596,
+          "rows": 36864
+        },
+        {
+          "file": "span131073-16-05.parquet",
+          "sha": "c8db0b92e908304c71e8b3f8c657f2a59a91b12c819fbcbf4ac8aee4f9a7ae91",
+          "bytes": 715454,
+          "rows": 45056
+        },
+        {
+          "file": "span131073-16-06.parquet",
+          "sha": "cf209463e53d7d710a6b0eace3478a93c60aa3e38299db6ea99450cc1235e959",
+          "bytes": 845445,
+          "rows": 53248
+        },
+        {
+          "file": "span131073-16-07.parquet",
+          "sha": "cd98c6c50e68a591234f42bfbb917d9d5c70f67adc2b66523039fafa272256dc",
+          "bytes": 975298,
+          "rows": 61440
+        },
+        {
+          "file": "span131073-16-08.parquet",
+          "sha": "c9baab0d3a9f6053f8eedb23dcb6d4cc2dd774e4d2bfaa4d722f5a961842bb43",
+          "bytes": 1105529,
+          "rows": 69632
+        },
+        {
+          "file": "span131073-16-09.parquet",
+          "sha": "88e6da0649ed947f30a365790a4fe6b5a05c89523bfce5e95d89ef9df4793b54",
+          "bytes": 1235370,
+          "rows": 77824
+        },
+        {
+          "file": "span131073-16-10.parquet",
+          "sha": "89ba2dab6f6e6a30e0e781e77e41478378b833cb720872431b0a3db966413c35",
+          "bytes": 1365380,
+          "rows": 86016
+        },
+        {
+          "file": "span131073-16-11.parquet",
+          "sha": "908e2bc81d4ff1004ab3c295f594764a90caf0c39aa0e3a69bf62410bc1be950",
+          "bytes": 1495218,
+          "rows": 94208
+        },
+        {
+          "file": "span131073-16-12.parquet",
+          "sha": "544daaeb40141e91eb210d1ec0b2a9ac5478303066813af2639d6dc5fa66cc15",
+          "bytes": 1625436,
+          "rows": 102400
+        },
+        {
+          "file": "span131073-16-13.parquet",
+          "sha": "082720c2c97642c51dd72403911738522bef0e75ce6cf4f166446109d8652026",
+          "bytes": 1755307,
+          "rows": 110592
+        },
+        {
+          "file": "span131073-16-14.parquet",
+          "sha": "3a67bf1ad9415b2199d8513abb076e22f03054e3b2a80c92990843975197bde2",
+          "bytes": 1885300,
+          "rows": 118784
+        },
+        {
+          "file": "span131073-16-15.parquet",
+          "sha": "a10a74fd28f34e2b9e24cfd5cb93de2ab8fc960a2e005360b66a1330e5a8d5cc",
+          "bytes": 2015164,
+          "rows": 126976
+        }
+      ],
+      "dimension": {
+        "file": "span131073-16-dim.parquet",
+        "sha": "e7ac76f6c869dabe99f676facb2cf2d9f696196e53dd30bb5d9d53dcccdddb4a",
+        "bytes": 788082,
+        "rows": 65538
+      }
+    },
+    "sparse-15": {
+      "facts": [
+        {
+          "file": "sparse-15-00.parquet",
+          "sha": "009e13f14927ef6c0f15ea92aa6d5d8f003a868013012e0ecd8bc27d44095e8f",
+          "bytes": 74601,
+          "rows": 4660
+        },
+        {
+          "file": "sparse-15-01.parquet",
+          "sha": "1494c7ff61fd066f70da861356b35745ccf0a32b12e61646348bc2ea727c64be",
+          "bytes": 222361,
+          "rows": 13981
+        },
+        {
+          "file": "sparse-15-02.parquet",
+          "sha": "21fb483b6374b6bbad729c469ddc803ae1ccc6ee8ce29ad9beb02c2c31140fe9",
+          "bytes": 370254,
+          "rows": 23302
+        },
+        {
+          "file": "sparse-15-03.parquet",
+          "sha": "cddbc84972f878435706727f048fcd4e0cf179a2a3cee07211c99c70e47f0a13",
+          "bytes": 517978,
+          "rows": 32622
+        },
+        {
+          "file": "sparse-15-04.parquet",
+          "sha": "8fac4e9c86bad427731c560914582fc8a653a0ca93788121d351a53199824890",
+          "bytes": 666111,
+          "rows": 41943
+        },
+        {
+          "file": "sparse-15-05.parquet",
+          "sha": "fd74aee122225aceb964e0f31242dfe31f9843500a9c00e768d83e1693549122",
+          "bytes": 813855,
+          "rows": 51264
+        },
+        {
+          "file": "sparse-15-06.parquet",
+          "sha": "6c2bd1a2f847098d6f7ba0c698113eea04690974b952859cebf67ca8ca426e95",
+          "bytes": 961726,
+          "rows": 60584
+        },
+        {
+          "file": "sparse-15-07.parquet",
+          "sha": "67a76c63bd958cd852c21a985c544cc4357a918408428dbbc0cb7adf600b9b05",
+          "bytes": 1109852,
+          "rows": 69905
+        },
+        {
+          "file": "sparse-15-08.parquet",
+          "sha": "ef116dee4afbcc5ef05c34a376295334088158184fdf700eefb85c0c3b72559b",
+          "bytes": 1257605,
+          "rows": 79226
+        },
+        {
+          "file": "sparse-15-09.parquet",
+          "sha": "ee43cfcc27befd637051a5319489b13dc2b8db5d363f6357eaa6103719703ad4",
+          "bytes": 1405476,
+          "rows": 88546
+        },
+        {
+          "file": "sparse-15-10.parquet",
+          "sha": "5c683d706879b9e70eaef7b56598bb085fb227660a417e4436376b86beefcf68",
+          "bytes": 1553215,
+          "rows": 97867
+        },
+        {
+          "file": "sparse-15-11.parquet",
+          "sha": "0d9cfacf9f58c7c2f2bab8466f916e485a73c32c3794b09645e32685383e0583",
+          "bytes": 1701346,
+          "rows": 107188
+        },
+        {
+          "file": "sparse-15-12.parquet",
+          "sha": "254ef2b95457ac9d3dacf3a7b666dd20bec5ee9cb6a3f719ee57a474e5f5aa87",
+          "bytes": 1849092,
+          "rows": 116509
+        },
+        {
+          "file": "sparse-15-13.parquet",
+          "sha": "43321479458530e678d3dba7a1b3843e76caf47b93c5adc1d71870f9db75a078",
+          "bytes": 1996971,
+          "rows": 125829
+        },
+        {
+          "file": "sparse-15-14.parquet",
+          "sha": "d2f4f01d18a4286db15168a9ee0b28aed7182f6f4d8d230f4537c3abaa34d011",
+          "bytes": 2145105,
+          "rows": 135150
+        }
+      ],
+      "dimension": {
+        "file": "sparse-15-dim.parquet",
+        "sha": "57d4d65a6c1dcf2a090afc40234e217646b7d61e74040290d2493cd311157bf6",
+        "bytes": 788082,
+        "rows": 65538
+      }
+    },
+    "sparse-16": {
+      "facts": [
+        {
+          "file": "sparse-16-00.parquet",
+          "sha": "83de235c0e66a518781b6adfaf9bc8e729dadd05a7891f31306f0f62b1b105c6",
+          "bytes": 65657,
+          "rows": 4096
+        },
+        {
+          "file": "sparse-16-01.parquet",
+          "sha": "77a068377868f3169f67aa78e42d11d6a985ee071087598fa769fcd1bfe536b8",
+          "bytes": 195523,
+          "rows": 12288
+        },
+        {
+          "file": "sparse-16-02.parquet",
+          "sha": "19f0cfdac14937efec5ebce6c7b9817e75a34ce2aa88768e97f4bb0245b6cb89",
+          "bytes": 325513,
+          "rows": 20480
+        },
+        {
+          "file": "sparse-16-03.parquet",
+          "sha": "08459062f4c07d6ae40a6a46349ee71c2d52b01a919a7ecf25582bc51500e89e",
+          "bytes": 455368,
+          "rows": 28672
+        },
+        {
+          "file": "sparse-16-04.parquet",
+          "sha": "30692e55518ae6d55152cadc288b0798014f0707462977c528d2714feb1fc748",
+          "bytes": 585596,
+          "rows": 36864
+        },
+        {
+          "file": "sparse-16-05.parquet",
+          "sha": "d305997c1932120f7a5bc1c56ada2197952c46e2c19e81cedf7b8713ba2934ac",
+          "bytes": 715454,
+          "rows": 45056
+        },
+        {
+          "file": "sparse-16-06.parquet",
+          "sha": "919ead3b3c81c03c4770b6665eb222ff90476ffc04dd4fd3f6fb0b8ab4c71cbe",
+          "bytes": 845445,
+          "rows": 53248
+        },
+        {
+          "file": "sparse-16-07.parquet",
+          "sha": "0cdbb9553526dea4ee7a47d9b53bbc39c620ab7775bc6444bf85c62dd6866221",
+          "bytes": 975298,
+          "rows": 61440
+        },
+        {
+          "file": "sparse-16-08.parquet",
+          "sha": "75d1d4a817408c299fa85bbc52b99391f34112cd36b456a8ff170aa8d630bd2c",
+          "bytes": 1105529,
+          "rows": 69632
+        },
+        {
+          "file": "sparse-16-09.parquet",
+          "sha": "ed915f9135fad62b14a409642491a456c07b4afd4b4821b02c3201a356ce2a1f",
+          "bytes": 1235370,
+          "rows": 77824
+        },
+        {
+          "file": "sparse-16-10.parquet",
+          "sha": "90c8f9ff43fc9b5b7da780aecbb7f194e0df57d68328f3b2e1eaabb670941c83",
+          "bytes": 1365380,
+          "rows": 86016
+        },
+        {
+          "file": "sparse-16-11.parquet",
+          "sha": "1a5da79e9a73d7c855b441a65c4d539ef75ec5c849c89f0e9481ef6aee764b3f",
+          "bytes": 1495218,
+          "rows": 94208
+        },
+        {
+          "file": "sparse-16-12.parquet",
+          "sha": "d500a1438efb16ab44032dd08494515fdf1a5bb4ec585ba2d7dfdcacce8e269d",
+          "bytes": 1625436,
+          "rows": 102400
+        },
+        {
+          "file": "sparse-16-13.parquet",
+          "sha": "f5bb3f26139d4019a70f384084f5e353cfe05fb17937a671ab2975980f2ff2e6",
+          "bytes": 1755307,
+          "rows": 110592
+        },
+        {
+          "file": "sparse-16-14.parquet",
+          "sha": "361a770431c65085feddccb17643a559f819d153273bbe74d7a387cbb83ec4ee",
+          "bytes": 1885300,
+          "rows": 118784
+        },
+        {
+          "file": "sparse-16-15.parquet",
+          "sha": "e2ff79530ef7196c3069909e6178aebd1a0f476e0591d4942cea7d0562636f51",
+          "bytes": 2015164,
+          "rows": 126976
+        }
+      ],
+      "dimension": {
+        "file": "sparse-16-dim.parquet",
+        "sha": "57d4d65a6c1dcf2a090afc40234e217646b7d61e74040290d2493cd311157bf6",
+        "bytes": 788082,
+        "rows": 65538
+      }
+    },
+    "sparse-17": {
+      "facts": [
+        {
+          "file": "sparse-17-00.parquet",
+          "sha": "81d47b8b51ea4c56e4f1dc131b1e8b7e8d725a99bb68ef2ef0d5e0fbe021ce23",
+          "bytes": 58236,
+          "rows": 3628
+        },
+        {
+          "file": "sparse-17-01.parquet",
+          "sha": "6330334318faa1c1736fe06937a3fdb79d19f6bf5f34cb484b5ece8c0a73b99d",
+          "bytes": 173290,
+          "rows": 10885
+        },
+        {
+          "file": "sparse-17-02.parquet",
+          "sha": "23bb173b4a319971b1a983fedd8e75fa63fb66aa4f5962137938e942d4ca7da6",
+          "bytes": 288301,
+          "rows": 18141
+        },
+        {
+          "file": "sparse-17-03.parquet",
+          "sha": "4fc865e6223424d737290f1269992acce253b8afb608482a7c356dd6155b7db6",
+          "bytes": 403472,
+          "rows": 25398
+        },
+        {
+          "file": "sparse-17-04.parquet",
+          "sha": "451d5d42190f872fe83bb8c58622ea69aded1e9a8d4b4bc229279839fcd6ce7b",
+          "bytes": 518507,
+          "rows": 32655
+        },
+        {
+          "file": "sparse-17-05.parquet",
+          "sha": "bb807446a67f06b567f1087ec9cfbd723d16b91b2c31f82e71bd4071afddffc3",
+          "bytes": 633896,
+          "rows": 39911
+        },
+        {
+          "file": "sparse-17-06.parquet",
+          "sha": "649b6d4e3e4b0c54c7fd8631c522cc72a2afee87021d10594cc67be24f7f42bf",
+          "bytes": 748925,
+          "rows": 47168
+        },
+        {
+          "file": "sparse-17-07.parquet",
+          "sha": "c7a9f3fd6727d40cdcd2c9a36b16b904dd422f2a3601eb8122a8cc3a6c955c0e",
+          "bytes": 864092,
+          "rows": 54424
+        },
+        {
+          "file": "sparse-17-08.parquet",
+          "sha": "f4be87b83589914f6de838824bb64fdf6fefaecc9443928d8ada09de71286a46",
+          "bytes": 979121,
+          "rows": 61681
+        },
+        {
+          "file": "sparse-17-09.parquet",
+          "sha": "a3130054887967676d07c013650af2f4bdef5065f58352075ff19e34058665a1",
+          "bytes": 1094522,
+          "rows": 68938
+        },
+        {
+          "file": "sparse-17-10.parquet",
+          "sha": "8ef56eb651c4032f3e10e4cda47af4c1287722c59b12c87d5a52cb0d4d13f62f",
+          "bytes": 1209537,
+          "rows": 76194
+        },
+        {
+          "file": "sparse-17-11.parquet",
+          "sha": "03ebbcb226522e1edad97a4f925aa9729e28f5c2b34d6a3b6738a3e1a0c9d1fe",
+          "bytes": 1324547,
+          "rows": 83450
+        },
+        {
+          "file": "sparse-17-12.parquet",
+          "sha": "181190fe4f5b82913f9a1058c9e6cb245a7cd3c6e88cb925fa8d33c9297ae729",
+          "bytes": 1439747,
+          "rows": 90708
+        },
+        {
+          "file": "sparse-17-13.parquet",
+          "sha": "b18b2043dc5448f82b6b74216a043e72e4bd29efeb2bf15c46f290e4d6d07973",
+          "bytes": 1554738,
+          "rows": 97963
+        },
+        {
+          "file": "sparse-17-14.parquet",
+          "sha": "4c71a91fbb9146fb5c77289e9017a0886550e012db5f19ff12e5ecddddcc2f0a",
+          "bytes": 1670168,
+          "rows": 105221
+        },
+        {
+          "file": "sparse-17-15.parquet",
+          "sha": "00d924e8ec89cd72a935bef5621233ab094e8b746017be6f2499a0f61510e18d",
+          "bytes": 1785195,
+          "rows": 112477
+        },
+        {
+          "file": "sparse-17-16.parquet",
+          "sha": "c5312740d37006827f6edc4ff4bb53a4c3b1a6d23362eb2d99588786972669f1",
+          "bytes": 1900353,
+          "rows": 119734
+        }
+      ],
+      "dimension": {
+        "file": "sparse-17-dim.parquet",
+        "sha": "57d4d65a6c1dcf2a090afc40234e217646b7d61e74040290d2493cd311157bf6",
+        "bytes": 788082,
+        "rows": 65538
+      }
+    },
+    "skew-16": {
+      "facts": [
+        {
+          "file": "skew-16-00.parquet",
+          "sha": "e308ea70da5d4f44b09e28a61a6ba1355417109c9a4dd76b27af8bce9620933c",
+          "bytes": 65657,
+          "rows": 4096
+        },
+        {
+          "file": "skew-16-01.parquet",
+          "sha": "39a94977625fb803f1ab6fdcd33364610e88057c3d0d3007c6b8109d2651eead",
+          "bytes": 195523,
+          "rows": 12288
+        },
+        {
+          "file": "skew-16-02.parquet",
+          "sha": "627eaf9af6e12a19b5785e0927c57d503ce5464f288d6845bae69976d7e56c29",
+          "bytes": 325513,
+          "rows": 20480
+        },
+        {
+          "file": "skew-16-03.parquet",
+          "sha": "433dadd74f79490b5a840579194885e8f3bdacebc1e270cb73d1ff536a9f7703",
+          "bytes": 455368,
+          "rows": 28672
+        },
+        {
+          "file": "skew-16-04.parquet",
+          "sha": "567718ea6fc91e29755228f04a4f0ad13a1b7e65791cc573e2c39c9d9398207c",
+          "bytes": 585596,
+          "rows": 36864
+        },
+        {
+          "file": "skew-16-05.parquet",
+          "sha": "97312155c8ef701816d99c4dae9e5e41db1047e92a93bbe0a2999d251bc08448",
+          "bytes": 715454,
+          "rows": 45056
+        },
+        {
+          "file": "skew-16-06.parquet",
+          "sha": "852f228377a80ec73e9d5994c2ab048e236704e112d7d7c6ca0acfd7931abbb0",
+          "bytes": 845445,
+          "rows": 53248
+        },
+        {
+          "file": "skew-16-07.parquet",
+          "sha": "d98a0117bb1828c12b5df00abc983065864f45482f1c078530c4c5ff4512cc1a",
+          "bytes": 975298,
+          "rows": 61440
+        },
+        {
+          "file": "skew-16-08.parquet",
+          "sha": "f73727c1e0f29f4499e1f92e025e54b8885717c8836fc20aeb7e8f43b7922cb6",
+          "bytes": 1105529,
+          "rows": 69632
+        },
+        {
+          "file": "skew-16-09.parquet",
+          "sha": "d67ec020b7834bf5f870f8d4632829b5bd0185b02ddf6909d99b9a181b25dd3c",
+          "bytes": 1235370,
+          "rows": 77824
+        },
+        {
+          "file": "skew-16-10.parquet",
+          "sha": "72355af453fa9abb0f660d6d8989b79262e878bc906bd7f19e6e126cbefe746e",
+          "bytes": 1365380,
+          "rows": 86016
+        },
+        {
+          "file": "skew-16-11.parquet",
+          "sha": "29bdd268db2f34b5edb5113a0c0a04be91036fb2c24449aefd320f7ba9c915a3",
+          "bytes": 1495218,
+          "rows": 94208
+        },
+        {
+          "file": "skew-16-12.parquet",
+          "sha": "e1dbd2d70c7545bc06cf4a4a478247c0a1eae5fe80469b52e06cd095be8cd248",
+          "bytes": 1625436,
+          "rows": 102400
+        },
+        {
+          "file": "skew-16-13.parquet",
+          "sha": "31ec6caf0f593c48603563a26d1cf89157e4174c7a24fc0727dc85d9e4c7f27a",
+          "bytes": 1755307,
+          "rows": 110592
+        },
+        {
+          "file": "skew-16-14.parquet",
+          "sha": "a3cfa21c6e89cccc40fb4c2fb9a61f52261c8b6e117d553aa86bdda371d847af",
+          "bytes": 1885300,
+          "rows": 118784
+        },
+        {
+          "file": "skew-16-15.parquet",
+          "sha": "571c2c2fd5639879a7d5834c44fff60642c851b32b58c71b98d3ad62da6db9d3",
+          "bytes": 2015164,
+          "rows": 126976
+        }
+      ],
+      "dimension": {
+        "file": "skew-16-dim.parquet",
+        "sha": "8d296a191dc9e331d9bcab7c43c93d691e2972c7e2d7a8bc79cd0ed248310d21",
+        "bytes": 1050404,
+        "rows": 87384
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "high",
+      "layout": "snappy-plain",
+      "query": "SELECT count(*), sum(watts), count(watts), min(watts), max(watts) FROM t WHERE watts >= 1000;",
+      "answer": "19492da71a57f881e2247d568e2269da51cf8f21efa75aba4dd0e6be48c815fb",
+      "rows": 1
+    },
+    {
+      "name": "distinct-watts",
+      "layout": "snappy-plain",
+      "query": "SELECT count(DISTINCT watts) FROM t;",
+      "answer": "b0857b864d0512ea79f5949a6f1e961ad56cfb5da6a5b8302995dcf32fea338b",
+      "rows": 1
+    },
+    {
+      "name": "distinct-date",
+      "layout": "snappy-plain",
+      "query": "SELECT count(DISTINCT day_label) FROM t;",
+      "answer": "e68ac0304aa75273c2b2e11042e66e425bfd4e1431d3648d5b93d053444d7fb6",
+      "rows": 1
+    },
+    {
+      "name": "contains",
+      "layout": "snappy-plain",
+      "query": "SELECT count(*) FROM t WHERE contains(decode(stamp_label), '2009');",
+      "answer": "c2a72844599dba3f74e533a9b1b591091c812da96a329eb3214ba10ec274023b",
+      "rows": 1
+    },
+    {
+      "name": "high",
+      "layout": "snappy-dict",
+      "query": "SELECT count(*), sum(watts), count(watts), min(watts), max(watts) FROM t WHERE watts >= 1000;",
+      "answer": "19492da71a57f881e2247d568e2269da51cf8f21efa75aba4dd0e6be48c815fb",
+      "rows": 1
+    },
+    {
+      "name": "distinct-watts",
+      "layout": "snappy-dict",
+      "query": "SELECT count(DISTINCT watts) FROM t;",
+      "answer": "b0857b864d0512ea79f5949a6f1e961ad56cfb5da6a5b8302995dcf32fea338b",
+      "rows": 1
+    },
+    {
+      "name": "distinct-date",
+      "layout": "snappy-dict",
+      "query": "SELECT count(DISTINCT day_label) FROM t;",
+      "answer": "e68ac0304aa75273c2b2e11042e66e425bfd4e1431d3648d5b93d053444d7fb6",
+      "rows": 1
+    },
+    {
+      "name": "contains",
+      "layout": "snappy-dict",
+      "query": "SELECT count(*) FROM t WHERE contains(decode(stamp_label), '2009');",
+      "answer": "c2a72844599dba3f74e533a9b1b591091c812da96a329eb3214ba10ec274023b",
+      "rows": 1
+    },
+    {
+      "name": "high",
+      "layout": "zstd-plain",
+      "query": "SELECT count(*), sum(watts), count(watts), min(watts), max(watts) FROM t WHERE watts >= 1000;",
+      "answer": "19492da71a57f881e2247d568e2269da51cf8f21efa75aba4dd0e6be48c815fb",
+      "rows": 1
+    },
+    {
+      "name": "distinct-watts",
+      "layout": "zstd-plain",
+      "query": "SELECT count(DISTINCT watts) FROM t;",
+      "answer": "b0857b864d0512ea79f5949a6f1e961ad56cfb5da6a5b8302995dcf32fea338b",
+      "rows": 1
+    },
+    {
+      "name": "distinct-date",
+      "layout": "zstd-plain",
+      "query": "SELECT count(DISTINCT day_label) FROM t;",
+      "answer": "e68ac0304aa75273c2b2e11042e66e425bfd4e1431d3648d5b93d053444d7fb6",
+      "rows": 1
+    },
+    {
+      "name": "contains",
+      "layout": "zstd-plain",
+      "query": "SELECT count(*) FROM t WHERE contains(decode(stamp_label), '2009');",
+      "answer": "c2a72844599dba3f74e533a9b1b591091c812da96a329eb3214ba10ec274023b",
+      "rows": 1
+    },
+    {
+      "name": "high",
+      "layout": "zstd-dict",
+      "query": "SELECT count(*), sum(watts), count(watts), min(watts), max(watts) FROM t WHERE watts >= 1000;",
+      "answer": "19492da71a57f881e2247d568e2269da51cf8f21efa75aba4dd0e6be48c815fb",
+      "rows": 1
+    },
+    {
+      "name": "distinct-watts",
+      "layout": "zstd-dict",
+      "query": "SELECT count(DISTINCT watts) FROM t;",
+      "answer": "b0857b864d0512ea79f5949a6f1e961ad56cfb5da6a5b8302995dcf32fea338b",
+      "rows": 1
+    },
+    {
+      "name": "distinct-date",
+      "layout": "zstd-dict",
+      "query": "SELECT count(DISTINCT day_label) FROM t;",
+      "answer": "e68ac0304aa75273c2b2e11042e66e425bfd4e1431d3648d5b93d053444d7fb6",
+      "rows": 1
+    },
+    {
+      "name": "contains",
+      "layout": "zstd-dict",
+      "query": "SELECT count(*) FROM t WHERE contains(decode(stamp_label), '2009');",
+      "answer": "c2a72844599dba3f74e533a9b1b591091c812da96a329eb3214ba10ec274023b",
+      "rows": 1
+    },
+    {
+      "name": "scalar",
+      "layout": "dense-16",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "b1d4979f221ae76353a6df07bac1846daa70410c874c6b356bb0d07bdd13fe88",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "dense-16",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "c0eb6b71282366d24fa820f4e6db3bfca1854b77a8ebd07e76fda6430c0564f4",
+      "rows": 24
+    },
+    {
+      "name": "scalar",
+      "layout": "span131072-16",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "b1d4979f221ae76353a6df07bac1846daa70410c874c6b356bb0d07bdd13fe88",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "span131072-16",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "c0eb6b71282366d24fa820f4e6db3bfca1854b77a8ebd07e76fda6430c0564f4",
+      "rows": 24
+    },
+    {
+      "name": "scalar",
+      "layout": "span131073-16",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "b1d4979f221ae76353a6df07bac1846daa70410c874c6b356bb0d07bdd13fe88",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "span131073-16",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "c0eb6b71282366d24fa820f4e6db3bfca1854b77a8ebd07e76fda6430c0564f4",
+      "rows": 24
+    },
+    {
+      "name": "scalar",
+      "layout": "sparse-15",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "b1d4979f221ae76353a6df07bac1846daa70410c874c6b356bb0d07bdd13fe88",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "sparse-15",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "c0eb6b71282366d24fa820f4e6db3bfca1854b77a8ebd07e76fda6430c0564f4",
+      "rows": 24
+    },
+    {
+      "name": "scalar",
+      "layout": "sparse-16",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "b1d4979f221ae76353a6df07bac1846daa70410c874c6b356bb0d07bdd13fe88",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "sparse-16",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "c0eb6b71282366d24fa820f4e6db3bfca1854b77a8ebd07e76fda6430c0564f4",
+      "rows": 24
+    },
+    {
+      "name": "scalar",
+      "layout": "sparse-17",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "b1d4979f221ae76353a6df07bac1846daa70410c874c6b356bb0d07bdd13fe88",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "sparse-17",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "c0eb6b71282366d24fa820f4e6db3bfca1854b77a8ebd07e76fda6430c0564f4",
+      "rows": 24
+    },
+    {
+      "name": "scalar",
+      "layout": "skew-16",
+      "query": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+      "answer": "73733d9f95483d96254a2d27a76d54a1b6d7f7ef1bc669f09dc2070b88aba217",
+      "rows": 1
+    },
+    {
+      "name": "group",
+      "layout": "skew-16",
+      "query": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+      "answer": "4be2615edb31972af33675cefdf3c199177e2619143262a25272a028c017637c",
+      "rows": 24
+    }
+  ]
+}
