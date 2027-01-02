@@ -1,0 +1,25 @@
+; x1200. Disk layout depends on bound types and phase, never on a
+; value sentinel. A scalar DISTINCT run needs 8 bytes per signed key.
+; A grouped integer DISTINCT run needs both words and both NULL bits.
+; Final ranking runs still retain multiplicities, including zero.
+036aff54 7d0700b5 810740f9 21070037
+080180d2 61000837 280280d2 1f2003d5
+; x1208. Keep the physical cursor independent of the normalized head.
+9f0008eb e368ff54 281500f9 200540a9
+210000cb 3f0008eb c2010054 1f2003d5
+2200a0d2 9f0002eb 8230829a 211140f9
+210100f9 2400028b 240500f9 fd7bbfa9
+3dfbff97 fd7bc1a8 200140f9 281540f9
+; x1228. Normalize the current head in a separate 32-byte slot per
+; cursor. Multiplicity has no effect on DISTINCT inputs.
+25114091 251900f9 020040f9 230080d2
+a20c00a9 1f2100f1 00010054 020440f9
+03404039 7f0c0071 4865ff54 637c60d3
+a20c01a9 c0035fd6 bf7c01a9 c0035fd6
+; x1244. Encode only fields that participate in first-pass equality.
+5d0200b5 830740f9 03020037 81834091
+21001a8b 020040f9 220000f9 5a230091
+c3000837 020840f9 031c40b9 220400f9
+23400039 5a270091 f5fbff17 1f2003d5
+; x1260. All other records have the common 32-byte header.
+9f8000f1 04fcff17 021840b9 ebfbff17

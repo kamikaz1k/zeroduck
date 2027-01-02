@@ -55,3 +55,4 @@ cat lookup.hex
 cat overflow.hex
 cat consolidate.hex
 cat fields.hex
+cat width.hex

@@ -71,11 +71,11 @@ FAMILIES = {
     "wjoin": ("A09", "Wide join", "62–513 fields across two tables, duplicate keys, unused fields, long labels"),
     "writer": ("S06", "Writer encodings", "Checksummed Zstandard, Data Page V2, three delta encodings, GZIP, Brotli and LZ4"),
     "type": ("A15", "Additional physical types", "Unused or counted integers, time, timestamp, fixed binary and DECIMAL(30,2)"),
-    "name": ("A15", "Column names", "54–59,000 bytes, 120 KiB combined packet ±1, case folding, quoting and UTF-8"),
+    "name": ("A15", "Column names", "54–59,000 bytes, former 120 KiB packet ±1, case folding, quoting and UTF-8"),
     "cli": ("A18", "Repeated sums and IN lists", "31–33 measures and 15–17 IN options across three ZeroDuck entry points"),
     "card": ("A16", "Integer group table", "131,071–131,073 keys including a complete result without LIMIT"),
     "many": ("S06", "Many chunks", "63–1,025 row groups, sum all rows and use the final index key"),
-    "token": ("A18", "Long predicate chains", "Near the 8,191-token limit of the argument reader"),
+    "token": ("A18", "Long predicate chains", "Across the old 8,191-token boundary of the argument reader"),
     "winners": ("A10", "Single-key LIMIT", "Request 131,071–131,073 winners from just three distinct keys"),
     "pair": ("A10", "Composite LIMIT", "Rank 63–65 distinct pairs with unique counts and a text predicate"),
     "bytekey": ("A14", "Grouped text", "56 bytes to 1 MiB plus one byte, including duplicate labels"),
@@ -139,7 +139,7 @@ def inventory():
         require(match, "missing guard source")
         path = (REGISTER.parent / match[1]).resolve()
         require(path.is_relative_to(ROOT) and path.is_file(), f"missing source {source}")
-        if coverage not in ("Review", "Guard", "files", "paths"):
+        if coverage not in ("Review", "Guard", "files", "paths", "spill"):
             families = set(coverage.split(","))
             require(families <= FAMILIES.keys(), f"unmatched evidence for {boundary}")
             mentioned.update(families)
@@ -235,7 +235,7 @@ def verify_resources(case):
 
 
 EXPECTED_INPUTS = "bf2fc3c801f1f48c867979abcdc653defb81f4957151f9ff4b2b58a7b65e6a07"
-EXPECTED_REFUSALS = "778eb91031ed748ad32c76ffb7c443b70cd51a99529a127c3781612c83860bcd"
+EXPECTED_REFUSALS = "45d4e3d0b19dc0dc7ddf657025e3f3ab8c12a8e6f2d430ab3ef080faf5fe4ce3"
 FEATURE_GAPS = {"active-double", "active-bool", "nested-child", "nested-element", "shape-left"}
 
 
@@ -250,8 +250,8 @@ def refusals(run):
 def summary(before, current):
     require(current["source"] == source_digest(), "rerun the matrix after changing the reader or fixtures")
     require(current["image"] == image_digest() and current["other_images"] == {
-        "zeroduck-text": "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107",
-        "zeroduck-stream": "c89e1968a6212250c6bc318fa65f87fb22bdaeffcf0b0c1dc909fd59b4c33f33",
+        "zeroduck": "b2da5f8c38758ee228bc7b39def54b927c0379f5113c1242af385a99fd23241f",
+        "zeroduck-stream-wide": "216f012ad420795d37cfd654fb8b0d7436fea167501503b056b9068bc16ed7a2",
     }, "different ZeroDuck image")
     require(current["policy"] == dict(workers=1, zeroduck_mib=512, duckdb_mib=512, iceblood_mb=512,
                                        iceblood_scratch="no CLI quota", timing=False), "different resource policy")
@@ -323,7 +323,7 @@ def file_counts(current):
     """The three file-list sizes are additional cases, outside the main matrix."""
     raw = (RESULTS / "files.json").read_bytes()
     require(hashlib.sha256(raw).hexdigest() ==
-            "75a4e76c49e72e98893dad4949cdab06c0d9b908fbd73361b655d1ed84f9fd42",
+            "c7114b4ea5b868cbd639f753eec177d867d3d99315589f029195711f9f2a47bd",
             "unexpected file-count receipt")
     run = json.loads(raw)
     require(run["recipe"] == hashlib.sha256(REGISTER.with_name("qa_fan_in.py").read_bytes()).hexdigest(),

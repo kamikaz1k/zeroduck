@@ -102,7 +102,7 @@ directory and select both snapshots for the query.
   use AND after the key comparison and parenthesize any OR underneath it.
   This prevents pruning rows permitted by a top-level OR.
 * Join keys must be signed INT32 or INT64. Use different table names and
-  unique active field names across both tables, up to 512 fields total. Qualified
+  unique active field names across both tables. Qualified
   column names, table aliases, extra ON clauses, composite keys and outer
   joins are outside this path. Select pins from consistent snapshots. A
   cross-table transaction or a shared commit timestamp is not checked.
@@ -138,10 +138,10 @@ and returned both expected shipping groups.
 
 | Operator | Supported here |
 | --- | --- |
-| Input | Flat signed integers, small unsigned integers, DATE, DECIMAL and UTF-8 strings. Up to 512 active fields including indexed keys. Larger physical schemas are paged. Names use ASCII case folding. Double quotes support spaces and doubled quotes. |
+| Input | Flat signed integers, small unsigned integers, DATE, DECIMAL and UTF-8 strings. The binder pages the physical schema and packs active fields separately from SQL. Names use ASCII case folding. Double quotes support spaces and doubled quotes. |
 | Validity | COUNT and null tests for DOUBLE, FLOAT, Boolean, binary and selected fixed-width encodings. New pins support outer null tests and counts on LIST and STRUCT. Field access, list operations and indexing those types are unsupported. |
-| WHERE | Up to 4,096 predicate slots and 8,192 literal slots. Compound reductions can need extra slots. SQL three-valued parentheses, NOT, AND and OR. Literal or compatible field comparisons, `IS [NOT] NULL`, `[NOT] BETWEEN`, `[NOT] IN`, `starts_with` and `contains`. IN lists above 16 lose that posting shortcut and keep full row checks. |
-| Projection | Up to 256 projected expressions or grouping keys and measures combined. Checked `+`, `-`, `*`, parentheses, numeric casts and searched CASE with one condition per CASE. Only the selected arm is evaluated. Explicit aliases must be unique and cannot shadow a source field. |
+| WHERE | SQL three-valued parentheses, NOT, AND and OR. Literal or compatible field comparisons, `IS [NOT] NULL`, `[NOT] BETWEEN`, `[NOT] IN`, `starts_with` and `contains`. IN lists above 16 lose that posting shortcut and keep full row checks. |
+| Projection | Project expressions or combine grouping keys and measures within the statement budget. Checked `+`, `-`, `*`, parentheses, numeric casts and searched CASE with one condition per CASE. Only the selected arm is evaluated. Explicit aliases must be unique and cannot shadow a source field. |
 | Aggregates | `COUNT(*)`, `COUNT(expr)`, numeric `SUM` and `AVG`, numeric or date `MIN` and `MAX`. Group in select-list order. Use aliases or ordinals for complex expressions. A scalar aggregate on empty input returns a row with zero counts and NULL for undefined measures. |
 | HAVING | One projected numeric measure compared with a constant representable at the measure's scale after the global merge. |
 | Ranking | Ascending order by a prefix of grouped keys can stream. Other supported rankings use one selected expression, ASC or DESC, optional ascending tie breakers in key order and NULLs last. Ranking can spill with or without a positive LIMIT. Specify tie breakers for reproducible results. |
@@ -149,14 +149,27 @@ and returned both expected shipping groups.
 
 ### Planning capacity
 
-The statement must be below 65,536 UTF-8 bytes. The active schema, name
-pool and padded statement must fit a 120 KiB input. The native binder can
-read large name catalogs in smaller windows. Its expression program shares
-64 KiB with literal bytes. A balanced sum of 2,048 field references fit
-and 2,049 failed independently of depth. The nesting budget is 1,024
-levels. CASE can consume a level itself. Width, literal slots, predicate
-slots, expression bytes and depth have different refusal messages. A
-rejected bind emits no plan.
+The SQL wire format allows 65,535 UTF-8 bytes plus a terminator.
+The header gets 4 KiB and pooled names get 192 KiB, independent of
+SQL length. The wire format pads shorter statements to 16 KiB. Each active
+field has a separate 64-byte entry. Unused fields need no entry.
+The 20 MiB binder processes names in windows, then emits field metadata
+in 4,096-entry pages. Field numbers start at one. Join sides share the
+active column allowance.
+
+The [wire checks](../../../benchmarks/analytics/qa_wire.py) derive
+32,768 descriptors per array from the maximum statement and the shortest
+list item plus separator. This covers fields, outputs, predicates and
+literals. The scalar program gets 1 MiB. The nesting budget remains
+1,024 levels and CASE uses a level. An invalid bind emits no plan.
+Individual rows, transport grants and temporary disk have their own
+checks. These bounds still apply even if the SQL fits.
+
+The [wide plan tests](../../../tests/sql/indexed_plans.py) exercise
+4,097 physical fields, 32,750 output expressions, 32,720 list values,
+7,201 conditions and nullable columns on both sides of a join. These
+are separate trials. The engine evaluates one plan for all outputs,
+preserving row order, aggregate groups and NULLs.
 
 ### Dates and money
 
@@ -222,7 +235,8 @@ rejected bind emits no plan.
    A full hash table becomes a sorted run in an anonymous local file.
    Scans and the final merge share the same native program `qa-exec`.
    Small replies can use a single message. Large replies travel directly
-   in complete record batches up to 64 KiB. Synchronous handoff slows
+   in complete record batches up to 64 KiB or one checked wider record
+   per frame. Synchronous handoff slows
    upstream reads when the merger is busy. No remote scratch is needed.
 5. **Finish.** The coordinator incrementally merges partial records. It
    propagates counts of defined values, signed 128-bit totals, minima and
@@ -275,7 +289,7 @@ fixed through page changes and spill, including a switch to PLAIN pages.
 * Equal length and all bytes must match before two labels share an ID.
   The frame number and value address bound memoized lookups to one frame.
   Local IDs occupy a private tag rejected by the wire validator.
-* The 144 MiB execution arena includes the compact dictionary for
+* The 162 MiB execution arena includes the compact dictionary for
   32,768 labels, a lookup table and a memo. On saturation, new short
   labels keep their bytes. Labels longer than 56 bytes use separate
   chains. A 31 MiB arena holds their exact bytes plus 16 bytes per
@@ -299,7 +313,7 @@ separate direct SQL from the indexed analytical command.
 | Request | Split a batch before signing when a request could exceed 1,024 grants, a 1 MiB job description or 3,000,000 bytes on the wire. Individual groups still have to fit. |
 | Compute | Up to four readers and one coordinator. Reserve 256 MiB and 32 descriptors per slot. `--memory-mib` and `--descriptors` reduce admission. Enforcing process memory still needs deployment controls. |
 | Temporary disk | `--scratch-mib 160` shared across active slots. Local workers take equal whole-MiB shares. Dedicated worker grants are additionally capped at 48 MiB. The merger takes the balance. Zero forbids spill. `--groups` requests a power of two from 2 to 32,768, default 4,096. Wide rows lower the actual resident count. |
-| Run merging | Above 256 runs, compact in bounded blocks and, if needed, perform 16-way passes. A second pass can require twice the stored run bytes. Label, ranking and result files also consume local scratch. The receipt reports file sizes, not cumulative device writes. |
+| Run merging | Ordinary rows use 256 cursors and 16-way consolidation. Rows wider than 64 KiB use eight cursors and 8-way consolidation within the same 16 MiB. A second pass can require twice the stored run bytes. Label, ranking and result files also consume local scratch. The receipt reports file sizes, not cumulative device writes. |
 | Network | By default 64 MiB and 16,384 reads of index pages, 4 GiB and 32,768 data reads, 512 MiB of worker exchange. The old small-reply envelope can switch to streaming when the full reservation would not fit. ZQW2 charges the request, every compressed or raw frame and final receipt against the lane's grant. |
 | Output | Streamed partials by default. The CLI keeps 8 MiB of final CSV in memory and stages additional bytes on local disk before delivery. A caller requesting in-memory bytes only retains the 8 MiB ceiling. Explicit `--partial-mib` and `--output-mib` remain hard limits. |
 | Query | Default deadline 180 seconds. Expired deadlines, missing ranges, corrupted replies, arithmetic overflow and exhausted grants stop the query. See [planning capacity](#planning-capacity). |

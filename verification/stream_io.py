@@ -76,6 +76,7 @@ def run(
     short=False,
     trace=False,
     direct_wait=None,
+    direct_options=None,
 ):
     cpu = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
     cpu.mem_map(IMAGE, rounded(len(image)), uc.UC_PROT_READ | uc.UC_PROT_EXEC)
@@ -86,7 +87,8 @@ def run(
         # Supply just a child status. The direct reader must discard
         # the worker state, rebind no files and execute its own serial
         # fallback. The guest suite covers the actual fork and publish.
-        args = ["reader", "--sql", sql, str(budget), "", "a"]
+        limits = str(budget) if direct_options is None else f"{budget},{direct_options}"
+        args = ["reader", "--sql", sql, limits, "", "a"]
     pos = SP + 4096
     values = [len(args)]
     for arg in args:
@@ -145,6 +147,7 @@ def run(
             215: "unmap",
             220: "clone",
             222: "map",
+            226: "protect",
             233: "advise",
             223: "hint",
             260: "wait",
@@ -190,6 +193,11 @@ def run(
                 cpu.mem_write(base, opened[e])
             events[base] = b
             respond(base)
+        elif key == "protect":
+            require(direct_options is not None and c==3 and events[a-65536]==b+65536,
+                    "protected worker stack")
+            cpu.mem_protect(a, rounded(b), c)
+            respond(0)
         elif key == "unmap":
             require(events.pop(a) == b, "unmap")
             cpu.mem_unmap(a, rounded(b))
@@ -231,7 +239,9 @@ def run(
             output[a].extend(cpu.mem_read(b, c))
             respond(c)
         elif key == "clone":
-            require(direct_wait is not None and a==17 and b==0 and calls[key]<=8, "unexpected clone")
+            shared = direct_options is not None and a==0x111 and b!=0
+            require(direct_wait is not None and ((a==17 and b==0) or shared) and calls[key]<=8,
+                    "unexpected clone")
             respond(416+calls[key])
         elif key == "wait":
             if direct_wait is not None and calls["wait"]<=calls["clone"]:

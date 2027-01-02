@@ -1,0 +1,3 @@
+; Test only. Both rank append sites reject the ninth pointer.
+b4ce1f37 ; 11868 b4cec737 r11824
+54ce1f37 ; 11871 54cec737 r11827

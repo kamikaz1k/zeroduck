@@ -1,0 +1,3 @@
+; Test only. Exercise the original shared pair path. No free blocks.
+03000014 ; 11091 13010014 r11047
+0508a2d2 ; 6047 0500a8d2 r6003

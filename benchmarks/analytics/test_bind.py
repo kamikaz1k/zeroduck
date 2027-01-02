@@ -4,7 +4,7 @@ import struct
 import subprocess
 import sys
 
-from qa_wire import routing, schema, statement, validate_size
+from qa_wire import ACTIVE_FIELDS, NAME_BYTES, STATEMENT_BYTES, routing, schema, statement, validate_size
 
 FIELDS = [
     ("region", "string"),
@@ -99,6 +99,42 @@ def suite(invoke):
             pass
         else:
             raise AssertionError("invalid wide projection")
+    # Simultaneously fill the schema, long-name and SQL regions. For
+    # this wire guard the binder sees all fields even if most are unused.
+    cols = [(f"f{i}", "int32") for i in range(ACTIVE_FIELDS)]
+    padded = f"SELECT f0,f{ACTIVE_FIELDS-1} FROM t".ljust(STATEMENT_BYTES - 1)
+    for delta in (-1, 0, 1):
+        cols[1:4] = [(c * (STATEMENT_BYTES - 1 + (delta if c == "a" else 0)), "int32")
+                     for c in "abc"]
+        wide = schema("t", cols, 1)
+        assert struct.unpack_from("<I", wide, 12)[0] == NAME_BYTES + delta
+        if delta <= 0:
+            assert routing(bind(padded, wide)) == ([1, ACTIVE_FIELDS], [])
+        else:
+            try:
+                statement(wide, padded)
+            except ValueError as exc:
+                assert "name pool" in str(exc)
+            else:
+                raise AssertionError("oversized active names accepted")
+            # Bypass the host check. An invalid name grant must fail
+            # before the extended descriptors are read.
+            assert invoke(wide[:20480]) == (2, b"")
+            cases += 1
+    # Cross a type/width/selection page and the old discovery tag. A
+    # genuine field must never be confused with the discovery protocol.
+    for width in (513, 1445, 4095, 4096, 4097, 8193, 32768):
+        wide = schema("t", [(f"f{i}", "int32") for i in range(width)], width)
+        plan = bind(f"SELECT f0, f62, f63, f255 FROM t WHERE f{width-1} = -3", wide)
+        assert routing(plan) == ([1, 63, 64, 256, width], [-3])
+        assert len(plan) == 8192 + 3*((width // 4096)+1)*4096
+        for bad in (plan[:-1], plan + bytes(4096)):
+            try:
+                routing(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("incorrect field page length")
     name = "long_" * 40
     long_header = schema("t", [(name, "int32"), ("b", "string")], 1)
     sql = f'SELECT "{name}" FROM t'
@@ -178,11 +214,19 @@ def suite(invoke):
     for too_deep in ("(" * 1025 + "b=1" + ")" * 1025, "not " * 1025 + "b=1"):
         bind(prefix + too_deep, calendar, ok=False, reason=6)
     bind("select " + "(" * 1025 + "a" + ")" * 1025 + " from v", calendar, ok=False, reason=6)
-    bind("select " + "+".join(["a"] * 2049) + " from v", calendar, ok=False, reason=7)
+    bind("select " + "+".join(["a"] * 2049) + " from v", calendar)
     condition = " AND ".join(["b=1"] * 1024)
-    bind(f"select case when {condition} then 1 else 0 end from v", calendar, ok=False, reason=7)
-    bind(prefix + " and ".join(["b=1"] * 4097), calendar, ok=False, reason=4)
-    bind(prefix + "b in (" + ",".join(["1"] * 8193) + ")", calendar, ok=False, reason=5)
+    bind(f"select case when {condition} then 1 else 0 end from v", calendar)
+    assert words(bind(prefix + " and ".join(["b=1"] * 4097), calendar), 40, 1) == (4097,)
+    for length in (8193, 32_740):
+        q = prefix + "b in (" + ",".join(["1"] * length) + ")"
+        assert words(bind(q, calendar), 1040, 1) == (length,)
+        bind(q[:-1] + ",)", calendar, ok=False)
+    # Force simultaneous extensions. The plan is over two MiB. The
+    # missing comma on the last output is caught before any plan bytes.
+    compact = schema("t", [("k", "int64")], 1)
+    assert words(bind("select " + ",".join(["k"]*32750) + " from t", compact), 96, 1) == (32750*64,)
+    bind("select " + ",".join(["k"]*32750) + " k k from t", compact, ok=False)
     for expr in [
         "sum(k)",
         "avg(k)",
@@ -269,12 +313,12 @@ def suite(invoke):
         "select region from sales where account in (" + ",".join(["1"] * 65) + ",)",
     ]:
         bind(bad, ok=False)
-    for bad in [
+    for expanded in [
         "select " + ",".join(["region"] * 257) + " from sales",
         "select " + ",".join(["count(*)"] * 257) + " from sales",
         "select " + ",".join(["region"] * 7 + ["count(*)"] * 250) + " from sales group by 1,2,3,4,5,6,7",
     ]:
-        bind(bad, ok=False, reason=3)
+        assert sum(words(bind(expanded), 24, 2)) == 257
     longer = statement(SCHEMA, SALES.ljust(16384))
     invalid = longer[:4] + struct.pack("<I", 49153) + longer[8:]
     for raw in (bytes(4096), bytes(20479), bytes(20481), statement(SCHEMA, SALES)[:-1] + b"x",

@@ -1,0 +1,5 @@
+; Test only. One 4096-byte resident block, production partition strides.
+110082d2 ; 10253 1110a0d2 r10209
+f7026091 ; 10269 f702118b r10225
+5f0540f1 ; 11164 5f0160f1 r11120
+9f0540f1 ; 11200 9f0160f1 r11156

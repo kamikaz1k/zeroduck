@@ -160,6 +160,8 @@ def run_check(item, out, results):
             "roadmap",
             "workspace",
             "sql-conformance",
+            "native-argv",
+            "external-audit-tests",
             "report-controls",
             "scatter-controls",
             "elastic-controls",
@@ -228,18 +230,26 @@ def run_check(item, out, results):
             if rows != [json.loads(line) for line in expected.read_text().splitlines()]:
                 return dict(result, state="failed", reason="cleanup replay differs")
             result["cases"] = len(rows)
-        differential = item.key.removeprefix("text-").removeprefix("sparse-").removeprefix("adaptive-")
+        if item.key == "external-boundaries":
+            result["reference"] = "external/check.json"
+            data = [json.loads(line) for line in log.read_text().splitlines() if line.startswith("{")]
+            expected = json.loads((ROOT / "benchmarks/results" / result["reference"]).read_text())
+            if data != [expected]:
+                return dict(result, state="failed", reason="incomplete DISTINCT spill checks")
+            result["cases"] = expected["checks"] + expected["cli_checks"]
+            result["examples"] = {k: expected["cases"] - len(v) for k, v in expected["probes"].items()}
+        differential = item.key.removeprefix("text-").removeprefix("sparse-").removeprefix("adaptive-").removeprefix("external-")
         if differential in ("sql-fuzz", "join-fuzz", "join-codec"):
             data = json.loads(log.read_text())
             ref = {"sql-fuzz": "sql-918284", "join-fuzz": "join-93811", "join-codec": "codec"}[differential]
             result["reference"] = "sql-compact/checks/shared-" + ref + ".json"
             expected = json.loads((ROOT / "benchmarks/results" / result["reference"]).read_text())
-            if item.key.startswith(("text-", "sparse-", "adaptive-")):
+            if item.key.startswith(("text-", "sparse-", "adaptive-", "external-")):
                 # Require the same coverage and answers. Each reader
                 # has its own pinned hash in the layout audit.
                 image = ROOT / ".build" / ("zeroduck-" + item.key.split("-")[0])
                 expected["reader_sha256"] = hashlib.sha256(image.read_bytes()).hexdigest()
-            if item.key == "adaptive-join-fuzz":
+            if item.key in ("adaptive-join-fuzz", "external-join-fuzz"):
                 # Four former capacity rejections are ordinary queries here.
                 expected.update(duckdb_queries=405, joins=404, expected_rejections=83)
             if data != expected:

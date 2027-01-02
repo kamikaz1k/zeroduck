@@ -5,24 +5,25 @@
 0000000040003800 0200000000000000
 0100000005000000 0000000000000000
 0000400000000000 0000400000000000
-4026000000000000 4026000000000000
+d026000000000000 d026000000000000
 0010000000000000
 51e5746406000000 0000000000000000
 0000000000000000 0000000000000000
 0000000000000000 0000000000000000
 1000000000000000
-; @0 anonymous, non-executable 2 MiB. The second MiB holds a private
-; parser stack. The first stages tokens, predicates and expressions.
-000080d2 0104a0d2 620080d2 430480d2
+; @0 Demand-paged 20 MiB. Long names and SQL have independent grants.
+; Field slots grow separately. Descriptor regions and stack never
+; overlap the final serialized plan at +14 MiB.
+000080d2 0128a0d2 620080d2 430480d2
 04008092 050080d2 c81b80d2 010000d4
-0004f8b7 f30300aa 610a4091 02008ad2
+0004f8b7 f30300aa 5a090014 02008ad2
 ; @12 4 KiB schema and a 16 KiB SQL block. See @2240 for tails.
 000080d2 e80780d2 010000d4 1f0000f1
 0d030054 2100008b 420000eb 21ffff54
 ac080014 220080d2 010000d4 200200b5
 ; @24 Token source and heap. Last SQL byte must be zero.
-f4030aaa 75824091 20f05f38 a0010035
-7d024191 7cc24391 c2080014 1f2003d5
+f4030aaa 75425191 20f05f38 a0010035
+7d025291 7cc24391 c2080014 1f2003d5
 ; @32 advance and return. Caller saved x30 if necessary.
 ; Exits at 35 and 37 distinguish depth and expression space from invalid SQL.
 df0200eb e1000054 ae000014 c00080d2
@@ -63,9 +64,9 @@ df0200eb e1000054 ae000014 c00080d2
 6d61780000000000 0000000000000000
 6176670000000000 0000000000000000
 ; @168 Validate schema. Field ids start at one. Sparse projection mask.
-610a4091 220c40a9 440400d1 9ffc07f1
+61024891 220c40a9 c2efffb4 5f2040f1
 88efff54 af070014 9f0002eb 22efff54
-620e00a9 45064091 240080d2 2018048b
+620e00a9 45024191 240080d2 2018048b
 000040f9 060400d1 df1c00f1 28560054
 a0682438 4f080014 9f0002eb 09ffff54
 14000094 43010014 1f2003d5 1f2003d5
@@ -121,14 +122,14 @@ d60a0091 94060091 00015fd6 1f2003d5
 df0601f1 61000054 1ff800f1 00fdff54
 00015fd6 1f2003d5 1f2003d5 1f2003d5
 ; @356 column() -> x0 field id, x1 type. Clobbers x0..x8, x15..x17
-df6e01f1 61ecff54 f1031eaa 6f0a4091
+df6e01f1 61ecff54 f1031eaa 6f024891
 300080d2 03000014 1f2003d5 1f2003d5
 ; @364 find by name in schema, set the column mask
 e119108b e00317aa 21200091 e9070094
 00010054 10060091 e00140f9 1f0200eb
 09ffff54 53ffff17 1f2003d5 1f2003d5
 a0070014 0020d09a 610a40f9 200000aa
-600a00f9 53ffff97 e00310aa 41064091
+600a00f9 53ffff97 e00310aa 41024191
 21687038 20025fd6 1f2003d5 1f2003d5
 ; @388 signed() -> x0. Reject out-of-range magnitudes, allow INT64_MIN
 f1031eaa 100080d2 dfb600f1 61000054
@@ -170,19 +171,19 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @512 SELECT. Keys first, then aggregate measures. Pack key and state offsets.
 200080d2 1ffeff97 1f2003d5 1f2003d5
-190080d2 1a0080d2 1b0080d2 78124291
+190080d2 1a0080d2 1b0080d2 78026091
 ; @520
-5f0304f1 02d8ff54 92ffff97 cdffff97
+5f2340f1 02d8ff54 92ffff97 cdffff97
 603240f9 001700f9 011340f9 e10000b5
-; @528 A key uses 64 bytes, a measure 32. The 256-slot descriptor
-; bound above also bounds the complete row to 16 KiB.
+; @528 A key uses 64 bytes, a measure 32. Every output needs at
+; least one source byte and a separator. SQL fits in 64 KiB.
 9bfbffb5 39070091 1f2003d5 1f2003d5
 00000191 05000014 7b070091 1f2003d5
 1f2003d5 00800091 603200f9 5a070091
 18030191 dfb200f1 61000054 b1feff97
 e8ffff17 79ee01a9 400080d2 fdfdff97
 ; @548 FROM pinned table
-d4050014 e1f8ff54 e00317aa 610a4091
+d4050014 e1f8ff54 e00317aa 61024891
 21400091 97feff97 41f8ff54 a5feff97
 df0e00f1 61000054 a2feff97 b5000094
 ; @560 aggregate required for GROUP BY. No aggregates -> regular projection
@@ -223,19 +224,19 @@ eb031eaa df6a01f1 e1000054 ea0600d1
 c0feff54 4a050091 5f011aeb 23ffff54
 ; @668 scratch expression. Compare fields through agg kind.
 b8031091 1f7f00a9 1f7f01a9 1f7f02a9
-1f7f03a9 fbfeff97 0a0080d2 61124291
+1f7f03a9 fbfeff97 0a0080d2 61026091
 21180a8b e20318aa a30080d2 208440f8
 448440f8 1f0004eb a1000054 630400f1
 61ffff54 9f020014 60015fd6 4a050091
 5f011aeb 43feff54 3affff17 1f2003d5
 ; @692 No aliases shadowing a field in this dialect.
-650a4091 a60040f9 a5000191 a1200091
+65024891 a60040f9 a5000191 a1200091
 e00317aa 9f060094 40e6ff54 c60400f1
 41ffff54 577a3af8 2bffff17 1f2003d5
 ; @704 Parse one typed literal for predicate x24. x10 field type.
-ee031eaa 3f030014 3f0940f1 42c1ff54
-20050091 603e00f9 000b40f9 1f0840f1
-a2c0ff54 00040091 000b00f9 60424391
+ee031eaa 3f030014 3f2140f1 42c1ff54
+20050091 603e00f9 000b40f9 1f2040f1
+a2c0ff54 00040091 000b00f9 60027091
 0910098b 5f0d00f1 61020054 df7201f1
 81e3ff54 800313cb 200100f9 a9000094
 f10317aa 1f001ceb e9a9ff54 21164038
@@ -245,7 +246,7 @@ c0015fd6 df000014 200100f9 c0015fd6
 ; @740 WHERE flat disjunction of conjunctions. OR disables index pruning.
 eb031eaa 0c0080d2 0d0080d2 ad020014
 ; @744
-9f0540f1 42bcff54 603e40f9 000f00f9
+9f2140f1 42bcff54 603e40f9 000f00f9
 df4e00f1 e0040054 df5200f1 a0040054
 74feff97 000300f9 ea0301aa a9050014
 df3a00f1 e0050054 df4600f1 20020054
@@ -280,7 +281,7 @@ df1600f1 e1000054 2d0080d2 0d1300f9
 ; @844 An IN predicate can use the whole literal pool. It may restrict
 ; routing only if all its positive keys fit, never a prefix of the list.
 9f4000f1 e8020054 643a00f9 010f40f9
-62424391 4210018b 63020391 460080d2
+62027091 4210018b 63020391 460080d2
 ; @852
 401440a9 42400091 5f0d00f1 41010054
 6702008b 00008052 e50000b4 e8144038
@@ -298,9 +299,9 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 e7fc50d3 e70100b4 ff4800f1 a8010054
 ff0006eb 63010054 06000014 1f2003d5
 ; @892 Reserve the 16-byte join descriptor and 64-byte storage vector.
-60024491 1f2003d5 c0035fd6 1f2003d5
+60c24791 1f2003d5 c0035fd6 1f2003d5
 ; @896
-470a4091 1f2003d5 e8682438 8d050014
+47264191 1f2003d5 e8682438 8d050014
 ; @900
 a4fcff17 1f2003d5 1f2003d5 1f2003d5
 ; @904 A decimal literal is a checked magnitude plus a scale. Reject a
@@ -442,7 +443,7 @@ df6e01f1 81000054 42010014 230080d2
 94feff97 430080d2 fe0741f8 05000014
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @1300 Emit {op, result type, six reserved bytes, payload}.
-64024491 844000d1 9f0304eb c861ff54
+64c24791 844000d1 9f0304eb c861ff54
 632001aa 830381a8 c0035fd6 1f2003d5
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @1312 Binary operation. x2 left type, x1 right type, x3 operator.
@@ -486,26 +487,26 @@ bf1100f1 618bff54 9f5900f1 20c4ff54
 ; @1408 HAVING constants are bound in the measure's units. COUNT
 ; is integral. A comparison needing a finer scale is rejected before
 ; any scan rather than rounded. The global AVG divisor stays separate.
-611e40f9 62124291 4218018b 4a1840f9
+611e40f9 62026091 4218018b 4a1840f9
 421040f9 5f5400f1 41000054 4a0080d2
 a9030891 3f0500f9 ce000010 35feff17
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @1424
 210540f9 61c1ffb5 bbfcff17 1f2003d5
-; @1428 Boolean precedence parser. Bound the complete program to 4096 slots.
+; @1428 Boolean precedence parser. Each leaf or continuation occupies one slot.
 ; Encode a short sequence of post-leaf reductions for () and NOT,
 ; retaining the short-circuit fast path for ordinary AND/OR lists.
 f96bbea9 fb7b01a9 190080d2 1a0080d2
-78424291 9f020094 7a020239 3a0100b5
+78026891 9f020094 7a020239 3a0100b5
 ; @1436 Flat predicates use only the original clause marker.
-60424291 1f2003d5 1ffc02a9 00000191
+60026891 1f2003d5 1ffc02a9 00000191
 1f0018eb a3ffff54 1f2003d5 1f2003d5
 ; @1444
 fb7b41a9 f96bc2a8 96fdff17 1f2003d5
 ; @1448 disjunction. A predicate on one side cannot justify pruning
 ; the whole OR, even if it uses the indexed column.
 fe0f1ff8 0f000094 df1600f1 41010054
-9f0540f1 c263ff54 2d0080d2 0d1300f9
+9f2140f1 c263ff54 2d0080d2 0d1300f9
 20fbff97 07000094 400080d2 35000094
 f6ffff17 fe0741f8 c0035fd6 1f2003d5
 ; @1464 conjunction
@@ -535,7 +536,7 @@ df4200f1 61010054 defaff97 df4600f1
 160700f9 f7fcff17 1f2003d5 1f2003d5
 ; @1536 NULL in a comparison or membership list. Store the number
 ; of NULL alternatives separately so they cannot become key zero.
-000b40f9 011f40f9 0000018b 1f0840f1
+000b40f9 011f40f9 0000018b 1f2040f1
 2259ff54 df3e00f1 60000054 693e40f9
 bafcff17 000740f9 1f4400f1 60000054
 1f0401f1 e3b1ff54 2d0080d2 3a0080d2
@@ -624,7 +625,7 @@ ed3b02a9 f86703a9 fa6f04a9 fc2b00f9
 ; @1772 header {4, leaf offset, leaf count, alternate offset}
 90fcff97 008000d1 9f0300eb c826ff54
 810080d2 810300f9 9c830091 b8032091
-e00318aa 010088d2 1f7c81a8 210400f1
+e00318aa 4100a0d2 1f7c81a8 210400f1
 c1ffff54 0c0080d2 2d0080d2 190080d2
 3a0080d2 abfeff97 21e8ff10 d1ffff97
 ; @1792 Copy the verified leaves immediately after any strings
@@ -674,7 +675,7 @@ df7201f1 e0000054 df3e00f1 97fdff17
 e00317aa 010080d2 02144038 a2000034
 21040091 fdffff17 1f2003d5 1f2003d5
 ; @1916
-82530091 4200018b 63024491 1f2003d5
+82530091 4200018b 63c24791 1f2003d5
 5f0003eb 8814ff54 e36080d2 1f2003d5
 24100091 831381a8 814700b8 c10000b4
 e00317aa 02144038 82170038 210400f1
@@ -719,7 +720,7 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 ; schema slot is available for the split and the second name only when
 ; the combined schema has at most 62 fields. Reject unknown sides.
 df6e01f1 41080054 600240f9 1f2003d5
-1f2003d5 492644f9 0945ffb4 3f0100eb
+1f2003d5 692654f9 0945ffb4 3f0100eb
 62070054 69da0ff9 3e000094 ea030eaa
 ; @2052 Comma syntax requires the equijoin first. Explicit INNER JOIN
 ; puts the equality in ON and permits any supported WHERE afterwards.
@@ -730,7 +731,7 @@ eb0316aa dfb200f1 80010054 df6e01f1
 ; @2068 Opposite relation and connector.
 2c000094 5f010eeb a0040054 7fb100f1
 80000054 e1070010 b6feff97 05000014
-600080d2 03f8ff97 22011091 62da0ff9
+600080d2 03f8ff97 22414091 62da0ff9
 ; @2080 Two signed integer fields. Normalize key order by side,
 ; independent of the SQL table or comparison order.
 44f9ff97 3f0800f1 28030054 ea0300aa
@@ -742,12 +743,12 @@ eb0316aa dfb200f1 80010054 df6e01f1
 df1200f1 203fff54 faf9ff17 1f2003d5
 ; @2104 A top-level OR would change the meaning of the implicit join.
 ; Accept explicit parentheses around an OR in a later conjunction.
-60da4ff9 e0af5737 6efdff17 edf7ff17
+60da4ff9 e0af8737 6efdff17 edf7ff17
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @2112 Resolve exactly one table token. x14 says primary.
 df6e01f1 41ffff54 ef031eaa e00317aa
-610a4091 21400091 7af8ff97 2e0080d2
-00010054 e00317aa 412244f9 1f2003d5
+61024891 21400091 7af8ff97 2e0080d2
+00010054 e00317aa 612254f9 1f2003d5
 74f8ff97 c1fdff54 0e0080d2 1f2003d5
 fe030faa 7ff8ff17 1f2003d5 1f2003d5
 ; @2132 contextual join words
@@ -755,7 +756,7 @@ fe030faa 7ff8ff17 1f2003d5 1f2003d5
 6f6e000000000000 0000000000000000
 ; @2140 Private discovery pass for a wide schema. Normal headers take
 ; the original indexed-column check. Tag 0x5a5 is outside the ID domain.
-7f9416f1 e01a0054 640400d1 4ff8ff17
+7f0042f1 e01a0054 640400d1 4ff8ff17
 ; @2144 x15 schema page, x16 count, x17 matched names (bits 1..63).
 ef0301aa f00302aa 110080d2 1f2003d5
 ; @2148 Use the normal lexer, including quoted identifiers. Ignore string
@@ -769,13 +770,13 @@ f0ffff17 1f2003d5 1f2003d5 1f2003d5
 710200f9 a7000014 1f2003d5 1f2003d5
 ; @2172 Compact the two staged arrays after parsing. All input,
 ; aliases and CASE workspaces are dead. x2 is the end of the packet.
-641640f9 653e40f9 620a4091 61021091
-9f4000f1 2190829a 60424291 83e47ad3
+641640f9 653e40f9 620a7891 61021091
+9f4000f1 2190829a 60026891 83e47ad3
 4600038b 4290869a 0e000094 61022091
 ; @2184 Keep the first 64 constants inline only if all of them fit.
-bf0001f1 2190829a 60424391 a3ec7cd3
+bf0001f1 2190829a 60027091 a3ec7cd3
 4600038b 4290869a 06000094 39000014
-420013cb a1f7ff17 1f2003d5 1f2003d5
+e0000014 a1f7ff17 1f2003d5 1f2003d5
 ; @2196 Move exactly x3 bytes in 16-byte units. Header remains unchanged.
 a30000b4 0720c1a8 272081a8 634000f1
 a1ffff54 c0035fd6 1f2003d5 1f2003d5
@@ -797,7 +798,7 @@ dfa600f1 a1feff54 210080d2 4cfcff17
 c0f9ff17 1f2003d5 1f2003d5 1f2003d5
 ; @2240 Consume the exact SQL suffix stated by the high 32 bits of
 ; the field count. Clear it before returning to the input loop.
-620660b9 7f0620b9 5f3040f1 a8ecfe54
+820540b9 9f0500b9 5f3040f1 a8ecfe54
 2c000014 000080d2 4ff7ff17 1f2003d5
 ; @2248 Compact the scalar program. The unaligned tail is padded
 ; with zeros. Descriptors address the shared +960 KiB location.
@@ -807,25 +808,25 @@ c0f9ff17 1f2003d5 1f2003d5 1f2003d5
 10000014 bbffff17 1f2003d5 1f2003d5
 ; @2264 More than 32 reductions on one leaf require an extra
 ; descriptor. Field zero is reserved for a reduction-only step.
-9f0540f1 42fefe54 8c050091 18030191
+9f2140f1 42fefe54 8c050091 18030191
 010080d2 020080d2 0dfdff17 1f2003d5
 ; @2272 Independent binder stack. No use of the processes' argv.
-60024891 1f000091 72224291 1d000014
+60027891 1f000091 72025c91 1d000014
 ; @2276 Store up to twelve descriptors inline. Place wider arrays
 ; after the scalar program. x18 holds the separate array of aliases.
-639241a9 6300048b 60124291 61020491
+639241a9 6300048b 60026091 61020491
 7f3000f1 63e47ad3 2190829a 4600038b
 4290869a a7ffff97 3a000014 a1ffff17
 ; @2288 Header spans at least one page. Field count also determines
 ; exactly how many bytes to append before SQL. x10 points to SQL on
 ; both trips through the read loop.
-6b1e4091 3f000beb 41010054 6b0250f9
-7f0108f1 68e6fe54 6bf900f1 6b219f9a
-6a0e4091 4a190b8b 42180b8b 4e000014
+6b164891 3f000beb 41010054 75000014
+7f2140f1 68e6fe54 6bf900f1 6b219f9a
+6a064891 4a190b8b 42180b8b 4e000014
 c9ffff17 1f2003d5 1f2003d5 1f2003d5
 ; @2304 Last schema slot holds the other table, including at 63
 ; columns. Store the name address and split above alias pointers.
-ab015cf8 acc100d1 4c2204f9 4b2604f9
+ab015cf8 acc100d1 6c2214f9 6b2614f9
 4c000014 1f2003d5 1f2003d5 1f2003d5
 ; @2312 Preserve the fixed layout for the low 63 field IDs.
 9ffc00f1 68000054 66020291 c0682438
@@ -834,14 +835,14 @@ ab015cf8 acc100d1 4c2204f9 4b2604f9
 9ffc00f1 e8f4fe54 660a4091 c60001d1
 c8682438 a3f7ff17 1f2003d5 1f2003d5
 ; @2328 Record every referenced field, and the original low mask.
-200080d2 410e4091 20683038 1ffe00f1
+200080d2 414a4191 20683038 1ffe00f1
 280cff54 5cf8ff17 1f2003d5 1f2003d5
 ; @2336 Discovery has a fixed-size result even for bit 63.
 e10313aa 020084d2 10f7ff17 1f2003d5
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @2344 Append types, physical widths and flags only for a wide plan.
-630240f9 7ffc00f1 c9000054 40064091
-e10302aa 030086d2 420c4091 65ffff97
+630240f9 7ffc00f1 c9000054 40024191
+e10302aa 4f000014 1f2003d5 1f2003d5
 e10313aa 5fffff17 1f2003d5 1f2003d5
 ; @2356 The private discovery reply is always one word.
 5ffc00f1 68defe54 2affff17 1f2003d5
@@ -850,17 +851,34 @@ e10313aa 5fffff17 1f2003d5 1f2003d5
 1f2400f1 61020054 2818048b 080140f9
 08fd48d3 060500d1 dff803f1 2948ff54
 ; @2368 Receive long names before SQL. x13 marks the start of
-; the pool, x10 its end. At +128 KiB the lexer starts writing.
-e8f6ff17 6b0e60b9 7f0e20b9 4a010b8b
-42000b8b 5f6440f1 48dcfe54 a2d8feb5
+; the pool, x10 its end. Lexer scratch starts at +0x450000.
+e8f6ff17 8b0d40b9 9f0d00b9 4a010b8b
+42000b8b 5ff048f1 48dcfe54 a2d8feb5
 7dffff17 ed030aaa f7ffff17 1f2003d5
 ; @2380 Decimal check, zero and overlarge physical widths fail.
 068000d1 1dfaff17 1f2003d5 1f2003d5
 ; @2384 Reserve the final zero byte before entering the lexer.
-4a2a04f9 4d2e04f9 8bf25f38 abdafe35
+6a2a14f9 6d2e14f9 8bf25f38 abdafe35
 54f7ff17 1f2003d5 1f2003d5 1f2003d5
 ; @2392 Inline names are nonempty. A zero sentinel requires
 ; a bounds-checked offset into the terminated name pool.
 22004039 e2ecfe35 210440b9 2100138b
-21084091 422e44f9 3f0002eb 23d9fe54
-422a44f9 3f0002eb c2d8fe54 5df7ff17
+21004891 622e54f9 3f0002eb 23d9fe54
+622a54f9 3f0002eb c2d8fe54 5df7ff17
+; @2404 Keep input after the scalar arena. x12 survives the exact reads.
+6c024891 e1030caa a5f6ff17 1f2003d5
+; @2408 Bound extra SQL and the name pool before adding field slots.
+; One 64 byte slot per active field plus table and join headers.
+; Names get 192 KiB and SQL gets 64 KiB including its original block.
+800d40b9 1f2003d5 1fc040f1 a8d7fe54
+8b0140f9 87ffff17 1f2003d5 1f2003d5
+; @2416 Once all sections fit, prefix the serialized tail with the
+; completed 8 KiB header. Small plans can use the original header.
+69027891 420009cb 5f0840f1 a0f5ff54
+e00313aa e10309aa 030084d2 1dffff97
+e10309aa b9f6ff17 1f2003d5 1f2003d5
+; @2428 Three independent one-based field arrays. Transmit only the
+; pages in use. Preserve the single-page representation below 4096.
+69fc4cd3 29050091 29cd74d3 6a0080d2
+eb0300aa e30309aa 12ffff97 60254091
+4a0500f1 61ffff54 e20301aa a9ffff17

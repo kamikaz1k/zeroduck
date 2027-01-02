@@ -1,9 +1,9 @@
-; More than 256 runs. Only after EOF, reuse the 64 MiB of dead
+; Above 256 ordinary or eight wide runs. Only after EOF, reuse the 64 MiB of dead
 ; scan vectors at +29 MiB. Up to 64 MiB needs no second disk write.
 ; Read at most 32768 records and at most 16 MiB into the empty group
 ; slots. Larger spills use the external pass in consolidate.hex.
 ; @4176 x23 run count. The ordinary path only adds this test.
-ff0204f1 e9aafe54 843640f9 0180a0d2
+48020014 e9aafe54 843640f9 0180a0d2
 9f0001eb 1f2003d5 063aa0d2 6602068b
 ; @4184 remaining, destination, run count, input file offset.
 e41b18a9 ff7f19a9 802a40f9 e2c340f9

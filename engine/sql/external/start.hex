@@ -1,0 +1,91 @@
+; x960. Typed state at the end of binding. x9 is the mode word.
+; bit 0 byte key, 1 scalar distinct, 2 grouped distinct, 3 composite.
+; A zero kind leaves join, scalar and signed grouped count unchanged.
+692e03f9 603a40f9 614a40f9 a10100b4
+3f0800f1 20020054 622e40f9 5f3000f1
+e2179f9a c00100b4 42100091 0c000014
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; x976. Scalar distinct uses its own projected column type.
+000100b4 623e40f9 5f3000f1 e2179f9a
+42080091 02000014 220180d2 622a03f9
+bef7ff17 1f2003d5 1f2003d5 1f2003d5
+; x988. In the native budget M,N/K, K explicitly starts the bounded
+; path on the first scan. Require BOTH M and N in this form.
+7fbd0071 60000054 7fb10071 06fcff17
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; x996. First separator must still be a comma.
+8b000034 7fb10071 4183ff54 03fcff17
+06fcff17 1f2003d5 1f2003d5 1f2003d5
+; x1004. Accept at most 1048576 live records. Reject dimension plans.
+eb000034 7fbd0071 4182ff54 e1030daa
+4a050091 cff7ff97 0a000014 fafbff17
+; x1012. Only eligible bound queries can opt in.
+603643f9 600000b5 52b2ff17 1f2003d5
+fc0313aa 0f000014 1f2003d5 1f2003d5
+; x1020. Finish the optional record bound parser.
+8b80ff35 6d80ffb4 bf0144f1 2880ff54
+e21740f9 42004039 c27fff35 6d3603f9
+eafbff17 1f2003d5 1f2003d5 1f2003d5
+; x1032. x28 plan. No re-entry once this process is in external mode.
+802b43f9 e07effb4 803343f9 a07effb5
+801b43f9 607effb4 802f43f9 010040f9
+22004039 5fac0071 c17dff54 21040091
+010000f9 000080d2 0100a2d2 620080d2
+430480d2 04008092 050080d2 c81b80d2
+010000d4 607cffb7 803303f9 1c0000f9
+812b43f9 010400f9 813743f9 410000b5
+0102a0d2 010800f9 811b43f9 011000f9
+01fffe10 011400f9 fc0300aa d6fbff97
+1cb2ff17 1f2003d5 1f2003d5 1f2003d5
+; x1072. The decoder frame is copied into scan workers. A cold frame
+; is always serial. No worker needs the coordinator's plan pointer.
+e90744f9 293143f9 e9f301f9 fff701f9
+ff4303f9 a3c8ff17 1f2003d5 1f2003d5
+; x1080. Wait until every input has been validated before flushing
+; the final run. An unlimited SQL result has no pointer-array cap.
+e1f341f9 410000b5 b6f7ff17 fc0301aa
+808341f9 6078ffb5 804b40f9 2078ffb5
+800340f9 005440f9 01008092 400000b4
+e13f41f9 810f00f9 42fdff17 1f2003d5
+; x1096. Skip eager dictionary aggregates only during external replay.
+; The validated ID decoder supplies observations to the ordinary sink.
+e4f341f9 440000b5 49d2ff17 cdd1ff17
+; x1100. Save the exact base and length of the successful result mmap.
+e0fb01f9 e1ff01f9 f30300aa a2d9ff17
+; x1104. Only the coordinator taking a reducer slot sets this marker.
+fc0316aa fcf701f9 6ad9ff17 1f2003d5
+; x1108. Waited status 64, or full parent union. Leave the existing
+; signed COUNT(*) overlay in sole control of its own checkpoints.
+e00744f9 012843f9 410400b5 86f7ff17
+e10744f9 212843f9 c10300b5 5af7ff17
+; x1116. Owners propagate a helper's capacity signal. Signals, system
+; errors and format errors still drain all children and reject.
+3f104071 60000054 50d1ff17 1f2003d5
+; x1120. On exhaustion a reducer or scan can have live children. Reap
+; all, including after EINTR. A non-capacity failure always wins.
+ff4300d1 00008092 e1030091 020080d2
+030080d2 882080d2 010000d4 2001f8b7
+e10340b9 01ffff34 3f104071 c0feff54
+; r73 drains every remaining child on the hard-error path.
+adaeff17 1f2003d5 1f2003d5 1f2003d5
+; x1136. Only ECHILD establishes the barrier.
+1f1000b1 00feff54 1f2800b1 21ffff54
+ff430091 e0f741f9 400000b5 3cf7ff17
+; x1144. Drop exhausted work BEFORE starting another scan. A worker
+; never consults the argument vector. No aggregate was printed.
+fc0744f9 802743f9 c070ffb4 803343f9
+8070ffb5 801b43f9 4070ffb4 802b43f9
+0070ffb4 f3fb41f9 f4ff41f9 150180d2
+f60313aa c04e41f9 800000b4 002041f9
+0120a5d2 1f000094 d6064091 b50600f1
+21ffff54 e00313aa e10314aa 19000094
+; x1168. The optional deferred log is a separate 520 MiB mapping.
+f32743f9 f30000b4 604e40f9 0110a4d2
+14000094 e00313aa 0100a8d2 11000094
+e01b43f9 e22343f9 0108aad2 420000b4
+0100a8d2 0b000094 e0030091 e1032091
+1f7c81a8 1f0001eb c3ffff54 3f000091
+64ffff17 1f2003d5 1f2003d5 1f2003d5
+; x1192. Zero is the unallocated marker. Any failed release rejects.
+800000b4 e81a80d2 010000d4 a06affb5
+c0035fd6 1f2003d5 1f2003d5 1f2003d5

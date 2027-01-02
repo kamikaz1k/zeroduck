@@ -16,18 +16,38 @@ and leaves the 0.17.0 evidence intact.
 The Python files here describe tests, reference results and proof obligations.
 The readers execute the original hand-authored instructions.
 
+## Partitioned spill and SQL width
+
+The [native proof driver](native_proofs.py) repacks both deployed readers.
+Z3 and Bitwuzla agreed on 34 conditions over 17 fragments, 148 bytes
+and 78 concrete examples. The [receipt](../benchmarks/results/partitioned/native-proofs.json)
+binds each to its image and instruction range. The deliberately wrong
+owner after a failed exclusive store was refuted.
+
+The claims cover partition slots, block length and offsets, progress on
+positive short transfers, recovering the owner from the original hash,
+pair-page bounds, chain byte progress, reducer staging, signed membership
+table addresses and join term allocation. Preconditions include valid
+input spans and sizes. They do **not** establish exclusive-store success,
+publication order, allocator behavior, SQL equivalence, hash quality,
+or safety of every input to the reader. [Instruction tests](../tests/sql/test_incremental.py)
+and [physical three-engine controls](../benchmarks/results/partitioned/README.md)
+exercise that wider behavior. Whole-reader verification remains open.
+
 ## Analytical SQL on pinned columns
 
 The [ZQA1 checks](analytics_proofs.py) pack all three native images again
-and match their deployed hashes. Z3 and Bitwuzla agreed on 68 conditions
-in 34 instruction fragments. The [receipt](../benchmarks/results/analytics/proofs.json)
+and match their deployed hashes. Z3 and Bitwuzla agreed on 82 conditions
+in 41 instruction fragments. The [receipt](../benchmarks/results/partitioned/analytics-proofs.json)
 also covers a negative test. Keeping just the first posting loses a group
 when two keys contribute disjoint masks.
 
 The wide-schema check covers one bit insertion for a slot in 1 through
 63. It preserves all prior selections and leaves the reserved bit unchanged.
 It assumes a valid slot. Tokenization and field lookup have separate tests.
-The header calculation includes the relation slot through 512 active fields.
+The input layout reserves the relation slot and up to 32,768 active
+fields. Separate contracts cover field page size, record width, and
+the 16 MiB cursor budget for ordinary and wide records.
 The frame alignment check ensures the decoded vectors start beyond the
 last input byte. The vector-end fragment proves that allocating one column
 advances the cursor by nine bytes per row before the independent native

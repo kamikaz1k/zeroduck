@@ -13,15 +13,22 @@ fi
 mkdir -p .build/{hosted,export,real/hits}
 W=$(mktemp -d /tmp/zd-node-run.XXXXXXXX)
 printf '%s\n' "$W" > .build/hosted-work
-mkdir "$W"/{.build,engine,home,tmp,joins}
-cp zeroduck table examples/orders.parquet "$W/"
-cp engine/repl.sh "$W/engine/"
-bash examples/setup.sh
+mkdir "$W"/{home,tmp,joins}
+cp examples/orders.parquet "$W/"
+bash examples/setup.sh --native
 # Keep preregistered control runs on their original reader.
-reader=adaptive
-case ${EXPERIMENT:-} in holdout|spacing) reader=text ;; esac
-bash engine/sql/join/source.sh "--$reader" > .build/hosted.hex
-.tools/zero pack --file .build/hosted.hex --out "$W/.build/zeroduck-$reader" --executable
+case ${EXPERIMENT:-} in
+  holdout|spacing)
+    mkdir "$W/.build"
+    image=.build/zeroduck-text
+    bash engine/sql/join/source.sh --text > .build/hosted.hex
+    .tools/zero pack --file .build/hosted.hex --out "$W/$image" --executable ;;
+  *)
+    mkdir "$W/bin" "$W/engine"
+    image=bin/zeroduck
+    cp "$image" "$W/bin/"
+    cp engine/repl.sh "$W/engine/" ;;
+esac
 cc -std=c11 -O2 -Wall -Wextra -Werror -o "$W/measure" benchmarks/single_node/measure.c
 get() {
   curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' "$1" -o "$W/$2.tgz"
@@ -36,7 +43,7 @@ get https://github.com/nicosuave/iceblood/releases/download/v0.5.0/iceblood-0.5.
 d889f0b27a8f601ec6a83b76806509de8269c0d9f07966cd6d9460ef07a07627  duckdb
 da7b198951eeff262fa027b39280d5ef0a50ca22ca75789640141595cd6619b2  iceblood
 SUMS
-sha256sum ".build/zeroduck-$reader")
+sha256sum "$image")
 # The SQL uses both absolute and relative paths. Use real directories.
 sudo mkdir -p /store
 sudo mkdir /store/parquet

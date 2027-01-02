@@ -75,7 +75,7 @@ container exec zerolang-parquet bash -euc '
     export HOME="$W/home" PYTHONPATH=/scripts/single_node LC_ALL=C TZ=UTC OPENBLAS_NUM_THREADS=1
     python=/inputs/scatter-runtime/cpython-3.13.16-linux-aarch64-gnu/bin/python3.13
     if [[ $mode == check ]]; then
-        "$python" -B -S adaptive_guest.py all "$@"
+        ZERODUCK_SQL_READER=adaptive "$python" -B -S adaptive_guest.py all "$@"
     else
         cc -std=c11 -O2 -Wall -Wextra -Werror -o measure /scripts/single_node/measure.c
         "$python" -B -S adaptive.py "$mode" "$@"

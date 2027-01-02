@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 import json
 import os
+import random
 import subprocess
 import sys
 
@@ -10,19 +11,30 @@ from audit import IMAGES, SPARSE
 from cases import cases, command, file_hash, relation, require, validate
 from collect import CAP, ENV, KEYS, SEED, WORK, event, one
 from controls import PIN, SPACING, cases as spacing
-from entrypoint import balanced
 
 NEW = WORK/".build/zeroduck-sparse"
 CPUS = 4
 ROUNDS = {"check":0, "time":12, "repeat":32}
 
 
+def balanced(rounds, seed):
+    """Rotate the four native images with equally frequent adjacent pairs."""
+    require(rounds > 0 and rounds % 4 == 0, "use complete squares")
+    rng = random.Random(seed)
+    engines = ["zero", "duck", "ice", "new"]
+    for _ in range(rounds // 4):
+        rng.shuffle(engines)
+        order = [[engines[(k+j)%4] for j in (0,1,3,2)] for k in range(4)]
+        rng.shuffle(order)
+        yield from order
+
+
 def check_entrypoints():
     """Run the public launchers against the same packed readers as the checks below."""
     query = ("SELECT d.segment_id, count(*), sum(f.amount) FROM t f JOIN d "
              "USING(customer_id) GROUP BY 1 ORDER BY 1")
-    for reader in (None, "sparse", "text"):
-        env = ENV if reader is None else dict(ENV, ZERODUCK_SQL_READER=reader)
+    for reader in ("external", "sparse", "text"):
+        env = dict(ENV, ZERODUCK_SQL_READER=reader)
         for args, stdin in ((["-q", query], ""), ([], query+";\n.quit\n")):
             cmd = [WORK/"zeroduck", "--dimension", "examples/customer_segments.parquet",
                    *args, "examples/orders.parquet"]
@@ -30,7 +42,7 @@ def check_entrypoints():
                                  capture_output=True, timeout=30)
             require(run.returncode == 0 and run.stdout == "10,2,100\n20,2,219\n30,1,NULL\n",
                     (reader, args, run))
-    print("Verified the SQL CLI and prompt with default, sparse and text.", file=sys.stderr)
+    print("Verified the SQL CLI and prompt with external, sparse and text.", file=sys.stderr)
 
 
 def transforms():
@@ -115,8 +127,7 @@ def main(mode):
         if mode=="check":
             continue
         trials = []
-        for order in balanced(rounds,SEED+i):
-            engines = ["new" if e=="launcher" else e for e in order]
+        for engines in balanced(rounds,SEED+i):
             trials.append({e:run(c,e) for e in engines})
         event("checked",category=c["category"],key=c["key"],sha=c["sha"],checks=checks,trials=trials)
         print(c["key"],"OK",file=sys.stderr,flush=True)

@@ -1,0 +1,35 @@
+; x120. Stage a complete header at x0 and x1 payload. Never keep a
+; pointer to a decoded file page across a call. Clobber x0..x18 only.
+fd7bbfa9 f353bfa9 f55bbfa9 f763bfa9
+f96bbfa9 fb73bfa9 f30300aa f50301aa
+161840b9 d7820091 2a050094 841f40f9
+9f0003eb c2000054 882340f9 0801178b
+0380a0d2 1f0103eb 49000054 48000014
+; x140. No record can individually exceed 1 MiB plus its header.
+831f40f9 842340f9 0550a0d2 8503058b
+a100048b 0630a0d2 8603068b c17823f8
+63040091 8400178b 831f00f9 842300f9
+662240a9 262000a9 662241a9 262001a9
+d60000b4 e00315aa 21800091 e20316aa
+68ffff97 1f2003d5 fb73c1a8 f96bc1a8
+f763c1a8 f55bc1a8 f353c1a8 fd7bc1a8
+c0035fd6 f357c1a8 e2ffff17 1f2003d5
+; x172. Flush one sorted chunk. A ranking chunk contains final groups.
+; Only ranking chunks may be truncated, never partial pairs.
+fd7bbfa9 941f40f9 740400b4 9d1b40f9
+40040094 f50309aa 9fff03a9 4fffff97
+9d0000b4 830f40f9 9f0203eb 9432839a
+f3031faa 03000014 1f2003d5 1f2003d5
+; x188. Coalesce adjacent equal keys before writing the run.
+b68640f8 d30100b4 e00313aa e10316aa
+58ffff97 01010054 dde7ffb5 620640f9
+c30640f9 420003ab 42e7ff54 620600f9
+04000014 e00313aa 0e000094 f30316aa
+940600f1 e1fdff54 e00313aa 09000094
+34ffff97 fd7bc1a8 c0035fd6
+; x211. Carry the pending key and sizes across the inner flush.
+f357bfa9 f65fbfa9 d7ffff97 f65fc1a8 d2ffff17
+; x216. The shared drain also handles a large record crossing 64 KiB.
+fd7bbfa9 03040014 42800091 81834091
+21001a8b 5a03028b 2affff97 5f4340f1
+43000054 22ffff97 fd7bc1a8 c0035fd6

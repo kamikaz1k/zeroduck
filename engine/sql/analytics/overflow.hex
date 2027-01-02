@@ -50,17 +50,17 @@ e1c30691 7f0101eb c0beff54 c00080d2
 a5eeff17 1f2003d5 1f2003d5 1f2003d5
 ; @4464 Read the aligned scalar program. Small programs use only
 ; bytes 3072..8111 in the fixed packet, below the join descriptor.
-627e40b9 c20100b4 5f4040f1 2842fe54
+627e40b9 c20100b4 5f0044f1 2842fe54
 5f0c40f2 e141fe54 60c24391 037682d2
 5f0003eb 88000054 61023091 39f2ff97
 03000014 e10300aa 9aeeff97 09000014
 ; @4480 Return to plan validation. @4481 checks for one truth value.
-c0eeff17 814a4091 21040091 3f0201eb
+c0eeff17 41027e91 21040091 3f0201eb
 0140fe54 31f25f38 3f0a00f1 31f7ff17
-; @4488 x18 is the first byte after the long-label hash heads,
-; at +112.5 MiB. Zstandard saves this register on its private stack.
-12e1a0d2 7202128b 628e41a9 420003ab
-023ffe54 5f0004f1 c83efe54 a23efeb4
+; @4488 x18 remains at +146 MiB. Zstandard saves this register
+; on its private stack.
+1f2003d5 1f2003d5 628e41a9 420003ab
+023ffe54 5f2040f1 c83efe54 a23efeb4
 ; @4496 Read complete descriptors for wide plans, copy short ones.
 5f3000f1 42e47ad3 c8000054 e00312aa
 61020491 1ff2ff97 04000014 1f2003d5

@@ -21,9 +21,11 @@ PRE_SPARSE = "7607883b8f9e8ea3598e81025779037e10390f49c12da40c439c040cbdeccc03"
 def describe(row):
     host = row["host"]
     link = f'{REPO}/actions/runs/{host["run"]}/attempts/{host["attempt"]}'
-    engines = [*EN, "launcher"]
+    engines = list(EN) + (["launcher"] if "launcher" in row["startup"]["cold"] else [])
     values = []
     for name, label in ROUTES.items():
+        if name not in row["lanes"]:
+            continue
         lane = row["lanes"][name]
         for suite, totals in lane["totals"].items():
             if suite == "probe":
@@ -48,7 +50,8 @@ def describe(row):
         "Cold covers private executable, scripts where applicable and probe data in Linux’s page cache. "
         "Session requests share one connection per query, engine and round. Request 1 includes "
         "initialization still pending at submission. ZeroDuck’s prompt starts the reader each time. "
-        "The separate command control uses absolute paths. A dash means the launcher was unmeasured."
+        + ("The separate command control uses absolute paths. A dash means the launcher was unmeasured."
+           if "launcher" in engines else "All startup and new-process times use native binaries.")
     ])
 
 

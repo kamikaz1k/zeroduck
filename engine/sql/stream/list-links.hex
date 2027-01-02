@@ -1,0 +1,16 @@
+; k112. Same membership table. This reader has no joins or DISTINCT.
+96c8ff17 4dccff17 4fccff17 93c8ff17
+92c8ff17 1f2003d5 1f2003d5 1f2003d5
+; k120. Nullable values, dictionary histograms and selection masks.
+230440f9 7f1c01f1 618cf954 040080d2
+ee8df9b4 44000010 eaffff17 6cccff17
+240080d2 230440f9 7f1c01f1 010dfd54
+44000010 e3ffff17 70e8ff17 1f2003d5
+240080d2 230440f9 7f1c01f1 e119fd54
+44000010 dbffff17 d7e8ff17 1f2003d5
+; k144. Preserve the shared primary selector and typed guards.
+240080d2 230440f9 7f1c01f1 a186ff54
+44000010 d3ffff17 3efcff17 1f2003d5
+cc0540f9 9f1d01f1 41000054 6a0df9b5
+2c024039 80ddff17 cc0540f9 9f1d01f1
+c00cf954 2c024039 e3e2ff17 1f2003d5

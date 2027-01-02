@@ -2,24 +2,24 @@
 
 [Compare the 28 read SQL capabilities with DuckDB](CAPABILITIES.md) · [Examples and checked answers](../../benchmarks/results/sql-compact/checks/shared-capabilities.json)
 
-Run `./zeroduck` at the [project root](../../README.md#try-sql-in-a-minute)
-for a prompt on five orders. Give it file arguments to replace that
-table. Submit one SELECT per line. `-q` accepts one statement as a single
-argument and allows newlines. Both entry points run the same Linux ARM64
-executable in regular mode. For a separate research entry point,
+Use [`bin/zeroduck`](native/README.md) on Linux ARM64. Pass one SQL string
+with `-q` or `--sql` and supply the files for `t`. The string can include
+newlines. Run `./zeroduck` at the [project root](../../README.md#try-sql-in-a-minute)
+for a prompt on five orders. Submit one SELECT per line. Both entry points
+use the same default executable. For a separate research entry point,
 [use `--r2-pin`](../../benchmarks/remote_stream/README.md) to stream
 matching groups from one prepared R2 snapshot. Its SQL subset is narrower.
 The [remote protocol](remote/README.md) connects the planner and reader
 without a list of all matching files.
 
 ```sh
-./zeroduck -q "SELECT count(*), sum(amount) FROM t
-  WHERE customer_id >= 1000 AND region IN ('CA', 'US')"
+bin/zeroduck -q "SELECT count(*), sum(amount) FROM t
+  WHERE customer_id >= 1000 AND region IN ('CA', 'US')" examples/orders.parquet
 # 3,100
-./zeroduck -q 'select region, count(*) n from t group by 1 order by n desc limit 2'
+bin/zeroduck -q 'select region, count(*) n from t group by 1 order by n desc limit 2' examples/orders.parquet
 # "CA",3
 # "US",2
-./zeroduck -q 'SELECT count(DISTINCT customer_id) FROM t WHERE customer_id BETWEEN 999 AND 1050'
+bin/zeroduck -q 'SELECT count(DISTINCT customer_id) FROM t WHERE customer_id BETWEEN 999 AND 1050' examples/orders.parquet
 # 3
 ```
 
@@ -39,7 +39,7 @@ Unsupported plans fail with status 2. There is no SQL engine fallback.
 |---|---|
 | Aggregate inner join | One signed integer equality with optional filters on either key. One fact measure, optionally grouped by a signed integer dimension attribute. See [inner joins](#inner-joins). |
 | Scalar count | `SELECT count(*) FROM t` with an optional filter. Without a filter this needs an eligible integer column and counts its NULL rows as well. |
-| Numeric aggregation | Up to 32 expressions in projection order over **one** signed integer measure. Combine `count(*)`, `count(m)`, `sum(m)`, `min(m)` and `max(m)`. One scan computes them together. Repeating or reordering expressions is allowed. |
+| Numeric aggregation | Expressions in projection order over **one** signed integer measure. Combine `count(*)`, `count(m)`, `sum(m)`, `min(m)` and `max(m)`. One scan computes them together. Repeating or reordering expressions is allowed. |
 | Exact scalar distinct | `count(DISTINCT k)` alone on an integer or byte column. With a filter, the filter must use that same key and fit one physical predicate. This includes integer `BETWEEN`, `IN` and an adjacent pair of compatible comparisons. |
 | Grouped count | One integer or byte key, followed by `count(*)` or `count(DISTINCT m)` with an integer measure. Filters may name other columns. An unfiltered byte grouping needs an eligible integer helper column. |
 | Composite frequency | Integer key, byte key, `count(*)`. A single filter on the byte key and a limit of 1–64 are required. A NULL integer is distinct from zero. |
@@ -79,11 +79,11 @@ forms `d`. Omitting the fact list selects the five bundled orders.
 Single-table statements can still use `t` in the same session.
 
 ```sh
-./zeroduck --dimension examples/customer_segments.parquet -q '
+bin/zeroduck --dimension examples/customer_segments.parquet -q '
   SELECT d.segment_id, count(*), sum(f.amount), count(f.amount)
   FROM t AS f INNER JOIN d ON f.customer_id = d.customer_id
   WHERE f.customer_id >= 1000
-  GROUP BY d.segment_id ORDER BY 1 ASC NULLS LAST'
+  GROUP BY d.segment_id ORDER BY 1 ASC NULLS LAST' examples/orders.parquet
 # 10,2,100,2
 # 20,1,120,1
 # 30,1,NULL,0
@@ -105,10 +105,11 @@ rows count as many times as they occur.
   dimension does not change which file a self-join reads.
 - Apply conjunctive filters on either join key with `WHERE` or with
   `AND` after the `ON` equality. Comparisons, `BETWEEN`, `IS NULL`,
-  `IS NOT NULL` and one `IN` list per side are available. Each side has
-  a 16-term limit. Use `IN` by itself on that side. Non-key filters and
+  `IS NOT NULL` and `IN` lists can share the same side. The native reader
+  uses a term vector for long conjunctions and combinations of membership
+  tests and ranges. Each list forms one condition. Non-key filters and
   `OR` are unsupported for joins.
-- Project up to 32 fields in any order. At least one aggregate is
+- Project fields in any order within the SQL byte budget. At least one aggregate is
   required. Use `count(*)`, `count` of either key, or `sum`, `count`,
   `min` and `max` of one fact measure. The joined keys have equal
   values, so either key can serve as that measure. The two exact
@@ -165,7 +166,9 @@ and [earlier tests](../../benchmarks/results/sql-compact/README.md).
   `>` or `>=`. Integer literals are signed base-10 values in the
   INT64 range. A minus sign must touch the first digit.
 - Use inclusive integer `BETWEEN lo AND hi` and homogeneous `IN (...)`
-  lists. Each packed integer predicate can contain up to 16 terms.
+  lists. Positive integer lists above 16 non-NULL members can use an
+  exact signed set. Adding NULL to a positive WHERE list adds no matches.
+  A list containing only NULL matches no rows.
   A byte list can contain empty strings, but an individual member cannot
   contain a comma. Other byte comparisons can contain commas.
 - Use `IS NULL` or `IS NOT NULL` for integers. The byte path supports
@@ -202,15 +205,24 @@ preserves its on-disk spelling. String literals keep their case.
   valid UTF-8 for text and `decode` semantics. Use `hex` for binary
   output. General DuckDB type coercion, temporal expressions, scaled
   decimals and floating point are outside this SQL contract.
-- The frontend accepts at most 128 KiB including the terminating NUL,
-  8,191 tokens and 65,535 file arguments. OS argument and stack limits
+- The native and counted-file frontends budget 128 KiB including the
+  terminating NUL. They reserve token, predicate and output storage
+  from that budget. A file-argument query takes at most 65,535 paths.
+  OS argument and stack limits
   also apply. SQL strings cannot contain NUL. One optional final
   semicolon is allowed. Comments and multi-statement scripts are unsupported.
+- The [wide-plan regression](../../tests/sql/plan_cases.py) covers 60,000
+  integer list members, 10,000 aggregate outputs, and join predicates
+  on both keys. These are tested sizes. The [indexed reader](analytics/README.md)
+  has a different SQL protocol and can combine many input measures. Older
+  explicitly selected readers keep their original limits.
 - The [physical reader limits](../../README.md#exact-countdistinct) on
   key tables, byte arenas and individual page layouts still apply.
-  The [default argument reader](adaptive/README.md) can spill one-key
-  integer counts and complete join groups. Other shapes can still fail
-  when a table fills. Reject partial output on any failure.
+  The [default argument reader](external/README.md) can spill exact
+  distinct counts, grouped distinct measures, signed and byte-key
+  frequencies, composite frequencies and complete join groups. An
+  individual byte key must still fit in 1 MiB. Reject partial output
+  on any failure.
 - General row projection, arbitrary arithmetic, casts and expressions,
   `HAVING`, general joins, subqueries, CTEs, set operations and window
   functions are tracked in the [roadmap](../../PLAN.md).
@@ -251,15 +263,26 @@ adds a bounded fallback for a single integer grouping key with `COUNT(*)`
 and for inner aggregate joins. A fitting input does not require scratch.
 Supply `--scratch-mib M` or `--max-replays N` with one direct query to
 limit local file lengths or additional scan attempts. The prompt uses
-256 MiB of scratch and unrestricted replays. Other group shapes keep
-their existing capacities.
+256 MiB of scratch and unrestricted replays.
 
-Set `ZERODUCK_SQL_READER` on either a one-shot query or the prompt to
-compare builds. Each selection has its own cache in `.build`.
+The [external core](external/README.md) adds exact distinct
+sets, grouped key-measure pairs and byte and composite frequencies.
+The native reader can append excess signed keys and pairs to private
+partition logs during the scan. Workers reduce independent partitions
+in parallel. If the shared table still fills, a new scan can produce
+sorted runs after releasing the initial log. Use `--spill-rows K` on a single
+eligible `-q` statement to start in this bounded mode, even with
+`--max-replays 0`. These modes require stable, immutable files.
+
+The default is [`bin/zeroduck`](native/README.md), 88,472 bytes. Set
+`ZERODUCK_SQL_READER` on the `./zeroduck` adapter to select a raw control
+for a one-shot query or the prompt. Each control has its own cache in
+`.build`. The standalone executable is independent of this environment variable.
 
 | Selection | Source flag for `bash engine/sql/join/source.sh` | Executable | Bytes |
 |---|---|---|---:|
-| `adaptive` (default) | `--adaptive` | `zeroduck-adaptive` | 79,216 |
+| `external` (raw core) | `--external` | `zeroduck-external` | 85,056 |
+| `adaptive` | `--adaptive` | `zeroduck-adaptive` | 79,216 |
 | `sparse` | `--sparse` | `zeroduck-sparse` | 74,672 |
 | `text` | `--text` | `zeroduck-text` | 74,204 |
 | `shared` | `--shared` | `zeroduck-shared` | 74,204 |
@@ -268,9 +291,9 @@ compare builds. Each selection has its own cache in `.build`.
 | `baseline` | `--bounded` | `join-bounded` | 82,576 |
 
 For historical benchmark reproduction, calling the composition script
-without a flag still selects `--shared`. The CLI always passes an explicit
-flag. The script selects directly authored hex words. Bash supplies paths, line
-framing and argv transport. Only the executable handles SQL tokens,
+without a flag still selects `--shared`. The script selects directly authored
+hex words. Bash supplies line framing for the prompt. The standalone CLI
+accepts file arguments directly. Only the executable handles SQL tokens,
 schema binding, physical plan selection, page scans and result formatting.
 The first footer supplies the fact schema. For joins, the reader also
 binds the dimension footer. Once a plan is bound the engine releases
@@ -284,18 +307,18 @@ results for [the shared and buffered readers](../../benchmarks/results/sql-compa
 
 ```sh
 bash tests/sql/layout.sh
-.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-adaptive
-.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-adaptive
-.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-external
+.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-external
+.venv/bin/python tests/sql/check_join_codec.py --reader .build/zeroduck-external
 .venv/bin/python tests/check_repl.py
 # With the optional verification tools installed
-.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-adaptive
-.venv/bin/python tests/sql/check_join_plans.py --reader .build/zeroduck-adaptive
-.venv/bin/python tests/sql/check_join_range.py --reader .build/zeroduck-adaptive
-.venv/bin/python tests/sql/check_join_attributes.py --reader .build/zeroduck-adaptive
-.venv/bin/python tests/sql/check_join_worker.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_plans.py --reader .build/zeroduck-external
+.venv/bin/python tests/sql/check_join_plans.py --reader .build/zeroduck-external
+.venv/bin/python tests/sql/check_join_range.py --reader .build/zeroduck-external
+.venv/bin/python tests/sql/check_join_attributes.py --reader .build/zeroduck-external
+.venv/bin/python tests/sql/check_join_worker.py --reader .build/zeroduck-external
 .venv/bin/python verification/sql.py
-.venv/bin/python verification/joins.py --adaptive --with-emulation
-.venv/bin/python tests/sql/check_adaptive.py
-.venv/bin/python -B workspace/check.py adaptive-boundaries adaptive-report
+.venv/bin/python verification/joins.py --external --with-emulation
+.venv/bin/python tests/sql/check_external.py
+.venv/bin/python -B workspace/check.py external-boundaries external-report model-external
 ```

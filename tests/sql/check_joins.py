@@ -12,7 +12,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from check_queries import ROOT, execute
-from kernel_offsets import ADAPTIVE
+from kernel_offsets import ADAPTIVE, EXTERNAL
 
 LOW, HIGH = -(1 << 63), (1 << 63) - 1
 MEASURES = ("count(*), sum(f.amount), count(f.amount), min(f.amount), max(f.amount), "
@@ -325,7 +325,7 @@ def run(root, args):
     shutil.copyfile(Path(__file__).with_name("join_worker.sh"), root / "worker.sh")
     fixtures(root, args.seed)
     cases = list(statements(args.seed))
-    adaptive = sha256(args.reader.read_bytes()).hexdigest() == ADAPTIVE
+    adaptive = sha256(args.reader.read_bytes()).hexdigest() in (ADAPTIVE, EXTERNAL)
     if adaptive:
         cases.extend(beyond_capacity())
     expected = []

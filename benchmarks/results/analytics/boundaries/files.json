@@ -1,6 +1,6 @@
 {
-  "source": "d1575523d1efd514e78e2c34903c731184cb69ad2fbfbce3ca8185b89210956f",
-  "recipe": "b6e2f54bec1b2d4eeb8cb4859fb1493c54d48cc3de497e308bd5f46363040943",
+  "source": "a08f877369ecc37b116a7721cc745c64ab28901b78ea8ff58bdf6ff8d295d7a4",
+  "recipe": "86a4f2ff99cf6ce91325f5210d03935440be0e18e0075d15d4949a43bf09e50f",
   "sql": "SELECT SUM(id) FROM t WHERE id=7",
   "base_files": {
     "a.parquet": "83c60c2c20f46fea678ed940bb58413437ccf04e451a16b472d24bbf3313b87e",
@@ -10,10 +10,10 @@
   "pyarrow": "26.0.1",
   "host": "Darwin",
   "iceblood_sha": "e7c60fbfb45d914b15383d001fe1c102a015ba1fca02ba842428958d2922ddbb",
-  "image": "7fc77e9ac5a5287279f3ca9084e9d96f970cfa798e5e058d50b742ff37569732",
+  "image": "82b728c29f4560a0030020a8c0fd2842c7f79678e99b15dc78f6887dd25f13f8",
   "other_images": {
-    "zeroduck-text": "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107",
-    "zeroduck-stream": "c89e1968a6212250c6bc318fa65f87fb22bdaeffcf0b0c1dc909fd59b4c33f33"
+    "zeroduck": "b2da5f8c38758ee228bc7b39def54b927c0379f5113c1242af385a99fd23241f",
+    "zeroduck-stream-wide": "216f012ad420795d37cfd654fb8b0d7436fea167501503b056b9068bc16ed7a2"
   },
   "policy": {
     "workers": 1,

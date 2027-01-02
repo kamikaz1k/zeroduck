@@ -39,14 +39,19 @@ stream_options=0
 groups=
 scratch_mib=256
 max_replays=
+spill_rows=
 scratch_dir=
 stats=0
 while (( $# )); do
   case $1 in
   -h|--help)
+    echo "For local SQL on Linux ARM64 use bin/zeroduck -q 'SQL' FILE.parquet ..."
+    echo "This adapter adds the prompt, examples, Docker and other execution modes."
     echo "Usage: ./zeroduck [--dimension FILE.parquet] [-q|--sql 'SQL'] [--] [FACT.parquet ...]"
     echo "Direct -q accepts --scratch-mib M (default 256) and --max-replays N (default unlimited)."
     echo "Zero disables local spill or a second scan respectively. Keep input paths stable through exit."
+    echo "Use --spill-rows 1..1048576 to start on disk for DISTINCT counts or byte-key groups."
+    echo "It bounds one sorted run on a direct single-table query and requires positive scratch."
     echo "       ./zeroduck --analytics --worker-pool CONFIG --pin ZQA1 --native-dir DIR -q 'SQL' [--stats]"
     echo "       ./zeroduck --publish-analytics --table NAME --index FIELD --pin PIN --objects DIR FILE..."
     echo "       ./zeroduck --analytics --objects DIR --pin PIN [--lookup-pin PIN [--lookup-mib 1..64]] -q 'SQL' [--stats]"
@@ -76,7 +81,7 @@ while (( $# )); do
     echo "See benchmarks/remote_stream/README.md for setup, the feature_id equality filter and transfer limits."
     echo "Without files, t is the bundled five-row examples/orders.parquet."
     echo "Bind one optional dimension d with --dimension. Fact files still form t."
-    echo "ZERODUCK_SQL_READER accepts adaptive (default), sparse, text, shared, decoder, buffered or baseline."
+    echo "ZERODUCK_SQL_READER accepts default (native), external (raw), adaptive, sparse, text, shared, decoder, buffered or baseline."
     echo "Remote examples   github:orders  github:orders-a  github:orders-b  github:sample"
     prompt_help
     exit 0 ;;
@@ -123,6 +128,12 @@ while (( $# )); do
     [[ -z $max_replays && ${2:-} =~ ^[0-9]+$ ]] || { echo 'Supply one nonnegative replay budget.' >&2; exit 2; }
     max_replays=$2
     shift 2 ;;
+  --spill-rows)
+    [[ -z $spill_rows && ${2:-} =~ ^[1-9][0-9]{0,6}$ && $2 -le 1048576 ]] || {
+      echo 'Supply one run size from 1 through 1048576.' >&2; exit 2
+    }
+    spill_rows=$2
+    shift 2 ;;
   --groups-in-memory|--scratch-mib|--scratch-dir)
     [[ -n ${2:-} ]] || { echo "Missing value for $1." >&2; exit 2; }
     case $1 in
@@ -143,9 +154,15 @@ while (( $# )); do
   *) break ;;
   esac
 done
+if [[ -n $spill_rows ]]; then
+  [[ -z $dimension && $scratch_mib =~ ^[0-9]*[1-9][0-9]*$ ]] || {
+    echo 'Use --spill-rows with one local table and positive scratch MiB.' >&2; exit 2
+  }
+  max_replays=${max_replays:-0}
+fi
 if [[ -n $max_replays && ( $mode != --sql || -n $manifest || -n $local_pin || -n $pin ||
      -n $worker_job || -n $resume_job || -n $checkpoint_dir ) ]]; then
-  echo 'Use --max-replays only with one direct local SQL statement.' >&2
+  echo 'Use --max-replays or --spill-rows only with one direct local SQL statement.' >&2
   exit 2
 fi
 # A scan estimate uses the metadata-only transport. Never launch workers.
@@ -232,7 +249,7 @@ if (( !$# )); then set -- "$root/examples/orders.parquet"; fi
 launcher=("$root/table")
 if (( stream_options )) || [[ -n $max_replays ]]; then
   [[ $scratch_mib =~ ^[0-9]+$ ]] || { echo 'Supply nonnegative scratch MiB.' >&2; exit 2; }
-  launcher+=(--direct-limits "$scratch_mib${max_replays:+,$max_replays}")
+  launcher+=(--direct-limits "$scratch_mib${max_replays:+,$max_replays}${spill_rows:+/$spill_rows}")
 fi
 if [[ -n $dimension ]]; then launcher+=(--dimension "$dimension"); fi
 if [[ $mode == --sql ]]; then

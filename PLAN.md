@@ -8,6 +8,76 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+2 January 2027 UTC · **A16, A18 and A15.** [Incremental spill and wider
+plans](benchmarks/results/partitioned/README.md). Partitioned integer
+distinct counts now append only excess blocks to a private local file.
+After the scan, workers claim partitions independently. The serial sorted
+replay remains available for oversized partitions or output. A 68M-key
+ordered run fell from 10,478 to 676 ms on four ARM64 CPUs, with 8.73 MiB
+of local output versus 520.75 MiB. DuckDB took 1,143 ms and Iceblood
+451 ms. Excess duplicates can raise writes. No object storage involved.
+The original 36-query sum rose 5.9%. None of the six flagged queries
+repeated a 5% slowdown in 16 additional rounds.
+
+The direct and counted readers budget list and plan space from the
+statement ceiling. Indexed SQL separates active fields, names and SQL,
+packs long labels and trades merge fan-in for wide rows. The matched
+[capacity matrix](benchmarks/analytics/CAPACITY.md) now passes 613 of
+624 on indexed ZeroDuck, 608 on DuckDB and 579 on Iceblood. Six
+ZeroDuck cases hit byte or depth limits and five need new semantics.
+Next, move long SQL beyond the single argument and handle skewed
+partitions independently. Preserve the checks for exhaustion and exact
+results under permutation. [Instruction proofs](verification/README.md)
+cover local operations. Concurrency and complete queries remain open.
+
+2 January 2027 UTC · **Local SQL entry point.** Standardize on
+[`bin/zeroduck`](engine/sql/native/README.md) for Linux ARM64 and both
+primary benchmark runners. The 85,976-byte executable adds 920 bytes of
+argument handling and help. The SQL engine is byte-identical to the
+external control. The adapter retains the prompt, samples, container
+transport, other modes and historical reader selection. No new shell
+timings. Preserve historical comparisons with their original image hashes.
+All 36 archive statements and 30 joins agreed across direct invocation,
+adapter and prompt. The first archive attempt exposed a path spelling
+difference. The taxi test now binds the same absolute file paths in SQL
+and argv. Prefer `FROM t` when the argument list defines the input.
+
+2 January 2027 UTC · **A07, A14 and A16 · High-cardinality spill.**
+The [85,056-byte SQL core](engine/sql/external/README.md) keeps
+the in-memory path and can replay a capacity failure into private local
+runs. Exact signed and byte-key distinct counts, grouped distinct, text
+and composite frequencies merge complete values before ranking. Selected
+groups with only NULL measures survive at zero. `--spill-rows` can bypass
+the initial attempt. The two scratch extents share one quota. No remote
+writes or R2 reads. The indexed pool and positional readers are separate.
+
+The [native comparison](benchmarks/results/external/README.md) found a
+failure mode even at 4,097 colliding keys and recovered an overflowing
+union of separately fitting workers. The new reader passes 54 of 61
+queries compared to the previous 49, DuckDB 61 and Iceblood 61. Seven
+unsupported cases remain. [Six added instruction proofs](benchmarks/results/external/proof.json)
+and [20 model checks](benchmarks/results/external/model.json) cover local
+invariants. The whole-image decoder still stops at byte 976.
+
+On four CPUs the original 36 summed medians moved from 6.196 to 6.202 s,
+against 18.720 s for DuckDB and 8.580 s for Iceblood. Five noisy cases got
+32 more rounds. The largest remaining increase was 2.85% elapsed. The
+initial rerun and [all individual timings](benchmarks/results/external/timings.md)
+remain visible. New startup trials cover native executables only.
+
+The current limitation is serial work on spill. A single physical check
+with 68,000,123 distinct signed keys and 250,003 repeats finished in
+10.23 s, using about 521 MiB of filesystem output. DuckDB took 1.54 s and
+Iceblood 0.61 s under the same machine budget. Forcing runs used 0.95 CPU
+on average. Next, test bounded partitioned reduction with one shared
+memory and scratch budget and retain the external path for large or
+skewed partitions. An [ideal excess-only payload model](benchmarks/results/external/README.md#how-much-data-could-stay-resident)
+leaves 8.71 MiB out of 520.71 MiB for the 68M check at a 512 MiB resident
+log budget. That grows to 250.94 MiB at 100M balanced values. Keep these
+estimates separate from observed filesystem output. A18 remains next
+for extended IN lists and plan limits.
+The general SELECT DISTINCT and worker-pool grouped DISTINCT remain open.
+
 2 January 2027 UTC · **A08, A09 and A16 · Make the general path executable.**
 The [79,216-byte direct reader](engine/sql/adaptive/README.md) spills
 one-key integer counts, retries large dimension builds in disjoint
@@ -32,7 +102,7 @@ The only case flagged on both elapsed and CPU time in both cycles was
 each build measured +0.18% elapsed and +0.04% CPU. Keep the original
 and follow-up observations together.
 
-Open work includes grouped DISTINCT, text and compound-key state,
+At this checkpoint, open work included grouped DISTINCT, text and compound-key state,
 independent sort orders and reducing repeated fact scans with a
 partitioned join. These paths require their own correctness and capacity
 checks. A larger hash table alone would just move the failure.

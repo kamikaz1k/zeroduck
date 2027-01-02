@@ -129,6 +129,78 @@ probe. Join children start with private state and publish to the same
 bounded area. Since the parent waits before admitting another child,
 memory does not grow with the number of windows. Total reads can grow.
 
+### Direct exact distinct and byte-key spill
+
+The [external reader](sql/external/README.md) adds 1,460 words after
+byte 79,216. The [static check](../tests/sql/external_layout.py) binds
+the 85,056-byte image to its source, cross-region branches and literal
+references. The added [256 MiB layout](sql/external/memory.csv) is private
+and allocated only on the external path. It is separate from the original
+decoder state and the first attempt. The plan at offsets 0x650 to 0x66f
+records the kind, final mode, control pointer and optional run length.
+SP + 0x3e0 through 0x3ff belong to the external control, reducer marker
+and parent mapping state during this scan.
+
+At most 1,048,576 complete records occupy 64 MiB. Two 8 MiB pointer
+banks index the same records. Fixed-width radix passes reuse the record
+area for two banks of 32-byte records. Each first-pass signed key writes
+8 bytes, a signed key and signed distinct measure write 17 including NULL
+flags. Ranking and variable-width entries keep a 32-byte header plus the
+label. Their maximum is 1 MiB plus 32. Each cursor has enough space to
+refill one full record. A 16 MiB pool fits 8–256 cursors and each merge
+retains just one independently pinned pending member. The FIFO for
+cross-column labels borrows one of the scratch files before merging.
+Both file extents count simultaneously against the local disk budget.
+
+### Standalone local SQL arguments
+
+The [native entry](sql/native/cli.hex) starts at byte 85,056. It reserves
+112 stack bytes for six pointers and a 64-byte buffer. Three numbers of up
+to 20 significant digits, two separators and the terminator take at most
+63 bytes. The SQL core enforces the smaller value limits. For F file
+arguments the entry reserves another `align16(8 * (F + 7))` bytes for
+argc, the program name, four bound arguments, F file pointers and a null
+pointer. The cap of 65,535 files keeps this extra frame at or below
+524,336 bytes. The original strings stay in place. The core's existing
+stack requirements and OS argument limits still apply.
+
+The [ELF check](../tests/sql/native_layout.py) checks the pinned core,
+each replacement instruction, the handoff and the new branches. The [argument tests](../tests/sql/test_native_argv.py)
+protect the input frame and check stack alignment and pointer order.
+
+### Native partitioned distinct and SQL storage
+
+The [48 MiB frontend map](sql/native/arena.csv) applies to
+`bin/zeroduck` and the counted-file reader. Token and flag slots each
+cover a full 128 KiB input including its final NUL. Join filters use
+separate buffers, then append validated 16-byte terms to a side-specific
+vector for long or mixed filters. Pure long integer lists allocate a
+signed set with twice the next power of two entries, up to 131,072
+eight-byte slots plus a 16-byte header. The SQL area and the per-list
+maps are separate. Mappings live in the query process.
+
+The [spill control](sql/native/overflow.hex) starts at 2,048 bytes in
+the first result slot. It stores the anonymous file descriptor plus one,
+quota, tail, pair fallback and 64 chains at control offset 256, each a
+16-byte end and payload charge. A link adds 16 bytes to the file charge.
+Producers claiming a pair page reserve 4,096 payload bytes. Their page
+and metadata buffers lie in the previously unused 4–8 MiB range of the
+pair mapping. Readers start after the producer barrier and follow links
+with a decreasing remaining-byte bound. Each reducer uses offsets
+33–49 MiB of its own workspace for up to 8 MiB resident and 8 MiB
+appended. The private set and cache remain below that staging window.
+[Guard tests](../tests/sql/test_incremental.py) inject partial I/O,
+short writes and contention. The [local proofs](../verification/native_proofs.py)
+cover arithmetic under explicit preconditions.
+
+The [ZQA1 layout checks](../tests/sql/analytics_layout.py) cover a
+separate 20 MiB binder and 162 MiB executor. Three field vectors travel
+in 4,096-entry pages when the compact plan cannot represent them.
+An output uses at most 32,768 fixed 64-byte slots. Long label bytes
+travel in separate records. The 16 MiB cursor area can hold 256 ordinary
+64 KiB buffers or eight 2 MiB records. The scan frame and decoded vectors
+retain their shared 73 MiB bound. See the [analytical contract](sql/analytics/README.md#planning-capacity).
+
 ### Streaming SQL
 
 The [separate one-shot reader](sql/stream/README.md) appends 800 words

@@ -8,7 +8,7 @@ from time import monotonic, monotonic_ns
 
 from qa_index import Catalog, Selector, projected_tasks, spans, stream_single
 from qa_native import LookupFull, Stream, bind, remaining, verify
-from qa_wire import frame, join_header, routing
+from qa_wire import NAME_BYTES, frame, join_header, pooled_bytes, routing
 from qa_worker import read_groups, send_single
 from r2_pages import MIB, check, digest, integer
 
@@ -51,7 +51,7 @@ def join(
         directory.calls = budget.index_gets - build.gets - probe.gets
 
     compact = (probe.width + build.width > 62 or probe.header is None or build.header is None
-               or len(probe.header) + len(build.header) + max(16384, len(sql.encode()) + 1) > 120 << 10)
+               or pooled_bytes(probe.header) + pooled_bytes(build.header) > NAME_BYTES)
     for directory in (probe, build):
         activate(directory)
         directory.project(root, sql, deadline, compact=compact)
@@ -61,7 +61,7 @@ def join(
     split, left, right = struct.unpack_from("<QII", plan, 8112)
     n = len(probe.definition[1])
     check(
-        split in (n, n + 1024) and left in ids and right in ids and left <= n < right,
+        split in (n, n + (1 << 16)) and left in ids and right in ids and left <= n < right,
         "expected a two-table equijoin",
     )
     bind_ns = monotonic_ns() - start

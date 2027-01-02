@@ -15,7 +15,6 @@ import time
 
 from cases import EN, additional, cases, command, file_hash, reader, require, validate
 
-PROBES = (*EN, "launcher")
 KEYS = "wall_ns open_ns cpu_us maxrss_kib minor major inblocks outblocks exit".split()
 SEED = 348795
 CAP = Path("/sys/fs/cgroup")
@@ -87,12 +86,9 @@ def sample(case, engine, cpus, mode):
     observed = case["paths"][0] if case["suite"] == "probe" else "-"
     resident = {}
     if observed != "-":
-        observed_bin = binaries(WORK)[engine if engine != "launcher" else "zero"]
+        observed_bin = binaries(WORK)[engine]
         for key, path in (("code", observed_bin), ("data", observed)):
             resident[key] = set_pages(path, mode == "cold")
-        if engine == "launcher":
-            for key in ("zeroduck","table","engine/repl.sh"):
-                resident[key] = set_pages(WORK / key, mode == "cold")
     out, err = WORK / "stdout", WORK / "stderr"
     metrics = one([WORK / "measure", str(cpus), observed, out, err, *cmd])
     stats = dict(zip(KEYS, map(int, metrics.split()), strict=True))
@@ -116,7 +112,7 @@ def run(args):
     env = read_env()
     require(env["arch"] == "aarch64" and env["os"] == "Linux", "run in Linux ARM64 guest")
     probe = args.mode == "startup"
-    engines = PROBES if probe else EN
+    engines = EN  # Native CLI only. Historical four-way recordings remain replayable.
     cpu = args.cpus
     require(not probe or cpu == 1, "use one CPU for startup")
     source = additional() if args.mode == "extra" else cases(WORK)

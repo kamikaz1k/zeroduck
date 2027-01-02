@@ -116,8 +116,8 @@ class Claims(unittest.TestCase):
         table = (facts.ROOT / "table").read_text()
         cli = (facts.ROOT / "benchmarks/sql/check_cli.sh").read_text()
         guest = (facts.ROOT / "benchmarks/sql/cli_guest.sh").read_text()
-        public = dict(re.findall(r'([a-z|]+)\) bin="\$root/\.build/([\w-]+)"; sql_build=', table))
-        staged = dict(re.findall(r'([a-z|]+)\) image=([\w-]+) ;;', cli))
+        public = dict(re.findall(r'([a-z|]+)\) bin="\$root/([.\w/-]+)"; sql_build=', table))
+        staged = dict(re.findall(r'([a-z|]+)\) image=([.\w/-]+) ;;', cli))
         self.assertEqual(public, staged)
         default = facts.IMAGES[facts.configuration()["default"]]
         self.assertEqual([v for k,v in public.items() if "default" in k.split("|")], [default])

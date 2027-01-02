@@ -17,8 +17,8 @@ made any file’s top ten. [Follow those 57 rows through the reader](https://kam
 
 | Use case | Reader | What we checked |
 |---|---|---|
-| Local SQL and the prompt | Default · 79,216 bytes | [Single-node speed, size and cold starts](#single-node-comparison) and [Zstandard and text measurements](benchmarks/results/analytics/strings.md) |
-| Long file lists or too many groups for memory | [`--files-from`](#stream-a-file-list) · 60,208 bytes | All 196,612 counts across 65,537 different files. All 1.5 million order counts in a separate SF1 test. |
+| Local SQL | [`bin/zeroduck`](engine/sql/native/README.md) · 88,472 bytes | [Single-node speed, size and cold starts](#single-node-comparison) and [Zstandard and text measurements](benchmarks/results/analytics/strings.md) |
+| Long file lists or too many groups for memory | [`--files-from`](#stream-a-file-list) · 60,864 bytes | All 196,612 counts across 65,537 different files. All 1.5 million order counts in a separate SF1 test. |
 | Skip remote data for an integer lookup | [Experimental secondary index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) | 98.2% fewer Parquet bytes for [one selective R2 query](benchmarks/results/census/README.md#when-the-index-is-late). Common values can still touch most files. |
 | Stream a pinned index into a remote aggregate | [`--r2-pin` research adapter](#stream-a-pinned-r2-snapshot) | 97.2% fewer bytes including the index for one grouped read on R2. The query driver held at 33.4 MiB in a separate [petabyte file-count model](benchmarks/results/remote_stream/README.md). |
 | Split indexed reads across workers | [`--worker-pool`](#query-an-index-through-a-worker-pool) | [2,702 runtime and scheduling answers](benchmarks/results/platforms/README.md) plus [896 disk budget comparisons](benchmarks/results/platforms/README.md#what-survives-a-restart) on local Lambda emulators and EKS Distro pods. Zero object writes during queries. |
@@ -26,13 +26,37 @@ made any file’s top ten. [Follow those 57 rows through the reader](https://kam
 
 [SQL capabilities vs. DuckDB](engine/sql/CAPABILITIES.md) · [SQL reference](engine/sql/README.md) · [SQL benchmark](benchmarks/results/sql-compact/README.md) · [Why ZeroDuck was faster](publication/README.md) · [Performance dashboard](PROGRESS.html) · [Interactive roadmap](benchmarks/movielens/README.md#review-gaps-and-next-steps) · [Experiment log](PLAN.md) · [Verification](verification/README.md)
 
-**The default local SQL and REPL reader is 79,216 bytes.** When the
-in-memory table fills, one-key integer grouped counts can spill to local
-disk. Integer aggregate joins can process an oversized dimension in
-windows and merge more output groups than fit in memory. Small queries
-keep their existing in-memory strategies. [Try a join](#join-two-parquet-tables),
-[see the execution choices](engine/sql/adaptive/README.md) or
-[compare the builds](#which-reader-to-use).
+**Run local SQL directly on Linux ARM64.** Build once with
+`bash examples/setup.sh --native`. Copy just `bin/zeroduck` to a Linux
+ARM64 machine and supply the Parquet files. The executable needs no
+shell, packer, Python or container at query time. The repository command
+`./zeroduck` adds a prompt, sample downloads, Docker on other hosts and
+access to the separate streaming and distributed readers.
+
+**The local SQL reader spills exact distinct counts.**
+A file can share keys with other files, so it would be wrong to add up
+their separate counts. The [native reader](engine/sql/native/README.md)
+keeps each partition’s first integer keys or grouped pairs in memory and
+writes overflow blocks to one private local file. Workers finish different
+partitions in parallel. Skew or exhausted buffers can still require a
+[sorted replay](engine/sql/external/README.md), which also supports
+byte-key and composite frequencies. Small queries keep their in-memory
+paths. Query scratch never goes to object storage.
+[Inspect the matched results](benchmarks/results/partitioned/README.md),
+[try an integer join](#join-two-parquet-tables) or [compare builds](#which-reader-to-use).
+
+```sh
+# Force multiple runs on the five orders. Both regions appear more than once.
+bin/zeroduck --scratch-mib 64 --spill-rows 2 --max-replays 0 \
+  -q 'SELECT count(DISTINCT region) FROM t' examples/orders.parquet
+# 2
+```
+
+Automatic mode allows 256 MiB of local scratch. For larger queries
+raise `--scratch-mib` explicitly. Keep the same immutable files for the
+entire query. Use `--max-replays 0` to prohibit a second scan or
+`--scratch-mib 0` to prohibit spill. Check the exit status before using
+streamed output.
 
 The previous `text` reader improved string handling. On two million ClickBench rows
 with the same pages before compression, a Zstandard URL filter took
@@ -43,13 +67,74 @@ separate results for the indexed SQL path.
 
 ### Single-node comparison
 
-**What does the fallback cost?** The [direct SQL comparison](benchmarks/results/adaptive/README.md)
+The [partitioned comparison](benchmarks/results/partitioned/README.md)
+uses `bin/zeroduck`, the previous native CLI, DuckDB and Iceblood on the
+same local Parquet files. Each timed run checks the complete answer.
+
+| Linux ARM64 · median ms | Prior native | ZeroDuck | DuckDB 2.0.1 | Iceblood 0.5.0 |
+|---|---:|---:|---:|---:|
+| 36 original queries · sum of medians | 5,142.22 | 5,444.38 | 14,846.45 | 6,859.41 |
+| 68M distinct · ordered | 10,477.80 | 676.19 | 1,142.60 | 451.38 |
+| 68M distinct · permuted | 10,018.04 | 543.25 | 1,154.57 | 355.36 |
+| 34.6M pairs · 8,000 groups | 9,051.58 | 502.69 | 680.76 | 446.50 |
+| 8.5M keys · same file ×8 | 892.10 | 352.03 | 847.83 | 478.46 |
+| 100M distinct · ordered | 14,921.03 | 886.44 | 1,977.84 | 3,553.27 |
+| Cold startup · first Parquet open | 0.335 | 0.344 | 45.821 | 14.169 |
+| Cold five-row answer · process exit | 0.812 | 0.850 | 51.612 | 20.183 |
+
+The four engines took turns on the same four CPUs in one 5 GiB guest,
+eight balanced rounds per query. Cold starts use one CPU and 48 launches
+with the executable and input absent from the guest page cache.
+On ordered 68M keys, cumulative local file output fell from **520.75
+to 8.73 MiB**. Iceblood remained faster on both 68M layouts. The new
+reader can write more on duplicate-heavy data. Skew and too many output
+groups can still trigger a serial replay. No R2 reads or writes.
+
+On the original 36 queries, summed medians increased **5.9%** versus
+the previous native build. The geometric mean increased 1.2%. We
+[retested the six flagged queries](benchmarks/results/partitioned/README.md#did-familiar-queries-regress)
+for 16 more rounds with all four executables. None repeated a slowdown
+above 5% on elapsed or CPU time. The table retains the first pass.
+
+#### Earlier sorted replay study
+
+The following measurements used the 85,056-byte `external` executable.
+They predate the partitioned spill and the wider frontend.
+
+**The original 36 queries stayed within 0.1% in total.** The
+[new boundary tests](benchmarks/results/external/README.md) include cases
+the previous reader refused. ZeroDuck answered 54 of 61, up from 49.
+DuckDB and Iceblood answered all 61. One indivisible key over 1 MiB and
+six unsupported filter shapes remain.
+
+| Native local SQL · ms | Previous `adaptive` | Core `external` | DuckDB 2.0.1 | Iceblood 0.5.0 |
+|---|---:|---:|---:|---:|
+| 36 original queries | 6,196.18 | 6,202.40 | 18,719.76 | 8,580.45 |
+| 1,048,699 distinct signed keys | 12.60 | 13.37 | 55.76 | 14.08 |
+| Same files, distinct measures per group, top 10 | Refused | 452.10 | 87.78 | 68.23 |
+| 68,000,123 distinct keys, ordered¹ | Refused | 10,226.08 | 1,535.82 | 610.88 |
+| Same keys, permuted¹ | Refused | 9,646.57 | 1,892.46 | 462.45 |
+| Cold startup to first Parquet open | 0.279 | 0.285 | 43.841 | 13.279 |
+| Cold five-row query to exit | 0.740 | 0.744 | 49.082 | 18.774 |
+
+Matched native processes in a 5 GiB ARM64 Linux guest. Four CPUs for local
+queries, one for 24 cold starts with executable and input pages evicted
+in Linux. Other caches may be warm. The first row sums medians over
+eight runs per query. The next two are medians over ten and eight runs.
+¹ Each 68M trial is one observation with the local scratch limit raised
+to 1,280 MiB. The serial fallback trades speed for bounded state and
+used about 521 MiB of local filesystem output. [All inputs, writes and
+repeat timings](benchmarks/results/external/timings.md).
+
+#### Earlier grouped count and join study
+
+The [previous direct SQL comparison](benchmarks/results/adaptive/README.md)
 uses the same local Parquet inputs in a Linux ARM64 guest with four CPUs
 and 5 GiB. Each engine must match the expected answer before timing. The
 first two rows sum medians over 16 fresh processes per query. The
 other rows are individual medians in the same guest.
 
-| Local SQL · ms | Previous `sparse` | Default `adaptive` | DuckDB 2.0.1 | Iceblood 0.5.0 |
+| Local SQL · ms | `sparse` | `adaptive` | DuckDB 2.0.1 | Iceblood 0.5.0 |
 |---|---:|---:|---:|---:|
 | 18 single-table queries | 4,546.39 | 4,348.94 | 12,953.09 | 6,277.99 |
 | 18 aggregate joins | 1,062.25 | 1,064.50 | 3,235.87 | 1,489.75 |
@@ -63,9 +148,9 @@ includes slower cases and repeat runs. Having many output groups is
 expensive because ZeroDuck combines all contributions before LIMIT.
 
 On a separate **one-CPU cold start** the native processes took 0.28 ms,
-43.98 ms and 13.76 ms respectively for the current ZeroDuck, DuckDB and
+43.98 ms and 13.76 ms respectively for the `adaptive` build, DuckDB and
 Iceblood up to the first Parquet open. The five-row query finished in
-0.75 ms, 49.40 ms and 19.58 ms. The ZeroDuck shell took 4.85 ms to finish.
+0.75 ms, 49.40 ms and 19.58 ms.
 These medians cover 24 starts per engine with executable and input pages
 evicted in Linux. Other caches can remain warm.
 
@@ -139,7 +224,7 @@ each statement. DuckDB uses CSV and Iceblood uses Arrow IPC. This is a
 selected SQL subset on local files. DuckDB and Iceblood do more than the
 small native reader.
 
-**The shell changes the ranking.** The `./zeroduck` command took 4.016 ms
+**Historical shell measurements.** The `./zeroduck` command took 4.016 ms
 to first open in the cold test. In a separate run with fresh processes
 and absolute paths, the 18 single-table queries took 4.67 s through the
 shell, 2.82 s for the native reader, 7.82 s for DuckDB and 3.76 s for
@@ -210,15 +295,40 @@ concurrent clients](PROGRESS.html#joinBalance).
 
 ## Try SQL in a minute
 
-Clone the repository and start the prompt on [five orders](examples/orders.sql).
-The setup script verifies the ZeroLang 0.14.1 packer and downloads it if
-missing. Use Bash and either GitHub CLI or curl. On glibc Linux ARM64 the
-reader runs directly. Other supported hosts need a running Docker with
-Linux ARM64 support. The first run may pull the container image.
+### Local files on Linux ARM64
+
+Build and query [five orders](examples/orders.sql). The setup script
+verifies the ZeroLang 0.14.1 packer and downloads it if missing. Building
+requires Bash and either GitHub CLI or curl.
 
 ```sh
 git clone https://github.com/kamikaz1k/zeroduck.git
 cd zeroduck
+bash examples/setup.sh --native
+bin/zeroduck -q 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;' examples/orders.parquet
+# 3,100
+bin/zeroduck -q 'SELECT COUNT(*), SUM(amount) FROM t WHERE amount >= 50' sample.parquet
+# 2,131
+bin/zeroduck --sql 'SELECT count(*) FROM t' -- examples/orders.parquet examples/orders.parquet
+# 10
+```
+
+Supply one SQL string and at least one local file. Each path contributes
+once, including duplicates. A glob such as `data/orders/*.parquet` works
+for compatible shards. Put the options first and use `--` before a path
+starting with a dash. Use `FROM t` to query the supplied files. If you spell
+out paths in `read_parquet(...)`, match the argument bytes and order
+exactly. The executable never opens additional files named by SQL.
+
+### Prompt, samples and other hosts
+
+For an interactive prompt or Docker, run the following from the checkout.
+On macOS and Linux x86-64 the adapter needs Docker with Linux ARM64
+support. The first run may pull the container image. You can also build
+with `--native` on these hosts and run the resulting ELF in an existing
+Linux ARM64 VM.
+
+```sh
 bash examples/setup.sh
 ./zeroduck
 ```
@@ -245,21 +355,9 @@ Customer 1050 has a row with a missing amount. Both an empty input to SUM
 and an all-NULL input give NULL. Use the up arrow to recall a query,
 `.help` for examples and `.quit` or Ctrl-D to exit.
 
-To send one SQL string or bind multiple trusted files to table `t`, run
-
-```sh
-./zeroduck --sql 'SELECT COUNT(*), SUM(amount) FROM t WHERE customer_id >= 1000;'
-# 3,100
-./zeroduck -q 'SELECT COUNT(*), SUM(amount) FROM t WHERE amount >= 50' sample.parquet
-# 2,131
-./zeroduck examples/orders.parquet examples/orders.parquet
-# At the prompt the first query above now returns 6,200.
-```
-
-Use a glob such as `./zeroduck data/orders/*.parquet` for compatible
-shards. Every file argument contributes once, including duplicates.
-SQL cannot open a path or change the table binding. With no file
-arguments or list, the launcher uses the bundled orders.
+The adapter accepts the same one-shot flags. With no files it uses
+`examples/orders.parquet`. For a prompt over multiple shards, run
+`./zeroduck data/orders/*.parquet`.
 
 ### Stream a file list
 
@@ -341,7 +439,7 @@ Bind a dimension as `d` and one or more fact files as `t`. Try the
 [customer segments](examples/customer_segments.sql) with the bundled orders.
 
 ```sh
-./zeroduck --dimension examples/customer_segments.parquet -q \
+bin/zeroduck --dimension examples/customer_segments.parquet -q \
   'SELECT d.segment_id, count(*), sum(f.amount)
    FROM t f JOIN d USING (customer_id)
    GROUP BY 1 ORDER BY 1' examples/orders.parquet
@@ -357,7 +455,7 @@ customer IDs do not match. For the prompt, run
 You can also self-join a single file without a second binding.
 
 ```sh
-./zeroduck -q 'SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id'
+bin/zeroduck -q 'SELECT count(*), sum(a.amount) FROM t a JOIN t b ON a.customer_id=b.customer_id' examples/orders.parquet
 # 4,199
 ```
 
@@ -372,7 +470,7 @@ scan attempts. For example, the following query allows 64 MiB of local
 scratch and one additional scan.
 
 ```sh
-./zeroduck --scratch-mib 64 --max-replays 1 -q \
+bin/zeroduck --scratch-mib 64 --max-replays 1 -q \
   'SELECT customer_id,count(*) n FROM t GROUP BY 1 ORDER BY n DESC,1' \
   examples/orders.parquet
 ```
@@ -914,7 +1012,13 @@ python3 benchmarks/census/progress.py --check
 ## Analytical SQL on an indexed table
 
 The experimental `--analytics` reader can select several indexed keys,
-check additional filters and compute up to 256 outputs including group keys.
+check additional filters and project or aggregate many columns together.
+In separate [matched tests](benchmarks/results/partitioned/README.md),
+ZeroDuck, DuckDB and Iceblood returned the expected answers for 4,097
+active fields, 32,720 `IN` members and 32,750 projected values. Indexed
+ZeroDuck budgets 65,535 SQL bytes. Above 16 lookup keys it preserves the
+whole filter and skips that posting shortcut. A broad list can read more
+data. Wide results may need more local merge passes.
 It supports DATE, fixed-point DECIMAL, casts, nested Boolean conditions
 and conditional totals with CASE. The original **TPC-H Q1 and Q6**
 matched on all 6,001,215 SF1 line items. On the same four-worker HTTPS
@@ -1007,6 +1111,10 @@ files and CSV partial results.
 
 ## Which reader to use
 
+**Use `bin/zeroduck -q 'SQL' FILE...` for local queries.** This is the
+standalone Linux ARM64 executable and the default for new single-node
+benchmarks. [Build it once](#local-files-on-linux-arm64).
+
 **Use `./zeroduck --analytics` on a ZQA1 pin** for the
 [analytical path](#analytical-sql-on-an-indexed-table). A second local pin enables one inner join.
 
@@ -1018,10 +1126,12 @@ Use `--r2-pin` for the separate single-reader remote experiment.
 the [separate serial reader](engine/sql/stream/README.md) regardless of
 `ZERODUCK_SQL_READER`. It accepts one statement over `t`.
 
-**Use `./zeroduck` for the prompt or ordinary SQL.** It builds the adaptive reader automatically.
-Prefix a command with `ZERODUCK_SQL_READER=sparse` to run the previous
-reader. Earlier versions include `text`, `shared`, `buffered`, `baseline` and `decoder`,
-which shares just the five duplicate Zstandard regions. These [seven builds](engine/sql/README.md#implementation-and-checks)
+**Use `./zeroduck` for the prompt, GitHub samples or Docker.** For local
+SQL the adapter builds and runs the same `bin/zeroduck` by default.
+Select `ZERODUCK_SQL_READER=external` for the raw core control.
+Prefix a command with `ZERODUCK_SQL_READER=adaptive` to run the previous
+reader. Earlier versions include `sparse`, `text`, `shared`, `buffered`, `baseline` and `decoder`,
+which shares just the five duplicate Zstandard regions. These [eight builds](engine/sql/README.md#implementation-and-checks)
 have independent caches and accept the same SQL, local files and GitHub aliases.
 
 ```sh
@@ -1386,8 +1496,8 @@ key pass. All-present PLAIN pages can skip hashing rejected rows.
 Dictionary entries, nullable pages and concurrent reservations can still
 consume space for unselected keys. Capacity depends on key sizes, padding
 and available table slots. Byte grouping with a named numeric measure
-retains the general group limit. Exhaustion returns status 2. There is no
-disk spill for this byte-key path. LIMIT up to 64 reduces ranking work.
+retains the general group limit. Exhaustion returns status 2. These positional commands have no
+disk spill. The [direct SQL path](engine/sql/external/README.md) can spill byte groups. LIMIT up to 64 reduces ranking work.
 All groups must still fit.
 Larger limits and unlimited frequency output require a full sort and
 can hold at most 16,777,216 result pointers, including a NULL group.
@@ -1421,7 +1531,8 @@ on the group key can exceed the ordinary 131,072-group limit. Each
 distinct set reserves 1 GiB of virtual memory. Parallel single-pass
 grouped distinct can also reserve 520 MiB for exact partitioning.
 An unavailable mapping falls back to the shared table. Exhausting record
-space or the integer probe bound returns status 2. DISTINCT has no spill path.
+space or the integer probe bound returns status 2. This positional interface has no spill path.
+Use [direct SQL](engine/sql/external/README.md) for automatic spill on eligible counts.
 See [limits and ownership](engine/MEMORY.md#exact-distinct) and the
 [DuckDB comparisons](benchmarks/results/distinct/README.md).
 
@@ -1436,7 +1547,7 @@ byte predicate on the explicit byte key. The measure argument names
 the second key, a signed integer. Each output row contains that integer,
 the hex-encoded byte key and COUNT(*), in descending frequency order.
 A NULL integer forms its own group. Every matching row contributes,
-including duplicates across files. Ties are unordered. The query must
+including duplicates across files. Ties are unordered. This positional query must
 fit the byte arena and the exact pair table even for a small K. One
 integer can live in the byte record itself, with additional values and
 NULLs in the pair table. See the [memory layout](engine/MEMORY.md#grouped-distinct-and-composite-keys).
@@ -1830,8 +1941,8 @@ default with DuckDB on generated Parquet files. The last two audit the
 
 ```sh
 bash tests/sql/layout.sh --stages
-.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-adaptive
-.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-adaptive
+.venv/bin/python tests/sql/check_queries.py --reader .build/zeroduck-external
+.venv/bin/python tests/sql/check_joins.py --reader .build/zeroduck-external
 .venv/bin/python benchmarks/sql/joins/study.py
 .venv/bin/python benchmarks/sql/joins/compact.py
 ```

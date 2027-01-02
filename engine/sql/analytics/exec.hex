@@ -8,17 +8,17 @@
 0000000040003800 0200000000000000
 0100000005000000 0000000000000000
 0000400000000000 0000400000000000
-b04a000000000000 b04a000000000000
+f04b000000000000 f04b000000000000
 0010000000000000
 51e5746406000000 0000000000000000
 0000000000000000 0000000000000000
 0000000000000000 0000000000000000
 1000000000000000
-; @0 Map one 144 MiB arena. The final 32 MiB are used only by long keys.
-ffc308d1 000080d2 0120a1d2 620080d2
+; @0 Map 162 MiB. x18 at +146 MiB anchors wide-plan scratch.
+ffc308d1 000080d2 0144a1d2 620080d2
 430480d2 04008092 050080d2 c81b80d2
 010000d4 e000f8b7 f30300aa 740a4091
-30000014 1f2003d5 1f2003d5 1f2003d5
+1224a1d2 7202128b 2e000014 1f2003d5
 ; @16 reject. Status 3 is a capacity error.
 400080d2 a80b80d2 010000d4 000020d4
 600080d2 fcffff17 000080d2 faffff17
@@ -29,13 +29,13 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 ; @36 flush buffered output, require cumulative bound
 824240f9 820200b4 832e40f9 1f2003d5
 1f2003d5 841240f9 630002ab e2010054
-7f0004eb a8010054 832e00f9 81064091
+7f0004eb a8010054 832e00f9 410248d1
 200080d2 080880d2 010000d4 1f0000f1
 8dfbff54 2100008b 420000eb 21ffff54
 9f4200f9 c0035fd6 000180d2 d6ffff17
 ; @60 fixed plan then task budgets
 e10313aa 020884d2 daffff97 49100014
-1f8000f1 63faff54 1f1040f1 28faff54
+1f8000f1 63faff54 1f0048f1 28faff54
 802a00f9 810640f9 3f0800f1 a3f9ff54
 020090d2 3f0002eb 48f9ff54 220400d1
 3f0002ea e1f8ff54 4e110014 210400d1
@@ -58,7 +58,7 @@ fe0f00f9 e10b02a9 834240f9 6400028b
 08000014 030080d2 6102018b 95ffff97
 f0ffff17 1f2003d5 1f2003d5 1f2003d5
 ; @136 bounded append
-e10b42a9 834240f9 84064091 8400038b
+e10b42a9 834240f9 440248d1 8400038b
 6300028b 834200f9 1f2003d5 1f2003d5
 25144038 85140038 420400f1 a1ffff54
 fe0f40f9 c0035fd6 1f2003d5 1f2003d5
@@ -270,13 +270,13 @@ c20215cb 5f0001eb 43f2ff54 c0035fd6
 fe1b00f9 1528a0d2 7502158b 962240f9
 b602168b 173aa0d2 b2100014 910c0014
 ; @456 check column mask, and exact frame order
-600240f9 1f0018eb 03150054 408a4091
+600240f9 1f0018eb 03150054 408a4891
 00687838 601400b4 010280d2 e9ffff97
 a0064029 1f0018eb 41efff54 3f0400f1
 08efff54 814a00f9 00008092 804e00f9
-ba0640f9 7aeeffb4 b5420091 40824091
+ba0640f9 7aeeffb4 b5420091 40424891
 19687838 a7050014 fc0317aa fd0e1b8b
-b7031b8b cfffff97 40924091 0010188b
+b7031b8b cfffff97 40024991 0010188b
 1c7400a9 03000014 1f2003d5 1f2003d5
 ; @488 page header, codec 0 raw / 1 Snappy / 2 Zstandard and input span.
 ; Check the destination in the batch arena before entering either decoder.
@@ -327,7 +327,7 @@ e24540b8 5f0010eb 42ddff54 c17962f8
 ; @632 Fetch field x0 at row x21 -> x0 value, x1 defined. Probe
 ; columns have a vector and validity pointer. Matched build fields
 ; use their scalar value and a literal 0 or 1 in the same two words.
-42924091 4210008b 400440a9 3f0400f1
+42024991 4210008b 400440a9 3f0400f1
 69000054 007875f8 21687538 c0035fd6
 ; @640 lexicographic byte compare x0/x1 and x2/x3 -> 1 LT, 2 EQ or 4 GT
 3f0003eb 2430839a 9e0c0014 05144038
@@ -350,7 +350,7 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 f0ffff17 200080d2 e0015fd6 000080d2
 e0015fd6 1f2003d5 1f2003d5 1f2003d5
 ; @708 Filter term x7. NULL only passes explicit IS NULL.
-ef031eaa e02c40a9 4a824091 4a696038
+ef031eaa e02c40a9 4a424891 4a696038
 b0ffff97 7f3900f1 c0000054 7f4100f1
 e0000054 e1be00b4 ee0300aa 09000014
 200080d2 000001cb e0015fd6 e00301aa
@@ -366,7 +366,7 @@ ad0500f1 61ffff54 d6050014 1f2003d5
 a8ffff97 1f0400f1 20faff54 8c410091
 a4ffff97 1f1000f1 a0f9ff54 caffff17
 ; @756 flat AND binds more tightly than OR. Stop at the first true clause.
-fe1f00f9 701640f9 9a050014 67424291
+fe1f00f9 701640f9 9a050014 47027091
 900100b4 e01040f9 600000b4 310100b5
 310080d2 710000b4 c6ffff97 11084092
 e7000191 100600d1 f6ffff17 1f2003d5
@@ -386,8 +386,8 @@ c21a40f9 5f0400f1 81000054 027c4093
 ; @812 Null return. COUNT(*) synthetic one.
 010080d2 e0015fd6 200080d2 210080d2
 e0015fd6 53000014 1f2003d5 1f2003d5
-; @820 Fill one candidate at x20+1280. Clear padded key bytes.
-fe2300f9 57164091 822a40f9 e10317aa
+; @820 Fill one candidate at x18 +4 MiB. Clear padded key bytes.
+fe2300f9 57025091 822a40f9 e10317aa
 3f7c81a8 424000f1 c1ffff54 f60312aa
 780e40f9 791240f9 580300b4 1f2003d5
 ; @832 key slots [0 = NULL, 1 = defined or string length + 1, up to 56 bytes]
@@ -403,7 +403,7 @@ c21240f9 5f5400f1 41000054 200080d2
 02fc7f93 e00a00a9 e10a00f9 f7820091
 d6020191 390700f1 81feff54 1f2003d5
 ; @872
-40164091 fe2340f9 c0035fd6 1f2003d5
+40025091 fe2340f9 c0035fd6 1f2003d5
 ; @876 Worker loop. Emit regular rows, otherwise accumulate. Query predicates
 ; are rechecked after the posting union, even on mandatory groups.
 fe2700f9 150080d2 9a2640f9 810240f9
@@ -416,11 +416,11 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 8cfcff17 8ffcff17 e00080d2 8afcff17
 ; @904 Publication-only mode. Emit one signed 32-bit routing code per
 ; non-null indexed value. The writer can independently check completeness.
-600640f9 57824091 f76a6038 edfeff97
+600640f9 57424891 f76a6038 edfeff97
 210200b4 ff0e00f1 61010054 e20300aa
 00008052 414440b8 e10000b4 43144038
 04681b53 8000004b 0000030b 210400f1
-61ffff54 41164091 200000b9 820080d2
+61ffff54 41025091 200000b9 820080d2
 dcfcff97 b5060091 bf021aeb 23fdff54
 fe2740f9 c0035fd6 1f2003d5 1f2003d5
 ; @932 End. Mode 3 only publishes routing codes, all records stay private.
@@ -433,15 +433,15 @@ b4010014 1f2003d5 1f2003d5 1f2003d5
 ; Width is known nonzero and a multiple of 32. Preserve x0/x1.
 e30300aa e40301aa 8518c1a8 651881a8
 424000f1 a1ffff54 c0035fd6 1f2003d5
-; @956 group storage: +1 MiB hash slots (u32), +2 MiB records
-0002a0d2 6002008b c0035fd6 1f2003d5
+; @956 Group storage at +149 MiB for hash slots and +2 MiB for records.
+002aa1d2 6002008b c0035fd6 1f2003d5
 0004a0d2 6002008b c0035fd6 1f2003d5
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @968 Absorb x0. Use the exact token hash at 3792 and compare at 3820.
 ; Use whole keys for unencoded labels and overflow. Spill only for a new group.
 fe3300f9 e03700f9 f56b05a9 1f2003d5
 620e40f9 42e47ad3 8d0640f9 ae010d8b
-ce0500d1 0f02a0d2 6f020f8b 1104a0d2
+ce0500d1 0f2aa1d2 6f020f8b 1104a0d2
 7102118b 902a40f9 030080d2 f90a0014
 ; @984 Full-width hash. x2 is a positive multiple of 64 here.
 0c00038b 851940a9 a444c4ca c42cc4ca
@@ -465,7 +465,7 @@ e0030aaa e20310aa aeffff97 14000014
 ; @1032 sort, spill and retry with an empty table
 44010094 e03740f9 c2ffff17 1f2003d5
 ; @1036
-9f3200f9 800640f9 0102a0d2 6102018b
+9f3200f9 800640f9 012aa1d2 6102018b
 ; @1040
 3f7c81a8 000800f1 c1ffff54 c0035fd6
 ; @1044
@@ -526,9 +526,9 @@ e7000191 08010191 29010191 4a0500f1
 610e40f9 210100b4 e20300aa 1f2003d5
 430040f9 7fe400f1 48680154 e9090014
 210400f1 61ffff54 5e0b0014 1f2003d5
-; @1204 Build dense pointer list in +1.25 MiB, sort by merging
+; @1204 Build dense pointer list at +149.25 MiB, sort by merging
 ; increasing widths into a second 256 KiB buffer. x21 sorted, x23 size.
-fe3f00f9 f3090094 1502a0d2 7502158b
+fe3f00f9 f3090094 152aa1d2 7502158b
 b5024191 b6024191 973240f9 370700b4
 04ffff97 812a40f9 020080d2 1f2003d5
 ; @1216
@@ -551,18 +551,18 @@ a08700f8 efffff17 1f2003d5 1f2003d5
 1803188b d7ffff17 1f2003d5 1f2003d5
 ; @1268
 fe3f40f9 c0035fd6 1f2003d5 1f2003d5
-; @1272 write one sorted block from +512 KiB to a query-private Linux
+; @1272 write one sorted block from x18 +8 MiB to a query-private Linux
 ; file descriptor. Total bytes were reserved before the first block.
-1f2003d5 1f2003d5 61024291 e20319aa
+1f2003d5 1f2003d5 41026091 e20319aa
 800a40f9 080880d2 010000d4 1f0000f1
 8dd0ff54 2100008b 420000eb 21ffff54
 190080d2 c0035fd6 1f2003d5 1f2003d5
 ; @1288 cursor area, 32 bytes/run (next memory ptr, end, next offset, limit)
-; Refill at most 64 KiB aligned to full records. x21 run, x22 ordinal.
+; Refill whole records, 64 KiB or one wider row. x21 run, x22 ordinal.
 a00641a9 210000cb c10300b4 1f2003d5
-822a40f9 2300a0d2 6308c29a 637c029b
+822a40f9 7f0d0014 6308c29a 637c029b
 3f0003eb 2430839a e30300aa 0540a0d2
-6502058b a540168b 0000048b a00a00f9
+6502058b c516069b 0000048b a00a00f9
 a600048b a51a00a9 e10305aa e20304aa
 ; @1308 pread64 may be short
 800a40f9 680880d2 010000d4 1f0000f1
@@ -583,7 +583,7 @@ bf7e00a9 000080d2 c0035fd6 1f2003d5
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @1356 spill all groups. Sort pointers, then gather sequential blocks.
 fe4300f9 e3ffff97 66ffff97 180080d2
-190080d2 9a2a40f9 3b00a0d2 7c024291
+190080d2 9a2a40f9 420d0014 5c026091
 ; @1364
 20031a8b 1f001beb 49000054 a1ffff97
 8003198b a17a78f8 e2031aaa 59feff97
@@ -605,7 +605,7 @@ b502028b 1b0a0094 f70600f1 61ffff54
 60010014 1f2003d5 1f2003d5 1f2003d5
 ; @1416 scalar empty
 610e40f9 61ffffb5 810240f9 3f0800f1
-01ffff54 40264091 5a000094 f5ffff17
+01ffff54 40025891 5a000094 f5ffff17
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
 ; @1428
 1f2003d5 1f2003d5 1f2003d5 1f2003d5
@@ -615,7 +615,7 @@ b502028b 1b0a0094 f70600f1 61ffff54
 1f2003d5 813240f9 410000b4 a9ffff97
 75824091 160080d2 973a40f9 a90a0014
 60ffff97 b5820091 d6060091 df0217eb
-83ffff54 5b264091 1c0080d2 1f2003d5
+83ffff54 5b025891 1c0080d2 1f2003d5
 ; @1456 find the next minimum (bounded fan-in)
 78824091 190080d2 1a0080d2 1f2003d5
 000340f9 200100b4 ba0000b4 e1031aaa
@@ -761,27 +761,27 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 ; @1876 signed integer
 b8000014 01fc7f93 2c0080d2 a5ffff17
 c0035fd6 1f2003d5 1f2003d5 1f2003d5
-; @1884 Emit a complete row as CSV without a header. Four escaped
-; 56-byte strings + eight signed measures fit the 1280-byte line.
+; @1884 Emit CSV without a header. Flush between fields for wide rows.
+; Long labels also drain in chunks as they are escaped.
 fe6f00f9 ef0300aa 100080d2 710e40f9
-621240f9 3102028b 49564091 1f2003d5
+621240f9 3102028b 49827e91 1f2003d5
 ; @1892
 700000b4 820580d2 22150038 e40312aa
 8418108b 821040f9 c20000b5 821440f9
 e001028b 811840f9 d2ffff97 08000014
 ; @1904
 e0030faa e10310aa 7efeff97 830000b4
-ec0302aa 9f000094 1f2003d5 1f2003d5
+ec0302aa 9f000094 1f2003d5 410b0014
 ; @1912
 10060091 1f0211eb 43fdff54 420180d2
-22150038 41564091 220101cb fe6f40f9
+22150038 41827e91 220101cb fe6f40f9
 f8f8ff17 1f2003d5 1f2003d5 1f2003d5
 ; @1924 Resolve physical storage once per column before either PLAIN
 ; or dictionary decoding. 1 = signed LE32, 2 = LE64, 3 = UTF-8,
 ; 4..11 = FIXED_LEN_BYTE_ARRAY with length equal to code minus 3.
 3f0f00f1 29020054 3f1700f1 22240154
 ; @1928
-3f1300f1 60010054 59864091 1f2003d5
+3f1300f1 60010054 59664891 1f2003d5
 396b7838 3f2700f1 c0000054 3f2b00f1
 00010054 390f0091 04000014 1f2003d5
 ; @1940
@@ -803,9 +803,9 @@ df8100f1 e133ff54 d3f9ff17 1f2003d5
 800540f9 605bffb4 c0035fd6 1f2003d5
 ; @1976 Evaluate general, typed postfix expressions. Keep the
 ; direct column and two-input integer fast paths. The private operand
-; area starts at state +80 KiB, above the 64 KiB output buffer.
+; area starts at x18 +0xe80000, below the Boolean stack.
 c21e40f9 226affb4 6702028b c80a40f9
-e800088b 89524091 1f2003d5 1f2003d5
+e800088b 49027a91 1f2003d5 1f2003d5
 ; @1984 One descriptor = opcode/type and a signed payload.
 e310c1a8 65fc48d3 631c4092 7f0400f1
 00010054 7f0800f1 40010054 7f0c00f1
@@ -885,10 +885,10 @@ fe030eaa 03000014 1f2003d5 1f2003d5
 ; @2192 Grouped Boolean predicates. Encode FALSE=0, UNKNOWN=1,
 ; TRUE=2. AND takes the minimum and OR the maximum, so NOT can
 ; preserve UNKNOWN. At each leaf consume its reductions in order.
-60024239 310080d2 a04cff34 914a4091
-; One byte per pending value at x20+72 KiB. A reduction-only
+60024239 310080d2 a04cff34 51027e91
+; One byte per pending value at x18 +0xf80000. A reduction-only
 ; descriptor consumes no column and pushes no value.
-67424291 1f2003d5 e20040f9 220100b4
+47027091 1f2003d5 e20040f9 220100b4
 ; @2200
 2cfaff97 1f0000f1 e1079f9a 2100018b
 1f2000f1 200080d2 2110809a 21160038
@@ -901,7 +901,7 @@ e21440f9 620200b4 23fe5f38 44044092
 e7000191 100600f1 01fcff54 ca080014
 f1179f9a 4bfaff17 1f2003d5 1f2003d5
 ; @2236 A comparison with no non-NULL alternative is UNKNOWN.
-0d0100b4 6c01f8b7 60424391 1bfaff17
+0d0100b4 6c01f8b7 40027891 1bfaff17
 ; @2240 A non-match in an IN list containing NULL is UNKNOWN.
 e01c40f9 c03fffb4 1f2003d5 1f2003d5
 ; @2244 Preserve the legacy positive-only path's treatment of NULL.
@@ -940,7 +940,7 @@ a2deff54 dffeff17 1f2003d5 1f2003d5
 ; Neither unselected branch is evaluated, even on overflow.
 ff4301d1 e82700a9 ef0b00f9 f00c40a9
 6702048b e118108b 6202038b e18b01a9
-914a4091 60000010 e01f00f9 75ffff17
+51027e91 60000010 e01f00f9 75ffff17
 ; @2340
 e82740a9 ef0b40f9 e18b41a9 ff430191
 1f0000f1 2710829a 96feff17 1f2003d5
@@ -959,7 +959,7 @@ e10301cb 057c419b 047c019b e0030eaa
 ; @2376 A local two-table scan has a second anonymous, non-executable
 ; arena. Four MiB of offsets plus an explicit 1..64 MiB row allowance.
 ; The ordinary single-table scan and final merge allocate neither.
-60da4ff9 09244092 c9fdfeb4 3f0400f1
+60da4ff9 093c4092 c9fdfeb4 3f0400f1
 80fdfe54 e10500b5 811640f9 a10500b4
 0280a0d2 3f0002eb 48050054 21005091
 000080d2 620080d2 430480d2 04008092
@@ -993,12 +993,12 @@ b4f7ff17 1f2003d5 1f2003d5 1f2003d5
 60be5fb9 e7f8ff97 c10600b4 887640f9
 892a4fa9 22310091 5f000aeb e8fcff54
 0c8040ca 8c4d4092 03796cb8 240108cb
-04792cb8 234500b8 208500f8 4b9e4091
+04792cb8 234500b8 208500f8 4b424b91
 ; @2464 Visit each requested payload once in column order. A NULL
 ; takes one byte. Defined values add a word or length-prefixed text.
 6d254078 ad0400b4 1f2003d5 1f2003d5
 1f2003d5 e0030daa d2f8ff97 3f010aeb
-c2faff54 21150038 c1feffb4 43824091
+c2faff54 21150038 c1feffb4 43424891
 63686d38 7f0c00f1 c0000054 22210091
 5f000aeb a8f9ff54 208500f8 edffff17
 ; @2484 Check the entire string before copying, including its length.
@@ -1021,13 +1021,13 @@ e08740f9 9f0100eb 41070054 eb8b00f9
 ; @2528 Bind a scalar at the lookup key's slot. Probe fields are
 ; still vectors. A zero or one in the validity position denotes a
 ; scalar, distinct from the vector pointers into the decoder.
-45924091 62be5fb9 210080d2 a310028b
-600400a9 4b9e4091 1f2003d5 1f2003d5
+45024991 62be5fb9 210080d2 a310028b
+600400a9 4b424b91 1f2003d5 1f2003d5
 ; @2536 Reconstruct only projected payloads. A string stays in the
 ; join arena until the last probe, including any intervening spill.
 6d254078 6d0200b4 1f2003d5 1f2003d5
 1f2003d5 000080d2 21154038 410100b4
-43824091 63686d38 7f0c00f1 60000054
+43424891 63686d38 7f0c00f1 60000054
 208540f8 04000014 e00309aa 244540b8
 2901048b a3100d8b 600400a9 edffff17
 ; @2556 Use the existing SQL predicate, typed expressions, group

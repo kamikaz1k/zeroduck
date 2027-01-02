@@ -1,0 +1,41 @@
+; x1264. Do not pay for a 256-bin histogram on fewer than 256
+; records. The comparison path also handles all variable-width keys.
+9f0204f1 e36aff54 dd0000b5 800740f9
+806a0737 0f000014 1f2003d5 1f2003d5
+; x1272. Ranking tuples arrive in full key order from the first merge.
+; Reuse the existing stable descending count passes, retaining key ties.
+fd7bbfa9 1330a0d2 9303138b 1510a0d2
+7502158b 97074091 180080d2 260080d2
+12b6ff97 e90313aa fd7bc1a8 c0035fd6
+; x1284. Fixed-width input: alternate two 32 MiB banks. The input run
+; has at most 2^20 records of exactly 32 bytes. Buckets are outside the
+; final accumulator and the two run banks.
+1350a0d2 9303138b 1540a0d2 7502158b
+1728a0d2 9703178b d6080010 590280d2
+80000836 d6920091 190180d2 1f2003d5
+; x1296. A digit is defined by a byte offset, mask and sign adjustment.
+c6024039 c7064039 c80a4039 d6120091
+e00317aa 012080d2 1f7c81a8 210800f1
+c1ffff54 6002068b e10314aa 03044238
+6300070a 6300084a e47a63f8 84040091
+e47a23f8 210400f1 21ffff54 9f0014eb
+a0030054 1f2003d5 1f2003d5 1f2003d5
+; x1320. Prefix sums are absolute next-record addresses.
+e00317aa 012080d2 e20315aa 030040f9
+028400f8 4214038b 210400f1 81ffff54
+e00313aa e10314aa 03686638 6300070a
+6300084a e47a63f8 0928c2a8 0b307fa9
+892800a9 8b3001a9 84800091 e47a23f8
+210400f1 a1feff54 f00313aa f30315aa
+f50310aa 390700f1 c1f9ff54 1f2003d5
+; x1348. Restore the common pointer interface, regardless of final bank.
+0930a0d2 8903098b ea0309aa eb0314aa
+538500f8 73820091 6b0500f1 a1ffff54
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; x1360. Least significant digits first: signed measure, measure
+; NULL, signed group, group NULL. Scalar mode uses only the signed key.
+10ff0000 11ff0000 12ff0000 13ff0000
+14ff0000 15ff0000 16ff0000 17ff8000
+1c020000 00ff0000 01ff0000 02ff0000
+03ff0000 04ff0000 05ff0000 06ff0000
+07ff8000 1c010000 1f2003d5 1f2003d5

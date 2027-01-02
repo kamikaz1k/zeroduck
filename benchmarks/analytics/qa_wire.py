@@ -82,8 +82,24 @@ def field_type(kind):
     return 32 + scale + (physical << 8) + (precision << 16)
 
 
-ACTIVE_FIELDS = 512
-FIELD_ARRAYS = 3 * 4096  # types, decimal widths, projection flags
+# Every name, output, filter or literal consumes at least a token and a
+# delimiter. The SELECT prefix pays for implicit index fields. These are
+# wire safety checks derived from the size of a single statement. They do
+# not constrain the physical schema, which is discovered one page at a time.
+STATEMENT_BYTES = 1 << 16  # includes the terminating zero
+# Referenced names plus one implicit index name per relation. Reserve a
+# statement's worth for each so SQL padding cannot displace a field.
+NAME_BYTES = 3 * STATEMENT_BYTES
+MAX_ITEMS = STATEMENT_BYTES // 2
+ACTIVE_FIELDS = MAX_ITEMS
+ROW_BYTES = 64 * MAX_ITEMS
+SCALAR_BYTES = 16 * STATEMENT_BYTES
+DISCOVERY = 1 << 19  # distinct from every one-based column ID
+
+
+def field_bytes(n):
+    """Bytes for one field array. Index zero is reserved."""
+    return ((n // 4096) + 1) * 4096 if n > 63 else 0
 
 
 def schema(table, fields, indexed):
@@ -119,6 +135,10 @@ def schema(table, fields, indexed):
     return bytes(result).ljust(end, b"\0") + pool
 
 
+def pooled_bytes(header):
+    return int.from_bytes(header[12:16], "little")
+
+
 def statement(header, sql):
     data = sql.encode("utf-8")
     count = int.from_bytes(header[:8], "little")
@@ -127,14 +147,14 @@ def statement(header, sql):
     width = max(4096, (count + 2) * 64)
     if 63 <= count <= ACTIVE_FIELDS and len(header) == width - 64:
         header += bytes(64)
-    pool = int.from_bytes(header[12:16], "little")
+    pool = pooled_bytes(header)
     if not 1 <= count <= ACTIVE_FIELDS or len(header) != width + pool:
         raise ValueError("invalid schema width")
-    if b"\0" in data or not 0 < len(data) < 65536:
+    if b"\0" in data or not 0 < len(data) < STATEMENT_BYTES:
         raise ValueError("expected a single statement below 65536 bytes")
     extra = max(0, len(data) + 1 - 16384)
-    if len(header) + 16384 + extra > 120 << 10:
-        raise ValueError("active field names and SQL exceed the 120 KiB binder input")
+    if pool > NAME_BYTES:
+        raise ValueError("active field names exceed the 192 KiB name pool")
     if extra:
         header = header[:4] + struct.pack("<I", extra) + header[8:]
     return header + data.ljust(16384 + extra, b"\0")
@@ -166,13 +186,17 @@ def validate_size(plan):
         raise ValueError("truncated analytical plan")
     predicates = int.from_bytes(plan[40:48], "little")
     literals, scalar = struct.unpack_from("<II", plan, 120)
-    outputs = sum(struct.unpack_from("<QQ", plan, 24))
+    keys, measures = struct.unpack_from("<QQ", plan, 24)
+    outputs = keys + measures
+    fields = int.from_bytes(plan[:8], "little")
     size = BLOCK + (predicates * 64 if predicates > 16 else 0)
     size += literals * 16 if literals > 64 else 0
     size += scalar if scalar > 5040 else 0
     size += outputs * 64 if outputs > 12 else 0
-    size += FIELD_ARRAYS if int.from_bytes(plan[:8], "little") > 63 else 0
-    if (outputs > 256 or predicates > 4096 or literals > 8192 or scalar > 65536 or scalar % 16
+    size += 3 * field_bytes(fields)
+    if (not 1 <= fields <= ACTIVE_FIELDS or not 1 <= outputs <= MAX_ITEMS
+            or predicates > MAX_ITEMS or literals > MAX_ITEMS or scalar > SCALAR_BYTES or scalar % 16
+            or int.from_bytes(plan[96:104], "little") != 64*keys + 32*measures
             or len(plan) != size):
         raise ValueError("invalid plan length")
 
@@ -186,7 +210,7 @@ def routing(plan):
         raise ValueError("invalid plan projection")
     ids = [i for i in range(1, min(n, 63) + 1) if mask & 1 << i]
     if n > 63:
-        flags = plan[-4096:]
+        flags = plan[-field_bytes(n):]
         if (flags[0] or any(flags[n + 1:]) or max(flags) > 1
                 or ids != [i for i in range(1, 64) if flags[i]]):
             raise ValueError("invalid wide projection")
@@ -276,7 +300,7 @@ def text_keys(plan):
     """Only a projected or grouped text key can carry extension records."""
     keys, measures = struct.unpack_from("<QQ", plan, 24)
     count = keys + measures
-    end = len(plan) - (FIELD_ARRAYS if int.from_bytes(plan[:8], "little") > 63 else 0)
+    end = len(plan) - 3 * field_bytes(int.from_bytes(plan[:8], "little"))
     first = (256 if count <= 12 else end - count * 64) + 48
     return any(
         int.from_bytes(plan[p:p + 8], "little") == 3
@@ -289,7 +313,7 @@ def group_slots(plan, requested):
     stride = int.from_bytes(plan[96:104], "little")
     if not stride:
         return requested  # The lab-only reference adapter has no native row.
-    if not 32 <= stride <= 16384 or stride % 32:
+    if not 32 <= stride <= ROW_BYTES or stride % 32:
         raise ValueError("invalid partial stride")
     return min(requested, 1 << (((16 << 20) // stride).bit_length() - 1))
 

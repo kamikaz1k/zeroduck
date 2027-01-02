@@ -1,0 +1,2566 @@
+{
+  "sha": "9fca85b469c3834cd8fc11126fb9b7696af482d505fe024ae1104a8e673604ab",
+  "bytes": {
+    "adaptive": 79216,
+    "external": 85056,
+    "duck": 75508568,
+    "ice": 32242944
+  },
+  "accepted": {
+    "adaptive": 49,
+    "bounded": 54,
+    "duck": 61,
+    "external": 54,
+    "ice": 61
+  },
+  "aggregate": {
+    "all": {
+      "cases": 36,
+      "ms": {
+        "adaptive": 6196.182837,
+        "external": 6202.39775,
+        "duck": 18719.762489,
+        "ice": 8580.454319
+      },
+      "geo": {
+        "adaptive": 1.00278,
+        "duck": 4.90838,
+        "ice": 1.82762
+      },
+      "summed": {
+        "adaptive": 0.999,
+        "duck": 3.01815,
+        "ice": 1.38341
+      },
+      "wins": {
+        "adaptive": 21,
+        "duck": 36,
+        "ice": 32
+      }
+    },
+    "single": {
+      "cases": 18,
+      "ms": {
+        "adaptive": 5077.4679,
+        "external": 5041.834147,
+        "duck": 15183.286341,
+        "ice": 6919.951464
+      },
+      "geo": {
+        "adaptive": 1.0087,
+        "duck": 5.1969,
+        "ice": 1.80968
+      },
+      "summed": {
+        "adaptive": 1.00707,
+        "duck": 3.01146,
+        "ice": 1.37251
+      },
+      "wins": {
+        "adaptive": 11,
+        "duck": 18,
+        "ice": 15
+      }
+    },
+    "join": {
+      "cases": 18,
+      "ms": {
+        "adaptive": 1118.714937,
+        "external": 1160.563602,
+        "duck": 3536.476148,
+        "ice": 1660.502855
+      },
+      "geo": {
+        "adaptive": 0.9969,
+        "duck": 4.63588,
+        "ice": 1.84575
+      },
+      "summed": {
+        "adaptive": 0.96394,
+        "duck": 3.04721,
+        "ice": 1.43077
+      },
+      "wins": {
+        "adaptive": 10,
+        "duck": 18,
+        "ice": 17
+      }
+    }
+  },
+  "cases": {
+    "startup": {
+      "startup": {
+        "rounds": 24,
+        "ms": {
+          "adaptive": 0.740292,
+          "external": 0.743896,
+          "duck": 49.0820625,
+          "ice": 18.774271
+        },
+        "cpuMs": {
+          "adaptive": 0.558,
+          "external": 0.57,
+          "duck": 39.6965,
+          "ice": 15.5865
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 0.3828125,
+          "external": 0.4570312,
+          "duck": 41.1914062,
+          "ice": 33.9101562
+        },
+        "openMs": {
+          "adaptive": 0.278896,
+          "external": 0.285396,
+          "duck": 43.840917,
+          "ice": 13.2793335
+        }
+      }
+    },
+    "capacity": {
+      "probe-4096": {
+        "rounds": 10,
+        "ms": {
+          "adaptive": 6.042479,
+          "external": 5.9362915,
+          "bounded": 1.265896,
+          "duck": 29.5601455,
+          "ice": 4.059521
+        },
+        "cpuMs": {
+          "adaptive": 6.307,
+          "external": 6.3235,
+          "bounded": 0.5435,
+          "duck": 31.1145,
+          "ice": 4.2865
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "bounded": 0.0390625,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 0.4414062,
+          "external": 0.4082031,
+          "bounded": 0.3828125,
+          "duck": 42.2070312,
+          "ice": 34.21875
+        }
+      },
+      "probe-4097": {
+        "rounds": 8,
+        "ms": {
+          "external": 7.0753545,
+          "bounded": 1.090521,
+          "duck": 28.744083,
+          "ice": 3.6874375
+        },
+        "cpuMs": {
+          "external": 6.763,
+          "bounded": 0.4835,
+          "duck": 29.912,
+          "ice": 3.722
+        },
+        "localMiB": {
+          "external": 0.0390625,
+          "bounded": 0.0390625,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "external": 0.5273438,
+          "bounded": 0.3828125,
+          "duck": 42.1386719,
+          "ice": 34.2265625
+        }
+      },
+      "fit": {
+        "rounds": 10,
+        "ms": {
+          "adaptive": 43.800687,
+          "external": 43.606271,
+          "bounded": 26.4776255,
+          "duck": 41.1333955,
+          "ice": 13.256646
+        },
+        "cpuMs": {
+          "adaptive": 47.3435,
+          "external": 48.2405,
+          "bounded": 24.4265,
+          "duck": 56.69,
+          "ice": 21.3795
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "bounded": 2.1367188,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 51.7871094,
+          "external": 51.8164062,
+          "bounded": 11.9570312,
+          "duck": 56.6835938,
+          "ice": 48.9960938
+        }
+      },
+      "producer": {
+        "rounds": 8,
+        "ms": {
+          "external": 35.39725,
+          "bounded": 26.033187,
+          "duck": 39.095521,
+          "ice": 13.6809165
+        },
+        "cpuMs": {
+          "external": 33.333,
+          "bounded": 24.2175,
+          "duck": 55.4105,
+          "ice": 21.5745
+        },
+        "localMiB": {
+          "external": 2.1367188,
+          "bounded": 2.1367188,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "external": 18.2734375,
+          "bounded": 11.9570312,
+          "duck": 56.7734375,
+          "ice": 49.4160156
+        }
+      },
+      "union": {
+        "rounds": 8,
+        "ms": {
+          "external": 55.3620415,
+          "bounded": 26.3880415,
+          "duck": 35.9740205,
+          "ice": 13.638292
+        },
+        "cpuMs": {
+          "external": 71.5545,
+          "bounded": 24.56,
+          "duck": 52.585,
+          "ice": 26.7115
+        },
+        "localMiB": {
+          "external": 2.1367188,
+          "bounded": 2.1367188,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "external": 67.03125,
+          "bounded": 11.2519531,
+          "duck": 57.9296875,
+          "ice": 50.0644531
+        }
+      },
+      "label-pages": {
+        "rounds": 10,
+        "ms": {
+          "adaptive": 2.389646,
+          "external": 2.3743955,
+          "bounded": 77.960375,
+          "duck": 43.877625,
+          "ice": 4.870896
+        },
+        "cpuMs": {
+          "adaptive": 3.058,
+          "external": 3.1835,
+          "bounded": 65.8805,
+          "duck": 63.2445,
+          "ice": 5.1845
+        },
+        "localMiB": {
+          "adaptive": 0.03125,
+          "external": 0.03125,
+          "bounded": 51.5976562,
+          "duck": 0.03125,
+          "ice": 0.0351562
+        },
+        "maxProcessMiB": {
+          "adaptive": 1.9570312,
+          "external": 2.0214844,
+          "bounded": 55.5195312,
+          "duck": 82.2070312,
+          "ice": 34.9765625
+        }
+      },
+      "million": {
+        "rounds": 8,
+        "ms": {
+          "external": 452.0976255,
+          "bounded": 346.9070835,
+          "duck": 87.782271,
+          "ice": 68.2338755
+        },
+        "cpuMs": {
+          "external": 722.5265,
+          "bounded": 339.511,
+          "duck": 246.926,
+          "ice": 227.5595
+        },
+        "localMiB": {
+          "external": 34.0117188,
+          "bounded": 34.0117188,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "external": 149.0585938,
+          "bounded": 85.6679688,
+          "duck": 138.5429688,
+          "ice": 212.3398438
+        }
+      },
+      "million-scalar": {
+        "rounds": 10,
+        "ms": {
+          "adaptive": 12.604583,
+          "external": 13.3659795,
+          "bounded": 213.875292,
+          "duck": 55.764146,
+          "ice": 14.077479
+        },
+        "cpuMs": {
+          "adaptive": 43.19,
+          "external": 45.9395,
+          "bounded": 208.2165,
+          "duck": 127.1605,
+          "ice": 40.9085
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "bounded": 16.0078125,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 27.375,
+          "external": 27.3671875,
+          "bounded": 82.2929688,
+          "duck": 97.3554688,
+          "ice": 57.0566406
+        }
+      }
+    },
+    "archive": {
+      "taxi": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 19.294667,
+          "external": 19.491458,
+          "duck": 84.3817505,
+          "ice": 32.9486875
+        },
+        "cpuMs": {
+          "adaptive": 75.3495,
+          "external": 75.366,
+          "duck": 241.2085,
+          "ice": 111.465
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 9.7910156,
+          "external": 9.7753906,
+          "duck": 77.53125,
+          "ice": 42.7949219
+        }
+      },
+      "regions": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 7.8384795,
+          "external": 7.784354,
+          "duck": 45.8240215,
+          "ice": 14.0589375
+        },
+        "cpuMs": {
+          "adaptive": 27.3105,
+          "external": 27.3205,
+          "duck": 84.065,
+          "ice": 41.471
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 2.5292969,
+          "external": 2.6113281,
+          "duck": 56.9667969,
+          "ice": 39.4667969
+        }
+      },
+      "lineitem": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 95.3898335,
+          "external": 94.025188,
+          "duck": 309.2308535,
+          "ice": 149.138646
+        },
+        "cpuMs": {
+          "adaptive": 376.77,
+          "external": 370.621,
+          "duck": 1089.371,
+          "ice": 562.1805
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 31.7402344,
+          "external": 31.765625,
+          "duck": 105.3300781,
+          "ice": 48.0351562
+        }
+      },
+      "adcount": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 6.604646,
+          "external": 6.0428335,
+          "duck": 136.025125,
+          "ice": 14.5317295
+        },
+        "cpuMs": {
+          "adaptive": 23.2015,
+          "external": 22.102,
+          "duck": 229.6525,
+          "ice": 35.898
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 1.0898438,
+          "external": 1.1386719,
+          "duck": 88.3105469,
+          "ice": 55.7421875
+        }
+      },
+      "adgroups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 5.7736875,
+          "external": 5.473479,
+          "duck": 145.865563,
+          "ice": 23.510208
+        },
+        "cpuMs": {
+          "adaptive": 20.001,
+          "external": 18.8975,
+          "duck": 250.3335,
+          "ice": 57.9795
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 0.4121094,
+          "external": 0.4414062,
+          "duck": 92.3515625,
+          "ice": 58.8007812
+        }
+      },
+      "URL": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 14.66825,
+          "external": 14.2600205,
+          "duck": 139.2976665,
+          "ice": 91.0066465
+        },
+        "cpuMs": {
+          "adaptive": 39.386,
+          "external": 38.9625,
+          "duck": 389.9075,
+          "ice": 313.191
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 14.7304688,
+          "external": 14.6660156,
+          "duck": 258.1621094,
+          "ice": 131.9980469
+        }
+      },
+      "Title": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 60.8501045,
+          "external": 60.9670205,
+          "duck": 201.3369795,
+          "ice": 155.3861875
+        },
+        "cpuMs": {
+          "adaptive": 217.472,
+          "external": 212.1295,
+          "duck": 632.6555,
+          "ice": 567.9955
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 31.3574219,
+          "external": 27.5898438,
+          "duck": 332.0761719,
+          "ice": 149.2851562
+        }
+      },
+      "MobilePhoneModel": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 1.0654585,
+          "external": 1.133667,
+          "duck": 35.2704795,
+          "ice": 6.283479
+        },
+        "cpuMs": {
+          "adaptive": 2.7155,
+          "external": 2.8995,
+          "duck": 47.464,
+          "ice": 12.0015
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 0.4355469,
+          "external": 0.4101562,
+          "duck": 43.1796875,
+          "ice": 36.9394531
+        }
+      },
+      "original37": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 38.23125,
+          "external": 37.240813,
+          "duck": 172.4915415,
+          "ice": 39.006771
+        },
+        "cpuMs": {
+          "adaptive": 119.059,
+          "external": 121.039,
+          "duck": 281.105,
+          "ice": 106.443
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 89.2792969,
+          "external": 89.2265625,
+          "duck": 222.7304688,
+          "ice": 145.7617188
+        }
+      },
+      "original38": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 19.042833,
+          "external": 17.721937,
+          "duck": 129.5677085,
+          "ice": 27.463959
+        },
+        "cpuMs": {
+          "adaptive": 55.7855,
+          "external": 54.648,
+          "duck": 191.879,
+          "ice": 73.3295
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 40.6542969,
+          "external": 40.78125,
+          "duck": 125.5839844,
+          "ice": 83.8789062
+        }
+      },
+      "users100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 187.438292,
+          "external": 191.4254995,
+          "duck": 875.6042925,
+          "ice": 177.3496245
+        },
+        "cpuMs": {
+          "adaptive": 682.711,
+          "external": 704.013,
+          "duck": 3111.744,
+          "ice": 628.738
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 283.3027344,
+          "external": 283.1757812,
+          "duck": 555.8183594,
+          "ice": 251.6816406
+        }
+      },
+      "phrases100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 600.8303135,
+          "external": 544.2364585,
+          "duck": 991.604479,
+          "ice": 961.0276885
+        },
+        "cpuMs": {
+          "adaptive": 2306.939,
+          "external": 2070.201,
+          "duck": 3491.9365,
+          "ice": 3387.948
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0097656
+        },
+        "maxProcessMiB": {
+          "adaptive": 637.5332031,
+          "external": 637.8828125,
+          "duck": 1075.2246094,
+          "ice": 938.2441406
+        }
+      },
+      "top100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 522.6315,
+          "external": 511.1121255,
+          "duck": 1229.200813,
+          "ice": 838.8110215
+        },
+        "cpuMs": {
+          "adaptive": 1999.25,
+          "external": 1941.9235,
+          "duck": 4435.459,
+          "ice": 3016.76
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 638.4355469,
+          "external": 639.5585938,
+          "duck": 1195.7519531,
+          "ice": 876.3574219
+        }
+      },
+      "google100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 934.0415635,
+          "external": 997.640917,
+          "duck": 3904.348523,
+          "ice": 1731.481751
+        },
+        "cpuMs": {
+          "adaptive": 3699.7005,
+          "external": 3954.1125,
+          "duck": 15017.7315,
+          "ice": 6766.448
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0117188
+        },
+        "maxProcessMiB": {
+          "adaptive": 62.1640625,
+          "external": 62.1054688,
+          "duck": 811.0683594,
+          "ice": 304.2753906
+        }
+      },
+      "report-Q9-100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 431.2691875,
+          "external": 509.212542,
+          "duck": 1069.696917,
+          "ice": 465.8444585
+        },
+        "cpuMs": {
+          "adaptive": 1570.06,
+          "external": 1887.1515,
+          "duck": 3798.93,
+          "ice": 1698.138
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0097656
+        },
+        "maxProcessMiB": {
+          "adaptive": 637.1171875,
+          "external": 639.8613281,
+          "duck": 647.7089844,
+          "ice": 432.2675781
+        }
+      },
+      "report-Q11-100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 90.5370625,
+          "external": 94.84,
+          "duck": 332.0303545,
+          "ice": 116.921917
+        },
+        "cpuMs": {
+          "adaptive": 343.747,
+          "external": 359.5555,
+          "duck": 1064.341,
+          "ice": 404.7525
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 98.5703125,
+          "external": 101.8300781,
+          "duck": 305.6523438,
+          "ice": 110.6464844
+        }
+      },
+      "report-Q14-100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 1158.042042,
+          "external": 1109.537563,
+          "duck": 3122.757147,
+          "ice": 1265.9094795
+        },
+        "cpuMs": {
+          "adaptive": 4440.757,
+          "external": 4244.713,
+          "duck": 11729.206,
+          "ice": 4660.6165
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0117188
+        },
+        "maxProcessMiB": {
+          "adaptive": 914.3847656,
+          "external": 914.4648438,
+          "duck": 1509.03125,
+          "ice": 1165.5429688
+        }
+      },
+      "report-Q15-100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 883.918729,
+          "external": 819.6882715,
+          "duck": 2258.752126,
+          "ice": 809.2702715
+        },
+        "cpuMs": {
+          "adaptive": 3399.1845,
+          "external": 3113.353,
+          "duck": 8471.858,
+          "ice": 2962.2275
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0117188
+        },
+        "maxProcessMiB": {
+          "adaptive": 751.7109375,
+          "external": 750.4355469,
+          "duck": 1240.6757812,
+          "ice": 939.1191406
+        }
+      },
+      "join-taxi": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 39.4068125,
+          "external": 38.213271,
+          "duck": 109.7499375,
+          "ice": 42.6568955
+        },
+        "cpuMs": {
+          "adaptive": 154.4025,
+          "external": 148.845,
+          "duck": 332.3185,
+          "ice": 149.0535
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 4.6679688,
+          "external": 4.7578125,
+          "duck": 79.6074219,
+          "ice": 43.4238281
+        }
+      },
+      "join-taxi-multi": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 65.156063,
+          "external": 64.2603125,
+          "duck": 149.90875,
+          "ice": 85.1198335
+        },
+        "cpuMs": {
+          "adaptive": 252.3005,
+          "external": 254.4705,
+          "duck": 468.8895,
+          "ice": 293.347
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 4.6015625,
+          "external": 4.6855469,
+          "duck": 78.2558594,
+          "ice": 44.40625
+        }
+      },
+      "join-taxi-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 61.078292,
+          "external": 60.904916,
+          "duck": 151.3075625,
+          "ice": 83.2435835
+        },
+        "cpuMs": {
+          "adaptive": 240.2335,
+          "external": 238.9635,
+          "duck": 488.724,
+          "ice": 307.358
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 4.6328125,
+          "external": 4.5800781,
+          "duck": 82.515625,
+          "ice": 45.0234375
+        }
+      },
+      "join-lineitem": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 125.1253545,
+          "external": 129.7968335,
+          "duck": 334.546709,
+          "ice": 201.428146
+        },
+        "cpuMs": {
+          "adaptive": 494.2475,
+          "external": 513.7285,
+          "duck": 1190.7165,
+          "ice": 749.9795
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.2558594,
+          "external": 10.2324219,
+          "duck": 106.6796875,
+          "ice": 48.8476562
+        }
+      },
+      "join-lineitem-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 209.4626875,
+          "external": 219.239063,
+          "duck": 370.997271,
+          "ice": 205.1408335
+        },
+        "cpuMs": {
+          "adaptive": 829.93,
+          "external": 870.048,
+          "duck": 1346.4125,
+          "ice": 784.7215
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.1542969,
+          "external": 10.2011719,
+          "duck": 104.7695312,
+          "ice": 49.6953125
+        }
+      },
+      "join-clickbench": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 128.205479,
+          "external": 125.6367915,
+          "duck": 443.7856875,
+          "ice": 154.2386875
+        },
+        "cpuMs": {
+          "adaptive": 504.556,
+          "external": 487.8335,
+          "duck": 1474.763,
+          "ice": 581.701
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 11.3886719,
+          "external": 11.3886719,
+          "duck": 135.71875,
+          "ice": 67.2089844
+        }
+      },
+      "join-supplier1": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 14.3981665,
+          "external": 14.564104,
+          "duck": 63.471208,
+          "ice": 22.0133125
+        },
+        "cpuMs": {
+          "adaptive": 53.2295,
+          "external": 53.0535,
+          "duck": 150.6465,
+          "ice": 68.3835
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 5.234375,
+          "external": 5.2128906,
+          "duck": 99.5019531,
+          "ice": 45.2109375
+        }
+      },
+      "join-nation1": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 14.5164795,
+          "external": 14.4249375,
+          "duck": 71.232812,
+          "ice": 31.4893125
+        },
+        "cpuMs": {
+          "adaptive": 52.5745,
+          "external": 52.212,
+          "duck": 181.851,
+          "ice": 105.004
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 5.5488281,
+          "external": 5.5253906,
+          "duck": 99.5664062,
+          "ice": 46.3945312
+        }
+      },
+      "join-supplier10": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 200.704292,
+          "external": 218.642833,
+          "duck": 619.087313,
+          "ice": 264.257375
+        },
+        "cpuMs": {
+          "adaptive": 786.347,
+          "external": 857.381,
+          "duck": 2300.493,
+          "ice": 999.342
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0097656
+        },
+        "maxProcessMiB": {
+          "adaptive": 17.078125,
+          "external": 17.0820312,
+          "duck": 131.9453125,
+          "ice": 59.2109375
+        }
+      },
+      "join-nation10": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 183.644125,
+          "external": 199.3961875,
+          "duck": 647.4295,
+          "ice": 380.5540625
+        },
+        "cpuMs": {
+          "adaptive": 715.6875,
+          "external": 778.5605,
+          "duck": 2425.6845,
+          "ice": 1438.1355
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 19.7617188,
+          "external": 19.6816406,
+          "duck": 132.734375,
+          "ice": 61.5820312
+        }
+      },
+      "join-small": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 4.725604,
+          "external": 4.776437,
+          "duck": 59.389771,
+          "ice": 17.5416665
+        },
+        "cpuMs": {
+          "adaptive": 16.9305,
+          "external": 16.4025,
+          "duck": 128.614,
+          "ice": 51.35
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 2.4257812,
+          "external": 2.4902344,
+          "duck": 86.875,
+          "ice": 47.671875
+        }
+      },
+      "join-small-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 4.926271,
+          "external": 4.9147295,
+          "duck": 57.713646,
+          "ice": 24.0731045
+        },
+        "cpuMs": {
+          "adaptive": 16.7815,
+          "external": 17.0585,
+          "duck": 126.7485,
+          "ice": 76.108
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 2.4453125,
+          "external": 2.53125,
+          "duck": 87.2539062,
+          "ice": 49.0449219
+        }
+      },
+      "join-random": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 9.1006455,
+          "external": 9.7342915,
+          "duck": 85.0639585,
+          "ice": 22.773625
+        },
+        "cpuMs": {
+          "adaptive": 23.5505,
+          "external": 25.535,
+          "duck": 222.487,
+          "ice": 61.7225
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 8.0507812,
+          "external": 9.4648438,
+          "duck": 91.9921875,
+          "ice": 49.2558594
+        }
+      },
+      "join-random-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 11.029875,
+          "external": 10.3686245,
+          "duck": 80.846313,
+          "ice": 27.857979
+        },
+        "cpuMs": {
+          "adaptive": 26.5,
+          "external": 25.757,
+          "duck": 198.665,
+          "ice": 84.045
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.6074219,
+          "external": 10.5742188,
+          "duck": 95.90625,
+          "ice": 53.5917969
+        }
+      },
+      "join-ordered": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 8.2902285,
+          "external": 8.1641045,
+          "duck": 62.3312295,
+          "ice": 18.7484585
+        },
+        "cpuMs": {
+          "adaptive": 21.0215,
+          "external": 20.76,
+          "duck": 141.9415,
+          "ice": 52.0555
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 8.0820312,
+          "external": 8.0625,
+          "duck": 90.6015625,
+          "ice": 49.2421875
+        }
+      },
+      "join-ordered-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 13.677375,
+          "external": 12.686958,
+          "duck": 85.0684375,
+          "ice": 40.1744375
+        },
+        "cpuMs": {
+          "adaptive": 37.3165,
+          "external": 34.727,
+          "duck": 220.6645,
+          "ice": 130.73
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 11.9101562,
+          "external": 10.5976562,
+          "duck": 94.0,
+          "ice": 53.5957031
+        }
+      },
+      "join-miss": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 8.9198955,
+          "external": 8.3884165,
+          "duck": 72.651771,
+          "ice": 17.2205625
+        },
+        "cpuMs": {
+          "adaptive": 21.659,
+          "external": 21.1515,
+          "duck": 157.8275,
+          "ice": 45.7675
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 8.0976562,
+          "external": 8.7207031,
+          "duck": 89.8378906,
+          "ice": 49.2363281
+        }
+      },
+      "join-miss-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 16.3472915,
+          "external": 16.4507915,
+          "duck": 71.8942705,
+          "ice": 21.9709795
+        },
+        "cpuMs": {
+          "adaptive": 48.792,
+          "external": 49.1445,
+          "duck": 173.565,
+          "ice": 63.089
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.6015625,
+          "external": 10.6132812,
+          "duck": 96.0410156,
+          "ice": 53.5195312
+        }
+      }
+    },
+    "stress": {
+      "distinct-68m": {
+        "rounds": 1,
+        "ms": {
+          "external": 10226.081255,
+          "bounded": 8971.663879,
+          "duck": 1535.816667,
+          "ice": 610.881876
+        },
+        "cpuMs": {
+          "external": 11557.99,
+          "bounded": 8493.094,
+          "duck": 5850.947,
+          "ice": 2280.313
+        },
+        "localMiB": {
+          "external": 520.7578125,
+          "bounded": 520.7382812,
+          "duck": 0.0039062,
+          "ice": 0.03125
+        },
+        "maxProcessMiB": {
+          "external": 803.6289062,
+          "bounded": 104.921875,
+          "duck": 1232.8632812,
+          "ice": 639.2929688
+        },
+        "scratchMiB": 1280,
+        "inputBytes": 493829474,
+        "distinct": 68000123
+      }
+    },
+    "permuted": {
+      "permuted-68m": {
+        "rounds": 1,
+        "ms": {
+          "external": 9646.568297,
+          "bounded": 10270.478213,
+          "duck": 1892.457418,
+          "ice": 462.445333
+        },
+        "cpuMs": {
+          "external": 10820.227,
+          "bounded": 9573.553,
+          "duck": 7004.337,
+          "ice": 1568.488
+        },
+        "localMiB": {
+          "external": 520.7382812,
+          "bounded": 520.7304688,
+          "duck": 0.0039062,
+          "ice": 0.03125
+        },
+        "maxProcessMiB": {
+          "external": 803.7382812,
+          "bounded": 104.7851562,
+          "duck": 1239.046875,
+          "ice": 580.6679688
+        },
+        "scratchMiB": 1280,
+        "inputBytes": 545985006,
+        "distinct": 68000123
+      }
+    },
+    "labels": {
+      "wide-160k": {
+        "rounds": 1,
+        "ms": {
+          "external": 4209.590585,
+          "bounded": 3236.57096,
+          "duck": 518.629459,
+          "ice": 267.892125
+        },
+        "cpuMs": {
+          "external": 3789.764,
+          "bounded": 2479.296,
+          "duck": 1786.727,
+          "ice": 618.864
+        },
+        "localMiB": {
+          "external": 942.9296875,
+          "bounded": 942.9296875,
+          "duck": 0.0039062,
+          "ice": 0.03125
+        },
+        "maxProcessMiB": {
+          "external": 1002.390625,
+          "bounded": 108.8203125,
+          "duck": 1237.1835938,
+          "ice": 1058.0234375
+        },
+        "scratchMiB": 2048,
+        "inputBytes": 47559160,
+        "distinct": 160001
+      }
+    },
+    "first": {
+      "taxi": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 20.508084,
+          "external": 19.3768335,
+          "duck": 86.271104,
+          "ice": 34.5610625
+        },
+        "cpuMs": {
+          "adaptive": 78.3615,
+          "external": 74.964,
+          "duck": 247.6815,
+          "ice": 117.4925
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 9.7851562,
+          "external": 9.7929688,
+          "duck": 78.59375,
+          "ice": 42.7109375
+        }
+      },
+      "regions": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 7.375084,
+          "external": 7.6060835,
+          "duck": 44.5426875,
+          "ice": 13.0302085
+        },
+        "cpuMs": {
+          "adaptive": 25.4775,
+          "external": 26.834,
+          "duck": 81.945,
+          "ice": 38.2575
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 2.5449219,
+          "external": 2.6542969,
+          "duck": 56.9609375,
+          "ice": 39.5234375
+        }
+      },
+      "lineitem": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 85.916,
+          "external": 82.308917,
+          "duck": 260.554125,
+          "ice": 129.0284165
+        },
+        "cpuMs": {
+          "adaptive": 340.1175,
+          "external": 325.614,
+          "duck": 931.041,
+          "ice": 490.075
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 31.734375,
+          "external": 31.765625,
+          "duck": 104.4785156,
+          "ice": 47.9667969
+        }
+      },
+      "adcount": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 6.735312,
+          "external": 6.555417,
+          "duck": 144.9488335,
+          "ice": 17.7966045
+        },
+        "cpuMs": {
+          "adaptive": 25.1125,
+          "external": 22.582,
+          "duck": 240.681,
+          "ice": 45.8295
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 1.1171875,
+          "external": 1.1386719,
+          "duck": 88.2597656,
+          "ice": 55.6269531
+        }
+      },
+      "adgroups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 4.975167,
+          "external": 4.994625,
+          "duck": 133.20325,
+          "ice": 16.3465
+        },
+        "cpuMs": {
+          "adaptive": 17.3535,
+          "external": 17.3405,
+          "duck": 222.6165,
+          "ice": 43.518
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 0.4570312,
+          "external": 0.4375,
+          "duck": 90.3398438,
+          "ice": 58.8769531
+        }
+      },
+      "URL": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 13.674708,
+          "external": 12.916646,
+          "duck": 155.3109375,
+          "ice": 98.314083
+        },
+        "cpuMs": {
+          "adaptive": 37.8775,
+          "external": 36.0865,
+          "duck": 451.4105,
+          "ice": 326.238
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 14.6484375,
+          "external": 14.6835938,
+          "duck": 254.0273438,
+          "ice": 128.0527344
+        }
+      },
+      "Title": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 58.693667,
+          "external": 59.7062915,
+          "duck": 182.3723125,
+          "ice": 146.329729
+        },
+        "cpuMs": {
+          "adaptive": 204.1925,
+          "external": 208.8405,
+          "duck": 558.26,
+          "ice": 532.552
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 27.5800781,
+          "external": 29.53125,
+          "duck": 328.0664062,
+          "ice": 148.8378906
+        }
+      },
+      "MobilePhoneModel": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 1.07875,
+          "external": 1.1561875,
+          "duck": 36.154167,
+          "ice": 6.782771
+        },
+        "cpuMs": {
+          "adaptive": 2.652,
+          "external": 2.6685,
+          "duck": 49.5075,
+          "ice": 12.3375
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 0.4375,
+          "external": 0.4414062,
+          "duck": 43.4667969,
+          "ice": 36.9082031
+        }
+      },
+      "original37": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 37.1147915,
+          "external": 35.413625,
+          "duck": 145.9342915,
+          "ice": 36.5567295
+        },
+        "cpuMs": {
+          "adaptive": 113.7935,
+          "external": 110.108,
+          "duck": 244.653,
+          "ice": 99.297
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 88.90625,
+          "external": 87.6386719,
+          "duck": 218.4765625,
+          "ice": 146.9804688
+        }
+      },
+      "original38": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 17.6220415,
+          "external": 17.340771,
+          "duck": 114.5165625,
+          "ice": 23.766
+        },
+        "cpuMs": {
+          "adaptive": 53.3235,
+          "external": 53.8695,
+          "duck": 166.6025,
+          "ice": 62.1505
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 40.8007812,
+          "external": 40.8105469,
+          "duck": 124.8378906,
+          "ice": 84.4140625
+        }
+      },
+      "users100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 172.0427915,
+          "external": 182.801333,
+          "duck": 735.265709,
+          "ice": 138.6147085
+        },
+        "cpuMs": {
+          "adaptive": 631.468,
+          "external": 673.058,
+          "duck": 2483.2985,
+          "ice": 496.231
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 283.2246094,
+          "external": 283.3222656,
+          "duck": 557.3769531,
+          "ice": 251.46875
+        }
+      },
+      "phrases100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 583.839459,
+          "external": 505.445229,
+          "duck": 1193.6070625,
+          "ice": 921.489855
+        },
+        "cpuMs": {
+          "adaptive": 2245.488,
+          "external": 1941.7225,
+          "duck": 4311.7615,
+          "ice": 3343.327
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 637.6367188,
+          "external": 636.9589844,
+          "duck": 1065.9335938,
+          "ice": 941.8925781
+        }
+      },
+      "top100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 481.7635835,
+          "external": 523.687146,
+          "duck": 1015.598042,
+          "ice": 842.0048965
+        },
+        "cpuMs": {
+          "adaptive": 1807.9485,
+          "external": 2001.2555,
+          "duck": 3624.4895,
+          "ice": 3120.0945
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 636.3300781,
+          "external": 637.1914062,
+          "duck": 1203.0410156,
+          "ice": 878.2265625
+        }
+      },
+      "google100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 1104.6245425,
+          "external": 976.563875,
+          "duck": 3296.2412935,
+          "ice": 1223.2235005
+        },
+        "cpuMs": {
+          "adaptive": 4356.8285,
+          "external": 3839.0225,
+          "duck": 12763.2065,
+          "ice": 4733.5
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0117188
+        },
+        "maxProcessMiB": {
+          "adaptive": 62.0996094,
+          "external": 62.1152344,
+          "duck": 861.7050781,
+          "ice": 297.6132812
+        }
+      },
+      "report-Q9-100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 403.5045005,
+          "external": 393.4006045,
+          "duck": 932.1051255,
+          "ice": 455.408563
+        },
+        "cpuMs": {
+          "adaptive": 1459.04,
+          "external": 1434.0325,
+          "duck": 3374.5365,
+          "ice": 1687.441
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 639.0371094,
+          "external": 637.7128906,
+          "duck": 648.2597656,
+          "ice": 430.6132812
+        }
+      },
+      "report-Q11-100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 84.5029375,
+          "external": 88.7968745,
+          "duck": 316.5121875,
+          "ice": 109.352813
+        },
+        "cpuMs": {
+          "adaptive": 317.3235,
+          "external": 334.962,
+          "duck": 995.5355,
+          "ice": 382.225
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0097656
+        },
+        "maxProcessMiB": {
+          "adaptive": 99.3007812,
+          "external": 99.7519531,
+          "duck": 305.7226562,
+          "ice": 110.6953125
+        }
+      },
+      "report-Q14-100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 966.83448,
+          "external": 916.3276465,
+          "duck": 2663.4746475,
+          "ice": 911.7427715
+        },
+        "cpuMs": {
+          "adaptive": 3702.2305,
+          "external": 3498.9735,
+          "duck": 10233.118,
+          "ice": 3270.9585
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0097656
+        },
+        "maxProcessMiB": {
+          "adaptive": 914.7539062,
+          "external": 914.5,
+          "duck": 1502.3710938,
+          "ice": 1175.4863281
+        }
+      },
+      "report-Q15-100": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 783.1176465,
+          "external": 676.835855,
+          "duck": 1619.878084,
+          "ice": 705.289771
+        },
+        "cpuMs": {
+          "adaptive": 3000.601,
+          "external": 2585.289,
+          "duck": 5999.397,
+          "ice": 2580.7735
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0117188
+        },
+        "maxProcessMiB": {
+          "adaptive": 750.5234375,
+          "external": 750.4472656,
+          "duck": 1235.3652344,
+          "ice": 935.9511719
+        }
+      },
+      "join-taxi": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 36.8047915,
+          "external": 36.596313,
+          "duck": 98.9522495,
+          "ice": 37.942542
+        },
+        "cpuMs": {
+          "adaptive": 144.357,
+          "external": 144.3695,
+          "duck": 293.2165,
+          "ice": 132.8905
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 4.625,
+          "external": 4.5664062,
+          "duck": 78.5878906,
+          "ice": 43.2695312
+        }
+      },
+      "join-taxi-multi": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 61.370771,
+          "external": 59.2030625,
+          "duck": 115.2546665,
+          "ice": 66.818375
+        },
+        "cpuMs": {
+          "adaptive": 241.5925,
+          "external": 232.3795,
+          "duck": 360.5645,
+          "ice": 244.064
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 4.6523438,
+          "external": 4.6054688,
+          "duck": 79.0253906,
+          "ice": 44.3984375
+        }
+      },
+      "join-taxi-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 59.468792,
+          "external": 58.6620625,
+          "duck": 140.825521,
+          "ice": 84.952896
+        },
+        "cpuMs": {
+          "adaptive": 232.235,
+          "external": 230.4355,
+          "duck": 457.5555,
+          "ice": 310.233
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 4.6738281,
+          "external": 4.65625,
+          "duck": 82.8183594,
+          "ice": 44.9023438
+        }
+      },
+      "join-lineitem": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 115.852396,
+          "external": 119.313438,
+          "duck": 292.322125,
+          "ice": 149.7028335
+        },
+        "cpuMs": {
+          "adaptive": 460.325,
+          "external": 474.615,
+          "duck": 1061.443,
+          "ice": 569.676
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.1953125,
+          "external": 10.2695312,
+          "duck": 104.8242188,
+          "ice": 48.7636719
+        }
+      },
+      "join-lineitem-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 207.7783125,
+          "external": 204.279709,
+          "duck": 349.099459,
+          "ice": 195.994042
+        },
+        "cpuMs": {
+          "adaptive": 825.848,
+          "external": 812.1935,
+          "duck": 1294.2765,
+          "ice": 755.891
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0117188
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.1386719,
+          "external": 10.140625,
+          "duck": 102.9667969,
+          "ice": 49.6972656
+        }
+      },
+      "join-clickbench": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 127.894104,
+          "external": 125.4276255,
+          "duck": 468.508146,
+          "ice": 161.7059165
+        },
+        "cpuMs": {
+          "adaptive": 497.3945,
+          "external": 494.4815,
+          "duck": 1559.742,
+          "ice": 605.701
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 11.4101562,
+          "external": 11.390625,
+          "duck": 137.4589844,
+          "ice": 67.265625
+        }
+      },
+      "join-supplier1": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 14.510146,
+          "external": 14.7792505,
+          "duck": 64.846542,
+          "ice": 21.698875
+        },
+        "cpuMs": {
+          "adaptive": 53.039,
+          "external": 53.67,
+          "duck": 149.535,
+          "ice": 68.031
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 5.2324219,
+          "external": 5.21875,
+          "duck": 96.59375,
+          "ice": 45.2070312
+        }
+      },
+      "join-nation1": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 14.635625,
+          "external": 14.715458,
+          "duck": 72.8055205,
+          "ice": 32.0548125
+        },
+        "cpuMs": {
+          "adaptive": 53.0125,
+          "external": 53.342,
+          "duck": 183.9855,
+          "ice": 106.5335
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 5.5546875,
+          "external": 5.5566406,
+          "duck": 98.5410156,
+          "ice": 46.4921875
+        }
+      },
+      "join-supplier10": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 196.1109585,
+          "external": 190.609208,
+          "duck": 536.5617085,
+          "ice": 252.172125
+        },
+        "cpuMs": {
+          "adaptive": 765.4975,
+          "external": 745.5805,
+          "duck": 2001.2045,
+          "ice": 968.985
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 17.0332031,
+          "external": 17.03125,
+          "duck": 132.3085938,
+          "ice": 59.1464844
+        }
+      },
+      "join-nation10": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 188.612146,
+          "external": 198.516542,
+          "duck": 673.7746665,
+          "ice": 354.6952915
+        },
+        "cpuMs": {
+          "adaptive": 738.7425,
+          "external": 769.561,
+          "duck": 2572.0375,
+          "ice": 1365.8145
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0117188
+        },
+        "maxProcessMiB": {
+          "adaptive": 19.703125,
+          "external": 19.734375,
+          "duck": 134.5761719,
+          "ice": 61.5917969
+        }
+      },
+      "join-small": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 5.1685835,
+          "external": 5.2764375,
+          "duck": 59.05625,
+          "ice": 18.8934375
+        },
+        "cpuMs": {
+          "adaptive": 17.806,
+          "external": 17.7715,
+          "duck": 126.949,
+          "ice": 56.8805
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 3.7929688,
+          "external": 3.0800781,
+          "duck": 85.515625,
+          "ice": 47.703125
+        }
+      },
+      "join-small-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 4.981229,
+          "external": 5.3134795,
+          "duck": 57.748854,
+          "ice": 23.228229
+        },
+        "cpuMs": {
+          "adaptive": 17.413,
+          "external": 18.0995,
+          "duck": 127.574,
+          "ice": 73.374
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 2.5078125,
+          "external": 3.0820312,
+          "duck": 88.1816406,
+          "ice": 49.046875
+        }
+      },
+      "join-random": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 8.0378545,
+          "external": 7.942396,
+          "duck": 69.2355,
+          "ice": 18.7623955
+        },
+        "cpuMs": {
+          "adaptive": 20.3725,
+          "external": 21.109,
+          "duck": 160.938,
+          "ice": 53.259
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 8.0898438,
+          "external": 8.0273438,
+          "duck": 91.0078125,
+          "ice": 49.3417969
+        }
+      },
+      "join-random-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 10.3533545,
+          "external": 9.8105835,
+          "duck": 77.7925415,
+          "ice": 26.882208
+        },
+        "cpuMs": {
+          "adaptive": 25.6455,
+          "external": 24.841,
+          "duck": 195.1345,
+          "ice": 81.2185
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.609375,
+          "external": 10.59375,
+          "duck": 95.8378906,
+          "ice": 53.5175781
+        }
+      },
+      "join-ordered": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 8.188708,
+          "external": 8.3179795,
+          "duck": 69.486584,
+          "ice": 20.185583
+        },
+        "cpuMs": {
+          "adaptive": 21.1955,
+          "external": 21.2065,
+          "duck": 159.6915,
+          "ice": 55.662
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 8.0566406,
+          "external": 8.078125,
+          "duck": 90.328125,
+          "ice": 49.1835938
+        }
+      },
+      "join-ordered-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 12.0851455,
+          "external": 12.1665,
+          "duck": 81.024,
+          "ice": 37.58425
+        },
+        "cpuMs": {
+          "adaptive": 33.3365,
+          "external": 33.3365,
+          "duck": 202.6265,
+          "ice": 125.924
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.5859375,
+          "external": 10.5664062,
+          "duck": 95.1230469,
+          "ice": 53.6113281
+        }
+      },
+      "join-miss": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 8.1058335,
+          "external": 8.2531255,
+          "duck": 63.311896,
+          "ice": 16.801604
+        },
+        "cpuMs": {
+          "adaptive": 20.356,
+          "external": 20.95,
+          "duck": 145.913,
+          "ice": 44.844
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 8.0859375,
+          "external": 8.0859375,
+          "duck": 88.4765625,
+          "ice": 49.2675781
+        }
+      },
+      "join-miss-groups": {
+        "rounds": 8,
+        "ms": {
+          "adaptive": 15.708125,
+          "external": 16.140313,
+          "duck": 69.0652085,
+          "ice": 19.4379375
+        },
+        "cpuMs": {
+          "adaptive": 46.721,
+          "external": 45.9345,
+          "duck": 160.6555,
+          "ice": 56.1255
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 10.6171875,
+          "external": 10.6132812,
+          "duck": 94.1894531,
+          "ice": 53.5195312
+        }
+      }
+    },
+    "follow": {
+      "MobilePhoneModel": {
+        "rounds": 32,
+        "ms": {
+          "adaptive": 1.115312,
+          "external": 1.144583,
+          "duck": 37.256813,
+          "ice": 6.6294585
+        },
+        "cpuMs": {
+          "adaptive": 2.7255,
+          "external": 2.684,
+          "duck": 49.975,
+          "ice": 11.939
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 0.4335938,
+          "external": 0.4335938,
+          "duck": 43.3828125,
+          "ice": 36.9101562
+        }
+      },
+      "top100": {
+        "rounds": 32,
+        "ms": {
+          "adaptive": 505.035438,
+          "external": 498.3997915,
+          "duck": 995.5590425,
+          "ice": 785.825146
+        },
+        "cpuMs": {
+          "adaptive": 1916.112,
+          "external": 1886.488,
+          "duck": 3559.639,
+          "ice": 2858.653
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 638.1132812,
+          "external": 637.8378906,
+          "duck": 1198.4414062,
+          "ice": 876.5234375
+        }
+      },
+      "report-Q9-100": {
+        "rounds": 32,
+        "ms": {
+          "adaptive": 367.5712915,
+          "external": 367.048375,
+          "duck": 871.988501,
+          "ice": 388.683188
+        },
+        "cpuMs": {
+          "adaptive": 1333.3455,
+          "external": 1328.2035,
+          "duck": 3134.993,
+          "ice": 1464.129
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 639.2734375,
+          "external": 639.1386719,
+          "duck": 646.6386719,
+          "ice": 431.0449219
+        }
+      },
+      "join-supplier10": {
+        "rounds": 32,
+        "ms": {
+          "adaptive": 181.6041045,
+          "external": 186.778896,
+          "duck": 545.771667,
+          "ice": 244.49975
+        },
+        "cpuMs": {
+          "adaptive": 708.645,
+          "external": 730.407,
+          "duck": 2050.016,
+          "ice": 938.89
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 17.0078125,
+          "external": 17.0429688,
+          "duck": 131.3769531,
+          "ice": 59.1386719
+        }
+      },
+      "join-nation10": {
+        "rounds": 32,
+        "ms": {
+          "adaptive": 190.914521,
+          "external": 187.637188,
+          "duck": 625.917979,
+          "ice": 345.4874585
+        },
+        "cpuMs": {
+          "adaptive": 740.5775,
+          "external": 729.708,
+          "duck": 2352.271,
+          "ice": 1340.3085
+        },
+        "localMiB": {
+          "adaptive": 0.0039062,
+          "external": 0.0039062,
+          "duck": 0.0039062,
+          "ice": 0.0078125
+        },
+        "maxProcessMiB": {
+          "adaptive": 19.7089844,
+          "external": 19.7011719,
+          "duck": 133.3203125,
+          "ice": 61.5917969
+        }
+      }
+    }
+  },
+  "diagnostic": {
+    "cases": 36,
+    "ms": {
+      "adaptive": 5929.590422,
+      "external": 5606.557444,
+      "duck": 16436.161861,
+      "ice": 7369.152337
+    },
+    "geo": {
+      "adaptive": 1.00985,
+      "duck": 4.80586,
+      "ice": 1.77848
+    },
+    "summed": {
+      "adaptive": 1.05762,
+      "duck": 2.9316,
+      "ice": 1.31438
+    },
+    "wins": {
+      "adaptive": 19,
+      "duck": 36,
+      "ice": 33
+    }
+  }
+}

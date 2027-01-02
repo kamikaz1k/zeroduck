@@ -1,0 +1,15 @@
+region,offset,end,description
+control,0,4096,Plan kind limits descriptor positions accounting and label FIFO
+bins,4096,6144,256 eight-byte counters for stable descending rank
+cursors,8192,24576,Up to 256 slots of 64 bytes
+heads,24576,40960,One normalized 32-byte integer head per 64-byte slot
+tree,40960,45056,512 pointers including unused index zero
+drain,131072,2097152,64 KiB block plus one whole record
+reads,2097152,18874368,8 to 256 cursor blocks or one label refill before merging
+pinned,18874368,20971520,Pending complete key or pair
+reverse,20971520,25165824,Reverse CSV and hex rendering or fixed-width histograms
+primary,25165824,33554432,Up to 1048576 pointers
+secondary,33554432,41943040,Second stable sort bank
+records,41943040,109051904,Staged records or two equal radix banks or CSV block
+labels,109051904,134217728,Selected variable-width key FIFO
+keys,134217728,268435456,Signed keys by logical row in the current group

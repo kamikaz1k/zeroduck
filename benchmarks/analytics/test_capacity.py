@@ -20,8 +20,8 @@ class CapacityTests(unittest.TestCase):
         self.assertEqual(result, json.loads(report.PLAN.read_bytes())["boundaries"])
         self.assertEqual([result[k] for k in ("prior", "repeat", "base")], [36, 58, 58])
         self.assertEqual([result[k] for k in ("total", "zero", "duck", "ice", "ordered")],
-                         [624, 603, 608, 579, 118])
-        self.assertEqual((result["capacity"], result["feature"]), (16, 5))
+                         [624, 613, 608, 579, 118])
+        self.assertEqual((result["capacity"], result["feature"]), (6, 5))
         self.assertEqual([(r["n"], r["cli"]) for r in result["files"]],
                          [(65534, True), (65535, True), (65536, False)])
         self.assertTrue(all(r[k] for r in result["files"] for k in ("zero", "duck", "ice", "file_list")))
@@ -33,13 +33,13 @@ class CapacityTests(unittest.TestCase):
         self.assertEqual(len(result["groups"]), 53)
         self.assertEqual([sum(x[k] for x in result["readers"])
                           for k in ("total", "cli", "file_list", "zero", "duck", "ice")],
-                         [42, 33, 23, 42, 42, 42])
+                         [42, 39, 26, 42, 42, 42])
         self.assertEqual({x["key"] for x in result["readers"] if x["unsupported"]},
                          {"bytekey", "dimension", "pair"})
         shared = [x for x in result["readers"] if not x["unsupported"]]
         self.assertEqual([sum(x[k] for x in shared)
                           for k in ("total", "cli", "file_list", "zero", "duck", "ice")],
-                         [27, 22, 23, 27, 27, 27])
+                         [27, 26, 26, 27, 27, 27])
         for row in result["groups"]:
             if row["key"] != "depth":
                 self.assertEqual((row["duck"], row["ice"]), (row["total"],) * 2)
@@ -73,7 +73,7 @@ class CapacityTests(unittest.TestCase):
             ("writer-checked", "zeroduck", {"read_layout": {}}, "checksum rewrite"),
             ("active-bool", "zeroduck", {"rows": 1}, "error with an answer"),
             ("depth-boolean-1025", "duckdb", {"error": "unrelated error"}, "unidentified"),
-            ("cli-in-17", "file_list", {"error": "unexpected timeout"}, "refusals"),
+            ("winners-131073", "file_list", {"error": "unexpected timeout"}, "refusals"),
         ]:
             with self.subTest(name, target=target, mutation=overrides):
                 copy = deepcopy(self.current)

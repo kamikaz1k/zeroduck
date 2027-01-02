@@ -1,0 +1,61 @@
+; x392. The first pass sees every complete pair. The second ranks
+; complete groups only. A scalar needs neither ranking nor a result set.
+24ffff97 805740f9 400000b4 c9ffff97
+990740f9 180080d2 150080d2 1d0080d2
+1f2003d5 834b40f9 200080d2 801b00f9
+030700b4 1f2003d5 1f2003d5 1f2003d5
+; x408. The winner remains pinned while the prior group is finalized.
+a8ffff97 600600b4 f60300aa 350100b4
+e10315aa 59001036 5d0080d2 79feff97
+1d0080d2 60020054 22000094 1f2003d5
+; x420. Start a new group. Keep NULL-only groups at zero distinct.
+1524a0d2 9503158b e00316aa e10315aa
+021840b9 42800091 5efeff97 b9fd1736
+a21e40b9 5f001f72 e3179f9a a30600f9
+e8ffff17 1f2003d5 1f2003d5 1f2003d5
+; x436. Repeated scalar values contribute nothing. In a grouped
+; DISTINCT, non-NULL measures of one key are contiguous in signed order.
+99fc0f37 c20640f9 39011036 c31e40b9
+03fc0f37 c30a40f9 a40a40f9 7f0004eb
+80fbff54 a30a00f9 220080d2 a30640f9
+630002ab e2c7ff54 a30600f9 d5ffff17
+; x452. Commit exactly one pending group.
+99000837 e00315aa a1820091 b1feff17
+180700b1 e2c6ff54 c0035fd6 1f2003d5
+; x460. First pass complete, or no selected records.
+550000b4 f7ffff97 d9020837 d50300b4
+dcfeff97 83ffff97 3d0080d2 980f40f9
+970740f9 1950a0d2 9903198b 1a0080d2
+; x472. Sorted results are streamed directly from the final cursors.
+68ffff97 000100b4 f50300aa 15000094
+5f4340f1 43000054 82fcff97 180700f1
+01ffff54 7ffcff97 0b000014 1f2003d5
+; x484. Scalar including empty input.
+0a30a0d2 8a030a8b 44018052 e1030aaa
+24fc1f38 e00318aa d6b6ff97 420101cb
+77fcff97 000080d2 a80b80d2 010000d4
+; x496. Render backwards in 4 MiB of private workspace, enough even
+; for a one MiB key of double quotes or a hex field. Preserve x19+.
+fd7bbfa9 0a30a0d2 8a030a8b e1030aaa
+44018052 24fc1f38 a00640f9 c9b6ff97
+84058052 24fc1f38 a21e40b9 42010037
+97000037 a00240f9 ceb7ff97 0a000014
+a3820091 e00303aa a31a40b9 19000094
+05000014 c4a98a52 8489a972 211000d1
+240000b9 97011836 84058052 24fc1f38
+a21e40b9 82000837 a00a40f9 bdb7ff97
+05000014 c4a98a52 8489a972 211000d1
+240000b9 420101cb e00301aa 21031a8b
+5a03028b fd7bc1a8 eefdff17 1f2003d5
+; x540. Same quoting and uppercase hex contract as s1880. Use the
+; saved plan instead of the per-worker output stack.
+820340f9 444840f9 4210048b 446040f9
+a40100b5 46048052 26fc1f38 030100b4
+630400d1 04686338 24fc1f38 9f880071
+41000054 24fc1f38 43ffffb5 26fc1f38
+c0035fd6 e5010010 430100b4 630400d1
+04686338 860c4092 a6686638 26fc1f38
+841c0453 a4686438 24fc1f38 03ffffb5
+06068f52 210800d1 26000079 c0035fd6
+; x572. Hex alphabet.
+30313233 34353637 38394142 43444546

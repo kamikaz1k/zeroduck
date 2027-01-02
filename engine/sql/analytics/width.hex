@@ -1,0 +1,36 @@
+; @4736 One-based field vectors need one page even at exact multiples
+; of 4096. Read all three arrays into their own disjoint regions.
+2afd4cd3 4a050091 4acd74d3 6b0080d2
+ec0301aa e2030aaa 92edff97 81254091
+6b0500f1 61ffff54 b6ffff17 1f2003d5
+; @4748 Each cursor can hold at least one complete record. x6 is
+; the slot stride, x3 is rounded down to a whole number of records.
+2300a0d2 5f0003eb 6390829a e60303aa
+7ef2ff17 1f2003d5 1f2003d5 1f2003d5
+; @4756 Size the sorted run buffer to the same whole-record minimum.
+3b00a0d2 5f031beb 7b939a9a bcf2ff17
+; @4760 Read at most 16 MiB across all active spill cursors.
+; 256 x 64 KiB or eight indivisible rows of at most 2 MiB.
+892a40f9 3f4140f1 68000054 ff0204f1
+b5fdff17 ff2200f1 b3fdff17 1f2003d5
+; @4768 Consolidate until the final set of runs fits the same bound.
+; Preserve 256 as the marker for the final pass.
+892a40f9 3f4140f1 68000054 3f2000eb
+2bffff17 3f0c00eb 29ffff17 1f2003d5
+; @4776 Intermediate pass width. At least two runs can be merged.
+892a40f9 3f4140f1 030180d2 a8e5ff54
+030280d2 2bffff17 1f2003d5 1f2003d5
+; @4784 The next round uses the exact byte length of one full output run.
+892a40f9 3f4140f1 68000054 00ec7cd3
+62ffff17 00f07dd3 60ffff17 1f2003d5
+; @4792 Stream the CSV between fields. Each inline field and the last
+; chunk of an extended label fit in the remaining 4 KiB of headroom.
+41827e91 220101cb 5f3c40f1 a397fe54
+bcedff97 49827e91 baf4ff17 1f2003d5
+; @4800 Write one continuation. No worker pointers on the wire.
+640780d2 e41900a9 e1030faa e2030eaa
+060080d2 b3edff17 1f2003d5 1f2003d5
+; @4808 Only a partial continuation reaches here. Clear the suffix
+; of the last frame so no bytes of any prior key escape.
+e4410091 8400068b e5010e8b 9f140038
+9f0005eb c1ffff54 f2ffff97 f5fcff17

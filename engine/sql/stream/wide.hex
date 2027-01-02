@@ -1,0 +1,13 @@
+; Extended local --files-from entry. The remote and proof images still
+; bind to the original 60,208-byte control and its single table contract.
+c0ed0000 ; 24 30eb0000 filesz
+c0ed0000 ; 26 30eb0000 memsz
+0160a0d2 ; 12214 0108a0d2 s10
+74025091 ; 12251 74064091 s47
+626b0654 ; 1905 228cff54 r1861
+e8280014 ; 4700 4df5ff17 r4656
+96170014 ; 9142 240080d2 r9098
+2f170014 ; 9253 240080d2 r9209
+c9030014 ; 14227 240080d2 s2023
+7c220014 ; 6376 2c024039 r6332
+1a1d0014 ; 7760 2c024039 r7716

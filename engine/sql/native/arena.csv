@@ -1,0 +1,9 @@
+region,offset,end,use
+control,0,4194304,Reader context and transient join term at 512 KiB
+tokens,4194304,6291456,One 16 byte slot per input byte including the sentinel
+text,6295552,6815744,SQL text and terminators
+flags,6815744,8912896,Native quoted token markers at token address plus 2560 KiB
+selectors,8912896,9437184,Projection order
+terms,9437184,10485760,At most one 32 byte descriptor per four input bytes
+predicates,10485760,15728640,Single table literals or two independent join argument buffers
+rows,15728640,50331648,Rendered CSV and pending join rows

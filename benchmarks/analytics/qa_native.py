@@ -11,7 +11,7 @@ from threading import Event, Thread
 from time import monotonic
 
 from qa_wire import (
-    ACTIVE_FIELDS, BLOCK, CONFIRM_BUILD, END, FRAME, config, group_slots, routing, schema,
+    ACTIVE_FIELDS, BLOCK, CONFIRM_BUILD, DISCOVERY, END, FRAME, NAME_BYTES, ROW_BYTES, config, group_slots, routing, schema,
     statement, text_keys, validate_size,
 )
 
@@ -103,9 +103,9 @@ class FinalOutput:
 def batch_width(plan):
     """Round down for records such as the 96-byte (INT, COUNT) pair."""
     stride = int.from_bytes(plan[96:104], "little")
-    if not 32 <= stride <= 16384 or stride % 32:
+    if not 32 <= stride <= ROW_BYTES or stride % 32:
         raise ValueError("invalid partial stride")
-    return FRAME_BYTES // stride * stride
+    return max(1, FRAME_BYTES // stride) * stride
 
 
 def remaining(deadline):
@@ -127,11 +127,11 @@ def _invoke(root, header, sql, deadline):
     if run.returncode:
         failures = {
             2: "invalid or unsupported analytical SQL for the pinned schema",
-            3: "SQL capacity exceeded (256 projected values including grouping keys and measures)",
-            4: "SQL capacity exceeded (4096 predicate slots including Boolean reductions)",
-            5: "SQL capacity exceeded (8192 literal slots including IN alternatives)",
+            3: "SQL capacity exceeded (output descriptors exceed the statement budget)",
+            4: "SQL capacity exceeded (filter descriptors exceed the statement budget)",
+            5: "SQL capacity exceeded (literal descriptors exceed the statement budget)",
             6: "SQL capacity exceeded (1024 nested expression levels including CASE)",
-            7: "SQL capacity exceeded (64 KiB of scalar instructions and literal bytes)",
+            7: "SQL capacity exceeded (1 MiB of scalar instructions and literal bytes)",
             8: "unsupported value operation (column supports only COUNT and null tests)",
         }
         if run.stdout or run.returncode not in failures:
@@ -155,8 +155,7 @@ def discover(root, table, fields, indexed, sql, deadline):
         window = fields[start:start + 63]
         # Names are variable length. Subdivide only the discovery window.
         # The final active schema still has to fit a single binder packet.
-        room = (120 << 10) - max(16384, size + 1) - 4160
-        while len(window) > 1 and sum(len(n.encode()) + 1 for n, _ in window) > room:
+        while len(window) > 1 and sum(len(n.encode()) + 1 for n, _ in window) > NAME_BYTES:
             window = window[:len(window) // 2]
         if len(window) == 1 and len(window[0][0].encode()) > size:
             # ASCII folding preserves length. Quoting an identifier can
@@ -165,7 +164,7 @@ def discover(root, table, fields, indexed, sql, deadline):
             continue
         names = [(name, "int32") for name, _ in window]
         page = bytearray(schema(table, names, 1))
-        page[8:12] = (0x5A5).to_bytes(4, "little")
+        page[8:12] = DISCOVERY.to_bytes(4, "little")
         response = _invoke(root, page, sql, deadline)
         mask = int.from_bytes(response[:8], "little")
         if len(response) != BLOCK or mask & 1 or mask >> (len(window) + 1) or any(response[8:]):
@@ -430,8 +429,8 @@ class Stream:
 
 # Pins identify immutable, directly authored Linux AArch64 image bytes.
 IMAGES = {
-    "qa-bind": "ba0fe23257f1b67c9135359443ccf0c1eda98e4ca202eab529ac57978f48454a",
-    "qa-exec": "e99642a85e0c028310f5a3d1ff6da66acc54eba0cd207f797e880bed7981cf54",
+    "qa-bind": "717729e870c36d1aabc3f1df60002eb8355eb4ff69b4783b5c51e59191e3e45b",
+    "qa-exec": "b3d87bde6ecacb2603aac9b9d1be5e379f403fd6bd435dbb15f39a8bab34f31a",
     "qa-route": "256362ec89c90215d3d89bd2724a32468a7e7207598b46a295ec8d2db6a80fcd",
 }
 

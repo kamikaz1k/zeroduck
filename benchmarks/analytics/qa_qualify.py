@@ -51,12 +51,19 @@ def main(root, folder):
     compare(parse(live.stdout, case["types"]), case)
     invalid = invoke("select nonexistent from sales")
     assert invalid.returncode == 2 and not invalid.stdout and b"invalid" in invalid.stderr
+    total = invoke("select count(*) from sales")
+    hit = invoke("select count(*) from sales where account=1")
+    assert total.returncode == hit.returncode == 0 and total.stdout and hit.stdout
+    for statement, expected in (
+        ("select " + ",".join(["count(*)"] * 257) + " from sales", b",".join([total.stdout.strip()] * 257) + b"\n"),
+        ("select count(*) from sales where " + " and ".join(["account=1"] * 4097), hit.stdout),
+        ("select count(*) from sales where account in (" + ",".join(["1"] * 8193) + ")", hit.stdout),
+        ("select SUM(" + "+".join(["account"] * 2049) + ") from sales", invoke("select SUM(account*2049) from sales").stdout),
+    ):
+        expanded = invoke(statement)
+        assert expected and expanded.returncode == 0 and expanded.stdout == expected, expanded.stderr
     for limit, statement in (
-        (b"256 projected", "select " + ",".join(["count(*)"] * 257) + " from sales"),
-        (b"4096 predicate", "select count(*) from sales where " + " and ".join(["account=1"] * 4097)),
-        (b"8192 literal", "select count(*) from sales where account in (" + ",".join(["1"] * 8193) + ")"),
         (b"1024 nested", "select " + "(" * 1025 + "account" + ")" * 1025 + " from sales"),
-        (b"64 KiB", "select " + "+".join(["account"] * 2049) + " from sales"),
     ):
         rejected = invoke(statement)
         assert rejected.returncode == 2 and not rejected.stdout and limit in rejected.stderr, rejected.stderr

@@ -7,6 +7,7 @@ dest=.build/vm-input/stream
 bash engine/sql/stream/build.sh --check
 mkdir -p "$dest/app"/{engine/sql/stream,.build}
 cp .build/zeroduck-stream "$dest/reader"
+cp .build/zeroduck-stream-wide "$dest/local"
 cp zeroduck "$dest/app/"
 cp engine/repl.sh "$dest/app/engine/"
 cp engine/sql/stream/{build,launch}.sh "$dest/app/engine/sql/stream/"

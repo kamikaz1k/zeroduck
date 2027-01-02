@@ -14,6 +14,7 @@ import zlib
 from hashlib import sha256
 
 from qa_native import FRAME_BYTES, remaining
+from qa_wire import ROW_BYTES
 from r2_pages import check, encode, integer
 
 RPC = "ZQW2"
@@ -43,7 +44,10 @@ class Sender:
         self.write(packet)
 
     def partial(self, data):
-        check(0 < len(data) <= FRAME_BYTES, "analytical batch bound")
+        # Native batches never split a record. A row wider than 64 KiB
+        # must travel alone. The receiver also checks the exact bound
+        # derived from its own independently bound plan.
+        check(0 < len(data) <= ROW_BYTES, "analytical batch bound")
         coded = zlib.compress(data, 1)
         if len(coded) < len(data):
             self.send(COMPRESSED, coded)
@@ -61,6 +65,8 @@ class Sender:
 
 def receive(response, emit, limit, width, stride, budget, deadline):
     """Receive, validate and forward one complete block at a time."""
+    check(32 <= stride <= ROW_BYTES and stride % 32 == 0
+          and width == max(1, FRAME_BYTES // stride) * stride, "analytical frame width")
     used = frames = decoded = 0
     sha = sha256()
     short = False

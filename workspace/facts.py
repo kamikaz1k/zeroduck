@@ -16,13 +16,15 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmarks/results"
 PILOT = ROOT / "verification/retirement"
-IMAGES = {
+BUILD_IMAGES = {
     "frontend": "zeroduck-sql",
     "shared": "zeroduck-shared",
     "text": "zeroduck-text",
     "sparse": "zeroduck-sparse",
     "adaptive": "zeroduck-adaptive",
+    "external-sql": "zeroduck-external",
     "stream": "zeroduck-stream",
+    "stream-wide": "zeroduck-stream-wide",
     "remote": "vm-input/remote/reader",
     "planner": "vm-input/remote/plan",
     "partial": "vm-input/remote/partial",
@@ -35,6 +37,7 @@ IMAGES = {
     "qa-route": "vm-input/analytics/qa-route",
     "qa-exec": "vm-input/analytics/qa-exec",
 }
+IMAGES = {"native-cli": "bin/zeroduck", **{k: ".build/" + v for k, v in BUILD_IMAGES.items()}}
 # A digest of selected inputs, not a claim that HEAD includes local changes.
 INPUTS = {
     "readers": ("zeroduck", "table", "join", "query", "engine", "kernels", "examples"),
@@ -68,6 +71,7 @@ INPUTS = {
             "single_node",
             "sparse",
             "adaptive",
+            "external",
             "holdout",
             "hosted",
             "analytics",
@@ -151,7 +155,10 @@ def configuration():
     pool = Pool()
     cli = (ROOT / "zeroduck").read_text()
     table = (ROOT / "table").read_text()
-    require('default|adaptive) bin="$root/.build/zeroduck-adaptive"' in table, "SQL default changed")
+    require('default) bin="$root/bin/zeroduck"' in table, "SQL default changed")
+    require('external) bin="$root/.build/zeroduck-external"' in table, "missing raw SQL control")
+    require('adaptive) bin="$root/.build/zeroduck-adaptive"' in table, "missing adaptive reference")
+    require('--spill-rows' in cli and 'spill_rows' in cli, "missing direct run-size control")
     require('sparse) bin="$root/.build/zeroduck-sparse"' in table, "missing sparse reference")
     require("--max-replays" in cli and "--direct-limits" in table, "missing budget transport")
     require('text) bin="$root/.build/zeroduck-text"' in table, "missing pre-sparse reference")
@@ -194,7 +201,7 @@ def configuration():
              isolated.scratch_mib, isolated.result_mib, isolated.data_mib, isolated.index_window, LOG_LIMIT >> 20)
             == (2, 2, 3, 8, 512, 48, 64, 4096, 1, 32), "review isolated worker limits")
     return {
-        "default": "adaptive",
+        "default": "native-cli",
         "local_keys": 131072,
         "remote_keys": opts.groups,
         "scratch_mib": opts.scratch_mib,
@@ -255,8 +262,8 @@ def configuration():
 
 def binding(key, d, p):
     """Identify the exact executable and instruction interval for an existing claim."""
-    if key in ("frontend", "joins", "sparse", "adaptive", "buffer"):
-        image = key if key in ("frontend", "sparse", "adaptive") else "shared"
+    if key in ("frontend", "joins", "sparse", "adaptive", "external-sql", "buffer"):
+        image = key if key in ("frontend", "sparse", "adaptive", "external-sql") else "shared"
         digest = d["sha256"] if key != "buffer" else p["sha256"]
         if key == "buffer":
             return image, digest, p["file_offset"], p["bytes"]
@@ -282,7 +289,7 @@ def proof_set(key, d, images, expected):
         len(controls) == expected[1] and all(c["verdict"] == "REFUTED" for c in controls),
         key + " negative control",
     )
-    if key in ("frontend", "joins", "sparse", "adaptive"):
+    if key in ("frontend", "joins", "sparse", "adaptive", "external-sql"):
         elf = d["elf"]
         require(
             elf["ok"] is False and elf["code"] == "elf-inline-data" and elf["offset"] == 976,
@@ -313,7 +320,7 @@ def proof_set(key, d, images, expected):
             require(re.fullmatch("sha256:[a-f0-9]{64}", p[field]), label + " bad proof hash")
         # The writer, original selector and 64-bit study rebuild and verify their
         # own temporary images inside the proof runners. A planner name is reused.
-        if images and key in ("frontend", "joins", "sparse", "adaptive", "buffer", "stream", "remote", "scatter", "exchange", "relations", "disk-merge", "analytics"):
+        if images and key in ("frontend", "joins", "sparse", "adaptive", "external-sql", "buffer", "stream", "remote", "scatter", "exchange", "relations", "disk-merge", "analytics", "native-spill"):
             raw = images[image]
             require(sha256(raw).hexdigest() == digest, label + " wrong executable")
             code = raw[off : off + n]
@@ -328,6 +335,8 @@ def proof_set(key, d, images, expected):
                 require(images["sparse"][off : off + n] == code, label + " changed in sparse reader")
             if key in ("frontend", "joins", "sparse", "buffer"):
                 require(images["adaptive"][off : off + n] == code, label + " changed in adaptive reader")
+            if key in ("frontend", "joins", "sparse", "adaptive", "buffer"):
+                require(images["external-sql"][off : off + n] == code, label + " changed in direct SQL")
     return {"slices": len(rows), "conditions": conditions, "ineligible": excluded, "refuted": len(controls)}
 
 
@@ -338,13 +347,14 @@ def audit(images=False):
 
     rows = checked()
     require(PAGE.read_text() == markdown(rows), "engine/sql/CAPABILITIES.md differs from generated page")
-    raw = {k: (ROOT / ".build" / v).read_bytes() for k, v in IMAGES.items()} if images else {}
+    raw = {k: (ROOT / v).read_bytes() for k, v in IMAGES.items()} if images else {}
     proofs = {}
     counts = {
         "frontend": (7, 2),
         "joins": (24, 3),
         "sparse": (27, 3),
         "adaptive": (32, 3),
+        "external-sql": (38, 3),
         "buffer": (3, 0),
         "stream": (12, 1),
         "remote": (24, 1),
@@ -352,7 +362,8 @@ def audit(images=False):
         "exchange": (4, 1),
         "relations": (10, 1),
         "disk-merge": (10, 1),
-        "analytics": (34, 1),
+        "analytics": (41, 1),
+        "native-spill": (17, 1),
         "writer": (13, 1),
         "selector": (10, 1),
         "wide": (14, 1),
@@ -593,7 +604,7 @@ def public_summary(report):
     }
     binaries = {}
     default = f["limits"]["default"]
-    require(default in ("adaptive", "sparse", "text", "shared"), "unknown default SQL reader")
+    require(default in ("native-cli", "external-sql", "adaptive", "sparse", "text", "shared"), "unknown default SQL reader")
     for name in IMAGES:
         image = f["binaries"][name]
         require(re.fullmatch("[a-f0-9]{64}", image["sha256"]), "bad image hash")
@@ -732,7 +743,7 @@ def status(record, runs):
         require({**audit(), "binaries": facts["binaries"]} == facts, "facts have changed")
         present = 0
         for k, path in IMAGES.items():
-            file = ROOT / ".build" / path
+            file = ROOT / path
             if not file.is_file():
                 continue
             present += 1

@@ -1,9 +1,17 @@
 # ZeroDuck SQL demo
 
-Open a terminal in the extracted `ZeroDuck` directory. Run these once to
-install the checksum-pinned ZeroLang packer and launch the prompt. On
+Open a terminal in the extracted `ZeroDuck` directory. For local queries
+on Linux ARM64, build the standalone executable once and pass it the files.
+
+```sh
+bash examples/setup.sh --native
+bin/zeroduck -q 'SELECT count(*) FROM t' examples/orders.parquet
+# 5
+```
+
+For the interactive demo use the repository adapter. On
 macOS or Linux x86-64, start Docker with Linux ARM64 support first.
-Linux ARM64 can run the reader directly.
+The prompt starts the same native reader for each statement.
 
 ```sh
 bash examples/setup.sh
@@ -41,6 +49,16 @@ one measure, byte comparisons, `IN`, `starts_with`, `contains`, ordered
 counts and exact distinct counts. General row projection, arbitrary
 expressions, outer joins and windows remain unsupported. An invalid
 statement prints an error and leaves the prompt open.
+
+To see a count cross several runs, start on disk with room for two
+records per run. Repeated regions must still count once. Temporary
+files stay private on the local Linux filesystem. Omit `--spill-rows`
+to use the in-memory path first.
+
+```sh
+./zeroduck --spill-rows 2 --scratch-mib 64 --max-replays 0 -q 'SELECT count(DISTINCT region) FROM t'
+# 2
+```
 
 The default SQL reader and the previous baseline accept the same SQL.
 To compare them, run the same command with `ZERODUCK_SQL_READER=baseline`

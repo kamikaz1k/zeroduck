@@ -1,0 +1,44 @@
+{
+  "cases": 61,
+  "checks": 381,
+  "cli_checks": 12,
+  "denials": 81,
+  "manifest": "c447ba263cda973a3157eea68c9f95adbd96714b363045390a4b3f06e6c31140",
+  "probes": {
+    "adaptive": [
+      "byte-null",
+      "three-comparisons",
+      "by-text-null",
+      "by-text-null-freq",
+      "by-disjunction",
+      "by-disjunction-freq",
+      "probe-4097",
+      "producer",
+      "union",
+      "union-all",
+      "key-width-1",
+      "million"
+    ],
+    "bounded": [
+      "byte-null",
+      "three-comparisons",
+      "by-text-null",
+      "by-text-null-freq",
+      "by-disjunction",
+      "by-disjunction-freq",
+      "key-width-1"
+    ],
+    "duck": [],
+    "external": [
+      "byte-null",
+      "three-comparisons",
+      "by-text-null",
+      "by-text-null-freq",
+      "by-disjunction",
+      "by-disjunction-freq",
+      "key-width-1"
+    ],
+    "ice": []
+  },
+  "reader": "9fca85b469c3834cd8fc11126fb9b7696af482d505fe024ae1104a8e673604ab"
+}

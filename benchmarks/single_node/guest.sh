@@ -33,7 +33,6 @@ if [[ $2 == smoke ]]; then
   run smoke-read collect.py queries --rounds 6 --cpus 8 --only taxi
   printf '{"startup":1,"taxi":1}\n' > "$W/rows.json"
   run smoke-open resident.py --rounds 6 --cpus 8 --only startup taxi
-  run smoke-entry entrypoint.py --rounds 4 --only taxi
   run smoke-extra collect.py extra --rounds 6 --cpus 8 --only check-os
   exit
 fi
@@ -51,5 +50,4 @@ assert len(rows)==37
 (p/'rows.json').write_text(json.dumps(rows))
 PY
 run open8 resident.py --rounds 6 --cpus 8
-run entry8 entrypoint.py --rounds 8
 run extra8 collect.py extra --rounds 6 --cpus 8

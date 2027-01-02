@@ -20,7 +20,7 @@ else
     echo "Iceblood unmeasured. No cached archive for the offline suite." >&2
 fi
 if [[ $mode == check ]]; then
-    cp .build/zeroduck-adaptive "$stage/.build/"
+    cp .build/zeroduck-external "$stage/.build/"
     cp zeroduck table "$stage/"
     mkdir "$stage/engine" "$stage/examples"
     cp engine/repl.sh "$stage/engine/"

@@ -13,6 +13,7 @@
 .snSelect{display:grid;gap:4px;color:var(--muted);font-size:13px;font-weight:600;max-width:100%;min-width:0}
 .snSelect select{border-radius:8px;padding:7px 30px 7px 10px;min-height:40px;max-width:100%;border:1px solid #bfcac0;background-color:white;cursor:pointer;font-size:15px;color:var(--ink)}
 .snSelect select:disabled{cursor:default;opacity:.65}
+.snSelect[hidden]{display:none}
 .snRow{display:grid;grid-template-columns:1fr 1fr;align-items:baseline;gap:6px 10px;text-align:right;font-size:16px;margin:12px 0}
 .snRow.kicker{font-size:11px;color:var(--muted)}
 .snBarsExtra .snRow{grid-template-columns:1.2fr 1fr .95fr}
@@ -37,6 +38,7 @@
 .snQueries details .snControl{margin-top:14px}
 #panel-node summary{cursor:pointer;color:var(--green);font-weight:650}
 .snMethod{background:var(--wash);padding-block:16px}
+#snPartition>.snMethod{margin-top:12px}
 .snScroll{max-width:100%;overflow-x:auto;margin-top:14px}
 .snScroll table{border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap;width:100%}
 .snScroll th,.snScroll td{border-bottom:1px solid var(--line);padding:9px 12px}

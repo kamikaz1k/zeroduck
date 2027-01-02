@@ -13,18 +13,18 @@ The [dashboard](../movielens/README.md) reads this register and the [three-engin
 
 ## Direct SQL update on 2 January 2027
 
-The [strategy tests](../results/adaptive/README.md) cover the current file-argument reader separately. The January 1 matrix below retains its original answers. A new non-NULL key beyond 131,072 can now trigger a spill for one integer key with `COUNT(*)`. A dimension that exceeds the build limits triggers one or more bounded rescans. Too many distinct output groups can spill after those rescans. The inputs must stay immutable through the query. File lists and indexed SQL have separate contracts.
+The [native spill and plan tests](../results/partitioned/README.md) extend the [strategy tests](../results/adaptive/README.md). For integer DISTINCT and grouped distinct pairs, a full partition can keep its in-memory prefix and spill new blocks as it fills. Workers then reduce separate partitions in parallel. On exhaustion, the shared table and a bounded, sorted replay are still available for eligible queries. Keep the source files immutable. File lists and indexed SQL have separate execution paths.
 
-## Results from 1 January 2027
+## Results from 2 January 2027
 
 The [local matrix](../results/analytics/boundaries/current.json) checks 53 families. Counts are complete, matching answers. A refusal scores zero. No returned answer disagreed with the reference. There were 118 order checks. Cases concentrate on boundaries and deliberately vary the same shapes many times. The mix matters.
 
 | Selected cases | Indexed ZeroDuck | DuckDB 2.0.1 | Iceblood 0.5.0-dev0 |
 |---|---:|---:|---:|
 | Original 58, repeated with the same bytes and SQL | 58 | 58 | 58 |
-| All 624, including those 58 | 603 | 608 | 579 |
-| Excluding 96 nesting checks | 511 / 528 | 528 / 528 | 528 / 528 |
-| Nesting alone | 92 / 96 | 80 / 96 | 51 / 96 |
+| All 624, including those 58 | 613 | 608 | 579 |
+| Excluding 96 nesting checks | 520 / 528 | 528 / 528 | 528 / 528 |
+| Nesting alone | 93 / 96 | 80 / 96 | 51 / 96 |
 
 The [earlier ZeroDuck build](../results/analytics/boundaries/before.json) completed 36 of the original 58. All 22 previous refusals now return the right answer. No old pass became a refusal. We used DuckDB as a differential reference. Its 16 depth refusals were repeated with `max_expression_depth=16384` solely to obtain expected results. Those retries earn no credit. The [offline verifier](test_capacity.py) checks input, SQL, engine and answer fingerprints, refusal reasons, selected resource counters and the dashboard. The [native proofs](../../verification/README.md#analytical-sql-on-pinned-columns) cover individual instruction sequences. They do not establish end-to-end correctness.
 
@@ -38,12 +38,12 @@ The [earlier ZeroDuck build](../results/analytics/boundaries/before.json) comple
 
 ### Which entry point matters
 
-The first two rows below are subsets of the main matrix. The [file-count and path controls](../results/analytics/boundaries/files.json) are separate. Both older readers ran on one Linux CPU with their own fixed virtual memory reservations.
+The first two rows below are subsets of the main matrix. The [file-count and path controls](../results/analytics/boundaries/files.json) are separate. Both file readers ran on one Linux CPU with their own fixed virtual memory reservations.
 
 | Reader checks | File arguments | File list | Indexed ZeroDuck | DuckDB | Iceblood |
 |---|---:|---:|---:|---:|---:|
-| Common shapes, 27 | 22 | 23 | 27 | 27 | 27 |
-| Including unsupported shapes, 42 | 33 | 23 | 42 | 42 | 42 |
+| Common shapes, 27 | 26 | 26 | 27 | 27 | 27 |
+| Including unsupported shapes, 42 | 39 | 26 | 42 | 42 | 42 |
 | Repeated file references at 65,534 / 65,535 / 65,536 | 2 / 3 | 3 / 3 | 3 / 3 | 3 / 3 | 3 / 3 |
 
 File lists cannot express six dimension joins or group on text or multiple keys in nine cases. The arguments reader rejected 65,536 paths. Supplying `--files-from` works for the shared query. The [file-count fixture](qa_fan_in.py) repeats two one-row Parquet files. Only the last two entries match, so the sum must equal 14. Indexed SQL fetched six index pages and two ranges totaling 58 data bytes at that size. Fixture setup reuses exact native producer results for identical input bytes with an independent witness per occurrence. This says nothing about building 65,536 different files or elapsed time.
@@ -52,9 +52,9 @@ The raw path tests use repeated separators and an independent open of the same n
 
 ### Remaining gaps
 
-Of the 21 indexed refusals, **16 hit capacity**. Eleven were statement, nesting, expression, predicate or result width limits (A18). Four were active fields or combined schema and query bytes (A15). One was an oversized indivisible frame (S06). **Five need new semantics** for DOUBLE arithmetic, Boolean filtering, a LEFT JOIN, struct field access and a list subscript. Null-only operations do not imply value support.
+Of the 11 indexed refusals, **six hit capacity**. Five exceeded statement size or nesting (A18) and one exceeded the indivisible frame (S06). **Five need new semantics** for DOUBLE arithmetic, Boolean filtering, a LEFT JOIN, struct field access and a list subscript. Null-only operations do not imply value support.
 
-The register below has 75 entries. 46 link to main matrix families, one to the file count trial, one to the OS controls, 23 to ZeroDuck guards and four to code review only. The unmeasured boundaries include skewed writer memory, the theoretical file-list maximum and pressure on distinct sets. Tests and guardrails are scoped to a particular reader. In particular, earlier ZDR1 pins do not inherit the ZQA1 physical layout.
+The register below has 75 entries. 46 link to main matrix families, one to the file count trial, one to the OS controls, one to the [native spill comparison](../results/external/timings.md), 23 to ZeroDuck guards and three to code review only. The unmeasured boundaries include skewed writer memory and the theoretical file-list maximum. Tests and guardrails are scoped to a particular reader. In particular, earlier ZDR1 pins do not inherit the ZQA1 physical layout.
 
 ### Reproduce
 
@@ -77,7 +77,7 @@ ZeroDuck used one ARM64 CPU in Linux and two 256 MiB reservations for the reader
 
 | Task | Reader | Boundary | Action | Behavior and remaining work | Evidence | Source |
 |---|---|---|---|---|---|---|
-| A06 | Indexed SQL | 4 MiB decoded partial | Stream | Each complete record goes straight to the merger in batches up to 64 KiB. The 43,691st group used to exceed the old reply buffer by 32 bytes. | rank,reply | [native pipe](qa_native.py) |
+| A06 | Indexed SQL | 4 MiB decoded partial | Stream | Batch complete records into 64 KiB frames. A wider record travels alone with a checked length, up to 2 MiB of fixed fields plus bounded text payloads. The 43,691st group exceeded the old reply buffer by 32 bytes. | rank,reply | [native pipe](qa_native.py) |
 | A06 | HTTP SQL | Large worker replies | Stream | ZQW2 checks sequence, length, request binding and final digest. Workers can compress each frame. A failed stream invalidates the whole query. | Guard | [protocol tests](qa_protocol_guest.py) |
 | A06 | HTTP SQL | 512 MiB exchange by default | Budget | When a legacy envelope will not fit, stream within the remaining grant. Verified at 1 MiB. Active lanes cannot borrow each other's bytes. Reclaim unused grants without deadlocks. | Guard | [driver](qa_driver.py) |
 | A06 | HTTP SQL | 3,000,000 request bytes, 1 MiB task, 1,024 grants | Stream | Split groups before signing requests that may exceed the envelope. A singleton can drop page lists when the worker can reconstruct them. Stop if still too large. The old single-response path caps replies at 5,900,000 bytes. | grants | [dispatch](qa_driver.py) |
@@ -86,7 +86,7 @@ ZeroDuck used one ARM64 CPU in Linux and two 256 MiB reservations for the reader
 | A05 | Indexed SQL | Index 64 MiB or 16,384 GETs, data 4,096 MiB or 32,768 GETs | Budget | Stop before exceeding any read grant. All join attempts share the counters and deadline. An empty answer must have positive evidence of complete coverage. | Guard | [read tests](qa_index_guest.py) |
 | A05 | Indexed SQL | Explicit partial and final output ceilings | Budget | Explicit grants still reject larger results. A byte-returning caller without FinalOutput stays capped at 8 MiB. The CLI uses staged output. | Guard | [driver](qa_driver.py) |
 | A16 | Indexed SQL | 2–32,768 resident groups per stage, default 4,096 | Spill | Shrink the resident table for wide rows to stay within 16 MiB. Flush sorted runs on overflow. Zero scratch turns the first overflow into a refusal. | spill,keys,card | [plan](qa_wire.py) |
-| A16 | Indexed SQL | More than 256 sorted runs | Spill | Compact in bounded blocks. Large inputs use successive 16-way passes under a local scratch check. File length can reach twice the run volume. | runs,passes | [merge](../../engine/sql/analytics/consolidate.hex) |
+| A16 | Indexed SQL | More runs than fit the 16 MiB cursor area | Spill | Compact in 16-way passes beyond 256 ordinary runs. Rows above 64 KiB use eight cursors with 8-way passes. Local file length can reach twice the run volume. | runs,passes | [merge](../../engine/sql/analytics/consolidate.hex) |
 | A16 | Indexed SQL | 8 MiB final CSV | Spill | Keep the first 8 MiB in memory, stage excess on local disk and verify before delivery. Ranking, keys, runs and output share the merger allowance. | csv | [output](qa_native.py) |
 | A10 | Indexed SQL | 32,768 ranking slots or 2 MiB payload | Spill | Grow only as actual winners arrive. Ranking rows and pointers count against scratch. A large LIMIT on a tiny answer needs no large reservation. | top | [rank](../../engine/sql/analytics/overflow.hex) |
 | A14 | Indexed SQL | Text above 56 bytes or 32,768 compact labels | Stream | Exact bytes and lengths survive grouping and task-local dictionary changes. Hash matches still require equality. Two simultaneous readers with uneven label volumes passed. | text,dictionary | [long keys](../../engine/sql/analytics/long.hex) |
@@ -111,29 +111,29 @@ ZeroDuck used one ARM64 CPU in Linux and two 256 MiB reservations for the reader
 | S07 | SQL publisher | Posting scratch exhausted or key policy reached | Scan | Discard incomplete posting trees on scratch exhaustion. Mark required coverage instead. The resulting scan can hit a separate read budget. | scratch | [publisher](qa_publish.py) |
 | S09 | Index directory | 256 KiB decoded page, fanout 128, depth 10 | Stop | Split leaves before publication. A single unsplittable descriptor, root overflow or overdeep tree is refused. Test deep directories separately from query cardinality. The real builder covered 1,024 versus 1,025 leaves with fanout two. Page bytes and maximum fanout are tested separately. | Guard | [directory bounds](../remote_stream/test_streaming.py) |
 | A15 | Indexed SQL | More than 63 physical fields or a large catalog | Stream | Authenticate all schema pages. Discover names in windows of at most 63. Split pages by byte size when necessary. Read only selected chunk descriptors and data. | fields,last,name | [catalog](qa_index.py) |
-| A15 | Indexed SQL | 512 active fields per plan | Stop | The index column counts. Joins share the allowance across both sides. Even conservative matches can count. Add exact projection binding or partition supported expressions with one shared row selection. | use,wjoin | [binder](qa_native.py) |
-| A15 | Indexed SQL | 120 KiB combined active schema and statement | Stop | Compact unused names first. A 59,000-byte active name and padded SQL passed through 122,880 combined bytes. One byte more failed. Separate names from expression storage. | name | [schema](qa_wire.py) |
+| A15 | Indexed SQL | Field metadata for a 65,535-byte statement | Budget | Reserve one descriptor per possible name, up to 32,768 including index fields on both sides. Discover the schema in pages and send only active fields. Physical column count and per-row vector bytes are separate. | use,wjoin | [binder](qa_native.py) |
+| A15 | Indexed SQL | 192 KiB of pooled active field names | Stop | Names, field descriptors and SQL have separate storage. A 59,000-byte name now passes all three tests around the former 120 KiB packet limit. [Binder tests](test_bind.py) cover the new pool at −1, exactly full and +1 byte with maximum SQL. | name | [schema](qa_wire.py) |
 | A15 | Indexed SQL | Floating point, Boolean, binary and selected fixed encodings | Feature | Validity-only fields permit COUNT and null tests. Value arithmetic, Boolean truth tests and indexing those values need explicit type semantics. | active,type,double,bool,validity | [type tags](qa_wire.py) |
 | A15 | Indexed SQL | LIST and STRUCT presence | Stream | The writer verifies an auxiliary validity column. Empty lists and structs with null children are present. COUNT and outer null tests use these chunks. | nested | [publication](qa_publish.py) |
 | A15 | Indexed SQL | Nested values and other unavailable types | Feature | Unused columns are skipped. A struct child and a list subscript were refused. Indexing nested values also needs explicit semantics. Older pins that marked nested columns unavailable need republication for presence queries. | nested | [physical columns](qa_layout.py) |
 | A18 | Indexed SQL | 16 alternatives for a single posting lookup | Scan | Continue evaluating the requested predicate without that posting shortcut. Above 64 literals use the extended plan. Preserve NULL semantics for IN and NOT IN. | in | [plans](qa_wire.py) |
-| A18 | Indexed SQL | 8,192 literals or 4,096 predicate leaves | Stop | Reject plans beyond the extended representation before reading rows. Support larger membership sets independently of the expression tree. | in,filters | [predicate arrays](../../engine/sql/analytics/predicates.hex) |
-| A18 | Indexed SQL | 256 outputs including keys and measures | Stop | A wide row lowers the number of resident groups. The next output needs a different plan representation. Do not split aggregates without preserving row and NULL semantics. | keys,measures,project | [width](qa_wire.py) |
+| A18 | Indexed SQL | Literal and predicate storage | Budget | A 65,535-byte statement allows at most 32,768 single-byte tokens with separators. Both descriptor arrays cover that bound. The wider suite tests 32,720 IN values and 7,201 predicates. | in,filters | [predicate arrays](../../engine/sql/analytics/predicates.hex) |
+| A18 | Indexed SQL | Output width within the statement | Spill | Allow 64 bytes per descriptor up to 2 MiB. Fewer groups fit in 16 MiB at larger widths. Spill sorted runs and consolidate with a smaller fan-in. | keys,measures,project | [width](qa_wire.py) |
 | A18 | Indexed SQL | 65,535 UTF-8 SQL bytes and no embedded NUL | Stop | The argument or the pinned binder can decline the request before data access. Separate statement framing from plan arena limits. | sql | [statement](qa_wire.py) |
-| A18 | Indexed SQL | 64 KiB scalar area | Stop | Literals and instructions share the bound. The balanced sum passed at 2,048 terms and failed at 2,049 without hitting a parser-depth limit. | scalar | [plan](qa_wire.py) |
+| A18 | Indexed SQL | 1 MiB scalar program | Budget | Allow 16 bytes of scalar instructions per input byte. Check both the decoded size and alignment. Program size and parser depth are independent. | scalar | [plan](qa_wire.py) |
 | A18 | Indexed SQL | Up to 1,024 nested levels, shape dependent | Stop | CASE and pending reductions can reach a limit earlier than plain parentheses. Depth, clauses, literals, scalar bytes and output width have separate errors. | depth | [binder](../../engine/sql/analytics/bind.hex) |
-| A18 | File arguments and file list | 32 sums and 16 IN alternatives in the tested shapes | Stop | Both frontends declined the next term. Add a wider binder or an explicitly selected alternate reader. Preserve the exact input snapshot and SQL contract. | cli | [argument SQL](../../engine/sql/README.md) |
-| A18 | File arguments and file list | 8,191 tokens | Stop | Both declined the 8,192-token statement. The argument reader also accepts at most 128 KiB including the terminating NUL. OS limits can be tighter. | token | [argument SQL](../../engine/sql/README.md) |
-| A16 | File arguments | 131,072 resident non-null integer groups | Spill | One integer key with COUNT(*) spills locally. A full worker needs one serial replay. NULL has a separate slot. Other group shapes retain their own caps. The January 1 card score predates this change. | card | [limits](../../engine/sql/adaptive/README.md) |
+| A18 | File arguments and file list | Output fields and IN members within the statement | Rewrite | Reserve selector space from the SQL byte budget. For positive integer IN above 16 terms, build an exact signed set. Mixed join filters use a separate term vector. Byte lists compare the actual strings. | cli | [argument SQL](../../engine/sql/README.md) |
+| A18 | File arguments and file list | 128 KiB of SQL including the terminating NUL | Stop | A slot per input byte covers the token stream. The OS and combined argument size can stop a launch earlier. This bound is independent of file count. | token | [argument SQL](../../engine/sql/README.md) |
+| A16 | File arguments | 131,072 resident non-null integer groups | Spill | One integer key with COUNT(*) spills locally. A full worker needs one serial replay. NULL has a separate slot. Byte-key groups and grouped distinct counts have a separate external path. The January 1 card score predates this change. | card | [limits](../../engine/sql/adaptive/README.md) |
 | A08 | File list | 1–131,072 resident integer groups | Spill | Bounded runs spill to a private filesystem with O_TMPFILE. Default 256 MiB. NULL uses a separate counter. LIMIT is independently capped at 131,072. | card | [stream](../../engine/sql/stream/README.md) |
 | S06 | File arguments and file list | Many chunks per file | Stream | Both handled 1,025 row groups including the last key. This test gives no guarantee about arbitrary files, codec support or row-group sizes. | many | [matrix](qa_boundaries.py) |
 | S10 | File arguments | 65,535 paths plus operating system argument limits | Stop | At 65,536 repeated entries only the arguments reader declined. Use --files-from for supported queries or publish for indexed SQL. Longer paths can hit OS limits earlier. No automatic handoff. | files | [file counts](qa_fan_in.py) |
 | S10 | File list | Up to 2⁶³−1 declared entries | Stop | The reader requires an exact count, one path per line and EOF. It preserves duplicates. The trial stops at 65,536 entries. The theoretical maximum has no physical test. | Review | [stream](../../engine/sql/stream/README.md) |
 | S10 | File list | 4,095 bytes per path | Stop | Independent OS opens and both Linux readers succeeded through 4,095 bytes. On the Mac, DuckDB, Iceblood and the OS stopped at 1,024 bytes. These are platform-specific results. | paths | [raw file paths](qa_fan_in.py) |
 | A10 | File arguments | Single-key LIMIT 1–131,072 or composite frequency LIMIT 1–64 | Stop | Even on three groups both older readers refused LIMIT 131073. File arguments also refused composite LIMIT 65, while the file-list reader cannot group pairs. Indexed SQL, DuckDB and Iceblood passed all six. | winners,pair | [SQL](../../engine/sql/README.md) |
-| A14 | File arguments | 1 MiB per grouped byte key and a fixed shared arena | Stop | Grouping reserves 1,284 MiB of virtual memory with up to 16,777,216 result pointers. Padding and rejected dictionary entries can fill it early. The matched test covers key width only. No byte-group spill. | bytekey | [byte groups](../../README.md) |
+| A14 | File arguments | 1 MiB per individual byte key | Stop | The new reader can spill complete byte keys when aggregate state fills. One key over the width limit still fails. DuckDB and Iceblood answered at 1 MiB plus one byte. | bytekey | [byte groups](../../README.md) |
 | A14 | File list | Byte-key grouping | Feature | The list reader supports only integer group keys. It deliberately declines even the short text cases. | bytekey | [stream](../../engine/sql/stream/README.md) |
-| A07 | File arguments | 1 GiB virtual space per distinct set | Stop | Parallel insertion can fall back to a shared set. The set itself can still fill. Exhaustion of this mapping has no new trial under the 512 MiB policy. | Review | [distinct](../../README.md) |
+| A07 | File arguments | In-memory DISTINCT table, probes or grouped pairs fill | Spill | Append overflow to a private local file per query and reduce independent partitions in parallel for eligible integers. Fall back to shared state, then exact sorted replay within quota. Other supported keys still use sorted replay. | spill | [direct SQL](../../engine/sql/native/README.md) |
 | A07 | Table command | 2, 4 or 8 passes for partitioned counts | Stop | This separate interface lets callers select more scans for exact counts. All inputs must remain immutable. Even eight passes can leave an oversized partition. This is a manual option, with no automatic switch from indexed SQL. | Review | [partitioned counts](../../README.md) |
 | A07 | Table command | Parallel integer distinct insertion buffer | Replay | Fall back to the shared set when a worker fills its buffer. The regression uses 32 and 33 repeated inputs. This does not relieve total set pressure. | Guard | [shared fallback](../../tests/partition_sets.py) |
 | A09 | File arguments | 131,072 distinct dimension keys or 1,048,576 grouped build records per attempt | Replay | A supported inner aggregate join retries disjoint windows against immutable files. More than 131,072 output keys can spill to local disk. Replay and scratch budgets can stop the query. The January 1 dimension score predates this change. | dimension | [joins](../../engine/sql/adaptive/README.md) |

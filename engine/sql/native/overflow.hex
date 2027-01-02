@@ -1,0 +1,121 @@
+; i0. At r11050 open one private, empty /tmp file before cloning eligible
+; producers. A missing filesystem, zero byte limit or unavailable descriptor
+; leaves the shared-set strategy usable. No writes until a partition fills.
+; Slot zero at +2048 holds fd+1, quota, tail, pair fallback and 64 chains.
+e92343f9 a90000b5 e92743f9 09bcf6b4
+294940f9 c9bbf6b4 eb0744f9 6b1943f9
+6bbbf6b4 6c022091 8b0500f9 600c8092
+41affe10 420088d2 0209a0f2 033080d2
+080780d2 010000d4 1f1000b1 00ffff54
+6000f8b7 00040091 800100f9 ccb5ff17
+; i24. x1153 reached only after all children retire. Release the charge
+; before a fresh external attempt, even if a reducer reported capacity.
+f3fb41f9 130100b4 600244f9 c00000b4
+000400d1 280780d2 010000d4 e028ffb5
+7f0204f9 c7fdff17 1f2003d5 1f2003d5
+; i36. Reserve x2 bytes for partition x1 under shared control x0. Each
+; log admits a second 8 MiB. The global file also pays 16 bytes per link.
+; Publish the immutable predecessor x4 only to reducers after the wait.
+05000491 a510018b a6200091 c97c5fc8
+2901028b 3f0160f1 08020054 c97c03c8
+63ffff35 060440f9 08400091 037d5fc8
+6300028b 63400091 7f0006eb e8000054
+037d09c8 49ffff35 a47c5fc8 a37c09c8
+c9ffff35 c0035fd6 5f3f03d5 030080d2
+c0035fd6 1f2003d5 1f2003d5 1f2003d5
+; i64. Append the previous end and payload length after the records.
+; x1 has 16 writable bytes of padding. pwrite64 retries short writes.
+2500028b a40800a9 42400091 630002cb
+050040f9 a00400d1 880880d2 010000d4
+1f1000b1 80ffff54 1f0000f1 8d86f554
+2100008b 6300008b 420000eb c1feff54
+c0035fd6
+1f2003d5 1f2003d5 1f2003d5
+; i84. r10215, cold scalar boundary. Keep the whole reservation contiguous
+; for the existing distributor. One staging area per overflowing batch.
+; The old 2080-byte count frame is zeroed before either pass.
+5f3f03d5 e10b46f9 210044f9 8179fab4
+410141f9 610300b5 e00bbfa9 e313bfa9
+e51bbfa9 e87fbfa9 e0031faa e10f0c8b
+21044091 620080d2 430480d2 04008092
+050080d2 c81b80d2 010000d4 e10300aa
+e87fc1a8 e51bc1a8 e313c1a8 e00bc1a8
+3f0000f1 cb76fa54 410101f9 2e001091
+4e0501f9 1f2003d5 1f2003d5 1f2003d5
+; i116. Reacquire after allocation. The live resident length never shrinks.
+; Claim just the remaining capacity. Save destination, length and source.
+8e7c5fc8 917c10c8 d0ffff35 ef020e8b
+50011091 0f7a2bf8 10020891 2e020ecb
+0e7a2bf8 4e0541f9 2e782bf8 cf01038b
+ef410091 4f0501f9 9fd3ff17 1f2003d5
+; i132. Restore a filled prefix even when another producer switched to
+; shared insertion. Then either append only its suffix, or hand the entire
+; batch to the existing shared set. That set is idempotent on duplicates.
+e1032091 4e0141f9 4e76fab4 e017bfa9
+e623bfa9 ed7bbfa9 ed2346f9 ad012091
+0b0080d2 1f2003d5 cf796bf8 ef0200b4
+50011091 017a6bf8 10020891 117a6bf8
+42796bf8 b10000b4 f08540f8 308400f8
+312200f1 a1ffff54 42000fcb e0030daa
+e1030baa 87ffff97 a30000b4 e0030daa
+e1030faa 9fffff97 04000014 e51740f9
+290080d2 a94400f9 6b050091 7f0101f1
+c1fcff54 e0030eaa e10f0c8b 21044091
+e81a80d2 010000d4 400000b4 d0abff17
+ed7bc1a8 e623c1a8 e017c1a8 e1032091
+84d3ff17 1f2003d5 1f2003d5 1f2003d5
+; i184. r11121 full pair partition. One 4 KiB page plus private metadata
+; per producer and partition in the unused [4,8) MiB gap of the pair map.
+; Each page is charged in advance. The existing cursor appends 256 pairs.
+; A failed stxr at r11123 replaces w15 with status 1 before retry.
+; Reconstruct the owner from the original pair hash on every cold entry.
+5f3f03d5 eafb41f9 4c0144f9 8f144092
+2cdffab4 e007bfa9 e20fbfa9 e417bfa9
+e623bfa9 e92fbfa9 ed7bbfa9 eb0742f9
+6b010acb 2c4c40f9 8c015091 8c1d0b8b
+8c350f8b 4a012091 8b054091 631140f9
+e30000b4 641540f9 e0030aaa e1030caa
+020082d2 6fffff97 7f1100f9 1f2003d5
+; i212. No reservation can disappear. Either take a complete page or
+; replay all full pair partitions through the shared set at reduction.
+430d40f9 230200b5 e0030aaa e1030faa
+020082d2 4bffff97 430100b4 631100f9
+641500f9 e1030caa 3f7c81a8 3f000beb
+c3ffff54 ea030caa 06000014 1f2003d5
+230080d2 430d00f9 ea031faa 1f2003d5
+ed7bc1a8 e92fc1a8 e623c1a8 e417c1a8
+e20fc1a8 e007c1a8 ead8fab4 c1d6ff17
+; i240. The original wait has drained every producer. Finish only pages
+; that have reservations. Their unused slots have zero counter addresses.
+1f4000f9 690a44f9 890200b4 094840f9
+490200b4 fe0f1ff8 0a4c40f9 4a015091
+4b015091 4c054091 831140f9 c30000b4
+841540f9 60022091 e1030aaa 020082d2
+40ffff97 4a094091 5f010beb c3feff54
+fe0741f8 1f2003d5 1f2003d5 3ed3ff17
+; i264. Exact positional read, rejecting errors and premature EOF.
+650244f9 a00400d1 680880d2 010000d4
+1f1000b1 80ffff54 1f0000f1 0d010054
+2100008b 6300008b 420000eb c1feff54
+c0035fd6 1f2003d5 1f2003d5 68abff17
+; i280. Reuse the existing 64-way owner queue and private sets. A chain
+; is followed only after the producer barrier. Prefix and suffix combined
+; occupy at most 16 MiB at retired scratch +33 MiB. The local set can
+; grow to 32 MiB and the pair counter cache begins at 32 MiB.
+69022491 2911188b 2b0140f9 2bd5fab4
+5a95ffb4 f02343f9 900000b4 e05e188b
+001c188b 04000014 204f40f9 00006091
+005c188b 1142a0d2 5103118b e10311aa
+0d000c8b 0e8440f8 2e8400f8 1f000deb
+a3ffff54 0a10a0d2 ff4300d1 e90301aa
+; i304. Check extents and alignment before every pread. Exclusive end
+; positions are nonzero. Decreasing space bounds even an invalid cycle.
+7f4100f1 c3fcff54 6e0a44f9 7f010eeb
+68fcff54 634100d1 e1030091 020280d2
+d0ffff97 634000d1 eb0b40a9 82fbffb4
+5f000aeb 48fbff54 5f0003eb 08fbff54
+5f0840f2 c1faff54 700000b5 5f0c40f2
+61faff54 4a0102cb 630002cb e10309aa
+c0ffff97 cbfcffb5 ff430091 e00311aa
+2c0011cb 1064fab5 eb0301aa 690e44f9
+89d4fab5 7cd6ff17 1f2003d5 1f2003d5

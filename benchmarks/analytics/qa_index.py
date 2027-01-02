@@ -16,7 +16,7 @@ from pathlib import Path
 from threading import Timer
 
 from qa_native import discover, remaining
-from qa_wire import ACTIVE_FIELDS, identity, routing, schema, single_size, unavailable
+from qa_wire import ACTIVE_FIELDS, NAME_BYTES, identity, pooled_bytes, routing, schema, single_size, unavailable
 from r2_pages import DATA_CAP, MIB, Blob, Directory, check, check_node, digest, encode, hexword, integer
 
 FORMAT = "ZQA1"
@@ -102,7 +102,7 @@ class Catalog(Directory):
 
     def project(self, root, sql, deadline, *, compact=False):
         if (self.header is not None and not compact
-                and len(self.header) + 64 + max(len(sql.encode()) + 1, 16384) <= 120 << 10):
+                and self.width <= ACTIVE_FIELDS and pooled_bytes(self.header) <= NAME_BYTES):
             return
         table, fields = self.definition
         if isinstance(fields, dict):

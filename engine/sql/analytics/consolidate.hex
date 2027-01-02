@@ -16,10 +16,10 @@ e2d300f9 e1031aaa 06000094 f9031aaa
 01ffff54 c0035fd6 1f2003d5 1f2003d5
 ; @4556 pass state on the stack, only after the probe is finished.
 ; +384 file length, +392 input base, +400 consumed, +408 output,
-; +416 run length, +424 fan-in. merge directly if <=256 runs.
-e0d340f9 e10b58a9 3f2000eb 032080d2
+; +416 run length, +424 fan-in. Merge when all cursors fit.
+e0d340f9 e10b58a9 d2000014 032080d2
 09010054 2400018b 850e40f9 9f0005eb
-4836fe54 843600f9 030280d2 1f2003d5
+4836fe54 843600f9 d2000014 1f2003d5
 240002cb ff1319a9 e3d700f9 1f2003d5
 ; @4572 initialize file cursors for this batch. each input range
 ; is disjoint and ends at the next run or the actual end of file.
@@ -36,14 +36,14 @@ e4cb00f9 7f0004f1 c076fe54 1f2003d5
 ; @4604 copy a complete row. do not combine values, apply having,
 ; rank or emit partials until the final merge.
 822a40f9 8303028b 7f4040f1 49000054
-18000094 822a40f9 60024291 00001c8b
+18000094 822a40f9 40026091 00001c8b
 e1031aaa 9c03028b 1f2003d5 adf1ff97
 d0f3ff17 1f2003d5 1f2003d5 1f2003d5
 ; @4620 next batch or next pass. a pass swaps file halves.
 9b7afeb5 0b000094 e10b58a9 e4cb40f9
 9f0001eb 63f9ff54 220002cb e2c700f9
-e0d340f9 00ec7cd3 e0d300f9 b5ffff17
+e0d340f9 9b000014 e0d300f9 b5ffff17
 ; @4632 write the buffer once and advance the output position.
-3c0100b4 fe0300f9 e3cf40f9 61024291
+3c0100b4 fe0300f9 e3cf40f9 41026091
 e2031caa a3ffff97 e3cf00f9 1c0080d2
 fe0340f9 c0035fd6 1f2003d5 1f2003d5

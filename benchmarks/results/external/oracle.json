@@ -1,0 +1,856 @@
+{
+  "cases": [
+    {
+      "key": "integers",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "aaae650c5eda2963f03f995a033ca4b64923673f0fe81f76f65599ba3ebf8786",
+      "sql": "SELECT count(DISTINCT k) FROM t;"
+    },
+    {
+      "key": "bytes",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "a07d6fda0a9bcd6f678064bd39d158eb4e0b17896de28fcfb09642dd08a43518",
+      "sql": "SELECT count(DISTINCT w) FROM t;"
+    },
+    {
+      "key": "range",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "0d4c31c459583daf267632e53db772bd93ed6273a409b7e7ecb0bf444eda2738",
+      "sql": "SELECT count(DISTINCT k) FROM t WHERE k BETWEEN -8 AND 3;"
+    },
+    {
+      "key": "integer-in",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "c77a57bedc94bbf95091d20b68e78c2beb51967833626294fffa775781a28c9c",
+      "sql": "SELECT count(DISTINCT k) FROM t WHERE k IN (-7,1,3);"
+    },
+    {
+      "key": "text-in",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "c77a57bedc94bbf95091d20b68e78c2beb51967833626294fffa775781a28c9c",
+      "sql": "SELECT count(DISTINCT w) FROM t WHERE w IN ('a','zip','\u51b0');"
+    },
+    {
+      "key": "text-zero",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "924ba00bbe12350fde787cd0087b4899107d53add185173f4cd751e1627024d3",
+      "sql": "SELECT count(DISTINCT w) FROM t WHERE w = 'XYZ';"
+    },
+    {
+      "key": "empty",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "924ba00bbe12350fde787cd0087b4899107d53add185173f4cd751e1627024d3",
+      "sql": "SELECT count(DISTINCT k) FROM t WHERE k = 555;"
+    },
+    {
+      "key": "int-null",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "924ba00bbe12350fde787cd0087b4899107d53add185173f4cd751e1627024d3",
+      "sql": "SELECT count(DISTINCT k) FROM t WHERE k IS NULL;"
+    },
+    {
+      "key": "int-present",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "aaae650c5eda2963f03f995a033ca4b64923673f0fe81f76f65599ba3ebf8786",
+      "sql": "SELECT count(DISTINCT k) FROM t WHERE k IS NOT NULL;"
+    },
+    {
+      "key": "int-ends",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "c77a57bedc94bbf95091d20b68e78c2beb51967833626294fffa775781a28c9c",
+      "sql": "SELECT count(DISTINCT k) FROM t WHERE k IN (-9223372036854775808,0,9223372036854775807,-9223372036854775808);"
+    },
+    {
+      "key": "exclusion",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "af1998adb5f50ed3d8c527a60f160ac4dc1eb7b4e0f7bf670e8542f834539440",
+      "sql": "SELECT count(DISTINCT k) FROM t WHERE k BETWEEN -8 AND 2 AND k <> 0;"
+    },
+    {
+      "key": "prefix",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "a07d6fda0a9bcd6f678064bd39d158eb4e0b17896de28fcfb09642dd08a43518",
+      "sql": "SELECT count(DISTINCT w) FROM t WHERE starts_with(w,'');"
+    },
+    {
+      "key": "substring",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "da225917d97fe33d070306ff34fea9b6909b017af5edb4a011868fb9aafac16d",
+      "sql": "SELECT count(DISTINCT w) FROM t WHERE contains(w,'E');"
+    },
+    {
+      "key": "byte-present",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "a07d6fda0a9bcd6f678064bd39d158eb4e0b17896de28fcfb09642dd08a43518",
+      "sql": "SELECT count(DISTINCT w) FROM t WHERE w IS NOT NULL;"
+    },
+    {
+      "key": "byte-null",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "plan_limit": true,
+      "rows": 1,
+      "sha": "924ba00bbe12350fde787cd0087b4899107d53add185173f4cd751e1627024d3",
+      "sql": "SELECT count(DISTINCT w) FROM t WHERE w IS NULL;"
+    },
+    {
+      "key": "three-comparisons",
+      "order": "",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "plan_limit": true,
+      "rows": 1,
+      "sha": "af1998adb5f50ed3d8c527a60f160ac4dc1eb7b4e0f7bf670e8542f834539440",
+      "sql": "SELECT count(DISTINCT k) FROM t WHERE k >= -8 AND k <= 2 AND k <> 0;"
+    },
+    {
+      "key": "by-int",
+      "order": "int",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 12,
+      "sha": "d813d5d55df051a48a462c39e49e0914f2beace587a9ba459447030e5e8d00fd",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t GROUP BY 1 ORDER BY n DESC,1;"
+    },
+    {
+      "key": "by-null",
+      "order": "int",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "360880888648f36960dc6213e72d588a18e6121787a3928c0edb3add426de055",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t WHERE k IS NULL GROUP BY 1 ORDER BY n DESC,1;"
+    },
+    {
+      "key": "by-mask",
+      "order": "int",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 12,
+      "sha": "d813d5d55df051a48a462c39e49e0914f2beace587a9ba459447030e5e8d00fd",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t WHERE flag >= 3 GROUP BY 1 ORDER BY n DESC,1;"
+    },
+    {
+      "key": "by-multi",
+      "order": "int",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 12,
+      "sha": "d813d5d55df051a48a462c39e49e0914f2beace587a9ba459447030e5e8d00fd",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t WHERE flag < 3 AND w <> 'a' GROUP BY 1 ORDER BY n DESC,1;"
+    },
+    {
+      "key": "by-in",
+      "order": "int",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 3,
+      "sha": "de301288ed01a5adbc5827a8f3949185203a1aeee921f85b4145b065993ac7a7",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t WHERE k IN (-7, 0, 3) GROUP BY 1 ORDER BY n DESC,1;"
+    },
+    {
+      "key": "by-byte",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 17,
+      "sha": "dfd34119905f2ff32ddfa99a3aa36d0fca47ee541b0c3117531994000c530f80",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-byte-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 17,
+      "sha": "340c1dea878e1d968dc5ca78b7a452489748af40a1cedf9b790968961d9cdc86",
+      "sql": "SELECT w, count(*) n FROM t GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "hex",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 17,
+      "sha": "c494b8f1b0a3d55efdb665dd7c069009f0d772c5a0748868a68d05bfc7f443e9",
+      "sql": "SELECT '0x' || hex(w), count(*) n FROM t GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-independent",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 17,
+      "sha": "dfd34119905f2ff32ddfa99a3aa36d0fca47ee541b0c3117531994000c530f80",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE flag >= 3 GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-independent-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 17,
+      "sha": "12d5bd85133719a26987d27b056250817804c38270f12084d15866519a22c55a",
+      "sql": "SELECT w, count(*) n FROM t WHERE flag >= 3 GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-many",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 15,
+      "sha": "35debf8ef663ce53ed8114a8798df704d904d71f160f0f5b85011450466886e3",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE w <> 'a' GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-many-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 15,
+      "sha": "dbeda36efee921893852074b9e8c1939edac7f44d954f9e33fbd2150a700d0fd",
+      "sql": "SELECT w, count(*) n FROM t WHERE w <> 'a' GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-filter",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 5,
+      "sha": "d01dc197d38fad774cacb7ab3aa256e2bd2a550c26193e1bc58bde27a7c29127",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE starts_with(w,'E') GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-filter-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 5,
+      "sha": "726f71b26bdffb598fcc1904c6034b25db8c3d9a62d8e5d573a218288bf47e11",
+      "sql": "SELECT w, count(*) n FROM t WHERE starts_with(w,'E') GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-two",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 17,
+      "sha": "dfd34119905f2ff32ddfa99a3aa36d0fca47ee541b0c3117531994000c530f80",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE k > 1 OR flag >= 3 GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-two-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 17,
+      "sha": "ae9d22565469e40d718e350bbdc4ad59dae1d523666f981763921a37162933aa",
+      "sql": "SELECT w, count(*) n FROM t WHERE k > 1 OR flag >= 3 GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-empty",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE flag = 555 GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-empty-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sql": "SELECT w, count(*) n FROM t WHERE flag = 555 GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-filter-zero",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "381265ec95b309a52399ba5f82261e863f3510157ff37b793946175a896e2001",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE w = '' GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-filter-zero-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 1,
+      "sha": "727446cd49364da059b0ef21d303f767d02bbdb0987657a7dd7641002955a71e",
+      "sql": "SELECT w, count(*) n FROM t WHERE w = '' GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-text-null",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "plan_limit": true,
+      "rows": 1,
+      "sha": "360880888648f36960dc6213e72d588a18e6121787a3928c0edb3add426de055",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE w IS NULL GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-text-null-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "plan_limit": true,
+      "rows": 1,
+      "sha": "d6c4b89d9af1254bf9980efed58d7ede5d4d35c0a35caae2758cf820cc5c7117",
+      "sql": "SELECT w, count(*) n FROM t WHERE w IS NULL GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-text-present",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 16,
+      "sha": "af7cef60f74ea3d4ff0735e218ea1deac71700c9677d4c0856794ce76b8b5aba",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE w IS NOT NULL GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-text-present-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 16,
+      "sha": "4d072f65c63c52b75998859988444c22a0e26386979963f172e056755173b806",
+      "sql": "SELECT w, count(*) n FROM t WHERE w IS NOT NULL GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-range",
+      "order": "int",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 4,
+      "sha": "4110e1e96bc5954013e54bdda2850f8c3412fe0f99d1f5b9f336f00c0a35ac77",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t WHERE k BETWEEN -8 AND 2 AND k <> 0 GROUP BY 1 ORDER BY n DESC,1;"
+    },
+    {
+      "key": "by-optional",
+      "order": "int",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 5,
+      "sha": "2950c04080ceb814e8e1b2003574efdc0310ae55a9b2f90104e5da4ac426a188",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t WHERE k < -1 OR k IS NULL GROUP BY 1 ORDER BY n DESC,1;"
+    },
+    {
+      "key": "by-disjunction",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "plan_limit": true,
+      "rows": 17,
+      "sha": "fdd1e95582e184a37c62c6716771e3d12c71b83ae0eea8d1fb6f3ec96fb89d72",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t WHERE w IS NULL OR w = 'a' OR m IS NULL GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "by-disjunction-freq",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "plan_limit": true,
+      "rows": 17,
+      "sha": "1f401518eedb3511017d6be8d8575db75b9718630bed3598dab2cdef853d9da2",
+      "sql": "SELECT w, count(*) n FROM t WHERE w IS NULL OR w = 'a' OR m IS NULL GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "composite",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 60,
+      "sha": "9c4e6fd26158e8d659bd46d30c9866d2f8e71a7f1530b3dff9c3941cd51aaf04",
+      "sql": "SELECT k, w, count(*) n FROM t WHERE starts_with(w,'E') GROUP BY 1,2 ORDER BY n DESC LIMIT 64;"
+    },
+    {
+      "key": "masked-text",
+      "order": "count",
+      "paths": [
+        "mixed-0.parquet",
+        "mixed-1.parquet",
+        "mixed-1.parquet",
+        "mixed-2.parquet"
+      ],
+      "rows": 5,
+      "sha": "24f84075f74cbdd488f3c09b8c9d34381da483b439947f50f9bfd05ba2314944",
+      "sql": "SELECT w, count(*) n FROM t WHERE k >= 0 AND starts_with(w,'E') GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "binary",
+      "order": "",
+      "paths": [
+        "binary.parquet"
+      ],
+      "rows": 1,
+      "sha": "466a7f53224842951507721cbeb96d166fb312125cae3fdf7efce635b44b8ad5",
+      "sql": "SELECT count(DISTINCT w) FROM t;"
+    },
+    {
+      "key": "binary-members",
+      "order": "count",
+      "paths": [
+        "binary.parquet"
+      ],
+      "rows": 9,
+      "sha": "b6a5112557f3b2c17183121d4471eb3c193c52f0b45e3d6e56988a229b6329b2",
+      "sql": "SELECT '0x'||hex(w),count(DISTINCT m) n FROM t GROUP BY w ORDER BY n DESC;"
+    },
+    {
+      "key": "binary-counts",
+      "order": "count",
+      "paths": [
+        "binary.parquet"
+      ],
+      "rows": 9,
+      "sha": "2a53eacb0b4e9169b7d0bd4d5d2b5f0580139cd607a0935e6461855589923be7",
+      "sql": "SELECT '0x'||hex(w),count(*) n FROM t GROUP BY w ORDER BY n DESC;"
+    },
+    {
+      "key": "probe-4096",
+      "old_limit": false,
+      "order": "",
+      "paths": [
+        "probe-4096.parquet"
+      ],
+      "rows": 1,
+      "sha": "172713d023f90e15e82c0be255c7918e9591b3b6048f084eda54a0e75ba7d443",
+      "sql": "SELECT count(DISTINCT k) FROM t;",
+      "timed": true
+    },
+    {
+      "key": "probe-4097",
+      "old_limit": true,
+      "order": "",
+      "paths": [
+        "probe-4097.parquet"
+      ],
+      "rows": 1,
+      "sha": "e8d9883c16c99fb2e64d7b4162a89043bedf9718df0af6ff5c3cb3cac664fa92",
+      "sql": "SELECT count(DISTINCT k) FROM t;",
+      "timed": true
+    },
+    {
+      "key": "fit",
+      "old_limit": false,
+      "order": "int",
+      "paths": [
+        "fit-0.parquet"
+      ],
+      "rows": 11,
+      "sha": "969c2ae199b0e093616d5af00e23dc0bfbb0c078759067ae940fe11fc9c1d29b",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t GROUP BY 1 ORDER BY n DESC,1 LIMIT 11;",
+      "timed": true
+    },
+    {
+      "key": "producer",
+      "old_limit": true,
+      "order": "int",
+      "paths": [
+        "producer-0.parquet"
+      ],
+      "rows": 11,
+      "sha": "969c2ae199b0e093616d5af00e23dc0bfbb0c078759067ae940fe11fc9c1d29b",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t GROUP BY 1 ORDER BY n DESC,1 LIMIT 11;",
+      "timed": true
+    },
+    {
+      "key": "union",
+      "old_limit": true,
+      "order": "int",
+      "paths": [
+        "union-0.parquet",
+        "union-1.parquet"
+      ],
+      "rows": 11,
+      "sha": "969c2ae199b0e093616d5af00e23dc0bfbb0c078759067ae940fe11fc9c1d29b",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t GROUP BY 1 ORDER BY n DESC,1 LIMIT 11;",
+      "timed": true
+    },
+    {
+      "key": "union-all",
+      "old_limit": true,
+      "order": "int",
+      "paths": [
+        "union-0.parquet",
+        "union-1.parquet"
+      ],
+      "rows": 131074,
+      "sha": "ed7f0e88bd1a0e9cb166c6e52cd9bcf9e3417b2ca218864b0b7a3064249e8c3f",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t GROUP BY 1 ORDER BY n DESC,1;"
+    },
+    {
+      "key": "label-pages",
+      "order": "count",
+      "paths": [
+        "labels.parquet"
+      ],
+      "rows": 31,
+      "sha": "3f69baeb135c42f7d510f4d04f4d6d3db7a57165cc8cbf1d36d9a0e5db1ef42d",
+      "sql": "SELECT w, count(DISTINCT m) n FROM t GROUP BY 1 ORDER BY n DESC;",
+      "timed": true
+    },
+    {
+      "key": "key-width-0",
+      "order": "",
+      "paths": [
+        "key-width-0.parquet"
+      ],
+      "rows": 1,
+      "sha": "c77a57bedc94bbf95091d20b68e78c2beb51967833626294fffa775781a28c9c",
+      "sql": "SELECT count(DISTINCT w) FROM t;",
+      "width_limit": false
+    },
+    {
+      "key": "max-output",
+      "order": "count",
+      "paths": [
+        "key-width-0.parquet"
+      ],
+      "rows": 4,
+      "sha": "09b7333d2c013b70ec221d7d44c691a70b665d0af33033604a3c0f6022a17989",
+      "sql": "SELECT w, count(*) n FROM t GROUP BY 1 ORDER BY n DESC;"
+    },
+    {
+      "key": "key-width-1",
+      "order": "",
+      "paths": [
+        "key-width-1.parquet"
+      ],
+      "rows": 1,
+      "sha": "c77a57bedc94bbf95091d20b68e78c2beb51967833626294fffa775781a28c9c",
+      "sql": "SELECT count(DISTINCT w) FROM t;",
+      "width_limit": true
+    },
+    {
+      "key": "million",
+      "old_limit": true,
+      "order": "int",
+      "paths": [
+        "million-0.parquet",
+        "million-1.parquet"
+      ],
+      "rows": 10,
+      "sha": "fb69f5620701682d5d2ea43cc7d81bb35adacd9d8a689b593db7e2919fa1359b",
+      "sql": "SELECT k, count(DISTINCT m) n FROM t GROUP BY 1 ORDER BY n DESC,1 LIMIT 10;",
+      "timed": true
+    },
+    {
+      "key": "million-scalar",
+      "order": "",
+      "paths": [
+        "million-0.parquet",
+        "million-1.parquet"
+      ],
+      "rows": 1,
+      "sha": "8d0fffe4e97fdfe42af7e7f6306fe204558fc6dce98157314e59235b58daae68",
+      "sql": "SELECT count(DISTINCT k) FROM t;",
+      "timed": true
+    }
+  ],
+  "files": {
+    "binary.parquet": {
+      "bytes": 6935,
+      "rows": 2111,
+      "sha": "9a31686795d221847a7b1830308b59002b07a1571bdb586184037e281309fe78"
+    },
+    "fit-0.parquet": {
+      "bytes": 1052462,
+      "rows": 131076,
+      "sha": "389ad4d449ff1a494bafcb1b9a824d8fc4722c890966c4924a1c86a2ec6b0f47"
+    },
+    "key-width-0.parquet": {
+      "bytes": 99051,
+      "rows": 5,
+      "sha": "393cab48c1a909e260d69f7ec518dd010f96303dfe3f5e73f70381f254293ca1"
+    },
+    "key-width-1.parquet": {
+      "bytes": 99051,
+      "rows": 5,
+      "sha": "5154af57f4684f3b73ba29d26edd18341f64a9ebf5f2d3f3f3e7c17c14bc41aa"
+    },
+    "labels.parquet": {
+      "bytes": 176833,
+      "rows": 28007,
+      "sha": "3ceac41a4fde9e0beb84a3d58e413f26bc2bca716c652b0d00050db0f6a6e79e"
+    },
+    "million-0.parquet": {
+      "bytes": 13590154,
+      "rows": 1048699,
+      "sha": "e620bc018f817c63e4d649de43727481120f17d46ea58c0c021fabade9a9bbbc"
+    },
+    "million-1.parquet": {
+      "bytes": 11228305,
+      "rows": 1048699,
+      "sha": "d5336e5350012f8789d15fdab5d9165364e57c4dd9113dece9ce1a0065a90408"
+    },
+    "mixed-0.parquet": {
+      "bytes": 3821,
+      "rows": 1319,
+      "sha": "4c0b033e51f3407666f4f7c5f0b5f9a8d803855b643d4935b7c77e910403fb33"
+    },
+    "mixed-1.parquet": {
+      "bytes": 9867,
+      "rows": 1319,
+      "sha": "5abbb79d9925cde56d3ae15939fe937d19dee4d9b39c665101751731884ca5d3"
+    },
+    "mixed-2.parquet": {
+      "bytes": 6694,
+      "rows": 1319,
+      "sha": "997d9046b3d8abace9a12ddafdd5a3c55673a732528e02b84eb32e5cc585ee0c"
+    },
+    "probe-4096.parquet": {
+      "bytes": 33239,
+      "rows": 4096,
+      "sha": "3a502dcd76386e775a7547beca3227e8aae30f68e489faa91b6e14fd66dbcecd"
+    },
+    "probe-4097.parquet": {
+      "bytes": 33247,
+      "rows": 4097,
+      "sha": "e9a41d4b8f1daef8abdefd028f0393ca925ec0ef1662926b92ba63cf6f6c1b0a"
+    },
+    "producer-0.parquet": {
+      "bytes": 1052479,
+      "rows": 131077,
+      "sha": "a35f72fd8065a3c37c45f8e0b7a77f30b88481fe3cdf17b7c2569057b90e0157"
+    },
+    "union-0.parquet": {
+      "bytes": 525725,
+      "rows": 65541,
+      "sha": "b0d726f70c85512db16f9e0b0ff3d3d2a089a0e568623008ba5def5cf7e782a6"
+    },
+    "union-1.parquet": {
+      "bytes": 525028,
+      "rows": 65536,
+      "sha": "51f9d5d9b15e0f1593dec54977ae80e50a89e4255578ffa3b1468109ead538ea"
+    }
+  }
+}

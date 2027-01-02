@@ -73,23 +73,27 @@ def additional():
 
 
 def reader(work):
-    # The original holdout is pinned to Text. The regular comparison
-    # stages the current image for the native, launcher and session lanes.
-    for variant in ("adaptive", "sparse"):
+    # Regular measurements use the shipped CLI. Frozen controls explicitly
+    # stage one of the old images and need the original internal ABI.
+    native = work / "bin/zeroduck"
+    if native.is_file():
+        return native
+    for variant in ("external", "adaptive", "sparse", "text"):
         current = work / (".build/zeroduck-" + variant)
         if current.is_file():
             return current
-    return work / ".build/zeroduck-text"
+    raise ValueError("missing staged ZeroDuck executable")
 
 
 def command(work, case, engine, cpus):
     sql, paths = case["sql"], case["paths"]
     if engine == "zero":
-        return [str(reader(work)), "--sql",
-                case["template"] if case["suite"] == "join" else sql, "", case.get("dimension", ""), *paths]
-    if engine == "launcher":
-        return [str(work / "zeroduck"), "-q", case.get("template", sql),
-                *(["--dimension",case["dimension"]] if "dimension" in case else []), *paths]
+        image = reader(work)
+        query = case["template"] if case["suite"] == "join" else sql
+        if image == work / "bin/zeroduck":
+            dim = ["--dimension", case["dimension"]] if "dimension" in case else []
+            return [str(image), "-q", query, *dim, "--", *paths]
+        return [str(image), "--sql", query, "", case.get("dimension", ""), *paths]
     if engine == "duck":
         return duck_args(work,cpus) + ["-c", sql]
     if engine == "ice":

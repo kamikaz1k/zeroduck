@@ -15,15 +15,17 @@ trap 'rm -rf -- "$stage"' EXIT
 out=$(mktemp -d .build/single-node/run.XXXXXXXX)
 echo "Recording to $out"
 chmod 755 "$stage"
-mkdir "$stage/.build" "$stage/engine" "$stage/joins"
-cp .build/zeroduck-adaptive "$stage/.build/"
-cp zeroduck table examples/orders.parquet "$stage/"
+mkdir "$stage/bin" "$stage/engine" "$stage/joins"
+bash engine/sql/native/build.sh
+cp bin/zeroduck "$stage/bin/"
+cp examples/orders.parquet "$stage/"
 cp engine/repl.sh "$stage/engine/"
 tar -xzf "$archive" -C "$stage" iceblood LICENSE THIRD_PARTY_NOTICES.md
 .venv/bin/python -B benchmarks/sql/joins/fixtures.py "$stage/joins" > "$stage/joins.sha256"
 cmp "$stage/joins.sha256" benchmarks/results/sql-joins/timings/fixtures.sha256
 (cd benchmarks/single_node && ../../.venv/bin/python -B -c '
-from audit import IMAGES
+from audit import IMAGES, NATIVE
+print(NATIVE, " bin/zeroduck")
 for engine,name in (("duck","duckdb"),("ice","iceblood")):
     print(IMAGES[engine], " "+name)
 ') > "$stage/release.sha256"

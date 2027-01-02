@@ -12,19 +12,21 @@ cp table zeroduck "$client/"
 cp engine/repl.sh "$client/engine/"
 cp engine/sql/{reader,frontend}.hex "$client/engine/sql/"
 cp -R engine/sql/join "$client/engine/sql/"
-cp -R engine/sql/adaptive engine/sql/stream "$client/engine/sql/"
+cp -R engine/sql/external engine/sql/adaptive engine/sql/stream "$client/engine/sql/"
 cp engine/join-by.hex "$client/engine/"
 case ${ZERODUCK_SQL_READER:-default} in
-  default|adaptive) image=zeroduck-adaptive ;;
-  sparse) image=zeroduck-sparse ;;
-  text) image=zeroduck-text ;;
-  shared) image=zeroduck-shared ;;
-  buffered) image=zeroduck-joins ;;
-  decoder) image=zeroduck-decoder ;;
-  baseline) image=join-bounded ;;
+  default) image=bin/zeroduck ;;
+  external) image=.build/zeroduck-external ;;
+  adaptive) image=.build/zeroduck-adaptive ;;
+  sparse) image=.build/zeroduck-sparse ;;
+  text) image=.build/zeroduck-text ;;
+  shared) image=.build/zeroduck-shared ;;
+  buffered) image=.build/zeroduck-joins ;;
+  decoder) image=.build/zeroduck-decoder ;;
+  baseline) image=.build/join-bounded ;;
   *) exit 2 ;;
 esac
-cp ".build/$image" "$client/reader"
+cp "$image" "$client/reader"
 case ${1:-} in
   "") ;;
   --joins)

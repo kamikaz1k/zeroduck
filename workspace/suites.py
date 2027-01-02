@@ -226,6 +226,21 @@ CHECKS = [
         f"{STD} benchmarks/single_node/adaptive_report.py",
     ),
     Check(
+        "partitioned-report", "audit",
+        "Recheck native spill, startup, wider plan boundaries, balanced runs and comparison controls",
+        f"{STD} benchmarks/single_node/test_partitioned_report.py -v",
+    ),
+    Check(
+        "external-report", "audit",
+        "Replay all native SQL spill receipts and reject broken comparisons",
+        f"{STD} benchmarks/single_node/external_report.py",
+    ),
+    Check(
+        "external-audit-tests", "audit",
+        "Reject wrong, unbalanced or incomplete native spill receipts",
+        f"{STD} benchmarks/single_node/test_external_report.py",
+    ),
+    Check(
         "single-node",
         "build",
         "Check startup page residency, SQL answers and three-engine single-node timings",
@@ -330,17 +345,26 @@ for stage in ("plans", "range", "attributes", "worker"):
 
 CHECKS.append(Check("sparse-hash", "build", "Check six hash sites, distribution and wrapped group references",
                     f"{PY} tests/sql/check_sparse.py", ("tools", "layout")))
-for stage in ("plans", "range", "attributes", "worker"):
-    CHECKS.append(Check("adaptive-join-" + stage, "build", "Adaptive join " + stage + " emulation",
-                        f"{PY} tests/sql/check_join_{stage}.py --reader .build/zeroduck-adaptive",
-                        ("tools", "layout")))
+for reader in ("adaptive","external"):
+    for stage in ("plans", "range", "attributes", "worker"):
+        CHECKS.append(Check(f"{reader}-join-{stage}", "build", f"{reader.title()} join {stage} emulation",
+                            f"{PY} tests/sql/check_join_{stage}.py --reader .build/zeroduck-{reader}",
+                            ("tools", "layout")))
+    CHECKS.extend((
+        Check(f"{reader}-plans","build","Verify SQL binding, page eligibility and scheduling",
+              f"{PY} tests/sql/check_plans.py --reader .build/zeroduck-{reader}",("tools","layout")),
+        Check(f"{reader}-hash","build","Recheck inherited join probes and wrapped references",
+              f"{PY} tests/sql/check_sparse.py --reader .build/zeroduck-{reader}",("tools","layout")),
+    ))
 CHECKS.extend((
-    Check("adaptive-plans","build","Verify SQL binding, page eligibility and scheduling",
-          f"{PY} tests/sql/check_plans.py --reader .build/zeroduck-adaptive",("tools","layout")),
-    Check("adaptive-hash","build","Recheck inherited join probes and wrapped references",
-          f"{PY} tests/sql/check_sparse.py --reader .build/zeroduck-adaptive",("tools","layout")),
     Check("adaptive-paths","build","Trace strategy choices, sort parity, replay, overflow and window partitioning",
           f"{PY} tests/sql/check_adaptive.py",("tools","layout")),
+    Check("external-paths","build","Check sorted runs, NULLs, tournaments, I/O faults and capacity replay",
+          f"{PY} tests/sql/check_external.py",("tools","layout")),
+    Check("native-argv", "build", "Check the standalone Linux CLI and exact SQL entry arguments",
+          f"{PY} tests/sql/test_native_argv.py -v", ("tools","layout")),
+    Check("native-overflow", "build", "Check parallel spill reservations, retry races and partial I/O",
+          f"{PY} tests/sql/test_incremental.py -v", ("tools","layout")),
 ))
 
 # Run both SMT solvers on the archived contracts, including refutations.
@@ -350,7 +374,13 @@ PROOFS = [
         "analytics",
         "Posting masks, Zstandard match bounds, dictionary slots, text tags, aggregates and NULL logic",
         "verification/analytics_proofs.py --save",
-        "analytics/proofs.json",
+        "partitioned/analytics-proofs.json",
+    ),
+    (
+        "native-spill",
+        "Spill arithmetic, partition routing and long IN probes in both local readers",
+        "verification/native_proofs.py --save",
+        "partitioned/native-proofs.json",
     ),
     (
         "frontend",
@@ -375,6 +405,12 @@ PROOFS = [
         "Direct SQL radix buffers, join strategies, window advancement and aggregate merging",
         "verification/joins.py --adaptive --with-emulation --out",
         "adaptive/proof.json",
+    ),
+    (
+        "external-sql",
+        "Direct SQL including distinct counts, cursor bounds, NULLs, grouping and joins",
+        "verification/joins.py --external --with-emulation --out",
+        "external/proof.json",
     ),
     (
         "buffer",
@@ -438,12 +474,15 @@ PROOFS = [
     ),
 ]
 for key, what, script, receipt in PROOFS:
-    needs = ("tools", "layout") if key in ("frontend", "joins", "sparse", "adaptive", "buffer") else SOLVERS
+    needs = ("tools", "layout") if key in ("frontend", "joins", "sparse", "adaptive", "external-sql", "buffer") else SOLVERS
     CHECKS.append(Check(key, "proofs", what, f"{PY} {script} {{out}}/{key}.json", needs, receipt))
 
 CHECKS.append(Check("model-adaptive", "proofs", "Check commit and retry, matching pairs, sorting and sum range",
                     f"{PY} verification/adaptive_model.py --save {{out}}/model-adaptive.json",
                     SOLVERS, "adaptive/model.json"))
+CHECKS.append(Check("model-external", "proofs", "Check member union, sort order, live-file limits and failure priority",
+                    f"{PY} verification/external_model.py --save {{out}}/model-external.json",
+                    SOLVERS, "external/model.json"))
 
 for model in ("publication", "catalog", "lineage", "manifests", "membership", "regions"):
     CHECKS.append(
@@ -658,6 +697,42 @@ CHECKS += [
     Check(
         "adaptive-boundaries", "guest", "Compare automatic, forced and spilled strategies with the exact oracle",
         "bash benchmarks/single_node/adaptive.sh check", VM,
+    ),
+    Check(
+        "native-cli", "guest", "Standalone SQL, limits, joins, prompt and adapter on Linux ARM64",
+        "bash tests/sql/native.sh --apple", VM,
+    ),
+    Check(
+        "native-boundaries", "guest", "Match incremental spill under competing budgets and shuffled inputs",
+        "bash benchmarks/single_node/partitioned.sh check", VM,
+    ),
+    Check(
+        "native-plans", "guest", "Match long SQL, wide results and IN lists on direct and counted-file readers",
+        "bash benchmarks/single_node/partitioned.sh plans", VM,
+    ),
+    Check(
+        "indexed-plans", "guest", "Check paged plans, worker binding, wide spill and complete output",
+        "bash benchmarks/single_node/partitioned.sh indexed", (*VM, "analytics-layout"),
+    ),
+    Check(
+        "external-capabilities", "guest", "Examples and expected refusals on direct SQL with external runs",
+        f"{PY} tests/sql/check_capabilities.py --apple --reader external", VM,
+    ),
+    Check(
+        "external-sql-fuzz", "guest", "Single-table SQL differential replay on the default reader",
+        f"{PY} tests/sql/check_queries.py --apple --reader .build/zeroduck-external --seed 918284", VM,
+    ),
+    Check(
+        "external-join-fuzz", "guest", "Join differential replay on the default reader",
+        f"{PY} tests/sql/check_joins.py --apple --reader .build/zeroduck-external --seed 93811", VM,
+    ),
+    Check(
+        "external-join-codec", "guest", "Zstandard at both join entries on the default reader",
+        f"{PY} tests/sql/check_join_codec.py --apple --reader .build/zeroduck-external", VM,
+    ),
+    Check(
+        "external-boundaries", "guest", "Compare automatic and forced DISTINCT spill, quotas and CLI refusals",
+        "bash benchmarks/single_node/external.sh check", VM,
     ),
     Check(
         "join-transforms", "guest", "180 data transformations and four dimension boundary cases against an independent oracle",

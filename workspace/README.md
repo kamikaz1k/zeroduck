@@ -6,13 +6,34 @@
 adds a separate schema-bound path. One plan drives local reads and a fixed
 pool of dedicated readers. See the [matched measurements and limitations](../benchmarks/results/analytics/README.md).
 The [two-pin inner join](../engine/sql/analytics/README.md#local-inner-join) runs locally.
-Use `analytics-layout` for native images, `analytics` for 25 instruction
+Use `analytics-layout` for native images, `analytics` for 41 instruction
 fragments, `analytics-keys` for guarded key operations, `analytics-guest`
 for V1 codecs, key saturation, typed results, index and endpoint errors
 and `analytics-report` for the paired runs and dashboard. This path
 still needs live R2 validation. S20 needs two independent machines.
 
-**A08, A09 and A16.** The [direct SQL reader](../engine/sql/adaptive/README.md)
+**Local execution.** [`bin/zeroduck`](../engine/sql/native/README.md) is the
+standalone Linux ARM64 CLI. Use `native-argv` for the SQL handoff and
+`native-cli` for isolated guest execution and compatibility. `layout`
+checks every change to the pinned raw image. `native-overflow` injects
+races and I/O faults. `native-spill` proves 17 local arithmetic fragments.
+The CLI entry and whole-reader behavior are outside those contracts.
+
+**A07, A15 and A18.** Use `native-boundaries` for reduced partition
+capacities and competing grants, `native-plans` for long lists, joins and
+counted file inputs, and `indexed-plans` for wide active inputs, result
+frames and repeated merge passes. The [three-engine evidence](../benchmarks/results/partitioned/README.md)
+keeps startup, local writes and processor use separate.
+
+**A07, A14 and A16.** The [direct SQL engine](../engine/sql/external/README.md)
+spills exact counts and byte groups. `external-paths` covers sorts, partial
+I/O and failure precedence. `external-sql` checks instruction fragments,
+`model-external` checks abstract merge rules and `external-boundaries`
+executes the physical 61-case matrix and pressure controls. The
+[measured comparisons](../benchmarks/results/external/README.md) are
+replayed offline. Large optional physical timings stay out of the full suite.
+
+**A08, A09 and A16.** The [previous direct SQL reader](../engine/sql/adaptive/README.md)
 can spill an integer grouped count and process aggregate joins in
 windows. `adaptive-paths` traces strategy selection and failure cases.
 `adaptive` and `model-adaptive` check instruction slices and an abstract
@@ -115,7 +136,11 @@ boundary. These examples are starting points.
 | Plan or dashboard | `roadmap` and the report checks for each displayed measurement |
 | [SQL test dispatch](../tests/sql/CONFORMANCE.md) | `sql-conformance` checks Linux ARM64 and x86-64 selection with synthetic headers. Actual reader tests and proofs still cover the ARM64 builds. |
 | Schema-bound analytical SQL | `analytics-layout analytics-keys analytics analytics-guest analytics-report pool-protocol scatter-report scatter-controls` |
-| Direct counts and joins | `adaptive-plans adaptive-hash adaptive-paths adaptive model-adaptive adaptive-capabilities adaptive-sql-fuzz adaptive-join-fuzz adaptive-join-codec adaptive-boundaries adaptive-report` |
+| Standalone CLI and adapter | `native-argv native-cli external-boundaries single-node` |
+| Incremental local spill | `native-overflow native-spill native-boundaries partitioned-report` |
+| Long lists, projections, active columns and join conditions | `native-plans indexed-plans analytics-keys analytics-capacity` |
+| Direct SQL with distinct spill | `external-plans external-hash external-paths external-sql model-external external-capabilities external-sql-fuzz external-join-fuzz external-join-codec external-boundaries external-report external-audit-tests` |
+| Previous direct counts and joins | `adaptive-plans adaptive-hash adaptive-paths adaptive model-adaptive adaptive-capabilities adaptive-sql-fuzz adaptive-join-fuzz adaptive-join-codec adaptive-boundaries adaptive-report` |
 | Historical SQL joins | `sparse-hash sparse sparse-join-plans sparse-join-range sparse-join-attributes sparse-join-worker sparse-capabilities sparse-sql-fuzz sparse-join-fuzz sparse-join-codec join-transforms single-node` |
 | Direct SQL text and compression | `text-copy text-offsets text-plans text-capabilities text-sql-fuzz text-join-fuzz text-join-codec analytics-report` |
 | Worker selection, admission or limits | `pool-protocol pool-sharing pool-budget` |
@@ -162,11 +187,12 @@ with the same evidence requirements. Omit the flag to collect all failures.
 | `--r2-pin --readers N` | [Isolated workers](../benchmarks/elastic/README.md) · [Coordinator](../benchmarks/elastic/query_job.py) · [GET-only binding](../benchmarks/elastic/read.mjs) | Same aggregate subset. Local pipes carry assignments and counts. Workers can retry. Rerun after coordinator loss. |
 | `--checkpoint-dir NEW_DIR` or `--resume-job DIR` | [Local storage](../benchmarks/elastic/attached.py) · [Checkpoint protocol](../benchmarks/elastic/journal.py) | Same read-only requests, optional process restart using one trusted disk. The separate legacy `--r2-checkpoints` experiment persists jobs and replies in R2. Both require retained inputs and explicit cleanup. |
 | Worker-pool `--checkpoint-dir NEW_DIR --restart-limit N` | [Supervisor](../benchmarks/platforms/supervise.py) · [User guide](../benchmarks/platforms/README.md#recovery-on-the-same-disk) | Optional native Linux ARM64 child restart after SIGKILL, one to three replacements. Charges both index and data across attempts. Manual worker-pool reopen uses `--resume DIR`. |
-| `./zeroduck` and `-q` | [Launcher](../zeroduck) → [reader selection](../table) → [SQL](../engine/sql/README.md) | Default `adaptive` reader, 79,216 bytes. Filtered aggregates, exact distinct, ranking and restricted integer inner joins. See [28 capability rows](../engine/sql/CAPABILITIES.md). |
+| `bin/zeroduck -q SQL FILE...` | [Native arguments](../engine/sql/native/README.md) → [SQL](../engine/sql/README.md) | Default local CLI, 85,976 bytes including the same SQL logic as the 85,056-byte `external` control. Filtered aggregates, exact distinct, ranking and restricted integer inner joins. See [28 capability rows](../engine/sql/CAPABILITIES.md). |
+| `./zeroduck` | [Adapter](../zeroduck) → [reader selection](../table) | Prompt, samples, Docker, archived builds and separate execution modes. Ordinary local SQL uses the same standalone executable by default. |
 | `--files-from` | [Counted list and spill](../engine/sql/stream/README.md), 60,208 bytes | One file at a time. Scalar integer aggregates or one signed key and grouped `COUNT(*)`. Merge counts before ranking. |
 | `--r2-pin` | [Range planner and reader](../engine/sql/remote/README.md), 62,192 and 60,288 bytes | One immutable prepared snapshot. ZeroLang binds SQL, selects ranges, decodes, aggregates and spills. [Python transport](../benchmarks/remote_stream/query.py) walks the trees, downloads, checks integrity and hands off files. One reader owns the aggregate. |
 | Index creation | [Packed code](../engine/index/README.md) · [Iceberg adapter](../benchmarks/census/STUDY.md) · [Page publication](../benchmarks/remote_stream/README.md#what-a-reader-receives) | Build key → candidate row-group mappings. Publish immutable coverage for a pinned version. Unknown coverage requires a scan or a refusal. Recheck the SQL predicate. |
-| Historical controls | [Sizes](../benchmarks/results/sizes/README.md) · [joins](../benchmarks/results/sql-compact/README.md) | The 57,008-byte single-table image is a separate control. `ZERODUCK_SQL_READER` also selects `sparse`, `text`, `shared`, `buffered`, `decoder` or `baseline`. The default is `adaptive`. Compare hashes even when lengths agree. |
+| Historical controls | [Sizes](../benchmarks/results/sizes/README.md) · [joins](../benchmarks/results/sql-compact/README.md) | The 57,008-byte single-table image is a separate control. `ZERODUCK_SQL_READER` also selects `adaptive`, `sparse`, `text`, `shared`, `buffered`, `decoder` or `baseline`. The default is `external`. Compare hashes even when lengths agree. |
 
 The [memory map](../engine/MEMORY.md) and [layout checks](../tests/layout.sh) cover static regions and selected branches. Use trusted Parquet inputs. An assertion about a particular layout, query or benchmark applies only to that build and workload.
 
@@ -180,7 +206,7 @@ remote query latency or production memory enforcement.
 
 | Stage | Default or format limit | Authority |
 |---|---|---|
-| ZQA1 indexed SQL | 512 active fields, 256 outputs, 4,096 predicate slots, 8,192 literal slots. By default up to four workers, 256 MiB and 32 descriptors per slot including the coordinator, 160 MiB total scratch, 512 MiB exchange. Large replies use 64 KiB batches. | [Reader](../engine/sql/analytics/README.md#limits-and-failure-behavior) · [Admission](../benchmarks/analytics/qa_driver.py) |
+| ZQA1 indexed SQL | 65,535 SQL bytes, 32,768 slots each for fields, outputs, predicates and literals, 1 MiB scalar instructions. By default up to four workers, 256 MiB and 32 descriptors per slot including the coordinator, 160 MiB total scratch, 512 MiB exchange. Large replies use 64 KiB batches or one wider record. | [Reader](../engine/sql/analytics/README.md#limits-and-failure-behavior) · [Admission](../benchmarks/analytics/qa_driver.py) |
 | ZQA1 physical inputs | Publisher splits files at 98 MB, masks at 64 groups and verified conversions at scan limits. Ordinary tasks have up to 16 groups and 12 MiB selected. Single rows can stream in ranges of up to 8 MiB within a shared 73 MiB input and vector arena. | [Publisher](../benchmarks/analytics/qa_publish.py) · [Read grants](../benchmarks/analytics/qa_index.py) |
 | Dedicated SQL peers with `--peer-disk-mib` | 192–3,072 MiB per process on a private local disk. Up to 511.75 MiB per retained generation per reducer across both sides. Up to 512 MiB client output, 64 MiB by default. No durable checkpoints or object writes. | [Configuration](../engine/sql/exchange/README.md#using-a-private-disk-for-a-large-number-of-keys) · [Metered comparison](../benchmarks/results/platforms/spill.md) |
 | Dedicated reducer pool by default | 256 tasks per stage by default (1,024 maximum per stage), 32 MiB of retained pieces per reader, 24 MiB per reducer reply, a separate 24 MiB per reducer input spool for S18, 64 MiB final input and 512 MiB of exchange reservations. The measured Linux containers each had one CPU, 256 MiB RAM and a 48 MiB SQL spill limit. | [Limits](../benchmarks/platforms/route_wire.py) · [two-input accounting](../benchmarks/platforms/relation_driver.py) |
@@ -192,7 +218,7 @@ remote query latency or production memory enforcement.
 | Earlier Iceberg compatibility capture | 4,096 files per capture. The smaller of the 65,536-file directory budget and 4,096-file fetch budget wins. | [Budget](../benchmarks/census/ice_limits.py) · [inventory](../benchmarks/census/ice_parts.py) |
 | Remote physical layout | At most 64 row groups per file, 65,535 footer bytes, 8 MiB per group range and 98,000,000 bytes per projected file. | [Page format](../benchmarks/remote_stream/r2_pages.py) |
 | Reader working set | 8 files per frame by default, up to 64. Two projected file slots, six download workers and eight cached pages of up to 256 KiB. | [Options and queue](../benchmarks/remote_stream/query.py) · [wire protocol](../benchmarks/remote_stream/runtime.py) |
-| Direct SQL | Up to 131,072 live non-NULL keys. `--scratch-mib` defaults to 256. `--max-replays` defaults to unrestricted. Set either to zero to prohibit that operation. | [Direct SQL budgets](../engine/sql/adaptive/README.md) |
+| Direct SQL | Resident integer groups hold 131,072 non-NULL keys. `--spill-rows` starts eligible DISTINCT or byte grouping directly in runs of 1 to 1,048,576. `--scratch-mib` defaults to 256. `--max-replays` defaults to unrestricted. Set either to zero to prohibit that operation. | [Direct SQL budgets](../engine/sql/external/README.md) |
 | Streaming groups | `--groups-in-memory` defaults to 131,072 local or 8,192 remote non-NULL keys. `--scratch-mib` defaults to 256. Zero forbids spill. | [Spill contract](../engine/sql/stream/README.md#limits-and-reporting) |
 | Cumulative remote query | `--reads` 65,536 and `--data-mib` 8,192. `--index-gets` 16,384 and `--index-mib` 256. `--result-mib` 256. Reaching either bound can prevent completion. | [CLI](../zeroduck) · [remote adapter](../benchmarks/remote_stream/cli.py) |
 
@@ -221,7 +247,7 @@ against other processes. See the [runbook](../benchmarks/scatter/README.md#disk-
 | Local delivery | [S13 protocol checks](../verification/scatter/README.md) · [86 completed trials](../benchmarks/results/scatter/README.md) · [26 isolated invocations](../benchmarks/results/scatter/isolation.json) | TLA+ explored 604 states at three tasks, two live slots and two attempts. Five retries in 185 generated comparisons at 1–16 readers. One direct control interrupted. No cloud, durable recovery or general distributed SQL claim. |
 | Code layout and identity | `build` packs readers, checks [negative layouts](../tests/sql/layout.sh), verifies digests and matches instruction slices. | ELF describes the Linux executable. A valid memory map alone says nothing about SQL results. |
 | Local instruction properties | `proofs` runs the [thirteen contract sets](suites.py) and the abstract models. [Proof inventory](../verification/README.md) links to premises, concrete examples and saved receipts. | Z3 discharged 39 writer conditions. Bitwuzla checked the 37 eligible ones. `emit-posting-key` and `mark-membership` each have one Z3-only condition. The peer router and earlier SQL operators add fourteen local properties with two negative controls. The analytical path adds 68 conditions across 34 fragments and one deliberate mask error. |
-| Whole-reader verification | [Reader investigation](../verification/reader/README.md) · [later decoder experiment](../verification/reader/PAIRWISE.md) | **Open.** The original SQL control, `shared` and `text` hit `elf-inline-data` at byte 976 with ZeroLang 0.17.0. Reproducing that diagnostic passes a regression check. It proves no end-to-end SQL claim. |
+| Whole-reader verification | [Reader investigation](../verification/reader/README.md) · [later decoder experiment](../verification/reader/PAIRWISE.md) | **Open.** The original SQL control, `shared`, `text`, `adaptive` and `external` hit `elf-inline-data` at byte 976 with ZeroLang 0.17.0. Reproducing that diagnostic passes a regression check. It proves no end-to-end SQL claim. |
 | Storage protocol | [Invariants](../INDEX-PROTOCOL.md) · [TLA+ retirement pilot](../verification/retirement/README.md) · [system validation plan](../INDEX-VALIDATION.md) | Nine finite TLC configurations and 16 replay cases. Two real design hazards involve reuse after confirmation and a delayed delete retry. Remote cleanup stays disabled. Models do not establish implementation correctness. |
 | Query answers and failures | `guest` runs DuckDB differential tests, explicit refusals, spill and protocol checks against local Parquet, index tests and cleanup replays. | Remote protocol tests use local storage. [Archived live R2 trials](../benchmarks/results/remote_stream/measurements.json) are checked separately. |
 | Performance | [SQL results](../benchmarks/results/sql-compact/README.md) · [Indexed R2 results](../benchmarks/results/elastic/README.md) · [spill results](../benchmarks/results/stream/README.md) | Compare both engines with the same index. For routine R2 tests, reuse the archived scan or estimate Parquet requests and bytes with `--plan-only --scan`. Reserve a real scan for a specific anomaly. Record the dataset, engine version, cache, threads, run count, reference answer, latency, traffic, peak memory and index lag. |
@@ -381,6 +407,26 @@ fragment produced matching code, spec, hints and condition-set digests.
 Both solvers agreed on every condition. The first condition took
 11–30 ms and 12–15 ms respectively. The failed run remains in local
 history. A full clean pass is still required to replace the record.
+
+The 2 January direct spill check also hit this symptom on `projection`.
+The non-vacuity query (`4c714fc50232`) had Z3 SAT and Bitwuzla timeout.
+Of seven isolated replays, six matched the reviewed receipt, including
+all code, spec, hints and SMT query hashes. They took 10–37 ms for that
+condition. The fifth replay timed out instead on the memory condition
+(`0b6fd2aacefa`, Z3 UNSAT). That replay showed an idle Z3 child and
+an exited child. All 48 samples showed `scr_children_wait` in `kevent`.
+No repetitions were substituted into the suite and neither solver nor
+deadline changed. An earlier partial run caught a separate cached-plan
+setup error in the join range emulator, fixed for both current overlays.
+
+A later run passed the spill proof and stopped in the historical
+`reader-boundary` overflow control. Both solvers agreed on all three
+conditions and correctly refuted the claim that a 32-bit counter can
+return 4,294,967,296. ZeroLang returned a null counterexample after
+5.37 seconds, so the check failed. Six isolated runs with identical
+inputs each produced the complete unweakened counterexample in 63–98 ms.
+All other receipt fields matched after dropping timings. The missing
+model remains unexplained. Keep requiring the model and a complete run.
 
 ## Where to update things
 

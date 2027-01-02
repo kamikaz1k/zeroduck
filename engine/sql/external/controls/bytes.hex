@@ -1,0 +1,2 @@
+; Test only. The byte arena has no space beyond its slot table.
+0508a1d2 ; 5704 0500a8d2 r5660

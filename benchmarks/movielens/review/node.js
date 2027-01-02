@@ -10,10 +10,10 @@
     return;
   }
   const engines=["zero","launcher","duck","ice"];
-  const names={zero:"ZeroDuck",old:"Previous reader",launcher:"./zeroduck",duck:"DuckDB",ice:"Iceblood",
-    general:"General path",shared:"Shared lookup"};
-  const colors={zero:"#08674b",old:"#78847e",launcher:"#538570",duck:"#b66923",ice:"#376794",
-    general:"#876491",shared:"#387677"};
+  const names={zero:"ZeroDuck",before:"Prior native",old:"Previous reader",launcher:"./zeroduck",duck:"DuckDB",ice:"Iceblood",
+    general:"General path",shared:"Shared lookup",external:"ZeroDuck",bounded:"Forced spill",adaptive:"Previous"};
+  const colors={zero:"#08674b",before:"#78847e",old:"#78847e",launcher:"#538570",duck:"#b66923",ice:"#376794",
+    general:"#876491",shared:"#387677",external:"#08674b",bounded:"#876491",adaptive:"#78847e"};
   const options=(items)=>Object.entries(items).map(([id,label])=>
     `<option value="${esc(id)}">${esc(label)}</option>`).join("");
   const fmt=n=>n.toLocaleString("en-US");
@@ -51,14 +51,76 @@
     open:["Cold · time to first open","One CPU. The clock stops at the first Parquet open. Includes process launch and CLI settings."],
     wall:["Cold · time to first answer","One CPU. The five-row query includes CSV output and process exit. The shell adds startup overhead."]
   };
+  const spillCases={
+    million:["1.05M groups · distinct per group","Each key appears once in each file. Half repeat their measure, half add a new one. We merge every pair before choosing the top ten. Early truncation could pick the wrong winners."],
+    "million-scalar":["Same files · count keys only","The same keys fit when we only need one number. Starting on disk here adds a sort and writes a copy of every key. Automatic mode avoids both costs."],
+    "distinct-68m":["68M keys · ordered","A second file repeats 250,003 keys. The answer stays 68,000,123. The new reader writes compact eight-byte keys and merges them on one CPU. DuckDB and Iceblood use much less scratch."],
+    "permuted-68m":["68M keys · shuffled","We shuffled the first file without changing the set or the duplicates. Sorting and merging are still expensive. Both 68M cases use a raised 1,280 MiB scratch limit."],
+    "wide-160k":["160,001 long labels","Each key has 6,144 bytes. The input compresses to about 45 MiB. Exact comparison needs the whole label, so temporary output is much larger. Scratch limit raised to 2,048 MiB."],
+    "probe-4096":["4,096 colliding keys","Thousands of distinct keys compete for the same hash slots. The previous reader could still answer at this size."],
+    "probe-4097":["One more colliding key","One more key breaks the old probe limit, despite the small input. A sorted run compares full values without depending on how the hashes are distributed."],
+    fit:["131,072 groups + NULL","All groups still fit in the worker. The NULL key has a separate slot. Keeping these cases protects the fast path."],
+    producer:["131,073 groups · one file","One extra group fills a worker. Automatic mode discards the failed attempt and rereads the input once. Forced spill skips that first attempt."],
+    union:["131,073 groups · split files","The worker tables can fit separately. Their union still needs the external path. The answer must match the one-file case."],
+    "label-pages":["31 repeated labels","The in-memory reader can reuse dictionary entries. Forcing runs on many copies of long labels adds unnecessary work."],
+    all:["36 original SQL queries","Each engine ran all 36 queries in fresh processes. The new and previous totals differ by 0.1%. The original workload does not include the new capacity tests."],
+    single:["18 single-table queries","The original scans include strings, distinct counts, filters and ranking. Each bar sums the 18 medians."],
+    join:["18 aggregate joins","The join algorithm is unchanged. These results check for regressions elsewhere when the executable changes."],
+    open:["Cold startup","One CPU, until the first Parquet open. The executable and input pages were absent from the guest page cache. Shared libraries and host caches may be warm."],
+    exit:["Cold first answer","Same five-row query, through CSV output and process exit. The new reader is 85,056 bytes, up from 79,216 bytes."]
+  };
+  const partitionCases={
+    ordered:["68M distinct · ordered","The second file repeats 250,003 keys. Only the overflow from full partitions needs local disk."],
+    permuted:["68M distinct · shuffled","Same keys and repeated rows, in a different order. This tests whether the benefit depends on sorted data."],
+    groups:["34.6M pairs · 8,000 groups","Every copy of a group and value pair reaches the same partition. Ranking starts after all 8,000 totals are ready."],
+    repeated:["8.5M distinct · repeated 8×","The same file appears eight times. Repeats can fill the logs even when all distinct keys fit the shared set. Watch local writes."],
+    larger:["100M distinct · ordered","With more overflow, workers have to write and read more blocks. If one partition gets too large the reader can still need a sorted replay."],
+    total:["Original 36 queries","Sum of 36 medians, including 18 joins. Small numbers of keys exercise the original in-memory paths."],
+    open:["Cold startup","From starting a new process to opening the first Parquet file. The executable and input pages were cold inside Linux. Host caches and system libraries may be warm."],
+    startup:["Cold first answer","Same five-row query through CSV output and process exit. Each launcher here is a native executable."],
+    size:["Executable size","On-disk Linux ARM64 bytes. ZeroDuck accepts a smaller SQL subset. Its other readers and their hosts are separate."]
+  };
+  const repeats=data.partitionCheck.repeats||{};
   root.innerHTML=`
+    <section class="snCard" id="snPartition">
+      ${title("Native SQL · 2 Jan","Spill only what overflows")}
+      <p class="snSmall">The old reader could restart a large count and sort every key on one CPU. Now it keeps the first keys in memory, appends excess blocks to a private local file and shares 64 partitions across the workers.</p>
+      <div class="snControl">${control("snPartitionCase","Workload",Object.fromEntries(Object.entries(partitionCases).map(([k,v])=>[k,v[0]])))}
+        ${control("snPartitionStat","Alongside time",{localMiB:"Local MiB written",cpus:"CPUs used",cpuMs:"CPU ms",maxProcessMiB:"Peak RSS in MiB"})}</div>
+      <div id="snPartitionResults" aria-live="polite"></div>
+      <details class="snMethod" id="snRetests">
+        <summary>Did the original queries slow down?</summary>
+        <p>We repeated every case where the new reader took over 5% more wall time or CPU time than the previous native build. All engines ran the same cases again. The original 36-query total still uses the first pass.</p>
+        <div class="snControl">
+          ${control("snRetestCase","Query",Object.fromEntries(Object.keys(repeats).map(k=>[k,k])))}
+          ${control("snRetestMetric","Compare",{ms:"Elapsed ms",cpuMs:"CPU ms"})}
+        </div>
+        <div id="snRetestResults" aria-live="polite"></div>
+      </details>
+      <details class="snMethod"><summary>What changes when a partition fills?</summary>
+        <p>Each partition can hold 8 MiB of keys in memory and up to another 8 MiB of payload on disk within the query budget. Workers claim partitions after the scan. Skew or low scratch can still send work to the shared table and then a single sorted replay. This optimization covers exact integer distinct counts, including counts per group.</p>
+        <p>Verified answers first, then eight balanced rounds per case on four CPUs in the same 5 GiB Linux ARM64 guest. Startup uses 48 cold launches per engine on one CPU. CPU use is process CPU time divided by wall time. Peak RSS is the largest process measured.</p>
+        <p>Writes include CSV and local temporary files charged by Linux. They differ from physical SSD traffic and peak file size. No object storage requests. The stress runs allow ZeroDuck 1,280 MiB of local scratch. DuckDB has its own temporary file budget and Iceblood lacks an equivalent CLI disk cap.</p>
+      </details>
+    </section>
+    <section class="snCard" id="snSpill">
+      ${title("Earlier sorted replay · 2 Jan","When distinct values outgrow memory")}
+      <p class="snSmall">One key can occur in many files. Adding the separate counts would count it twice. ZeroDuck now sorts batches on local disk and combines matching values before counting.</p>
+      <div class="snControl">${control("snSpillCase","Compare",Object.fromEntries(Object.entries(spillCases).map(([k,v])=>[k,v[0]])))}</div>
+      <div id="snSpillResults" aria-live="polite"></div>
+      <details class="snMethod"><summary>How to read these measurements</summary>
+        <p>ZeroDuck starts in memory and retries once on capacity. Forced spill uses the same 85,056-byte executable and goes straight to local runs. Previous is the 79,216-byte reader. Local writes include CSV and temporary data charged by Linux. They measure cumulative filesystem output, separate from live scratch or physical SSD writes. Zero object storage requests.</p>
+        <p>Each engine took its turn on four CPUs in one 5 GiB Linux ARM64 guest. Cold starts used one CPU. Timings include native process launch, parsing, execution and output. DuckDB 2.0.1 and Iceblood 0.5.0 each had a 3 GiB setting. ZeroDuck uses its own fixed buffers. The three largest checks have only one observation each.</p>
+        <p>On 61 boundary cases the previous reader answered 49 and ZeroDuck answered 54 in both modes. DuckDB and Iceblood answered all 61. The remaining seven failures cover one oversized key and six unsupported predicate forms. The suite verifies every successful result against an independent answer.</p>
+      </details>
+    </section>
     <section class="snCard" id="snStrategies">
-      ${title("Direct SQL · 2 Jan","What happens when a table fills up?")}
+      ${title("Previous build · 2 Jan","What happens when a table fills up?")}
       <p class="snSmall">Small queries keep their fast paths. Larger grouped counts can spill to local disk. Joins can reread the facts for each slice of the dimension.</p>
       <div class="snControl">${control("snStrategyCase","Compare",Object.fromEntries(Object.entries(strategies).map(([k,v])=>[k,v[0]])))}</div>
       <div id="snStrategyResults" aria-live="polite"></div>
       <details class="snMethod"><summary>What the controls change</summary>
-        <p>The current reader is 79,216 bytes. Previous reader here means the 74,672-byte sparse build. The general control disables selected shortcuts. Shared lookup keeps the usual reduction and disables direct offsets.</p>
+        <p>The reader in this comparison is 79,216 bytes. Previous reader here means the 74,672-byte sparse build. The general control disables selected shortcuts. Shared lookup keeps the usual reduction and disables direct offsets.</p>
         <p>Apple ARM64 Linux guest · 5 GiB · local Parquet. Four CPUs and 16 rounds per original query. Strategy controls use 16–24 rounds. Cold measurements use one CPU and 24 rounds with executable and input pages evicted. The VM and host cache can still be warm.</p>
         <p>All 335 boundary and transformation cases matched the independent expected answers with both ZeroDuck paths, DuckDB and Iceblood. Applies to the direct local SQL subset. No object storage reads or writes.</p>
       </details>
@@ -124,6 +186,47 @@
         <i aria-hidden="true"><em style="width:${values[e]/top*100}%;background:${colors[e]}"></em></i></div>`).join("")}
       </div>`;
   };
+  function partitionCheck(){
+    const k=$("snPartitionCase").value, p=data.partitionCheck;
+    const stat=$("snPartitionStat"), v=p.stress[k]||p.startup.startup;
+    const extra=Object.hasOwn(p.stress,k), size=k==="size", total=k==="total";
+    stat.closest("label").hidden=!extra;
+    stat.disabled=!extra;
+    const times=size?p.sizes:total?p.total.ms:k==="open"?v.openMs:v.ms;
+    const display=n=>n.toLocaleString("en-US",{maximumFractionDigits:n<1?3:2});
+    const trials=extra?v.rounds+" rounds on four CPUs. ":total?"Eight rounds per query on four CPUs. ":size?"":v.rounds+" cold launches on one CPU. ";
+    $("snPartitionResults").innerHTML=bars(size?"File size":total?"Sum of medians":"Median",times,
+      e=>display(v[stat.value][e]),size?" B":" ms",display,
+      extra?stat.selectedOptions[0].textContent:null,["zero","before","duck","ice"])+
+      `<p class="snSmall"><b>${esc(trials)}</b>${esc(partitionCases[k][1])}</p>`;
+  }
+  for(const id of ["snPartitionCase","snPartitionStat"])$(id).addEventListener("change",partitionCheck);
+  partitionCheck();
+  function retest(){
+    const pair=repeats[$("snRetestCase").value], metric=$("snRetestMetric").value;
+    if(!pair){$("snRetests").hidden=true; return;}
+    const first=pair.first[metric], again=pair.repeat[metric];
+    const display=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
+    const diff=v=>{const d=(v.zero/v.before-1)*100;return (d>0?"+":"")+d.toFixed(1)+"%";};
+    $("snRetestResults").innerHTML=bars("Repeat ×16",again,e=>display(first[e])+" ms"," ms",
+      display,"First ×8",["zero","before","duck","ice"])+
+      `<p class="snSmall">ZeroDuck change from prior native median on the first pass <b>${diff(first)}</b> and on the repeat <b>${diff(again)}</b>. Lower is faster. Short operations and host activity can move individual medians.</p>`;
+  }
+  for(const id of ["snRetestCase","snRetestMetric"])$(id).addEventListener("change",retest);
+  retest();
+  function spillCheck(){
+    const key=$("snSpillCase").value, v=data.spillCheck[key];
+    const label=v.count?"Sum of medians":v.rounds===1?"One run":"Median";
+    const display=(n,digits)=>n.toLocaleString("en-US",{maximumFractionDigits:digits});
+    const volume=e=>display(v.localMiB[e],v.localMiB[e]<1?3:1);
+    const missing="adaptive" in v.ms?"":" The previous reader refused this query and emitted no rows.";
+    const observed=v.rounds===1?"Single observation per engine":v.rounds+" rounds per engine"+(v.count?" per query":"");
+    $("snSpillResults").innerHTML=bars(label,v.ms,volume," ms",n=>display(n,n<1?3:2),
+      v.localMiB?"Local MiB written":null,["external","adaptive","bounded","duck","ice"])+
+      `<p class="snSmall"><b>${esc(observed)}.</b> ${esc(spillCases[key][1]+missing)}</p>`;
+  }
+  $("snSpillCase").addEventListener("change",spillCheck);
+  spillCheck();
   function strategyCheck(){
     const key=$("snStrategyCase").value, v=data.strategyCheck[key];
     const summary=["all","single","join","compact","wide"].includes(key), probe=["open","wall"].includes(key);
@@ -156,7 +259,7 @@
     const r=current(), mode=$("snStart").value, cold=mode==="cold"||mode==="finish";
     const open=mode==="cold"||mode==="cached";
     const val=e=>r.startup[cold?"cold":"fresh"][e][open?"open":"wall"];
-    $("snStarts").innerHTML=bars("Median",values(engines,e=>val(e)[0]),e=>val(e)[1].toFixed(3)+" ms"," ms",n=>n.toFixed(3),"P95")+
+    $("snStarts").innerHTML=bars("Median",values(engines.filter(e=>e in r.startup.cold),e=>val(e)[0]),e=>val(e)[1].toFixed(3)+" ms"," ms",n=>n.toFixed(3),"P95")+
       `<p class="snSmall">${r.starts} runs each · one CPU · ${fmt(r.probe)}-byte file. From launch to ${open?"first observed Parquet open":"completed query and process exit"}.
       ${cold?"Linux reported zero executable and input pages resident before launch.":"The executable and data were already in the Linux page cache. Every run still launched a new process."}</p>`;
   }
@@ -205,11 +308,12 @@
   function update(){
     const r=current(),v=r.policy.versions;
     const previous=$("snMode").value.replace(/^(open|all|entry|extra)[48]$/,"$1"+cores(r));
-    $("snMode").innerHTML=options(r.host?hostedModes:modes);
+    $("snMode").innerHTML=options(Object.fromEntries(Object.entries(r.host?hostedModes:modes).filter(([k])=>k in r.lanes)));
     $("snMode").value=Object.hasOwn(r.lanes,previous)?previous:"open"+cores(r);
-    const issued=r.lanes["entry"+cores(r)].totals.single;
+    const issued=r.lanes["entry"+cores(r)]?.totals.single;
+    $("snCompare").hidden=!issued;
     const seconds=e=>(issued[e].wall/1000).toFixed(2)+" s";
-    $("snOutcome").innerHTML=`<b>The launcher matters.</b> In a separate ${cores(r)}-CPU run of the 18 single-table queries, <code>./zeroduck</code> took ${seconds("launcher")}. The native reader took ${seconds("zero")}, Iceblood ${seconds("ice")} and DuckDB ${seconds("duck")}. The shell checks paths one file at a time.`;
+    $("snOutcome").innerHTML=!issued?"All startup and new-process times use native binaries.":`<b>Historical command check.</b> In a separate ${cores(r)}-CPU run of the 18 single-table queries, <code>./zeroduck</code> took ${seconds("launcher")}. The native reader took ${seconds("zero")}, Iceblood ${seconds("ice")} and DuckDB ${seconds("duck")}. The shell checks paths one file at a time.`;
     $("snEnvironment").innerHTML=`<b>${fmt(r.checked)} timed answers verified</b> · ${r.files} files · ${(r.bytes/2**30).toFixed(2)} GiB
       <br>${esc(platform(r))} · Linux ARM64 · ${cores(r)} CPUs · ZeroDuck ${esc(r.images.zero.sha.slice(0,8))} · DuckDB ${esc(v.duck.split(" ")[0])} · Iceblood ${esc(v.ice.split(" ")[1])}`;
     cold();size();queries();

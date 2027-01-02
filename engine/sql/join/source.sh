@@ -6,6 +6,9 @@ cd "$(dirname "$0")"
 export LC_ALL=C
 buffered=0
 case ${1:-} in
+  --external)
+    (( $# == 1 ))
+    exec bash ../external/source.sh ;;
   --adaptive)
     (( $# == 1 ))
     exec bash ../adaptive/source.sh ;;

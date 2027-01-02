@@ -1,0 +1,40 @@
+; x632. FIFO for selected, non-NULL byte keys across columns. The
+; first scratch file is idle until the first merge. Borrow it ONLY
+; when a row group's labels exceed the 24 MiB tail. No extra file.
+fd7bbfa9 808741f9 c0b0ffb5 1f2003d5
+e90140b9 3f0144f1 48b0ff54 29110091
+0ad0a0d2 8a030a8b 8b8341f9 6c01098b
+0d30a0d2 9f010deb c9010054 1f2003d5
+; x648. Swap the destination descriptor and live-file charge around
+; checked pwrite. The output extent still bounds concurrent disk use.
+8c3748a9 834b40f9 8e4f40f9 8c4700f9
+8e4b00f9 e1030aaa e2030baa 78fdff97
+8d4700f9 834b00f9 0b0080d2 1f2003d5
+; x660. A label never straddles disk and the in-memory tail.
+e0030faa 41010b8b e20309aa 6b01098b
+8b8301f9 6ffdff97 fd7bc1a8 c0035fd6
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; x672. Fetch the next length prefix. Validate the full span before
+; handing back a pointer. Refill at the next record, never a split key.
+fd7bbfa9 838741f9 844b40f9 1f2003d5
+7f0004eb e2030054 0904a0d2 8903098b
+868b41f9 878f41f9 650006cb 2101058b
+e20003cb 5f1000f1 c3000054 250040b9
+a5100091 5f0005eb 42030054 1f2003d5
+; x692. Read at most 2 MiB. The disk prefix consists of whole labels.
+820003cb 0504a0d2 5f0005eb 4230859a
+6500028b 838b01f9 858f01f9 e10309aa
+49fdff97 838741f9 848f41f9 820003cb
+e10309aa 0b000014 1f2003d5 1f2003d5
+; x708. Tail address follows the flushed prefix in logical order.
+650004cb 01d0a0d2 8103018b 2100058b
+828341f9 420005eb c3a6ff54 1f2003d5
+; x716. Final label consumed releases the spool before writing pairs.
+5f1000f1 63a6ff54 250040b9 bf0044f1
+08a6ff54 a5100091 5f0005eb a3a5ff54
+6300058b 838701f9 844b40f9 858341f9
+8500058b 7f0005eb e1010054 86030c91
+df7c00a9 df7c01a9 640100b4 e90301aa
+804340f9 010080d2 c80580d2 010000d4
+1f1000b1 60ffff54 40a3ffb5 9f4b00f9
+e10309aa fd7bc1a8 c0035fd6 1f2003d5

@@ -15,6 +15,11 @@ access and no project secrets. It uploads measurements for review. It
 does not update the history or publish a website. Use one command per
 study in an authorized checkout.
 
+The primary workflow builds the same [standalone CLI](../../engine/sql/native/README.md)
+as the local guest. Only the repeated-request test stages the prompt
+helper. The frozen holdout and spacing experiments retain the original
+`text` image and its internal argument format.
+
 ```sh
 gh workflow run benchmarks.yml --ref master
 gh workflow run controls.yml --ref master -f experiment=holdout
@@ -23,7 +28,7 @@ gh workflow run controls.yml --ref master -f experiment=spacing
 
 | Study | Cases | What it measures |
 |---|---:|---|
-| [Primary](../../.github/workflows/benchmarks.yml) | 50 plus a startup probe | Cold files, cached files, direct native execution on one and four CPUs, public shell, four repeated requests and binary sizes. |
+| [Primary](../../.github/workflows/benchmarks.yml) | 50 plus a startup probe | Cold files, cached files, direct native execution on one and four CPUs, four repeated requests and binary sizes. |
 | [Holdout](HOLDOUT.md) | 30 | Four statements on new power data written four ways, and two joins across seven layouts. |
 | [Spacing](SPACING.md) | 18 | Post-hoc diagnosis on nine synthetic key mappings. This has its own history and VM. |
 
@@ -63,7 +68,8 @@ receipts and setup are outside the clocks.
   caught the startup selector also enumerating unavailable join data.
   No score was produced. The collector now opens just the startup case
   for this step. Cold here means Linux verified zero resident file pages
-  on the private executable, relevant scripts and five-row input.
+  on the private executable and five-row input. The original shell
+  measurements additionally covered relevant scripts.
 - Use the [same timers and result checks](../single_node/README.md) on
   both hosts. Cloud sessions retain requests 1, 2, 3 and 4 separately
   with one process per engine, case and round. Each series has six
@@ -71,10 +77,11 @@ receipts and setup are outside the clocks.
   second measures a repeat, comparable in protocol to the Apple session.
   The third and fourth can expose different cache admission behavior.
   A timing change alone does not identify which cache is responsible.
-- A complete primary run has 6,588 scored checks. Report startup
-  separately and keep new CLI processes separate from continuing
-  sessions. Scores sum per-query medians within one suite. In the shell
-  control the native reader and launcher are two paths into ZeroDuck.
+- A complete primary run now has 5,292 scored checks. The former
+  6,588 included shell startup and an extra four-way comparison with
+  the launcher. Keep those historical recordings separate. Report
+  startup separately from new processes and continuing sessions.
+  Scores sum per-query medians within one suite.
 - Missing or incorrect primary results invalidate the run. Preserve
   failed run links and their error context. The separate controlled
   experiments keep unsupported cases, timeouts, errors and answer

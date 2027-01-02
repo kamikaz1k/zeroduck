@@ -1,0 +1,62 @@
+; k112. Resume the ordinary or join literal parser.
+18aeff17 cfb1ff17 d1b1ff17 87eaff17
+88eaff17 1f2003d5 1f2003d5 1f2003d5
+; k120. Nullable row predicates. Earlier paths established x4 = 1.
+230440f9 7f1c01f1 a13cf654 040080d2
+2e3ef6b4 44000010 eaffff17 eeb1ff17
+; k128. Dictionary histograms and dictionary selection masks.
+240080d2 230440f9 7f1c01f1 41bdf954
+44000010 e3ffff17 f2cdff17 1f2003d5
+240080d2 230440f9 7f1c01f1 21caf954
+44000010 dbffff17 59ceff17 1f2003d5
+; k144. Defined integer scalar DISTINCT.
+240080d2 230440f9 7f1c01f1 e136fc54
+44000010 d3ffff17 c0e1ff17 1f2003d5
+; k152. An integer membership table address cannot be rescaled or
+; converted to a floating predicate. Defer to the supported typed paths.
+cc0540f9 9f1d01f1 41000054 aabdf5b5
+2c024039 02c3ff17 cc0540f9 9f1d01f1
+00bdf554 2c024039 65c8ff17 1f2003d5
+; k164. Preserve full membership in the independent sort/replay scan.
+240080d2 230440f9 7f1c01f1 6150ff54
+44000010 bfffff17 8cfaff17 1f2003d5
+; k172. Nullable group keys on the same path.
+240080d2 230440f9 7f1c01f1 a15cff54
+040080d2 2e5effb4 44000010 b5ffff17
+eefaff17 1f2003d5 1f2003d5 1f2003d5
+; k184. Join probes and the independent build-key selection pass.
+230440f9 7f1c01f1 a14bfd54 040080d2
+2e4dfdb4 44000010 42000014 66eaff17
+240080d2 230440f9 7f1c01f1 01cffc54
+44000010 3b000014 61e7ff17 1f2003d5
+; k200. The first comparison selects a representation for this side
+; of the join. A single membership list retains its hash lookup.
+140100b4 ef4741f9 ff1d01f1 20050054
+ef030e91 18eaff17 1f2003d5 1f2003d5
+; k208. Count conjunctions and membership separators in the remaining
+; packed arguments. SQL has already been lexed into signed terms.
+8bffff34 e2030aaa 030080d2 040080d2
+45144038 e5000034 bf980071 6314839a
+bfb00071 8414849a faffff17 1f2003d5
+; k220. A conjunction with no nested list fits inline through 16 terms.
+03feffb4 7f4000f1 42000054 a4fdffb4
+6100048b 21040091 3f4040f1 a8f1ff54
+21ec7cd3 000080d2 620080d2 430480d2
+04008092 050080d2 c81b80d2 010000d4
+; k236. Store start, end and the checked fence. The two conservative
+; masks tell the ordinary min/max shortcuts to retain possible matches.
+1f0000f1 6bf0ff54 e30880d2 e41080d2
+600e81a8 601281a8 2100008b 610200f9
+; k244. Always use the original parser for the next literal.
+62025ff8 6f0240f9 5f000feb 22efff54
+ef4f40f9 ef0114aa 4d3c81a8 62021ff8
+eee9ff17 1f2003d5 1f2003d5 1f2003d5
+; k256. For a pure IN list, stay on the shared probe. A conjunction
+; uses disjunction inside each IN and intersection between terms.
+230c40f9 7f9c01f1 c0ecff54 f10304aa
+e10bbfa9 e51bbfa9 220040f9 260840f9
+040080d2 410cc1a8 7f8000f1 63000054
+44010036 040080d2 ff0101eb e5a79f9a
+a5c4859a 6524c59a 840005aa 5f0006eb
+a3feff54 1f2003d5 84004092 e51bc1a8
+e10bc1a8 20025fd6 1f2003d5 1f2003d5

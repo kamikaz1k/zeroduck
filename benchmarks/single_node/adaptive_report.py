@@ -114,7 +114,14 @@ def startup(raw):
     def meta(p):
         return dict(bytes=p.stat().st_size, sha=file_hash(p))
     require(inv["files"] == {"fixtures/orders.parquet": meta(ROOT / "examples/orders.parquet")}, "probe")
-    require(inv["support"] == {p: meta(ROOT / p) for p in ("zeroduck", "table", "engine/repl.sh")},
+    # Frozen launcher receipts from cd119ea. All subsequent startup runs
+    # measure the native CLIs only. Do not repin these to today's scripts.
+    original = {
+        "zeroduck": (12866, "37abc68f5beb7fabd5389d3c65eba09ae773c7024c3401ca7c11364a1dc6391b"),
+        "table": (5859, "4089d3033193da7f4e255a044c28f93e2bb143429e9907d22effc271f827e958"),
+        "engine/repl.sh": audit.TEXT_SCRIPTS["engine/repl.sh"],
+    }
+    require(inv["support"] == {p: dict(bytes=n, sha=sha) for p, (n, sha) in original.items()},
             "startup script")
     trials = audit.check_lane("startup", raw[1:], inv, {"startup": ("startup", 1, 24, ("probe",))})
     require(all(r["rows"] == 1 for v in trials.values() for r in v), "startup result")

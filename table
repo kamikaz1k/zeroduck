@@ -5,8 +5,11 @@ args=()
 dimension=
 budget=
 if [[ ${1:-} == --direct-limits ]]; then
-  [[ ${2:-} =~ ^[0-9]+(,[0-9]+)?$ ]] || exit 2
+  [[ ${2:-} =~ ^([0-9]+)(,([0-9]+)(/([0-9]+))?)?$ ]] || exit 2
   budget=$2
+  limits=(--scratch-mib "${BASH_REMATCH[1]}")
+  if [[ -n ${BASH_REMATCH[3]:-} ]]; then limits+=(--max-replays "${BASH_REMATCH[3]}"); fi
+  if [[ -n ${BASH_REMATCH[5]:-} ]]; then limits+=(--spill-rows "${BASH_REMATCH[5]}"); fi
   shift 2
 fi
 if [[ ${1:-} == --dimension ]]; then
@@ -32,6 +35,7 @@ while [[ ${1:-} == --and || ${1:-} == --or ]]; do
 done
 repl=0
 sql_mode=0
+standalone=0
 if [[ ${1:-} == --repl ]]; then
   (( ${#args[@]} == 0 && $# >= 2 )) || exit 2
   repl=1
@@ -40,9 +44,10 @@ if [[ ${1:-} == --repl ]]; then
 elif [[ ${1:-} == --sql ]]; then
   (( ${#args[@]} == 0 && $# >= 3 )) || exit 2
   sql_mode=1
-  set -- "$1" "$2" "$budget" "" "${@:3}"
+  sql=$2
+  shift 2
 fi
-if (( !repl && $# < 5 )); then
+if (( !sql_mode && $# < 5 )); then
   echo 'Usage: ./table [--also MEASURE2] [--by KEY] [--and|--or COL OP VALUE]... FILTER OP VALUE MEASURE [MODE] FILE...' >&2
   exit 2
 fi
@@ -59,16 +64,19 @@ if (( sql_mode )); then
   sql_src="$root/engine/sql"
   source_hex="$sql_src/reader.hex"
   case ${ZERODUCK_SQL_READER:-default} in
-    default|adaptive) bin="$root/.build/zeroduck-adaptive"; sql_build=--adaptive ;;
+    default) bin="$root/bin/zeroduck"; sql_build=--external; standalone=1 ;;
+    external) bin="$root/.build/zeroduck-external"; sql_build=--external ;;
+    adaptive) bin="$root/.build/zeroduck-adaptive"; sql_build=--adaptive ;;
     sparse) bin="$root/.build/zeroduck-sparse"; sql_build=--sparse ;;
     text) bin="$root/.build/zeroduck-text"; sql_build=--text ;;
     shared) bin="$root/.build/zeroduck-shared"; sql_build=--shared ;;
     buffered) bin="$root/.build/zeroduck-joins"; sql_build=--buffered ;;
     decoder) bin="$root/.build/zeroduck-decoder"; sql_build=--decoder ;;
     baseline) bin="$root/.build/join-bounded"; sql_build=--bounded ;;
-    *) echo 'ZERODUCK_SQL_READER must be default, adaptive, sparse, text, shared, decoder, buffered or baseline' >&2; exit 2 ;;
+    *) echo 'ZERODUCK_SQL_READER must be default, external, adaptive, sparse, text, shared, decoder, buffered or baseline' >&2; exit 2 ;;
   esac
-  [[ -z $budget || $sql_build == --adaptive ]] || { echo 'Direct limits require the adaptive SQL reader.' >&2; exit 2; }
+  [[ -z $budget || $sql_build == --external || $sql_build == --adaptive ]] || { echo 'Direct limits require the external or adaptive SQL reader.' >&2; exit 2; }
+  [[ $budget != */* || ( $sql_build == --external && -z $dimension ) ]] || { echo 'An explicit spill run requires one table on the external SQL reader.' >&2; exit 2; }
 fi
 pack=0
 if [[ ! -x $bin || "$source_hex" -nt $bin ]]; then pack=1; fi
@@ -76,18 +84,30 @@ if (( sql_mode )); then
   for part in "$sql_src"/join/*.hex "$sql_src"/join/source.sh "$sql_src"/frontend.hex "$root/engine/join-by.hex"; do
     if [[ $part -nt $bin ]]; then pack=1; fi
   done
-  if [[ $sql_build == --adaptive ]]; then
-    for part in "$sql_src"/adaptive/{source.sh,*.hex} "$sql_src"/stream/{manifest,groups,scratch,merge,finish,output}.hex; do
+  if [[ $sql_build == --external ]]; then
+    for part in "$sql_src"/external/{source.sh,*.hex}; do
+      if [[ $part -nt $bin ]]; then pack=1; fi
+    done
+    if (( standalone )); then
+      for part in "$sql_src"/native/{source.sh,build.sh,*.hex}; do
+        if [[ $part -nt $bin ]]; then pack=1; fi
+      done
+    fi
+  fi
+  if [[ $sql_build == --external || $sql_build == --adaptive ]]; then
+    for part in "$sql_src"/adaptive/{source.sh,select.awk,*.hex} "$sql_src"/stream/{manifest,groups,scratch,merge,finish,output}.hex; do
       if [[ $part -nt $bin ]]; then pack=1; fi
     done
   fi
-  if [[ $sql_build == --adaptive || $sql_build == --shared || $sql_build == --text || $sql_build == --sparse || $sql_build == --decoder ]]; then
+  if [[ $sql_build == --external || $sql_build == --adaptive || $sql_build == --shared || $sql_build == --text || $sql_build == --sparse || $sql_build == --decoder ]]; then
     for part in "$sql_src"/join/compact/*.hex "$sql_src"/join/compact/copy.awk; do
       if [[ $part -nt $bin ]]; then pack=1; fi
     done
   fi
 fi
-if (( pack )); then
+if (( pack && standalone )); then
+  bash "$sql_src/native/build.sh" >&2
+elif (( pack )); then
   [[ -x $root/.tools/zero ]] || {
     echo 'Missing .tools/zero. Run bash examples/setup.sh from the project root.' >&2
     exit 2
@@ -106,12 +126,10 @@ if (( pack )); then
   rmdir "$tmp"
   trap - EXIT
 fi
-if (( !repl )); then
+if (( !sql_mode )); then
   args+=("$1" "$2" "$3" "$4")
   shift 4
-  if (( !sql_mode )); then
-    case "$1" in '@'|'#'*|'+'|'+@'|'+#'*|'^'|'^@'|'^#'*) args+=("$1"); shift ;; esac
-  fi
+  case "$1" in '@'|'#'*|'+'|'+@'|'+#'*|'^'|'^@'|'^#'*) args+=("$1"); shift ;; esac
 fi
 (( $# )) || { echo 'Missing input files' >&2; exit 2; }
 native=$(uname -sm)
@@ -133,7 +151,20 @@ bind_input() {
 if [[ -n $dimension ]]; then
   bind_input "$dimension" /dimension
   dimension=$bound
-  if (( !repl )); then args[3]=$dimension; fi
+fi
+if (( repl )); then
+  prompt=(/bin/bash "$root/engine/repl.sh")
+  if [[ $native != 'Linux aarch64' ]]; then prompt=(/bin/bash /repl.sh); fi
+  if (( standalone )); then prompt+=(--native); fi
+elif (( sql_mode )); then
+  if (( standalone )); then
+    args=(-q "$sql")
+    if [[ -n $budget ]]; then args+=("${limits[@]}"); fi
+    if [[ -n $dimension ]]; then args+=(--dimension "$dimension"); fi
+    args+=(--)
+  else
+    args=(--sql "$sql" "$budget" "$dimension")
+  fi
 fi
 i=0
 for path in "$@"; do
@@ -142,11 +173,11 @@ for path in "$@"; do
   ((i+=1))
 done
 if [[ $native == 'Linux aarch64' ]]; then
-  if (( repl )); then exec /bin/bash "$root/engine/repl.sh" "$bin" "$dimension" "${args[@]}"; fi
+  if (( repl )); then exec "${prompt[@]}" "$bin" "$dimension" "${args[@]}"; fi
   exec "$bin" "${args[@]}"
 fi
 command=(/table)
-if [[ ${sql_build:-} == --adaptive && ${budget%%,*} != 0 ]]; then
+if [[ ( ${sql_build:-} == --external || ${sql_build:-} == --adaptive ) && ${budget%%,*} != 0 ]]; then
   # As in file-list mode, keep all inputs read-only. The anonymous
   # volume disappears with --rm. The reader opens files only on spill.
   mounts+=(--mount type=volume,destination=/tmp)
@@ -154,7 +185,7 @@ fi
 if (( repl )); then
   mounts+=(-i -v "$root/engine/repl.sh:/repl.sh:ro")
   if [[ -t 0 && -t 1 && -t 2 ]]; then mounts+=(-t); fi
-  command=(/bin/bash /repl.sh /table "$dimension")
+  command=("${prompt[@]}" /table "$dimension")
 fi
 exec docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
   --user 65534:65534 --platform linux/arm64 "${mounts[@]}" rust:1.90-slim-bookworm "${command[@]}" "${args[@]}"

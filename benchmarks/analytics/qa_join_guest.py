@@ -48,20 +48,20 @@ def protocol(root):
         deadline,
     )
     assert routing(last) == ([1, 62], [])
-    assert struct.unpack_from("<QII", last, 8112) == (1026, 1, 62)
+    assert struct.unpack_from("<QII", last, 8112) == (65538, 1, 62)
     wide[1].append(["key60", "int64"])
     extra = bind(root, join_header(table, wide, 1),
                  "select count(*) from p,d where key60=pk", deadline)
     assert routing(extra) == ([1, 63], [])
-    fail(lambda: join_header(table, ["d", [[f"k{i}", "int64"] for i in range(511)]], 1),
-         "at most 512")
+    expanded = join_header(table, ["d", [[f"k{i}", "int64"] for i in range(511)]], 1)
+    assert routing(bind(root, expanded, "select count(*) from p,d where k510=pk", deadline)) == ([1, 513], [])
     for fmt, end in [
         (lambda n: "select sum(" + "+".join(["1"] * n) + ")" + tail, 2048),
     ]:
         full = parse_sql(fmt(end))
         assert full[8112:8128] == plan[8112:8128]
         over = fmt(end + 1)
-        fail(lambda text=over: parse_sql(text), "64 KiB of scalar")
+        assert parse_sql(over)[8112:8128] == plan[8112:8128]
     for length in (5039, 5040, 32768):
         expanded = parse_sql("select count(*)" + tail + " where v='" + "x" * length + "'")
         assert expanded[8112:8128] == plan[8112:8128]

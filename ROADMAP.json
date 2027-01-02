@@ -1,7 +1,32 @@
 {
   "reviewed": "2027-01-02",
   "focus": "A18",
-  "headline": "Let larger SQL queries run within the same memory budget without losing rows.",
+  "headline": "Run wider analytical queries and count distinct values across cores when memory fills.",
+  "partitionCheck": {
+    "stress": {"ordered": {"rounds": 8, "ms": {"before": 10477.8015055, "zero": 676.187792, "duck": 1142.6018965, "ice": 451.381396}, "cpuMs": {"before": 11835.591, "zero": 2548.5455, "duck": 4254.2925, "ice": 1703.669}, "cpus": {"before": 1.1556355, "zero": 3.7864142, "duck": 3.8111322, "ice": 3.7724105}, "localMiB": {"before": 520.7460938, "zero": 8.734375, "duck": 0.0039062, "ice": 0.03125}, "maxProcessMiB": {"before": 803.4648438, "zero": 837.2265625, "duck": 1232.640625, "ice": 638.4375}}, "permuted": {"rounds": 8, "ms": {"before": 10018.0438175, "zero": 543.2472505, "duck": 1154.5747505, "ice": 355.3595835}, "cpuMs": {"before": 11681.967, "zero": 2012.689, "duck": 4347.757, "ice": 1324.2805}, "cpus": {"before": 1.144146, "zero": 3.7208105, "duck": 3.7723003, "ice": 3.7279971}, "localMiB": {"before": 520.7285156, "zero": 8.734375, "duck": 0.0039062, "ice": 0.0214844}, "maxProcessMiB": {"before": 803.6835938, "zero": 837.3085938, "duck": 1240.5214844, "ice": 580.3886719}}, "groups": {"rounds": 8, "ms": {"before": 9051.5764625, "zero": 502.6915, "duck": 680.7585005, "ice": 446.495896}, "cpuMs": {"before": 13160.4595, "zero": 1851.697, "duck": 2501.0295, "ice": 1678.7275}, "cpus": {"before": 1.4812035, "zero": 3.6648635, "duck": 3.6592299, "ice": 3.789122}, "localMiB": {"before": 561.328125, "zero": 17.1015625, "duck": 0.078125, "ice": 0.1054688}, "maxProcessMiB": {"before": 1560.34375, "zero": 867.171875, "duck": 714.7851562, "ice": 483.3496094}}, "repeated": {"rounds": 8, "ms": {"before": 892.104271, "zero": 352.028104, "duck": 847.832813, "ice": 478.4552915}, "cpuMs": {"before": 3311.512, "zero": 1273.911, "duck": 3212.781, "ice": 1804.1155}, "cpus": {"before": 3.7488132, "zero": 3.5986236, "duck": 3.7766402, "ice": 3.7837961}, "localMiB": {"before": 0.0039062, "zero": 6.8203125, "duck": 0.0039062, "ice": 0.0078125}, "maxProcessMiB": {"before": 802.7636719, "zero": 836.9101562, "duck": 1231.1855469, "ice": 637.3945312}}, "larger": {"rounds": 8, "ms": {"before": 14921.03482, "zero": 886.4377295, "duck": 1977.8380215, "ice": 3553.2668765}, "cpuMs": {"before": 16506.565, "zero": 3204.19, "duck": 7576.729, "ice": 14003.921}, "cpus": {"before": 1.1020383, "zero": 3.6067044, "duck": 3.8317728, "ice": 3.939857}, "localMiB": {"before": 764.8984375, "zero": 253.3476562, "duck": 0.0039062, "ice": 0.03125}, "maxProcessMiB": {"before": 842.1347656, "zero": 867.7207031, "duck": 1790.9667969, "ice": 1958.875}}},
+    "startup": {"startup": {"rounds": 48, "ms": {"before": 0.811604, "zero": 0.85025, "duck": 51.6115215, "ice": 20.1829585}, "cpuMs": {"before": 0.5885, "zero": 0.63, "duck": 42.8005, "ice": 16.9025}, "cpus": {"before": 0.735496, "zero": 0.7545944, "duck": 0.8319763, "ice": 0.8382702}, "localMiB": {"before": 0.0039062, "zero": 0.0039062, "duck": 0.0039062, "ice": 0.0078125}, "maxProcessMiB": {"before": 0.4335938, "zero": 0.3828125, "duck": 41.1875, "ice": 33.9101562}, "openMs": {"before": 0.335229, "zero": 0.344458, "duck": 45.821125, "ice": 14.1685625}}},
+    "total": {"ms": {"before": 5142.21648, "zero": 5444.38275, "duck": 14846.4508, "ice": 6859.40711}, "relative": {"before": 0.988515, "zero": 1.0, "duck": 4.68681, "ice": 1.776349}, "faster": {"before": 13, "zero": 0, "duck": 36, "ice": 32}},
+    "sizes": {"before": 85976, "zero": 88472, "duck": 75508568, "ice": 32242944},
+    "repeats": {"adgroups": {"first": {"ms": {"before": 5.1130625, "zero": 5.483583, "duck": 138.374375, "ice": 22.0242085}, "cpuMs": {"before": 17.7695, "zero": 19.3835, "duck": 231.1525, "ice": 55.3755}}, "repeat": {"ms": {"before": 4.804146, "zero": 4.8753335, "duck": 128.2086875, "ice": 13.7496875}, "cpuMs": {"before": 16.6285, "zero": 16.7785, "duck": 212.6455, "ice": 36.9865}}}, "original38": {"first": {"ms": {"before": 19.524833, "zero": 21.977771, "duck": 143.203521, "ice": 25.903729}, "cpuMs": {"before": 62.426, "zero": 72.109, "duck": 201.3545, "ice": 72.683}}, "repeat": {"ms": {"before": 16.7104375, "zero": 15.8282295, "duck": 126.8346045, "ice": 21.516479}, "cpuMs": {"before": 49.715, "zero": 51.188, "duck": 163.4345, "ice": 56.57}}}, "report-Q9-100": {"first": {"ms": {"before": 361.200562, "zero": 407.0038745, "duck": 950.0321255, "ice": 424.5584165}, "cpuMs": {"before": 1317.0, "zero": 1492.3605, "duck": 3463.755, "ice": 1586.656}}, "repeat": {"ms": {"before": 352.3759585, "zero": 346.995229, "duck": 858.3912085, "ice": 376.733271}, "cpuMs": {"before": 1304.075, "zero": 1264.7515, "duck": 3068.12, "ice": 1418.432}}}, "report-Q14-100": {"first": {"ms": {"before": 695.3920215, "zero": 889.2287715, "duck": 2158.4069805, "ice": 740.293167}, "cpuMs": {"before": 2631.606, "zero": 3372.372, "duck": 8082.3855, "ice": 2637.221}}, "repeat": {"ms": {"before": 781.6479175, "zero": 773.5004795, "duck": 1867.2241055, "ice": 812.7893965}, "cpuMs": {"before": 2916.668, "zero": 2918.663, "duck": 7037.183, "ice": 2808.7395}}}, "report-Q15-100": {"first": {"ms": {"before": 729.9588545, "zero": 818.4598545, "duck": 1350.388417, "ice": 656.629688}, "cpuMs": {"before": 2800.19, "zero": 3122.0625, "duck": 4809.3825, "ice": 2450.379}}, "repeat": {"ms": {"before": 679.6438545, "zero": 676.209729, "duck": 1220.080647, "ice": 549.9614585}, "cpuMs": {"before": 2587.694, "zero": 2566.4535, "duck": 4517.795, "ice": 2035.884}}}, "join-random-groups": {"first": {"ms": {"before": 10.251229, "zero": 11.3675, "duck": 80.698333, "ice": 28.5223335}, "cpuMs": {"before": 25.6005, "zero": 27.7845, "duck": 208.3135, "ice": 84.007}}, "repeat": {"ms": {"before": 11.151104, "zero": 10.8962705, "duck": 91.954833, "ice": 31.327271}, "cpuMs": {"before": 28.24, "zero": 27.769, "duck": 241.739, "ice": 95.298}}}}
+  },
+  "spillCheck": {
+    "probe-4096": {"ms": {"adaptive": 6.042479, "external": 5.9362915, "bounded": 1.265896, "duck": 29.5601455, "ice": 4.059521}, "rounds": 10, "localMiB": {"adaptive": 0.0039062, "external": 0.0039062, "bounded": 0.0390625, "duck": 0.0039062, "ice": 0.0078125}},
+    "probe-4097": {"ms": {"external": 7.0753545, "bounded": 1.090521, "duck": 28.744083, "ice": 3.6874375}, "rounds": 8, "localMiB": {"external": 0.0390625, "bounded": 0.0390625, "duck": 0.0039062, "ice": 0.0078125}},
+    "fit": {"ms": {"adaptive": 43.800687, "external": 43.606271, "bounded": 26.4776255, "duck": 41.1333955, "ice": 13.256646}, "rounds": 10, "localMiB": {"adaptive": 0.0039062, "external": 0.0039062, "bounded": 2.1367188, "duck": 0.0039062, "ice": 0.0078125}},
+    "producer": {"ms": {"external": 35.39725, "bounded": 26.033187, "duck": 39.095521, "ice": 13.6809165}, "rounds": 8, "localMiB": {"external": 2.1367188, "bounded": 2.1367188, "duck": 0.0039062, "ice": 0.0078125}},
+    "union": {"ms": {"external": 55.3620415, "bounded": 26.3880415, "duck": 35.9740205, "ice": 13.638292}, "rounds": 8, "localMiB": {"external": 2.1367188, "bounded": 2.1367188, "duck": 0.0039062, "ice": 0.0078125}},
+    "label-pages": {"ms": {"adaptive": 2.389646, "external": 2.3743955, "bounded": 77.960375, "duck": 43.877625, "ice": 4.870896}, "rounds": 10, "localMiB": {"adaptive": 0.03125, "external": 0.03125, "bounded": 51.5976562, "duck": 0.03125, "ice": 0.0351562}},
+    "million": {"ms": {"external": 452.0976255, "bounded": 346.9070835, "duck": 87.782271, "ice": 68.2338755}, "rounds": 8, "localMiB": {"external": 34.0117188, "bounded": 34.0117188, "duck": 0.0039062, "ice": 0.0078125}},
+    "million-scalar": {"ms": {"adaptive": 12.604583, "external": 13.3659795, "bounded": 213.875292, "duck": 55.764146, "ice": 14.077479}, "rounds": 10, "localMiB": {"adaptive": 0.0039062, "external": 0.0039062, "bounded": 16.0078125, "duck": 0.0039062, "ice": 0.0078125}},
+    "distinct-68m": {"ms": {"external": 10226.081255, "bounded": 8971.663879, "duck": 1535.816667, "ice": 610.881876}, "rounds": 1, "localMiB": {"external": 520.7578125, "bounded": 520.7382812, "duck": 0.0039062, "ice": 0.03125}},
+    "permuted-68m": {"ms": {"external": 9646.568297, "bounded": 10270.478213, "duck": 1892.457418, "ice": 462.445333}, "rounds": 1, "localMiB": {"external": 520.7382812, "bounded": 520.7304688, "duck": 0.0039062, "ice": 0.03125}},
+    "wide-160k": {"ms": {"external": 4209.590585, "bounded": 3236.57096, "duck": 518.629459, "ice": 267.892125}, "rounds": 1, "localMiB": {"external": 942.9296875, "bounded": 942.9296875, "duck": 0.0039062, "ice": 0.03125}},
+    "all": {"ms": {"adaptive": 6196.182837, "external": 6202.39775, "duck": 18719.762489, "ice": 8580.454319}, "rounds": 8, "count": 36},
+    "single": {"ms": {"adaptive": 5077.4679, "external": 5041.834147, "duck": 15183.286341, "ice": 6919.951464}, "rounds": 8, "count": 18},
+    "join": {"ms": {"adaptive": 1118.714937, "external": 1160.563602, "duck": 3536.476148, "ice": 1660.502855}, "rounds": 8, "count": 18},
+    "open": {"ms": {"adaptive": 0.278896, "external": 0.285396, "duck": 43.840917, "ice": 13.2793335}, "rounds": 24},
+    "exit": {"ms": {"adaptive": 0.740292, "external": 0.743896, "duck": 49.0820625, "ice": 18.774271}, "rounds": 24}
+  },
   "strategyCheck": {
     "single": {"baseline": 4546.388, "adaptive": 4348.945, "duck": 12953.09, "ice": 6277.991},
     "join": {"baseline": 1062.25, "adaptive": 1064.498, "duck": 3235.869, "ice": 1489.749},
@@ -30,9 +55,19 @@
   "priorities": [
     {
       "id": "A18",
-      "title": "Separate larger SQL plans from fixed buffers",
-      "why": "A long membership list can outgrow a plan even when the statement fits.",
-      "target": "Evaluate paged membership and wider results against both other engines. Keep the caller’s hard resource limits.",
+      "title": "Move very long statements out of one argument",
+      "why": "Larger lists and projections fit the supported statement sizes. Two indexed statements and three deeply nested expressions still hit the parser limits.",
+      "target": "Read bounded chunks and check the depth budget separately. Recover up to five more answers in the 624-case matrix without relaxing invalid input checks.",
+      "analytics": true,
+      "example": "features",
+      "metric": "tx",
+      "link": "See the analytical query examples"
+    },
+    {
+      "id": "A07",
+      "title": "Handle a hot partition without a serial restart",
+      "why": "Parallel integer reduction helped when values spread across partitions. A single crowded partition can run out of staging space while the others are empty.",
+      "target": "Use a second split or an independent sorted run for hot partitions. Compare local writes and time against the current fallback under the same total resources.",
       "analytics": true,
       "example": "features",
       "metric": "tx",
@@ -40,19 +75,9 @@
     },
     {
       "id": "A15",
-      "title": "Read more than 512 columns in one query",
-      "why": "Three matched queries failed on the 513th active column, even though all engines read narrow projections from much wider files.",
-      "target": "Plan wide expressions in parts while keeping row selection, nulls and file identity consistent.",
-      "analytics": true,
-      "example": "features",
-      "metric": "tx",
-      "link": "See the analytical query examples"
-    },
-    {
-      "id": "S06",
-      "title": "Bound memory during index creation",
-      "why": "One wide value can exceed a writer batch estimate. One query also exceeded the memory available for a single row.",
-      "target": "Test skewed values and large footers under a measured memory cap. Preserve the previous pin on failure.",
+      "title": "Read values beyond null checks",
+      "why": "Wide plans fit, but four indexed cases still need DOUBLE arithmetic, Boolean filtering or access to a nested value.",
+      "target": "Start with DOUBLE and Boolean filters to recover two cases. Match DuckDB and Iceblood on NULLs and mixed types before adding nested access.",
       "analytics": true,
       "example": "features",
       "metric": "tx",
@@ -359,7 +384,7 @@
       "items": [
         {
           "id": "A01", "state": "verified", "title": "Connect operators in a query plan",
-          "today": "The indexed reader can bind 512 active fields across one or two local inputs. Wider physical schemas use paged discovery. A shared reader combines filters, computed projections, grouping and ranking. General operator trees remain open.",
+          "today": "One indexed plan uses paged schema discovery and binds active inputs from either side of an inner join. The same reader handles filters, computed projections, grouping and ranking. General operator trees remain open.",
           "tasks": [
             "Represent typed input and output columns in a reusable query plan.",
             "Let each operator consume and emit bounded batches. Reuse the existing indexed scan as one source."
@@ -389,7 +414,7 @@
         },
         {
           "id": "A04", "state": "verified", "title": "Run the 18 selected local queries",
-          "today": "The default reader executes all 18 selected statements. The Single node tab separates the new join checks from previous startup, shell and session recordings. An eight-CPU repeat of the 18 statements took 2.77 s for the previous ZeroDuck reader, 3.98 s for Iceblood and 6.69 s for DuckDB by summed medians.",
+          "today": "The current reader executes the 18 selected statements. On four CPUs they took 5.04 s for ZeroDuck, 15.18 s for DuckDB and 6.92 s for Iceblood by summed medians. The Single node tab separates these native runs from earlier recordings.",
           "tasks": [
             "Check the original local workload through the SQL prompt and command line.",
             "Exercise the table alias and explicit ordered paths."
@@ -414,7 +439,7 @@
         },
         {
           "id": "A06", "state": "verified", "title": "Stream and spill grouped results",
-          "today": "The 43,691st 96-byte group crossed the old 4 MiB reply by 32 bytes. Batches up to 64 KiB now pass for all layouts. DuckDB and Iceblood matched the same results. The local HTTP test split an assignment with 1,025 disjoint reads into two and fetched every range exactly once. Interrupted transfers abort the query.",
+          "today": "The 43,691st 96-byte group crossed the old 4 MiB reply by 32 bytes. Ordinary records travel in 64 KiB batches. A single wider record travels in its own checked frame. A local HTTP worker returned 1,025 fields. The merger rejects an incomplete stream.",
           "tasks": [
             "Merge typed keys, NULL state and multiple aggregate values across runs.",
             "Apply HAVING and ranking only after every group is complete.",
@@ -425,12 +450,12 @@
         },
         {
           "id": "A07", "state": "partial", "title": "Deduplicate across files and spills",
-          "today": "The dedicated pool counts distinct signed keys exactly across batches and matching rows, using cell_id or value_count. It omits NULL from the count and returns one NULL in a distinct list. Grouped distinct measures and arbitrary projected rows are still open.",
+          "today": "Native SQL keeps 64 integer partitions in memory and writes excess blocks to one private local file. The ordered 68M-key test took 676 ms, versus 10,478 ms before, 1,143 ms in DuckDB and 451 ms in Iceblood. Skew and too many groups can still trigger shared insertion or serial replay. Pooled grouped measures and general SELECT DISTINCT remain open.",
           "tasks": [
-            "Deduplicate complete keys across runs, including group and value for grouped distinct counts.",
+            "Extend parallel reduction to overflow beyond the per-partition staging limit and to a high number of output groups. Preserve per-query memory and local scratch caps.",
             "Keep SELECT DISTINCT row semantics separate from COUNT(DISTINCT) NULL handling."
           ],
-          "pass": "Compare exact distinct answers against DuckDB with duplicates in every batch, repeated NULLs, skew and a memory budget below the number of unique keys.",
+          "pass": "Compare exact answers against DuckDB and Iceblood with duplicates in every batch, repeated NULLs, skew and a memory budget below the number of unique keys.",
           "needs": ["A05"], "source": "local"
         },
         {
@@ -450,35 +475,35 @@
       "items": [
         {
           "id": "A14", "state": "verified", "title": "Group and project long text",
-          "today": "Labels beyond 56 bytes use continuation records. Both stages can spill long labels above 31 MiB to private local disk. Plain and dictionary data, reversed IDs, deliberate collisions, quoted labels, uneven simultaneous transfers and cancellation passed the local tests. The separate scan and scratch limits still apply.",
+          "today": "Direct SQL keeps whole byte keys through spill up to 1 MiB per value. In the separate pool, labels beyond 56 bytes use continuation records. Both stages can spill long labels above 31 MiB to private local disk. Plain and dictionary data, reversed IDs, deliberate collisions, quoted labels, uneven simultaneous transfers and cancellation passed the local tests. The separate scan and scratch limits still apply.",
           "tasks": ["Check one indivisible value against encoded, decoded and exchange budgets.", "Test uneven amounts of text from each simultaneous reader and explicit scratch exhaustion."],
           "pass": "Match DuckDB and Iceblood on both sides of 56 bytes and on long keys split across workers. Never truncate a label.",
           "needs": ["A06"], "source": "analytics"
         },
         {
           "id": "A15", "state": "partial", "title": "Read wide tables and isolate unsupported types",
-          "today": "All three engines read the last of 8,192 fields. ZeroDuck handled 512 active inputs including join keys. DuckDB and Iceblood handled 513. A 59,000-byte field name passed at exactly 120 KiB of combined input. LIST and STRUCT support counts and outer null tests through a verified presence chunk. Nested value operations remain open.",
-          "tasks": ["Keep the physical schema paged and the requested columns exact. Extend beyond 512 active fields without growing the resident vector area.", "Separate value semantics from null-only support. Cover unsigned, floating-point, time and large DECIMAL arithmetic and nested types."],
+          "today": "All three engines returned complete answers for 4,097 active input fields, a join referencing 1,025 fields on each side and, separately, the last of 8,192 physical columns. Active descriptors no longer compete with SQL for space. Long names now have a separate 192 KiB pool. The old packet boundary passes and the new limit is checked independently.",
+          "tasks": ["Keep pooled names independent of statement bytes and validate that unselected names never consume the decoded row allowance.", "Separate value semantics from null-only support. Cover unsigned, floating-point, time and large DECIMAL arithmetic and nested types."],
           "pass": "Report active and physical width separately, preserve the actual file ordinals and reject an unsupported reference before reading data.",
           "needs": ["A01"], "source": "analytics"
         },
         {
           "id": "A16", "state": "partial", "title": "Bound spill runs and final answer delivery",
-          "today": "Direct SQL now bounds the combined lengths of two local scratch files and supports a separate replay limit. Its output can exceed memory for integer grouped counts and grouped joins. The separate indexed worker and merger each held 72 MiB in a 160 MiB query. Indexed SQL verifies answers before delivery, spilling bytes above 8 MiB.",
+          "today": "Direct SQL now bounds the combined lengths of two local scratch files and supports a separate replay limit. The direct reader can stream ranked groups for distinct counts, byte and composite frequencies, integer groups and grouped joins. The separate indexed worker and merger each held 72 MiB in a 160 MiB query. Indexed SQL verifies answers before delivery, spilling bytes above 8 MiB.",
           "tasks": ["Check run counts, file lengths, row widths and scratch denials in the offline suite.", "Track worker, merger, label, ranking and result scratch separately. Review endpoint operator limits independently."],
           "pass": "The final output limit is an explicit caller policy. Full results survive many runs and cleanup leaves no scratch after cancellation.",
           "needs": ["A06"], "source": "analytics"
         },
         {
           "id": "A18", "state": "partial", "title": "Remove fixed limits in SQL plans",
-          "today": "Indexed SQL handled 4,096 predicate leaves, 8,192 IN alternatives, 65,535 SQL bytes and 256 outputs in the tested shapes. IN above 16 skips that posting shortcut. DuckDB and Iceblood also handled 257 outputs. Depth depends on expression shape. File arguments and file lists retained 32 sums, 16 IN alternatives and 8,191 tokens.",
-          "tasks": ["Track explicit rejections just beyond each SQL limit separately from index misses.", "Detect unsupported expressions before reading data and preserve complete results on wide spills."],
+          "today": "The native readers passed 60,000 IN entries and 10,000 aggregate expressions. The indexed reader passed 32,720 entries, 7,201 predicates and 32,750 projected values in separate trials. DuckDB and Iceblood matched. A 16-key posting shortcut can be skipped. Remaining bounds include SQL bytes, nesting, scalar space, names and per-row data.",
+          "tasks": ["Accept statements in length-delimited chunks with explicit total and nesting budgets. Preserve early refusal for malformed or unsupported expressions.", "Detect unsupported expressions before reading data and preserve complete results on wide spills."],
           "pass": "Larger lists retain SQL NULL semantics and avoid incomplete pruning. Report any hard planning limit before data reads.",
           "needs": ["A01"], "source": "analytics"
         },
         {
           "id": "V06", "state": "verified", "title": "Audit the known reader limits",
-          "today": "The register maps 75 limits, including four with code review only. Indexed ZeroDuck matched 603 of 624 local queries, DuckDB 608 and Iceblood 579. All completed answers agreed. Of the 21 ZeroDuck refusals, 16 hit limits and five need new semantics. Excluding 96 nesting tests leaves 511, 528 and 528 matches out of 528. All 58 original cases now match. The separate path and file-count controls stay outside the score.",
+          "today": "The register tracks 75 boundaries including three checked by review only. Indexed ZeroDuck matched 613 of 624, DuckDB 608 and Iceblood 579. Six ZeroDuck refusals hit limits and five need new semantics. Outside 96 nesting tests the scores were 520, 528 and 528 out of 528. Every answer returned was correct. File-count and OS controls are separate.",
           "tasks": ["Track limit, unit, stage, behavior and fallback by reader.", "Check just below, at and above each boundary and vary the layout independently of the logical rows."],
           "pass": "Every tested case has a complete matching result or a named refusal. Preserve the first failure and never call a refusal a correct answer.",
           "source": "analytics"
@@ -612,9 +637,9 @@
     "reruns": 16,
     "ordered": 118,
     "feature": 5,
-    "capacity": 16,
+    "capacity": 6,
     "total": 624,
-    "zero": 603,
+    "zero": 613,
     "ice": 579,
     "duck": 608,
     "groups": [
@@ -838,14 +863,10 @@
         "name": "IN list",
         "detail": "15–8,193 alternatives, including IN and NOT IN with NULL",
         "total": 20,
-        "zero": 19,
+        "zero": 20,
         "duck": 20,
         "ice": 20,
-        "rejections": {
-          "zeroduck": {
-            "in-long-8193": 1
-          }
-        }
+        "rejections": {}
       },
       {
         "key": "filters",
@@ -853,14 +874,10 @@
         "name": "Predicate leaves",
         "detail": "15–4,097 conditions and nested AND, OR, NOT and CASE",
         "total": 14,
-        "zero": 13,
+        "zero": 14,
         "duck": 14,
         "ice": 14,
-        "rejections": {
-          "zeroduck": {
-            "filters-long-4097": 1
-          }
-        }
+        "rejections": {}
       },
       {
         "key": "keys",
@@ -879,14 +896,10 @@
         "name": "Aggregate measures",
         "detail": "7–257 sums in a single result",
         "total": 12,
-        "zero": 11,
+        "zero": 12,
         "duck": 12,
         "ice": 12,
-        "rejections": {
-          "zeroduck": {
-            "measures-257": 1
-          }
-        }
+        "rejections": {}
       },
       {
         "key": "project",
@@ -894,14 +907,10 @@
         "name": "Projected values",
         "detail": "7–257 expressions, including 256 nullable Zstandard text columns",
         "total": 10,
-        "zero": 9,
+        "zero": 10,
         "duck": 10,
         "ice": 10,
-        "rejections": {
-          "zeroduck": {
-            "project-257": 1
-          }
-        }
+        "rejections": {}
       },
       {
         "key": "spill",
@@ -1039,14 +1048,10 @@
         "name": "Scalar program",
         "detail": "One string at 5,038–49,153 bytes and 2,047–2,049 balanced terms",
         "total": 9,
-        "zero": 8,
+        "zero": 9,
         "duck": 9,
         "ice": 9,
-        "rejections": {
-          "zeroduck": {
-            "scalar-ops-2049": 1
-          }
-        }
+        "rejections": {}
       },
       {
         "key": "depth",
@@ -1054,14 +1059,14 @@
         "name": "Expression nesting",
         "detail": "15–1,025 levels, including CASE and up to 1,024 pending operations",
         "total": 96,
-        "zero": 92,
+        "zero": 93,
         "duck": 80,
         "ice": 51,
         "rejections": {
           "zeroduck": {
             "depth-boolean-1025": 1,
             "depth-numeric-1025": 1,
-            "depth-pending-1024": 2
+            "depth-pending-1024": 1
           },
           "duckdb": {
             "depth-boolean-999": 1,
@@ -1124,14 +1129,10 @@
         "name": "Simultaneous inputs",
         "detail": "62–513 fields in the same expression or filter",
         "total": 24,
-        "zero": 22,
+        "zero": 24,
         "duck": 24,
         "ice": 24,
-        "rejections": {
-          "zeroduck": {
-            "use-513": 2
-          }
-        }
+        "rejections": {}
       },
       {
         "key": "wjoin",
@@ -1139,14 +1140,10 @@
         "name": "Wide join",
         "detail": "62–513 fields across two tables, duplicate keys, unused fields, long labels",
         "total": 10,
-        "zero": 9,
+        "zero": 10,
         "duck": 10,
         "ice": 10,
-        "rejections": {
-          "zeroduck": {
-            "wjoin-ordered-513": 1
-          }
-        }
+        "rejections": {}
       },
       {
         "key": "writer",
@@ -1174,16 +1171,12 @@
         "key": "name",
         "id": "A15",
         "name": "Column names",
-        "detail": "54–59,000 bytes, 120 KiB combined packet ±1, case folding, quoting and UTF-8",
+        "detail": "54–59,000 bytes, former 120 KiB packet ±1, case folding, quoting and UTF-8",
         "total": 35,
-        "zero": 34,
+        "zero": 35,
         "duck": 35,
         "ice": 35,
-        "rejections": {
-          "zeroduck": {
-            "name-packet-122881": 1
-          }
-        }
+        "rejections": {}
       },
       {
         "key": "cli",
@@ -1222,7 +1215,7 @@
         "key": "token",
         "id": "A18",
         "name": "Long predicate chains",
-        "detail": "Near the 8,191-token limit of the argument reader",
+        "detail": "Across the old 8,191-token boundary of the argument reader",
         "total": 3,
         "zero": 3,
         "duck": 3,
@@ -1321,8 +1314,8 @@
         "key": "cli",
         "name": "Repeated sums and IN lists",
         "total": 6,
-        "cli": 4,
-        "file_list": 4,
+        "cli": 6,
+        "file_list": 6,
         "zero": 6,
         "duck": 6,
         "ice": 6,
@@ -1332,7 +1325,7 @@
         "key": "card",
         "name": "Integer group table",
         "total": 3,
-        "cli": 2,
+        "cli": 3,
         "file_list": 3,
         "zero": 3,
         "duck": 3,
@@ -1354,8 +1347,8 @@
         "key": "token",
         "name": "Long predicate chains",
         "total": 3,
-        "cli": 2,
-        "file_list": 2,
+        "cli": 3,
+        "file_list": 3,
         "zero": 3,
         "duck": 3,
         "ice": 3,
@@ -1398,7 +1391,7 @@
         "key": "dimension",
         "name": "Dimension keys and rows",
         "total": 6,
-        "cli": 4,
+        "cli": 6,
         "file_list": 0,
         "zero": 6,
         "duck": 6,
@@ -1412,7 +1405,7 @@
         "reader": "Indexed SQL",
         "boundary": "4 MiB decoded partial",
         "action": "Stream",
-        "detail": "Each complete record goes straight to the merger in batches up to 64 KiB. The 43,691st group used to exceed the old reply buffer by 32 bytes.",
+        "detail": "Batch complete records into 64 KiB frames. A wider record travels alone with a checked length, up to 2 MiB of fixed fields plus bounded text payloads. The 43,691st group exceeded the old reply buffer by 32 bytes.",
         "coverage": "rank,reply",
         "source": "benchmarks/analytics/qa_native.py"
       },
@@ -1491,9 +1484,9 @@
       {
         "id": "A16",
         "reader": "Indexed SQL",
-        "boundary": "More than 256 sorted runs",
+        "boundary": "More runs than fit the 16 MiB cursor area",
         "action": "Spill",
-        "detail": "Compact in bounded blocks. Large inputs use successive 16-way passes under a local scratch check. File length can reach twice the run volume.",
+        "detail": "Compact in 16-way passes beyond 256 ordinary runs. Rows above 64 KiB use eight cursors with 8-way passes. Local file length can reach twice the run volume.",
         "coverage": "runs,passes",
         "source": "engine/sql/analytics/consolidate.hex"
       },
@@ -1716,18 +1709,18 @@
       {
         "id": "A15",
         "reader": "Indexed SQL",
-        "boundary": "512 active fields per plan",
-        "action": "Stop",
-        "detail": "The index column counts. Joins share the allowance across both sides. Even conservative matches can count. Add exact projection binding or partition supported expressions with one shared row selection.",
+        "boundary": "Field metadata for a 65,535-byte statement",
+        "action": "Budget",
+        "detail": "Reserve one descriptor per possible name, up to 32,768 including index fields on both sides. Discover the schema in pages and send only active fields. Physical column count and per-row vector bytes are separate.",
         "coverage": "use,wjoin",
         "source": "benchmarks/analytics/qa_native.py"
       },
       {
         "id": "A15",
         "reader": "Indexed SQL",
-        "boundary": "120 KiB combined active schema and statement",
+        "boundary": "192 KiB of pooled active field names",
         "action": "Stop",
-        "detail": "Compact unused names first. A 59,000-byte active name and padded SQL passed through 122,880 combined bytes. One byte more failed. Separate names from expression storage.",
+        "detail": "Names, field descriptors and SQL have separate storage. A 59,000-byte name now passes all three tests around the former 120 KiB packet limit. [Binder tests](test_bind.py) cover the new pool at −1, exactly full and +1 byte with maximum SQL.",
         "coverage": "name",
         "source": "benchmarks/analytics/qa_wire.py"
       },
@@ -1770,18 +1763,18 @@
       {
         "id": "A18",
         "reader": "Indexed SQL",
-        "boundary": "8,192 literals or 4,096 predicate leaves",
-        "action": "Stop",
-        "detail": "Reject plans beyond the extended representation before reading rows. Support larger membership sets independently of the expression tree.",
+        "boundary": "Literal and predicate storage",
+        "action": "Budget",
+        "detail": "A 65,535-byte statement allows at most 32,768 single-byte tokens with separators. Both descriptor arrays cover that bound. The wider suite tests 32,720 IN values and 7,201 predicates.",
         "coverage": "in,filters",
         "source": "engine/sql/analytics/predicates.hex"
       },
       {
         "id": "A18",
         "reader": "Indexed SQL",
-        "boundary": "256 outputs including keys and measures",
-        "action": "Stop",
-        "detail": "A wide row lowers the number of resident groups. The next output needs a different plan representation. Do not split aggregates without preserving row and NULL semantics.",
+        "boundary": "Output width within the statement",
+        "action": "Spill",
+        "detail": "Allow 64 bytes per descriptor up to 2 MiB. Fewer groups fit in 16 MiB at larger widths. Spill sorted runs and consolidate with a smaller fan-in.",
         "coverage": "keys,measures,project",
         "source": "benchmarks/analytics/qa_wire.py"
       },
@@ -1797,9 +1790,9 @@
       {
         "id": "A18",
         "reader": "Indexed SQL",
-        "boundary": "64 KiB scalar area",
-        "action": "Stop",
-        "detail": "Literals and instructions share the bound. The balanced sum passed at 2,048 terms and failed at 2,049 without hitting a parser-depth limit.",
+        "boundary": "1 MiB scalar program",
+        "action": "Budget",
+        "detail": "Allow 16 bytes of scalar instructions per input byte. Check both the decoded size and alignment. Program size and parser depth are independent.",
         "coverage": "scalar",
         "source": "benchmarks/analytics/qa_wire.py"
       },
@@ -1815,18 +1808,18 @@
       {
         "id": "A18",
         "reader": "File arguments and file list",
-        "boundary": "32 sums and 16 IN alternatives in the tested shapes",
-        "action": "Stop",
-        "detail": "Both frontends declined the next term. Add a wider binder or an explicitly selected alternate reader. Preserve the exact input snapshot and SQL contract.",
+        "boundary": "Output fields and IN members within the statement",
+        "action": "Rewrite",
+        "detail": "Reserve selector space from the SQL byte budget. For positive integer IN above 16 terms, build an exact signed set. Mixed join filters use a separate term vector. Byte lists compare the actual strings.",
         "coverage": "cli",
         "source": "engine/sql/README.md"
       },
       {
         "id": "A18",
         "reader": "File arguments and file list",
-        "boundary": "8,191 tokens",
+        "boundary": "128 KiB of SQL including the terminating NUL",
         "action": "Stop",
-        "detail": "Both declined the 8,192-token statement. The argument reader also accepts at most 128 KiB including the terminating NUL. OS limits can be tighter.",
+        "detail": "A slot per input byte covers the token stream. The OS and combined argument size can stop a launch earlier. This bound is independent of file count.",
         "coverage": "token",
         "source": "engine/sql/README.md"
       },
@@ -1835,7 +1828,7 @@
         "reader": "File arguments",
         "boundary": "131,072 resident non-null integer groups",
         "action": "Spill",
-        "detail": "One integer key with COUNT(*) spills locally. A full worker needs one serial replay. NULL has a separate slot. Other group shapes retain their own caps. The January 1 card score predates this change.",
+        "detail": "One integer key with COUNT(*) spills locally. A full worker needs one serial replay. NULL has a separate slot. Byte-key groups and grouped distinct counts have a separate external path. The January 1 card score predates this change.",
         "coverage": "card",
         "source": "engine/sql/adaptive/README.md"
       },
@@ -1896,9 +1889,9 @@
       {
         "id": "A14",
         "reader": "File arguments",
-        "boundary": "1 MiB per grouped byte key and a fixed shared arena",
+        "boundary": "1 MiB per individual byte key",
         "action": "Stop",
-        "detail": "Grouping reserves 1,284 MiB of virtual memory with up to 16,777,216 result pointers. Padding and rejected dictionary entries can fill it early. The matched test covers key width only. No byte-group spill.",
+        "detail": "The new reader can spill complete byte keys when aggregate state fills. One key over the width limit still fails. DuckDB and Iceblood answered at 1 MiB plus one byte.",
         "coverage": "bytekey",
         "source": "README.md"
       },
@@ -1914,11 +1907,11 @@
       {
         "id": "A07",
         "reader": "File arguments",
-        "boundary": "1 GiB virtual space per distinct set",
-        "action": "Stop",
-        "detail": "Parallel insertion can fall back to a shared set. The set itself can still fill. Exhaustion of this mapping has no new trial under the 512 MiB policy.",
-        "coverage": "Review",
-        "source": "README.md"
+        "boundary": "In-memory DISTINCT table, probes or grouped pairs fill",
+        "action": "Spill",
+        "detail": "Append overflow to a private local file per query and reduce independent partitions in parallel for eligible integers. Fall back to shared state, then exact sorted replay within quota. Other supported keys still use sorted replay.",
+        "coverage": "spill",
+        "source": "engine/sql/native/README.md"
       },
       {
         "id": "A07",
@@ -2207,6 +2200,26 @@
     ]
   },
   "changes": [
+    {
+      "date": "2027-01-02",
+      "label": "A07 · A15 · A18",
+      "title": "Kept full partitions and removed the short-list and narrow-plan cutoffs",
+      "why": "On 68 million distinct integers the native reader wrote 8.73 MiB locally instead of 520.75 MiB and used 3.79 of four CPUs. Wider plans now pass the same 77 direct and 57 indexed SQL checks as DuckDB and Iceblood. The indexed capacity matrix gained ten correct answers.",
+      "items": [
+        "A07",
+        "A15",
+        "A18",
+        "A06",
+        "V06"
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "label": "A07 · A14 · A16",
+      "title": "Completed direct SQL spill for distinct counts and text groups",
+      "why": "The new native reader answered 54 of 61 cases, up from 49. DuckDB and Iceblood answered all 61. At 68,000,123 keys the extra serial scan and local sort remain costly. The original 36-query total changed by about 0.1%. Explore parallel reduction under the same memory and disk budgets next.",
+      "items": ["A07", "A14", "A16"]
+    },
     {
       "date": "2027-01-02",
       "label": "A08 · A09 · A16",

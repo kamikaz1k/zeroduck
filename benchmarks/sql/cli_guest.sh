@@ -6,9 +6,9 @@ source /scripts/vm/scan_cases.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp -R "$1/." "$tmp/"
-mkdir -p "$tmp/.build"
+mkdir -p "$tmp/.build" "$tmp/bin"
 export ZERODUCK_SQL_READER=${3:-default}
-image="$tmp/.build/${4:-zeroduck-adaptive}"
+image="$tmp/${4:-bin/zeroduck}"
 cp "$tmp/reader" "$image"
 chmod +x "$image" "$tmp/table" "$tmp/zeroduck"
 echo "reader $(sha256sum < "$image")"
@@ -19,13 +19,14 @@ fi
 seen=0
 while IFS=$'\t' read -r name expected statement; do
   scan_setup "$name"
-  # FROM t is the portable spelling. The launcher resolves host files to
-  # absolute paths on native Linux. Only taxi has relative paths in the
-  # archived SQL. Resolve those to the identical absolute names too.
+  # FROM t is the portable spelling. The adapter canonicalizes paths,
+  # while the native CLI binds the supplied argument bytes. Match the
+  # spelling of both the SQL and the file list for this equivalence test.
   if [[ $name == taxi ]]; then
     relative="'taxi/"
     absolute="'$PWD/taxi/"
     sql=${sql//"$relative"/"$absolute"}
+    files=("${files[@]/#/$PWD/}")
   fi
   for query in "$statement" "$sql"; do
     "$tmp/zeroduck" -q "$query" -- "${files[@]}" </dev/null >"$tmp/one"
@@ -36,6 +37,11 @@ while IFS=$'\t' read -r name expected statement; do
       [[ ${observed%% *} == "$expected" ]] || { echo "Unexpected answer for $name" >&2; exit 1; }
     done
     cmp -s "$tmp/one" "$tmp/prompt"
+    if [[ $ZERODUCK_SQL_READER == default ]]; then
+      "$image" -q "$query" -- "${files[@]}" </dev/null >"$tmp/direct"
+      if ((rank_field)); then canonicalize_rank "$tmp/direct"; fi
+      cmp -s "$tmp/one" "$tmp/direct"
+    fi
     digest=$(printf %s "$query" | sha256sum)
     printf '%s %s %s %s\n' "$name" "${#files[@]}" "$expected" "${digest%% *}"
   done

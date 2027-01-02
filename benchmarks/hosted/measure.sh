@@ -63,5 +63,4 @@ if len(rows)!=37: raise ValueError("missing preflights")
 (Path(sys.argv[2])/'rows.json').write_text(json.dumps(rows))
 PY
 run open4 resident.py --rounds 6 --cpus 4 --requests 4
-run entry4 entrypoint.py --rounds 8 --cpus 4
 run extra4 collect.py extra --rounds 6 --cpus 4

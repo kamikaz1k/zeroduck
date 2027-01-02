@@ -1,0 +1,45 @@
+; k0. The 17th signed IN literal. x10 points to the delimiter, x13 is
+; the parsed value. Both parsers still check each signed token in full.
+; A heap pointer in x20 is distinct from the small connector flags.
+100080d2 03000014 300080d2 1f2003d5
+f1031eaa 9f0640f1 42050054 9f4200f1
+010d0054 e2030aaa 230280d2 1f2003d5
+; k12. Count remaining commas. At most one occupied slot per member
+; including repetitions. Double the next power of two for empty probes.
+44144038 84000034 9fb00071 6314839a
+fcffff17 7f4040f1 c80b0054 260080d2
+df0003eb 62000054 c600068b fdffff17
+c600068b e0031faa e10f068b 21400091
+620080d2 430480d2 04008092 050080d2
+c81b80d2 010000d4 1f0000f1 ab090054
+f40300aa c60400d1 860200f9 e6030a91
+; k40. Verify the complete prefix consists of equality alternatives.
+; A conjunction or a different operator cannot become membership.
+470080d2 cf20c1a8 1f0107eb a1080054
+18000094 470280d2 df0013eb 41ffff54
+; k48. Store the current member and feed the next literal back through
+; the original signed integer parser. x19 stays at the inline fence.
+e8030daa ef030daa 12000094 ed0308aa
+fe0311aa eb000034 7fb10071 21070054
+4a050091 500700b5 37000014 1f2003d5
+; k60. Two records suppress the single-comparison shortcuts. Both low
+; masks pass min/max conservatively. Bit 6 selects the large-set probe.
+f3030a91 e60880d2 e70c80d2 741a81a8
+7f1e81a8 700600b5 30000014 1f2003d5
+; k68. Insert a signed key in the slot found by the shared probe.
+; Zero has a separate presence word so no other value is reserved.
+e5031eaa e20314aa 0a000094 ff0100f1
+ef159f9a 4f0000f9 a0005fd6 1f2003d5
+1f2003d5 1f2003d5 1f2003d5 1f2003d5
+; k80. Lookup x15 in the immutable set x2. Return x2 address and x4
+; presence. Compare the whole 64-bit integer, including on wraparound.
+6f0200b4 410040f9 42400091 e3814fca
+24368fd2 e4c6b3f2 637c049b 638043ca
+6300018a 447863f8 a40000b4 9f000feb
+60000054 63040091 faffff17 420c038b
+9f0000f1 e4079f9a c0035fd6 42200091
+440040f9 c0035fd6 1f2003d5 1f2003d5
+; k104. Null filtering is the caller's job. Preserve the key/measure
+; cursor in x2 and the group base in x30 for all execution paths.
+e27bbfa9 e40f1ff8 220040f9 e5ffff97
+e10741f8 e27bc1a8 20005fd6 1f2003d5

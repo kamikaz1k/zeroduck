@@ -1,0 +1,21 @@
+; x576. Cold record sink. Preserve the live decoder registers.
+; x15 signed key or length-prefixed byte pointer (zero for FIFO),
+; x16 measure, w14 two NULL flags. x580 stages a key for a later page.
+f273bfa9 120080d2 06000014 1f2003d5
+f273bfa9 320080d2 1f2003d5 1f2003d5
+; x584. Save exactly 176 bytes, restoring from x620.
+e007bfa9 e20fbfa9 e417bfa9 e61fbfa9
+e827bfa9 ea2fbfa9 ec37bfa9 ee3fbfa9
+f047bfa9 fd7bbfa9 fc4b42f9 b20200b5
+; x596. Build the same wire header even for zero and NULL keys.
+ff8300d1 210080d2 ef0700a9 f07f01a9
+ee1f00b9 820740f9 42010036 ff0300f9
+0e010037 6f0000b5 42000094 02000014
+e1030faa 224440b8 e21b00b9 1f2003d5
+; x612. Copy all bytes before the page can be reused.
+e0030091 13feff97 ff830091 05000014
+10000094 03000014 1f2003d5 1f2003d5
+; x620. No pointer into a page escapes.
+fd7bc1a8 f047c1a8 ee3fc1a8 ec37c1a8
+ea2fc1a8 e827c1a8 e61fc1a8 e417c1a8
+e20fc1a8 e007c1a8 f273c1a8 c0035fd6

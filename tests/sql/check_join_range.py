@@ -29,10 +29,10 @@ def test(image):
         for register, value in registers.items():
             m.reg_write(REGISTER[int(register[1:])], value & MASK)
         # k123 used to be an unconditional jump to the scalar probe.
-        # The adaptive entry consumes the scan's cached plan in x17.
+        # The adaptive and external probes consume the scan's cached plan in x17.
         # Include the load and dispatch so the previous key cannot
         # leave a plausible but incorrect x17 for this test.
-        if start == 123 and kernel.source == "adaptive":
+        if start == 123 and kernel.cached_join_plan:
             start = 1988
         elif start == 123 and kernel.name == "shared":
             start = 5064
@@ -90,7 +90,7 @@ def test(image):
         m.mem_write(STACK+0x408, words(DIM))
         m.mem_write(STACK+0x430, words(CTX))
         m.mem_write(STACK+0x380, words(0))
-        if kernel.source == "adaptive":
+        if kernel.cached_join_plan:
             execute(4423, 4424)
             assert machine.u64(STACK+0x3d8) == CTX
         execute(1974, 4802, x10=HASH)

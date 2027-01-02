@@ -2,8 +2,9 @@
 
 [Which reader](../../../README.md) · [SQL dialect](../README.md) · [Capacity register](../../../benchmarks/analytics/CAPACITY.md) · [Measurements](../../../benchmarks/results/adaptive/README.md)
 
-The 79,216-byte Linux ARM64 reader is the default for local SQL file
-arguments and the REPL. `ZERODUCK_SQL_READER=sparse` selects the previous
+The 79,216-byte Linux ARM64 reader is the previous direct SQL build.
+Select it with `ZERODUCK_SQL_READER=adaptive`. The [default reader](../external/README.md)
+adds spill for exact distinct counts and byte groups. `ZERODUCK_SQL_READER=sparse` selects the previous
 74,672-byte build for historical comparisons. The file list, indexed SQL
 and remote readers have independent execution contracts.
 

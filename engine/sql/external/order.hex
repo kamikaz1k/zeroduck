@@ -1,0 +1,42 @@
+; x0. Cold-path entries into the existing checked I/O code.
+; Reject, open, start, drain, finish, read, swap generations, write.
+bffbff17 8ffcff17 befcff17 cdfcff17
+dcfcff17 ebfcff17 0afdff17 9dfcff17
+; x8. Copy x2 bytes from x0 to a disjoint x1. No speculative loads.
+030080d2 440003cb 9f2000f1 a3000054
+046863f8 246823f8 63200091 faffff17
+7f0002eb a0000054 04686338 24682338
+63040091 fbffff17 c0035fd6 1f2003d5
+; x24. Compare two records. Preserve x0,x1 and x9 up. Signed conditions
+; on return. x29 = 0 complete pair, 1 rank by descending count then key,
+; 2 group equality ignoring measure. NULL keys follow defined keys.
+bf0700f1 e1000054 020440f9 230440f9
+420041d2 630041d2 7f0002eb 01050054
+; x32. Each record has key, count, measure, 32-bit byte length and
+; two separate null bits. Byte keys carry their full payload at +32.
+021c40b9 231c40b9 44004092 65004092
+9f0005eb 41040054 040040f9 250040f9
+9f0005eb c1030054 041840b9 251840b9
+9f0005eb 41030054 06800091 27800091
+; x48. Equal-length labels. Consistent word order is sufficient.
+9f2000f1 e3000054 c58440f8 e88440f8
+842000d1 bf0008eb 21020054 f9ffff17
+040100b4 c5144038 e8144038 bf0008eb
+61010054 840400d1 64ffffb5 1f2003d5
+; x64. The NULL bit separates a NULL measure from integer zero.
+bf0b00f1 c0000054 5f0003eb 81000054
+020840f9 230840f9 5f0003eb c0035fd6
+; x72. Bottom-up mergesort of the x20 live pointers. x9 and x10 point
+; to different 8 MiB banks. x9 is the sorted bank on return.
+fd7bbfa9 0930a0d2 1f2003d5 8903098b
+0a10a0d2 1f2003d5 2a010a8b 0b0180d2
+92f27dd3 7f0112eb 82040054 2c01128b
+ed030aaa ee0309aa cf010b8b ff010ceb
+f0318c9a ef0310aa 11020b8b 3f020ceb
+31328c9a df0110eb e2000054 ff0111eb
+02010054 c00140f9 e10140f9 b5ffff97
+8d000054 e08540f8 03000014 1f2003d5
+c08540f8 a08500f8 df0110eb 43feff54
+ff0111eb 03ffff54 ee0311aa df010ceb
+c3fcff54 ec0309aa e9030aaa ea030caa
+6b010b8b dcffff17 fd7bc1a8 c0035fd6

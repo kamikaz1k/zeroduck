@@ -63,16 +63,84 @@ def checks():
          for i in (0, 1, 7, 8, 9, 1048575, 1048576)],
     )
     # The padded header leaves one extra slot for a second relation.
+    # r2240 and r2408 check the SQL and name budgets separately. This
+    # slice covers the schema offset before the long-name pool is added.
     count, base, tail = param("fields"), param("arena"), param("tail")
     extra = mul(choose(lt(count, 62), 0, sub(count, 62)), 64)
     yield fragment(
         "qa-bind", "schema-extent", 2294, 2299,
         [("fields", "x11"), ("arena", "x19"), ("tail", "x2")], {"sql": "x10", "more": "x2"},
-        [le(1, count), le(count, 512), le(base, U64 - (128 << 10)), le(tail, 49152)],
-        [eq(result("sql"), add(add(base, 12288), extra)), eq(result("more"), add(tail, extra)),
-         le(add(result("more"), 28 << 10), 128 << 10)],
-        [Case(dict(fields=i, arena=16, tail=49152), dict(sql=12304+k, more=49152+k))
-         for i in (1, 61, 62, 63, 64, 511, 512) for k in [max(0, i-62)*64]],
+        [le(1, count), le(count, 32768), le(base, U64 - (20 << 20)), le(tail, 49152)],
+        [eq(result("sql"), add(add(base, 0x201000), extra)), eq(result("more"), add(tail, extra)),
+         le(add(result("sql"), 256 << 10), add(base, 0x450000)),
+         le(result("more"), 0x20b080)],
+        [Case(dict(fields=i, arena=16, tail=49152), dict(sql=0x201010+k, more=49152+k))
+         for i in (1, 61, 62, 63, 64, 511, 512, 513, 1445, 4095, 4096, 4097, 32768)
+         for k in [max(0, i-62)*64]],
+    )
+    names, start, more = map(param, ("names", "start", "more"))
+    yield fragment(
+        "qa-bind", "name-pool-end", 2371, 2373,
+        [("start", "x10"), ("names", "x11"), ("more", "x2")], {"sql": "x10", "tail": "x2"},
+        [le(names, 192 << 10), le(start, U64 - (256 << 10)), le(more, 0x20b080)],
+        [eq(result("sql"), add(start, names)), le(add(result("sql"), 65536), add(start, 256 << 10)),
+         eq(result("tail"), add(more, names)), le(result("tail"), 0x23c000)],
+        [Case(dict(start=s, names=n, more=m), dict(sql=s+n, tail=m+n))
+         for s, n, m in ((4096, 0, 0), (123, 59001, 49152), (U64-(256 << 10), 192 << 10, 0x20b080))],
+    )
+    # Field zero is reserved. Even exact page multiples need another
+    # byte, and every vector must fit its own nine-page allocation.
+    for image, pc, src, dst in (("qa-bind", 2428, "x3", "x9"), ("qa-exec", 4736, "x9", "x10")):
+        extent = result("extent")
+        yield fragment(
+            image, "field-vector-" + image, pc, pc+3, [("fields", src)], {"extent": dst},
+            [le(64, count), le(count, 32768)],
+            [lt(count, extent), le(extent, 9 << 12), eq(band(extent, 4095), 0),
+             le(extent, add(count, 4096))],
+            [Case(dict(fields=n), dict(extent=(n // 4096 + 1)*4096))
+             for n in (64, 512, 513, 4095, 4096, 4097, 32767, 32768)],
+        )
+    encoded = param("encoded")
+    yield fragment(
+        "qa-exec", "join-split", 2377, 2378, [("encoded", "x0")], {"split": "x9"},
+        [le(band(encoded, 65535), 32768), le(encoded, 65536 + 32768)],
+        [eq(result("split"), choose(lt(encoded, 65536), encoded, sub(encoded, 65536)))],
+        [Case(dict(encoded=n+kind), dict(split=n))
+         for n in (0, 1, 1023, 1024, 1025, 32768) for kind in (0, 65536)],
+    )
+    # Both sides of a spill must accept a whole indivisible record.
+    stride, slot = param("stride"), result("slot")
+    for name, pc, last, src, dst in (
+        ("spill-cursor-width", 4748, 4752, "x2", "x6"),
+        ("spill-buffer-width", 4756, 4759, "x26", "x27"),
+    ):
+        yield fragment(
+            "qa-exec", name, pc, last, [("stride", src)], {"slot": dst},
+            [le(32, stride), le(stride, 2 << 20)],
+            [eq(slot, choose(le(stride, 65536), 65536, stride)),
+             le(stride, slot), le(slot, 2 << 20), le(shl(slot, 3), 16 << 20)],
+            [Case(dict(stride=n), dict(slot=max(n, 65536)))
+             for n in (32, 65504, 65536, 65568, 2 << 20)],
+        )
+    # Packing preserves both the number of bytes and the frame bound.
+    # Preconditions describe the state before copying any label bytes.
+    used, left = param("used"), param("left")
+    staged, rest, take = result("staged"), result("rest"), result("take")
+    yield fragment(
+        "qa-exec", "pack-labels", 4012, 4020,
+        [("stride", "x14"), ("used", "x6"), ("left", "x12"), ("addr", "x15")],
+        {"staged": "x6", "rest": "x12", "take": "x5", "dest": "x4"},
+        [le(64, stride), le(stride, 2 << 20), lt(used, sub(stride, 16)),
+         le(1, left), le(left, 64 << 20), le(param("addr"), U64 - (2 << 20))],
+        [lt(used, staged), lt(rest, left), eq(add(rest, take), left), eq(add(used, take), staged),
+         le(add(staged, 16), stride), any_of(eq(rest, 0), eq(add(staged, 16), stride)),
+         eq(result("dest"), add(add(param("addr"), 16), used)),
+         le(add(result("dest"), take), add(param("addr"), stride))],
+        [Case(dict(stride=s, used=u, left=n, addr=128),
+              dict(staged=u+k, rest=n-k, take=k, dest=144+u))
+         for s, u, n in ((64, 47, 1), (128, 55, 57), (65920, 0, 85),
+                         (65920, 65875, 85), (2 << 20, 0, 64 << 20))
+         for k in [min(n, s-16-u)]],
     )
     # The discovery pass reuses the ordinary lexer. For a matched slot in
     # 1..63, retain all previous selections and set exactly the requested bit.

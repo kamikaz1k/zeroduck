@@ -1,6 +1,10 @@
 # ZeroDuck read SQL compared with DuckDB
 
-This table covers the default local reader. The separate
+This table records the earlier shared SQL reader on the five orders.
+The [native CLI](native/README.md) now accepts larger lists and projections,
+including multiple conjunctive membership tests on a join key. See the
+[three-engine plan tests](../../benchmarks/results/partitioned/README.md)
+for current limits versus DuckDB and Iceblood. The separate
 [analytical worker pool](analytics/README.md) supports multiple indexed
 keys, computed projections, grouped measures, AVG and HAVING on a
 single table. Its [measured results](../../benchmarks/results/analytics/README.md)

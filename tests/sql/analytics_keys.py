@@ -19,7 +19,7 @@ PENDING = STATE + 0x500
 GROUP = HEAP + 2 * MIB
 LABELS = HEAP + 109 * MIB
 ARENA = 113 * MIB
-PLAN = HEAP + 0x7080000
+PLAN = HEAP + 146 * MIB
 STACK = 0x200000
 LEFT, RIGHT = 0x101000, 0x111000  # end of each readable page
 REG = [getattr(arm, f"UC_ARM64_REG_X{i}") for i in range(31)]
@@ -55,7 +55,7 @@ class Reader:
             (LABELS, 3 * MIB),
             (HEAP + 112 * MIB, 512 * 1024),
             (PLAN, 4096),
-            (PLAN + (16 << 10), 4096),
+            (PLAN + 2 * MIB, 4096),
             (HEAP + ARENA, 16384),
             (HEAP + 29 * MIB, 4096),
         ):
@@ -162,6 +162,46 @@ def check_strings():
         pos += 16 + n
         assert m.get(STATE + 48) == pos
     print(checks, "guarded lexical comparisons, inline and extended labels up to the guard page")
+
+
+def check_packing():
+    """Exercise complete and partial continuations, including consecutive keys."""
+    rng = random.Random(7441)
+    checks = 0
+    # A pair has room for 112 label bytes per continuation. A triple
+    # has room for 176, with inline fields omitted from that byte stream.
+    for lengths in ((57,), (96,), (97,), (111, 0), (112, 56), (113, 2),
+                    (57, 58), (66, 0, 110), (66, 1, 111), (500, 57, 400),
+                    (57, 57, 57), (58, 59, 59), (58, 59, 60), (0, 1, 56)):
+        row = Reader()
+        stride = 64 * len(lengths)
+        # Put garbage in unfilled bytes. They must never be transmitted.
+        for base in (PLAN - 2*MIB, PLAN + 8*MIB, PLAN + 10*MIB):
+            row.cpu.mem_map(base, 4096, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
+            row.cpu.mem_write(base, b"!" * 4096)
+        row.put(HEAP+24, len(lengths))
+        row.put(STATE+80, stride)
+        original = expected = labels = b""
+        for length in lengths:
+            text = rng.randbytes(length)
+            original += row.key(text, mask=0)
+            if length > 56:
+                expected += pack("<QQ48x", 58, length)
+                labels += text
+            else:
+                expected += record(text)
+        row.cpu.mem_write(GROUP, original)
+        row.run(3992, {1: GROUP, 2: stride})
+        assert row.cpu.mem_read(GROUP, stride) == original
+        frames = []
+        for start in range(0, len(labels), stride-16):
+            payload = labels[start:start+stride-16]
+            frames.append((pack("<QQ", 59, len(payload)) + payload).ljust(stride, b"\0"))
+        wanted = b"".join(frames) + expected
+        assert row.get(STATE+128) == len(wanted)
+        assert row.cpu.mem_read(PLAN - 2*MIB, len(wanted)+1) == wanted + b"!", lengths
+        checks += 1
+    print(checks, "packed text rows, exact boundaries, private offsets and padding checked")
 
 
 def check_interning():
@@ -298,7 +338,7 @@ def check_membership():
                     other = value[:i] + bytes([value[i] ^ 128]) + value[i + 1 :]
                     trial(value, [other], null)
                     trial(value, [other, value[:1], value], null)
-    # Exercise every position up to the 16-item binder limit. Change lengths
+    # Exercise every position up to the inline threshold. Change lengths
     # across the fast and general comparison paths within the same list.
     for size in (15, 16):
         literals = [bytes([i]) * i for i in range(size)]
@@ -312,6 +352,7 @@ if __name__ == "__main__":
         raise RuntimeError("Enable assertions")
     check_strings()
     check_membership()
+    check_packing()
     check_interning()
     check_policy()
     check_probe_wrap()

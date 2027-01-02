@@ -1,12 +1,12 @@
 ; @4232 The binder places whole arrays either inline or after the
 ; fixed header. The driver inserts the budget just after the header.
 ; Descriptors start at +576 KiB. Constants start at +832 KiB.
-621640f9 5f0440f1 485ffe54 620100b4
-61424291 5f4000f1 42e47ad3 69000054
+621640f9 5f2040f1 485ffe54 620100b4
+41027091 5f4000f1 42e47ad3 69000054
 88efff97 05000014 e00301aa 61021091
-20f3ff97 1f2003d5 627a40b9 5f0840f1
+20f3ff97 1f2003d5 627a40b9 5f2040f1
 ; @4248 Read full literal slots, including those from nested CASE.
-885dfe54 620100b4 61424391 5f0001f1
+885dfe54 620100b4 41027891 5f0001f1
 42ec7cd3 69000054 7aefff97 05000014
 e00301aa 61022091 12f3ff97 1f2003d5
 cc000014 1f2003d5 1f2003d5 1f2003d5

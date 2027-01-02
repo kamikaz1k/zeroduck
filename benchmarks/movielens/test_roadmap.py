@@ -51,6 +51,35 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(set(read_data(page)["joinCheck"]), {"wide", "fast", "archive"})
         self.assertIn('id="snJoins"', page)
         self.assertIn('id="snStrategies"', page)
+        self.assertIn('id="snPartition"', page)
+        self.assertIn('snPartitionCase', page)
+        self.assertIn('snPartitionStat', page)
+        partitioned = read_data(page)["partitionCheck"]
+        latest = json.loads((RESULTS / "partitioned/summary.json").read_bytes())
+        for k in ("stress", "startup", "sizes", "total"):
+            self.assertEqual(partitioned[k], latest[k])
+        self.assertEqual(set(partitioned["repeats"]), set(latest["recheck"]))
+        for k, pair in partitioned["repeats"].items():
+            for stage, label in (("first", "archive"), ("repeat", "recheck")):
+                for m in ("ms", "cpuMs"):
+                    self.assertEqual(pair[stage][m], latest[label][k][m])
+        self.assertIn("snRetestCase", page)
+        self.assertEqual(set(partitioned["stress"]), {"ordered", "permuted", "groups", "repeated", "larger"})
+        self.assertIn('id="snSpill"', page)
+        self.assertIn('snSpillCase', page)
+        spill = read_data(page)["spillCheck"]
+        summary = json.loads((RESULTS / "external/summary.json").read_bytes())
+        self.assertEqual(spill["all"]["ms"], summary["aggregate"]["all"]["ms"])
+        self.assertEqual(spill["all"]["count"], 36)
+        self.assertEqual(spill["distinct-68m"]["rounds"], 1)
+        self.assertNotIn("adaptive", spill["million"]["ms"])
+        self.assertIn("adaptive", spill["million-scalar"]["ms"])
+        self.assertEqual(set(spill["open"]["ms"]), {"external", "adaptive", "duck", "ice"})
+        for key, row in spill.items():
+            self.assertTrue({"external", "duck", "ice"} <= row["ms"].keys())
+            if "localMiB" in row:
+                self.assertEqual(set(row["ms"]), set(row["localMiB"]))
+            self.assertIn(key + ":", page.replace('"', ''))
         self.assertIn('snStrategyCase', page)
         checks = read_data(page)["strategyCheck"]
         self.assertEqual(len(checks), 18)

@@ -7,13 +7,31 @@
 [Open the local report](http://127.0.0.1:8798/movielens/plan#node) ·
 [Earlier ZeroDuck sizes](../results/sizes/README.md)
 
-This is a local comparison of the default `zeroduck-adaptive` ARM64 reader,
+This is a local comparison of the standalone [`bin/zeroduck`](../../engine/sql/native/README.md) ARM64 CLI,
 [DuckDB 2.0.1](https://github.com/duckdb/duckdb/releases/tag/v2.0.1) and
 [Iceblood 0.5.0](https://github.com/nicosuave/iceblood/releases/tag/v0.5.0).
 It measures the same Parquet inputs with the same machine budget. Call
 paths, supported SQL and output protocols differ. There is no object storage
 traffic during the queries. No remote index, Python analytics adapter,
 streaming reader or distributed runtime is included in the native image.
+
+The primary runner calls `bin/zeroduck -q SQL [--dimension FILE] -- FILE...`
+directly. Only the session lane needs `engine/repl.sh`. The archived
+[spill comparison](../results/external/README.md) used the raw 85,056-byte
+SQL core. `bash benchmarks/single_node/external.sh check` runs the direct SQL
+matrix, pressure controls and untimed CLI checks. For offline replay,
+run `python3 -B -S benchmarks/single_node/external_report.py`. The earlier
+recordings below cover different readers and some include shell timing.
+Keep those historical results separate.
+
+The [partitioned comparison](../results/partitioned/README.md) measures
+the current and first native CLIs alongside both reference engines in
+the same Linux guest. Use `bash benchmarks/single_node/partitioned.sh`
+with `check`, `plans` or `indexed` for correctness. The separate `archive`,
+`startup` and `stress` runs require the full local inputs. The
+[offline verifier](partitioned_report.py) checks result hashes, execution
+order, trial counts and the per-engine CPU and memory settings before
+reconstructing the chart.
 
 The [adaptive comparison](../results/adaptive/README.md) records 36
 archive queries, grouped counts and join controls on four CPUs. It also
@@ -42,6 +60,11 @@ Its results form a separate series. Both use native Linux ARM64.
 
 ## What the clocks measure
 
+The longer session and startup study below has a separate schedule from
+[the spill trials](../results/external/README.md). Current local runs score
+3,294 native and session answers. The original recording included 1,296
+additional timings from a four-way comparison with the shell.
+
 | Question | Start | Stop | Repetitions per engine |
 |---|---|---|---:|
 | Cold startup | Just before Linux fork | First observed open of the input Parquet file | 72 |
@@ -49,7 +72,7 @@ Its results form a separate series. Both use native Linux ARM64.
 | Cached executable, new process | Both milestones above with resident input and executable pages | First open and exit | 72 |
 | Local SQL | Before fork with the normal file cache | Process exit after CSV | 12 on eight CPUs, 6 on one CPU |
 | Existing session | Before writing the second SQL request | Last expected CSV row or final Arrow status | 6 on eight CPUs |
-| Shell path handling | Before fork with absolute paths for every engine | Process exit after CSV | 8 on eight CPUs |
+| Historical shell path handling only | Before fork with absolute paths for every engine | Process exit after CSV | 8 on eight CPUs |
 | Additional queries | Before fork with the normal file cache | Process exit after CSV | 6 on eight CPUs |
 
 **Cold** is scoped to Linux file pages. Each engine runs from a private
@@ -57,8 +80,8 @@ copy in the guest. [The collector](collect.py) flushes and requests eviction
 of only those files using `POSIX_FADV_DONTNEED`. It verifies the actual page
 counts with `mincore` before every launch. The cold condition requires zero
 resident pages. The cached control requires all pages resident. Both include
-the executable and [five-row file](../../examples/orders.parquet). For
-`./zeroduck` we include all three script files too. There is no global cache
+the executable and [five-row file](../../examples/orders.parquet). The older
+`./zeroduck` recordings included all three script files too. There is no global cache
 drop, VM boot, cold host disk guarantee or shared-library eviction. An
 initial pilot left some Iceblood pages resident and was discarded before
 scoring. The collector retries until the requested state is verified, or
@@ -104,8 +127,8 @@ execution time.
 - [Case definitions](cases.py) keep the original SQL and expected answer
   hashes. For joins, ZeroDuck receives relations t and d as command-line
   paths. DuckDB and Iceblood see the same paths inside `read_parquet`
-  with aliases preserved. The shell control expands each input to an absolute
-  path for every engine and includes the ordinary file-by-file checks in
+  with aliases preserved. The historical shell control expanded each input to an absolute
+  path for every engine and included the ordinary file-by-file checks in
   `./zeroduck`. Direct native SQL bypasses those shell checks.
 - Reference answers come from the existing [scan](../sql/cases.tsv),
   [join](../sql/joins/answers.txt) and additional query fixtures.
@@ -123,7 +146,7 @@ execution time.
   or disk-cap test. Scratch and result files stay on local Linux disk.
 - Every trial checks the answers. Before timing we run an untimed
   verification per engine and query. Engine order uses all permutations,
-  shuffled with a fixed seed. The four-way shell control uses two balanced
+  shuffled with a fixed seed. The historical four-way control used two balanced
   Latin squares. Cold and cached order alternate. The query order is fixed.
   Repeating a query can warm the page cache, which is left alone outside
   the startup test. The data is larger than guest RAM.
@@ -154,8 +177,9 @@ environment and PyArrow. This works offline, without a VM or large dataset.
 For new measurements use the existing [Apple guest](../vm/README.md),
 with its original local files, [holdout inputs](../vm/holdout.sh),
 pinned DuckDB CLI, `/scripts` and `/inputs` mounts and the project
-[guest Python runtime](../scatter/README.md). Build the current
-`.build/zeroduck-adaptive` with `bash tests/sql/layout.sh` and prepare the [join inputs](../sql/joins/fixtures.py)
+[guest Python runtime](../scatter/README.md). Run `bash examples/setup.sh --native`
+for the packer. The runner rebuilds `bin/zeroduck` and verifies the
+release pins. Prepare the [join inputs](../sql/joins/fixtures.py)
 including the scale and TPC-H files. The first invocation downloads the
 pinned Iceblood release archive if absent. The archive and release
 executables are checksum checked. No CLI is redistributed here.

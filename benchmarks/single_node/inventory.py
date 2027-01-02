@@ -74,8 +74,10 @@ def data_inventory():
 
 
 def main():
-    support = {s:dict(bytes=(WORK/s).stat().st_size, sha=file_hash(WORK/s))
-               for s in ("zeroduck", "table", "engine/repl.sh")}
+    require(binaries(WORK)["zero"] == WORK / "bin/zeroduck", "expected standalone CLI")
+    # Only the session lane needs the prompt. Cold starts time the ELF alone.
+    prompt = WORK / "engine/repl.sh"
+    support = {"engine/repl.sh": dict(bytes=prompt.stat().st_size, sha=file_hash(prompt))}
     result = dict(policy=read_env(), images={e:executable(p) for e,p in binaries(WORK).items()},
                   support=support, **data_inventory())
     result["tools"] = {cmd:output(cmd, "--version").decode().splitlines()[0]

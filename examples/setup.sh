@@ -1,7 +1,11 @@
 #!/bin/bash
-# Install only the checksum-pinned packer needed for the example reader.
+# Pack the standalone reader. With --native, skip host adapter setup.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+[[ $# == 0 || ( $# == 1 && $1 == --native ) ]] || {
+  echo 'Usage: bash examples/setup.sh [--native]' >&2
+  exit 2
+}
 version=v0.14.1
 case $(uname -sm) in
   'Darwin arm64') platform=darwin-arm64; sha=1e5abd9acce99bffdf68bba3534daf2b4dbf4c4887ecf45c4e5f5bda410c0d7f ;;
@@ -34,6 +38,9 @@ if [[ ! -e .tools/zero && ! -L .tools/zero ]]; then
 fi
 verify .tools/zero
 [[ -x .tools/zero ]] || { echo 'The existing .tools/zero is not executable.' >&2; exit 2; }
+bash engine/sql/native/build.sh
+echo 'Ready for Linux ARM64. Run bin/zeroduck -q "SELECT count(*) FROM t" examples/orders.parquet'
+if [[ ${1:-} == --native ]]; then exit 0; fi
 if [[ $platform != linux-arm64 ]]; then
   docker version --format 'Using Docker {{.Server.Version}}'
   image=rust:1.90-slim-bookworm
@@ -41,4 +48,4 @@ if [[ $platform != linux-arm64 ]]; then
     docker pull --platform linux/arm64 "$image"
   fi
 fi
-echo 'Ready. Start the SQL prompt with ./zeroduck'
+echo 'For the interactive prompt, run ./zeroduck'

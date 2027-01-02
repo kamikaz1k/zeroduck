@@ -1,12 +1,12 @@
 {
-  "base": "446c9d0d59149280bdd374b85adabe4f795d9ded",
+  "base": "cd119ea29ef4f68aab3095349463d6e75b861b98",
   "checks": [
     {
       "code": 0,
       "command": "python3 -B -S workspace/facts.py",
       "group": "audit",
       "key": "facts",
-      "seconds": 0.19,
+      "seconds": 0.2,
       "state": "pass",
       "what": "Reader defaults, proof controls, capability page"
     },
@@ -16,7 +16,7 @@
       "command": "python3 -B -S tests/sql/test_conformance.py -v",
       "group": "audit",
       "key": "sql-conformance",
-      "seconds": 0.08,
+      "seconds": 0.07,
       "state": "pass",
       "what": "Select the SQL test runtime from the ELF target and host architecture"
     },
@@ -34,7 +34,7 @@
       "command": "python3 -B -S benchmarks/analytics/test_receipt.py -v",
       "group": "audit",
       "key": "analytics-report",
-      "seconds": 0.47,
+      "seconds": 0.48,
       "state": "pass",
       "what": "Recompute analytical benchmark pairs, resource profiles and dashboard values"
     },
@@ -44,7 +44,7 @@
       "command": "python3 -B -S workspace/test_workspace.py -v",
       "group": "audit",
       "key": "workspace",
-      "seconds": 1.38,
+      "seconds": 1.33,
       "state": "pass",
       "what": "Detect drift, skipped checks and mismatched receipts"
     },
@@ -54,7 +54,7 @@
       "command": "python3 -B -S benchmarks/movielens/test_roadmap.py -v",
       "group": "audit",
       "key": "roadmap",
-      "seconds": 0.66,
+      "seconds": 0.72,
       "state": "pass",
       "what": "Roadmap, dependencies, references and exports"
     },
@@ -63,7 +63,7 @@
       "command": "python3 -B -S benchmarks/sql/joins/compact.py",
       "group": "audit",
       "key": "sql-archive",
-      "seconds": 1.03,
+      "seconds": 1.05,
       "state": "pass",
       "what": "Local SQL and join result archive"
     },
@@ -100,7 +100,7 @@
       "command": "python3 -B -S benchmarks/remote_stream/test_report.py -v",
       "group": "audit",
       "key": "report-controls",
-      "seconds": 2.14,
+      "seconds": 2.22,
       "state": "pass",
       "what": "Reject damaged benchmark records"
     },
@@ -109,7 +109,7 @@
       "command": "python3 -B -S benchmarks/scatter/report.py --check-dashboard",
       "group": "audit",
       "key": "scatter-report",
-      "seconds": 0.14,
+      "seconds": 0.13,
       "state": "pass",
       "what": "Verify S13 against DuckDB, original masks, limits and dashboard"
     },
@@ -119,7 +119,7 @@
       "command": "python3 -B -S benchmarks/scatter/test_report.py -v",
       "group": "audit",
       "key": "scatter-controls",
-      "seconds": 0.31,
+      "seconds": 0.3,
       "state": "pass",
       "what": "Reject incomplete local comparisons and chart drift"
     },
@@ -128,7 +128,7 @@
       "command": "python3 -B -S benchmarks/elastic/audit.py --check-dashboard",
       "group": "audit",
       "key": "elastic-report",
-      "seconds": 0.26,
+      "seconds": 0.3,
       "state": "pass",
       "what": "Check S14 and S12 plans, R2 traffic, recovery and dashboard against saved observations"
     },
@@ -138,7 +138,7 @@
       "command": "python3 -B -S benchmarks/elastic/test_audit.py -v",
       "group": "audit",
       "key": "elastic-controls",
-      "seconds": 0.42,
+      "seconds": 0.49,
       "state": "pass",
       "what": "Reject missing requests, incorrect answers, mixed profiles and stale dashboard data"
     },
@@ -148,7 +148,7 @@
       "command": "python3 -B -S benchmarks/elastic/test_protocol.py -v",
       "group": "audit",
       "key": "elastic-protocol",
-      "seconds": 0.82,
+      "seconds": 1.04,
       "state": "pass",
       "what": "Exercise disk and R2 checkpoint ownership, attempts, limits and recovery offline"
     },
@@ -157,7 +157,7 @@
       "command": "node benchmarks/elastic/test_read_binding.mjs",
       "group": "audit",
       "key": "elastic-binding",
-      "seconds": 0.09,
+      "seconds": 0.08,
       "state": "pass",
       "what": "Verify only pinned input reads can reach the default R2 binding"
     },
@@ -166,7 +166,7 @@
       "command": "python3 -B -S benchmarks/platforms/evidence.py --check-dashboard",
       "group": "audit",
       "key": "pool-report",
-      "seconds": 0.26,
+      "seconds": 0.28,
       "state": "pass",
       "what": "Check Lambda emulator and EKS Distro trials, sizing, faults and diagram values"
     },
@@ -176,7 +176,7 @@
       "command": "python3 -B -S benchmarks/platforms/test_exchange.py -v",
       "group": "audit",
       "key": "peer-protocol",
-      "seconds": 0.54,
+      "seconds": 0.53,
       "state": "pass",
       "what": "Check partition identity, owner coverage, resource caps and retry fencing"
     },
@@ -185,7 +185,7 @@
       "command": "python3 -B -S benchmarks/platforms/writer_evidence.py",
       "group": "audit",
       "key": "ice-report",
-      "seconds": 0.15,
+      "seconds": 0.14,
       "state": "pass",
       "what": "Check physical inventory, update lag, paired reads and dashboard against the archived ledger"
     },
@@ -195,7 +195,7 @@
       "command": "python3 -B -S benchmarks/platforms/test_rounds.py -v",
       "group": "audit",
       "key": "rounds-protocol",
-      "seconds": 0.66,
+      "seconds": 0.61,
       "state": "pass",
       "what": "Check staged coverage, input sides, delayed release, compression limits and recovery"
     },
@@ -205,7 +205,7 @@
       "command": "python3 -B -S benchmarks/platforms/test_membership.py -v",
       "group": "audit",
       "key": "capacity-protocol",
-      "seconds": 0.32,
+      "seconds": 0.26,
       "state": "pass",
       "what": "Check admission, stale replies, retirement and bounded range scheduling"
     },
@@ -215,7 +215,7 @@
       "command": "python3 -B -S benchmarks/platforms/test_capacity_receipts.py -v",
       "group": "audit",
       "key": "capacity-report",
-      "seconds": 0.31,
+      "seconds": 0.3,
       "state": "pass",
       "what": "Recompute paired read, network and recovery metrics and reject inconsistent receipts"
     },
@@ -225,7 +225,7 @@
       "command": "python3 -B -S benchmarks/platforms/test_mirror.py -v",
       "group": "audit",
       "key": "mirror-storage",
-      "seconds": 0.49,
+      "seconds": 0.43,
       "state": "pass",
       "what": "Check mirror isolation, digest reuse, capacity, rollback and teardown without Docker"
     },
@@ -235,7 +235,7 @@
       "command": "python3 -B -S benchmarks/platforms/test_spill.py -v",
       "group": "audit",
       "key": "spill-protocol",
-      "seconds": 1.84,
+      "seconds": 1.85,
       "state": "pass",
       "what": "Check disk caps, expiry, final streams, digest failures and cancelled attempts"
     },
@@ -244,7 +244,7 @@
       "command": "python3 -B -S benchmarks/platforms/external_evidence.py",
       "group": "audit",
       "key": "spill-report",
-      "seconds": 0.2,
+      "seconds": 0.15,
       "state": "pass",
       "what": "Verify matched SQL results, memory caps, local disk traffic and read-only object requests"
     },
@@ -262,7 +262,7 @@
       "command": "python3 -B -S benchmarks/platforms/exchange_evidence.py",
       "group": "audit",
       "key": "peer-report",
-      "seconds": 0.19,
+      "seconds": 0.2,
       "state": "pass",
       "what": "Verify paired one, two and four reducer results and the measured dashboard"
     },
@@ -271,7 +271,7 @@
       "command": "python3 -B -S benchmarks/platforms/relation_evidence.py",
       "group": "audit",
       "key": "relation-report",
-      "seconds": 0.31,
+      "seconds": 0.26,
       "state": "pass",
       "what": "Check distributed SQL results, operator bindings, identical limits, retries and network bytes"
     },
@@ -301,7 +301,7 @@
       "command": "python3 -B -S benchmarks/platforms/test_budget.py -v",
       "group": "audit",
       "key": "pool-budget",
-      "seconds": 1.6,
+      "seconds": 1.17,
       "state": "pass",
       "what": "Single-writer pool ledger, kill boundaries, changed limits and failed disk updates"
     },
@@ -310,7 +310,7 @@
       "command": "python3 -B -S benchmarks/platforms/budget_trials.py --check-dashboard",
       "group": "audit",
       "key": "pool-budget-report",
-      "seconds": 0.3,
+      "seconds": 0.2,
       "state": "pass",
       "what": "Ledger restarts, two sets of 896 local answers, request counts and dashboard figures"
     },
@@ -320,7 +320,7 @@
       "command": "python3 -B -S benchmarks/platforms/test_evidence.py -v",
       "group": "audit",
       "key": "pool-controls",
-      "seconds": 4.74,
+      "seconds": 4.65,
       "state": "pass",
       "what": "Reject incomplete trials, incorrect answers, unpaired access and false cost claims"
     },
@@ -329,7 +329,7 @@
       "command": ".venv/bin/python -B workspace/environment.py",
       "group": "build",
       "key": "tools",
-      "seconds": 0.2,
+      "seconds": 0.19,
       "state": "pass",
       "what": "Pinned packer, prover, solvers and Python packages"
     },
@@ -338,7 +338,7 @@
       "command": "bash tests/layout.sh",
       "group": "build",
       "key": "layout",
-      "seconds": 9.27,
+      "seconds": 9.7,
       "state": "pass",
       "what": "Build positional and SQL readers, check memory maps"
     },
@@ -347,16 +347,44 @@
       "command": "python3 -B -S benchmarks/single_node/adaptive_report.py",
       "group": "audit",
       "key": "adaptive-report",
-      "seconds": 0.26,
+      "seconds": 0.25,
       "state": "pass",
       "what": "Verify matched answers, trial order, capacity boundaries and strategy timings"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S benchmarks/single_node/test_partitioned_report.py -v",
+      "group": "audit",
+      "key": "partitioned-report",
+      "seconds": 0.23,
+      "state": "pass",
+      "what": "Recheck native spill, startup, wider plan boundaries, balanced runs and comparison controls"
+    },
+    {
+      "code": 0,
+      "command": "python3 -B -S benchmarks/single_node/external_report.py",
+      "group": "audit",
+      "key": "external-report",
+      "seconds": 0.19,
+      "state": "pass",
+      "what": "Replay all native SQL spill receipts and reject broken comparisons"
+    },
+    {
+      "cases": 4,
+      "code": 0,
+      "command": "python3 -B -S benchmarks/single_node/test_external_report.py",
+      "group": "audit",
+      "key": "external-audit-tests",
+      "seconds": 0.26,
+      "state": "pass",
+      "what": "Reject wrong, unbalanced or incomplete native spill receipts"
     },
     {
       "code": 0,
       "command": ".venv/bin/python -B benchmarks/single_node/test_single_node.py -v",
       "group": "build",
       "key": "single-node",
-      "seconds": 4.41,
+      "seconds": 4.74,
       "state": "pass",
       "what": "Check startup page residency, SQL answers and three-engine single-node timings"
     },
@@ -365,7 +393,7 @@
       "command": "bash engine/sql/analytics/build.sh",
       "group": "build",
       "key": "analytics-layout",
-      "seconds": 0.82,
+      "seconds": 0.91,
       "state": "pass",
       "what": "Pack analytical SQL, audit image pins, branch targets and memory layout"
     },
@@ -374,7 +402,7 @@
       "command": ".venv/bin/python -B tests/sql/analytics_keys.py",
       "group": "build",
       "key": "analytics-keys",
-      "seconds": 0.2,
+      "seconds": 0.21,
       "state": "pass",
       "what": "Guarded comparisons, memo collisions and independent worker labels"
     },
@@ -383,7 +411,7 @@
       "command": ".venv/bin/python -B benchmarks/platforms/mirror_fixture.py",
       "group": "build",
       "key": "mirror-generation",
-      "seconds": 1.17,
+      "seconds": 1.23,
       "state": "pass",
       "what": "Regenerate the 4,097-file fixture in memory and check all file spans and posting boundaries"
     },
@@ -392,7 +420,7 @@
       "command": "bash tests/sql/layout.sh --stages",
       "group": "build",
       "key": "variants",
-      "seconds": 5.84,
+      "seconds": 6.09,
       "state": "pass",
       "what": "Historical join layouts and corruption controls"
     },
@@ -401,7 +429,7 @@
       "command": "python3 -B -S workspace/facts.py --images",
       "group": "build",
       "key": "images",
-      "seconds": 0.26,
+      "seconds": 0.2,
       "state": "pass",
       "what": "Match actual ELF bytes to archived CPU instruction claims"
     },
@@ -410,7 +438,7 @@
       "command": "bash benchmarks/tpch/pack.sh",
       "group": "build",
       "key": "wide-build",
-      "seconds": 1.04,
+      "seconds": 0.89,
       "state": "pass",
       "what": "Pack 64-bit index study"
     },
@@ -419,7 +447,7 @@
       "command": ".venv/bin/python -B benchmarks/tpch/layout.py",
       "group": "build",
       "key": "wide-layout",
-      "seconds": 0.09,
+      "seconds": 0.07,
       "state": "pass",
       "what": "64-bit index layouts and pins"
     },
@@ -428,7 +456,7 @@
       "command": ".venv/bin/python -B tests/sql/check_plans.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "sql-plans",
-      "seconds": 0.78,
+      "seconds": 0.81,
       "state": "pass",
       "what": "Emulate SQL plan selection"
     },
@@ -437,7 +465,7 @@
       "command": ".venv/bin/python -B tests/sql/text_copy.py",
       "group": "build",
       "key": "text-copy",
-      "seconds": 0.6,
+      "seconds": 0.59,
       "state": "pass",
       "what": "Bounded Zstandard copies and four unsafe mutations"
     },
@@ -446,7 +474,7 @@
       "command": ".venv/bin/python -B tests/sql/text_offsets.py",
       "group": "build",
       "key": "text-offsets",
-      "seconds": 4.85,
+      "seconds": 4.92,
       "state": "pass",
       "what": "Hybrid dictionary IDs, PLAIN queues and numeric gather exits"
     },
@@ -455,7 +483,7 @@
       "command": ".venv/bin/python -B tests/sql/check_plans.py --reader .build/zeroduck-text",
       "group": "build",
       "key": "text-plans",
-      "seconds": 0.78,
+      "seconds": 0.81,
       "state": "pass",
       "what": "Check plans in the packed text image"
     },
@@ -465,7 +493,7 @@
       "group": "build",
       "key": "stream-io",
       "reference": "stream/io.json",
-      "seconds": 3.87,
+      "seconds": 3.88,
       "state": "pass",
       "what": "Emulate short, interrupted and failed local I/O"
     },
@@ -475,7 +503,7 @@
       "group": "build",
       "key": "remote-io",
       "reference": "remote_stream/reader-io.json",
-      "seconds": 2.95,
+      "seconds": 2.93,
       "state": "pass",
       "what": "Emulate remote file handoff and failure"
     },
@@ -484,7 +512,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_plans.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "join-plans",
-      "seconds": 0.37,
+      "seconds": 0.35,
       "state": "pass",
       "what": "Join plans emulation"
     },
@@ -502,7 +530,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_range.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "join-range",
-      "seconds": 0.27,
+      "seconds": 0.26,
       "state": "pass",
       "what": "Join range emulation"
     },
@@ -511,7 +539,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_range.py --reader .build/zeroduck-sparse",
       "group": "build",
       "key": "sparse-join-range",
-      "seconds": 0.25,
+      "seconds": 0.26,
       "state": "pass",
       "what": "Sparse join range emulation"
     },
@@ -529,7 +557,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_attributes.py --reader .build/zeroduck-sparse",
       "group": "build",
       "key": "sparse-join-attributes",
-      "seconds": 0.5,
+      "seconds": 0.48,
       "state": "pass",
       "what": "Sparse join attributes emulation"
     },
@@ -538,7 +566,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_worker.py --reader .build/zeroduck-shared",
       "group": "build",
       "key": "join-worker",
-      "seconds": 0.42,
+      "seconds": 0.37,
       "state": "pass",
       "what": "Join worker emulation"
     },
@@ -547,7 +575,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_worker.py --reader .build/zeroduck-sparse",
       "group": "build",
       "key": "sparse-join-worker",
-      "seconds": 0.52,
+      "seconds": 0.47,
       "state": "pass",
       "what": "Sparse join worker emulation"
     },
@@ -556,7 +584,7 @@
       "command": ".venv/bin/python -B tests/sql/check_sparse.py",
       "group": "build",
       "key": "sparse-hash",
-      "seconds": 1.31,
+      "seconds": 1.33,
       "state": "pass",
       "what": "Check six hash sites, distribution and wrapped group references"
     },
@@ -565,7 +593,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_plans.py --reader .build/zeroduck-adaptive",
       "group": "build",
       "key": "adaptive-join-plans",
-      "seconds": 0.36,
+      "seconds": 0.37,
       "state": "pass",
       "what": "Adaptive join plans emulation"
     },
@@ -583,7 +611,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_attributes.py --reader .build/zeroduck-adaptive",
       "group": "build",
       "key": "adaptive-join-attributes",
-      "seconds": 0.49,
+      "seconds": 0.53,
       "state": "pass",
       "what": "Adaptive join attributes emulation"
     },
@@ -592,7 +620,7 @@
       "command": ".venv/bin/python -B tests/sql/check_join_worker.py --reader .build/zeroduck-adaptive",
       "group": "build",
       "key": "adaptive-join-worker",
-      "seconds": 0.48,
+      "seconds": 0.5,
       "state": "pass",
       "what": "Adaptive join worker emulation"
     },
@@ -601,7 +629,7 @@
       "command": ".venv/bin/python -B tests/sql/check_plans.py --reader .build/zeroduck-adaptive",
       "group": "build",
       "key": "adaptive-plans",
-      "seconds": 0.76,
+      "seconds": 0.77,
       "state": "pass",
       "what": "Verify SQL binding, page eligibility and scheduling"
     },
@@ -610,7 +638,61 @@
       "command": ".venv/bin/python -B tests/sql/check_sparse.py --reader .build/zeroduck-adaptive",
       "group": "build",
       "key": "adaptive-hash",
-      "seconds": 1.34,
+      "seconds": 1.35,
+      "state": "pass",
+      "what": "Recheck inherited join probes and wrapped references"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_join_plans.py --reader .build/zeroduck-external",
+      "group": "build",
+      "key": "external-join-plans",
+      "seconds": 0.38,
+      "state": "pass",
+      "what": "External join plans emulation"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_join_range.py --reader .build/zeroduck-external",
+      "group": "build",
+      "key": "external-join-range",
+      "seconds": 0.25,
+      "state": "pass",
+      "what": "External join range emulation"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_join_attributes.py --reader .build/zeroduck-external",
+      "group": "build",
+      "key": "external-join-attributes",
+      "seconds": 0.5,
+      "state": "pass",
+      "what": "External join attributes emulation"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_join_worker.py --reader .build/zeroduck-external",
+      "group": "build",
+      "key": "external-join-worker",
+      "seconds": 0.47,
+      "state": "pass",
+      "what": "External join worker emulation"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_plans.py --reader .build/zeroduck-external",
+      "group": "build",
+      "key": "external-plans",
+      "seconds": 0.77,
+      "state": "pass",
+      "what": "Verify SQL binding, page eligibility and scheduling"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_sparse.py --reader .build/zeroduck-external",
+      "group": "build",
+      "key": "external-hash",
+      "seconds": 1.29,
       "state": "pass",
       "what": "Recheck inherited join probes and wrapped references"
     },
@@ -619,19 +701,57 @@
       "command": ".venv/bin/python -B tests/sql/check_adaptive.py",
       "group": "build",
       "key": "adaptive-paths",
-      "seconds": 5.75,
+      "seconds": 6.31,
       "state": "pass",
       "what": "Trace strategy choices, sort parity, replay, overflow and window partitioning"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_external.py",
+      "group": "build",
+      "key": "external-paths",
+      "seconds": 8.51,
+      "state": "pass",
+      "what": "Check sorted runs, NULLs, tournaments, I/O faults and capacity replay"
+    },
+    {
+      "cases": 4,
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/test_native_argv.py -v",
+      "group": "build",
+      "key": "native-argv",
+      "seconds": 0.18,
+      "state": "pass",
+      "what": "Check the standalone Linux CLI and exact SQL entry arguments"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/test_incremental.py -v",
+      "group": "build",
+      "key": "native-overflow",
+      "seconds": 0.14,
+      "state": "pass",
+      "what": "Check parallel spill reservations, retry races and partial I/O"
     },
     {
       "code": 0,
       "command": ".venv/bin/python -B verification/analytics_proofs.py --save {out}/analytics.json",
       "group": "proofs",
       "key": "analytics",
-      "reference": "analytics/proofs.json",
-      "seconds": 4.73,
+      "reference": "partitioned/analytics-proofs.json",
+      "seconds": 38.08,
       "state": "pass",
       "what": "Posting masks, Zstandard match bounds, dictionary slots, text tags, aggregates and NULL logic"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B verification/native_proofs.py --save {out}/native-spill.json",
+      "group": "proofs",
+      "key": "native-spill",
+      "reference": "partitioned/native-proofs.json",
+      "seconds": 2.4,
+      "state": "pass",
+      "what": "Spill arithmetic, partition routing and long IN probes in both local readers"
     },
     {
       "code": 0,
@@ -639,7 +759,7 @@
       "group": "proofs",
       "key": "frontend",
       "reference": "sql/release-proofs.json",
-      "seconds": 2.93,
+      "seconds": 3.09,
       "state": "pass",
       "what": "Original SQL slices and NULL controls"
     },
@@ -649,7 +769,7 @@
       "group": "proofs",
       "key": "joins",
       "reference": "sql-compact/checks/shared-proof.json",
-      "seconds": 11.9,
+      "seconds": 10.61,
       "state": "pass",
       "what": "Shared join kernels"
     },
@@ -659,7 +779,7 @@
       "group": "proofs",
       "key": "sparse",
       "reference": "sql-compact/checks/sparse-proof.json",
-      "seconds": 13.51,
+      "seconds": 12.96,
       "state": "pass",
       "what": "Join kernels including both sparse probes and the group reference store index"
     },
@@ -669,9 +789,19 @@
       "group": "proofs",
       "key": "adaptive",
       "reference": "adaptive/proof.json",
-      "seconds": 16.18,
+      "seconds": 15.38,
       "state": "pass",
       "what": "Direct SQL radix buffers, join strategies, window advancement and aggregate merging"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B verification/joins.py --external --with-emulation --out {out}/external-sql.json",
+      "group": "proofs",
+      "key": "external-sql",
+      "reference": "external/proof.json",
+      "seconds": 15.33,
+      "state": "pass",
+      "what": "Direct SQL including distinct counts, cursor bounds, NULLs, grouping and joins"
     },
     {
       "code": 0,
@@ -679,7 +809,7 @@
       "group": "proofs",
       "key": "buffer",
       "reference": "sql-compact/checks/shared-buffer.json",
-      "seconds": 0.66,
+      "seconds": 0.7,
       "state": "pass",
       "what": "Shared scheduler, CSV and Snappy slices"
     },
@@ -689,7 +819,7 @@
       "group": "proofs",
       "key": "stream",
       "reference": "stream/proofs.json",
-      "seconds": 1.46,
+      "seconds": 1.52,
       "state": "pass",
       "what": "Streaming counter and merge contracts"
     },
@@ -699,7 +829,7 @@
       "group": "proofs",
       "key": "remote",
       "reference": "remote_stream/proofs.json",
-      "seconds": 3.12,
+      "seconds": 2.98,
       "state": "pass",
       "what": "Remote planner and reader contracts"
     },
@@ -709,7 +839,7 @@
       "group": "proofs",
       "key": "scatter",
       "reference": "scatter/proofs.json",
-      "seconds": 1.97,
+      "seconds": 1.91,
       "state": "pass",
       "what": "Worker and gatherer arithmetic and memory contracts"
     },
@@ -719,7 +849,7 @@
       "group": "proofs",
       "key": "exchange",
       "reference": "scatter/exchange-proofs.json",
-      "seconds": 0.88,
+      "seconds": 0.84,
       "state": "pass",
       "what": "Peer hash ownership, bucket offsets and cursor positions"
     },
@@ -729,7 +859,7 @@
       "group": "proofs",
       "key": "relations",
       "reference": "scatter/relations-proofs.json",
-      "seconds": 1.6,
+      "seconds": 1.53,
       "state": "pass",
       "what": "Join count arithmetic, shared cursor and decimal overflow checks"
     },
@@ -739,7 +869,7 @@
       "group": "proofs",
       "key": "disk-merge",
       "reference": "scatter/disk-merge-proofs.json",
-      "seconds": 1.25,
+      "seconds": 0.95,
       "state": "pass",
       "what": "Bounded frame, heap slots, page cursor and count overflow predicates"
     },
@@ -749,7 +879,7 @@
       "group": "proofs",
       "key": "writer",
       "reference": "census/index_creation.json",
-      "seconds": 1.95,
+      "seconds": 1.69,
       "state": "pass",
       "what": "Index extraction and membership"
     },
@@ -759,7 +889,7 @@
       "group": "proofs",
       "key": "selector",
       "reference": "census/index_protocol.json",
-      "seconds": 1.73,
+      "seconds": 1.5,
       "state": "pass",
       "what": "Earlier index planner"
     },
@@ -769,7 +899,7 @@
       "group": "proofs",
       "key": "wide",
       "reference": "tpch/wide-proof.json",
-      "seconds": 1.98,
+      "seconds": 1.65,
       "state": "pass",
       "what": "64-bit key and directory arithmetic"
     },
@@ -779,9 +909,19 @@
       "group": "proofs",
       "key": "model-adaptive",
       "reference": "adaptive/model.json",
-      "seconds": 3.77,
+      "seconds": 3.8,
       "state": "pass",
       "what": "Check commit and retry, matching pairs, sorting and sum range"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B verification/external_model.py --save {out}/model-external.json",
+      "group": "proofs",
+      "key": "model-external",
+      "reference": "external/model.json",
+      "seconds": 0.63,
+      "state": "pass",
+      "what": "Check member union, sort order, live-file limits and failure priority"
     },
     {
       "code": 0,
@@ -789,7 +929,7 @@
       "group": "proofs",
       "key": "model-publication",
       "reference": "census/index_publication.json",
-      "seconds": 0.54,
+      "seconds": 0.6,
       "state": "pass",
       "what": "Abstract publication model"
     },
@@ -799,7 +939,7 @@
       "group": "proofs",
       "key": "model-catalog",
       "reference": "census/index_catalog.json",
-      "seconds": 0.47,
+      "seconds": 0.54,
       "state": "pass",
       "what": "Abstract catalog model"
     },
@@ -829,7 +969,7 @@
       "group": "proofs",
       "key": "model-membership",
       "reference": "census/index_membership.json",
-      "seconds": 0.32,
+      "seconds": 0.41,
       "state": "pass",
       "what": "Abstract membership model"
     },
@@ -839,7 +979,7 @@
       "group": "proofs",
       "key": "model-regions",
       "reference": "census/index_regions.json",
-      "seconds": 1.09,
+      "seconds": 1.15,
       "state": "pass",
       "what": "Abstract regions model"
     },
@@ -848,7 +988,7 @@
       "command": ".venv/bin/python -B tests/sql/check_reader.py",
       "group": "proofs",
       "key": "reader-archive",
-      "seconds": 0.31,
+      "seconds": 0.38,
       "state": "pass",
       "what": "Historical verifier diagnostics and stored counterexamples"
     },
@@ -858,7 +998,7 @@
       "group": "proofs",
       "key": "reader-boundary",
       "reference": "verification/reader.json",
-      "seconds": 232.16,
+      "seconds": 234.89,
       "state": "pass",
       "what": "Reproduce the whole-reader refusal on the original SQL control"
     },
@@ -867,7 +1007,7 @@
       "command": "python3 -B -S verification/retirement/check_retirement.py --jar .build/tla/tla2tools-1.8.0.jar --check verification/retirement/model.json",
       "group": "proofs",
       "key": "retirement",
-      "seconds": 3.47,
+      "seconds": 3.48,
       "state": "pass",
       "what": "TLA+ cleanup model and counterexamples"
     },
@@ -876,7 +1016,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --check verification/scatter/model.json",
       "group": "proofs",
       "key": "scatter-model",
-      "seconds": 3.39,
+      "seconds": 3.31,
       "state": "pass",
       "what": "TLA+ local delivery model, seven counterexamples and completion witness"
     },
@@ -885,7 +1025,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --recovery --check verification/scatter/recovery.json",
       "group": "proofs",
       "key": "recovery-model",
-      "seconds": 3.5,
+      "seconds": 3.41,
       "state": "pass",
       "what": "TLA+ durable prefix and takeover, seven counterexamples and a completion witness"
     },
@@ -894,7 +1034,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --shared --check verification/scatter/shared.json",
       "group": "proofs",
       "key": "sharing-model",
-      "seconds": 6.53,
+      "seconds": 6.31,
       "state": "pass",
       "what": "TLA+ overlapping queries, timeouts, conservative reservations and eight broken rules"
     },
@@ -903,7 +1043,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --ledger --check verification/scatter/ledger.json",
       "group": "proofs",
       "key": "ledger-model",
-      "seconds": 3.33,
+      "seconds": 3.25,
       "state": "pass",
       "what": "TLA+ read budgets and unresolved attempts during process replacement"
     },
@@ -912,7 +1052,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --confirmation --check verification/scatter/confirmation.json",
       "group": "proofs",
       "key": "confirmation-model",
-      "seconds": 3.05,
+      "seconds": 3.16,
       "state": "pass",
       "what": "TLA+ exact invocation confirmation, two restarts and six unsafe changes"
     },
@@ -921,7 +1061,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --exchange --check verification/scatter/exchange.json",
       "group": "proofs",
       "key": "exchange-model",
-      "seconds": 6.04,
+      "seconds": 5.72,
       "state": "pass",
       "what": "TLA+ two-input exchange, retries, missing partitions and nine broken rules"
     },
@@ -930,7 +1070,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --rounds --check verification/scatter/rounds.json",
       "group": "proofs",
       "key": "rounds-model",
-      "seconds": 4.74,
+      "seconds": 4.21,
       "state": "pass",
       "what": "TLA+ rolling prefix, charged replay and nine unsafe policies"
     },
@@ -939,7 +1079,7 @@
       "command": "python3 -B -S verification/scatter/check_protocol.py --membership --check verification/scatter/membership.json",
       "group": "proofs",
       "key": "capacity-model",
-      "seconds": 3.63,
+      "seconds": 3.7,
       "state": "pass",
       "what": "TLA+ reader retirement across two incarnations with eight broken rules"
     },
@@ -948,7 +1088,7 @@
       "command": ".venv/bin/python -B workspace/environment.py --guest",
       "group": "guest",
       "key": "vm",
-      "seconds": 1.81,
+      "seconds": 0.94,
       "state": "pass",
       "what": "Check isolated ARM64 guest and DuckDB reference"
     },
@@ -958,7 +1098,7 @@
       "group": "guest",
       "key": "capabilities",
       "reference": "sql-compact/checks/shared-capabilities.json",
-      "seconds": 1.15,
+      "seconds": 1.08,
       "state": "pass",
       "what": "Compare examples and explicit refusals with DuckDB"
     },
@@ -974,7 +1114,7 @@
       "group": "guest",
       "key": "sql-fuzz",
       "reference": "sql-compact/checks/shared-sql-918284.json",
-      "seconds": 1.97,
+      "seconds": 2.02,
       "state": "pass",
       "what": "SQL differential cases, seed 918284"
     },
@@ -991,7 +1131,7 @@
       "group": "guest",
       "key": "join-fuzz",
       "reference": "sql-compact/checks/shared-join-93811.json",
-      "seconds": 8.02,
+      "seconds": 7.59,
       "state": "pass",
       "what": "Join differential cases, seed 93811"
     },
@@ -1005,7 +1145,7 @@
       "group": "guest",
       "key": "join-codec",
       "reference": "sql-compact/checks/shared-codec.json",
-      "seconds": 0.7,
+      "seconds": 0.73,
       "state": "pass",
       "what": "Shared Parquet decoder and joins"
     },
@@ -1014,7 +1154,7 @@
       "command": ".venv/bin/python -B tests/sql/check_capabilities.py --apple --reader text",
       "group": "guest",
       "key": "text-capabilities",
-      "seconds": 0.74,
+      "seconds": 1.0,
       "state": "pass",
       "what": "Check all SQL examples and expected refusals on the text build"
     },
@@ -1030,7 +1170,7 @@
       "group": "guest",
       "key": "text-sql-fuzz",
       "reference": "sql-compact/checks/shared-sql-918284.json",
-      "seconds": 2.19,
+      "seconds": 2.11,
       "state": "pass",
       "what": "Run the same SQL differential cases on the text build"
     },
@@ -1047,7 +1187,7 @@
       "group": "guest",
       "key": "text-join-fuzz",
       "reference": "sql-compact/checks/shared-join-93811.json",
-      "seconds": 8.76,
+      "seconds": 8.02,
       "state": "pass",
       "what": "Run the same join differential cases on the text build"
     },
@@ -1061,7 +1201,7 @@
       "group": "guest",
       "key": "text-join-codec",
       "reference": "sql-compact/checks/shared-codec.json",
-      "seconds": 0.86,
+      "seconds": 0.66,
       "state": "pass",
       "what": "Exercise both shared Zstandard entries on the text build"
     },
@@ -1070,7 +1210,7 @@
       "command": ".venv/bin/python -B tests/sql/check_capabilities.py --apple --reader sparse",
       "group": "guest",
       "key": "sparse-capabilities",
-      "seconds": 0.81,
+      "seconds": 0.75,
       "state": "pass",
       "what": "SQL examples and expected refusals on the sparse reader"
     },
@@ -1086,7 +1226,7 @@
       "group": "guest",
       "key": "sparse-sql-fuzz",
       "reference": "sql-compact/checks/shared-sql-918284.json",
-      "seconds": 2.03,
+      "seconds": 1.85,
       "state": "pass",
       "what": "Replay single-table SQL differential cases on the sparse reader"
     },
@@ -1103,7 +1243,7 @@
       "group": "guest",
       "key": "sparse-join-fuzz",
       "reference": "sql-compact/checks/shared-join-93811.json",
-      "seconds": 8.6,
+      "seconds": 7.66,
       "state": "pass",
       "what": "Replay join differential cases on the sparse reader"
     },
@@ -1117,7 +1257,7 @@
       "group": "guest",
       "key": "sparse-join-codec",
       "reference": "sql-compact/checks/shared-codec.json",
-      "seconds": 0.94,
+      "seconds": 0.7,
       "state": "pass",
       "what": "Check both shared Zstandard entries on the sparse reader"
     },
@@ -1126,7 +1266,7 @@
       "command": ".venv/bin/python -B tests/sql/check_capabilities.py --apple --reader adaptive",
       "group": "guest",
       "key": "adaptive-capabilities",
-      "seconds": 1.15,
+      "seconds": 0.7,
       "state": "pass",
       "what": "SQL examples and expected refusals on the adaptive reader"
     },
@@ -1142,7 +1282,7 @@
       "group": "guest",
       "key": "adaptive-sql-fuzz",
       "reference": "sql-compact/checks/shared-sql-918284.json",
-      "seconds": 2.48,
+      "seconds": 1.99,
       "state": "pass",
       "what": "Single-table SQL differential replay on the adaptive reader"
     },
@@ -1159,7 +1299,7 @@
       "group": "guest",
       "key": "adaptive-join-fuzz",
       "reference": "sql-compact/checks/shared-join-93811.json",
-      "seconds": 9.44,
+      "seconds": 7.77,
       "state": "pass",
       "what": "Join SQL replay including previously rejected build and output limits"
     },
@@ -1173,7 +1313,7 @@
       "group": "guest",
       "key": "adaptive-join-codec",
       "reference": "sql-compact/checks/shared-codec.json",
-      "seconds": 0.72,
+      "seconds": 0.64,
       "state": "pass",
       "what": "Both Zstandard entries on the adaptive reader"
     },
@@ -1191,9 +1331,119 @@
       "group": "guest",
       "key": "adaptive-boundaries",
       "reference": "adaptive/check.jsonl",
-      "seconds": 48.41,
+      "seconds": 44.34,
       "state": "pass",
       "what": "Compare automatic, forced and spilled strategies with the exact oracle"
+    },
+    {
+      "code": 0,
+      "command": "bash tests/sql/native.sh --apple",
+      "group": "guest",
+      "key": "native-cli",
+      "seconds": 0.25,
+      "state": "pass",
+      "what": "Standalone SQL, limits, joins, prompt and adapter on Linux ARM64"
+    },
+    {
+      "code": 0,
+      "command": "bash benchmarks/single_node/partitioned.sh check",
+      "group": "guest",
+      "key": "native-boundaries",
+      "seconds": 5.4,
+      "state": "pass",
+      "what": "Match incremental spill under competing budgets and shuffled inputs"
+    },
+    {
+      "code": 0,
+      "command": "bash benchmarks/single_node/partitioned.sh plans",
+      "group": "guest",
+      "key": "native-plans",
+      "seconds": 7.94,
+      "state": "pass",
+      "what": "Match long SQL, wide results and IN lists on direct and counted-file readers"
+    },
+    {
+      "code": 0,
+      "command": "bash benchmarks/single_node/partitioned.sh indexed",
+      "group": "guest",
+      "key": "indexed-plans",
+      "seconds": 30.24,
+      "state": "pass",
+      "what": "Check paged plans, worker binding, wide spill and complete output"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_capabilities.py --apple --reader external",
+      "group": "guest",
+      "key": "external-capabilities",
+      "seconds": 0.94,
+      "state": "pass",
+      "what": "Examples and expected refusals on direct SQL with external runs"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_queries.py --apple --reader .build/zeroduck-external --seed 918284",
+      "examples": {
+        "expected_rejections": 52,
+        "seed": 918284,
+        "shards": 27,
+        "valid_queries": 236
+      },
+      "group": "guest",
+      "key": "external-sql-fuzz",
+      "reference": "sql-compact/checks/shared-sql-918284.json",
+      "seconds": 1.95,
+      "state": "pass",
+      "what": "Single-table SQL differential replay on the default reader"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_joins.py --apple --reader .build/zeroduck-external --seed 93811",
+      "examples": {
+        "closed_form": 2,
+        "duckdb_queries": 405,
+        "expected_rejections": 83,
+        "joins": 404,
+        "seed": 93811
+      },
+      "group": "guest",
+      "key": "external-join-fuzz",
+      "reference": "sql-compact/checks/shared-join-93811.json",
+      "seconds": 8.61,
+      "state": "pass",
+      "what": "Join differential replay on the default reader"
+    },
+    {
+      "code": 0,
+      "command": ".venv/bin/python -B tests/sql/check_join_codec.py --apple --reader .build/zeroduck-external",
+      "examples": {
+        "rejected": 72,
+        "valid": 12
+      },
+      "group": "guest",
+      "key": "external-join-codec",
+      "reference": "sql-compact/checks/shared-codec.json",
+      "seconds": 0.7,
+      "state": "pass",
+      "what": "Zstandard at both join entries on the default reader"
+    },
+    {
+      "cases": 393,
+      "code": 0,
+      "command": "bash benchmarks/single_node/external.sh check",
+      "examples": {
+        "adaptive": 49,
+        "bounded": 54,
+        "duck": 61,
+        "external": 54,
+        "ice": 61
+      },
+      "group": "guest",
+      "key": "external-boundaries",
+      "reference": "external/check.json",
+      "seconds": 9.59,
+      "state": "pass",
+      "what": "Compare automatic and forced DISTINCT spill, quotas and CLI refusals"
     },
     {
       "cases": 184,
@@ -1206,7 +1456,7 @@
       },
       "group": "guest",
       "key": "join-transforms",
-      "seconds": 15.65,
+      "seconds": 12.22,
       "state": "pass",
       "what": "180 data transformations and four dimension boundary cases against an independent oracle"
     },
@@ -1215,7 +1465,7 @@
       "command": "bash tests/sql/stream.sh",
       "group": "guest",
       "key": "stream-cli",
-      "seconds": 6.88,
+      "seconds": 7.21,
       "state": "pass",
       "what": "Public file-list CLI, spill and rejection behavior"
     },
@@ -1227,7 +1477,7 @@
       "command": ".venv/bin/python -B -m unittest -v test_writer_pages test_writer",
       "group": "guest",
       "key": "ice-publication",
-      "seconds": 11.82,
+      "seconds": 10.74,
       "state": "pass",
       "what": "Stream Iceberg v2, rebuild changed pages and query old pins on local disk and local R2"
     },
@@ -1239,7 +1489,7 @@
       "command": ".venv/bin/python -B benchmarks/remote_stream/test_streaming.py -v",
       "group": "guest",
       "key": "remote-protocol",
-      "seconds": 15.16,
+      "seconds": 13.89,
       "state": "pass",
       "what": "Remote protocol on local data, both engines"
     },
@@ -1251,7 +1501,7 @@
       "command": ".venv/bin/python -B benchmarks/remote_stream/test_physical.py -v",
       "group": "guest",
       "key": "remote-physical",
-      "seconds": 3.65,
+      "seconds": 4.51,
       "state": "pass",
       "what": "Real Parquet and faults on local storage"
     },
@@ -1267,7 +1517,7 @@
       "group": "guest",
       "key": "scatter-guest",
       "reference": "scatter/qualification.json",
-      "seconds": 15.16,
+      "seconds": 16.18,
       "state": "pass",
       "what": "Pinned local scatter/gather, retries, damaged frames and worker packaging"
     },
@@ -1276,7 +1526,7 @@
       "command": "bash benchmarks/analytics/qualify.sh",
       "group": "guest",
       "key": "analytics-guest",
-      "seconds": 34.82,
+      "seconds": 37.56,
       "state": "pass",
       "what": "Analytical SQL, signed expressions, schema, index pruning, spill and cancellation"
     },
@@ -1286,7 +1536,7 @@
       "command": "bash benchmarks/scatter/qualify.sh --peers",
       "group": "guest",
       "key": "peer-guest",
-      "seconds": 7.59,
+      "seconds": 8.64,
       "state": "pass",
       "what": "Test native partitioning, ordering, SQL binding, join multiplicities and overflow"
     },
@@ -1298,7 +1548,7 @@
       "command": ".venv/bin/python -B verification/retirement/replay.py",
       "group": "guest",
       "key": "replay",
-      "seconds": 2.83,
+      "seconds": 2.51,
       "state": "pass",
       "what": "Replay deletion races with the index writer"
     },
@@ -1310,7 +1560,7 @@
       "command": ".venv/bin/python -B -m unittest discover -s benchmarks/census -p test_*.py -v",
       "group": "guest",
       "key": "index-tests",
-      "seconds": 176.53,
+      "seconds": 193.84,
       "state": "pass",
       "what": "Iceberg, index creation, publishing and reader races"
     }
@@ -1327,6 +1577,10 @@
         "bytes": 3776,
         "sha256": "eaa8aa783c05e6082bebcd062b732c4e5a2f387905517b2f6119392d713eec2e"
       },
+      "external-sql": {
+        "bytes": 85056,
+        "sha256": "9fca85b469c3834cd8fc11126fb9b7696af482d505fe024ae1104a8e673604ab"
+      },
       "frontend": {
         "bytes": 57008,
         "sha256": "4de0bc974a0ce1ee0512e68441bd04331fee748b6222476e6bde294371e7d8ca"
@@ -1334,6 +1588,10 @@
       "gather": {
         "bytes": 60736,
         "sha256": "f190744074f0c417c89bf61b0bb8d846dfee3342903477de6f56bdb76fe39da5"
+      },
+      "native-cli": {
+        "bytes": 88472,
+        "sha256": "b2da5f8c38758ee228bc7b39def54b927c0379f5113c1242af385a99fd23241f"
       },
       "ordered": {
         "bytes": 60816,
@@ -1348,12 +1606,12 @@
         "sha256": "4d4f8ad70c2342aff802c0229e47a40ee1eba74bebfd601504ba13208929e3e1"
       },
       "qa-bind": {
-        "bytes": 9792,
-        "sha256": "ba0fe23257f1b67c9135359443ccf0c1eda98e4ca202eab529ac57978f48454a"
+        "bytes": 9936,
+        "sha256": "717729e870c36d1aabc3f1df60002eb8355eb4ff69b4783b5c51e59191e3e45b"
       },
       "qa-exec": {
-        "bytes": 19120,
-        "sha256": "e99642a85e0c028310f5a3d1ff6da66acc54eba0cd207f797e880bed7981cf54"
+        "bytes": 19440,
+        "sha256": "b3d87bde6ecacb2603aac9b9d1be5e379f403fd6bd435dbb15f39a8bab34f31a"
       },
       "qa-route": {
         "bytes": 752,
@@ -1382,6 +1640,10 @@
       "stream": {
         "bytes": 60208,
         "sha256": "c89e1968a6212250c6bc318fa65f87fb22bdaeffcf0b0c1dc909fd59b4c33f33"
+      },
+      "stream-wide": {
+        "bytes": 60864,
+        "sha256": "216f012ad420795d37cfd654fb8b0d7436fea167501503b056b9068bc16ed7a2"
       },
       "text": {
         "bytes": 74204,
@@ -1419,7 +1681,7 @@
       "checkpoint_reserve_mib": 1024,
       "data_mib": 8192,
       "data_reads": 65536,
-      "default": "adaptive",
+      "default": "native-cli",
       "depth": 10,
       "directory_files": 65536,
       "exchange_mib": 512,
@@ -1472,6 +1734,7 @@
     "models": {
       "model-adaptive": 15,
       "model-catalog": 16,
+      "model-external": 20,
       "model-lineage": 12,
       "model-manifests": 11,
       "model-membership": 6,
@@ -1492,10 +1755,10 @@
         "slices": 32
       },
       "analytics": {
-        "conditions": 68,
+        "conditions": 82,
         "ineligible": 0,
         "refuted": 1,
-        "slices": 34
+        "slices": 41
       },
       "buffer": {
         "conditions": 8,
@@ -1515,6 +1778,12 @@
         "refuted": 1,
         "slices": 4
       },
+      "external-sql": {
+        "conditions": 87,
+        "ineligible": 0,
+        "refuted": 3,
+        "slices": 38
+      },
       "frontend": {
         "conditions": 28,
         "ineligible": 0,
@@ -1526,6 +1795,12 @@
         "ineligible": 0,
         "refuted": 3,
         "slices": 24
+      },
+      "native-spill": {
+        "conditions": 34,
+        "ineligible": 0,
+        "refuted": 1,
+        "slices": 17
       },
       "relations": {
         "conditions": 20,
@@ -1603,7 +1878,7 @@
     },
     "whole_reader_proved": false
   },
-  "finished": "2027-01-02T06:46:44+00:00",
+  "finished": "2027-01-02T12:07:11+00:00",
   "guest": {
     "duckdb": "v2.0.1 (Cyanoptera) 8d78114e90",
     "inputs": "four mounted files matched",
@@ -1611,29 +1886,29 @@
   },
   "inputs": {
     "harness": {
-      "files": 1517,
-      "sha256": "70132e14dc7f6172c59422bdc0bc6ad0d105008ac925cd051108650f15c87f5c"
+      "files": 1533,
+      "sha256": "4c89a056c9bc1743b22a840b7dbd03e60fb2b26d50d46920764157377651b164"
     },
     "plan": {
       "files": 10,
-      "sha256": "5fac5a48a66cc77087a6752323ab01a6fbbea4c41cb7b519c4ee038f2a2d0b16"
+      "sha256": "2339af9e91ff852e516183d532835f05a2cc5513b25a9a3acf99d3c3f6d9fc22"
     },
     "readers": {
-      "files": 217,
-      "sha256": "ab0e3370e517f0eb44ee48252a42b14642b3b22c3427d844bc37396e716b2681"
+      "files": 252,
+      "sha256": "886597ea6b5f4dce6d8fcac95116a37ce17267fc3fba1259d48ad0c1df404e01"
     },
     "references": {
-      "files": 1693,
-      "sha256": "6b8ea25a4a3da0f64e074efa2e003f3438e1d682bc5447c7b041060f4d57c974"
+      "files": 1708,
+      "sha256": "f8164e413a8e241b910ae5a0b10226c7d9f1f5d65c1f0fb71aab80d966a7820f"
     },
     "transport": {
-      "files": 634,
-      "sha256": "b27270eb5796249bd62cb088d2d564f617eb43185dbe50cf512ce42f94114219"
+      "files": 640,
+      "sha256": "cf85fb5c215324bc969a4aaf0c0078695232ce7e7b613c9a631a38c57b4e9b17"
     }
   },
   "profile": "full",
-  "run": "20270102T063317Z-hn1_2fsu",
-  "started": "2027-01-02T06:33:17+00:00",
+  "run": "20270102T115126Z-tr23q5as",
+  "started": "2027-01-02T11:51:26+00:00",
   "tools": {
     "bitwuzla": "0.11.1",
     "capstone": "5.0.9",
@@ -1647,5 +1922,5 @@
     "unicorn": "2.1.4",
     "z3": "Z3 version 5.1.0 - 64 bit"
   },
-  "total": 128
+  "total": 152
 }

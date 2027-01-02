@@ -348,6 +348,8 @@ def main(root, folder):
                 if variant == "grants":
                     assert stats["data_gets"] == 1025 and stats["tasks"] == 2
                 assert stats["request_bytes"] + stats["reply_bytes"] <= exchange * 1048576
+                if "peak_frame" in case:
+                    assert stats["peak_frame"] == case["peak_frame"]
                 if exchange == 12:
                     assert stats["tasks"] > 1 and stats["peak_inflight"] == 1
                 total += 1
@@ -371,6 +373,11 @@ def main(root, folder):
         request("grants", bundle["grant_case"])
     request("nested", dict(sql="SELECT SUM(id),COUNT(opaque),SUM(tail) FROM sales",
                            types=["HUGEINT", "BIGINT", "HUGEINT"], rows=[[6, 2, 24]]))
+    # A one MiB grant selects the streaming protocol, even on three
+    # source rows. Each result row is one indivisible 65,600-byte frame.
+    request("nested", dict(sql="SELECT " + ",".join(["id"] * 1025) + " FROM sales",
+                           types=["BIGINT"] * 1025, rows=[[i] * 1025 for i in (1, 2, 3)],
+                           peak_frame=1025 * 64), exchange=1)
     request("large_text", dict(sql="SELECT COUNT(*) FROM sales WHERE contains(s,'xyz')",
                                types=["BIGINT"], rows=[[1]]))
     for case in cases:

@@ -5,6 +5,8 @@ import gzip
 import json
 import subprocess
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import adaptive_report
@@ -12,8 +14,8 @@ import cloud
 import controls
 import pages
 import sparse_report
-from audit import EN, HOSTED, check_host, check_inventory, check_lane, expected
-from cases import BASE, answer, digest, validate
+from audit import EN, EXTERNAL, HOSTED, NATIVE, check_host, check_inventory, check_lane, expected, stems
+from cases import BASE, answer, command, digest, file_hash, reader, validate
 from report import RAW, outputs, replay
 
 
@@ -33,7 +35,8 @@ class Recording(unittest.TestCase):
         last = history[-1]
         self.assertEqual(Counter(v[0] for v in expected().values()),
                          dict(single=18,join=18,extra=14,probe=1))
-        self.assertEqual(last["checked"], 72*2*4 + (12+6)*3*36 + 6*3*37 + 8*4*36 + 6*3*14)
+        legacy = "entry8" in last["lanes"]
+        self.assertEqual(last["checked"], 4590 if legacy else 3294)
         for lane,profile in last["lanes"].items():
             for case in profile["queries"].values():
                 self.assertTrue(set(EN).issubset(case["wall"]))
@@ -42,7 +45,7 @@ class Recording(unittest.TestCase):
 
     def test_reference_data_and_images_are_required(self):
         inv = deepcopy(self.inv)
-        inv["support"]["table"]["sha"] = "0"*64
+        inv["support"]["engine/repl.sh"]["sha"] = "0"*64
         with self.assertRaisesRegex(ValueError,"launcher drift"):
             check_inventory(inv,True)
         inv = deepcopy(self.inv)
@@ -72,8 +75,10 @@ class Recording(unittest.TestCase):
                 check_inventory(inv,True)
 
     def test_each_input_and_launch_page_cold_or_resident(self):
-        for mode,engine,key in (("cold","duck","code"),("fresh","ice","data"),
-                                ("cold","launcher","table"),("cold","zero","data")):
+        probes = [("cold","duck","code"),("fresh","ice","data"),("cold","zero","data")]
+        if "entry8" in self.record["trials"]:
+            probes.append(("cold","launcher","table"))
+        for mode,engine,key in probes:
             rows = self.lane("start72")
             row = next(r for r in rows if r.get("engine")==engine and r["mode"]==mode)
             row["resident"][key][1] += 1
@@ -86,6 +91,9 @@ class Recording(unittest.TestCase):
 
     def test_reject_wrong_answers_or_incomplete_schedules(self):
         for name in ("all8","all1","entry8","extra8"):
+            if name not in self.record["trials"]:
+                self.assertEqual(name, "entry8")
+                continue
             rows = self.lane(name)
             rows[2]["sha"] = "0"*64
             with self.assertRaisesRegex(ValueError,"wrong result"):
@@ -149,7 +157,8 @@ class Hosted(unittest.TestCase):
         runs = cloud.replay()
         for path, body in cloud.outputs(runs).items():
             self.assertEqual(path.read_text(), body, path.name)
-        self.assertEqual(runs[-1]["checked"], 4590 + 3*37*6*3)
+        legacy = "entry4" in runs[-1]["lanes"]
+        self.assertEqual(runs[-1]["checked"], 6588 if legacy else 5292)
         for name in ("request1","open4","request3","request4"):
             lane = runs[-1]["lanes"][name]
             self.assertEqual((lane["rounds"],lane["cpus"],len(lane["queries"])),(6,4,37))
@@ -168,6 +177,63 @@ class Hosted(unittest.TestCase):
                 next(r for r in lane if r["event"]==event and r["request"]==request).update(mutation)
                 with self.assertRaisesRegex(ValueError,reason):
                     check_lane("open4",lane,self.raw["inventory"],HOSTED)
+
+
+class NativeCLIOnly(unittest.TestCase):
+    def test_current_schedules(self):
+        for schema, n in ((1, 8), (2, 4)):
+            for image in (EXTERNAL, NATIVE):
+                self.assertEqual(set(stems(schema, image)),
+                                 {"start72", f"all{n}", "all1", f"open{n}", f"extra{n}"})
+        for script in ("single_node/guest.sh", "hosted/measure.sh"):
+            self.assertNotIn("entrypoint.py", (BASE / script).read_text())
+
+    def test_standalone_command_and_pinned_controls(self):
+        with TemporaryDirectory() as directory:
+            work = Path(directory)
+            case = dict(sql="SELECT count(*) FROM t", suite="single", paths=["-file", "b"])
+            (work / "zeroduck").touch()
+            with self.assertRaisesRegex(ValueError, "missing staged"):
+                reader(work)
+            (work / ".build").mkdir()
+            control = work / ".build/zeroduck-text"
+            control.touch()
+            self.assertEqual(command(work, case, "zero", 1),
+                             [str(control), "--sql", case["sql"], "", "", "-file", "b"])
+            (work / "bin").mkdir()
+            cli = work / "bin/zeroduck"
+            cli.touch()
+            self.assertEqual(command(work, case, "zero", 1),
+                             [str(cli), "-q", case["sql"], "--", "-file", "b"])
+            case.update(suite="join", template="SELECT count(*) FROM t JOIN d USING(id)", dimension="dim")
+            self.assertEqual(command(work, case, "zero", 1),
+                             [str(cli), "-q", case["template"], "--dimension", "dim", "--", "-file", "b"])
+            with self.assertRaises(ValueError):
+                command(work, case, "launcher", 1)
+
+    def test_native_inventory_only_needs_prompt_for_sessions(self):
+        inv = json.loads(gzip.decompress(sorted(RAW.glob("*.json.gz"))[-1].read_bytes()))["inventory"]
+        inv["policy"]["stamp"]["zero"] = inv["images"]["zero"]["sha"] = NATIVE
+        prompt = BASE.parent / "engine/repl.sh"
+        inv["support"] = {"engine/repl.sh": dict(bytes=prompt.stat().st_size, sha=file_hash(prompt))}
+        check_inventory(inv, True)
+        inv["support"]["table"] = inv["support"]["engine/repl.sh"]
+        with self.assertRaisesRegex(ValueError, "support files"):
+            check_inventory(inv, True)
+
+    def test_display_without_historical_shell_series(self):
+        # Exercise both renderers with the optional historical series removed.
+        for history, render, lane in ((replay(), outputs, "entry8"),
+                                      (cloud.replay(), cloud.outputs, "entry4")):
+            row = deepcopy(history[-1])
+            row["lanes"].pop(lane, None)
+            for group in row["startup"].values():
+                group.pop("launcher", None)
+            pages = render([row])
+            for path, body in pages.items():
+                if path.suffix == ".md":
+                    self.assertNotIn("./zeroduck", body)
+                    self.assertIn("Iceblood", body)
 
 
 class Controls(unittest.TestCase):

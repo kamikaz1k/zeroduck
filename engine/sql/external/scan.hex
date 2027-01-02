@@ -1,0 +1,77 @@
+; x748. A cold byte decode reuses the validated length-prefixed value
+; inside this page. No global intern ID or offset is needed. The hot
+; continuation is unchanged. Bypass interning queues only on a replay.
+eef341f9 4e0000b5 0ec6ff17 0f1000d1
+79c5ff17 1f2003d5 1f2003d5 1f2003d5
+; x756. PLAIN direct consumption, dictionary runs, batched interning.
+e5f341f9 650000b5 e50743f9 f3d6ff17
+0dd7ff17 e4f341f9 640000b5 e42743f9
+75deff17 a0deff17 e5f341f9 650000b5
+e50743f9 9adcff17 42c4ff17 1f2003d5
+; x772. Scalar distinct. Definition levels have already removed
+; physical NULLs. Rejects from a byte filter have a zero pointer.
+e2f341f9 620000b5 e2e741f9 8fc6ff17
+e2e741f9 620100b4 0e0080d2 100080d2
+0f8440f8 4f0000b4 32ffff97 8c0500f1
+81ffff54 ccb1ff17 1f2003d5 1f2003d5
+; x788. Interpret every effective predicate with the same cutoff masks
+; as s2020, including IN on signed integers, for all physical values.
+110c0c8b 0f8440f8 e1030a91 240080d2
+220cc1a8 ff0102eb eea79f9a cec58e9a
+6e24ce9a 82000e8a 84000eaa 7f007cf2
+8410829a f03b41f9 3f0010eb a1feff54
+84000036 0e0080d2 100080d2 19ffff97
+1f0011eb 83fdff54 b3b1ff17 1f2003d5
+; x812. Primary filtered text. Count nonzero references, or stage
+; selected labels for pairing with an integer in the measure pass.
+e2f341f9 620000b5 e22743f9 62c7ff17
+e22743f9 e20400b5 ad010b8b d8fbffb4
+ec0318aa d5ffff17 1f2003d5 1f2003d5
+; x824. Independent byte counts. The row mask may select a NULL key.
+; A fused predicate on the key itself rejects NULL before this point.
+e1f341f9 410000b5 75d0ff17 780118cb
+100080d2 a1154038 180100b4 8e154038
+ce000035 41010034 250100b4 2e0080d2
+0f0080d2 05000014 0f8440f8 81000034
+6f0000b4 0e0080d2 f6feff97 6b0500f1
+21feff54 90b1ff17 440080d2 4c000014
+; x848. Select one logical row at a time only on the cold path.
+; x10=0 evaluate predicates here, 1 use the prior Boolean mask,
+; 2 the byte predicate already rejected unselected labels.
+e2f341f9 220100b5 a2010b8b c1c1ff17
+fef341f9 fe0000b5 fe3f40f9 edc2ff17
+4a0080d2 05000014 0a0080d2 03000014
+2a0080d2 01000014 1020a0d2 1f2003d5
+; x864. x9 points at selection slots, x2 at signed-key storage.
+; Both are indexed by logical row, including ignored and NULL rows.
+e12341f9 a10101cb 22000b8b 5f0010eb
+8893ff54 ad010b8b e93f40f9 0360a0d2
+2901038b 2909018b e2f341f9 0300a1d2
+4200038b 420c018b 780118cb 1f2003d5
+; x880. Only defined values advance the physical cursor.
+2e0080d2 580000b4 8e154038 0f0080d2
+4e0000b4 0f8440f8 4a0100b4 5f0500f1
+81000054 a4144038 17000014 1f2003d5
+ff0100f1 e4079f9a 13000014 1f2003d5
+; x896. Apply the same NULL and Boolean masks as r1917.
+e1030a91 240080d2 2378c1a8 ff0103eb
+f0a79f9a 10c6909a df0100f1 710080d2
+1012919a d027d09a 9100108a 840010aa
+df037cf2 8410919a 3f0005eb 61feff54
+; x912. 0 means rejected, 1 defined, 2 selected NULL. This reference
+; describes occupancy only. It is never a key or hash-table address.
+84004092 44010036 e7040091 6ef7ffb4
+240080d2 e1f341f9 210440f9 61000036
+acfeff97 02000014 4f0000f9 244500b8
+42200091 6b0500f1 41faff54 3eb1ff17
+; x928. Measure pages may have different boundaries and encodings.
+; Keep NULL measures distinct from signed zero, even in composites.
+e1f341f9 6308028b 410000b5 d5b3ff17
+0400a1d2 2400048b 840c028b 210440f9
+; x936.
+624440b8 ad050091 0e0080d2 100080d2
+b10000b4 2f164038 6f000035 4e0080d2
+02000014 108440f8 02010034 0f0080d2
+5f080071 21010054 ce050091 02000014
+8f0040f9 87feff97 84200091 6b0500f1
+81fdff54 20b1ff17 41ff0736 faffff17

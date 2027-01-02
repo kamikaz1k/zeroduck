@@ -1,0 +1,145 @@
+{
+  "scope": "Abstract sorted-run reduction over canonical keys, cursor bounds, retry status and two-file accounting under the parser limits. Assumes exact decoding, immutable inputs, valid sorted runs and correct I/O. Does not prove the implementation end to end.",
+  "conditions": [
+    {
+      "name": "wire-identity",
+      "expected": "unsat",
+      "formula": "b4919f04b0e992928c593d20fa4ffaca67867e93c8174efd0070695025d3aedf",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "scalar-bias",
+      "expected": "unsat",
+      "formula": "88655b83ea4de6038ec4b1ffca66901ca8eccb80793188fb31bd7c74b79f1a24",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "radix-pair-order",
+      "expected": "unsat",
+      "formula": "4e697bba93a77cd5e52e63d9dbbffac563836d7b07bb55b5e0629996fbb0856e",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-drop-null-bits",
+      "expected": "sat",
+      "formula": "389401e025018e3a2a321ad09edf3504b5a7028db0a1297f076cf1ed54706d7e",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "merge-members",
+      "expected": "unsat",
+      "formula": "796fdcec7436a285f4de01d6f125964c5235bbc630eecfcbc9ff86df14a5cefc",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "merge-associative",
+      "expected": "unsat",
+      "formula": "d55c5863f6b77ab1aebdbdf900c74499fdaa4befd26e93e3009f02e77cc74fdc",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "duplicate-idempotent",
+      "expected": "unsat",
+      "formula": "c9ceb15e4d937c064ae37951765bbae1ad765c92733b4084a3d54688c6c023ae",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "empty-group-present",
+      "expected": "unsat",
+      "formula": "ee483c5b1ca9a352b7e3b23b9d2fd3975c2aaa45c2d0172ac6bb2403191b684b",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-add-partial-counts",
+      "expected": "sat",
+      "formula": "2ed5b30c54bc74ded8abf32b8b62dd7d13079e065c1e30a1907ebef265b3a7fb",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "adjacent-suffices",
+      "expected": "unsat",
+      "formula": "e73f943788e3eef337f94bcaac782472c2db87b9e6e9996df7d40dd7150eddaf",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-unsorted-input",
+      "expected": "sat",
+      "formula": "b16475de37609e0faff2f17f1261542ba80c04ff1ea5f65d65fd5877e5ec3e52",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "final-top-k",
+      "expected": "unsat",
+      "formula": "fa55fc68f1aea07b01a780fe650c250b42cf9fe1c71047001f91de17b2de735c",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-local-top-one",
+      "expected": "sat",
+      "formula": "dcdb0fdf55a6c3cfc50b7abf7424e0f660c2f28565631679b568f57c2a5d2d8f",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "cursor-children",
+      "expected": "unsat",
+      "formula": "86059263f3fc450b854287958130458cedc4def4bf1b556e4c9d3d68de00af0b",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "scratch-position",
+      "expected": "unsat",
+      "formula": "29025c8599b999ef15507335ad236a32b582992263c1f413cdc3776a325a6626",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "live-file-budget",
+      "expected": "unsat",
+      "formula": "a1a5414da18acaa8886e08d5ea84090d1c3eb26e5b13f34e100d49624a43f007",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-charge-one-file",
+      "expected": "sat",
+      "formula": "cd466201df27577e29c2a4efae1f3a0c5c8c513c8c969d5c1c97a3d099d68333",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    },
+    {
+      "name": "status-order",
+      "expected": "unsat",
+      "formula": "2545b6a3e1732bce16b3d3f140d10b65badcc64e2ae9bf2f450efcbd88e20dc9",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "only-capacity-retries",
+      "expected": "unsat",
+      "formula": "41a7072eca792831f69486bf556f926a43a242dde028c77abce69cd792412b49",
+      "z3": "unsat",
+      "bitwuzla": "unsat"
+    },
+    {
+      "name": "broken-first-response",
+      "expected": "sat",
+      "formula": "de55e75fefc0cc63a965222ee0b93ed4ad09084154323d6e04cd442da48b79a1",
+      "z3": "sat",
+      "bitwuzla": "sat"
+    }
+  ]
+}

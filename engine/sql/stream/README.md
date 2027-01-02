@@ -30,7 +30,7 @@ printf '2\nexamples/orders-a.parquet\nexamples/orders-b.parquet\n' |
 # 100000,-4678,-100,100
 ```
 
-- Use `FROM t`. Choose up to 32 scalar expressions from `COUNT(*)`,
+- Use `FROM t`. Choose scalar expressions from `COUNT(*)`,
   `COUNT(m)`, `SUM(m)`, `MIN(m)`, `MAX(m)` over one supported integer
   measure, or one signed integer key followed by `COUNT(*)` with
   `GROUP BY`. Ordinary supported filters may use other columns.
@@ -76,6 +76,15 @@ and otherwise tries Docker. Set `ZERODUCK_STREAM_RUNTIME=apple` or
 The image may need to be pulled before launch.
 
 ### Limits and reporting
+
+The launcher selects `zeroduck-stream-wide`. Its [48 MiB SQL layout](../native/arena.csv)
+allows 128 KiB of SQL including NUL. The same positive integer list
+implementation as the native CLI switches to exact membership lookup
+above 16 non-NULL entries. Direct and counted inputs share
+[plan tests](../../../tests/sql/plan_cases.py) with 10,000 output expressions,
+60,000 integer alternatives and quoted strings. The original
+`zeroduck-stream` is a control for earlier measurements and proofs.
+The earlier remote frame and scatter paths have their own contracts.
 
 | Option | Default | Meaning |
 |---|---:|---|

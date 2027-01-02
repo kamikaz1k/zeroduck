@@ -30,22 +30,26 @@ e00307aa c0035fd6 1f2003d5 1f2003d5
 ; @3992 Serialize x1 record, x2 stride. Keep the old path for inline
 ; records, even when sorting runs. Never modify a saved group in place.
 03e2a0d2 841a40f9 7f0004eb a01bfe54
-fe9300f9 49364091 e00309aa 15f4ff97
-; @4000 Two separate 16 KiB scratch rows at x18 +52 and +68 KiB.
-6a0e40f9 8e2a40f9 cd4100d1 4f464091
+fe9300f9 49026091 e00309aa 15f4ff97
+; @4000 Separate scratch rows at x18 +8 and +10 MiB. x6 counts
+; staged label bytes within one continuation, excluding its header.
+6a0e40f9 8e2a40f9 060080d2 4f026891
 0a0400b4 240140f9 9fe800f1 21030054
 ; @4008 Replace the private offset by its byte count on the wire.
 2b0540f9 6b020b8b 6c8540f8 2c0500f9
-; @4012 Each continuation is a whole stride with a 16-byte header.
-e3030faa e4030eaa 7f7c81a8 844000f1
-c1ffff54 640780d2 9f010deb 85918d9a
-e41500a9 8c0105cb e4410091 62154038
-; @4024 Zero padding keeps adjacent key bytes off the wire.
-82140038 a50400f1 a1ffff54 e1030faa
-e2030eaa bbf0ff97 ccfdffb5 1f2003d5
-; @4032 Move to the next label. Send the ordinary row last.
-29010191 4a0500f1 61fcff54 1f2003d5
-41364091 e2030eaa fe9340f9 b1f0ff17
+; @4012 The receiver consumes a byte stream in field order. Both
+; neighboring labels and fragments of one label may share a frame.
+cd4100d1 ad0106cb 9f010deb 85918d9a
+8c0105cb e4410091 8400068b c600058b
+62154038 82140038 a50400f1 a1ffff54
+; @4024 Drain full continuations immediately. Resume the current
+; label if it crossed a frame boundary.
+c3400091 7f000eeb c3000054 05030094
+0cfeffb5 03000014 1f2003d5 1f2003d5
+; @4032 Move to the next label. Flush the last partial frame before
+; the ordinary row, with all otherwise unused bytes zeroed.
+29010191 4a0500f1 61fcff54 a66000b5
+41026091 e2030eaa fe9340f9 b1f0ff17
 ; @4040 A scalar aggregate may have any first word. Only keyed
 ; records can start with a continuation or a task delimiter.
 e00315aa 610e40f9 2194feb4 020040f9
@@ -90,7 +94,7 @@ c0035fd6 1f2003d5 1f2003d5 1f2003d5
 5fe800f1 60000054 00200091 14f7ff17
 ee031eaa 0a0440f9 6a020a8b 4b8540f8
 ; @4152 Flush at either the end of the string or 1024 escaped bytes.
-41564091 220101cb 3ef0ff97 49564091
+41827e91 220101cb 3ef0ff97 49827e91
 0b0200b4 2c011091 430480d2 44154038
 24150038 9f8800f1 41000054 24150038
 6b0500f1 60feff54 3f010ceb 03ffff54

@@ -16,6 +16,7 @@ cp "$sample"/sql baseline
 cp -R "$prepared"/{app,qa} .
 mkdir -p app/.build
 cp stream app/.build/zeroduck-stream
+cp "$prepared"/local app/.build/zeroduck-stream-wide
 cp "$prepared"/many.{scalar,paths,json,group} .
 tar xzf "$prepared"/many.tar.gz
 { echo 65537; printf '%s\n' many/*/*.parquet; } > many.sorted

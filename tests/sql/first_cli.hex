@@ -1,0 +1,4 @@
+; January 2 standalone CLI control. The argument parser is the same.
+404c4100 ; 6 b0be4000 entry
+d84f0100 ; 24 404c0100 filesz
+d84f0100 ; 26 404c0100 memsz

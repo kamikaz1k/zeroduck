@@ -101,7 +101,7 @@ def result_text(history):
     s = x["startup"]
     sizes = x["images"]
     lanes = x["lanes"]
-    order = [*EN, "launcher"]
+    order = list(EN) + (["launcher"] if "launcher" in s["cold"] else [])
     lines = ["# Single-node measurements",
              f'Latest run **{x["id"]}** · {x["checked"]:,} scored answers checked. '
              f'{x["files"]} distinct local input files, {x["bytes"]/2**30:.2f} GiB in total. '
@@ -132,15 +132,16 @@ def result_text(history):
              "Session times include submission and receiving the answer after one run of that query. "
              "ZeroDuck’s REPL starts a native process per statement. DuckDB stays open with CSV, "
              "Iceblood stays open with Arrow IPC. Conversion for verification happens outside the timer. "
-             "The two new-process runs use CSV. The shell control repeats the workload with absolute paths.",
+             "The two new-process runs use CSV." +
+             (" The shell control repeats the workload with absolute paths." if "entry8" in lanes else ""),
              matrix("Sum of medians (s)",EN,
                     [(f"{LABELS[suite]} · {ROUTES['all8' if stem=='extra8' else stem]}",
                       lambda e,a=a:f'{a[e]["wall"]/1000:.3f}')
                      for stem in ("open8","all8","all1","extra8") for suite,a in lanes[stem]["totals"].items()
                      if suite!="probe"]),
-             matrix("New process · 8 CPUs (s)",order,
+             *([matrix("New process · 8 CPUs (s)",order,
                     [(LABELS[k],lambda e,a=a:f'{a[e]["wall"]/1000:.3f}')
-                     for k,a in lanes["entry8"]["totals"].items()]),
+                     for k,a in lanes["entry8"]["totals"].items()])] if "entry8" in lanes else []),
              "### CPU and memory",
              "New native processes, eight CPUs. CPU time sums the per-query median user and system time "
              "including waited-for children. RSS takes the largest per-query median of Linux wait4 maximum RSS. "
@@ -161,6 +162,8 @@ def result_text(history):
              "Each entry is the median wall time in ms. Input counts include the dimension for joins. "
              "The tiny probe is excluded from the suites."]
     for lane,title in ROUTES.items():
+        if lane not in lanes:
+            continue
         r = lanes[lane]
         labels = r["engines"]
         lines += [f'### {title} · {r["rounds"]} rounds',

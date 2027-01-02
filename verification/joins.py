@@ -286,6 +286,45 @@ def adaptive_slices():
                     eq(result("maximum"),choose(lt(signed_key(hi),signed_key(b)),b,hi))])
 
 
+def external_slices():
+    """Direct external SQL. Bounded runs, fan-in and NULL membership."""
+    tail=6621
+    n,head,limit=param("slots"),param("head"),result("limit")
+    yield fragment("run_directory",tail+289,tail+290,
+                   [("slots","x11"),("head","x9")],{"limit":"x19"},
+                   [eq(limit,add(head,shl(n,6))),lt(head,limit),le(limit,add(head,16384))],
+                   [le(1,n),le(n,256),le(head,U64-16384)])
+    width=param("width")
+    yield fragment("fan_step",tail+1385,tail+1387,
+                   [("width","x13"),("slots","x11")],{"stride":"x13","after":"x11"},
+                   [eq(result("stride"),shl(width,1)),eq(shl(result("after"),1),n),
+                    le(result("stride"),2<<20),le(8,result("after"))],
+                   [le(65536,width),le(width,1<<20),le(16,n),le(n,256),eq(band(n,1),0)])
+    ptr=param("ptr")
+    parent=result("ancestor")
+    leaf=add(n,shr(sub(ptr,head),6))
+    yield fragment("winner_parent",tail+1416,tail+1419,
+                   [("ptr","x20"),("head","x9"),("slots","x13")],{"ancestor":"x14"},
+                   [eq(parent,shr(leaf,1)),le(1,parent),lt(parent,n),
+                    le(add(shl(parent,4),15),4095)],
+                   [le(9,n),le(n,256),le(head,ptr),lt(sub(ptr,head),shl(n,6)),
+                    eq(band(sub(ptr,head),63),0)])
+    high=param("high")
+    maximum=result("maximum")
+    yield fragment("record_width",tail+1455,tail+1457,
+                   [("width","x23"),("high","x3")],{"maximum":"x3"},
+                   [eq(maximum,choose(lt(high,width),width,high)),
+                    le(high,maximum),le(width,maximum),le(maximum,(1<<20)+32)],
+                   [le(high,(1<<20)+32),le(32,width),le(width,(1<<20)+32)])
+    flags=param("flags")
+    yield fragment("first_member",tail+429,tail+431,[("flags","x2")],{"members":"x3"},
+                   [eq(result("members"),choose(eq(band(flags,2),0),1,0))],[le(flags,3)])
+    left,right,count=param("left"),param("right"),result("count")
+    yield fragment("combine_count",tail+448,tail+449,[("left","x3"),("right","x2")],
+                   {"count":"x3"},[eq(count,add(left,right)),le(left,count),le(right,count)],
+                   [le(left,sub(U64,right))])
+
+
 def examples(name):
     if name == "argv":
         for n in (1, 2, 3, 8, 9, 255, 256, 65534, 65535):
@@ -298,6 +337,27 @@ def examples(name):
     elif name == "output_count":
         for total in (0, 1, 131071, 131072, 131073):
             yield Case(dict(total=total, limit=U64), dict(out=total))
+    elif name=="run_directory":
+        for head,n in product((0,8192,U64-16384),(1,8,9,255,256)):
+            yield Case(dict(head=head,slots=n),dict(limit=head+n*64))
+    elif name=="fan_step":
+        for n in (16,32,64,128,256):
+            width=(16<<20)//n
+            yield Case(dict(width=width,slots=n),dict(stride=width*2,after=n//2))
+    elif name=="winner_parent":
+        for head,n in product((0,8192,U64-16384),(9,10,17,33,255,256)):
+            for i in (0,1,n//2,n-1):
+                yield Case(dict(head=head,slots=n,ptr=head+i*64),dict(ancestor=(n+i)//2))
+    elif name=="record_width":
+        for high,width in product((0,32,65536,1<<20,(1<<20)+32),(32,65536,65537,(1<<20)+32)):
+            yield Case(dict(width=width,high=high),dict(maximum=max(width,high)))
+    elif name=="first_member":
+        for flags in range(4):
+            yield Case(dict(flags=flags),dict(members=int(flags&2==0)))
+    elif name=="combine_count":
+        for left,right in product((0,1,2,1<<63,U64-1,U64),repeat=2):
+            if left+right<=U64:
+                yield Case(dict(left=left,right=right),dict(count=left+right))
     elif name == "radix_buffers":
         for addr in (0,17<<20,1<<40,U64-(3<<20)):
             yield Case(dict(primary=addr),dict(shadow=addr+0x110000,bins=addr+0x220000))
@@ -478,7 +538,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--with-emulation", action="store_true")
     variants = parser.add_mutually_exclusive_group()
-    for flag in ("hash", "dense", "reduce", "attribute", "bounded", "buffered", "shared", "decoder", "text", "sparse", "adaptive"):
+    for flag in ("hash", "dense", "reduce", "attribute", "bounded", "buffered", "shared", "decoder", "text", "sparse", "adaptive", "external"):
         variants.add_argument("--"+flag, action="store_const", const=flag, dest="build",
                               help="Check this isolated stage of the join reader")
     parser.set_defaults(build="shared")
@@ -487,11 +547,11 @@ def main():
     folder = Path(mkdtemp(prefix="proof-joins-", dir=ROOT/".build"))
     print(folder, flush=True)
     name = "fixed" if args.build == "hash" else args.build
-    compact = name in ("shared","decoder","text","sparse","adaptive")
+    compact = name in ("shared","decoder","text","sparse","adaptive","external")
     filename = "zeroduck-"+name if compact else "join-"+name
     image = ROOT/".build"/("zeroduck-joins" if name=="buffered" else filename)
     layout = "compact_layout" if compact else "join_layout"
-    if name in ("text", "sparse", "adaptive"):
+    if name in ("text", "sparse", "adaptive", "external"):
         layout = name+"_layout"
     subprocess.run([ROOT/".venv/bin/python", f"tests/sql/{layout}.py", image], cwd=ROOT, check=True)
     kernel = Kernel(image)
@@ -512,8 +572,10 @@ def main():
         todo += tuple(bounded_map())
     if kernel.sparse:
         todo += (probe(sparse="generic"), probe(sparse="defined"), sparse_index())
-    if name == "adaptive":
+    if name in ("adaptive","external"):
         todo += tuple(adaptive_slices())
+    if name=="external":
+        todo += tuple(external_slices())
     results = [prove(z, folder, source, raw, env, o, emulate=args.with_emulation, kernel=kernel) for o in todo]
     controls = [prove(z, folder, source, raw, env, o, reject=True, kernel=kernel)
                 for o in (probe(False), carry(False), output_count(True))]

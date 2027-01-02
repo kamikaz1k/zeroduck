@@ -647,12 +647,18 @@ def fingerprint(rows, ordered=False):
 def side_query(folder, job, stream):
     """Shared cases have non-null integer and simple ASCII text results."""
     path = job["path"]
-    exe = folder / ("zeroduck-stream" if stream else "zeroduck-text")
+    exe = folder / ("zeroduck-stream-wide" if stream else "zeroduck")
     if stream and job["dimension"]:
         # The file-list launcher has no second input. Do not run an
         # accidental self-join or change the statement for this reader.
         return dict(error="unsupported: no dimension input on the file-list reader")
-    args = (["8192", str(job["disk"]), "/tmp"] if stream else ["", job["dimension"], path])
+    if stream:
+        args = ["8192", str(job["disk"]), "/tmp"]
+    else:
+        args = ["--scratch-mib", str(job["disk"])]
+        if job["dimension"]:
+            args.extend(["--dimension", job["dimension"]])
+        args.extend(["--", path])
     try:
         run = subprocess.run([exe, "--sql", job["sql"], *args], cwd=folder,
                              input=f"1\n{path}\n".encode() if stream else b"",
@@ -782,10 +788,9 @@ def study(out, ice, selected):
         folder = Path(tmp)
         db.execute("SET temp_directory=?", [str(folder / "duck-temp")])
         others = {}
-        for binary in ("zeroduck-text", "zeroduck-stream"):
-            path = base.parent / binary
+        for path in (base.parent.parent / "bin/zeroduck", base.parent / "zeroduck-stream-wide"):
             shutil.copy(path, folder)
-            others[binary] = hashlib.sha256(path.read_bytes()).hexdigest()
+            others[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
         lake = Local(folder / "lake")
         for label, table, options, sqls in inputs(selected):
             if selected and not label.startswith(tuple(selected)):

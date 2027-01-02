@@ -1,0 +1,55 @@
+; x228. Advance a single cursor by the complete validated record size.
+; Its next file position is independent of overlapping buffered refills.
+200140f9 221540f9 0000028b 200100f9
+230d40f9 6300028b 230d00f9 1f2003d5
+; x236. Cursor x9 holds current, buffered end, file end, next position,
+; buffer, record size. Only equal offsets identify an exhausted run.
+230d40f9 240940f9 840003eb a0040054
+c0030014 e3e1ff54 200540a9 210000cb
+3f8000f1 e3000054 021840b9 42800091
+3f0002eb 62020054 1f2003d5 1f2003d5
+; x252. Refill at most 2 MiB. A single record needs at most 1 MiB + 32.
+823b40f9 9f0002eb 8230829a 211140f9
+210100f9 2400028b 240500f9 fd7bbfa9
+01ffff97 fd7bc1a8 200540a9 210000cb
+021840b9 42800091 3f0002eb a3deff54
+; x268. Check every header before trusting a record span.
+031840b9 7f0044f1 48deff54 031c40b9
+7f0c00f1 e8ddff54 221500f9 03000014
+3f1900f9 c0035fd6 201900f9 c0035fd6
+; x280. Start one batch of runs at control+8 KiB. Validate each length
+; against the recorded input extent. No directory grows with run count.
+fd7bbfa9 890b4091 8a5340f9 aadcffb4
+48040094 5f010beb 4b318b9a 4a010bcb
+8a5300f9 33190b8b 8c034891 835b40f9
+; x292. Retain the next header offset across pread and cursor setup.
+81830391 020180d2 dffeff97 847340f9
+9f2000f1 e3daff54 6b0004ab a2daff54
+804b40f9 7f0100eb 48daff54 3f7d00a9
+2b0d01a9 2c1100f9 baffff97 e3030baa
+8c010d8b 29010191 3f0113eb a3fdff54
+835b00f9 8a0000b5 844b40f9 7f0004eb
+81d8ff54 140080d2 fd7bc1a8 c0035fd6
+; x320. The winner stays pinned until the next call. x19 end of cursor
+; directory, x20 previous winner. Return zero only after all are spent.
+fd7bbfa9 740000b4 e90314aa a1ffff97
+30040014 140080d2 000080d2 211940f9
+c10000b4 600000b4 cefeff97 6d000054
+e00301aa f40309aa 29010191 3f0113eb
+e3feff54 fd7bc1a8 c0035fd6 1f2003d5
+; x340. Stop when all remaining cursors fit. The caller consumes the
+; last pass directly, avoiding a complete write and read of final keys.
+fd7bbfa9 9d1b40f9 b0feff97 805340f9
+0c040094 69050054 beffff97 a7feff97
+150080d2 960f40f9 e2ffff97 a00300b4
+f70300aa 750100b4 e10315aa b5feff97
+00020054 e00315aa 72ffff97 bd0000b4
+d60600f1 c0020054 1f2003d5 1f2003d5
+; x364. Pin the pending record independently of any input buffer.
+1524a0d2 9503158b e00317aa e10315aa
+021840b9 42800091 96feff97 ebffff17
+9dd1ffb5 a20640f9 e30640f9 420003ab
+02d1ff54 a20600f9 e4ffff17 1f2003d5
+95d0ffb4 e00315aa 5affff97 85feff97
+805340f9 20fbffb5 d4ffff17 1f2003d5
+94ffff97 fd7bc1a8 c0035fd6 1f2003d5

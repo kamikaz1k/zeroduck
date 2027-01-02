@@ -96,7 +96,7 @@ def validate(plan):
     check(len(families) == len(groups) and "depth" in families, "invalid capacity families")
     check(limits["register"] and all(
         row["id"] in items and row["reader"] and row["boundary"] and row["detail"]
-        and (row["coverage"] in {"Guard", "Review", "files", "paths"} or set(row["coverage"].split(",")) <= families)
+        and (row["coverage"] in {"Guard", "Review", "files", "paths", "spill"} or set(row["coverage"].split(",")) <= families)
         for row in limits["register"]), "invalid capacity register")
     check(limits["readers"] and all(
         row["key"] in families and all(0 <= row[k] <= row["total"]

@@ -23,7 +23,7 @@ if [[ -n $scratch ]]; then
     scratch=$(cd "$scratch" && pwd -P)
 fi
 bash "$root/engine/sql/stream/build.sh" --if-needed
-bin=$root/.build/zeroduck-stream
+bin=$root/.build/zeroduck-stream-wide
 if [[ $manifest != - ]]; then exec <"$manifest"; fi
 if [[ $(uname -sm) == 'Linux aarch64' ]]; then
     cd "$base"

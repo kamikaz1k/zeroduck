@@ -60,7 +60,7 @@ def guest(root, folder):
             command.extend(["8192", "160", "/tmp"])
             body = (str(len(names)) + "\n" + "\n".join(names) + "\n").encode()
         else:
-            command.extend(["", "", *names])
+            command.extend(["--scratch-mib", "160", "--", *names])
             body = b""
         try:
             proc = subprocess.run(command, input=body, cwd=cwd, capture_output=True, timeout=150)
@@ -84,16 +84,16 @@ def guest(root, folder):
             for size in PATHS:
                 raw, ok = path_trial(size)
                 print(json.dumps(dict(size=size, linux_open=ok,
-                      cli=answer("zeroduck-text", [raw, raw], False, local),
-                      file_list=answer("zeroduck-stream", [raw, raw], True, local))), flush=True)
+                      cli=answer("zeroduck", [raw, raw], False, local),
+                      file_list=answer("zeroduck-stream-wide", [raw, raw], True, local))), flush=True)
         for n, pin in json.loads((folder / "pins.json").read_bytes()):
             names = inputs(n)
             data, stats = run(root, lake, pin, SQL, Budget(workers=1, memory_mib=512))
             result = dict(n=n, zeroduck=dict(sum=int(data), groups=stats["groups"],
                           index_gets=stats["index_gets"], data_gets=stats["data_gets"],
                           index_bytes=stats["index_bytes"], data_bytes=stats["data_bytes"]),
-                          cli=answer("zeroduck-text", names, False, local),
-                          file_list=answer("zeroduck-stream", names, True, local))
+                          cli=answer("zeroduck", names, False, local),
+                          file_list=answer("zeroduck-stream-wide", names, True, local))
             print(json.dumps(result), flush=True)
 
 
@@ -124,9 +124,9 @@ def study(sizes, ice, out):
             pq.write_table(pa.table({"id": pa.array([value], pa.int32())}), folder / name,
                            compression="NONE", use_dictionary=False, write_statistics=False, store_schema=False)
         binaries = {}
-        for binary in ("zeroduck-text", "zeroduck-stream"):
-            shutil.copy(base.parent / binary, folder)
-            binaries[binary] = digest(folder / binary)
+        for path in (base.parent.parent / "bin/zeroduck", base.parent / "zeroduck-stream-wide"):
+            shutil.copy(path, folder)
+            binaries[path.name] = digest(folder / path.name)
         files = {name: digest(folder / name) for name in ("a.parquet", "b.parquet")}
         with chdir(folder):
             for size in PATHS:

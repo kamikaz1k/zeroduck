@@ -9,8 +9,9 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
-def validate(path, historical=False, *, compact_join=False, table=False, session=False, sql=False,
+def validate(path, historical=False, *, compact_join=False, table=False, session=False, sql=False, external=False,
              embedded_join=None):
+    require(not external or sql, 'external grouping is specific to direct SQL')
     require(not session or (table and not historical), 'sessions require the current table layout')
     require(not sql or (table and not session and not historical), 'SQL uses a separate table image')
     reader_start = 176 if sql else 120
@@ -129,6 +130,18 @@ def validate(path, historical=False, *, compact_join=False, table=False, session
             (4705,'add','x1, x1, #1'), (4707,'str','w1, [x13], #4'),
             (4711,'str','wzr, [x13], #4')]:
             i=word(pc)
+            if external and pc==1191:
+                # The shared physical cursor increment moved behind a
+                # single load. Check both routes before following it.
+                entry=19804+928-reader_start//4
+                require(i.mnemonic=='b' and i.operands[-1].imm==4*entry,'wrong measure hook')
+                ctrl=word(entry)
+                require((ctrl.mnemonic,ctrl.op_str)==('ldr','x1, [sp, #0x3e0]'),'missing spill state')
+                for delta,branch,dest in ((2,'cbnz',entry+4),(3,'b',1192)):
+                    jump=word(entry+delta)
+                    require(jump.mnemonic==branch and jump.operands[-1].imm==dest*4,
+                            'wrong measure dispatch')
+                i=word(entry+1)
             require((i.mnemonic,i.op_str)==(op,args),f'review group reference at {pc}')
         # The map includes one byte for the root. Reject counts at least
         # as large as the remaining footer before adding that byte.

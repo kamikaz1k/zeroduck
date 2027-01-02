@@ -19,6 +19,8 @@ IMAGES = {
 TEXT = "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107"
 SPARSE = "8460d4c30c236026f0ac73054a0a710a4114b0c060e8211e0fd17a782e05433a"
 ADAPTIVE = "fdac4e0234db9c62eb8eb0dc9c1b48379294d3432042ce4ed621029b25fe3a64"
+EXTERNAL = "9fca85b469c3834cd8fc11126fb9b7696af482d505fe024ae1104a8e673604ab"
+NATIVE = "b2da5f8c38758ee228bc7b39def54b927c0379f5113c1242af385a99fd23241f"
 TEXT_SCRIPTS = {
     "zeroduck": (11924,"a88cbfd787e04219bc276d935987c871e819f82cccd47d308dce91791be70047"),
     "table": (4861,"93546c62fee670388b8606a8f6b1b4d1f0a5b6dbbf4cedce2ab3d52389c829fc"),
@@ -39,7 +41,7 @@ HOSTED = {name.replace("8","4"): (mode,min(4,cpu),n,suites)
 PROFILES = {1: LANES, 2: HOSTED}
 SQL_FILES = ("sql/cases.tsv", "results/sql/archive.tsv", "sql/joins/cases.tsv",
              "sql/joins/answers.txt", "sql/other.tsv")
-SOURCES = ("cases.py","collect.py","entrypoint.py","inventory.py","measure.c","resident.py")
+SOURCES = ("cases.py","collect.py","inventory.py","measure.c","resident.py")
 
 
 def source_ids(schema=1):
@@ -91,7 +93,8 @@ def check_inventory(inv, latest, cores=8):
         require(policy["stamp"][e] == r["sha"] and sha(r["sha"]), "executable changed")
         if latest and e in IMAGES:
             require(r["sha"] == IMAGES[e], f"{e} release pin")
-    require(set(inv["support"]) == {"zeroduck","table","engine/repl.sh"}, "launcher components")
+    scripts = {"engine/repl.sh"} if policy["stamp"]["zero"] == NATIVE else {"zeroduck","table","engine/repl.sh"}
+    require(set(inv["support"]) == scripts, "unexpected support files")
     if latest:
         for path, info in inv["support"].items():
             expected_script = (TEXT_SCRIPTS[path] if policy["stamp"]["zero"]==TEXT else
@@ -154,7 +157,8 @@ def check_order(trials, engines, entry):
 
 def check_lane(stem, raw, inv, profile=LANES):
     mode,cpu,reps,suites = profile[stem]
-    engines = list(EN) + (["launcher"] if mode in ("startup","entry") else [])
+    legacy = inv["policy"]["stamp"]["zero"] not in (EXTERNAL, NATIVE)
+    engines = list(EN) + (["launcher"] if legacy and mode in ("startup","entry") else [])
     require(len(raw)>=3 and raw[0].get("event")=="begin" and raw[-1].get("event")=="end",
             "partial measurement")
     four = mode=="resident" and profile is HOSTED
@@ -215,11 +219,16 @@ def check_lane(stem, raw, inv, profile=LANES):
     return grouped
 
 
+def stems(schema, image):
+    # Only archived profiles recorded the shell in startup and a separate query lane.
+    return [s for s in PROFILES[schema] if image not in (EXTERNAL, NATIVE) or not s.startswith("entry")]
+
+
 def pack(directory, schema=1):
-    result = dict(schema=schema, sources=source_ids(schema),
-                  inventory=json.loads((directory/"inventory.json").read_bytes()),
+    inv = json.loads((directory/"inventory.json").read_bytes())
+    result = dict(schema=schema, sources=source_ids(schema), inventory=inv,
                   trials={stem:list(map(json.loads,(directory/(stem+".jsonl")).read_bytes().splitlines()))
-                          for stem in PROFILES[schema]})
+                          for stem in stems(schema, inv["policy"]["stamp"]["zero"])})
     if schema==2:
         result["host"] = json.loads((directory/"host.json").read_bytes())
     return result
@@ -237,17 +246,18 @@ def check_host(host):
 
 def verify(bundle, latest=False):
     schema = bundle["schema"]
-    require(schema in PROFILES and set(bundle["trials"]) == set(PROFILES[schema]), "incomplete recording")
+    image = bundle["inventory"]["policy"]["stamp"]["zero"]
+    require(schema in PROFILES and set(bundle["trials"]) == set(stems(schema, image)), "incomplete recording")
     if schema==2:
         check_host(bundle["host"])
     if latest:
         require(bundle["sources"] == source_ids(schema), "benchmark inputs changed since measurement")
-        require(bundle["inventory"]["policy"]["stamp"]["zero"] == ADAPTIVE, "current reader pin")
+        require(image == NATIVE, "current reader pin")
     inv = bundle["inventory"]
     check_inventory(inv, latest, 4 if schema==2 else 8)
     intervals = []
     out = {}
-    for stem in PROFILES[schema]:
+    for stem in stems(schema, image):
         raw = bundle["trials"][stem]
         grouped = check_lane(stem,raw,inv,PROFILES[schema])
         if stem=="open4":
