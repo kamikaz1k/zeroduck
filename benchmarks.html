@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZeroDuck vs DuckDB vs Iceblood · Single-node benchmarks</title>
+<meta name="description" content="Explore the query timings, executable size, cold startup and independent tests of ZeroDuck, DuckDB and Iceblood running the same Parquet queries.">
+<meta name="theme-color" content="#191322">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Three engines, the same Parquet files">
+<meta property="og:description" content="Follow a query from cold launch through repeated reads and see how much the shell, encoding and join layout change the result.">
+<meta property="og:url" content="https://kamikaz1k.github.io/zeroduck/benchmarks.html">
+<meta property="og:image" content="https://kamikaz1k.github.io/zeroduck/benchmark-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23191322'/%3E%3Cpath d='M1 1h2v2H1zM5 3h2v2H5zM3 5h2v2H3z' fill='%23f4a9b8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css?6">
+<link rel="stylesheet" href="benchmarks.css?1">
+<script src="benchmark-data.js?1" defer></script>
+<script src="benchmarks.js?1" defer></script>
+</head>
+<body>
+<main>
+<nav aria-label="Site"><a href="./">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="streaming.html">Streaming</a><a href="serverless.html">Serverless</a><a href="benchmarks.html" aria-current="page">Benchmarks</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<header>
+  <div>
+    <div class="eyebrow">ZeroDuck <i>/</i> Single node <i>/</i> Linux ARM64</div>
+    <h1>Three engines,<br>the same Parquet files.</h1>
+  </div>
+  <div class="record">
+    <label for="run">Recording · UTC</label>
+    <select id="run" aria-describedby="spec"></select>
+    <div class="small" id="spec"></div>
+  </div>
+</header>
+<p id="fallback">The interactive charts need JavaScript. Read the <a href="https://github.com/kamikaz1k/zeroduck/tree/master/benchmarks/results/holdout">cloud controls</a> or the <a href="https://github.com/kamikaz1k/zeroduck/tree/master/benchmarks/results/single_node">Apple guest results</a> as tables.</p>
+<div id="study" hidden>
+  <section id="queries" aria-labelledby="time-title">
+    <div class="choose">
+      <div role="group" class="switch" aria-label="Query suite" id="suite">
+        <button type="button" value="single" aria-pressed="true">18 scans</button>
+        <button type="button" value="join" aria-pressed="false">18 joins</button>
+        <button type="button" value="extra" aria-pressed="false">14 more scans</button>
+      </div>
+      <div class="filters">
+        <label>Execution<select id="mode"></select></label>
+        <label>Metric<select id="metric"><option value="wall">Elapsed</option><option value="cpu">CPU</option><option value="rss">Max RSS</option></select></label>
+      </div>
+    </div>
+    <div class="plot">
+      <div class="caption"><h2 id="time-title">Query time</h2><span id="rounds"></span></div>
+      <div id="bars"></div>
+      <div class="insight" id="insight" aria-live="polite"></div>
+    </div>
+    <div class="below">
+      <p id="window" class="small"></p>
+      <a id="inspect" href="#breakdown">Inspect individual queries ↓</a>
+    </div>
+  </section>
+
+  <div class="pair" id="startup">
+    <section aria-labelledby="start-title">
+      <h2 id="start-title">Cold startup</h2>
+      <label class="compact">Clock<select id="probe">
+        <option value="cold-open">Cold · first file open</option><option value="cold-wall">Cold · process exit</option>
+        <option value="fresh-open">Cached · first file open</option><option value="fresh-wall">Cached · process exit</option>
+      </select></label>
+      <div id="times"></div>
+      <p class="small" id="cold-note"></p>
+    </section>
+    <section aria-labelledby="size-title">
+      <h2 id="size-title">Executable size</h2>
+      <label class="compact">Measure<select id="size">
+        <option value="bytes">Bytes as run</option><option value="stripped">Stripped copy</option>
+        <option value="gzip">gzip -9</option><option value="executable">Executable segments</option>
+        <option value="load">ELF load segments</option>
+      </select></label>
+      <div id="sizes"></div>
+      <p class="small" id="size-note"></p>
+    </section>
+  </div>
+
+  <section id="breakdown" class="chapter" aria-labelledby="break-title">
+    <div class="section-title">
+      <div><div class="eyebrow">Query by query</div><h2 id="break-title">Which queries change the result?</h2></div>
+      <label>Sort rows<select id="sort"><option value="default">Suite order</option><option value="loss">Largest ZeroDuck deficit</option><option value="slow">Slowest ZeroDuck first</option><option value="cost">Cost of the shell</option></select></label>
+    </div>
+    <p id="break-note" class="small"></p>
+    <div id="details"></div>
+    <a class="up" href="#queries">Change workload ↑</a>
+  </section>
+
+  <section class="chapter" id="controls" aria-labelledby="control-title">
+    <div class="section-title">
+      <div><div class="eyebrow">Independent tests</div><h2 id="control-title">Does the lead travel?</h2></div>
+      <label>Control run · UTC<select id="check-run"></select></label>
+    </div>
+    <p class="intro">Sixteen of the original 18 scans use ClickBench. The original joins favor consecutive integer keys. We froze the reader and changed the data, compression, key spacing and file count.</p>
+    <div class="choose">
+      <div class="switch" id="alt" role="group" aria-label="Independent workload">
+        <button type="button" value="single" aria-pressed="true">Power readings</button>
+        <button type="button" value="join" aria-pressed="false">Joins</button>
+        <button type="button" value="spacing" aria-pressed="false">Key spacing</button>
+      </div>
+      <label>Query<select id="control-query"></select></label>
+    </div>
+    <p id="control-explanation"></p>
+    <div id="control-grid"></div>
+    <div id="model" hidden>
+      <h3>Why do regularly spaced keys cost more?</h3>
+      <p>ZeroDuck assigns a starting position to each key in a hash table. If another key already occupies that position, it checks neighboring slots until it finds one that fits.</p>
+      <div id="mapping"></div>
+      <p class="small">Modeled starting positions for 65,537 keys. A shorter bar means more keys compete for the same slot. This replays the measured binary’s hash function. It does not measure CPU cache misses.</p>
+    </div>
+    <div id="control-sql"></div>
+    <p id="control-note" class="small"></p>
+    <p class="small"><a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/hosted/HOLDOUT.md">Frozen study design</a> · <a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/single_node/GENERALIZATION.md">Adversarial review</a> · <a href="https://github.com/kamikaz1k/zeroduck/blob/master/benchmarks/single_node/ICEBLOOD.md">Where Iceblood wins</a></p>
+  </section>
+  <section id="history" class="chapter" aria-labelledby="history-title">
+    <div class="section-title">
+      <div><div class="eyebrow">Verified recordings</div><h2 id="history-title">Run history</h2></div>
+      <label>Track<select id="trend">
+        <option value="public">18 scans · public command</option><option value="native">18 scans · direct native</option>
+        <option value="reused">18 scans · second request</option><option value="joins">18 joins · second request</option>
+        <option value="start">Cold start · first open</option><option value="footprint">Executable bytes</option>
+      </select></label>
+    </div>
+    <p class="small">Each machine has its own baseline. Select a date to load its full results above. The public command includes ZeroDuck’s shell. The other historical comparisons use the direct reader or the open prompt.</p>
+    <div id="log"></div>
+  </section>
+  <section class="chapter" id="method">
+    <div class="eyebrow">Method</div><h2>What the clocks include</h2>
+    <div class="method">
+      <div><h3>Equal limits, different engines</h3><p id="budget"></p><p id="versions"></p></div>
+      <div><h3>Same answers before speed</h3><p>Each engine must produce the complete expected result. Rankings allow reordering only within ties, with the same winners. Each repetition is checked and the engines take turns in balanced orders.</p>
+        <p>These workloads exercise a selected subset of local SQL. They exclude the secondary index, distributed workers, object storage, network requests and broader SQL features.</p></div>
+      <div><h3>Why separate the shell?</h3><p>ZeroDuck’s launcher resolves each input path before calling the native reader. The command comparison uses the same absolute paths for all engines. Direct tests bypass the launcher. DuckDB and Iceblood open their files from SQL.</p></div>
+      <div><h3>What is a session?</h3><p>One connection per query, engine and round. DuckDB stays open with CSV. Iceblood stays open with Arrow IPC. ZeroDuck’s prompt starts its native reader for each statement. Time includes submission and receiving results. Verification runs outside the clock.</p></div>
+    </div>
+    <div id="evidence"></div>
+  </section>
+</div>
+</main>
+</body>
+</html>

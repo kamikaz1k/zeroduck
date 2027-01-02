@@ -13,11 +13,11 @@
 <meta property="og:image" content="https://kamikaz1k.github.io/zeroduck/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23191322'/%3E%3Cpath d='M1 1h2v2H1zM5 3h2v2H5zM3 5h2v2H3z' fill='%23f4a9b8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css?5">
+<link rel="stylesheet" href="site.css?6">
 </head>
 <body>
 <main>
-<nav aria-label="Site"><a href="./" aria-current="page">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="streaming.html">Streaming</a><a href="serverless.html">Serverless</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
+<nav aria-label="Site"><a href="./" aria-current="page">Video</a><a href="explore.html">Explorer</a><a href="secondary-index.html">Index</a><a href="streaming.html">Streaming</a><a href="serverless.html">Serverless</a><a href="benchmarks.html">Benchmarks</a><a href="https://github.com/kamikaz1k/zeroduck">GitHub</a></nav>
 <h1>How ZeroDuck works</h1>
 <p class="lede">Follow one SQL question through a 57,008-byte program. The data is a public log of 8 million website page views, and the question is which ad systems show up most often.</p>
 <video id="v" controls playsinline preload="metadata" poster="poster.jpg?2" src="how-zeroduck-works.mp4?3">Your browser can’t play this video. <a href="how-zeroduck-works.mp4?3">Download it</a>.</video>
@@ -37,6 +37,7 @@
 <li><a href="#t=139"><time>2:19</time><b>Other questions</b><span>Different questions light up different parts, then a speed test</span></a></li>
 </ol>
 <h2>Try it yourself</h2>
+<p class="notes"><a href="benchmarks.html">Compare ZeroDuck, DuckDB and Iceblood</a> on the same files. Explore cold starts, command overhead and the joins where the ranking changes.</p>
 <p class="notes"><a href="explore.html">Explore the binary</a> to replay a query and inspect each instruction.</p>
 <p class="notes"><a href="secondary-index.html">Explore the secondary index</a> and see which parts of a remote table ZeroDuck can skip as files arrive and get rewritten.</p>
 <p class="notes"><a href="streaming.html">Follow a grouped count across 49 files.</a> The winning part never made a single file’s top ten. Try the shortcut that loses it, then change how much fits in memory and watch the disk work change.</p>

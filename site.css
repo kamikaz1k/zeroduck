@@ -30,4 +30,6 @@ nav [aria-current]{color:var(--ink);font-weight:650;border-color:var(--pink);bac
 .refs li{border:0;color:var(--dim);padding:4px 0;list-style:none}
 .refs li a{display:inline;padding:0;color:var(--pink);text-decoration:underline}
 .refs li a:hover{background:none}
-@media(max-width:620px){nav{flex-wrap:wrap;gap:0 17px;font-size:15px}nav a{padding-block:9px}}
+@media(max-width:800px){nav{flex-wrap:wrap;gap:0 19px;font-size:15px}nav a{padding-block:9px}}
+@media(max-width:640px){nav{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:1px 0;font-size:15px}nav a:last-child{margin:0}nav a{padding:8px 0}}
+@media(max-width:355px){nav{font-size:13px}}
