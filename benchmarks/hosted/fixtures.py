@@ -81,6 +81,7 @@ def remap(key, kind):
     if kind=="dense": return key
     if kind=="span131072": return 2*key-(key==K-1)
     if kind=="span131073": return 2*key
+    if kind.startswith("stride"): return int(kind[6:])*key+17
     return 65_537*key+17
 
 
@@ -108,8 +109,8 @@ def join_oracle(keys, values, dkeys, attrs):
     return [(*agg,lo,hi)],rows
 
 
-def joins(root, layouts, cases):
-    for skew in (False,True):
+def joins(root, layouts, cases, spacing=False):
+    for skew in ([False] if spacing else [False,True]):
         rng=np.random.default_rng(78421)
         key=rng.integers(0,K+3001,size=N).tolist()
         if skew:
@@ -124,10 +125,19 @@ def joins(root, layouts, cases):
         scalar,group=join_oracle(key,measure,dim,attr)
         kinds = [("skew",16)] if skew else [
             ("dense",16),("span131072",16),("span131073",16),("sparse",15),("sparse",16),("sparse",17)]
+        maps={}
+        if spacing:
+            kinds=[(x,16) for x in ("dense","span131072","span131073","sparse",
+                                     "stride3","stride257","stride65535","sorted","random")]
+            values=np.random.default_rng(56571).choice(2**32,K+3001,replace=False).tolist()
+            require(len(set(values))==K+3001, "mapping collision")
+            maps=dict(sorted=sorted(values),random=values)
         for kind, pieces in kinds:
             layout=f"{kind}-{pieces}"
             def mapping(keys):
-                return pa.array([remap(x,kind) if x is not None else None for x in keys],pa.int64())
+                lookup=maps.get(kind)
+                return pa.array([None if x is None else (lookup[x] if lookup else remap(x,kind))
+                                 for x in keys],pa.int64())
             dimension=pa.table(dict(ref_id=mapping(dim),band=pa.array(attr,pa.int32())))
             facts=pa.table(dict(station=mapping(key),reading=pa.array(measure,pa.int64())))
             parts=[]
@@ -144,10 +154,12 @@ def main():
     archive,root=map(Path,sys.argv[1:])
     root.mkdir(parents=True,exist_ok=False)
     layouts,cases={},[]
-    meter(root,archive,layouts,cases)
-    joins(root,layouts,cases)
-    require(len(cases)==30, "missing controls")
-    report=dict(uci=UCI, layouts=layouts, cases=cases)
+    spacing = str(archive)=="--spacing"
+    if not spacing:
+        meter(root,archive,layouts,cases)
+    joins(root,layouts,cases,spacing)
+    require(len(cases)==(18 if spacing else 30), "missing controls")
+    report=dict(uci=None if spacing else UCI, layouts=layouts, cases=cases)
     (root/"catalog.json").write_text(json.dumps(report,indent=2)+"\n")
 
 

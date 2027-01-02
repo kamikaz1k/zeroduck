@@ -14,12 +14,13 @@ from report import ms
 
 LOCK = BASE/"hosted/catalog.json"
 TARGET = OUTPUT.parent/"holdout"
+SPACING = BASE/"hosted/spacing.json"
 PIN = "50a899f2cd4547e80e772ba1a09252e87fcc7a542f97b655343fc5e73194d107"
 TRIALS = 12
 
 
-def cases(verify_files=False):
-    doc = json.loads(LOCK.read_bytes())
+def cases(verify_files=False, lock=LOCK):
+    doc = json.loads(lock.read_bytes())
     for expected in doc["cases"]:
         layout, name = expected["layout"], expected["name"]
         files = doc["layouts"][layout]
@@ -59,7 +60,7 @@ def attempt(c, engine):
         return dict(state=state,reason=note.replace(os.environ["W"],"<stage>"))
 
 
-def collect(folder):
+def collect(folder,lock):
     # Only the native measurement host imports the runner.
     from collect import CAP, SEED, read_env, schedule
     host = json.loads((folder/"host.json").read_bytes())
@@ -69,7 +70,7 @@ def collect(folder):
     policy = read_env()
     require(policy["stamp"]==dict(IMAGES,zero=PIN), "binary drift from frozen protocol")
     require(policy["memory"]==5*2**30 and policy["cpu_max"]==["400000","100000"],"job budget")
-    selected = list(cases(True))
+    selected = list(cases(True,lock))
     rows = []
     start = int(time.time())
     for i,c in enumerate(selected):
@@ -81,7 +82,7 @@ def collect(folder):
         rows.append(dict(key=c["key"],sql=digest(c["sql"].encode()),preflight=checks,trials=samples))
         print(c["key"], [r["state"] for r in checks.values()], flush=True)
     require(read_env()==policy, "engine changed")
-    result = dict(schema=1,host=host,policy=policy,inputs=file_hash(LOCK),cases=rows,
+    result = dict(schema=1,host=host,policy=policy,inputs=file_hash(lock),cases=rows,
                   start=start,end=int(time.time()))
     (folder/"controls.json").write_text(json.dumps(result,separators=(",",":"))+"\n")
 
@@ -97,15 +98,16 @@ def check_result(row,c):
     return True
 
 
-def verify(raw):
+def verify(raw,lock=LOCK):
     check_host(raw["host"])
     p = raw["policy"]
-    require(raw["schema"]==1 and raw["inputs"]==file_hash(LOCK),"wrong protocol")
+    require(raw["schema"]==1 and raw["inputs"]==file_hash(lock),"wrong protocol")
     require(p["arch"]=="aarch64" and p["os"]=="Linux" and p["memory"]==5*2**30
             and p["cpu_max"]==["400000","100000"] and p["stamp"]==dict(IMAGES,zero=PIN), "budget or image drift")
-    require(0<raw["start"]<=raw["end"] and len(raw["cases"])==30, "incomplete panel")
+    require(0<raw["start"]<=raw["end"] and len(raw["cases"])==(18 if lock==SPACING else 30),
+            "incomplete panel")
     out = []
-    for c,r in zip(cases(),raw["cases"],strict=True):
+    for c,r in zip(cases(lock=lock),raw["cases"],strict=True):
         require(c["key"]==r["key"] and digest(c["sql"].encode())==r["sql"], "control query changed")
         require(list(r["preflight"])==list(EN), "missing preflight")
         ok = [check_result(x,c) for x in r["preflight"].values()]
@@ -129,13 +131,14 @@ def verify(raw):
                 timings=sum(TRIALS*len(EN) for x in out if not x["failures"]))
 
 
-def replay():
-    files=sorted((TARGET/"recordings").glob("*.json.gz"))
+def replay(lock=LOCK):
+    folder=TARGET/"spacing" if lock==SPACING else TARGET
+    files=sorted((folder/"recordings").glob("*.json.gz"))
     require(files, "missing controls")
     runs=[]
     for p in files:
         body=p.read_bytes()
-        r=verify(json.loads(gzip.decompress(body)))
+        r=verify(json.loads(gzip.decompress(body)),lock)
         require(p.name==str(r["start"])+".json.gz", "incorrect controls filename")
         runs.append(dict(r,receipt=digest(body)))
     return runs
@@ -149,24 +152,27 @@ def main():
     cmd.add_argument("--record",type=Path)
     cmd.add_argument("--check",action="store_true")
     p.add_argument("--run",type=int)
+    p.add_argument("--spacing",action="store_true",help="Separate follow-up key mappings")
     a=p.parse_args()
+    lock=SPACING if a.spacing else LOCK
+    target=TARGET/"spacing" if a.spacing else TARGET
     if a.collect:
-        collect(a.collect)
+        collect(a.collect,lock)
         return
     if a.check:
-        runs=replay()
-        require(json.loads((TARGET/"history.json").read_bytes())==runs,"stale holdout")
+        runs=replay(lock)
+        require(json.loads((target/"history.json").read_bytes())==runs,"stale holdout")
         row=runs[-1]
     else:
         raw = (a.record or a.audit).read_bytes()
-        row=verify(json.loads(raw))
+        row=verify(json.loads(raw),lock)
         if a.record:
             require(row["host"]["run"]==a.run, "unexpected run")
-            folder=TARGET/"recordings"
+            folder=target/"recordings"
             folder.mkdir(exist_ok=True,parents=True)
             with (folder/(str(row["start"])+".json.gz")).open("xb") as f:
                 f.write(gzip.compress(raw,mtime=0))
-            (TARGET/"history.json").write_text(json.dumps(replay(),indent=2)+"\n")
+            (target/"history.json").write_text(json.dumps(replay(lock),indent=2)+"\n")
     for r in row["cases"]:
         print(r["key"], r.get("wall",r["failures"]))
     print(row["timings"],"matched, verified timings")

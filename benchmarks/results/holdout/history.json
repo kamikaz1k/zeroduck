@@ -1,0 +1,415 @@
+[
+  {
+    "host": {
+      "run": 53220417006,
+      "attempt": 1,
+      "commit": "33788f3d26e168bd766191b432649f804081d5b5",
+      "image": "20261213.212.1",
+      "runner": "github-hosted",
+      "label": "ubuntu-24.04-arm",
+      "allowed": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "swap": 0,
+      "model": "Neoverse-N2"
+    },
+    "start": 1798848342,
+    "cases": [
+      {
+        "key": "snappy-plain/high",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(watts), count(watts), min(watts), max(watts) FROM t WHERE watts >= 1000;",
+        "failures": {},
+        "wall": {
+          "zero": 4.883184,
+          "duck": 40.453352,
+          "ice": 10.525832
+        }
+      },
+      {
+        "key": "snappy-plain/distinct-watts",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(DISTINCT watts) FROM t;",
+        "failures": {},
+        "wall": {
+          "zero": 13.44966,
+          "duck": 43.831748,
+          "ice": 11.353548
+        }
+      },
+      {
+        "key": "snappy-plain/distinct-date",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(DISTINCT day_label) FROM t;",
+        "failures": {},
+        "wall": {
+          "zero": 12.666492,
+          "duck": 54.112416,
+          "ice": 20.741852
+        }
+      },
+      {
+        "key": "snappy-plain/contains",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(*) FROM t WHERE contains(decode(stamp_label), '2009');",
+        "failures": {},
+        "wall": {
+          "zero": 10.007952,
+          "duck": 67.652612,
+          "ice": 41.433008
+        }
+      },
+      {
+        "key": "snappy-dict/high",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(watts), count(watts), min(watts), max(watts) FROM t WHERE watts >= 1000;",
+        "failures": {},
+        "wall": {
+          "zero": 2.607492,
+          "duck": 42.940276,
+          "ice": 9.064808
+        }
+      },
+      {
+        "key": "snappy-dict/distinct-watts",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(DISTINCT watts) FROM t;",
+        "failures": {},
+        "wall": {
+          "zero": 4.869908,
+          "duck": 43.06812,
+          "ice": 8.34074
+        }
+      },
+      {
+        "key": "snappy-dict/distinct-date",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(DISTINCT day_label) FROM t;",
+        "failures": {},
+        "wall": {
+          "zero": 3.854324,
+          "duck": 40.614684,
+          "ice": 8.600324
+        }
+      },
+      {
+        "key": "snappy-dict/contains",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(*) FROM t WHERE contains(decode(stamp_label), '2009');",
+        "failures": {},
+        "wall": {
+          "zero": 13.023452,
+          "duck": 72.55058,
+          "ice": 69.506504
+        }
+      },
+      {
+        "key": "zstd-plain/high",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(watts), count(watts), min(watts), max(watts) FROM t WHERE watts >= 1000;",
+        "failures": {},
+        "wall": {
+          "zero": 5.4063,
+          "duck": 43.125332,
+          "ice": 11.35464
+        }
+      },
+      {
+        "key": "zstd-plain/distinct-watts",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(DISTINCT watts) FROM t;",
+        "failures": {},
+        "wall": {
+          "zero": 15.801612,
+          "duck": 46.638128,
+          "ice": 12.031244
+        }
+      },
+      {
+        "key": "zstd-plain/distinct-date",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(DISTINCT day_label) FROM t;",
+        "failures": {},
+        "wall": {
+          "zero": 13.057592,
+          "duck": 55.199356,
+          "ice": 22.39804
+        }
+      },
+      {
+        "key": "zstd-plain/contains",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(*) FROM t WHERE contains(decode(stamp_label), '2009');",
+        "failures": {},
+        "wall": {
+          "zero": 14.397128,
+          "duck": 70.807348,
+          "ice": 44.098336
+        }
+      },
+      {
+        "key": "zstd-dict/high",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(watts), count(watts), min(watts), max(watts) FROM t WHERE watts >= 1000;",
+        "failures": {},
+        "wall": {
+          "zero": 3.65764,
+          "duck": 43.446804,
+          "ice": 9.934896
+        }
+      },
+      {
+        "key": "zstd-dict/distinct-watts",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(DISTINCT watts) FROM t;",
+        "failures": {},
+        "wall": {
+          "zero": 5.634,
+          "duck": 43.75078,
+          "ice": 9.158604
+        }
+      },
+      {
+        "key": "zstd-dict/distinct-date",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(DISTINCT day_label) FROM t;",
+        "failures": {},
+        "wall": {
+          "zero": 3.444848,
+          "duck": 41.071024,
+          "ice": 8.36008
+        }
+      },
+      {
+        "key": "zstd-dict/contains",
+        "suite": "single",
+        "files": 8,
+        "rows": 1,
+        "sql": "SELECT count(*) FROM t WHERE contains(decode(stamp_label), '2009');",
+        "failures": {},
+        "wall": {
+          "zero": 18.599112,
+          "duck": 75.547224,
+          "ice": 72.416704
+        }
+      },
+      {
+        "key": "dense-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 8.649308,
+          "duck": 56.540192,
+          "ice": 14.061876
+        }
+      },
+      {
+        "key": "dense-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 10.430696,
+          "duck": 58.40772,
+          "ice": 14.73874
+        }
+      },
+      {
+        "key": "span131072-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 10.385624,
+          "duck": 49.635032,
+          "ice": 14.17288
+        }
+      },
+      {
+        "key": "span131072-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 11.56306,
+          "duck": 51.575508,
+          "ice": 15.273056
+        }
+      },
+      {
+        "key": "span131073-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 41.442,
+          "duck": 48.454408,
+          "ice": 14.319816
+        }
+      },
+      {
+        "key": "span131073-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 42.86974,
+          "duck": 50.868656,
+          "ice": 15.213532
+        }
+      },
+      {
+        "key": "sparse-15/scalar",
+        "suite": "join",
+        "files": 15,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 182.001516,
+          "duck": 57.469764,
+          "ice": 20.398412
+        }
+      },
+      {
+        "key": "sparse-15/group",
+        "suite": "join",
+        "files": 15,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 180.718292,
+          "duck": 60.251436,
+          "ice": 21.081252
+        }
+      },
+      {
+        "key": "sparse-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 184.115444,
+          "duck": 55.849424,
+          "ice": 19.988928
+        }
+      },
+      {
+        "key": "sparse-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 182.839824,
+          "duck": 58.797932,
+          "ice": 21.107988
+        }
+      },
+      {
+        "key": "sparse-17/scalar",
+        "suite": "join",
+        "files": 17,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 186.324244,
+          "duck": 56.278792,
+          "ice": 20.024192
+        }
+      },
+      {
+        "key": "sparse-17/group",
+        "suite": "join",
+        "files": 17,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 186.735004,
+          "duck": 59.38346,
+          "ice": 20.92638
+        }
+      },
+      {
+        "key": "skew-16/scalar",
+        "suite": "join",
+        "files": 16,
+        "rows": 1,
+        "sql": "SELECT count(*), sum(f.reading), count(f.reading), min(f.reading), max(f.reading) FROM t f JOIN d ON f.station = d.ref_id;",
+        "failures": {},
+        "wall": {
+          "zero": 79.276536,
+          "duck": 77.317004,
+          "ice": 23.29832
+        }
+      },
+      {
+        "key": "skew-16/group",
+        "suite": "join",
+        "files": 16,
+        "rows": 24,
+        "sql": "SELECT d.band, count(*), sum(f.reading), count(f.reading) FROM t f JOIN d ON f.station = d.ref_id GROUP BY d.band ORDER BY 1;",
+        "failures": {},
+        "wall": {
+          "zero": 78.934116,
+          "duck": 82.333672,
+          "ice": 24.010688
+        }
+      }
+    ],
+    "timings": 1080,
+    "receipt": "3c994aaaf8738d129ea80d09e0b5db4a76a4e24729740b47a23c283cfe79ac97"
+  }
+]
