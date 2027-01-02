@@ -8,7 +8,7 @@ integer inner joins.
 ZeroDuck is an independent [MIT-licensed](LICENSE) research project
 with no affiliation to DuckDB.
 
-[Try SQL](#try-sql-in-a-minute) · [Read a long file list](#stream-a-file-list) · [Query a secondary index](#secondary-indexes-for-parquet) · [Workspace, checks & limits](workspace/README.md)
+[Try SQL](#try-sql-in-a-minute) · [Compare benchmarks](https://kamikaz1k.github.io/zeroduck/benchmarks.html) · [Read a long file list](#stream-a-file-list) · [Query a secondary index](#secondary-indexes-for-parquet) · [Workspace, checks & limits](workspace/README.md)
 
 **How do you rank 200,000 parts with room for 4,096 counts?** ZeroDuck
 saves partial counts on disk and combines them before choosing the top ten.
@@ -17,7 +17,7 @@ made any file’s top ten. [Follow those 57 rows through the reader](https://kam
 
 | Use case | Reader | What we checked |
 |---|---|---|
-| Local SQL and the prompt | Default · 74,204 bytes | [Single-node speed, size and cold starts](benchmarks/results/single_node/README.md) and [Zstandard and text measurements](benchmarks/results/analytics/strings.md) |
+| Local SQL and the prompt | Default · 74,204 bytes | [Single-node speed, size and cold starts](#single-node-comparison) and [Zstandard and text measurements](benchmarks/results/analytics/strings.md) |
 | Long file lists or too many groups for memory | [`--files-from`](#stream-a-file-list) · 60,208 bytes | All 196,612 counts across 65,537 different files. All 1.5 million order counts in a separate SF1 test. |
 | Skip remote data for an integer lookup | [Experimental secondary index](https://kamikaz1k.github.io/zeroduck/secondary-index.html) | 98.2% fewer Parquet bytes for [one selective R2 query](benchmarks/results/census/README.md#when-the-index-is-late). Common values can still touch most files. |
 | Stream a pinned index into a remote aggregate | [`--r2-pin` research adapter](#stream-a-pinned-r2-snapshot) | 97.2% fewer bytes including the index for one grouped read on R2. The query driver held at 33.4 MiB in a separate [petabyte file-count model](benchmarks/results/remote_stream/README.md). |
@@ -41,8 +41,36 @@ separate results for the indexed SQL path.
 
 ### Single-node comparison
 
+The [interactive comparison](https://kamikaz1k.github.io/zeroduck/benchmarks.html)
+separates hosts, startup, the public shell and repeated requests.
+The [GitHub ARM64 run](benchmarks/results/hosted/README.md) checked 6,588
+timings on 201 local Parquet files using a Neoverse V3, four CPUs and
+5 GiB. Here are sums of per-query medians across 18 scans and 18 joins.
+
+| GitHub Linux ARM64 · 2 January 2027 UTC | ZeroDuck | DuckDB 2.0.1 | Iceblood 0.5.0 |
+|---|---:|---:|---:|
+| New native process, 12 rounds | 4.804 s | 10.924 s | 4.886 s |
+| Session, second request, 6 rounds | 4.921 s | 9.270 s | 4.651 s |
+| Session, third request, 6 rounds | 4.919 s | 9.308 s | 3.374 s |
+| Session, fourth request, 6 rounds | 4.916 s | 9.301 s | 3.364 s |
+
+Each session repeats identical SQL. ZeroDuck’s prompt launches a new
+reader for each request. DuckDB and Iceblood keep their engines open.
+In a separate absolute-path comparison, the public `./zeroduck` command
+took 7.663 s, its native reader 4.940 s, DuckDB 11.153 s and Iceblood
+4.893 s. File handling and reuse can both change the ranking.
+
+**How far do the results travel?** The original joins all have contiguous
+dimension keys. In [independent controls](benchmarks/results/holdout/README.md),
+ZeroDuck led 14 of 16 household power scans and 4 of 14 join cases.
+Iceblood led the remaining cases. The [workload review](benchmarks/single_node/GENERALIZATION.md)
+explains the limits of this sample and the [runbook](benchmarks/hosted/README.md)
+explains how to reproduce it.
+
+#### Apple Silicon guest
+
 The [matched runs](benchmarks/results/single_node/README.md) use the
-default local reader and two release CLIs on the same ARM64 Linux guest.
+default local reader and two release CLIs in an eight-CPU ARM64 Linux guest.
 Cold startup ends at the first observed open of a five-row Parquet file.
 Before each of 72 fresh launches, Linux reported zero file pages resident
 for the executable and input. The host, libraries and VM may be warm.

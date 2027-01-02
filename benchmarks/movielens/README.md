@@ -15,10 +15,11 @@ phone. The data never goes through that proxy.
 ## Review gaps and next steps
 
 Open [Single node](http://127.0.0.1:8798/movielens/plan#node) to compare
-ZeroDuck, DuckDB and Iceblood on the same Linux guest. Switch between
+ZeroDuck, DuckDB and Iceblood within one Linux guest. Switch between
 startup and the first answer, compare executable sizes and drill into
-individual queries. The [recordings and tables](../results/single_node/README.md)
-include both an existing session and a new process per statement.
+individual queries. The [public comparison](https://kamikaz1k.github.io/zeroduck/benchmarks.html)
+keeps the [four-CPU cloud](../results/hosted/README.md) and
+[eight-CPU Apple guest](../results/single_node/README.md) recordings separate.
 
 Open [Capacity](http://127.0.0.1:8798/movielens/plan#limits) for the
 [boundary audit](../analytics/CAPACITY.md). Filter by reader, automatic

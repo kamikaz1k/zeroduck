@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 
+import cloud
 import controls
 import pages
 from audit import EN, HOSTED, check_host, check_inventory, check_lane, expected
@@ -130,6 +131,37 @@ class Recording(unittest.TestCase):
         trial.update(event="sample")
         with self.assertRaisesRegex(ValueError,"raw Arrow"):
             check_lane("open8",rows,self.inv)
+
+
+class Hosted(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = sorted(cloud.RAW.glob("*.json.gz"))[-1]
+        cls.raw = json.loads(gzip.decompress(path.read_bytes()))
+
+    def test_replay_complete_cloud_report(self):
+        runs = cloud.replay()
+        for path, body in cloud.outputs(runs).items():
+            self.assertEqual(path.read_text(), body, path.name)
+        self.assertEqual(runs[-1]["checked"], 4590 + 3*37*6*3)
+        for name in ("request1","open4","request3","request4"):
+            lane = runs[-1]["lanes"][name]
+            self.assertEqual((lane["rounds"],lane["cpus"],len(lane["queries"])),(6,4,37))
+
+    def test_budget_and_session_integrity(self):
+        for mutation in (dict(swap=1),dict(allowed=[0,1]),dict(runner="self-hosted")):
+            with self.assertRaisesRegex(ValueError,"runner"):
+                check_host(dict(self.raw["host"],**mutation))
+        for event, request, mutation, reason in (
+                ("arrow",1,dict(warmup=False),"wrong IPC request"),
+                ("sample",2,dict(sha="0"*64),"wrong result"),
+                ("arrow",3,dict(request=2),"broken request sequence"),
+                ("sample",4,dict(wall_ns=0),"invalid time")):
+            with self.subTest(event=event,request=request):
+                lane = deepcopy(self.raw["trials"]["open4"])
+                next(r for r in lane if r["event"]==event and r["request"]==request).update(mutation)
+                with self.assertRaisesRegex(ValueError,reason):
+                    check_lane("open4",lane,self.raw["inventory"],HOSTED)
 
 
 class Controls(unittest.TestCase):

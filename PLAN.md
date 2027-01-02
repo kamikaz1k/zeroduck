@@ -8,6 +8,23 @@ lookup study below left all 22 full TPC-H queries open. When priorities or
 evidence change, update the same task IDs and record the reason in the
 roadmap decision log. Keep file-count models separate from physical reads.
 
+2 January 2027 UTC · **A04 and V04 · Native cloud baseline and workload review.**
+The [public comparison](https://kamikaz1k.github.io/zeroduck/benchmarks.html)
+separates the Apple guest from [GitHub ARM64](benchmarks/results/hosted/README.md).
+The 36 primary SQL statements took 4.804 s for native ZeroDuck, 10.924 s
+for DuckDB and 4.886 s for Iceblood by summed medians in fresh processes.
+On the fourth request they took 4.916 s, 9.301 s and 3.364 s respectively.
+Preserve all four requests. The fourth measures identical query reuse.
+The default shell carries a separate per-file cost.
+
+The [adversarial review](benchmarks/single_node/GENERALIZATION.md)
+identified a bias toward contiguous joins and ClickBench scans.
+[Independent controls](benchmarks/results/holdout/README.md) exposed a
+sharp join slowdown when keys exceed the direct lookup range and again
+when regular spacing causes hash collisions. The [Iceblood review](benchmarks/single_node/ICEBLOOD.md)
+also identified an encoding-sensitive DISTINCT gap. V04 stays open.
+No reader change or production traffic was part of this study.
+
 1 January 2027 · **A04 and V04 · Single-node baseline.**
 The [matched history](benchmarks/results/single_node/README.md) tracks
 Linux executable sizes, cold startup, first answers, one and eight CPUs,

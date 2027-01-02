@@ -36,11 +36,11 @@ def query_details():
 
 def export():
     apple = report.replay()
-    hosted = cloud.replay() if cloud.CLOUD.exists() else []
+    hosted = cloud.replay()
     checks = controls.replay()
     spacing = controls.replay(controls.SPACING)
     model = json.loads((controls.TARGET/"spacing/buckets.json").read_bytes())
-    for files in (report.outputs(apple),cloud.outputs(hosted) if hosted else {}):
+    for files in (report.outputs(apple),cloud.outputs(hosted)):
         for p,body in files.items():
             require(p.read_text()==body,f"stale measurement report {p}")
     require(json.loads((controls.TARGET/"history.json").read_bytes())==checks,"stale controls")

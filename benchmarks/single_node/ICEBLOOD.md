@@ -76,14 +76,22 @@ encodings before generalizing a change to integer DISTINCT.
 
 ## Cloud comparison controls
 
-Keep the [second-execution series](resident.py#L120-L140). Separately
-measure executions 1–4 with repeated and changed predicates in all three engines.
+The [native cloud run](../results/hosted/README.md) kept all four
+requests separate on the same session for each query and round.
+Across the 18 scans and 18 joins, summed medians changed from request
+two to three by less than 1% for ZeroDuck (4.921 to 4.919 s) and
+DuckDB (9.270 to 9.308 s). Iceblood fell from 4.651 to 3.374 s (27%).
+On request four the totals were 4.916, 9.301 and 3.364 s respectively.
+ZeroDuck launches its reader again on every statement. The other
+engines keep running. This workload repeats the exact same SQL.
+
 [Iceblood's ordinary page lookup](https://github.com/nicosuave/iceblood/blob/v0.5.0/pkg/pages/pages.blood#L231-L260)
 can admit a page on reuse. A page accessed once per statement might first hit
 on execution three. [Disabling its data cache](https://github.com/nicosuave/iceblood/blob/v0.5.0/docs/performance.md#in-memory-cache)
 with `--cache-memory 0` still allows footer reuse. Log [DuckDB's metadata cache setting](https://duckdb.org/docs/current/configuration/overview)
-and test it separately. The current runs cannot attribute the 96 ms second-run
-phrase gap to caching. Require counters and a matched working-set sweep before
+and test it separately if exploring reuse. We have no cache-off run or
+changing-predicate control. The timing alone cannot establish how much
+of the difference comes from caching. Require counters and a matched working-set sweep before
 budgeting for persistent decoded pages.
 
 Broader SQL is a separate goal. The [capacity study](../analytics/CAPACITY.md)

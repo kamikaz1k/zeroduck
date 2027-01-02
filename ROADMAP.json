@@ -1,5 +1,5 @@
 {
-  "reviewed": "2027-01-01",
+  "reviewed": "2027-01-02",
   "focus": "A18",
   "headline": "Let larger SQL queries run within the same memory budget without losing rows.",
   "priorities": [
@@ -309,7 +309,7 @@
         },
         {
           "id": "V04", "state": "open", "title": "Compare representative reads in parallel",
-          "today": "The evidence comes from research fixtures. We have no independent results from a representative production workload.",
+          "today": "The first independent workload exposed slower joins on sparse keys. ZeroDuck led 14 of 16 power scans and 4 of 14 join cases. Iceblood led the rest. All three engines, including DuckDB, matched the independent answers. A production workload remains untested.",
           "tasks": [
             "Sample permitted reads against a separately pinned reference without serving the experimental answer.",
             "Record discrepancies, refusals, recovery time and network cost over a workload cycle."
@@ -2182,6 +2182,13 @@
     ]
   },
   "changes": [
+    {
+      "date": "2027-01-02",
+      "label": "A04 · V04",
+      "title": "Separate fresh reads from repeated requests and vary the join keys",
+      "why": "On four GitHub ARM64 CPUs, 36 fresh queries took 4.80 s in native ZeroDuck, 10.92 s in DuckDB and 4.89 s in Iceblood. By request four the totals were 4.92 s, 9.30 s and 3.36 s. Keep the different session behaviors and the original bias toward consecutive integer keys visible.",
+      "items": ["A04", "V04"]
+    },
     {
       "date": "2027-01-01",
       "label": "A04 · V04",

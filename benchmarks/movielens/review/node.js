@@ -31,7 +31,7 @@
   const title=(n,label)=>`<div class="snTitle"><span class="kicker">${n}</span><h2>${label}</h2></div>`;
   root.innerHTML=`
     <div class="snContext"><p id="snEnvironment"></p>
-      ${control("snRun","Recording",history.map(stamp))}</div>
+      ${control("snRun","Recording · UTC",history.map(r=>r.id.slice(0,10)+" "+r.id.slice(11,13)+":"+r.id.slice(13,15)+(r.host?" · GitHub":" · Apple")))}</div>
     <p class="snSmall"><a href="https://kamikaz1k.github.io/zeroduck/benchmarks.html">Public benchmark explorer</a> · <a href="https://kamikaz1k.github.io/zeroduck/benchmarks.html#controls">New data and sparse joins</a>. Each machine has its own baseline.</p>
     <div class="snPair">
       <section class="snCard">

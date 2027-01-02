@@ -46,6 +46,8 @@ class ReviewTests(unittest.TestCase):
         page = roadmap.render()[0].decode()
         runs = json.loads((RESULTS / "single_node/history.json").read_bytes())
         self.assertEqual(read_data(page)["singleNode"], runs)
+        cloud = json.loads((RESULTS / "hosted/history.json").read_bytes())
+        self.assertEqual(read_data(page)["cloudNode"], cloud)
         self.assertIn('href="#node"', page)
         self.assertIn('id="panel-node"', page)
         self.assertIn('Cold startup', page)

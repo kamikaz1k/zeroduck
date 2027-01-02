@@ -2,6 +2,7 @@
 
 [Public explorer](https://kamikaz1k.github.io/zeroduck/benchmarks.html) ·
 [Primary workload](../single_node/README.md) ·
+[Cloud results](../results/hosted/README.md) ·
 [Holdout and spacing results](../results/holdout/README.md) ·
 [Iceblood analysis](../single_node/ICEBLOOD.md) ·
 [Generalization review](../single_node/GENERALIZATION.md)

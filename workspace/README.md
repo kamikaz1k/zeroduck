@@ -12,9 +12,11 @@ for V1 codecs, key saturation, typed results, index and endpoint errors
 and `analytics-report` for the paired runs and dashboard. This path
 still needs live R2 validation. S20 needs two independent machines.
 
-**Single-node tracking.** The [current comparison](../benchmarks/results/single_node/README.md)
-includes the Linux ARM64 default SQL image, DuckDB and Iceblood. Use
-`single-node` to replay the saved evidence without the large data files.
+**Single-node tracking.** The [benchmark explorer](https://kamikaz1k.github.io/zeroduck/benchmarks.html)
+tracks ZeroDuck, DuckDB and Iceblood separately on [GitHub ARM64](../benchmarks/results/hosted/README.md)
+and [Apple Silicon](../benchmarks/results/single_node/README.md). Follow the
+[cloud runbook](../benchmarks/hosted/README.md) to add a reviewed recording.
+Use `single-node` to replay the saved evidence without the large data files.
 The [run instructions](../benchmarks/single_node/README.md) cover new
 recordings, cold page checks, first answers and the shell control.
 
